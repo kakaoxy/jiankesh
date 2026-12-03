@@ -1,6 +1,6 @@
 # backend
 
-房屋交易按揭订单管理系统后端（FastAPI + PostgreSQL）。
+间客权证后端（FastAPI + PostgreSQL）。
 
 ## 本地开发
 

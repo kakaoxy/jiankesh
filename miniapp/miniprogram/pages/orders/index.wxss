@@ -42,8 +42,8 @@
 }
 
 .filter-chip-active {
-  border-color: #fe6e00;
-  background: #fe6e00;
+  border-color: #cc0000;
+  background: #cc0000;
   color: #ffffff;
   font-weight: 600;
 }
@@ -58,7 +58,7 @@
   margin: 32rpx 0 0;
   padding: 0;
   border-radius: 999rpx;
-  background: #fe6e00;
+  background: #cc0000;
   color: #ffffff;
   font-size: 26rpx;
   font-weight: 600;
@@ -70,6 +70,6 @@
 }
 
 .create-button-hover {
-  background: #ff6b00;
+  background: #8f0000;
   opacity: 0.9;
 }

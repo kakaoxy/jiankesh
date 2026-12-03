@@ -1,7 +1,7 @@
+import Image from "next/image";
 import {
   ArrowUpRight,
   BookOpen,
-  Layers3,
   Monitor,
   Server,
   Smartphone,
@@ -49,11 +49,16 @@ export default function Home() {
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-white/10 bg-sidebar px-4 backdrop-blur-md md:px-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-8 items-center justify-center rounded-sm bg-primary">
-            <Layers3 className="size-4 text-primary-foreground" />
-          </span>
+          <Image
+            src="/brand/logo-quanjianzhengke.png"
+            alt="间客权证"
+            width={36}
+            height={36}
+            priority
+            className="size-9 rounded-md object-cover"
+          />
           <span className="text-sm font-semibold tracking-wide text-sidebar-foreground">
-            按揭订单管理系统
+            间客权证
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -68,14 +73,14 @@ export default function Home() {
 
       <main className="mx-auto w-full max-w-[1400px] px-8 py-10">
         <section className="max-w-3xl">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
+          <p className="text-xs font-semibold tracking-[0.18em] text-primary-text uppercase">
             Scaffold / 工程状态
           </p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
             三端工程骨架已就绪
           </h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            房屋交易按揭订单管理系统采用 PC 管理端、后端 API、原生微信小程序三端结构，
+            间客权证采用 PC 管理端、后端 API、原生微信小程序三端结构，
             共用一套 OpenAPI 契约。当前阶段仅完成工程初始化，业务页面与接口按需求文档逐步交付。
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -98,7 +103,7 @@ export default function Home() {
           {pillars.map(({ icon: Icon, title, description, items }) => (
             <Card key={title} className="border-border/80 shadow-sm">
               <CardHeader className="space-y-3">
-                <span className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+                <span className="flex size-10 items-center justify-center rounded-md bg-primary-soft-strong text-primary">
                   <Icon className="size-5" />
                 </span>
                 <div>
@@ -129,7 +134,7 @@ export default function Home() {
             <CardContent className="space-y-4">
               {nextSteps.map(({ step, title, detail }) => (
                 <div key={step} className="flex gap-4">
-                  <span className="font-mono text-sm font-semibold text-primary">{step}</span>
+                  <span className="font-mono text-sm font-semibold text-primary-text">{step}</span>
                   <div>
                     <p className="text-sm font-semibold text-foreground">{title}</p>
                     <p className="mt-0.5 text-sm text-muted-foreground">{detail}</p>

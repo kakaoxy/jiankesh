@@ -10,7 +10,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="房屋交易按揭订单管理系统三端共用 API。",
+        description="间客权证（房屋交易按揭订单管理系统）三端共用 API。",
     )
     app.add_middleware(
         CORSMiddleware,

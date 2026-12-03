@@ -1,7 +1,7 @@
 [project]
 name = "jiankesh-backend"
 version = "0.1.0"
-description = "房屋交易按揭订单管理系统后端"
+description = "间客权证后端"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

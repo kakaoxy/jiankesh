@@ -2,7 +2,7 @@
   "name": "jiankesh-miniapp",
   "version": "0.1.0",
   "private": true,
-  "description": "按揭订单管理系统 - 原生微信小程序",
+  "description": "间客权证 - 原生微信小程序",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "gen:api": "openapi-typescript ../backend/openapi.json -o types/api.d.ts",

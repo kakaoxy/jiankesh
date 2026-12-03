@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>用户管理 · 间客权证</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; background: #fcfaf7; }
+  * { box-sizing: border-box; }
+  a { color: #990000; }
+  a:hover { color: #7a0000; }
+  input::placeholder { color: #9b948c; }
+  @media (max-width: 960px) {
+    .app-shell { flex-direction: column; }
+    .app-sidebar { width: 100% !important; min-height: 0 !important; padding: 12px 16px !important; }
+    .app-nav-groups { display: none !important; }
+    .app-account { display: none !important; }
+    .app-main { padding: 20px !important; }
+    .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .page-head { flex-direction: column !important; }
+    .toolbar { flex-wrap: wrap !important; }
+  }
+</style>
+</helmet>
+<div class="app-shell" style="display: flex; min-height: 1024px; background: #fcfaf7; font-family: ui-sans-serif, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #423d38;">
+
+  <aside class="app-sidebar" style="width: 256px; flex-shrink: 0; display: flex; flex-direction: column; padding: 18px 14px 16px; background: rgba(0, 0, 0, 0.70); backdrop-filter: blur(12px); border-right: 1px solid rgba(255, 255, 255, 0.10);">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px;">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" width="34" height="34" alt="间客权证" style="width:34px;height:34px;border-radius:8px;object-fit:cover;flex-shrink:0;display:block;">
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+        <span style="font-size: 12.5px; font-weight: 700; color: #ffffff; white-space: nowrap;">间客权证</span>
+        <span style="font-size: 8px; font-weight: 600; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.42);">EVREGHEN · OPS</span>
+      </span>
+    </div>
+
+    <nav class="app-nav-groups" aria-label="主导航" style="display: flex; flex-direction: column;">
+      <p style="margin: 0 10px 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.36);">总览</p>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.4"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"></rect>
+        </svg>
+        工作台
+      </a>
+
+      <p style="margin: 16px 10px 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.36);">业务</p>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M9 3.5h6v3H9z"></path><path d="M9 11h6"></path><path d="M9 15h4"></path>
+        </svg>
+        报单预约
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h11"></path><path d="m12 4 3 3-3 3"></path><path d="M20 17H9"></path><path d="m12 14-3 3 3 3"></path>
+        </svg>
+        派单大厅
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.5h9l4 4v13H6z"></path><path d="M14.5 3.5v4.5H19"></path><path d="M9 12h6"></path><path d="M9 15.5h6"></path>
+        </svg>
+        按揭订单
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path>
+        </svg>
+        案件进度
+      </a>
+
+      <p style="margin: 16px 10px 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.36);">基础数据</p>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 9.5 12 4l8.5 5.5"></path><path d="M5 10v8.5h14V10"></path><path d="M9 18.5v-4.5h6v4.5"></path><path d="M3 20.5h18"></path>
+        </svg>
+        合作银行
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5 5.5 4h13L20 9.5"></path><path d="M4 9.5h16V20H4z"></path><path d="M9.5 20v-5.5h5V20"></path><path d="M4 9.5c0 1.4 1.2 2.5 2.7 2.5s2.6-1.1 2.6-2.5c0 1.4 1.2 2.5 2.7 2.5s2.7-1.1 2.7-2.5c0 1.4 1.1 2.5 2.6 2.5S20 10.9 20 9.5"></path>
+        </svg>
+        商户门店
+      </a>
+
+      <p style="margin: 16px 10px 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.36);">财务与绩效</p>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="5.5" width="17" height="13" rx="2"></rect><path d="M3.5 10h17"></path><path d="M16.5 14.5h1"></path>
+        </svg>
+        财务订单
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 15.5V4"></path><path d="m7.5 8.5 4.5-4.5 4.5 4.5"></path><path d="M4.5 14.5V20h15v-5.5"></path>
+        </svg>
+        回款导入
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path>
+        </svg>
+        绩效佣金
+      </a>
+
+      <p style="margin: 16px 10px 6px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.36);">系统管理</p>
+      <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; background: #cc0000; color: #ffffff; text-decoration: none; font-size: 12.5px; font-weight: 600;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="8.5" r="3.2"></circle><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"></path><path d="M16 5.5a3 3 0 0 1 0 5.6"></path><path d="M17.5 14.2c1.8.6 3 2.1 3 4.3"></path>
+        </svg>
+        用户管理
+        <span style="margin-left: auto; font-size: 10px; font-weight: 600; background: rgba(255, 255, 255, 0.22); border-radius: 9999px; padding: 2px 7px;">36</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 4.5 6v5.2c0 4.4 3.2 8.5 7.5 9.8 4.3-1.3 7.5-5.4 7.5-9.8V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path>
+        </svg>
+        角色权限
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: rgba(255, 255, 255, 0.70); text-decoration: none; font-size: 12.5px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 4.5h14"></path><path d="M5 9.5h14"></path><path d="M5 14.5h9"></path><path d="M5 19.5h6"></path><circle cx="18" cy="17" r="3"></circle><path d="M18 15.5V17l1 1"></path>
+        </svg>
+        操作日志
+      </a>
+    </nav>
+
+    <div class="app-account" style="margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.10); display: flex; align-items: center; gap: 10px;">
+      <span style="width: 32px; height: 32px; border-radius: 9999px; background: #f2b8b8; color: #423d38; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">陈</span>
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+        <span style="font-size: 11.5px; font-weight: 600; color: #ffffff;">陈知行</span>
+        <span style="font-size: 10px; color: rgba(255, 255, 255, 0.48);">管理员 · 全量数据</span>
+      </span>
+      <span style="margin-left: auto; color: rgba(255, 255, 255, 0.45);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="账号菜单">
+          <path d="m8 9 4-4 4 4"></path><path d="m8 15 4 4 4-4"></path>
+        </svg>
+      </span>
+    </div>
+  </aside>
+
+  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column;">
+    <header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px; background: rgba(0, 0, 0, 0.70); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.10);">
+      <div style="display: flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, 0.48); font-size: 12px;">
+        <span>系统管理</span>
+        <span style="color: rgba(255, 255, 255, 0.24);">/</span>
+        <span style="color: #ffffff; font-weight: 600;">用户管理</span>
+        <span style="margin-left: 6px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 9999px; padding: 2px 8px; font-size: 9px; font-weight: 600; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.55);">ADMIN</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="width: 280px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 6px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path>
+          </svg>
+          <input type="search" aria-label="全局搜索" placeholder="搜索订单、客户、用户" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #ffffff; font-family: inherit; font-size: 12px; padding: 0;">
+          <span style="border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; padding: 1px 5px; font-size: 9px; color: rgba(255, 255, 255, 0.45);">⌘K</span>
+        </div>
+        <button type="button" aria-label="通知" style="position: relative; width: 34px; height: 34px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.80); display: flex; align-items: center; justify-content: center; cursor: pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5Z"></path><path d="M10 18.5a2.2 2.2 0 0 0 4 0"></path>
+          </svg>
+          <span style="position: absolute; top: 8px; right: 8px; width: 5px; height: 5px; border-radius: 9999px; background: #cc0000;"></span>
+        </button>
+        <span style="width: 1px; height: 20px; background: rgba(255, 255, 255, 0.14);"></span>
+        <span style="width: 30px; height: 30px; border-radius: 9999px; background: #f2b8b8; color: #423d38; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;">陈</span>
+      </div>
+    </header>
+
+    <main class="app-main" style="flex: 1; width: 100%; max-width: 1400px; padding: 26px 32px 40px;">
+      <div class="page-head" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;">
+        <div>
+          <p style="margin: 0 0 8px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; color: #990000;">SYSTEM / ACCESS CONTROL</p>
+          <h1 style="margin: 0; font-size: 28px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em;">用户管理</h1>
+          <p style="margin: 7px 0 0; font-size: 12.5px; line-height: 1.6; color: #797067;">管理账号、角色与数据范围。一人可多角色，权限按“功能权限 + 数据范围”计算。</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding-top: 4px;">
+          <button type="button" style="height: 36px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3.5v11"></path><path d="m7.5 10 4.5 4.5 4.5-4.5"></path><path d="M4.5 16v4.5h15V16"></path>
+            </svg>
+            导出名单
+          </button>
+          <button type="button" style="height: 36px; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 6px; background: #cc0000; color: #ffffff; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path><path d="M5 12h14"></path>
+            </svg>
+            新建用户
+          </button>
+        </div>
+      </div>
+
+      <div class="metric-grid" style="margin-top: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+        <div style="background: #ffffff; border: 1px solid #e3e0dd; border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: #797067;">用户总数</p>
+          <p style="margin: 6px 0 0; display: flex; align-items: baseline; gap: 5px;"><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">36</span><span style="font-size: 10.5px; color: #9b948c;">人</span></p>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e3e0dd; border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: #797067;">已启用</p>
+          <p style="margin: 6px 0 0; display: flex; align-items: baseline; gap: 5px;"><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">32</span><span style="font-size: 10.5px; color: #9b948c;">人</span></p>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e3e0dd; border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: #797067;">已停用</p>
+          <p style="margin: 6px 0 0; display: flex; align-items: baseline; gap: 5px;"><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">3</span><span style="font-size: 10.5px; color: #9b948c;">人</span></p>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e3e0dd; border-radius: 10px; padding: 14px 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);">
+          <p style="margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; color: #797067;">待激活</p>
+          <p style="margin: 6px 0 0; display: flex; align-items: baseline; gap: 5px;"><span style="font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">1</span><span style="font-size: 10.5px; color: #9b948c;">人</span></p>
+        </div>
+      </div>
+
+      <section style="margin-top: 16px; background: #ffffff; border: 1px solid #e3e0dd; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); overflow: hidden;">
+        <div class="toolbar" style="display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #edebe9;">
+          <div style="width: 258px; height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path>
+            </svg>
+            <input type="search" aria-label="搜索用户" placeholder="搜索姓名 / 手机号 / 工号" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 12px; color: #423d38; padding: 0;">
+          </div>
+          <div style="position: relative; height: 34px;">
+            <select aria-label="按角色筛选" style="appearance: none; height: 34px; min-width: 124px; padding: 0 30px 0 11px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 12px; cursor: pointer;">
+              <option>全部角色</option><option>管理员</option><option>跟单人</option><option>财务</option><option>销售/报单人</option>
+            </select>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 10px; top: 10px; pointer-events: none;">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+          <div style="position: relative; height: 34px;">
+            <select aria-label="按状态筛选" style="appearance: none; height: 34px; min-width: 112px; padding: 0 30px 0 11px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 12px; cursor: pointer;">
+              <option>全部状态</option><option>启用</option><option>已停用</option><option>待激活</option>
+            </select>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 10px; top: 10px; pointer-events: none;">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+          <div style="position: relative; height: 34px;">
+            <select aria-label="按门店筛选" style="appearance: none; height: 34px; min-width: 132px; padding: 0 30px 0 11px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 12px; cursor: pointer;">
+              <option>全部门店</option><option>总部</option><option>静安 · 嘉禾地产</option><option>浦东 · 文澜房产</option>
+            </select>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 10px; top: 10px; pointer-events: none;">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+          <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 0 6px; cursor: pointer;">重置</button>
+          <span style="margin-left: auto; font-size: 11px; color: #9b948c;">共 36 条记录</span>
+        </div>
+
+        <div style="width: 100%; overflow-x: auto;">
+          <table style="width: 100%; min-width: 1100px; border-collapse: collapse; table-layout: fixed;">
+            <colgroup>
+              <col style="width: 210px;">
+              <col style="width: 128px;">
+              <col style="width: 178px;">
+              <col style="width: 168px;">
+              <col style="width: 156px;">
+              <col style="width: 78px;">
+              <col style="width: 110px;">
+              <col style="width: 72px;">
+            </colgroup>
+            <thead>
+              <tr style="background: rgba(204, 0, 0, 0.05);">
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px 0 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">用户</th>
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">联系方式</th>
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">角色</th>
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">数据范围</th>
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">归属门店 / 部门</th>
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">状态</th>
+                <th scope="col" style="text-align: left; height: 42px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">最近登录</th>
+                <th scope="col" style="text-align: right; height: 42px; padding: 0 20px 0 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; color: #990000;">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #fde8e8; color: #990000; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">陈</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">陈知行</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">chenzx</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">138****2046</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #fde8e8; color: #990000; padding: 3px 8px; font-size: 10px; font-weight: 600;">管理员</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">全量数据</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">总部 · 运营中心</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">今日 09:42</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #e8effd; color: #1447e6; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">林</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">林晚晴</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">linwq</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">139****7810</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #dbeafe; color: #1447e6; padding: 3px 8px; font-size: 10px; font-weight: 600;">跟单人</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">全部订单</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">总部 · 运营中心</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">今日 09:18</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #f3e8ff; color: #8200da; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">周</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">周予安</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">zhouya</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">136****5521</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #f3e8ff; color: #8200da; padding: 3px 8px; font-size: 10px; font-weight: 600;">财务</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">财务数据 + 必要订单</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">总部 · 财务部</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">今日 08:56</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #edebe9; color: #423d38; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">沈</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">沈嘉禾</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">shenjh</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">158****3307</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #f3f4f6; color: #364153; padding: 3px 8px; font-size: 10px; font-weight: 600;">销售/报单人</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">仅本人订单及门店</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">静安 · 嘉禾地产</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">昨日 18:20</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #edebe9; color: #797067; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">许</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #797067;">许文澜</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">xuwl</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">137****9042</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #f3f4f6; color: #364153; padding: 3px 8px; font-size: 10px; font-weight: 600;">销售/报单人</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">仅本人订单及门店</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">浦东 · 文澜房产</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #f3f4f6; color: #364153; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #9b948c;"></span>停用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #9b948c;">11-28 16:04</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #e8effd; color: #1447e6; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">顾</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">顾清和</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">guqh</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">135****6619</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #dbeafe; color: #1447e6; padding: 3px 8px; font-size: 10px; font-weight: 600;">跟单人</span><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #f3e8ff; color: #8200da; padding: 3px 8px; font-size: 10px; font-weight: 600; margin-left: 4px;">财务</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">全部订单 + 财务</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">总部 · 运营中心</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">昨日 17:36</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #fef9c2; color: #874b00; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">陆</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">陆时雨</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">lusy</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">186****2275</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #f3f4f6; color: #364153; padding: 3px 8px; font-size: 10px; font-weight: 600;">销售/报单人</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">仅本人订单及门店</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">闵行 · 时雨置业</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #fef9c2; color: #874b00; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #edb200;"></span>待激活</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #9b948c;">未登录</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #e8effd; color: #1447e6; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">宋</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">宋知远</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">songzy</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">150****8430</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #dbeafe; color: #1447e6; padding: 3px 8px; font-size: 10px; font-weight: 600;">跟单人</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">全部订单</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">总部 · 运营中心</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">11-30 10:12</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+              <tr style="border-top: 1px solid #edebe9;">
+                <td style="padding: 12px 12px 12px 20px;">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                    <span style="width: 32px; height: 32px; border-radius: 9999px; background: #edebe9; color: #423d38; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;">韩</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+                      <span style="font-size: 12.5px; font-weight: 600; color: #423d38;">韩沐阳</span>
+                      <span style="font-size: 10.5px; color: #9b948c; font-family: ui-monospace, Menlo, monospace;">hanmy</span>
+                    </span>
+                  </div>
+                </td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067; font-family: ui-monospace, Menlo, monospace;">133****7088</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; border-radius: 9999px; background: #f3e8ff; color: #8200da; padding: 3px 8px; font-size: 10px; font-weight: 600;">财务</span></td>
+                <td style="padding: 12px; font-size: 11.5px; color: #423d38; font-weight: 500;">财务数据 + 必要订单</td>
+                <td style="padding: 12px; font-size: 11.5px; color: #797067;">总部 · 财务部</td>
+                <td style="padding: 12px;"><span style="display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px; background: #dcfce7; color: #016630; padding: 3px 8px; font-size: 10px; font-weight: 600;"><span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>启用</span></td>
+                <td style="padding: 12px; font-size: 11px; color: #797067;">11-29 14:08</td>
+                <td style="padding: 12px 20px 12px 12px; text-align: right; white-space: nowrap;">
+                  <button type="button" style="border: 0; background: transparent; color: #990000; font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 4px;">编辑</button>
+                  <button type="button" aria-label="更多操作" style="border: 0; background: transparent; color: #797067; cursor: pointer; padding: 4px; vertical-align: middle;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 20px; border-top: 1px solid #edebe9;">
+          <p style="margin: 0; font-size: 11px; color: #9b948c;">已显示 8 / 36 条记录</p>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <button type="button" aria-label="上一页" style="width: 28px; height: 28px; border: 1px solid #e3e0dd; border-radius: 6px; background: #ffffff; color: #9b948c; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>
+            </button>
+            <button type="button" aria-current="page" style="width: 28px; height: 28px; border: 1px solid #cc0000; border-radius: 6px; background: #cc0000; color: #ffffff; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer;">1</button>
+            <button type="button" style="width: 28px; height: 28px; border: 1px solid #e3e0dd; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 11px; cursor: pointer;">2</button>
+            <button type="button" style="width: 28px; height: 28px; border: 1px solid #e3e0dd; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 11px; cursor: pointer;">3</button>
+            <button type="button" style="width: 28px; height: 28px; border: 1px solid #e3e0dd; border-radius: 6px; background: #ffffff; color: #423d38; font-family: inherit; font-size: 11px; cursor: pointer;">4</button>
+            <button type="button" aria-label="下一页" style="width: 28px; height: 28px; border: 1px solid #e3e0dd; border-radius: 6px; background: #ffffff; color: #423d38; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

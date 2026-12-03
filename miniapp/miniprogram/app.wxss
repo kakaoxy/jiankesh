@@ -13,7 +13,7 @@ page {
 }
 
 .eyebrow {
-  color: #fe6e00;
+  color: #cc0000;
   font-size: 22rpx;
   font-weight: 600;
   letter-spacing: 4rpx;
@@ -55,7 +55,7 @@ page {
 }
 
 .section-link {
-  color: #fe6e00;
+  color: #cc0000;
   font-size: 25rpx;
 }
 

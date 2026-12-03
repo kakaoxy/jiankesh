@@ -7,13 +7,13 @@
   "window": {
     "navigationBarBackgroundColor": "#fcfaf7",
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "按揭订单",
+    "navigationBarTitleText": "间客权证",
     "backgroundColor": "#fcfaf7",
     "backgroundTextStyle": "light"
   },
   "tabBar": {
     "color": "#797067",
-    "selectedColor": "#fe6e00",
+    "selectedColor": "#cc0000",
     "backgroundColor": "#fcfaf7",
     "borderStyle": "white",
     "list": [

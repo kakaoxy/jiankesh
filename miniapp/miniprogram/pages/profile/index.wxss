@@ -13,7 +13,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 28rpx;
-  background: linear-gradient(135deg, #ff6b00, #ff9a3d);
+  background: linear-gradient(135deg, #cc0000, #8f0000);
   color: #ffffff;
   font-size: 44rpx;
   font-weight: 700;
@@ -40,8 +40,8 @@
   margin-left: 12rpx;
   padding: 2rpx 12rpx;
   border-radius: 8rpx;
-  background: #fff1e6;
-  color: #fe6e00;
+  background: #fff1f1;
+  color: #cc0000;
   font-size: 20rpx;
 }
 
@@ -110,8 +110,8 @@
   margin-right: 8rpx;
   padding: 2rpx 8rpx;
   border-radius: 999rpx;
-  background: #fff1e6;
-  color: #fe6e00;
+  background: #fff1f1;
+  color: #cc0000;
   font-size: 20rpx;
   text-align: center;
 }

@@ -1,6 +1,6 @@
 # AGENTS.md — 技术规范与协作约定
 
-房屋交易按揭订单管理系统：PC 端 Next.js + TS + shadcn/ui，后端 FastAPI + PostgreSQL，移动端原生微信小程序；三端共用一套后端 API。
+间客权证（房屋交易按揭订单管理系统）：PC 端 Next.js + TS + shadcn/ui，后端 FastAPI + PostgreSQL，移动端原生微信小程序；三端共用一套后端 API。
 **核心原则**：谨慎 > 速度，显式 > 隐式，简单 > 复杂；规则按 why 执行，按字面执行同样算错。
 本文件只保留技术规范与协作规则；业务口径一律引用 `docs/Base/`，不在此复述。
 

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>登录页 · 间客权证</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body { margin: 0; background: #fcfaf7; }
+  * { box-sizing: border-box; }
+  a { color: #990000; }
+  a:hover { color: #7a0000; }
+  input::placeholder { color: #9b948c; }
+  .login-split { display: flex; }
+  .login-visual { flex: 1 1 50%; }
+  .login-panel { flex: 1 1 50%; }
+  @media (max-width: 900px) {
+    .login-split { flex-direction: column; min-height: 100vh; }
+    .login-visual { display: none; }
+    .login-panel { flex: 1 1 auto; min-height: 100vh; }
+  }
+</style>
+</helmet>
+<div class="login-split" style="min-height: 900px; background: #fcfaf7; font-family: ui-sans-serif, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #423d38;">
+
+  <section class="login-visual" style="position: relative; display: flex; flex-direction: column; padding: 48px 64px 32px; background-color: #fcfaf7; background-image: radial-gradient(rgba(66, 61, 56, 0.10) 1px, transparent 1px); background-size: 24px 24px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" width="40" height="40" alt="间客权证" style="width:40px;height:40px;border-radius:10px;object-fit:cover;box-shadow:0 2px 8px rgba(204,0,0,.18);flex-shrink:0;display:block;">
+      <span style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em;">间客权证</span>
+        <span style="font-size: 9px; font-weight: 600; letter-spacing: 0.16em; color: #797067;">EVREGHEN COMMAND · OPS</span>
+      </span>
+    </div>
+
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 560px; padding: 32px 0 12px;">
+      <p style="margin: 0 0 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; color: #990000;">SECURE WORKSPACE / 内部作业平台</p>
+      <h1 style="margin: 0; font-size: 42px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em;">从一张报单开始，<br>让每笔按揭都有迹可循。</h1>
+      <p style="margin: 18px 0 0; font-size: 13px; line-height: 1.8; color: #797067; max-width: 470px;">销售报单、跟单配单、支行签约、审批放款、财务回款与绩效结算，在同一条业务链路上协同。</p>
+
+      <div style="margin-top: 34px; display: flex; flex-direction: column;">
+        <div style="display: flex; gap: 14px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0;">
+            <span style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid #e3e0dd; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #990000;">01</span>
+            <span style="width: 1px; flex: 1; background: #e3e0dd; margin: 6px 0;"></span>
+          </div>
+          <div style="padding-bottom: 18px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 600;">报单预约</p>
+            <p style="margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #797067;">销售提交客户、房产、意向银行与预约签单时间</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0;">
+            <span style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid #e3e0dd; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #990000;">02</span>
+            <span style="width: 1px; flex: 1; background: #e3e0dd; margin: 6px 0;"></span>
+          </div>
+          <div style="padding-bottom: 18px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 600;">派单配单</p>
+            <p style="margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #797067;">跟单人认领预约单，确定签单支行与信贷员</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0;">
+            <span style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid #e3e0dd; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #990000;">03</span>
+            <span style="width: 1px; flex: 1; background: #e3e0dd; margin: 6px 0;"></span>
+          </div>
+          <div style="padding-bottom: 18px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 600;">签约立单</p>
+            <p style="margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #797067;">签署贷款合同，生成按揭订单编号与财务订单</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0;">
+            <span style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid #e3e0dd; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #990000;">04</span>
+            <span style="width: 1px; flex: 1; background: #e3e0dd; margin: 6px 0;"></span>
+          </div>
+          <div style="padding-bottom: 18px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 600;">审批通过</p>
+            <p style="margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #797067;">登记实际审批金额，业务端确认或驳回</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0;">
+            <span style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid #e3e0dd; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #990000;">05</span>
+            <span style="width: 1px; flex: 1; background: #e3e0dd; margin: 6px 0;"></span>
+          </div>
+          <div style="padding-bottom: 18px;">
+            <p style="margin: 0; font-size: 13px; font-weight: 600;">银行放款</p>
+            <p style="margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #797067;">再次确认放款金额，应收确立、返佣触发</p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: stretch;">
+          <div style="display: flex; flex-direction: column; align-items: center; width: 26px; flex-shrink: 0;">
+            <span style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid #cc0000; background: #cc0000; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; color: #ffffff;">06</span>
+          </div>
+          <div>
+            <p style="margin: 0; font-size: 13px; font-weight: 600;">回款结算</p>
+            <p style="margin: 3px 0 0; font-size: 11.5px; line-height: 1.5; color: #797067;">回款匹配、财务结算与绩效佣金锁定</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid #e3e0dd;">
+      <p style="margin: 0; font-size: 10.5px; letter-spacing: 0.04em; color: #797067;">销售报单 · 运营跟单 · 财务结算 · 系统管理</p>
+      <p style="margin: 0; font-size: 10.5px; color: #9b948c;">© 2026</p>
+    </div>
+  </section>
+
+  <section class="login-panel" style="position: relative; overflow: hidden; background: linear-gradient(145deg, #cc0000 0%, #8f0000 100%); display: flex; align-items: center; justify-content: center; padding: 48px;">
+    <div style="position: absolute; width: 520px; height: 520px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.14); right: -180px; bottom: -120px;"></div>
+    <div style="position: absolute; width: 720px; height: 720px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.10); right: -280px; bottom: -220px;"></div>
+    <div style="position: absolute; width: 920px; height: 920px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.07); right: -380px; bottom: -320px;"></div>
+    <div style="position: absolute; left: 40px; top: 32px; display: flex; align-items: center; gap: 8px;">
+      <span style="width: 6px; height: 6px; border-radius: 9999px; background: #ffffff; opacity: 0.8;"></span>
+      <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.82);">INTERNAL SYSTEM · 仅限授权人员</span>
+    </div>
+
+    <div style="position: relative; width: 400px; background: #ffffff; border-radius: 10px; padding: 32px; box-shadow: 0 20px 25px rgba(0, 0, 0, 0.10), 0 8px 10px rgba(0, 0, 0, 0.04);">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" width="36" height="36" alt="间客权证" style="width:36px;height:36px;border-radius:8px;object-fit:cover;display:block;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e3e0dd; border-radius: 9999px; padding: 4px 10px; font-size: 10px; font-weight: 600; color: #797067;">
+          <span style="width: 5px; height: 5px; border-radius: 9999px; background: #00c758;"></span>系统正常
+        </span>
+      </div>
+      <h2 style="margin: 20px 0 0; font-size: 25px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: #423d38;">登录工作台</h2>
+      <p style="margin: 6px 0 0; font-size: 12.5px; line-height: 1.6; color: #797067;">使用管理员分配的账号进入按揭作业台。</p>
+
+      <div style="margin-top: 26px; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; flex-direction: column; gap: 7px;">
+          <label for="login-account" style="font-size: 12px; font-weight: 600; color: #423d38;">登录账号</label>
+          <div style="display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 12px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.4"></circle><path d="M5 20c0-3.3 3.1-5.6 7-5.6s7 2.3 7 5.6"></path>
+            </svg>
+            <input id="login-account" type="text" autocomplete="username" placeholder="请输入工号或手机号" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 13px; color: #423d38; padding: 0;">
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 7px;">
+          <label for="login-password" style="font-size: 12px; font-weight: 600; color: #423d38;">密码</label>
+          <div style="display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 12px; border: 1px solid #d1d5dc; border-radius: 6px; background: #ffffff;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4.5" y="10" width="15" height="10" rx="2"></rect><path d="M8 10V7.5a4 4 0 0 1 8 0V10"></path><path d="M12 14v2.5"></path>
+            </svg>
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="请输入登录密码" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: inherit; font-size: 13px; color: #423d38; padding: 0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="显示密码">
+              <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <label for="login-remember" style="display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #423d38; cursor: pointer;">
+            <input id="login-remember" type="checkbox" style="width: 14px; height: 14px; accent-color: #cc0000; margin: 0;">
+            记住此设备
+          </label>
+          <a href="#" style="font-size: 12px; font-weight: 600; color: #990000; text-decoration: none;">忘记密码？</a>
+        </div>
+
+        <button type="button" style="height: 44px; width: 100%; border: 0; border-radius: 6px; background: #cc0000; color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          登录
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #edebe9; display: flex; align-items: flex-start; gap: 8px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#797067" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;">
+          <path d="M12 3 4.5 6v5.2c0 4.4 3.2 8.5 7.5 9.8 4.3-1.3 7.5-5.4 7.5-9.8V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <p style="margin: 0; font-size: 11px; line-height: 1.6; color: #797067;">账号由管理员统一开通，所有操作将记录审计日志。首次登录请联系系统管理员。</p>
+      </div>
+    </div>
+
+    <p style="position: absolute; bottom: 24px; margin: 0; font-size: 10.5px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.66);">间客权证 v0.2.0 · Evreghen Command</p>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

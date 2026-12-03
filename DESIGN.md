@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Evreghen Command Center
-description: "Warm off-white security workspace with a dark frosted application shell and orange telemetry accents."
+description: "Warm off-white security workspace with a dark frosted application shell and deep red telemetry accents."
 colors:
   background: "#fcfaf7"
   on-background: "#423d38"
@@ -12,10 +12,15 @@ colors:
   on-surface-muted: "#797067"
   outline: "#e3e0dd"
   outline-strong: "#d1d5dc"
-  primary: "#fe6e00"
-  primary-strong: "#ff6b00"
-  primary-warm: "#ffb74d"
-  primary-focus: "#f97015"
+  primary: "#cc0000"
+  primary-strong: "#8f0000"
+  primary-deep: "#7a0000"
+  primary-text: "#990000"
+  primary-soft: "#fff1f1"
+  primary-soft-strong: "#fde8e8"
+  primary-border: "#f5b5b5"
+  primary-warm: "#f2b8b8"
+  primary-focus: "#a30000"
   on-primary: "#ffffff"
   shell-base: "#000000"
   on-shell: "#ffffff"
@@ -184,12 +189,12 @@ components:
     rounded: "{rounded.lg}"
     padding: "{spacing.xl}"
   chart-bar:
-    backgroundColor: "rgba(254, 110, 0, 0.60)"
+    backgroundColor: "rgba(204, 0, 0, 0.60)"
     textColor: "{colors.on-primary}"
     rounded: "{rounded.xs}"
   table-header:
-    backgroundColor: "rgba(254, 110, 0, 0.05)"
-    textColor: "{colors.primary-strong}"
+    backgroundColor: "rgba(204, 0, 0, 0.05)"
+    textColor: "{colors.primary-text}"
     typography: "{typography.label-sm}"
     height: "48px"
     padding: "0 16px"
@@ -229,7 +234,7 @@ components:
     rounded: "{rounded.pill}"
     padding: "4px 10px"
   login-panel:
-    backgroundColor: "{colors.primary-strong}"
+    backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
     rounded: "0px"
     padding: "{spacing.2xl}"
@@ -238,29 +243,38 @@ components:
     textColor: "{colors.on-surface}"
     rounded: "{rounded.md}"
     padding: "{spacing.2xl}"
+  brand-mark:
+    width: "40px"
+    height: "40px"
+    rounded: "{rounded.sm}"
+    textColor: "{colors.on-primary}"
 ---
 
 ## Overview
 Evreghen Command Center is a security operations interface that deliberately splits its personality into two layers. The workspace itself is light, warm, and document-like: an off-white canvas, neutral cards, restrained borders, and dense operational content. Around that workspace sits a darker application shell with a frosted-glass feel: black panels at 70% opacity, soft blur, thin white borders, and white navigation text. The product should feel like a modern SOC dashboard that borrows a little from premium automotive or command-console UI without becoming futuristic chrome.
 
-The emotional target is focused, technical, and slightly premium rather than playful. The UI is not flat-white enterprise software, but it also is not neon cyberpunk. It lives in the middle: calm neutrals for reading and scanning, with orange used as the dominant signal for action, telemetry, hover states, focus states, and brand presence.
+The emotional target is focused, technical, and slightly premium rather than playful. The UI is not flat-white enterprise software, but it also is not neon cyberpunk. It lives in the middle: calm neutrals for reading and scanning, with deep red used as the dominant signal for action, telemetry, hover states, focus states, and brand presence.
 
 Default presentation is light mode. Dark mode exists, but the product identity is still anchored in the light workspace with dark shell framing.
 
 ## Colors
-The visual identity revolves around warm neutrals plus a concentrated orange band.
+The visual identity revolves around warm neutrals plus a concentrated deep-red band pulled from the official brand mark.
 
 - **Background (`#FCFAF7`):** The primary page canvas. It should read as warm paper or light stone rather than stark white.
 - **Surface (`#F3F4F6`) and Surface Soft (`#EDEBE9`):** Secondary neutrals for app backgrounds, muted panels, table fills, and low-emphasis containers.
 - **Foreground (`#423D38`):** Main copy color. It is dark brown-gray rather than charcoal black, which keeps the UI warmer and softer.
 - **Muted Foreground (`#797067`):** Metadata, descriptions, secondary labels, and quiet table text.
-- **Primary Orange (`#FE6E00` / `#FF6B00`):** The live UI uses a narrow family of close oranges rather than one perfectly normalized accent. Use this family for active navigation, CTA fills, chart bars, icon hover states, prominent labels, and onboarding.
-- **Warm Orange (`#FFB74D`):** Gradient or brand warmth. This should be paired with the core orange, not used alone as the main action color.
-- **Focus Orange (`#F97015`):** Use for rings, active outlines, and theme-driven highlights.
+- **Primary Red (`#CC0000`):** The brand signal. Use it for active navigation, CTA fills, chart bars, selected controls, and onboarding. This is the exact red sampled from the official logo.
+- **Deep Red (`#8F0000` / `#7A0000`):** Gradient endpoints, hover/pressed states, and high-emphasis dark surfaces. `#8F0000` is the standard gradient end; `#7A0000` is reserved for the strongest pressed state.
+- **Red Text (`#990000`):** Small labels and links on white or pale-red surfaces, where full `#CC0000` would feel too loud.
+- **Soft Red (`#FFF1F1` / `#FDE8E8`):** Tinted surfaces, selected rows, icon chips, and badge backgrounds.
+- **Red Border (`#F5B5B5`):** Borders around destructive or attention-state components.
+- **Warm Rose (`#F2B8B8`):** Soft brand warmth for avatars and decorative fills; never the main action color.
+- **Focus Red (`#A30000`):** Focus rings, active outlines, and theme-driven highlights.
 - **Shell Black (`#000000` rendered at 70% opacity):** Sidebar and top bar are never fully opaque. The shell should feel dark and glassy, not matte black.
 - **Status colors:** Yellow for mock/demo, gray for planned, blue for in-development, purple for integrated, and green for production-ready.
 
-Orange should be visually dominant, but not everywhere. The product works because most surfaces stay neutral and let orange carry state, motion, and emphasis.
+Red should be visually dominant, but not everywhere. The product works because most surfaces stay neutral and let red carry state, motion, and emphasis.
 
 ## Typography
 The system uses the browser’s default sans stack rather than a branded webfont. That matters: the voice is practical, fast-loading, and operational, not editorial or highly stylized.
@@ -282,7 +296,7 @@ The system is built on a familiar 4px Tailwind rhythm, but the page composition 
 - **Content rhythm:** Most page sections use `24px` vertical spacing. Metric cards and multi-column blocks use `16px` gaps.
 - **Card padding:** Standard content cards use `24px` internal padding.
 - **Table density:** Tables are relatively compact. Headers are `48px` tall, and cells rely on small body text and narrow padding.
-- **Login/onboarding layout:** The entry screen is split into two equal halves, with a white visualization panel on one side and a saturated orange panel on the other.
+- **Login/onboarding layout:** The entry screen is split into two equal halves, with a white visualization panel on one side and a saturated red panel on the other. The red panel uses a `#CC0000 → #8F0000` gradient.
 
 This is not a sparse marketing layout. Density is moderate, but spacing is consistent and never cramped.
 
@@ -291,8 +305,8 @@ Depth comes from two different strategies depending on the layer.
 
 - **Application shell:** The sidebar and header use blur plus transparency. They should feel like dark glass laid over the workspace.
 - **Workspace cards:** Cards use subtle borders and standard UI shadows, but remain visually quiet. They should not look glossy or heavy.
-- **Dialogs, dropdowns, and sheets:** These can use stronger shadows than normal cards, but should stay within the same neutral/orange system.
-- **Charts and telemetry bars:** Orange fills use opacity rather than full saturation so they integrate with the quiet surrounding panels.
+- **Dialogs, dropdowns, and sheets:** These can use stronger shadows than normal cards, but should stay within the same neutral/red system.
+- **Charts and telemetry bars:** Red fills use opacity rather than full saturation so they integrate with the quiet surrounding panels.
 
 The product should never feel flat, but the depth model is restrained. Use blur for chrome, soft shadows for surfaces, and border definition everywhere else.
 
@@ -308,11 +322,14 @@ Corner treatment is consistent and slightly softened, but never bubbly.
 This should feel sturdy and contemporary. Avoid sharp corners on controls, but do not push the product into overly rounded consumer-app territory.
 
 ## Components
+### Brand mark
+The official brand mark for 间客权证 is the red square seal (`frontend/public/brand/logo-quanjianzhengke.png`). Use it at `32–40px` with a `6–10px` radius in the shell, login header, and compact brand lockups. Preserve its square crop and white calligraphy; do not recolor it or crop the characters.
+
 ### Shell
-The sidebar and top bar are the strongest visual signature. They are black at 70% opacity with a 12px blur and a faint white border. Text inside them is white or white at reduced opacity. Active and hovered navigation items flip to solid orange fills with white text.
+The sidebar and top bar are the strongest visual signature. They are black at 70% opacity with a 12px blur and a faint white border. Text inside them is white or white at reduced opacity. Active and hovered navigation items flip to solid red fills with white text.
 
 ### Buttons
-Primary buttons are saturated orange with white text. The shape is compact and practical, not oversized. Ghost buttons inside the shell remain transparent until hover, then take on orange or translucent white states depending on context.
+Primary buttons are saturated red with white text. The shape is compact and practical, not oversized. Ghost buttons inside the shell remain transparent until hover, then take on red or translucent white states depending on context.
 
 ### Inputs
 There are two input personalities:
@@ -329,9 +346,9 @@ Most analytical content sits in neutral cards with soft shadows and thin borders
 There are two table idioms in the codebase:
 
 - The newer app-router pages use neutral shadcn-style tables.
-- Legacy table styling uses orange borders, orange-tinted headers, and faint orange zebra striping.
+- Legacy table styling uses red borders, red-tinted headers, and faint red zebra striping.
 
-When generating new work, prefer the neutral table base for general product consistency, but keep the orange-accented table language available for threat-analysis or legacy-heavy contexts where the product already leans more branded and high-signal.
+When generating new work, prefer the neutral table base for general product consistency, but keep the red-accented table language available for threat-analysis or legacy-heavy contexts where the product already leans more branded and high-signal.
 
 ### Status badges
 Status badges are important semantic cues. They should stay soft and readable:
@@ -343,18 +360,18 @@ Status badges are important semantic cues. They should stay soft and readable:
 - Production Ready: pale green
 
 ### Onboarding
-The login experience is bolder than the platform interior. It pairs a white global-map visualization with a vivid orange panel and a white login card. This is one place where the system can feel more branded and dramatic.
+The login experience is bolder than the platform interior. It pairs a white global-map visualization with a deep red gradient panel and a white login card. This is one place where the system can feel more branded and dramatic.
 
 ## Do's and Don'ts
 - Do keep the primary experience light, warm, and operational.
 - Do use the dark frosted shell as a framing device around the workspace.
-- Do let orange drive action, hover, focus, telemetry, and brand emphasis.
+- Do let red drive action, hover, focus, telemetry, and brand emphasis.
 - Do preserve compact system-sans typography and restrained spacing.
 - Do use white or translucent white inside the shell rather than warm gray text.
 - Do keep analytical cards quiet so charts, labels, and findings can stand out.
 
 - Don’t replace the warm neutrals with pure white and cool grays.
-- Don’t introduce additional saturated brand colors beyond the established orange and semantic status palette.
+- Don’t introduce additional saturated brand colors beyond the established red and semantic status palette.
 - Don’t turn the entire product into a dark dashboard; only the chrome should feel like dark glass by default.
-- Don’t make every card solid orange, heavily tinted, or dramatically shadowed.
+- Don’t make every card solid red, heavily tinted, or dramatically shadowed.
 - Don’t swap in trendy geometric or editorial fonts; the system should remain practical and native-feeling.

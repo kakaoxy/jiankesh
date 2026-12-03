@@ -1,7 +1,7 @@
 {
-  "description": "按揭订单管理系统 - 原生微信小程序",
+  "description": "间客权证 - 原生微信小程序",
   "projectname": "jiankesh-miniapp",
-  "appid": "touristappid",
+  "appid": "wx3bbcc87eec1c452a",
   "compileType": "miniprogram",
   "miniprogramRoot": "miniprogram/",
   "libVersion": "3.7.12",

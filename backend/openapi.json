@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "按揭订单管理系统 API",
-    "description": "房屋交易按揭订单管理系统三端共用 API。",
+    "title": "间客权证 API",
+    "description": "间客权证（房屋交易按揭订单管理系统）三端共用 API。",
     "version": "0.1.0"
   },
   "paths": {
