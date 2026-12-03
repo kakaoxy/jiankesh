@@ -20,6 +20,7 @@
 ├── miniapp/                 # 原生微信小程序
 ├── docs/Base/               # 业务规范、项目基础信息
 ├── docs/To-do/              # 当前需求
+├── dev-start.sh             # 开发环境一键启动/停止
 ├── scripts/gen-api.sh       # OpenAPI → 三端类型
 ├── scripts/ssh-ecs.sh       # ECS SSH 连接
 ├── docker-compose.yml       # 本地 PostgreSQL
@@ -34,6 +35,24 @@
 - 微信开发者工具（开发小程序时需要）
 
 ## 快速开始
+
+### 一键启动（推荐）
+
+```bash
+./dev-start.sh        # 启动 PostgreSQL + 后端 + 前端（自动执行数据库迁移）
+```
+
+常用命令：
+
+```bash
+./dev-start.sh db     # 仅启动数据库
+./dev-start.sh status # 查看容器与端口状态
+./dev-start.sh logs   # 查看数据库日志
+./dev-start.sh stop   # 停止数据库容器
+./dev-start.sh down   # 停止并删除数据库容器（保留数据卷）
+```
+
+默认后端 `8000`、前端 `3000`；端口被占用时可用 `BACKEND_PORT=8010 FRONTEND_PORT=3001 ./dev-start.sh` 覆盖。数据库端口自动读取根目录 `.env` 或 `backend/.env` 中的配置。
 
 ### 1. 启动 PostgreSQL
 
