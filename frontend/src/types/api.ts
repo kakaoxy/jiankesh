@@ -244,6 +244,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 业务权限字典 */
+        get: operations["read_permissions_api_v1_permissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -251,11 +268,82 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 可分配角色 */
-        get: operations["read_assignable_roles_api_v1_roles_get"];
+        /** 角色列表（scope=assignable 返回分配用轻量列表） */
+        get: operations["read_roles_api_v1_roles_get"];
+        put?: never;
+        /** 新建角色 */
+        post: operations["create_role_api_v1_roles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色详情 */
+        get: operations["read_role_api_v1_roles__role_id__get"];
+        put?: never;
+        post?: never;
+        /** 删除角色 */
+        delete: operations["delete_role_api_v1_roles__role_id__delete"];
+        options?: never;
+        head?: never;
+        /** 编辑角色信息 */
+        patch: operations["update_role_api_v1_roles__role_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 保存权限与数据范围 */
+        put: operations["update_role_permissions_api_v1_roles__role_id__permissions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色成员 */
+        get: operations["read_role_members_api_v1_roles__role_id__members_get"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 移除角色成员 */
+        delete: operations["remove_role_member_api_v1_roles__role_id__members__user_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -292,6 +380,11 @@ export interface components {
             /** Must Change Password */
             must_change_password: boolean;
         };
+        /**
+         * DataScope
+         * @enum {string}
+         */
+        DataScope: "all" | "all_orders" | "finance" | "department" | "self_store" | "self";
         /** DepartmentItem */
         DepartmentItem: {
             /** Id */
@@ -385,10 +478,162 @@ export interface components {
             /** Page Size */
             page_size: number;
         };
+        /**
+         * PermissionCatalog
+         * @description 50 项权限字典：矩阵渲染以此为准，前端不硬编码（§4.1）。
+         */
+        PermissionCatalog: {
+            /** Total */
+            total: number;
+            /** Applicable Total */
+            applicable_total: number;
+            /** Groups */
+            groups: components["schemas"]["PermissionGroup"][];
+        };
+        /** PermissionDefinition */
+        PermissionDefinition: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Action */
+            action: string;
+            /** Action Label */
+            action_label: string;
+            /** Applicable */
+            applicable: boolean;
+        };
+        /** PermissionGroup */
+        PermissionGroup: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Resources */
+            resources: components["schemas"]["PermissionResource"][];
+        };
+        /** PermissionResource */
+        PermissionResource: {
+            /** Resource */
+            resource: string;
+            /** Name */
+            name: string;
+            /** Group Key */
+            group_key: string;
+            /** Group Name */
+            group_name: string;
+            /** Permissions */
+            permissions: components["schemas"]["PermissionDefinition"][];
+        };
+        /** PermissionUpdate */
+        PermissionUpdate: {
+            /** Granted Keys */
+            granted_keys?: string[];
+            data_scope: components["schemas"]["DataScope"];
+        };
+        /** RemoveMemberResponse */
+        RemoveMemberResponse: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /** Member Count */
+            member_count: number;
+        };
         /** ResetPasswordResponse */
         ResetPasswordResponse: {
             /** Temporary Password */
             temporary_password: string;
+        };
+        /** RoleCreate */
+        RoleCreate: {
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /** Description */
+            description?: string | null;
+            /** @default self */
+            data_scope: components["schemas"]["DataScope"];
+            /** Copy From Role Id */
+            copy_from_role_id?: number | null;
+        };
+        /** RoleDetail */
+        RoleDetail: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Is Builtin */
+            is_builtin: boolean;
+            data_scope: components["schemas"]["DataScope"];
+            /** Member Count */
+            member_count: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: number | null;
+            /** Updated By Name */
+            updated_by_name?: string | null;
+            /** Permissions */
+            permissions: components["schemas"]["RolePermissionState"][];
+            /** Granted Count */
+            granted_count: number;
+        };
+        /** RoleListResponse */
+        RoleListResponse: {
+            /** Items */
+            items: components["schemas"]["RoleSummary"][];
+            /** Role Count */
+            role_count: number;
+            /** Member Total */
+            member_total: number;
+        };
+        /** RoleMember */
+        RoleMember: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account */
+            account: string;
+            /** Phone Masked */
+            phone_masked: string;
+            department: components["schemas"]["DepartmentRef"];
+            /** Status */
+            status: string;
+            /** Last Login At */
+            last_login_at: string | null;
+            /** Roles */
+            roles?: string[];
+        };
+        /** RoleMemberList */
+        RoleMemberList: {
+            /** Items */
+            items: components["schemas"]["RoleMember"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** RolePermissionState */
+        RolePermissionState: {
+            /** Key */
+            key: string;
+            /** Granted */
+            granted: boolean;
+            /** Applicable */
+            applicable: boolean;
         };
         /** RoleRef */
         RoleRef: {
@@ -400,6 +645,41 @@ export interface components {
             name: string;
             /** Data Scope */
             data_scope: string;
+        };
+        /** RoleSummary */
+        RoleSummary: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Is Builtin */
+            is_builtin: boolean;
+            data_scope: components["schemas"]["DataScope"];
+            /** Member Count */
+            member_count: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: number | null;
+            /** Updated By Name */
+            updated_by_name?: string | null;
+        };
+        /**
+         * RoleUpdate
+         * @description 仅名称/描述；code 与 data_scope 走权限接口（§3.9）。
+         */
+        RoleUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
         };
         /** UserCreate */
         UserCreate: {
@@ -998,7 +1278,27 @@ export interface operations {
             };
         };
     };
-    read_assignable_roles_api_v1_roles_get: {
+    read_permissions_api_v1_permissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionCatalog"];
+                };
+            };
+        };
+    };
+    read_roles_api_v1_roles_get: {
         parameters: {
             query?: {
                 scope?: string;
@@ -1015,7 +1315,236 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AssignableRole"][];
+                    "application/json": components["schemas"]["RoleListResponse"] | components["schemas"]["AssignableRole"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_role_api_v1_roles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_role_api_v1_roles__role_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_role_api_v1_roles__role_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_roles__role_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_permissions_api_v1_roles__role_id__permissions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_role_members_api_v1_roles__role_id__members_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleMemberList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_role_member_api_v1_roles__role_id__members__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveMemberResponse"];
                 };
             };
             /** @description Validation Error */

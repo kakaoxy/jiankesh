@@ -1,0 +1,48 @@
+S4-F10 / S4-S05 角色相关审计 —— 数据库实测
+时间: 2026-12-03 23:18:12  库: jiankesh (docker jiankesh-db-1)
+
+## 1. 角色相关 action_code 分布
+      action_code       | sensitive | count 
+------------------------+-----------+-------
+ role.create            | f         |     4
+ role.delete            | t         |     3
+ role.member.remove     | t         |     9
+ role.permission.update | t         |    13
+ role.update            | f         |     1
+(5 rows)
+
+## 2. 最近 8 条角色审计明细
+ id  |          t          | actor_name |      action_code       | sensitive | result  | object_type | object_id | object_name |                            detail_summary                            |              request_id              
+-----+---------------------+------------+------------------------+-----------+---------+-------------+-----------+-------------+----------------------------------------------------------------------+--------------------------------------
+ 703 | 2026-12-03 15:17:58 | 角色编辑员 | role.member.remove     | t         | success | role_member | 4         | 管理员      | 从「管理员」移除成员 验收管理员                                      | req_168529fef0584da397f9c704b0984010
+ 702 | 2026-12-03 15:17:58 | 角色编辑员 | role.member.remove     | t         | success | role_member | 1         | 管理员      | 从「管理员」移除成员 陈知行                                          | req_07184846b67b446e89f327c5b0d9bd5b
+ 700 | 2026-12-03 15:17:43 | 角色编辑员 | role.member.remove     | t         | success | role_member | 4         | 管理员      | 从「管理员」移除成员 验收管理员                                      | req_e609c3356cca4b488d9a9ded4bbe71eb
+ 699 | 2026-12-03 15:17:43 | 角色编辑员 | role.member.remove     | t         | success | role_member | 1         | 管理员      | 从「管理员」移除成员 陈知行                                          | req_c7fb6e1410de4581848e93396550afbd
+ 693 | 2026-12-03 15:17:20 | 验收管理员 | role.member.remove     | t         | success | role_member | 7         | 管理员      | 从「管理员」移除成员 陈知行                                          | req_0b710b8244704108803b8488ff133469
+ 689 | 2026-12-03 15:16:31 | 验收管理员 | role.permission.update | t         | success | role        | 9         | 自助范围    | 修改权限 自助范围：授予 1 项，数据范围 全部订单 → 本人及本人维护门店 | req_710502a62be041a08f31202e14d5df86
+ 688 | 2026-12-03 15:16:31 | 验收管理员 | role.permission.update | t         | success | role        | 9         | 自助范围    | 修改权限 自助范围：授予 1 项，数据范围 本人及本人维护门店 → 全部订单 | req_37a54333dd7a49648a5c4831c48e6e6a
+ 644 | 2026-12-03 15:13:00 | 验收管理员 | role.permission.update | t         | success | role        | 9         | 自助范围    | 修改权限 自助范围：授予 1 项，数据范围 全部订单 → 本人及本人维护门店 | req_b28a73ef070e4f3ca5291e009825516a
+(8 rows)
+
+## 3. 权限保存 before/after 样例（不含 PII）
+ {"added": [], "removed": [], "data_scope": "all_orders", "granted_count": 1}
+ {"added": [], "removed": [], "data_scope": "self_store", "granted_count": 1}
+
+ {"added": [], "removed": [], "data_scope": "self_store", "granted_count": 1}
+ {"added": [], "removed": [], "data_scope": "all_orders", "granted_count": 1}
+
+## 4. 敏感操作标记核对（role.delete / role.permission.update / role.member.remove 应为 t）
+      action_code       | all_sensitive | count 
+------------------------+---------------+-------
+ role.create            | f             |     4
+ role.delete            | t             |     3
+ role.member.remove     | t             |     9
+ role.permission.update | t             |    13
+ role.update            | f             |     1
+(5 rows)
+
+## 5. 全库 PII 泄漏扫描（密码明文 / password_hash / 完整手机号）
+        0
+
+               0
+

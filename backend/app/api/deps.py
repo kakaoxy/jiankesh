@@ -26,6 +26,14 @@ def require_password_changed(user: CurrentUser) -> CurrentUser:
     return user
 
 
+def ensure_permission(user: CurrentUser, *permission_keys: str) -> CurrentUser:
+    """在路由体内做权限校验（同一路径按参数返回不同视图时使用）。"""
+    require_password_changed(user)
+    if not set(permission_keys).intersection(user.permissions):
+        raise AppError("无访问权限", code=40301, status_code=403)
+    return user
+
+
 def require_permission(*permission_keys: str) -> Callable[[CurrentUser], CurrentUser]:
     """任一权限命中即可。"""
 

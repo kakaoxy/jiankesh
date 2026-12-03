@@ -494,3 +494,23 @@
     flex: 1 1 100%;
   }
 }
+
+/* 角色与权限：左栏固定宽度，右栏自适应（阶段 4 §3.1）。 */
+.role-layout {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1200px) {
+  .role-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .role-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

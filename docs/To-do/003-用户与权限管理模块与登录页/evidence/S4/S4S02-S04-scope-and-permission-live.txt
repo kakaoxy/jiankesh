@@ -1,0 +1,23 @@
+S4-S02 数据范围计算 / S4-S04 权限变更即时生效 —— 接口实测
+时间: 2026-12-03 23:21:49
+
+## 1. 会话内的 effective_scopes 随角色数据范围即时变化
+acself login HTTP 200
+before: ['self_store']
+PUT /roles/9/permissions HTTP 200
+after:  ['all_orders']
+用户列表摘要: ['all_orders'] ['all_orders']
+恢复 HTTP 200
+restored: ['self_store']
+
+## 2. 撤销 system.role.view 后同一 Cookie 立即 403（无缓存）
+acroread login HTTP 200
+GET /roles before: HTTP 200
+GET /roles after revoke: {"code":40301,"message":"无访问权限","request_id":"req_0e54fa24e83240e1b5e84da06d339ab3"} HTTP 403
+GET /roles after restore: HTTP 200
+
+## 3. 前端保存的数据范围在侧栏即时刷新（浏览器实测，见 S4F03-scope-saved.png）
+sidebar before: 角色编辑验收 · 全量数据
+PUT /roles/13/permissions {"granted_keys":[...],"data_scope":"department"} -> 200
+toast: ["数据范围已保存"]
+sidebar after:  角色编辑验收 · 本部门及下属

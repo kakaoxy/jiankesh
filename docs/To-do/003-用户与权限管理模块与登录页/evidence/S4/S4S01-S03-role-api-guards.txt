@@ -1,0 +1,48 @@
+S4-S01 系统权限隔离 / S4-S03 内置角色保护 —— 接口实测
+时间: 2026-12-03 23:17:37  后端: http://127.0.0.1:8000  前端 Origin: http://127.0.0.1:3000
+
+## 1. 通过矩阵授予 system.* 权限（应 422）
+{"code":42201,"message":"权限键不合法：system.user.view","request_id":"req_92bdc7d2c1e84aa69d4d63a4baa134ba"}
+HTTP 422
+
+## 2. 授予不可分配的绩效权限（应 422）
+{"code":42201,"message":"权限键不合法：performance.commission.view","request_id":"req_6d7417a889ee40848aeddbce0f1319c8"}
+HTTP 422
+
+## 3. 修改 admin 角色权限（应 403）
+{"code":40301,"message":"管理员角色的权限与数据范围不可修改","request_id":"req_20311de0aae542a99e0f7303d73d8525"}
+HTTP 403
+
+## 4. 删除内置角色（应 403）
+{"code":40301,"message":"内置角色不可删除","request_id":"req_999784f3220b4937a3c6677fe2f5f0e1"}
+HTTP 403
+
+## 5. 修改内置角色 code（应 422）
+{"code":42201,"message":"Extra inputs are not permitted","request_id":"req_abec359ec2f549e6979174d6d79d4030"}
+HTTP 422
+
+## 6. 新建角色 code 大写（应 422）
+{"code":42201,"message":"String should match pattern '^[a-z0-9_]{3,32}$'","request_id":"req_7ba78a1a907048208c490a18820fdad9"}
+HTTP 422
+
+## 7. 重复 code（应 409）
+{"code":40906,"message":"角色标识已存在","request_id":"req_a70530d6385d426fb05758c8e151b1c8"}
+HTTP 409
+
+## 8. 移除最后一名启用管理员（应 409）
+# 说明：用 ops01(admin) 执行时，移除 admin 角色成员会先撤掉自己的权限，第 3 次请求被 403 拦下，
+# 因此改用具备 system.user.update 的非管理员账号 acrole 验证最后管理员守卫。
+# 前置：admin 角色成员 = admin(1)、ops01(4)、chenzx(7)
+login HTTP 200
+DELETE /roles/1/members/1 -> {"ok":true,"member_count":2} HTTP 200
+DELETE /roles/1/members/4 -> {"ok":true,"member_count":1} HTTP 200
+DELETE /roles/1/members/7 -> {"code":40905,"message":"必须保留至少一名启用的管理员","request_id":"req_b0e59860649240b791e28da78588af3b"} HTTP 409
+# 验证后恢复：admin 角色成员恢复为 admin(1)、ops01(4)、chenzx(7)
+
+## 9. 无权限账号越权（sales01，已登录）
+login HTTP 200
+GET /api/v1/roles -> {"code":40301,"message":"无访问权限","request_id":"req_75a277f89ae740b2acf9f2951b22f14e"} HTTP 403
+GET /api/v1/permissions -> {"code":40301,"message":"无访问权限","request_id":"req_ca091825c9264dc69bc376e696f9f26c"} HTTP 403
+GET /api/v1/roles/2/members -> {"code":40301,"message":"无访问权限","request_id":"req_760ca9710d7149d49e80c3379efe4d13"} HTTP 403
+POST /api/v1/roles -> {"code":40301,"message":"无访问权限","request_id":"req_3dca0c0f1dd240a284e8345c65b65069"} HTTP 403
+DELETE /api/v1/roles/9 -> {"code":40301,"message":"无访问权限","request_id":"req_85007a317e494f66b2d943e7ea5c1e0c"} HTTP 403

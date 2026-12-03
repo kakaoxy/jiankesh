@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentUserDep, require_permission
 from app.core.db import get_db
 from app.schemas.user import (
-    AssignableRole,
     DepartmentItem,
     PaginatedUsers,
     ResetPasswordResponse,
@@ -167,17 +166,3 @@ def reset_password(
 @router.get("/departments", response_model=list[DepartmentItem], summary="部门列表")
 def read_departments(current: CurrentUserDep, db: DbDep) -> list[DepartmentItem]:
     return user_service.list_departments(db)
-
-
-@router.get(
-    "/roles",
-    response_model=list[AssignableRole],
-    summary="可分配角色",
-    dependencies=[Depends(require_permission("system.user.view"))],
-)
-def read_assignable_roles(
-    current: CurrentUserDep,
-    db: DbDep,
-    scope: Annotated[str, Query()] = "assignable",
-) -> list[AssignableRole]:
-    return user_service.list_assignable_roles(db, current)
