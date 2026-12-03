@@ -1,14 +1,127 @@
-import { ModulePlaceholder } from "@/components/custom/module-placeholder";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import { UsersClient } from "./users-client";
+import type { UserFilters } from "@/components/custom/users/user-toolbar";
+import type {
+  AssignableRole,
+  DepartmentItem,
+  PaginatedUsers,
+  UserStats,
+} from "@/lib/api/users";
+import { getCurrentUser } from "@/lib/session";
+import { serverGet } from "@/lib/server-api";
+import {
+  MOCK_ASSIGNABLE_ROLES,
+  MOCK_DEPARTMENTS,
+  MOCK_USERS,
+  MOCK_USER_STATS,
+} from "@/mocks/users";
 
 // 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
 export const instant = false;
 
-export default function UsersPage() {
+export const metadata: Metadata = {
+  title: "用户管理 · 间客权证",
+};
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+function first(params: SearchParams, key: string): string {
+  const value = params[key];
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
+
+function parsePage(raw: string): number {
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) && value > 0 ? value : 1;
+}
+
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const demo = first(params, "demo") === "1" && process.env.NODE_ENV !== "production";
+
+  const filters: UserFilters = {
+    q: first(params, "q"),
+    role: first(params, "role"),
+    status: first(params, "status"),
+    department: first(params, "department"),
+  };
+  const page = parsePage(first(params, "page"));
+  const pageSize = 9;
+  const drawerParam = first(params, "drawer");
+  const drawerId = Number.parseInt(first(params, "id"), 10);
+
+  const session = await getCurrentUser();
+  if (!session) redirect("/login?returnTo=%2Fsystem%2Fusers");
+
+  const permissions = new Set(session.user.permissions);
+  const query = new URLSearchParams();
+  if (filters.q) query.set("q", filters.q);
+  if (filters.role) query.set("role", filters.role);
+  if (filters.status) query.set("status", filters.status);
+  if (filters.department) query.set("department", filters.department);
+  query.set("page", String(page));
+  query.set("page_size", String(pageSize));
+
+  // 四个接口互不依赖，并行取数以消除瀑布（FE-01）。
+  const [usersResult, statsResult, departmentsResult, rolesResult] = demo
+    ? [
+        {
+          ok: true as const,
+          data: {
+            items: MOCK_USERS,
+            total: MOCK_USERS.length,
+            page: 1,
+            page_size: MOCK_USERS.length,
+          },
+        },
+        { ok: true as const, data: MOCK_USER_STATS },
+        { ok: true as const, data: MOCK_DEPARTMENTS },
+        { ok: true as const, data: MOCK_ASSIGNABLE_ROLES },
+      ]
+    : await Promise.all([
+        serverGet<PaginatedUsers>(`/users?${query.toString()}`),
+        serverGet<UserStats>("/users/stats"),
+        serverGet<DepartmentItem[]>("/departments"),
+        serverGet<AssignableRole[]>("/roles?scope=assignable"),
+      ]);
+
+  const users = usersResult.ok ? usersResult.data.items : [];
+  const total = usersResult.ok ? usersResult.data.total : 0;
+
   return (
-    <ModulePlaceholder
-      eyebrow="SYSTEM / ACCESS CONTROL"
-      title="用户管理"
-      description="管理账号、角色与数据范围。一人可多角色，权限按“功能权限 + 数据范围”计算。"
+    <UsersClient
+      users={users}
+      total={total}
+      page={page}
+      pageSize={pageSize}
+      stats={statsResult.ok ? statsResult.data : null}
+      departments={departmentsResult.ok ? departmentsResult.data : []}
+      roles={rolesResult.ok ? rolesResult.data : []}
+      filters={filters}
+      tableFailed={!usersResult.ok}
+      currentUserId={session.user.id}
+      permissions={{
+        create: permissions.has("system.user.create"),
+        update: permissions.has("system.user.update"),
+        disable: permissions.has("system.user.disable"),
+        resetPassword: permissions.has("system.user.reset_password"),
+        export: permissions.has("system.user.export"),
+      }}
+      demo={demo}
+      initialDrawer={
+        drawerParam === "create"
+          ? "create"
+          : drawerParam === "edit" && Number.isFinite(drawerId)
+            ? { mode: "edit", id: drawerId }
+            : null
+      }
     />
   );
 }

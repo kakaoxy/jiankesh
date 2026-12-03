@@ -1,0 +1,259 @@
+"""用户写操作：创建、编辑、角色替换、启停、重置密码。"""
+
+from fastapi import Request
+from sqlalchemy import delete
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.errors import AppError
+from app.core.security import hash_password, mask_phone, validate_password
+from app.models.role import UserRole
+from app.models.user import User
+from app.schemas.user import ResetPasswordResponse, UserCreate, UserResponse, UserUpdate
+from app.services.audit import record_audit
+from app.services.auth import CurrentUser
+from app.services.users.common import (
+    MSG_SELF_ROLE_OR_DEPT,
+    _actor,
+    _assert_account_available,
+    _assert_last_admin_survives,
+    _assert_phone_available,
+    _client_ip,
+    _generate_temporary_password,
+    _resolve_department,
+    _resolve_roles,
+    _revoke_sessions,
+    _roles_map,
+    _single_response,
+    _user_or_404,
+    reset_password_limiter,
+)
+
+
+def create_user(
+    db: Session,
+    request: Request,
+    current: CurrentUser,
+    payload: UserCreate,
+) -> UserResponse:
+    account = payload.account.strip()
+    phone = payload.phone.strip()
+    name = payload.name.strip()
+    _assert_account_available(db, account)
+    _assert_phone_available(db, phone)
+    _resolve_department(db, payload.department_id)
+    roles = _resolve_roles(db, current, payload.role_ids)
+    rule_error = validate_password(payload.initial_password, account)
+    if rule_error:
+        raise AppError(rule_error, code=42201, status_code=422)
+
+    user = User(
+        name=name,
+        account=account,
+        phone=phone,
+        password_hash=hash_password(payload.initial_password),
+        department_id=payload.department_id,
+        status="active" if payload.enabled else "pending",
+        must_change_password=True,
+        remark=payload.remark.strip() if payload.remark else None,
+    )
+    db.add(user)
+    db.flush()
+    db.add_all([UserRole(user_id=user.id, role_id=role.id) for role in roles])
+    record_audit(
+        db,
+        request,
+        action_code="user.create",
+        result="success",
+        actor=_actor(db, current),
+        object_type="user",
+        object_id=str(user.id),
+        object_name=user.name,
+        detail_summary=f"新建用户 {user.name}",
+        after={
+            "name": user.name,
+            "account": user.account,
+            "phone": mask_phone(user.phone),
+            "department_id": user.department_id,
+            "roles": [role.code for role in roles],
+            "status": user.status,
+            "password": "***",
+        },
+    )
+    db.commit()
+    db.refresh(user)
+    return _single_response(db, user)
+
+
+def update_user(
+    db: Session,
+    request: Request,
+    current: CurrentUser,
+    user_id: int,
+    payload: UserUpdate,
+) -> UserResponse:
+    extra = payload.model_extra or {}
+    if "account" in extra:
+        raise AppError("登录账号不可修改", code=42201, status_code=422)
+    user = _user_or_404(db, user_id)
+    before: dict[str, object] = {}
+    after: dict[str, object] = {}
+
+    if payload.name is not None:
+        name = payload.name.strip()
+        if name != user.name:
+            before["name"] = user.name
+            after["name"] = name
+            user.name = name
+    if payload.phone is not None:
+        phone = payload.phone.strip()
+        if phone != user.phone:
+            _assert_phone_available(db, phone, exclude_id=user.id)
+            before["phone"] = mask_phone(user.phone)
+            after["phone"] = mask_phone(phone)
+            user.phone = phone
+    if payload.department_id is not None and payload.department_id != user.department_id:
+        if user.id == current.id:
+            raise AppError(MSG_SELF_ROLE_OR_DEPT, code=42201, status_code=422)
+        _resolve_department(db, payload.department_id)
+        before["department_id"] = user.department_id
+        after["department_id"] = payload.department_id
+        user.department_id = payload.department_id
+        # 部门变化会改变数据范围，立即失效旧会话（§5.4）。
+        _revoke_sessions(db, user.id)
+    if payload.remark is not None:
+        remark = payload.remark.strip() or None
+        if remark != user.remark:
+            before["remark"] = user.remark
+            after["remark"] = remark
+            user.remark = remark
+
+    if after:
+        record_audit(
+            db,
+            request,
+            action_code="user.update",
+            result="success",
+            actor=_actor(db, current),
+            object_type="user",
+            object_id=str(user.id),
+            object_name=user.name,
+            detail_summary=f"编辑用户 {user.name}",
+            before=before,
+            after=after,
+        )
+    db.commit()
+    db.refresh(user)
+    return _single_response(db, user)
+
+
+def update_user_roles(
+    db: Session,
+    request: Request,
+    current: CurrentUser,
+    user_id: int,
+    role_ids: list[int],
+) -> UserResponse:
+    user = _user_or_404(db, user_id)
+    if user.id == current.id:
+        raise AppError(MSG_SELF_ROLE_OR_DEPT, code=42201, status_code=422)
+    roles = _resolve_roles(db, current, role_ids)
+    previous = _roles_map(db, [user.id]).get(user.id, [])
+    next_codes = [role.code for role in roles]
+    if "admin" in [role.code for role in previous] and "admin" not in next_codes:
+        _assert_last_admin_survives(db, removed_user_id=user.id)
+
+    db.execute(delete(UserRole).where(UserRole.user_id == user.id))
+    db.add_all([UserRole(user_id=user.id, role_id=role.id) for role in roles])
+    _revoke_sessions(db, user.id)
+    record_audit(
+        db,
+        request,
+        action_code="user.role.update",
+        result="success",
+        actor=_actor(db, current),
+        object_type="user",
+        object_id=str(user.id),
+        object_name=user.name,
+        detail_summary=f"调整用户角色 {user.name}",
+        before={"roles": [role.code for role in previous]},
+        after={"roles": next_codes},
+    )
+    db.commit()
+    db.refresh(user)
+    return _single_response(db, user)
+
+
+def set_user_enabled(
+    db: Session,
+    request: Request,
+    current: CurrentUser,
+    user_id: int,
+    *,
+    enabled: bool,
+) -> UserResponse:
+    user = _user_or_404(db, user_id)
+    if user.id == current.id:
+        raise AppError(
+            "不能停用自己的账号" if not enabled else "不能启用自己已停用的账号",
+            code=42201,
+            status_code=422,
+        )
+    previous_status = user.status
+    if not enabled:
+        if "admin" in [role.code for role in _roles_map(db, [user.id]).get(user.id, [])]:
+            _assert_last_admin_survives(db, removed_user_id=user.id)
+        user.status = "disabled"
+        _revoke_sessions(db, user.id)
+    else:
+        user.status = "active"
+
+    record_audit(
+        db,
+        request,
+        action_code="user.enable" if enabled else "user.disable",
+        result="success",
+        actor=_actor(db, current),
+        object_type="user",
+        object_id=str(user.id),
+        object_name=user.name,
+        detail_summary=("启用用户 " if enabled else "停用用户 ") + user.name,
+        before={"status": previous_status},
+        after={"status": user.status},
+    )
+    db.commit()
+    db.refresh(user)
+    return _single_response(db, user)
+
+
+def reset_user_password(
+    db: Session, request: Request, current: CurrentUser, user_id: int
+) -> ResetPasswordResponse:
+    limiter_key = f"reset_password:{_client_ip(request)}:{user_id}"
+    if not reset_password_limiter.allow(
+        limiter_key,
+        settings.user_reset_password_rate_limit,
+        settings.user_reset_password_rate_window_minutes * 60,
+    ):
+        raise AppError("操作过于频繁，请稍后重试", code=42901, status_code=429)
+
+    user = _user_or_404(db, user_id)
+    temporary_password = _generate_temporary_password()
+    user.password_hash = hash_password(temporary_password)
+    user.must_change_password = True
+    user.locked_until = None
+    _revoke_sessions(db, user.id)
+    record_audit(
+        db,
+        request,
+        action_code="user.reset_password",
+        result="success",
+        actor=_actor(db, current),
+        object_type="user",
+        object_id=str(user.id),
+        object_name=user.name,
+        detail_summary=f"重置密码 {user.name}",
+        after={"password": "***"},
+    )
+    db.commit()
+    return ResetPasswordResponse(temporary_password=temporary_password)

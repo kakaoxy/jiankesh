@@ -41,13 +41,20 @@ export function ErrorState({
   title = "加载失败",
   description = "服务暂时不可用，请稍后重试。",
   onRetry,
+  className,
 }: {
   title?: string;
   description?: string;
   onRetry?: () => void;
+  className?: string;
 }) {
   return (
-    <div className="flex min-h-[360px] flex-col items-center justify-center px-6 text-center">
+    <div
+      className={cn(
+        "flex min-h-[360px] flex-col items-center justify-center px-6 text-center",
+        className,
+      )}
+    >
       <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary-text">
         <AlertCircle aria-hidden="true" className="size-6" strokeWidth={1.5} />
       </span>

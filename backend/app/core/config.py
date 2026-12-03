@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     auth_hmac_secret: str = "jiankesh-local-auth-hmac"
     bcrypt_cost: int = 12
 
+    # 用户管理（阶段 3）
+    user_export_max_rows: int = 10_000
+    user_reset_password_rate_limit: int = 20
+    user_reset_password_rate_window_minutes: int = 15
+
     # 初始管理员：密码只从未入库的 backend/.env / 部署环境变量读取，仓库不提供默认密码。
     initial_admin_account: str = "admin"
     initial_admin_password: str = ""

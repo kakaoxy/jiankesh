@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
+import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
 
 type OverlayPanelProps = {
@@ -13,10 +14,15 @@ type OverlayPanelProps = {
   title: string;
   description?: string;
   children: React.ReactNode;
-  footer?: React.ReactNode;
+  /** 底部区域；传入函数时可拿到带脏数据确认的关闭回调。 */
+  footer?: React.ReactNode | ((requestClose: () => void) => React.ReactNode);
   variant?: "modal" | "drawer";
   dirty?: boolean;
+  /** 提交中：关闭按钮与 Esc 仍可触发，但提示“正在提交，请稍候”（§4.3）。 */
+  submitting?: boolean;
   widthClassName?: string;
+  /** 抽屉头部左侧图标（36×36 浅红底），仅 drawer 使用。 */
+  icon?: React.ReactNode;
 };
 
 export function OverlayPanel({
@@ -28,13 +34,20 @@ export function OverlayPanel({
   footer,
   variant = "modal",
   dirty = false,
+  submitting = false,
   widthClassName,
+  icon,
 }: OverlayPanelProps) {
+  const { toast } = useToast();
   const [discardOpen, setDiscardOpen] = React.useState(false);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
 
   function requestClose(nextOpen: boolean) {
+    if (!nextOpen && submitting) {
+      toast({ title: "正在提交，请稍候" });
+      return;
+    }
     if (!nextOpen && dirty) {
       setDiscardOpen(true);
       return;
@@ -74,26 +87,41 @@ export function OverlayPanel({
                   : "flex items-start justify-between gap-4 border-b border-divider-users px-6 pt-[22px] pb-[18px]",
               )}
             >
-              <div>
-                <DialogPrimitive.Title
-                  ref={titleRef}
-                  id={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
-                  tabIndex={-1}
-                  className={cn(
-                    "m-0 font-bold text-foreground focus:outline-none",
-                    variant === "modal" ? "text-lg leading-[1.4]" : "text-[17px] leading-[1.4]",
-                  )}
-                >
-                  {title}
-                </DialogPrimitive.Title>
-                {description ? (
-                  <DialogPrimitive.Description
-                    id="overlay-panel-description"
-                    className="mt-[6px] text-[12.5px] leading-[1.6] text-muted-foreground"
+              <div className={cn(variant === "drawer" && "flex min-w-0 items-start gap-3")}>
+                {variant === "drawer" && icon ? (
+                  <span
+                    aria-hidden="true"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-primary-soft-strong text-primary-text"
                   >
-                    {description}
-                  </DialogPrimitive.Description>
+                    {icon}
+                  </span>
                 ) : null}
+                <div className="min-w-0">
+                  <DialogPrimitive.Title
+                    ref={titleRef}
+                    id={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+                    tabIndex={-1}
+                    className={cn(
+                      "m-0 font-bold text-foreground focus:outline-none",
+                      variant === "modal"
+                        ? "text-lg leading-[1.4]"
+                        : "text-lg leading-[1.4] tracking-[-0.015em]",
+                    )}
+                  >
+                    {title}
+                  </DialogPrimitive.Title>
+                  {description ? (
+                    <DialogPrimitive.Description
+                      id="overlay-panel-description"
+                      className={cn(
+                        "mt-[6px] leading-[1.6] text-muted-foreground",
+                        variant === "modal" ? "text-[12.5px]" : "text-[11px]",
+                      )}
+                    >
+                      {description}
+                    </DialogPrimitive.Description>
+                  ) : null}
+                </div>
               </div>
               {variant === "drawer" ? (
                 <DialogPrimitive.Close asChild>
@@ -115,7 +143,7 @@ export function OverlayPanel({
                   variant === "modal" ? "mt-6" : "border-t border-divider-users px-6 py-[14px]",
                 )}
               >
-                {footer}
+                {typeof footer === "function" ? footer(() => requestClose(false)) : footer}
               </div>
             ) : null}
           </DialogPrimitive.Content>

@@ -1,0 +1,46 @@
+# S3 后端测试与覆盖率（2026-12-03）
+
+```
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+60 passed, 1 warning in 44.14s
+app/core/audit_actions.py            7      0   100%
+app/core/config.py                  34      0   100%
+app/core/db.py                       9      2    78%   14-15
+app/core/errors.py                  37      2    95%   63-64
+app/core/middleware.py              48      3    94%   41-42, 44
+app/core/permissions.py             16      0   100%
+app/core/security.py                62      3    95%   27-29, 100
+app/main.py                         44      3    93%   37-39, 45
+app/models/__init__.py               8      0   100%
+app/models/audit_log.py             28      0   100%
+app/models/base.py                   5      0   100%
+app/models/department.py            13      0   100%
+app/models/login_attempt.py         13      0   100%
+app/models/role.py                  24      0   100%
+app/models/session.py               16      0   100%
+app/models/user.py                  19      0   100%
+app/schemas/__init__.py              0      0   100%
+app/schemas/auth.py                 40      0   100%
+app/schemas/health.py                4      0   100%
+app/schemas/user.py                 61      0   100%
+app/services/__init__.py             0      0   100%
+app/services/audit.py               20      2    90%   35-36
+app/services/auth.py               186      4    98%   392, 396-397, 451
+app/services/users/__init__.py       5      0   100%
+app/services/users/commands.py     114      5    96%   118-123
+app/services/users/common.py       119      5    96%   138, 150, 201-203
+app/services/users/exports.py       61      5    92%   40-44
+app/services/users/queries.py       27      3    89%   61-62, 64
+--------------------------------------------------------------
+TOTAL                             1142     38    97%
+```
+
+## 用户模块覆盖率
+```
+app/schemas/user.py                 61      0   100%
+app/services/users/__init__.py       5      0   100%
+app/services/users/commands.py     114      5    96%   118-123
+app/services/users/common.py       119      5    96%   138, 150, 201-203
+app/services/users/exports.py       61      5    92%   40-44
+app/services/users/queries.py       27      3    89%   61-62, 64
+```

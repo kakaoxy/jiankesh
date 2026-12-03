@@ -3,7 +3,7 @@ from collections.abc import Generator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, delete
+from sqlalchemy import create_engine, delete, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import settings
@@ -90,6 +90,14 @@ def _clean_tables() -> Generator[None, None, None]:
         db.add_all([admin, viewer])
         db.flush()
         db.add_all([UserRole(user_id=1, role_id=1), UserRole(user_id=2, role_id=2)])
+        # 种子数据显式指定主键，必须同步序列，否则后续插入会撞主键。
+        for table in ("departments", "roles", "users"):
+            db.execute(
+                text(
+                    f"SELECT setval(pg_get_serial_sequence('{table}', 'id'), "
+                    f"COALESCE((SELECT MAX(id) FROM {table}), 1))"
+                )
+            )
         db.commit()
     yield
 

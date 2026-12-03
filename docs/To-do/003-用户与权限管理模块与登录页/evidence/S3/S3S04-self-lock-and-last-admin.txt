@@ -1,0 +1,25 @@
+# S3-S04 自我锁定与最后管理员守卫实测（2026-12-03）
+
+## 不能停用自己 / 不能改自己角色或部门（ops01）
+POST /users/4/disable -> 422 {"code":42201,"message":"不能停用自己的账号","request_id":"req_99c581f2cec34ed4aba92d7c7859
+PUT  /users/4/roles   -> 422 {"code":42201,"message":"不能修改自己的角色或部门","request_id":"req_ca1a5533a7bf4b38915
+PATCH /users/4 (dept) -> 422 {"code":42201,"message":"不能修改自己的角色或部门","request_id":"req_1c07a5d46d9e41b48d0
+
+## 最后管理员守卫（acguard 依次停用 1、4 后再停用 7；随后撤销 admin 角色）
+POST /users/1/disable -> 200
+POST /users/4/disable -> 200
+POST /users/7/disable -> 409 {"code":40905,"message":"必须保留至少一名启用的管理员","request_id":"req_e4fc18e22d484f6a90a0a3e
+PUT  /users/7/roles (去掉 admin) -> 409 {"code":40905,"message":"必须保留至少一名启用的管理员","request_id":"req_ab9ae7768c1b4145bddf576
+撤销 1、4 -> 1:200 4:200
+
+## 撤销后管理员列表
+  1 | admin   | active
+  4 | ops01   | active
+  7 | chenzx  | active
+
+
+## 守卫实现位置
+backend/app/services/users/common.py:175:def _assert_last_admin_survives(db: Session, *, removed_user_id: int) -> None:
+backend/app/services/users/commands.py:19:    _assert_last_admin_survives,
+backend/app/services/users/commands.py:164:        _assert_last_admin_survives(db, removed_user_id=user.id)
+backend/app/services/users/commands.py:205:            _assert_last_admin_survives(db, removed_user_id=user.id)

@@ -19,12 +19,18 @@ export function DataPagination({
   page,
   pageSize,
   total,
+  visibleCount,
   className,
+  onNavigate,
 }: {
   page: number;
   pageSize: number;
   total: number;
+  /** 当前页实际行数；传入后底部文案改为「已显示 x / total 条记录」。 */
+  visibleCount?: number;
   className?: string;
+  /** 传入后由调用方接管翻页（需要过渡态时使用），不再内部改写 URL。 */
+  onNavigate?: (page: number) => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -32,6 +38,10 @@ export function DataPagination({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   function goTo(nextPage: number) {
+    if (onNavigate) {
+      onNavigate(nextPage);
+      return;
+    }
     const params = new URLSearchParams(searchParams.toString());
     if (nextPage <= 1) params.delete("page");
     else params.set("page", String(nextPage));
@@ -47,7 +57,9 @@ export function DataPagination({
       )}
     >
       <span className="text-[11px] text-text-faint">
-        共 {total.toLocaleString("zh-CN")} 条记录，第 {page} / {totalPages} 页
+        {visibleCount === undefined
+          ? `共 ${total.toLocaleString("zh-CN")} 条记录，第 ${page} / ${totalPages} 页`
+          : `已显示 ${visibleCount} / ${total.toLocaleString("zh-CN")} 条记录`}
       </span>
       <nav aria-label="分页" className="flex items-center gap-1">
         <button

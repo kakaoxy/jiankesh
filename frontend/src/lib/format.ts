@@ -1,0 +1,59 @@
+const TIME_ZONE = "Asia/Shanghai";
+
+const dateTimeFormatter = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+type DateTimeParts = {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+  minute: string;
+};
+
+function toParts(date: Date): DateTimeParts {
+  const parts = dateTimeFormatter.formatToParts(date);
+  const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  return {
+    year: pick("year"),
+    month: pick("month"),
+    day: pick("day"),
+    hour: pick("hour") === "24" ? "00" : pick("hour"),
+    minute: pick("minute"),
+  };
+}
+
+function dateKey(parts: DateTimeParts): string {
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+/**
+ * 最近登录时间按 Asia/Shanghai 渲染，避免浏览器时区漂移（阶段 3 §3.8）。
+ */
+export function formatLastLogin(value: string | null | undefined, now: Date = new Date()): string {
+  if (!value) return "未登录";
+  const target = new Date(value);
+  if (Number.isNaN(target.getTime())) return "未登录";
+
+  const targetParts = toParts(target);
+  const todayParts = toParts(now);
+  const yesterdayParts = toParts(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+
+  if (dateKey(targetParts) === dateKey(todayParts)) {
+    return `今日 ${targetParts.hour}:${targetParts.minute}`;
+  }
+  if (dateKey(targetParts) === dateKey(yesterdayParts)) {
+    return `昨日 ${targetParts.hour}:${targetParts.minute}`;
+  }
+  if (targetParts.year === todayParts.year) {
+    return `${targetParts.month}-${targetParts.day} ${targetParts.hour}:${targetParts.minute}`;
+  }
+  return `${targetParts.year}-${targetParts.month}-${targetParts.day}`;
+}

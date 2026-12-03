@@ -1,0 +1,28 @@
+# S3-F01 列表首屏：四个请求并行（2026-12-03）
+
+## 实现位置 frontend/src/app/(workspace)/system/users/page.tsx:88
+88:    : await Promise.all([
+89-        serverGet<PaginatedUsers>(`/users?${query.toString()}`),
+90-        serverGet<UserStats>("/users/stats"),
+91-        serverGet<DepartmentItem[]>("/departments"),
+92-        serverGet<AssignableRole[]>("/roles?scope=assignable"),
+93-      ]);
+94-
+
+## 页面 TTFB（带会话 Cookie，3 次）
+第 1 次: TTFB=0.069011s total=0.080905s status=200 bytes=116259
+第 2 次: TTFB=0.058566s total=0.064368s status=200 bytes=116259
+第 3 次: TTFB=0.058216s total=0.063301s status=200 bytes=116259
+
+## 匿名访问
+status=307 location=http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Fusers
+
+## 服务端取数、客户端不落存储
+page.tsx serverGet 调用数：4（四个请求 Promise.all 并行）
+users-client.tsx 中 localStorage/sessionStorage 出现次数：0
+0
+服务端渲染 HTML 中已含统计与首行数据：
+   2 已停用
+   1 已启用
+   3 待激活
+   1 用户总数

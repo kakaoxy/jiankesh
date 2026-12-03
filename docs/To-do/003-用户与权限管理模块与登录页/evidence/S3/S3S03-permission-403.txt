@@ -1,0 +1,20 @@
+# S3-S03 越权实测（acread：仅有 system.user.view）
+
+GET    /users                     -> 200 {"items":[{"id":48,"name":"部门验收员","account":"acdept","phone_masked":"139****6666
+GET    /users/stats               -> 200 {"total_users":48,"active_users":38,"disabled_users":6,"pending_users":4}
+GET    /users/1                   -> 200 {"id":1,"name":"陈知行","account":"admin","phone_masked":"138****0000","department":{"i
+POST   /users                     -> 403 {"code":40301,"message":"无访问权限","request_id":"req_bcb48bdadfa540b8bede566c898114
+PATCH  /users/1                   -> 403 {"code":40301,"message":"无访问权限","request_id":"req_4de95e45da1740248b237f1ce1cc38
+PUT    /users/1/roles             -> 403 {"code":40301,"message":"无访问权限","request_id":"req_5827a781b2b84d68b9a0850ae99463
+POST   /users/1/disable           -> 403 {"code":40301,"message":"无访问权限","request_id":"req_15cdf26484aa4f12a85ccb319dd2d6
+POST   /users/1/enable            -> 403 {"code":40301,"message":"无访问权限","request_id":"req_cfe29a34e93d40408a9fe804b84367
+POST   /users/1/reset-password    -> 403 {"code":40301,"message":"无访问权限","request_id":"req_01dd7fbc0162424eb618a305c0fdd1
+POST   /users/export              -> 403 {"code":40301,"message":"无访问权限","request_id":"req_d3be27704fd04645ab33125242df0e
+
+## 匿名 GET /users
+401 {"code":40101,"message":"未登录或登录已过期","request_id":"req_3b0b8d325e404e4987
+
+## 数据范围（acdept：角色 ac_dept data_scope=department，部门=销售中心 id 3）
+total = 16 | 部门集合 = ['销售中心']
+GET /users/1（运营中心用户）-> 403 {"code":40302,"message":"无数据权限","request_id":"req_48d99b44a7cf4b2986c7
+GET /users/stats -> {"total_users":16,"active_users":12,"disabled_users":2,"pending_users":2}

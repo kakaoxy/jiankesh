@@ -1,0 +1,165 @@
+# S3-S05 审计实测（2026-12-03，dev 库 jiankesh）
+
+## 各动作条数
+     action_code     | count 
+---------------------+-------
+ user.create         |     3
+ user.disable        |    12
+ user.enable         |     8
+ user.export         |     6
+ user.reset_password |     3
+ user.update         |     1
+(6 rows)
+
+## 最近 8 条用户操作（before/after 全文）
+-[ RECORD 1 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:09:58.061362+00
+actor_name     | 守门员
+action_code    | user.enable
+object_name    | 验收管理员
+result         | success
+detail_summary | 启用用户 验收管理员
+before_json    | {"status": "disabled"}
+after_json     | {"status": "active"}
+ip             | 127.0.0.1
+request_id     | req_1578f3334e2543838c1a4266ecb9f5ed
+-[ RECORD 2 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:09:58.041075+00
+actor_name     | 守门员
+action_code    | user.enable
+object_name    | 陈知行
+result         | success
+detail_summary | 启用用户 陈知行
+before_json    | {"status": "disabled"}
+after_json     | {"status": "active"}
+ip             | 127.0.0.1
+request_id     | req_83a3fec4b18b46b090daa7ea7ef416c2
+-[ RECORD 3 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:09:57.97982+00
+actor_name     | 守门员
+action_code    | user.disable
+object_name    | 验收管理员
+result         | success
+detail_summary | 停用用户 验收管理员
+before_json    | {"status": "active"}
+after_json     | {"status": "disabled"}
+ip             | 127.0.0.1
+request_id     | req_e7956cc067154f1a91863b384292c919
+-[ RECORD 4 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:09:57.958404+00
+actor_name     | 守门员
+action_code    | user.disable
+object_name    | 陈知行
+result         | success
+detail_summary | 停用用户 陈知行
+before_json    | {"status": "active"}
+after_json     | {"status": "disabled"}
+ip             | 127.0.0.1
+request_id     | req_4de9d72f9bb24013a65d75fe647ba1d6
+-[ RECORD 5 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:09:41.91586+00
+actor_name     | 验收管理员
+action_code    | user.export
+object_name    | 
+result         | success
+detail_summary | 导出用户名单 48 行
+before_json    | null
+after_json     | {"q": "", "role": "", "rows": 48, "status": "", "department": null}
+ip             | 127.0.0.1
+request_id     | req_02e89eb25a2648e685313780728f17b9
+-[ RECORD 6 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:08:04.627837+00
+actor_name     | 验收管理员
+action_code    | user.disable
+object_name    | =cmd|calc
+result         | success
+detail_summary | 停用用户 =cmd|calc
+before_json    | {"status": "active"}
+after_json     | {"status": "disabled"}
+ip             | 127.0.0.1
+request_id     | req_ac1d2da133894276b19dffd849d1e47b
+-[ RECORD 7 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:07:59.420184+00
+actor_name     | 守门员
+action_code    | user.enable
+object_name    | 验收管理员
+result         | success
+detail_summary | 启用用户 验收管理员
+before_json    | {"status": "disabled"}
+after_json     | {"status": "active"}
+ip             | 127.0.0.1
+request_id     | req_a3829536e9fc423787bce8be0c076187
+-[ RECORD 8 ]--+--------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:07:59.399538+00
+actor_name     | 守门员
+action_code    | user.enable
+object_name    | 陈知行
+result         | success
+detail_summary | 启用用户 陈知行
+before_json    | {"status": "disabled"}
+after_json     | {"status": "active"}
+ip             | 127.0.0.1
+request_id     | req_b651224b0604441a8b4080b02f1a5e87
+
+## 审计中是否出现密码明文 / 完整手机号 / password_hash（期望 0）
+     0
+
+
+## 审计表只追加（app_rw 授权）
+ grantee | privilege_type 
+---------+----------------
+ app_rw  | INSERT
+ app_rw  | SELECT
+(2 rows)
+
+
+## user.create / user.update / user.reset_password / user.export 明细（含 before/after）
+-[ RECORD 1 ]--+----------------------------------------------------------------------------------------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:09:41.91586+00
+actor_name     | 验收管理员
+action_code    | user.export
+object_name    | 
+detail_summary | 导出用户名单 48 行
+before_json    | null
+after_json     | {"q": "", "role": "", "rows": 48, "status": "", "department": null}
+-[ RECORD 2 ]--+----------------------------------------------------------------------------------------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:06:46.854048+00
+actor_name     | 验收管理员
+action_code    | user.export
+object_name    | 
+detail_summary | 导出用户名单 1 行
+before_json    | null
+after_json     | {"q": "acinject", "role": "", "rows": 1, "status": "", "department": null}
+-[ RECORD 3 ]--+----------------------------------------------------------------------------------------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:06:46.624102+00
+actor_name     | 验收管理员
+action_code    | user.create
+object_name    | =cmd|calc
+detail_summary | 新建用户 =cmd|calc
+before_json    | null
+after_json     | {"name": "=cmd|calc", "phone": "139****8881", "roles": ["sales"], "status": "active", "account": "acinject", "password": "***", "department_id": 1}
+-[ RECORD 4 ]--+----------------------------------------------------------------------------------------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:06:35.090633+00
+actor_name     | 验收管理员
+action_code    | user.export
+object_name    | 
+detail_summary | 导出用户名单 0 行
+before_json    | null
+after_json     | {"q": "acinject", "role": "", "rows": 0, "status": "", "department": null}
+-[ RECORD 5 ]--+----------------------------------------------------------------------------------------------------------------------------------------------------
+occurred_at    | 2026-12-03 14:06:29.722888+00
+actor_name     | 验收管理员
+action_code    | user.export
+object_name    | 
+detail_summary | 导出用户名单 46 行
+before_json    | null
+after_json     | {"q": "", "role": "", "rows": 46, "status": "", "department": null}
+-[ RECORD 6 ]--+----------------------------------------------------------------------------------------------------------------------------------------------------
+occurred_at    | 2026-12-03 13:38:12.790191+00
+actor_name     | 验收管理员
+action_code    | user.reset_password
+object_name    | 验收改名
+detail_summary | 重置密码 验收改名
+before_json    | null
+after_json     | {"password": "***"}
+

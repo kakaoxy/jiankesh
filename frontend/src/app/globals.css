@@ -452,3 +452,45 @@
   .login-visual { display: none; }
   .login-panel { min-height: 100vh; padding: 32px 20px; }
 }
+
+/* 用户管理工具栏：固定宽度对齐画板，≤960px 换行、<640px 全宽（阶段 3 §3.4）。 */
+.user-toolbar-search {
+  width: 258px;
+  flex: 0 0 auto;
+}
+
+.user-toolbar-role {
+  width: 124px;
+  flex: 0 0 auto;
+}
+
+.user-toolbar-status {
+  width: 112px;
+  flex: 0 0 auto;
+}
+
+.user-toolbar-department {
+  width: 132px;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 960px) {
+  .user-toolbar .user-toolbar-search,
+  .user-toolbar .user-toolbar-role,
+  .user-toolbar .user-toolbar-status,
+  .user-toolbar .user-toolbar-department {
+    width: auto;
+    flex: 1 1 132px;
+    min-width: 132px;
+  }
+}
+
+@media (max-width: 640px) {
+  .user-toolbar .user-toolbar-search,
+  .user-toolbar .user-toolbar-role,
+  .user-toolbar .user-toolbar-status,
+  .user-toolbar .user-toolbar-department {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}

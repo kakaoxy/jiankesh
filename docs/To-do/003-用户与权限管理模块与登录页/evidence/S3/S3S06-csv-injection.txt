@@ -1,0 +1,46 @@
+# S3-S06 CSV 注入防护实测（2026-12-03）
+
+## 测试用户：id 47，name='=cmd|calc'，account=acinject
+{"id":47,"name":"=cmd|calc","account":"acinject","phone_masked":"139****8881","department":{"id":1,"name":"运营中心"},"roles":[{"id":4,"code":"sales","name":"销售/报单人","data_scope":"self_s
+
+## 导出该用户（q=acinject）
+status=200
+原始字节（姓名单元格以 ' 开头）：
+0000120   **  **  录  **  **   ,  创  **  **  建  **  **  时  **  **  间
+0000140   **  **  \r  \n   '   =   c   m   d   |   c   a   l   c   ,   a
+0000160    c   i   n   j   e   c   t   ,   1   3   9   *   *   *   *   8
+0000200    8   8   1   ,  销  **  **  售  **  **   /  报  **  **  单  **
+
+文本形式：
+'=cmd|calc,acinject,139****8881,销售/报单人,本人及本人维护门店,运营中心,已停用,未登录,2026-12-03 22:06
+
+## 防护实现 backend/app/services/users/exports.py
+47:def _csv_cell(value: str) -> str:
+48-    text = value.replace("\r", " ").replace("\n", " ")
+49-    if text.startswith(("=", "+", "-", "@")):
+50-        return "'" + text
+51-    return text
+52-
+53-
+--
+91:                _csv_cell(user.name),
+92:                _csv_cell(user.account),
+93:                _csv_cell(mask_phone(user.phone)),
+94:                _csv_cell("、".join(role.name for role in user_roles)),
+95:                _csv_cell(scopes),
+96:                _csv_cell(departments.get(user.department_id, "")),
+97:                _csv_cell(STATUS_LABELS.get(user.status, user.status)),
+98:                _csv_cell(_format_last_login(user.last_login_at)),
+99:                _csv_cell(user.created_at.astimezone(SHANGHAI).strftime("%Y-%m-%d %H:%M")),
+100-            ]
+101-        )
+102-
+
+## 单测 backend/tests/test_users.py:445
+def test_export_neutralizes_formula_injection(client: TestClient, db: Session) -> None:
+    _admin_ready(db)
+    _new_user(db, user_id=11, name="=1+1", account="formula", phone="13600001111")
+    _login(client)
+    text = client.post(f"{USERS}/export", json={}, headers=ORIGIN).content.decode("utf-8")
+    assert "'=1+1" in text
+

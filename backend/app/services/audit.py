@@ -26,6 +26,8 @@ def record_audit(
     object_id: str | None = None,
     object_name: str | None = None,
     sensitive: bool | None = None,
+    before: dict[str, object] | None = None,
+    after: dict[str, object] | None = None,
 ) -> None:
     """写入审计日志（只 add 不 commit，由业务 Service 统一提交事务）。"""
     meta = AUDIT_ACTIONS.get(action_code)
@@ -56,5 +58,7 @@ def record_audit(
             failure_reason=failure_reason,
             detail_summary=detail_summary,
             request_id=request_id,
+            before_json=before,
+            after_json=after,
         )
     )

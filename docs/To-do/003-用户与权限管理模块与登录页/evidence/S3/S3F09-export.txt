@@ -1,0 +1,26 @@
+# S3-F09 导出 CSV 实测（2026-12-03）
+
+## 响应头
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 14:10:19 GMT
+server: uvicorn
+content-disposition: attachment; filename="users_20261203_2210.csv"
+x-export-rows: 38
+content-length: 4396
+content-type: text/csv; charset=utf-8
+access-control-allow-credentials: true
+access-control-allow-origin: http://127.0.0.1:3000
+vary: Origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+
+## 带筛选（status=active）的行数与表头
+行数（含表头）:       39
+﻿姓名,登录账号,手机号,角色,数据范围,归属部门,状态,最近登录,创建时间
+部门验收员,acdept,139****6666,部门验收,本部门及下属,销售中心,启用,今日 22:09,2026-12-03 22:08
+
+## 前 3 字节（UTF-8 BOM EF BB BF）
+           ef  bb  bf                                                    
+
+
+## 后端 10,000 行上限
