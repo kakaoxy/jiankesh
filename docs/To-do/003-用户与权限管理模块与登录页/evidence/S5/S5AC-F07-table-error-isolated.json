@@ -1,0 +1,12 @@
+{"width":1440,"height":900,"port":9425,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3000},
+{"goto":"http://127.0.0.1:3000/system/audit?module=xxx"},
+{"wait":2500},
+{"eval":"(() => { const body=document.body.innerText.replace(/\\s+/g,' '); const cards=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).borderRadius==='10px'&&d.getBoundingClientRect().height>60&&d.getBoundingClientRect().height<110).slice(0,3).map(c=>c.textContent.replace(/\\s+/g,' ').trim()); return JSON.stringify({cards:cards,tableErr:body.includes('加载失败，请稍后重试'),statsErr:body.includes('统计加载失败'),thead:!!document.querySelector('thead th'),readonly:body.includes('日志不可编辑或删除'),exportDisabled:[...document.querySelectorAll('button')].filter(b=>b.textContent.includes('导出')).map(b=>b.disabled)}); })()"},
+{"shot":"S5AC-F07-table-error-isolated.png"}
+]}

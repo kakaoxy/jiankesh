@@ -1,0 +1,16 @@
+{"width":1440,"height":900,"port":9417,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":2500},
+{"goto":"http://127.0.0.1:3000/system/audit?from=2026-11-28&to=2026-12-04&page=10"},
+{"waitFor":"tbody tr"},{"wait":2500},
+{"eval":"(() => { const rows=[...document.querySelectorAll('tbody tr')]; const r=rows.find(x=>x.textContent.includes('失败')); if(!r) return 'nofail'; const b=[...r.querySelectorAll('button')].find(x=>x.textContent.trim()==='查看'); b.setAttribute('data-s5ac','view'); b.click(); return 'ok'; })()"},
+{"wait":2000},
+{"eval":"(() => { const d=document.querySelector('[role=dialog]'); if(!d) return 'nodialog'; const g=[...d.querySelectorAll('h3')].map(h=>h.textContent.trim()); const reds=[...d.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e).color;return c==='rgb(163, 0, 27)'||c==='rgb(204, 0, 0)'||c==='rgb(153, 0, 0)';}).slice(0,5).map(e=>({t:e.textContent.trim().slice(0,30),c:getComputedStyle(e).color})); return JSON.stringify({groups:g,txt:d.textContent.replace(/\\s+/g,' ').slice(0,420),reds:reds}); })()"},
+{"shot":"S5AC-V05-failure-drawer.png"},
+{"key":"Escape"},{"wait":900},
+{"eval":"(() => { const a=document.activeElement; return JSON.stringify({open:!!document.querySelector('[role=dialog]'),tag:a.tagName,text:(a.textContent||'').trim().slice(0,12),isView:a.getAttribute('data-s5ac')}); })()"}
+]}

@@ -1,0 +1,73 @@
+{
+ "width": 1440,
+ "height": 900,
+ "port": 9413,
+ "steps": [
+  {
+   "goto": "http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"
+  },
+  {
+   "waitFor": "input#login-account"
+  },
+  {
+   "type": {
+    "selector": "input#login-account",
+    "text": "ops01"
+   }
+  },
+  {
+   "type": {
+    "selector": "input#login-password",
+    "text": "Ops@123456"
+   }
+  },
+  {
+   "click": "button[type=submit]"
+  },
+  {
+   "wait": 2000
+  },
+  {
+   "goto": "http://127.0.0.1:3000/system/audit?from=2026-11-28&to=2026-12-04&page=9"
+  },
+  {
+   "waitFor": "table"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "eval": "(() => { const row=[...document.querySelectorAll('tbody tr')].find(r=>r.textContent.includes('失败')); if(!row) return 'nofail'; row.querySelector('button').click(); return 'opened'; })()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "(() => { const dlg=document.querySelector('[role=\"dialog\"]'); const secs=[...dlg.querySelectorAll('h3')].map(h=>h.textContent.trim()); return JSON.stringify({sections:secs, text:dlg.textContent.replace(/\\s+/g,' ').slice(0,500), hasFailReason: dlg.textContent.includes('对象不存在')}); })()"
+  },
+  {
+   "shot": "S5AC-F04-failure-drawer.png"
+  },
+  {
+   "key": "Escape"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "goto": "http://127.0.0.1:3000/system/audit?from=2026-11-28&to=2026-12-04&operator=zzzz"
+  },
+  {
+   "waitFor": "table"
+  },
+  {
+   "wait": 2000
+  },
+  {
+   "eval": "(() => JSON.stringify({emptyText:document.body.innerText.match(/暂无操作日志[\\s\\S]{0,30}/)?.[0].replace(/\\s+/g,' '), clearBtn:[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='清除筛选'), rows:document.querySelectorAll('tbody tr').length, theadStill: !!document.querySelector('thead th'), pgn:[...document.querySelectorAll('div')].find(d=>d.textContent.startsWith('显示'))?.textContent.replace(/\\s+/g,' ')}))()"
+  },
+  {
+   "shot": "S5AC-F07-empty-filtered.png"
+  }
+ ]
+}

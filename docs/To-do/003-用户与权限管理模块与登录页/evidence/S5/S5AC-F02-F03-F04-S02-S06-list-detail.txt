@@ -1,0 +1,26 @@
+### S5AC 列表/详情/边界 API 实测
+--- 保留期收窄：from=2025-01-01 且 to=2026-12-04 应 422（>180 天），改用 from 早于保留期但跨度<180
+200 {"items":[],"total":0,"page":1,"page_size":9}
+--- 180 天整（2026-06-08~2026-12-04）total
+total= 351 page_size= 1 page= 1
+--- 181 天（2026-06-07~2026-12-04）
+422 {"code":42201,"message":"时间范围不能超过 180 天","request_id":"req_2bea707d4ac04
+--- page_size 上限 100 / 越界页
+page_size= 100 items= 100
+page= 99999 items= 0 total= 213
+--- 末页行数（真实数据）
+total=213 last_page=24
+last page items= 6 first_id= 105 last_id= 110
+--- 筛选组合：module=用户管理&action=user.create&object=JK
+total= 20 mods= ['用户管理'] acts= ['user.create']
+--- 详情 diff（含敏感字段 ***）
+detail id=282
+action= 修改权限 result= success sensitive= True
+field_labels= {"added": "新增权限", "removed": "移除权限", "data_scope": "数据范围", "granted_count": "权限数量"}
+before_keys= ['added', 'data_scope', 'granted_count', 'removed']
+after_keys= ['added', 'data_scope', 'granted_count', 'removed']
+request_id= req_d35e1098a8194766979dd5a5cca6b3af ua= Mozilla/5.0 (Macintosh; Intel Mac OS X 1
+--- 详情：敏感值 *** 抽样（用户类日志）
+user.create id=276
+{"name": "端到端验收", "phone": "***", "roles": ["admin"], "status": "active", "account": "e2e16799624", "password": "***", "department_id": 1}
+labels= {"name": "姓名", "phone": "手机号", "roles": "角色", "status": "状态", "account": "登录账号", "password": "密码", "department_id": "归属部门"}

@@ -1,0 +1,50 @@
+S5 验收期缺陷修复记录（S5AC）
+日期：2026-12-04  验收人：s5-accept
+环境：前端 http://127.0.0.1:3000  后端 http://127.0.0.1:8000  PG jiankesh-db-1(5433)
+登录：http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit  ops01 / Ops@123456
+
+DEF-01 筛选区「查询/重置」字号与内边距不符 §3.4（S5-V02）
+  规格/画板：查询 11.5px/600 padding 0 14px；重置 11.5px/600 padding 0 11px
+             （docs/To-do/.../05-操作日志.md §3.4；designs/user-permission/project/Audit.dc.html:202-203）
+  修复前实测：查询 12px/600 padding 0px 14px 宽 52；重置 12px/600 padding 0px 14px 宽 54
+  原因：frontend/src/components/custom/audit/audit-filters.tsx 未覆盖字号，继承
+        frontend/src/components/custom/action-button.tsx 的 text-xs(12px) 与 size.sm 的 px-[14px]
+  修复：audit-filters.tsx 查询按钮加 className="text-[11.5px]"；重置按钮加 className="px-[11px] text-[11.5px]"
+        （仅覆盖本页，不改共享组件，避免波及 S3/S4 页面）
+  修复后实测：查询 11.5px/600 padding 0px 14px 宽 51 高 34；重置 11.5px/600 padding 0px 11px 宽 47 高 34
+  复验证据：S5AC-FIX-reset-default.png；S5AC-FIX1-result.json（failures 0，consoleErrors 空）
+
+DEF-02 「重置」未回到默认近 7 天，仍保留自定义时间范围（S5-F02 / §3.4、§6.2）
+  规格：重置 → 清空条件并立即请求默认近 7 天
+  修复前实测：从 ?from=2026-06-08&to=2026-12-04&module=角色权限（range=custom，共 46 条）点重置
+             → URL ?from=2026-06-08&to=2026-12-04，range 仍 custom，共 46→352 条（仅清模块）
+  原因：frontend/src/app/(workspace)/system/audit/audit-client.tsx 的 onReset 传
+        { from: props.filters.from, to: props.filters.to, ... }
+  修复：onReset 改为 { from: "", to: "", operator: "", module: "", action: "", object: "" }，page 1；
+        空态「清除筛选」按钮同步改为清空六项
+  修复后实测：重置后 url=""、range=7d、module=""、共 236 条记录（即时请求默认范围）
+  复验证据：S5AC-FIX-reset-default.png；S5AC-FIX1-result.json；
+            S5AC-F07-after-clear-filter.png；S5AC-FIX2-result.json
+
+DEF-03 空态文案分支为死代码，默认范围永不显示「近 7 天暂无操作日志」（S5-F07 / §3.9）
+  规格：默认近 7 天无数据 → 「近 7 天暂无操作日志」；有筛选 → 「调整时间范围或筛选条件」+ 清除筛选
+  原因：filtersActive = Object.values(props.filters).some(Boolean)，而 filters.from/to 恒有服务端默认值
+        → 永远 true
+  修复：audit-client.tsx 改为
+        const filtersActive = props.range !== "7d" ||
+          Boolean(props.filters.operator || props.filters.module || props.filters.action || props.filters.object);
+  修复后实测：?page=999（默认 7d 无筛选）→ 出现「近 7 天暂无操作日志」，无「清除筛选」按钮；
+             ?operator=zzzz → 「暂无操作日志 / 调整时间范围或筛选条件」+ 清除筛选按钮
+  复验证据：S5AC-F07-empty-default-range.png；S5AC-FIX3-result.json；
+            S5AC-F07-empty-filtered-after-fix.png；S5AC-FIX2-result.json
+
+修复后门禁（frontend）：
+  pnpm exec tsc --noEmit  → exit 0，无输出
+  pnpm lint               → 0 error，1 warning（frontend/e2e/security.spec.ts:3 expectToast 未使用，属工作区既有未跟踪文件）
+  pnpm test               → tests 8 / pass 8 / fail 0（未改动任何断言或用例）
+回归复验（未受影响项）：
+  模块联动 角色权限 → 动作 5 项；查询后 URL 带 module、共 25 条、9 行模块全为角色权限（S5AC-F02-module-filter-after-fix.png）
+  自定义范围倒置 → role=alert「结束日期不能早于开始日期」，URL 不变（S5AC-F02-invalid-range-after-fix.png）
+  超 180 天 → 「时间范围最多 180 天」，URL 不变（同上场景）
+  180 天整 → 无 alert、共 46 条（S5AC-F02-custom-180-ok-after-fix.png）
+  详情抽屉 → 480px、标题「日志详情」、Esc 关闭（S5AC-V05-focus-return-after-fix.png）

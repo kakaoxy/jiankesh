@@ -1,0 +1,13 @@
+{"width":1440,"height":900,"port":9424,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3000},
+{"eval":"(() => { const a=[...document.querySelectorAll('a')].find(x=>x.href.includes('/system/audit')); a.setAttribute('data-s5ac','nav'); return 'found'; })()"},
+{"eval":"(() => { const a=document.querySelector('a[data-s5ac=nav]'); a.click(); return 'clicked'; })()"},
+{"wait":60},
+{"eval":"(() => { const busy=document.querySelector('[aria-busy=true]'); return JSON.stringify({busy:!!busy,skelRows:busy?busy.querySelectorAll('tbody tr').length:0,stats:busy?busy.querySelectorAll('.rounded-\\\\[10px\\\\]').length:0,text:busy?busy.textContent.trim().slice(0,20):null}); })()"},
+{"shot":"S5AC-F07-loading-skeleton.png"}
+]}

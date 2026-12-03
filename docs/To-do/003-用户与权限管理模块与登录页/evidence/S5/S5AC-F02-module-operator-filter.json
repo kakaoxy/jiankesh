@@ -1,0 +1,23 @@
+{"width":1440,"height":900,"port":9443,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3500},
+{"goto":"http://127.0.0.1:3000/system/audit"},
+{"waitFor":"tbody tr"},{"wait":1500},
+{"eval":"(() => { const sel=document.querySelector('select'); const card=sel.closest('div[class*=rounded]')||sel.parentElement.parentElement.parentElement; const cs=getComputedStyle(card); const r=card.getBoundingClientRect(); const ctl=[...document.querySelectorAll('select,input,button')].filter(e=>e.getBoundingClientRect().height>=30&&e.getBoundingClientRect().height<=40&&e.getBoundingClientRect().width>40).slice(0,8).map(e=>{const b=e.getBoundingClientRect();const c=getComputedStyle(e);return {t:(e.textContent||e.placeholder||e.tagName).trim().slice(0,8),x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height),fs:c.fontSize,fw:c.fontWeight,bg:c.backgroundColor,bd:c.borderColor,br:c.borderRadius,pl:c.paddingLeft};}); return JSON.stringify({card:{x:r.x,y:r.y,w:r.width,h:r.height,br:cs.borderRadius,bd:cs.borderColor,bg:cs.backgroundColor},ctl:ctl,rangeOpts:[...document.querySelectorAll('select')][0]?[...[...document.querySelectorAll('select')][0].options].map(o=>o.text):null,moduleOpts:[...document.querySelectorAll('select')][1]?[...[...document.querySelectorAll('select')][1].options].map(o=>o.text):null,actionCount:[...document.querySelectorAll('select')][2]?[...document.querySelectorAll('select')][2].options.length:null}); })()"},
+{"shot":"S5AC-V02-filter-bar-1440x900.png"},
+{"eval":"(() => { const s=[...document.querySelectorAll('select')]; const ev=new Event('change',{bubbles:true}); s[1].value='role'; s[1].dispatchEvent(ev); return 'set'; })()"},
+{"wait":600},
+{"eval":"(() => { const s=[...document.querySelectorAll('select')]; return JSON.stringify({module:s[1].value,actionOpts:[...s[2].options].map(o=>o.text)}); })()"},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='查询'); b.click(); return 'q'; })()"},
+{"wait":3000},
+{"eval":"(() => { const rows=[...document.querySelectorAll('tbody tr')]; const pager=[...document.querySelectorAll('div')].find(d=>d.textContent.startsWith('显示')); return JSON.stringify({url:location.search,pager:pager?pager.textContent.replace(/\\s+/g,' '):null,rows:rows.length,modules:[...new Set(rows.map(r=>r.children[2]?r.children[2].textContent.trim():''))]}); })()"},
+{"shot":"S5AC-F02-module-filter-1440x900.png"},
+{"goto":"http://127.0.0.1:3000/system/audit?operator=%E9%AA%8C%E6%94%B6%E7%AE%A1%E7%90%86%E5%91%98"},
+{"waitFor":"tbody tr"},{"wait":2000},
+{"eval":"(() => { const rows=[...document.querySelectorAll('tbody tr')]; const pager=[...document.querySelectorAll('div')].find(d=>d.textContent.startsWith('显示')); return JSON.stringify({pager:pager?pager.textContent.replace(/\\s+/g,' '):null,operators:[...new Set(rows.map(r=>r.children[1]?r.children[1].textContent.trim():''))]}); })()"},
+{"shot":"S5AC-F02-operator-filter-1440x900.png"}
+]}

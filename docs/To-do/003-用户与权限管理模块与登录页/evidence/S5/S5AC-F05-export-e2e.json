@@ -1,0 +1,18 @@
+{"width":1440,"height":900,"port":9449,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3500},
+{"goto":"http://127.0.0.1:3000/system/audit?from=2026-11-05&to=2026-12-04"},
+{"waitFor":"tbody tr"},{"wait":2000},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='导出日志'); b.click(); return 'clicked'; })()"},
+{"wait":900},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('导出')); return JSON.stringify({text:b.textContent.trim(),disabled:b.disabled,aria:b.getAttribute('aria-live')}); })()"},
+{"shot":"S5AC-F05-export-running-1440x900.png"},
+{"wait":6000},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('导出')); const toast=[...document.querySelectorAll('[role=status]')].map(t=>t.textContent.replace(/\\s+/g,' ').trim()); return JSON.stringify({text:b.textContent.trim(),disabled:b.disabled,toast:toast}); })()"},
+{"network":"audit-logs/export"},
+{"shot":"S5AC-F05-export-done-1440x900.png"}
+]}

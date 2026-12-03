@@ -1,0 +1,16 @@
+### S5AC 导出任务状态机 / 归属 / 过期 / 429
+task=8628c1eb-b85c-4f3d-a371-c8aeaa93935a
+poll#1 completed /api/v1/audit-logs/export/8628c1eb-b85c-4f3d-a371-c8aeaa93935a/download
+--- 归属校验: ops01 任务由 chenzx 访问
+chenzx poll -> 404 {"code":40401,"message":"导出任务不存在","request_id":"req_83cd0f6e34f8406aa542dc74bc142d7a"}
+chenzx download -> 404 {"code":40401,"message":"导出任务不存在","request_id":"req_648f81ce38d543d6b98b998c
+ops01 download -> 200 bytes=23961
+--- 过期任务下载 (410)
+expired task=8628c1eb-b85c-4f3d-a371-c8aeaa93935a
+UPDATE 1
+download expired -> 410 {"code":41001,"message":"导出文件已过期，请重新导出","request_id":"req_555ec78037cc4270b6e7e0601a6d720b"}
+不存在的任务 -> 404 {"code":40401,"message":"导出任务不存在","request_id":"req_9403570ac7fc4df2ad25588510d1e443"}
+--- CSV 头部/行数
+efbbbf <- BOM
+﻿日志ID,操作时间,操作人,模块,动作,对象,IP,结果,详情摘要
+lines=     182

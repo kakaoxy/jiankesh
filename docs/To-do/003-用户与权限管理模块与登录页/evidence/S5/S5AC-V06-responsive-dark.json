@@ -1,0 +1,23 @@
+{"width":1440,"height":900,"port":9442,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3500},
+{"goto":"http://127.0.0.1:3000/system/audit"},
+{"waitFor":"tbody tr"},{"wait":1500},
+{"viewport":{"width":1280,"height":900}},{"wait":900},
+{"eval":"(() => { const ctl=[...document.querySelectorAll('button,select,input')].filter(e=>e.getBoundingClientRect().width>40&&e.getBoundingClientRect().height>=30&&e.getBoundingClientRect().height<=40).slice(0,8); const wrap=document.querySelector('table').parentElement; return JSON.stringify({w:innerWidth,ctlY:[...new Set(ctl.map(e=>Math.round(e.getBoundingClientRect().y)))],docW:document.documentElement.scrollWidth,wrapClient:wrap.clientWidth,wrapScroll:wrap.scrollWidth}); })()"},
+{"shot":"S5AC-V06-1280x900.png"},
+{"viewport":{"width":960,"height":900}},{"wait":900},
+{"eval":"(() => { const ctl=[...document.querySelectorAll('button,select,input')].filter(e=>e.getBoundingClientRect().width>40&&e.getBoundingClientRect().height>=30&&e.getBoundingClientRect().height<=40).slice(0,8); const wrap=document.querySelector('table').parentElement; const nav=document.querySelector('aside,nav'); return JSON.stringify({w:innerWidth,ctlY:[...new Set(ctl.map(e=>Math.round(e.getBoundingClientRect().y)))],docW:document.documentElement.scrollWidth,wrapClient:wrap.clientWidth,wrapScroll:wrap.scrollWidth,asideW:nav?Math.round(nav.getBoundingClientRect().width):null}); })()"},
+{"shot":"S5AC-V06-960x900.png"},
+{"viewport":{"width":820,"height":900}},{"wait":900},
+{"eval":"(() => { const ctl=[...document.querySelectorAll('button,select,input')].filter(e=>e.getBoundingClientRect().width>40&&e.getBoundingClientRect().height>=30&&e.getBoundingClientRect().height<=40).slice(0,8); const wrap=document.querySelector('table').parentElement; return JSON.stringify({w:innerWidth,ctl:ctl.map(e=>({t:(e.textContent||e.placeholder||'').trim().slice(0,6),x:Math.round(e.getBoundingClientRect().x),y:Math.round(e.getBoundingClientRect().y),w:Math.round(e.getBoundingClientRect().width)})),docW:document.documentElement.scrollWidth,wrapClient:wrap.clientWidth,wrapScroll:wrap.scrollWidth}); })()"},
+{"shot":"S5AC-V06-820x900.png"},
+{"viewport":{"width":1440,"height":900}},{"wait":800},
+{"eval":"(() => { document.documentElement.classList.add('dark'); return 'dark'; })()"},{"wait":700},
+{"eval":"(() => { const q=s=>document.querySelector(s); const h1=q('h1'); const th=q('thead th'); const td=q('tbody td'); const cs=e=>e?getComputedStyle(e):{}; return JSON.stringify({bodyBg:cs(document.body).backgroundColor,h1C:cs(h1).color,h1Fs:cs(h1).fontSize,thBg:cs(q('thead tr')).backgroundColor,thC:cs(th).color,tdC:cs(td).color,tdFs:cs(td).fontSize}); })()"},
+{"shot":"S5AC-V06-dark-1440x900.png"}
+]}

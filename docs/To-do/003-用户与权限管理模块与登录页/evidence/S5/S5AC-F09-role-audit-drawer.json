@@ -1,0 +1,15 @@
+{"width":1440,"height":900,"port":9450,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Froles"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3500},
+{"goto":"http://127.0.0.1:3000/system/roles"},
+{"waitFor":"tbody tr"},{"wait":2000},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='变更记录'); if(!b) return JSON.stringify({found:false,btns:[...document.querySelectorAll('button')].map(x=>x.textContent.trim()).slice(0,10)}); b.click(); return 'clicked'; })()"},
+{"wait":2500},
+{"eval":"(() => { const d=[...document.querySelectorAll('[role=dialog]')]; const t=d.map(x=>x.textContent.replace(/\\s+/g,' ').slice(0,300)); const items=[...document.querySelectorAll('[role=dialog] li')].map(li=>li.textContent.replace(/\\s+/g,' ').trim()); return JSON.stringify({dialogs:d.length,width:d[0]?Math.round(d[0].getBoundingClientRect().width):null,items:items.length,first:items.slice(0,3),text:t[0]?t[0].slice(0,120):null}); })()"},
+{"network":"module="},
+{"shot":"S5AC-F09-role-audit-drawer-1440x900.png"}
+]}

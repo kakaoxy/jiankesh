@@ -1,0 +1,15 @@
+{"width":1440,"height":900,"port":9447,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"acaudit"}},
+{"type":{"selector":"input#login-password","text":"AcAudit@12345"}},
+{"click":"button[type=submit]"},
+{"wait":4000},
+{"goto":"http://127.0.0.1:3000/system/audit"},
+{"waitFor":"tbody tr"},{"wait":2500},
+{"eval":"(() => { const btns=[...document.querySelectorAll('button')].map(b=>b.textContent.trim()); const rows=[...document.querySelectorAll('tbody tr')]; const ipIdx=5; const ips=rows.map(r=>r.children[ipIdx]?r.children[ipIdx].textContent.trim():null); const pill=[...document.querySelectorAll('span,div')].find(e=>e.textContent.trim()==='保留 180 天'&&e.getBoundingClientRect().height<50&&e.getBoundingClientRect().height>20); return JSON.stringify({hasExport:btns.includes('导出日志'),btns:btns.slice(0,12),ips:ips.slice(0,4),pill:pill?pill.textContent.trim():null}); })()"},
+{"shot":"S5AC-F08-acaudit-no-export-1440x900.png"},
+{"click":"tbody tr:nth-child(1) button"},{"wait":1800},
+{"eval":"(() => { const d=document.querySelector('[role=dialog]'); const t=d?d.textContent.replace(/\\s+/g,' '):''; return JSON.stringify({open:!!d,hasIP:/IP\\s*—/.test(t),hasMasked:/\\*\\*\\*/.test(t),snippet:t.slice(0,240)}); })()"},
+{"shot":"S5AC-S03-acaudit-ip-masked-detail.png"}
+]}

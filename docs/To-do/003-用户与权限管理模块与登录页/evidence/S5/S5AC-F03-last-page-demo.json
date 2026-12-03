@@ -1,0 +1,15 @@
+{"width":1440,"height":900,"port":9423,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3000},
+{"goto":"http://127.0.0.1:3000/system/audit?demo=1&page=28"},
+{"waitFor":"tbody tr"},{"wait":2000},
+{"eval":"(() => { const p=[...document.querySelectorAll('div')].find(d=>d.textContent.startsWith('显示')); const rows=document.querySelectorAll('tbody tr').length; const cur=[...document.querySelectorAll('button')].filter(b=>getComputedStyle(b).backgroundColor==='rgb(255, 241, 241)').map(b=>b.textContent.trim()); return JSON.stringify({pager:p?p.textContent.replace(/\\s+/g,' '):null,rows:rows,current:cur,url:location.search}); })()"},
+{"shot":"S5AC-F03-last-page-28-demo.png"},
+{"goto":"http://127.0.0.1:3000/system/audit?demo=1&page=2&module=%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86"},
+{"waitFor":"tbody tr"},{"wait":2000},
+{"eval":"(() => { const p=[...document.querySelectorAll('div')].find(d=>d.textContent.startsWith('显示')); const mods=[...document.querySelectorAll('tbody tr td:nth-child(3)')].map(t=>t.textContent.trim()); return JSON.stringify({pager:p?p.textContent.replace(/\\s+/g,' '):null,mods:mods,url:location.search}); })()"}
+]}

@@ -1,0 +1,35 @@
+### S5AC 环境: 2026-12-03T16:58:46Z  backend=http://127.0.0.1:8000/api/v1
+--- 1) S02 PII: 明文手机号/身份证/密码 扫描（before/after/detail_summary/user_agent）
+plain_phone_rows=0
+plain_idcard_rows=0
+masked_phone_rows=2
+password_star_rows=7
+--- 2) S01 只读: app_rw 对 audit_logs 的权限
+sel=true ins=true upd=false del=false
+--- 3) S06/参数校验 矩阵（HTTP 状态 + code/message）
+list?from=2025-01-01&to=2026-12-04 -> 422 {"code":42201,"message":"时间范围不能超过 180 天","request_id":"req_64a454dbc0e847a582c2db94c31a30a7"}
+list?from=2026-12-04&to=2026-11-01 -> 422 {"code":42201,"message":"开始日期不能晚于结束日期","request_id":"req_16893880592842bf821e146f53577c81"}
+list?module=xxx -> 422 {"code":42201,"message":"模块不合法","request_id":"req_52b45f0ac83743b68abc47ab5e75a4d6"}
+list?action=nope -> 422 {"code":42201,"message":"动作不合法","request_id":"req_af94bf1580fd445b97fcb64fd214fc5d"}
+list?from=2026-06-08&to=2026-12-04 -> 200 {"items":[{"id":349,"occurred_at":"2026-12-03T16:58:11.631796Z","actor":{"id":37,"name":"验收管理员","account":"ops
+stats?range=7d -> 422 {"code":42201,"message":"不支持的时间范围","request_id":"req_51d18e76abce4913b35bc5c950d1c1d
+detail/99999999 -> 404 {"code":40401,"message":"日志不存在或已过保留期","request_id":"req_f4da576b75324899abd2e7
+export 365d -> 422 {"code":42201,"message":"时间范围不能超过 180 天","request_id":"req_732fce1ddd9e4730bd32917
+anon list -> 401 {"code":40101,"message":"未登录或登录已过期","request_id":"req_f8e0f9fb
+sales01 list -> 403 {"code":40301,"message":"无访问权限","request_id":"req_d323fdbd360442c1b4b1
+acread list -> 403 {"code":40301,"message":"无访问权限","request_id":"req_48d9b6ba05a74995a943
+acaudit list -> 200 {"items":[{"id":349,"occurred_at":"2026-12-03T16:58:11.631796Z","actor":{"id":37
+acaudit export -> 403 {"code":40301,"message":"无访问权限","request_id":"req_802eaf657645459dbfff
+--- 4) S03 IP 脱敏（同一条日志，admin vs 只读）
+admin id=349 ip='127.0.0.1'
+audit-ro id=349 ip=None
+--- 5) F01 统计
+{"today_operations":149,"today_delta_percent":null,"sensitive_today":27,"sensitive_7d":49,"failed_today":25}
+--- 6) 导出任务表最近 3 条
+15f91f0e-7f26-49db-8729-77569278c236 user=37 completed rows=179 size=23572 exp=12-10 16:58 tmp/audit-exports/audit_logs_20261204_0058_07934e36.csv
+4dd809cf-20cc-47a7-9720-e1a51e555b77 user=37 completed rows=178 size=23375 exp=12-10 16:58 tmp/audit-exports/audit_logs_20261204_0058_aacc069e.csv
+9bcc258e-c23b-4f2a-9937-5c0c1191860b user=37 completed rows=177 size=23178 exp=12-10 16:58 tmp/audit-exports/audit_logs_20261204_0058_e9284769.csv
+--- 7) 导出自身写审计
+349 | audit.export | 系统管理 | 操作日志（2026-12-03 至 2026-12-04） | 导出操作日志 178 行（2026-12-03 至 2026-12-04） | success
+348 | audit.export | 系统管理 | 操作日志（2026-12-03 至 2026-12-04） | 导出操作日志 177 行（2026-12-03 至 2026-12-04） | success
+347 | audit.export | 系统管理 | 操作日志（2026-12-03 至 2026-12-04） | 导出操作日志 176 行（2026-12-03 至 2026-12-04） | success

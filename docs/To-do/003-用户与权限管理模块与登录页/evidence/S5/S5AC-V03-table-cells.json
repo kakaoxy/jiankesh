@@ -1,0 +1,55 @@
+{
+ "width": 1440,
+ "height": 900,
+ "port": 9411,
+ "steps": [
+  {
+   "goto": "http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"
+  },
+  {
+   "waitFor": "input#login-account"
+  },
+  {
+   "type": {
+    "selector": "input#login-account",
+    "text": "ops01"
+   }
+  },
+  {
+   "type": {
+    "selector": "input#login-password",
+    "text": "Ops@123456"
+   }
+  },
+  {
+   "click": "button[type=submit]"
+  },
+  {
+   "waitFor": "table"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "(() => {\n const cs=(el)=>{const s=getComputedStyle(el);return {fs:s.fontSize,fw:s.fontWeight,color:s.color,bg:s.backgroundColor,ff:s.fontFamily.slice(0,20)};};\n const t=document.querySelector('table');\n const ths=[...t.querySelectorAll('thead th')].map(x=>({t:x.textContent.trim(),...cs(x)}));\n const row=t.querySelector('tbody tr');\n const tds=[...row.children].map(x=>({...cs(x), html:x.innerHTML.slice(0,120)}));\n return JSON.stringify({thH:Math.round(t.querySelector('thead tr').getBoundingClientRect().height), ths, rowH:Math.round(row.getBoundingClientRect().height), tds});\n})()"
+  },
+  {
+   "eval": "(() => {\n const rows=[...document.querySelectorAll('tbody tr')];\n const failed=rows.find(r=>r.textContent.includes('失败'));\n const sens=rows.find(r=>r.querySelector('span')?.textContent==='敏感');\n const info=(el)=>{if(!el) return null; const s=getComputedStyle(el); return {bg:s.backgroundColor,fs:s.fontSize,fw:s.fontWeight,color:s.color,text:el.textContent.trim().slice(0,20)};};\n const sensTag=sens? [...sens.querySelectorAll('span')].find(x=>x.textContent.trim()==='敏感'):null;\n return JSON.stringify({failedRow:info(failed), failedBadge: failed? [...failed.querySelectorAll('span')].map(x=>info(x)).filter(x=>x.text.length<6).slice(0,4):null, sensTag:info(sensTag), sensRow:info(sens)});\n})()"
+  },
+  {
+   "shot": "S5AC-V03-table-states-1440x900.png"
+  },
+  {
+   "eval": "(() => { const i=document.querySelector('[aria-label=\"操作人\"]'); const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; set.call(i,'日志只读'); i.dispatchEvent(new Event('input',{bubbles:true})); const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='查询'); b.click(); return 'q'; })()"
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "eval": "(() => JSON.stringify({url:location.search, rows:document.querySelectorAll('tbody tr').length, actors:[...new Set([...document.querySelectorAll('tbody tr')].map(r=>r.children[1]?.textContent.trim()))], total:document.querySelector('nav[aria-label=\"分页\"]')?.parentElement.querySelector('span')?.textContent.replace(/\\s+/g,' ')}))()"
+  },
+  {
+   "shot": "S5AC-F02-operator-only.png"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{"width":1440,"height":900,"port":9448,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"acread"}},
+{"type":{"selector":"input#login-password","text":"AcRead@12345"}},
+{"click":"button[type=submit]"},
+{"wait":4000},
+{"goto":"http://127.0.0.1:3000/system/audit"},
+{"wait":3000},
+{"eval":"(() => { const h1=document.querySelector('h1'); return JSON.stringify({path:location.pathname,h1:h1?h1.textContent:null,body:document.body.innerText.replace(/\\s+/g,' ').slice(0,160)}); })()"},
+{"network":"audit-logs"},
+{"shot":"S5AC-F08-acread-403-1440x900.png"}
+]}

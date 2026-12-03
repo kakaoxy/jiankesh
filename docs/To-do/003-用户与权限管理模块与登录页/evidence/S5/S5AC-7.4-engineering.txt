@@ -1,0 +1,50 @@
+S5 独立验收 · 工程项证据（2026-12-04 01:05:04）
+
+== 1) backend ruff check ==
+== ruff check . ==
+All checks passed!
+== ruff format --check . ==
+69 files already formatted
+
+== 2) backend pytest + coverage（专用库 jiankesh_test_s5ac）==
+$ cd backend && TEST_DATABASE_URL="postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5433/jiankesh_test_s5ac" ./.venv/bin/python -m coverage run --source=app -m pytest -q && ./.venv/bin/python -m coverage report
+136 passed, 1 warning in 89.32s
+app/api/routes/audit.py               36      0   100%
+app/core/audit_actions.py              9      0   100%
+app/models/audit_export_task.py       22      0   100%
+app/models/audit_log.py               28      0   100%
+app/schemas/audit.py                  63      0   100%
+app/services/audit/__init__.py         5      0   100%
+app/services/audit/common.py          96      0   100%
+app/services/audit/exports.py        166     11    93%
+app/services/audit/queries.py         61      0   100%
+app/services/audit/writer.py          40      0   100%
+TOTAL                               2071     75    96%
+
+== 3) frontend tsc/lint/test ==
+$ cd frontend && pnpm exec tsc --noEmit
+exit=0（无输出）
+$ pnpm lint
+eslint . → 0 error, 1 warning（frontend/e2e/security.spec.ts:3 expectToast 未使用；该文件为工作区既有未跟踪文件，非 S5 代码）
+$ pnpm test
+tests 8 / pass 8 / fail 0
+$ pnpm build
+success（输出含 ƒ /system/audit、ƒ /system/roles、ƒ /system/users、ƒ Proxy (Middleware)）
+
+== 4) 迁移幂等（独立库 jiankesh_test_s5mig）==
+upgrade head: 0001→0006（含 20261203_0004 S4 角色与权限、20261203_0005 S5 操作日志导出任务表、20261203_0006 backfill）
+再次 upgrade head: 无变更（幂等）
+downgrade -1: 回到 20261203_0005
+upgrade head: 回到 20261203_0006
+alembic current: 20261203_0006 (head)
+dev 库 alembic current: 20261203_0006 (head)
+
+=== 修复后复跑（2026-12-04，DEF-01/02/03 修复之后）===
+$ cd frontend && pnpm exec tsc --noEmit      -> exit 0（无输出）
+$ cd frontend && pnpm lint                   -> 0 error, 1 warning
+   warning: frontend/e2e/security.spec.ts:3:20 'expectToast' is defined but never used @typescript-eslint/no-unused-vars
+   （该文件为工作区既有未跟踪文件，非 S5 交付物；S5 代码零告警）
+$ cd frontend && pnpm test                   -> tests 8 / pass 8 / fail 0（断言未改动）
+$ cd frontend && pnpm build                  -> 成功；路由含 ƒ /system/audit、ƒ /system/roles、ƒ /system/users、ƒ Proxy (Middleware)
+$ curl -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/login       -> 200
+$ curl -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/health -> 200

@@ -1,0 +1,55 @@
+{
+ "width": 1440,
+ "height": 900,
+ "port": 9404,
+ "steps": [
+  {
+   "goto": "http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit%3Faction%3Drole.permission.update%26from%3D2026-11-25%26to%3D2026-12-04"
+  },
+  {
+   "waitFor": "input#login-account"
+  },
+  {
+   "type": {
+    "selector": "input#login-account",
+    "text": "ops01"
+   }
+  },
+  {
+   "type": {
+    "selector": "input#login-password",
+    "text": "Ops@123456"
+   }
+  },
+  {
+   "click": "button[type=submit]"
+  },
+  {
+   "waitFor": "table"
+  },
+  {
+   "wait": 1800
+  },
+  {
+   "eval": "(() => { const rows=[...document.querySelectorAll('tbody tr')]; const row=rows.find(x=>x.textContent.includes('修改权限')); if(!row) return 'norow'; const btn=row.querySelector('button'); btn.setAttribute('data-s5ac','view'); btn.focus(); btn.click(); return 'clicked'; })()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "(() => {const r=(el)=>{const b=el.getBoundingClientRect();const s=getComputedStyle(el);return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height),fs:s.fontSize,fw:s.fontWeight,color:s.color,bg:s.backgroundColor};};\nconst dlg=document.querySelector('[role=\"dialog\"]');\nconst head=document.activeElement;\nconst secs=[...dlg.querySelectorAll('h3')].map(h=>h.textContent.trim());\nconst ths=[...dlg.querySelectorAll('table thead th')].map(t=>t.textContent.trim());\nconst rows=[...dlg.querySelectorAll('table tbody tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim()));\nconst b=dlg.getBoundingClientRect();\nreturn JSON.stringify({dialog:r(dlg),x:b.x,right:Math.round(innerWidth-b.right),title:dlg.querySelector('h2,h1')?.textContent,activeTag:document.activeElement.tagName,activeText:document.activeElement.textContent?.slice(0,20),sections:secs,th:ths,diffRows:rows,bodyText:dlg.textContent.replace(/\\s+/g,' ').slice(0,600)});\n})()"
+  },
+  {
+   "shot": "S5AC-V05-detail-drawer-1440x900.png"
+  },
+  {
+   "key": "Escape"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "eval": "(() => { const a=document.activeElement; return JSON.stringify({dialogOpen: !!document.querySelector('[role=\"dialog\"]'), activeTag:a.tagName, activeText:(a.textContent||'').trim().slice(0,10), isViewBtn:a.getAttribute('data-s5ac')==='view'}); })()"
+  }
+ ]
+}

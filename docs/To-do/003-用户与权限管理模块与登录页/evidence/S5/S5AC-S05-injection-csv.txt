@@ -1,0 +1,34 @@
+S5-S05 CSV BOM 与公式注入防护 —— 实测记录
+日期：2026-12-04 验收人：s5-accept
+
+1) 探针数据（插入 audit_logs，用于验证公式注入转义）
+ id  | action_code  | object_name |  detail_summary  | result  
+-----+--------------+-------------+------------------+---------
+ 341 | audit.export | =cmd|calc   | @SUM(A1)注入验证 | success
+ 342 | audit.export | +1+1注入    | -2-2注入         | success
+(2 rows)
+
+
+2) 导出任务（ops01 导出 2026-11-05~2026-12-04）
+                  id                  | user_id |  status   | row_count | file_size |                        file_path                        |          created_at           |          expires_at           
+--------------------------------------+---------+-----------+-----------+-----------+---------------------------------------------------------+-------------------------------+-------------------------------
+ 919e3747-af0d-4545-9a20-fec42d66e09e |      37 | completed |       231 |     30996 | tmp/audit-exports/audit_logs_20261204_0108_0a387edc.csv | 2026-12-03 17:08:47.568632+00 | 2026-12-10 17:08:47.614143+00
+ 71e0ec83-7142-4ac6-b8df-e446014eecc6 |      37 | completed |       229 |     30682 | tmp/audit-exports/audit_logs_20261204_0108_e0c79be1.csv | 2026-12-03 17:08:25.708951+00 | 2026-12-10 17:08:25.819019+00
+ b5c5b6bc-8ae3-4a53-8301-6f46c415e0f5 |      37 | completed |       227 |     30368 | tmp/audit-exports/audit_logs_20261204_0108_feb47970.csv | 2026-12-03 17:08:01.149562+00 | 2026-12-10 17:08:01.192403+00
+(3 rows)
+
+
+3) CSV 字节级检查：前 3 字节应为 ef bb bf（UTF-8 BOM）
+head -c 3 | od -An -tx1 =>            ef  bb  bf                                                    
+4) CSV 表头
+﻿日志ID,操作时间,操作人,模块,动作,对象,IP,结果,详情摘要
+
+5) 注入探针行（对象/摘要以 = + - @ 开头，均已前置单引号 ' 转义）
+29:342,2026-12-04 00:56:24,验收管理员（ops01）,系统管理,导出日志,'+1+1注入,10.0.0.9,成功,'-2-2注入
+30:341,2026-12-04 00:56:24,验收管理员（ops01）,系统管理,导出日志,'=cmd|calc,10.0.0.9,成功,'@SUM(A1)注入验证
+
+6) 下载响应头（content-type / content-disposition）
+content-type: text/csv; charset=utf-8
+content-disposition: attachment; filename="audit_logs_20261204_0108_0a387edc.csv"
+
+7) 结论：BOM 存在；= + - @ 四类前缀全部被 ' 转义（OWASP CSV Injection 缓解）；无明文手机号（另见 S5AC-S06-S02-retention-csv.txt）。

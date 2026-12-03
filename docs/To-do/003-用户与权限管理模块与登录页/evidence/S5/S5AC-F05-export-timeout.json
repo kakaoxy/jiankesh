@@ -1,0 +1,15 @@
+{"width":1440,"height":900,"port":9420,"steps":[
+{"goto":"http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Faudit"},
+{"waitFor":"input#login-account"},
+{"type":{"selector":"input#login-account","text":"ops01"}},
+{"type":{"selector":"input#login-password","text":"Ops@123456"}},
+{"click":"button[type=submit]"},
+{"wait":3000},
+{"waitFor":"tbody tr"},{"wait":1500},
+{"eval":"(() => { const o=window.fetch; window.fetch=(u,opt)=>{ const s=String(u); if(s.includes('/audit-logs/export')&&(opt&&opt.method==='POST')) return Promise.resolve(new Response(JSON.stringify({task_id:'t-slow',status:'pending'}),{status:202,headers:{'content-type':'application/json'}})); if(/\\/audit-logs\\/export\\/t-slow$/.test(s)) return Promise.resolve(new Response(JSON.stringify({task_id:'t-slow',status:'running',progress:10}),{status:200,headers:{'content-type':'application/json'}})); return o(u,opt); }; const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('导出日志')); b.click(); return 'started'; })()"},
+{"wait":3000},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('导出')); return JSON.stringify({btn:b.textContent.trim(),disabled:b.disabled}); })()"},
+{"wait":58000},
+{"eval":"(() => { const b=[...document.querySelectorAll('button')].find(x=>x.textContent.includes('导出')); const t=[...document.querySelectorAll('[role=status]')].map(e=>e.textContent.replace(/\\s+/g,' ')); return JSON.stringify({after63s:{btn:b.textContent.trim(),disabled:b.disabled},toasts:t}); })()"},
+{"shot":"S5AC-F05-export-timeout-toast.png"}
+]}
