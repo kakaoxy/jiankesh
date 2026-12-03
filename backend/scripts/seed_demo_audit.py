@@ -1,8 +1,8 @@
 """演示操作日志种子脚本（05-操作日志.md §9）。
 
 幂等生成 248 条假审计记录：覆盖 7 个模块 / 21 个动作 / 32 条敏感 / 12 条失败，
-分布在今天起往前 30 天，末页（第 28 页）恰好 5 条。姓名、账号、IP 全为假数据，
-禁止换成真实客户信息（AGENTS.md C2）。
+全部落在「近 7 天」（日志页默认筛选窗口），末页（第 28 页）恰好 5 条。姓名、账号、
+IP 全为假数据，禁止换成真实客户信息（AGENTS.md C2）。
 
 仅 `environment=local/development` 可执行，避免演示数据进入生产库。
 
@@ -28,6 +28,8 @@ DEMO_MARK = "[DEMO]"
 TOTAL_ROWS = 248
 TODAY_ROWS = 48
 YESTERDAY_ROWS = 30
+# 昨天再往前铺 5 天 → 合计「近 7 天」，与日志页默认筛选窗口一致。
+PAST_DAYS = 5
 SENSITIVE_TOTAL = 32
 FAILED_TOTAL = 12
 
@@ -99,7 +101,12 @@ def _spread(start: datetime, end: datetime, count: int) -> list[datetime]:
 
 
 def _build_times(now: datetime) -> list[datetime]:
-    """248 个时刻，按时间倒序（与列表排序一致）。"""
+    """248 个时刻，按时间倒序（与列表排序一致）。
+
+    全部落在「近 7 天」（今天 + 前 6 天）：日志页默认筛选就是近 7 天，248 条 = 28 页、
+    末页 5 条是画板与规格（05-操作日志.md §3.1）的硬口径，铺到 30 天会让默认视图只剩
+    一部分记录、页数与末页条数全部对不上。
+    """
     today_start = now.astimezone(SHANGHAI).replace(hour=0, minute=0, second=0, microsecond=0)
     times: list[datetime] = []
     # 今天：00:00 到 now（刚过零点时退化为 +1 分钟），保证不出现未来时间。
@@ -114,9 +121,9 @@ def _build_times(now: datetime) -> list[datetime]:
         )
     )
     remaining = TOTAL_ROWS - TODAY_ROWS - YESTERDAY_ROWS
-    per_day = remaining // 28
-    extra = remaining % 28
-    for offset in range(2, 30):
+    per_day = remaining // PAST_DAYS
+    extra = remaining % PAST_DAYS
+    for offset in range(2, 2 + PAST_DAYS):
         day_start = today_start - timedelta(days=offset)
         count = per_day + (1 if offset - 2 < extra else 0)
         times.extend(
@@ -130,7 +137,11 @@ def _build_times(now: datetime) -> list[datetime]:
 
 
 def _flag_indices(block_sizes: list[int]) -> tuple[set[int], set[int]]:
-    """精确分配 32 条敏感、12 条失败：敏感全落近 7 天，失败 2 条在今天。"""
+    """精确分配 32 条敏感、12 条失败，全部落在近 7 天（默认筛选窗口内）。
+
+    今天固定 2 条失败（统计卡 `failed_today=2`），其余 10 条失败与 32 条敏感分摊到
+    7 个日块；敏感与失败互斥，冲突位让给失败后从空位补齐敏感。
+    """
     offsets: list[int] = []
     cursor = 0
     for size in block_sizes:
@@ -138,15 +149,20 @@ def _flag_indices(block_sizes: list[int]) -> tuple[set[int], set[int]]:
         cursor += size
 
     failed: set[int] = {offsets[0] + 11, offsets[0] + 29}
-    for block in range(1, 11):
-        failed.add(offsets[block] + 1)
+    other_blocks = len(block_sizes) - 1
+    per_block = (FAILED_TOTAL - 2) // other_blocks
+    extra = (FAILED_TOTAL - 2) % other_blocks
+    for block in range(1, len(block_sizes)):
+        take = per_block + (1 if block - 1 < extra else 0)
+        base, size = offsets[block], block_sizes[block]
+        failed.update(base + (index * size) // take for index in range(take))
 
     sensitive: set[int] = set()
     for block, take in ((0, 6), (1, 8)):
         base, size = offsets[block], block_sizes[block]
         sensitive.update(base + (index * size) // take for index in range(take))
     remaining = SENSITIVE_TOTAL - len(sensitive)
-    for block in range(2, 7):
+    for block in range(2, len(block_sizes)):
         if remaining <= 0:
             break
         base, size = offsets[block], block_sizes[block]
@@ -158,7 +174,7 @@ def _flag_indices(block_sizes: list[int]) -> tuple[set[int], set[int]]:
     sensitive -= failed
     free = [
         index
-        for block in range(7)
+        for block in range(len(block_sizes))
         for index in range(offsets[block], offsets[block] + block_sizes[block])
         if index not in sensitive and index not in failed
     ]
@@ -168,10 +184,10 @@ def _flag_indices(block_sizes: list[int]) -> tuple[set[int], set[int]]:
 
 def _block_sizes() -> list[int]:
     remaining = TOTAL_ROWS - TODAY_ROWS - YESTERDAY_ROWS
-    per_day = remaining // 28
-    extra = remaining % 28
+    per_day = remaining // PAST_DAYS
+    extra = remaining % PAST_DAYS
     return [TODAY_ROWS, YESTERDAY_ROWS] + [
-        per_day + (1 if index < extra else 0) for index in range(28)
+        per_day + (1 if index < extra else 0) for index in range(PAST_DAYS)
     ]
 
 

@@ -23,6 +23,10 @@ env/
 .ruff_cache/
 .coverage
 htmlcov/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
 
 # 环境变量（示例文件可保留）
 .env
