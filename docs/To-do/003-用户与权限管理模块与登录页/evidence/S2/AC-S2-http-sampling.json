@@ -1,0 +1,287 @@
+{
+  "S03_unknown": {
+    "status": 401,
+    "body": {
+      "code": 40102,
+      "message": "账号或密码错误",
+      "request_id": "req_2be8b67b6a27470e96277b49c6a80cc9"
+    }
+  },
+  "S03_wrong_password": {
+    "status": 401,
+    "body": {
+      "code": 40102,
+      "message": "账号或密码错误",
+      "request_id": "req_66fdf47511a04dcba039970798a59c7a"
+    }
+  },
+  "S03_same_message": true,
+  "F01_login": {
+    "status": 200,
+    "body": {
+      "user": {
+        "id": 4,
+        "name": "验收管理员",
+        "account": "ops01",
+        "phone_masked": "139****0003",
+        "department": {
+          "id": 1,
+          "name": "运营中心"
+        },
+        "roles": [
+          {
+            "id": 1,
+            "code": "admin",
+            "name": "管理员",
+            "data_scope": "all"
+          }
+        ],
+        "effective_scopes": [
+          "all"
+        ],
+        "permissions": [
+          "system.audit.export",
+          "system.audit.view",
+          "system.role.create",
+          "system.role.delete",
+          "system.role.update",
+          "system.role.view",
+          "system.user.create",
+          "system.user.disable",
+          "system.user.export",
+          "system.user.reset_password",
+          "system.user.update",
+          "system.user.view"
+        ]
+      },
+      "expires_at": "2026-12-04T01:20:37.365534Z",
+      "must_change_password": false
+    },
+    "set_cookie": "jk_session=pXTKm_8BOh2hV2wjyNx_9W_lwn9Ktn4EvbuPbqNck-4; HttpOnly; Path=/; SameSite=lax"
+  },
+  "S02_session_cookie_attrs": {
+    "HttpOnly": true,
+    "SameSite_Lax": true,
+    "Path_root": true,
+    "has_MaxAge": false,
+    "Secure": false,
+    "raw": "jk_session=pXTKm_8BOh2hV2wjyNx_9W_lwn9Ktn4EvbuPbqNck-4; HttpOnly; Path=/; SameSite=lax"
+  },
+  "F01_me": {
+    "status": 200,
+    "body": {
+      "user": {
+        "id": 4,
+        "name": "验收管理员",
+        "account": "ops01",
+        "phone_masked": "139****0003",
+        "department": {
+          "id": 1,
+          "name": "运营中心"
+        },
+        "roles": [
+          {
+            "id": 1,
+            "code": "admin",
+            "name": "管理员",
+            "data_scope": "all"
+          }
+        ],
+        "effective_scopes": [
+          "all"
+        ],
+        "permissions": [
+          "system.audit.export",
+          "system.audit.view",
+          "system.role.create",
+          "system.role.delete",
+          "system.role.update",
+          "system.role.view",
+          "system.user.create",
+          "system.user.disable",
+          "system.user.export",
+          "system.user.reset_password",
+          "system.user.update",
+          "system.user.view"
+        ]
+      },
+      "must_change_password": false,
+      "last_login_at": "2026-12-03T13:20:37.199788Z"
+    }
+  },
+  "F06_remember_cookie": {
+    "raw": "jk_session=DEV8gai6bVjFFgQS-Q8TTl0j7ffXttIXzxkV4fH1fAs; HttpOnly; Max-Age=2592000; Path=/; SameSite=lax",
+    "MaxAge": [
+      "Max-Age=2592000"
+    ]
+  },
+  "F06_remember_expires_at_days": 30.0,
+  "F01_session_expires_hours": null,
+  "F01_third_login": {
+    "status": 403,
+    "body": {
+      "code": 40301,
+      "message": "请求来源校验失败",
+      "request_id": "req_befab9e0a1fe4b2da5c44c66093574a9"
+    }
+  },
+  "F04_me_after_expire": {
+    "status": 401,
+    "body": {
+      "code": 40101,
+      "message": "未登录或登录已过期",
+      "request_id": "req_28afeee0189c4a41a262c65ee74bc448"
+    }
+  },
+  "F02_five_attempts": [
+    {
+      "attempt": 1,
+      "status": 401,
+      "body": {
+        "code": 40102,
+        "message": "账号或密码错误",
+        "request_id": "req_13e86028d0a34fbb9fab4f09478501ca"
+      }
+    },
+    {
+      "attempt": 2,
+      "status": 401,
+      "body": {
+        "code": 40102,
+        "message": "账号或密码错误",
+        "request_id": "req_2960fa0059da48b68a3556a1834ef91f"
+      }
+    },
+    {
+      "attempt": 3,
+      "status": 401,
+      "body": {
+        "code": 40102,
+        "message": "账号或密码错误",
+        "request_id": "req_7fb0f2e54bbd44e4a3c1b9c874fcc476"
+      }
+    },
+    {
+      "attempt": 4,
+      "status": 401,
+      "body": {
+        "code": 40102,
+        "message": "账号或密码错误",
+        "request_id": "req_dd2da5bc1e0b44c1a2dc3e8b8496b7f1"
+      }
+    },
+    {
+      "attempt": 5,
+      "status": 423,
+      "body": {
+        "code": 42301,
+        "message": "账号已锁定，请 5 分钟后重试",
+        "request_id": "req_88b0738859574ba7bba3aff6b3ac297b"
+      }
+    }
+  ],
+  "F02_correct_password_while_locked": {
+    "status": 423,
+    "body": {
+      "code": 42301,
+      "message": "账号已锁定，请 5 分钟后重试",
+      "request_id": "req_87e755870e19465e9e975b5b63ea22a3"
+    }
+  },
+  "F02_db_locked_until": "2026-12-03 13:25:38.370928+00",
+  "S04_first_429_at": 21,
+  "S04_429_body": {
+    "code": 42901,
+    "message": "登录失败次数过多，请 15 分钟后重试",
+    "request_id": "req_02c88b8620f14e14b6de9adc6d7c9e63"
+  },
+  "S04_statuses": [
+    401,
+    401,
+    401,
+    401,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    423,
+    429
+  ],
+  "S05_note": "由浏览器场景 AC-S2S05 验证",
+  "S06_cross_site_logout": {
+    "status": 403,
+    "body": {
+      "code": 40301,
+      "message": "请求来源校验失败",
+      "request_id": "req_e5eb910df6ff4a48bedd469f3b409a5c"
+    }
+  },
+  "S06_same_origin_logout": {
+    "status": 200,
+    "body": {
+      "ok": true
+    }
+  },
+  "S06_cross_site_login_no_cookie": {
+    "status": 200,
+    "body": {
+      "user": {
+        "id": 4,
+        "name": "验收管理员",
+        "account": "ops01",
+        "phone_masked": "139****0003",
+        "department": {
+          "id": 1,
+          "name": "运营中心"
+        },
+        "roles": [
+          {
+            "id": 1,
+            "code": "admin",
+            "name": "管理员",
+            "data_scope": "all"
+          }
+        ],
+        "effective_scopes": [
+          "all"
+        ],
+        "permissions": [
+          "system.audit.export",
+          "system.audit.view",
+          "system.role.create",
+          "system.role.delete",
+          "system.role.update",
+          "system.role.view",
+          "system.user.create",
+          "system.user.disable",
+          "system.user.export",
+          "system.user.reset_password",
+          "system.user.update",
+          "system.user.view"
+        ]
+      },
+      "expires_at": "2026-12-04T01:20:39.967032Z",
+      "must_change_password": false
+    }
+  },
+  "S06_cross_site_get": {
+    "status": 200
+  },
+  "F11_audit_rows": "auth.login|success||验收管理员|127.0.0.1|req_07b315fd042a4ce786e0a3f089f8ca0b\nauth.login|success||验收管理员|127.0.0.1|req_81cf0fd37da74aeaa0b76542b68ad244\nauth.login_failed|failure|rate_limited||127.0.0.1|req_02c88b8620f14e14b6de9adc6d7c9e63\nauth.login_failed|failure|locked|周未名|127.0.0.1|req_fb0734c787384fe381e7ee9dc898265e\nauth.login_failed|failure|locked|周未名|127.0.0.1|req_3e18db254b0947f790394941ad4c57ba\nauth.login_failed|failure|locked|周未名|127.0.0.1|req_01a86694cc204e6d8795adb53f4f4420",
+  "F11_audit_counts": "auth.change_password|5\nauth.login|96\nauth.login_failed|119",
+  "S01_hash_sample": "admin|$2b$12$|60\nsales01|$2b$12$|60\nviewer|$2b$12$|60\nops01|$2b$12$|60\nnewbie|$2b$12$|60\nlocktest|$2b$12$|60\nchenzx|$2b$12$|60\nlinwq|$2b$12$|60\nzhouya|$2b$12$|60\nshenjh|$2b$12$|60\nxuwl|$2b$12$|60\nguqh|$2b$12$|60\nlusy|$2b$12$|60\nsongzy|$2b$12$|60\nhanmy|$2b$12$|60\ndemo10|$2b$12$|60\ndemo11|$2b$12$|60\ndemo12|$2b$12$|60\ndemo13|$2b$12$|60\ndemo14|$2b$12$|60\ndemo15|$2b$12$|60\ndemo16|$2b$12$|60\ndemo17|$2b$12$|60\ndemo18|$2b$12$|60\ndemo19|$2b$12$|60\ndemo20|$2b$12$|60\ndemo21|$2b$12$|60\ndemo22|$2b$12$|60\ndemo23|$2b$12$|60\ndemo24|$2b$12$|60\ndemo25|$2b$12$|60\ndemo26|$2b$12$|60\ndemo27|$2b$12$|60\ndemo28|$2b$12$|60\ndemo29|$2b$12$|60\ndemo30|$2b$12$|60\ndemo31|$2b$12$|60\ndemo32|$2b$12$|60\ndemo33|$2b$12$|60\ndemo34|$2b$12$|60\ndemo35|$2b$12$|60",
+  "S01_plaintext_password_hits": "0",
+  "S01_full_phone_hits": "0",
+  "S01_audit_columns": "id,occurred_at,actor_id,actor_name,module,action,action_code,sensitive,object_type,object_id,object_name,ip,user_agent,result,failure_reason,detail_summary,request_id,before_json,after_json"
+}

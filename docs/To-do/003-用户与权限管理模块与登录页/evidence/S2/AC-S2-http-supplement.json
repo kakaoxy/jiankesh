@@ -1,0 +1,102 @@
+{
+  "F01_login": {
+    "status": 200,
+    "expires_at": "2026-12-04T01:42:15.190873Z",
+    "hours": 12.0,
+    "set_cookie": "jk_session=gBE96rzfF4yC2FjYxjFYJKw1O_0B-WlvBnnfmxCICcI; HttpOnly; Path=/; SameSite=lax"
+  },
+  "F01_me": {
+    "status": 200
+  },
+  "F01_me_user": "ops01",
+  "F05_session_row_before": {
+    "stdout": "true|true",
+    "stderr": "",
+    "rc": 0
+  },
+  "F05_logout": {
+    "status": 200,
+    "body": {
+      "ok": true
+    },
+    "set_cookie": "jk_session=\"\"; expires=Thu, 03 Dec 2026 13:42:15 GMT; HttpOnly; Max-Age=0; Path=/; SameSite=lax"
+  },
+  "F05_session_row_after": {
+    "stdout": "0",
+    "stderr": "",
+    "rc": 0
+  },
+  "F05_old_token_me": {
+    "status": 401,
+    "body": {
+      "code": 40101,
+      "message": "未登录或登录已过期",
+      "request_id": "req_811e675ec98d42869b772b24a730b967"
+    }
+  },
+  "F05_logout_idempotent": {
+    "status": 200
+  },
+  "F11_login_request_id_header": "req_b593704d2de146ebb08c850286062c33",
+  "F11_audit_by_request_id": {
+    "stdout": "auth.login|success|-|登录成功",
+    "stderr": "",
+    "rc": 0
+  },
+  "F11_failed_audit_row": {
+    "stdout": "auth.login_failed|failure|invalid_password|账号或密码错误",
+    "stderr": "",
+    "rc": 0
+  },
+  "F11_change_password_audit_row": {
+    "stdout": "auth.change_password|success|修改密码",
+    "stderr": "",
+    "rc": 0
+  },
+  "F11_counts": {
+    "stdout": "auth.change_password=6, auth.login=168, auth.login_failed=136",
+    "stderr": "",
+    "rc": 0
+  },
+  "F11_plaintext_password_hits": {
+    "stdout": "0",
+    "stderr": "",
+    "rc": 0
+  },
+  "F11_full_phone_hits": {
+    "stdout": "0",
+    "stderr": "",
+    "rc": 0
+  },
+  "F11_phone_masked_in_login": "139****0003",
+  "S07_grants": {
+    "stdout": "INSERT,SELECT",
+    "stderr": "",
+    "rc": 0
+  },
+  "S07_update_as_app_rw": {
+    "stdout": "SET",
+    "stderr": "ERROR:  permission denied for table audit_logs",
+    "rc": 1
+  },
+  "S07_delete_as_app_rw": {
+    "stdout": "SET",
+    "stderr": "ERROR:  permission denied for table audit_logs",
+    "rc": 1
+  },
+  "S07_insert_select_as_app_rw": {
+    "stdout": "SET\n323",
+    "stderr": "",
+    "rc": 0
+  },
+  "S07_insert_audit_row_as_app_rw": {
+    "stdout": "SET\nINSERT 0 1",
+    "stderr": "",
+    "rc": 0
+  },
+  "S07_insert_cleanup": {
+    "stdout": "DELETE 1",
+    "stderr": "",
+    "rc": 0
+  }
+}

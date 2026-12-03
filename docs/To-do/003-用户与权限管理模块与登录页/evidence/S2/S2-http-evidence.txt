@@ -1,0 +1,47 @@
+# S2 接口证据（采集时间 2026-12-03 20:51:24 CST）
+
+## 1. 登录成功响应头（Cookie 属性）
+HTTP/1.1 200 OK
+date: Thu, 03 Dec 2026 12:51:23 GMT
+server: uvicorn
+content-length: 577
+content-type: application/json
+set-cookie: jk_session=rui3zj0nNyxc8tEjewlvuOxapN5DxRyAkDTwkORKxss; HttpOnly; Path=/; SameSite=lax
+access-control-allow-credentials: true
+access-control-allow-origin: http://127.0.0.1:3000
+vary: Origin
+x-content-type-options: nosniff
+x-frame-options: DENY
+referrer-policy: strict-origin-when-cross-origin
+cache-control: no-store
+x-request-id: req_b2b864b8c22f40b6a0a3fc7dfda451c0
+
+--- body
+{"user":{"id":4,"name":"验收管理员","account":"ops01","phone_masked":"139****0003","department":{"id":1,"name":"运营中心"},"roles":[{"id":1,"code":"admin","name":"管理员","data_scope":"all"}],"effective_scopes":["all"],"permissions":["system.audit.export","system.audit.view","system.role.create","system.role.delete","system.role.update","system.role.view","system.user.create","system.user.disable","system.user.export","system.user.reset_password","system.user.update","system.user.view"]},"expires_at":"2026-12-04T00:51:24.421045Z","must_change_password":false}
+
+## 2. 登录成功 + remember=true 的 Set-Cookie（应含 Max-Age=2592000）
+set-cookie: jk_session=zk7hy4NzYLpbqzMV9lQyHTu8lH7CgVNRsfdxiHPMMP4; HttpOnly; Max-Age=2592000; Path=/; SameSite=lax
+
+## 3. 未知账号（应 401/40102，文案与密码错误一致）
+HTTP 401
+{"code":40102,"message":"账号或密码错误","request_id":"req_f375f4ba1d3748a093b5902062208f26"}
+## 4. 错误密码（同文案）
+HTTP 401
+{"code":40102,"message":"账号或密码错误","request_id":"req_e5f0c9b54a1b4f7b85f0312a1044b075"}
+## 5. 未登录 /auth/me
+HTTP 401
+{"code":40101,"message":"未登录或登录已过期","request_id":"req_e358aeea4628415c8fce07464fdfcd81"}
+## 6. 健康检查
+HTTP 200
+{"status":"ok"}
+## 7. CSRF：带 Cookie + 跨站 Origin 的 POST（应 403/40301）
+HTTP 403
+{"code":40301,"message":"请求来源校验失败","request_id":"req_211a4b25497f49c9a1af49af07d2b557"}
+## 8. CSRF：带 Cookie 无 Origin 的 POST（应 403/40301）
+HTTP 403
+{"code":40301,"message":"请求来源校验失败","request_id":"req_a3d37a5c319b4cc4a0b8e50a6c03b8a4"}
+## 9. CSRF：GET /auth/me 带跨站 Origin（应 200，GET 不改状态）
+HTTP 200
+## 10. 同源 POST /auth/logout（应 200）
+HTTP 200
+{"ok":true}

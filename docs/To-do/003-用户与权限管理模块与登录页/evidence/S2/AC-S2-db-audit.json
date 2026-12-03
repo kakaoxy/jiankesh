@@ -1,0 +1,46 @@
+{
+  "F11_counts": "auth.change_password|success|6\nauth.login|success|131\nauth.login_failed|failure|132",
+  "F11_plaintext_password_hits": "0",
+  "F11_full_phone_hits": "0",
+  "S01_hash_prefix_and_len": "42 rows, distinct prefix/len: $2b$12$/60",
+  "S01_bcrypt_rows": "42",
+  "S01_users_total": "42",
+  "S07_grants": "app_rw|INSERT\napp_rw|SELECT",
+  "S07_update_as_app_rw": {
+    "stdout": "SET",
+    "stderr": "ERROR:  permission denied for table audit_logs",
+    "rc": 1
+  },
+  "S07_delete_as_app_rw": {
+    "stdout": "SET",
+    "stderr": "ERROR:  permission denied for table audit_logs",
+    "rc": 1
+  },
+  "S07_select_as_app_rw": {
+    "stdout": "SET\n275",
+    "stderr": "",
+    "rc": 0
+  },
+  "S07_insert_grant_proof": "true/true/false/false",
+  "F11_recent_rows": "276 | auth.login | success | - | 登录成功 | ::ffff:127.0.0.1 | req_22d5f1f2d99b4b33\n275 | auth.login | success | - | 登录成功 | ::ffff:127.0.0.1 | req_199fabaf44294753\n274 | auth.login | success | - | 登录成功 | ::ffff:127.0.0.1 | req_0c5f3da0ee204a5b\n273 | auth.login | success | - | 登录成功 | ::ffff:127.0.0.1 | req_c1ba561057bc4874\n272 | auth.login | success | - | 登录成功 | ::ffff:127.0.0.1 | req_6f8124107ef94113",
+  "F11_sensitive_column_check": "0",
+  "session_12h_and_30d": "session:12.00h\nsession:12.00h\nsession:12.00h",
+  "note": "S2 独立验收 DB 复核（AC 自采），2026-12-03",
+  "F11_change_password_row": "266 | auth.change_password | success | 修改密码\n177 | auth.change_password | success | 修改密码",
+  "F11_login_failed_row": "262 | auth.login_failed | failure | locked | 账号或密码错误\n261 | auth.login_failed | failure | locked | 账号或密码错误",
+  "S07_insert_as_app_rw": {
+    "stdout": "SET\nINSERT 0 1",
+    "stderr": "",
+    "rc": 0
+  },
+  "S07_inserted_row_cleanup": {
+    "stdout": "DELETE 1",
+    "stderr": "",
+    "rc": 0
+  },
+  "S07_insert_visible": {
+    "stdout": "1",
+    "stderr": "",
+    "rc": 0
+  }
+}

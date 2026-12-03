@@ -1,0 +1,111 @@
+# S2 数据库与审计证据（采集时间 2026-12-03 20:51:33 CST）
+
+## 1. users 表密码列（仅 bcrypt hash）
+ id | account  | hash_prefix | hash_len | status | must_change_password 
+----+----------+-------------+----------+--------+----------------------
+  1 | admin    | $2b$12$     |       60 | active | t
+  2 | sales01  | $2b$12$     |       60 | active | f
+  3 | viewer   | $2b$12$     |       60 | active | f
+  4 | ops01    | $2b$12$     |       60 | active | f
+  5 | newbie   | $2b$12$     |       60 | active | t
+  6 | locktest | $2b$12$     |       60 | active | f
+(6 rows)
+
+## 2. audit_logs 中是否出现明文密码（期望 0）
+ plaintext_password_hits 
+-------------------------
+                       0
+(1 row)
+
+## 3. audit_logs 中是否出现完整手机号（期望 0）
+ full_phone_hits 
+-----------------
+               0
+(1 row)
+
+## 4. 认证相关审计记录（登录成功/失败/改密）
+    t     |  action  |    action_code    | result  |      reason      |     detail     |              request_id              
+----------+----------+-------------------+---------+------------------+----------------+--------------------------------------
+ 12:51:24 | 登录失败 | auth.login_failed | failure | invalid_password | 账号或密码错误 | req_e5f0c9b54a1b4f7b85f0312a1044b075
+ 12:51:24 | 登录失败 | auth.login_failed | failure | invalid_password | 账号或密码错误 | req_f375f4ba1d3748a093b5902062208f26
+ 12:51:24 | 登录     | auth.login        | success |                  | 登录成功       | req_51449e0b005541be8e303f35935511ff
+ 12:51:24 | 登录     | auth.login        | success |                  | 登录成功       | req_b2b864b8c22f40b6a0a3fc7dfda451c0
+ 12:48:15 | 登录     | auth.login        | success |                  | 登录成功       | req_e9550df337094e4aa58f6e36088cc24c
+ 12:46:54 | 登录     | auth.login        | success |                  | 登录成功       | req_3ec1e80026244806bcac052bc4477012
+ 12:46:02 | 登录     | auth.login        | success |                  | 登录成功       | req_00869797c8134d58a9bd55e396a6e09f
+ 12:45:52 | 登录     | auth.login        | success |                  | 登录成功       | req_d83ed548ea024f0bb2a9f02438f1fd48
+ 12:45:13 | 登录     | auth.login        | success |                  | 登录成功       | req_10a5d563f5e54e7cb287ee7e5719732c
+ 12:44:51 | 登录     | auth.login        | success |                  | 登录成功       | req_871ebd5ced2f4850b9e23a383e530ab7
+ 12:44:36 | 登录     | auth.login        | success |                  | 登录成功       | req_031728e86a9140e3b0509ad185c65d77
+ 12:44:14 | 登录     | auth.login        | success |                  | 登录成功       | req_b7d6e0c8ed8b4385ba280485046d4fda
+(12 rows)
+
+
+## 5. audit_logs 授权（app_rw 应只有 INSERT/SELECT）
+ grantee  |                       privileges                        
+----------+---------------------------------------------------------
+ app_rw   | INSERT,SELECT
+ jiankesh | DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE
+(2 rows)
+
+## 6. 以 app_rw 尝试 UPDATE audit_logs（应被拒绝）
+ERROR:  permission denied for table audit_logs
+SET
+## 7. 以 app_rw 尝试 DELETE audit_logs（应被拒绝）
+ERROR:  permission denied for table audit_logs
+SET
+## 8. sessions 表结构（绝对过期字段）
+                              Table "public.sessions"
+    Column    |           Type           | Collation | Nullable |      Default      
+--------------+--------------------------+-----------+----------+-------------------
+ id           | uuid                     |           | not null | gen_random_uuid()
+ token_hash   | character varying(64)    |           | not null | 
+ user_id      | integer                  |           | not null | 
+ expires_at   | timestamp with time zone |           | not null | 
+ last_seen_at | timestamp with time zone |           | not null | now()
+ ip           | character varying(45)    |           |          | 
+ user_agent   | character varying(255)   |           |          | 
+ created_at   | timestamp with time zone |           | not null | now()
+ revoked_at   | timestamp with time zone |           |          | 
+Indexes:
+    "sessions_pkey" PRIMARY KEY, btree (id)
+    "ix_sessions_expires_at" btree (expires_at)
+    "ix_sessions_user_id" btree (user_id)
+    "uq_sessions_token_hash" UNIQUE, btree (token_hash)
+
+
+## 9. 迁移幂等（对已有库再次 upgrade head）
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+## 10. 迁移在空库执行（临时库 jiankesh_verify）
+DROP DATABASE
+CREATE DATABASE
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 20261203_0001, S2 用户与权限管理：认证相关表、索引与种子数据。
+                List of relations
+ Schema |        Name         | Type  |  Owner   
+--------+---------------------+-------+----------
+ public | alembic_version     | table | jiankesh
+ public | audit_logs          | table | jiankesh
+ public | auth_login_attempts | table | jiankesh
+ public | departments         | table | jiankesh
+ public | role_permissions    | table | jiankesh
+ public | roles               | table | jiankesh
+ public | sessions            | table | jiankesh
+ public | user_roles          | table | jiankesh
+ public | users               | table | jiankesh
+(9 rows)
+
+
+## 11. 空库重复执行（应无变化、无报错）
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+DROP DATABASE
+
+## 12. 种子幂等（再次 alembic upgrade head 后计数不变）
+命令：backend/.venv/bin/alembic upgrade head  （输出：Context impl PostgresqlImpl. / Will assume transactional DDL.，无 Running upgrade）
+           4 |     4 |               12 |     6
+
+迁移种子使用 ON CONFLICT (name)/(code)/DO NOTHING，重复执行不重复插入：departments=4、roles=4、role_permissions=12 保持不变（users 由 create_admin/验收种子脚本维护）。

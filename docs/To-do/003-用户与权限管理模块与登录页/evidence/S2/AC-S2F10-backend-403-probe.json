@@ -1,0 +1,29 @@
+{
+  "login_sales01": {
+    "status": 200,
+    "permissions": []
+  },
+  "sales01/api/v1/probe/users": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "account": "sales01"
+    }
+  },
+  "sales01/api/v1/probe/guarded": {
+    "status": 403,
+    "body": {
+      "code": 40301,
+      "message": "无访问权限",
+      "request_id": "req_4253bb73116848d2ab7224325aceb4eb"
+    }
+  },
+  "sales01/api/v1/probe/scoped": {
+    "status": 403,
+    "body": {
+      "code": 40301,
+      "message": "无访问权限",
+      "request_id": "req_b3d578550cd543718b0f3652b36ce517"
+    }
+  }
+}

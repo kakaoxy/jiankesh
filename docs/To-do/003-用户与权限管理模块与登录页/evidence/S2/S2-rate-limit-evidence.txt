@@ -1,0 +1,38 @@
+# S2 限流与锁定证据（采集时间 2026-12-03 20:53:23 CST）
+
+## 1. 同一 IP + 账号连续失败触发 429（阈值 auth_login_rate_limit=20 / 15 分钟）
+attempt 01 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_181486e8d82d47cb9a11451059b9cd51"}
+attempt 02 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_ceffbdf6c8b84805b6707f1f627d0938"}
+attempt 03 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_e25e6437379c4139a02c9f1f8e67673b"}
+attempt 04 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_44166a1662f2412ab502e92090f0b38d"}
+attempt 05 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_d47234a8b04946bd82b46fc562e3a8f3"}
+attempt 06 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_d7757d1785dd41fd8c229d0e95ed8d22"}
+attempt 07 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_d2d5501e1f81486ebbe674794ba826ef"}
+attempt 08 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_4829dc79d1b94fa3b329f6fc7bc38289"}
+attempt 09 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_d799b387241c4c37bfd959fbece5c68d"}
+attempt 10 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_32b4156736604368bc6d4d20eedcaffd"}
+attempt 11 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_6c9e2790de29436aa50530f9f0706c53"}
+attempt 12 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_1de9feb9761647d1b7e28d7d57b0d3c9"}
+attempt 13 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_939c0be96ee2451592ceb1192b0e3ec4"}
+attempt 14 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_b1e3dd601b6e461bacefd95712fb3df3"}
+attempt 15 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_70324b24365b4f839f3c3642b1c1d544"}
+attempt 16 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_050df4bb465a4edca973e34ee33781d7"}
+attempt 17 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_67aba62877794748b3fb9d2658c3dd3d"}
+attempt 18 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_56fb4d477529467c9a740ed736c8527e"}
+attempt 19 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_3d7e650dabd54882b4cb58c5236c7d04"}
+attempt 20 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_281bf171465d4434b5107261b676c471"}
+attempt 21 -> HTTP 429 {"code":42901,"message":"登录失败次数过多，请 15 分钟后重试","request_id":"req_cd0f76a269144954a5cb813142
+
+## 2. 5 次失败锁定（账号 locktest，阈值 auth_max_failed_attempts=5 / 5 分钟）
+attempt 01 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_838039ba41614e90abab54c887638906"}
+attempt 02 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_5312fb74c8b24c13bd92983ff8b1b601"}
+attempt 03 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_e36369a077654914b1d69eddce543b4f"}
+attempt 04 -> HTTP 401 {"code":40102,"message":"账号或密码错误","request_id":"req_0bc1012d7c2c4bfc84ebcc4792ff6925"}
+attempt 05 -> HTTP 423 {"code":42301,"message":"账号已锁定，请 5 分钟后重试","request_id":"req_83672857994641b780977645d4e071cd"}
+attempt 06 -> HTTP 423 {"code":42301,"message":"账号已锁定，请 5 分钟后重试","request_id":"req_b66c637d36ea4c348e7392c3c0eb8417"}
+## 3. 锁定期间用正确密码（应仍被拒 423）
+HTTP 423 {"code":42301,"message":"账号已锁定，请 5 分钟后重试","request_id":"req_01c04b595ffb4bad99db8b9ed87de19f"}
+## 4. users.locked_until
+ERROR:  column "failed_login_count" does not exist
+LINE 1: select account, failed_login_count, locked_until from users ...
+                        ^

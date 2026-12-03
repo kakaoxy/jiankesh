@@ -1,0 +1,101 @@
+{
+  "scenario": "tmp/ac/f06b.json",
+  "outDir": "tmp/ac/out-9621",
+  "failures": 0,
+  "consoleErrors": [],
+  "requestLog": [
+    "GET http://127.0.0.1:3000/",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js"
+  ],
+  "responseLog": [
+    "200 http://127.0.0.1:3000/",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "200 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js"
+  ],
+  "log": [
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/"
+    },
+    {
+      "step": {
+        "wait": 2500
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({path:location.pathname,hasWorkspace:!!document.querySelector('nav[aria-label=主导航]'),bodyHead:document.body.innerText.slice(0,60)})"
+      },
+      "ok": true,
+      "value": "{\"path\":\"/\",\"hasWorkspace\":true,\"bodyHead\":\"间客权证\\nEVREGHEN · OPS\\n\\n总览\\n\\n工作台\\n\\n业务\\n\\n报单预约\\n派单大厅\\n按揭订单\\n案件进度\\n\\n基础数据\\n\"}"
+    },
+    {
+      "step": {
+        "cookies": true
+      },
+      "ok": true,
+      "cookies": [
+        {
+          "name": "jk_session",
+          "value": "mzXmf2OLKXGJ…",
+          "domain": "127.0.0.1",
+          "path": "/",
+          "httpOnly": true,
+          "secure": false,
+          "sameSite": "Lax",
+          "session": false,
+          "expires": "2027-01-02T13:12:45.878Z"
+        }
+      ],
+      "documentCookie": ""
+    },
+    {
+      "step": {
+        "shot": "AC-S2F06-remember-restart-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9621/AC-S2F06-remember-restart-1440x900.png"
+    }
+  ]
+}

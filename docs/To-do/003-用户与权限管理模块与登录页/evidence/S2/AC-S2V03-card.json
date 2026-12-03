@@ -1,0 +1,157 @@
+{
+  "scenario": "tmp/ac/v3.json",
+  "outDir": "tmp/ac/out-9816",
+  "failures": 0,
+  "consoleErrors": [],
+  "requestLog": [
+    "GET http://127.0.0.1:3000/login",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health"
+  ],
+  "responseLog": [
+    "200 http://127.0.0.1:3000/login",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "200 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health"
+  ],
+  "log": [
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "wait": 1200
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "(()=>{const q=s=>document.querySelector(s);const cs=e=>e?getComputedStyle(e):null;const card=document.querySelector('.login-panel .rounded-\\\\[10px\\\\]');const logo=card?.querySelector('span.flex.size-9, span');const pill=q('[aria-live=polite]');const h2=card?.querySelector('h2');const h2b=h2?.getBoundingClientRect();const btn=q('button[type=submit]');const cardB=card?.getBoundingClientRect();return JSON.stringify({card:{w:Math.round(cardB.width),pad:cs(card).padding,radius:cs(card).borderRadius,shadow:cs(card).boxShadow,bg:cs(card).backgroundColor},logo:{text:card?.querySelector('span')?.innerText,box:(()=>{const b=card?.querySelector('span')?.getBoundingClientRect();return b?{w:Math.round(b.width),h:Math.round(b.height)}:null})(),radius:cs(card?.querySelector('span')).borderRadius},pill:{text:pill?.innerText,box:(()=>{const b=pill?.getBoundingClientRect();return b?{w:Math.round(b.width),h:Math.round(b.height)}:null})(),fontSize:cs(pill).fontSize,color:cs(pill).color,bg:cs(pill).backgroundColor,dot:(()=>{const d=pill?.querySelector('span');const b=d?.getBoundingClientRect();return b?{w:Math.round(b.width),h:Math.round(b.height),bg:cs(d).backgroundColor}:null})()},h2:{text:h2?.innerText,fontSize:cs(h2).fontSize,lineHeight:cs(h2).lineHeight,box:h2b?{w:Math.round(h2b.width),h:Math.round(h2b.height)}:null},desc:card?.querySelector('p')?.innerText,submit:{text:btn?.innerText.trim(),bg:cs(btn).backgroundColor,color:cs(btn).color,h:Math.round(btn.getBoundingClientRect().height),fontSize:cs(btn).fontSize,borderRadius:cs(btn).borderRadius},version:(()=>{const el=Array.from(document.querySelectorAll('.login-panel *')).find(e=>e.textContent?.includes('v0.2.0'));return el?{text:el.innerText,fontSize:cs(el).fontSize,color:cs(el).color}:null})()})})()"
+      },
+      "ok": true,
+      "value": "{\"card\":{\"w\":400,\"pad\":\"32px\",\"radius\":\"10px\",\"shadow\":\"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 20px 25px 0px, rgba(0, 0, 0, 0.04) 0px 8px 10px 0px\",\"bg\":\"rgb(255, 255, 255)\"},\"logo\":{\"text\":\"系统正常\",\"box\":{\"w\":73,\"h\":25},\"radius\":\"3.35544e+07px\"},\"pill\":{\"text\":\"系统正常\",\"box\":{\"w\":73,\"h\":25},\"fontSize\":\"10px\",\"color\":\"rgb(121, 112, 103)\",\"bg\":\"rgba(0, 0, 0, 0)\",\"dot\":{\"w\":5,\"h\":5,\"bg\":\"rgb(0, 199, 88)\"}},\"h2\":{\"text\":\"登录工作台\",\"fontSize\":\"25px\",\"lineHeight\":\"32.5px\",\"box\":{\"w\":336,\"h\":33}},\"desc\":\"使用管理员分配的账号进入按揭作业台。\",\"submit\":{\"text\":\"登录\",\"bg\":\"rgb(204, 0, 0)\",\"color\":\"rgb(255, 255, 255)\",\"h\":44,\"fontSize\":\"14px\",\"borderRadius\":\"6px\"},\"version\":{\"text\":\"间客权证 v0.2.0 · Evreghen Command\",\"fontSize\":\"10.5px\",\"color\":\"oklab(0.999994 0.0000455678 0.0000200868 / 0.66)\"}}"
+    },
+    {
+      "step": {
+        "shot": "AC-S2V03-login-card-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9816/AC-S2V03-login-card-1440x900.png"
+    },
+    {
+      "step": {
+        "click": "#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "x"
+        }
+      },
+      "ok": true,
+      "value": "x"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 700
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "(()=>{const e=document.querySelector('#login-password-error');const cs=getComputedStyle(e);const box=e.parentElement.querySelector('.h-11');return JSON.stringify({errText:e.innerText,fontSize:cs.fontSize,color:cs.color,fieldBorder:getComputedStyle(box).borderColor})})()"
+      },
+      "ok": true,
+      "value": "{\"errText\":\"请输入密码\",\"fontSize\":\"11px\",\"color\":\"rgb(251, 44, 54)\",\"fieldBorder\":\"rgb(204, 0, 0)\"}"
+    },
+    {
+      "step": {
+        "shot": "AC-S2V04-field-error-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9816/AC-S2V04-field-error-1440x900.png"
+    },
+    {
+      "step": {
+        "eval": "(()=>{const el=document.querySelector('#login-password');el.focus();return 'ok'})()"
+      },
+      "ok": true,
+      "value": "ok"
+    },
+    {
+      "step": {
+        "key": "Escape"
+      },
+      "ok": true
+    }
+  ]
+}

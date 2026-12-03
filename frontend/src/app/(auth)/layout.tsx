@@ -29,7 +29,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
     <div className="login-split">
       <section className="login-visual">
         <div className="flex items-center gap-3">
-          <BrandMark size={40} />
+          <BrandMark size={40} className="rounded-[10px]" />
           <span className="flex flex-col gap-[2px]">
             <span className="text-[15px] font-bold tracking-[-0.01em]">间客权证</span>
             <span className="text-[9px] font-semibold tracking-[0.16em] text-muted-foreground">

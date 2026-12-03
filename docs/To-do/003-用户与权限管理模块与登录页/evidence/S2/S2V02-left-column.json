@@ -1,0 +1,177 @@
+{
+  "scenario": "tmp/s2-a18.json",
+  "outDir": "tmp/a18",
+  "failures": 0,
+  "consoleErrors": [],
+  "requestLog": [
+    "GET http://127.0.0.1:3000/login",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1z1cnp9ec3jtz._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1-btn3so7acq4._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/icon.png?icon.3a9zm-00v-6v6.png",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health"
+  ],
+  "responseLog": [
+    "200 http://127.0.0.1:3000/login",
+    "200 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1z1cnp9ec3jtz._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1-btn3so7acq4._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/icon.png?icon.3a9zm-00v-6v6.png",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health"
+  ],
+  "log": [
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        }
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "wait": 800
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "(() => {\n  const vis = document.querySelector('.login-visual');\n  const txt = vis ? vis.innerText.replace(/\\n+/g, ' | ') : '';\n  const steps = Array.from(vis ? vis.querySelectorAll('ol li') : []).map(li => li.innerText.replace(/\\n+/g, '/'));\n  const eyebrow = vis ? vis.querySelector('p')?.innerText : null;\n  const h1 = vis ? vis.querySelector('h1')?.innerText.replace(/\\n/g,'') : null;\n  const footer = vis ? Array.from(vis.querySelectorAll('p')).slice(-2).map(p => p.innerText) : [];\n  return JSON.stringify({eyebrow, h1, stepCount: steps.length, steps, footer, hasDots: vis ? getComputedStyle(vis).backgroundImage.slice(0,40) : null});\n})()"
+      },
+      "ok": true,
+      "value": "{\"eyebrow\":\"SECURE WORKSPACE / 内部作业平台\",\"h1\":\"从一张报单开始，让每笔按揭都有迹可循。\",\"stepCount\":6,\"steps\":[\"01/报单预约/销售提交客户、房产、意向银行与预约签单时间\",\"02/派单配单/跟单人认领预约单，确定签单支行与信贷员\",\"03/签约立单/签署贷款合同，生成按揭订单编号与财务订单\",\"04/审批通过/登记实际审批金额，业务端确认或驳回\",\"05/银行放款/再次确认放款金额，应收确立、返佣触发\",\"06/回款结算/回款匹配、财务结算与绩效佣金锁定\"],\"footer\":[\"销售报单 · 运营跟单 · 财务结算 · 系统管理\",\"© 2026\"],\"hasDots\":\"radial-gradient(rgba(66, 61, 56, 0.1) 1p\"}"
+    },
+    {
+      "step": {
+        "expect": {
+          "label": "V02 六步链路齐全",
+          "js": "document.querySelectorAll('.login-visual ol li').length",
+          "equals": 6
+        }
+      },
+      "ok": true,
+      "actual": 6,
+      "expected": 6,
+      "label": "V02 六步链路齐全"
+    },
+    {
+      "step": {
+        "expect": {
+          "label": "V02 H1 文案",
+          "js": "document.querySelector('.login-visual h1').innerText.replace(/\\n/g,'')",
+          "equals": "从一张报单开始，让每笔按揭都有迹可循。"
+        }
+      },
+      "ok": true,
+      "actual": "从一张报单开始，让每笔按揭都有迹可循。",
+      "expected": "从一张报单开始，让每笔按揭都有迹可循。",
+      "label": "V02 H1 文案"
+    },
+    {
+      "step": {
+        "expect": {
+          "label": "V02 左栏点阵背景",
+          "js": "getComputedStyle(document.querySelector('.login-visual')).backgroundImage.includes('radial-gradient')",
+          "equals": true
+        }
+      },
+      "ok": true,
+      "actual": true,
+      "expected": true,
+      "label": "V02 左栏点阵背景"
+    },
+    {
+      "step": {
+        "expect": {
+          "label": "V02 右栏渐变",
+          "js": "getComputedStyle(document.querySelector('.login-panel')).backgroundImage.includes('linear-gradient')",
+          "equals": true
+        }
+      },
+      "ok": true,
+      "actual": true,
+      "expected": true,
+      "label": "V02 右栏渐变"
+    },
+    {
+      "step": {
+        "expect": {
+          "label": "V02 三个装饰圆环",
+          "js": "document.querySelectorAll('.login-ring').length",
+          "equals": 3
+        }
+      },
+      "ok": true,
+      "actual": 3,
+      "expected": 3,
+      "label": "V02 三个装饰圆环"
+    },
+    {
+      "step": {
+        "shot": "38-login-visual-detail.png"
+      },
+      "ok": true,
+      "path": "tmp/a18/38-login-visual-detail.png"
+    }
+  ]
+}

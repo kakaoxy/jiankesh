@@ -1,0 +1,182 @@
+{
+  "scenario": "tmp/ac/f03b.json",
+  "outDir": "tmp/ac/out-9851",
+  "failures": 0,
+  "consoleErrors": [],
+  "requestLog": [
+    "GET http://127.0.0.1:3000/login",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "POST http://127.0.0.1:3000/api/v1/auth/login"
+  ],
+  "responseLog": [
+    "200 http://127.0.0.1:3000/login",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "200 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health"
+  ],
+  "log": [
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "ok": true,
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-password",
+          "text": "x"
+        }
+      },
+      "ok": true,
+      "value": "x"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 800
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({accountErr:document.querySelector('#login-account-error')?.innerText||'',pwdErr:document.querySelector('#login-password-error')?.innerText||'',active:document.activeElement?.id||'',alert:document.querySelector('[role=alert]')?.innerText||''})"
+      },
+      "ok": true,
+      "value": "{\"accountErr\":\"账号长度不能超过 64 位\",\"pwdErr\":\"\",\"active\":\"login-account\",\"alert\":\"\"}"
+    },
+    {
+      "step": {
+        "shot": "AC-S2F03-format-error-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9851/AC-S2F03-format-error-1440x900.png"
+    },
+    {
+      "step": {
+        "click": "#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "wait": 100
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "ops01"
+        }
+      },
+      "ok": true,
+      "value": "ops01"
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-password",
+          "text": "Ops@123456"
+        }
+      },
+      "ok": true,
+      "value": "Ops@123456"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 2500
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({alert:document.querySelector('[role=alert]')?.innerText||'',path:location.pathname,pwdValue:document.querySelector('#login-password')?.value||'',active:document.activeElement?.id||''})"
+      },
+      "ok": true,
+      "value": "{\"alert\":\"网络异常，请稍后重试\",\"path\":\"/login\",\"pwdValue\":\"\",\"active\":\"login-password\"}"
+    },
+    {
+      "step": {
+        "shot": "AC-S2F03-network-error-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9851/AC-S2F03-network-error-1440x900.png"
+    }
+  ]
+}

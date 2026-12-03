@@ -1,0 +1,114 @@
+{
+  "scenario": "tmp/ac/v.json",
+  "outDir": "tmp/ac/out-9814",
+  "failures": 0,
+  "consoleErrors": [],
+  "requestLog": [
+    "GET http://127.0.0.1:3000/login",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health"
+  ],
+  "responseLog": [
+    "200 http://127.0.0.1:3000/login",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "200 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health"
+  ],
+  "log": [
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "wait": 1200
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "(()=>{const q=s=>document.querySelector(s);const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),w:Math.round(b.width),h:Math.round(b.height)}};const cs=e=>getComputedStyle(e);const vis=q('.login-visual'),panel=q('.login-panel'),card=q('.login-card')||q('main .rounded-\\\\[10px\\\\]')||q('.login-panel > div > div');const h1=q('.login-visual h1');const acct=q('#login-account');const btn=q('button[type=submit]');const ring=document.querySelectorAll('.login-ring');return JSON.stringify({viewport:{w:innerWidth,h:innerHeight},visual:r(vis),panel:r(panel),card:r(card),cardPadding:card?cs(card).padding:null,cardRadius:card?cs(card).borderRadius:null,leftPad:vis?cs(vis).padding:null,h1:h1?{box:r(h1),fontSize:cs(h1).fontSize,lineHeight:cs(h1).lineHeight,color:cs(h1).color}:null,accountInput:acct?{box:r(acct.parentElement),h:Math.round(acct.parentElement.getBoundingClientRect().height)}:null,submit:btn?{box:r(btn),h:Math.round(btn.getBoundingClientRect().height)}:null,rings:Array.from(ring).map(e=>({box:r(e),border:cs(e).borderTopWidth,color:cs(e).borderTopColor,ariaHidden:e.getAttribute('aria-hidden')})),panelBg:panel?cs(panel).backgroundImage:null,dotBg:vis?cs(vis).backgroundImage:null,dotSize:vis?cs(vis).backgroundSize:null,steps:Array.from(document.querySelectorAll('.login-step, .login-visual ol li')).length})})()"
+      },
+      "ok": true,
+      "value": "{\"viewport\":{\"w\":1440,\"h\":900},\"visual\":{\"x\":0,\"y\":0,\"w\":720,\"h\":900},\"panel\":{\"x\":720,\"y\":0,\"w\":720,\"h\":900},\"card\":{\"x\":880,\"y\":189,\"w\":400,\"h\":523},\"cardPadding\":\"32px\",\"cardRadius\":\"10px\",\"leftPad\":\"48px 64px 32px\",\"h1\":{\"box\":{\"x\":64,\"y\":221,\"w\":560,\"h\":101},\"fontSize\":\"42px\",\"lineHeight\":\"50.4px\",\"color\":\"rgb(66, 61, 56)\"},\"accountInput\":{\"box\":{\"x\":912,\"y\":384,\"w\":336,\"h\":44},\"h\":44},\"submit\":{\"box\":{\"x\":912,\"y\":559,\"w\":336,\"h\":44},\"h\":44},\"rings\":[{\"box\":{\"x\":1100,\"y\":500,\"w\":520,\"h\":520},\"border\":\"1px\",\"color\":\"rgba(255, 255, 255, 0.14)\",\"ariaHidden\":\"true\"},{\"box\":{\"x\":1000,\"y\":400,\"w\":720,\"h\":720},\"border\":\"1px\",\"color\":\"rgba(255, 255, 255, 0.1)\",\"ariaHidden\":\"true\"},{\"box\":{\"x\":900,\"y\":300,\"w\":920,\"h\":920},\"border\":\"1px\",\"color\":\"rgba(255, 255, 255, 0.07)\",\"ariaHidden\":\"true\"}],\"panelBg\":\"linear-gradient(145deg, rgb(204, 0, 0) 0%, rgb(143, 0, 0) 100%)\",\"dotBg\":\"radial-gradient(rgba(66, 61, 56, 0.1) 1px, rgba(0, 0, 0, 0) 1px)\",\"dotSize\":\"24px 24px\",\"steps\":6}"
+    },
+    {
+      "step": {
+        "shot": "AC-S2V01-login-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9814/AC-S2V01-login-1440x900.png"
+    },
+    {
+      "step": {
+        "fullShot": "AC-S2V00-login-full-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9814/AC-S2V00-login-full-1440x900.png"
+    }
+  ]
+}

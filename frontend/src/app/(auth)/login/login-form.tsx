@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { ForcePasswordDialog } from "@/app/(auth)/login/force-password-dialog";
 import { ActionButton } from "@/components/custom/action-button";
+import { BrandMark } from "@/components/custom/brand-mark";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,9 @@ export function LoginForm({
   const [pendingUser, setPendingUser] = React.useState<LoginResponse | null>(null);
   const [submittedPassword, setSubmittedPassword] = React.useState("");
   const [forgotOpen, setForgotOpen] = React.useState(false);
+  // 认证失败后需聚焦密码框；提交中输入框为 disabled，focus() 会被丢弃，
+  // 因此等 isSubmitting 落回 false（输入框重新可用）后再聚焦。
+  const [focusPasswordPending, setFocusPasswordPending] = React.useState(false);
 
   const {
     register,
@@ -52,6 +56,15 @@ export function LoginForm({
     defaultValues: { account: "", password: "", remember: false },
   });
 
+
+  React.useEffect(() => {
+    if (isSubmitting || !focusPasswordPending) return;
+    const timer = window.setTimeout(() => {
+      setFocusPasswordPending(false);
+      setFocus("password");
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [isSubmitting, focusPasswordPending, setFocus]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -99,7 +112,7 @@ export function LoginForm({
       setSubmittedPassword("");
       // 认证失败后清空密码并聚焦，账号保留以便重试。
       resetField("password");
-      setFocus("password");
+      setFocusPasswordPending(true);
     }
   }
 
@@ -107,9 +120,7 @@ export function LoginForm({
     <>
       <div className="w-[min(400px,100%)] rounded-[10px] bg-card p-8 shadow-dialog">
         <div className="flex items-center justify-between">
-          <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary text-sm font-bold text-white">
-            权证
-          </span>
+          <BrandMark size={36} />
           <span
             className="inline-flex items-center gap-[6px] rounded-full border border-border px-[10px] py-[4px] text-[10px] font-semibold text-muted-foreground"
             aria-live="polite"

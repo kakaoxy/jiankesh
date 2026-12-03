@@ -1,0 +1,531 @@
+{
+  "scenario": "tmp/ac/s05.json",
+  "outDir": "tmp/ac/out-9812",
+  "failures": 0,
+  "consoleErrors": [],
+  "requestLog": [
+    "GET http://127.0.0.1:3000/login?returnTo=%2F%2Fevil.example.com",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "POST http://127.0.0.1:3000/api/v1/auth/login",
+    "GET http://127.0.0.1:3000/?_rsc=5OsRQb0gEO4tXTdM",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/?_rsc=zru4_Zwdud32NGyB",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/login?returnTo=https%3A%2F%2Fevil.example.com%2Fx",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "POST http://127.0.0.1:3000/api/v1/auth/login",
+    "GET http://127.0.0.1:3000/?_rsc=5OsRQb0gEO4tXTdM",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/?_rsc=zru4_Zwdud32NGyB",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/login?returnTo=%2F%5Cevil.example.com",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "POST http://127.0.0.1:3000/api/v1/auth/login",
+    "GET http://127.0.0.1:3000/?_rsc=5OsRQb0gEO4tXTdM",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/?_rsc=zru4_Zwdud32NGyB",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Fusers%3Fa%3D1",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "GET http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "GET http://127.0.0.1:3000/api/v1/health",
+    "POST http://127.0.0.1:3000/api/v1/auth/login",
+    "GET http://127.0.0.1:3000/system/users?a=1&_rsc=5OsRQb0gEO4tXTdM",
+    "GET http://127.0.0.1:3000/_next/static/chunks/_0v8acr806xrnq._.js",
+    "GET http://127.0.0.1:3000/system/users?a=1&_rsc=29epPG0wtVHmveaW",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1027-lw869dl2._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_06ggfup4b1ep_._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_10h9xr_iwxi4g._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/src_1027-lw869dl2._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_06ggfup4b1ep_._.js",
+    "GET http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_10h9xr_iwxi4g._.js"
+  ],
+  "responseLog": [
+    "200 http://127.0.0.1:3000/login?returnTo=%2F%2Fevil.example.com",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "200 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/auth/login",
+    "200 http://127.0.0.1:3000/?_rsc=5OsRQb0gEO4tXTdM",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "200 http://127.0.0.1:3000/?_rsc=zru4_Zwdud32NGyB",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/login?returnTo=https%3A%2F%2Fevil.example.com%2Fx",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "304 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "304 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/auth/login",
+    "200 http://127.0.0.1:3000/?_rsc=5OsRQb0gEO4tXTdM",
+    "304 http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/?_rsc=zru4_Zwdud32NGyB",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/login?returnTo=%2F%5Cevil.example.com",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "304 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "304 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/auth/login",
+    "200 http://127.0.0.1:3000/?_rsc=5OsRQb0gEO4tXTdM",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1ln3b1iidz883._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/?_rsc=zru4_Zwdud32NGyB",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Fusers%3Fa%3D1",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_app_globals_162hn9oqc8uss.css",
+    "304 http://127.0.0.1:3000/_next/image?url=%2Fbrand%2Flogo-quanjianzhengke.png&w=48&q=75",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_1uj09o3fiqke0._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom_development_0s0-t_63g25em.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-server-dom-turbopack_1jd18y_8z4vj8._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_0easdrh-h7u-p._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_react-dom_cjs_react-dom-client_development_1edjjh5fphf1k.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_1anvha4rlo79g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1fg12lfptqlps._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d-e_%40swc_helpers_cjs_0vr8oi4o5ewcf._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/turbopack-_17wfzwa05vs5c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0mc45lbv0sa84._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1x1-4yr44l5ou._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_compiled_next-devtools_index_0alw1tfh4rf34.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_0dp0vjsyp83xk._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_1tryfqsqbd65c._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1tdc_next_dist_client_0cdevq2wp3xq6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_1kgwz9z11jck7._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1d0a_react-hook-form_dist_index_esm_mjs_13a9wal-prr8t._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_1udtfpn_2lmkv._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_185omtqznkkal._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_1mojsayzyj2p6._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_locales_0ghtysl3trc62._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_core_1q3mrr933fvm3._.js",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/health",
+    "200 http://127.0.0.1:3000/api/v1/auth/login",
+    "200 http://127.0.0.1:3000/system/users?a=1&_rsc=5OsRQb0gEO4tXTdM",
+    "200 http://127.0.0.1:3000/_next/static/chunks/_0v8acr806xrnq._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "200 http://127.0.0.1:3000/system/users?a=1&_rsc=29epPG0wtVHmveaW",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_10h9xr_iwxi4g._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_06ggfup4b1ep_._.js",
+    "200 http://127.0.0.1:3000/_next/static/chunks/src_1027-lw869dl2._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_085fjpkbe4kbh._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_17kfi70cn78z5._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/src_1027-lw869dl2._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/1h6z_zod_v4_classic_06ggfup4b1ep_._.js",
+    "304 http://127.0.0.1:3000/_next/static/chunks/node_modules__pnpm_10h9xr_iwxi4g._.js"
+  ],
+  "log": [
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login?returnTo=%2F%2Fevil.example.com"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login?returnTo=%2F%2Fevil.example.com"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "ops01"
+        }
+      },
+      "ok": true,
+      "value": "ops01"
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-password",
+          "text": "Ops@123456"
+        }
+      },
+      "ok": true,
+      "value": "Ops@123456"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 3000
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({case1_origin:location.origin,case1_path:location.pathname})"
+      },
+      "ok": true,
+      "value": "{\"case1_origin\":\"http://127.0.0.1:3000\",\"case1_path\":\"/\"}"
+    },
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login?returnTo=https%3A%2F%2Fevil.example.com%2Fx"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login?returnTo=https%3A%2F%2Fevil.example.com%2Fx"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "ops01"
+        }
+      },
+      "ok": true,
+      "value": "ops01"
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-password",
+          "text": "Ops@123456"
+        }
+      },
+      "ok": true,
+      "value": "Ops@123456"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 3000
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({case2_origin:location.origin,case2_path:location.pathname})"
+      },
+      "ok": true,
+      "value": "{\"case2_origin\":\"http://127.0.0.1:3000\",\"case2_path\":\"/\"}"
+    },
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login?returnTo=%2F%5Cevil.example.com"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login?returnTo=%2F%5Cevil.example.com"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "ops01"
+        }
+      },
+      "ok": true,
+      "value": "ops01"
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-password",
+          "text": "Ops@123456"
+        }
+      },
+      "ok": true,
+      "value": "Ops@123456"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 3000
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({case3_origin:location.origin,case3_path:location.pathname})"
+      },
+      "ok": true,
+      "value": "{\"case3_origin\":\"http://127.0.0.1:3000\",\"case3_path\":\"/\"}"
+    },
+    {
+      "step": {
+        "shot": "AC-S2S05-safe-returnTo-1440x900.png"
+      },
+      "ok": true,
+      "path": "tmp/ac/out-9812/AC-S2S05-safe-returnTo-1440x900.png"
+    },
+    {
+      "step": {
+        "clearCookies": true
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "goto": "http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Fusers%3Fa%3D1"
+      },
+      "ok": true,
+      "url": "http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Fusers%3Fa%3D1"
+    },
+    {
+      "step": {
+        "waitFor": "input#login-account"
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-account",
+          "text": "ops01"
+        }
+      },
+      "ok": true,
+      "value": "ops01"
+    },
+    {
+      "step": {
+        "type": {
+          "selector": "input#login-password",
+          "text": "Ops@123456"
+        }
+      },
+      "ok": true,
+      "value": "Ops@123456"
+    },
+    {
+      "step": {
+        "click": "button[type=submit]",
+        "after": 3000
+      },
+      "ok": true
+    },
+    {
+      "step": {
+        "eval": "JSON.stringify({case4_path:location.pathname,case4_search:location.search})"
+      },
+      "ok": true,
+      "value": "{\"case4_path\":\"/system/users\",\"case4_search\":\"?a=1\"}"
+    }
+  ]
+}

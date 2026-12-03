@@ -1,0 +1,17 @@
+{
+ "remember_set_cookie": {
+  "status": 200,
+  "set_cookie": "jk_session=2sQflFIUEZn3T9pz-kHLj4L3L7dITXJx_om9U_CCgBk; HttpOnly; Max-Age=2592000; Path=/; SameSite=lax; Secure"
+ },
+ "session_set_cookie": {
+  "status": 200,
+  "set_cookie": "jk_session=taurM9lpabP752CghYLqkW2NMBe2N1nq9XCCjODVEU8; HttpOnly; Path=/; SameSite=lax; Secure"
+ },
+ "security_headers": {
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "cache-control": "no-store",
+  "x-request-id": "req_f6ca5fa86b874bb484c904169b65b433"
+ }
+}

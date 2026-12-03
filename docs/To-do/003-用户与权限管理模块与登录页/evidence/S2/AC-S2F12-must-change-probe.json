@@ -1,0 +1,76 @@
+{
+  "login_newbie": {
+    "status": 200,
+    "must_change": true
+  },
+  "/api/v1/health": {
+    "status": 200,
+    "body": {
+      "status": "ok"
+    }
+  },
+  "/api/v1/auth/me": {
+    "status": 200,
+    "body": {
+      "user": {
+        "id": 5,
+        "name": "待改密用户",
+        "account": "newbie",
+        "phone_masked": "139****0004",
+        "department": {
+          "id": 1,
+          "name": "运营中心"
+        },
+        "roles": [],
+        "effective_scopes": [],
+        "permissions": []
+      },
+      "must_change_password": true,
+      "last_login_at": "2026-12-03T13:35:05.768027Z"
+    }
+  },
+  "/api/v1/probe/users": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "account": "newbie"
+    }
+  },
+  "/api/v1/probe/guarded": {
+    "status": 403,
+    "body": {
+      "code": 40303,
+      "message": "请先修改初始密码",
+      "request_id": "req_6cf98ac82d0b4fa3abf908b38b446f0c"
+    }
+  },
+  "/api/v1/probe/scoped": {
+    "status": 403,
+    "body": {
+      "code": 40303,
+      "message": "请先修改初始密码",
+      "request_id": "req_fc776e457e7b41488a81c28efe4e98b6"
+    }
+  },
+  "logout": {
+    "status": 200,
+    "body": {
+      "ok": true
+    }
+  },
+  "login_ops01": {
+    "status": 200
+  },
+  "ops01/api/v1/probe/users": {
+    "status": 200,
+    "body": "{\"ok\":true,\"account\":\"ops01\"}"
+  },
+  "ops01/api/v1/probe/guarded": {
+    "status": 200,
+    "body": "{\"ok\":true,\"account\":\"ops01\"}"
+  },
+  "ops01/api/v1/probe/scoped": {
+    "status": 200,
+    "body": "{\"ok\":true,\"account\":\"ops01\"}"
+  }
+}
