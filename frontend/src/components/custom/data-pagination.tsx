@@ -55,41 +55,43 @@ export function DataPagination({
           aria-label="上一页"
           disabled={page <= 1}
           onClick={() => goTo(page - 1)}
-          className="flex size-7 items-center justify-center rounded-[6px] border border-border bg-card text-xs text-foreground disabled:border-border disabled:bg-background disabled:text-input"
+          className="flex size-7 items-center justify-center rounded-[6px] border border-border bg-card text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:border-border disabled:bg-background disabled:text-input"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
         </button>
-        {pageList(page, totalPages).map((item, index) =>
-          item === "ellipsis" ? (
-            <span key={`e-${index}`} className="px-1 text-[11px] text-text-faint">
-              …
-            </span>
-          ) : (
-            <button
-              key={item}
-              type="button"
-              aria-label={`第 ${item} 页`}
-              aria-current={item === page ? "page" : undefined}
-              onClick={() => goTo(item)}
-              className={cn(
-                "flex size-7 items-center justify-center rounded-[6px] border text-[11px]",
-                item === page
-                  ? "border-primary bg-primary font-semibold text-primary-foreground"
-                  : "border-border bg-card text-foreground hover:bg-surface-raised",
-              )}
-            >
-              {item}
-            </button>
-          ),
-        )}
+        <span className="pagination-pages flex items-center gap-1">
+          {pageList(page, totalPages).map((item, index) =>
+            item === "ellipsis" ? (
+              <span key={`e-${index}`} className="px-1 text-[11px] text-text-faint">
+                …
+              </span>
+            ) : (
+              <button
+                key={item}
+                type="button"
+                aria-label={`第 ${item} 页`}
+                aria-current={item === page ? "page" : undefined}
+                onClick={() => goTo(item)}
+                className={cn(
+                  "flex size-7 items-center justify-center rounded-[6px] border text-[11px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
+                  item === page
+                    ? "border-primary bg-primary font-semibold text-primary-foreground"
+                    : "border-border bg-card text-foreground hover:bg-surface-raised",
+                )}
+              >
+                {item}
+              </button>
+            ),
+          )}
+        </span>
         <button
           type="button"
           aria-label="下一页"
           disabled={page >= totalPages}
           onClick={() => goTo(page + 1)}
-          className="flex size-7 items-center justify-center rounded-[6px] border border-border bg-card text-xs text-foreground disabled:border-border disabled:bg-background disabled:text-input"
+          className="flex size-7 items-center justify-center rounded-[6px] border border-border bg-card text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:border-border disabled:bg-background disabled:text-input"
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />

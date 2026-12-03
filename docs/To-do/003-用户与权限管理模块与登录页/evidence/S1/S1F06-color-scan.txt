@@ -1,0 +1,8 @@
+S1-F06 / S1-V02 色值扫描（2026-12-03）
+$ grep -RInE "#[0-9a-fA-F]{3,8}" src --include="*.ts" --include="*.tsx" --include="*.css" | grep -v "src/app/globals.css"
+(无匹配：组件代码/样式中无十六进制色值)
+
+$ grep -RInE "orange|#ff6600|#f97316|#ea580c|#fb923c|#f59e0b" src DESIGN.md
+(无匹配：无旧橙色关键词)
+
+主色 #CC0000 仅在 globals.css token 定义及语义 primary 变量中使用；页面通过 bg-primary 等语义类引用。

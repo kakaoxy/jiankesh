@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-2 rounded-[8px] bg-foreground px-[14px] py-3 text-white shadow-raised",
+              "pointer-events-auto flex items-start gap-2 rounded-[8px] bg-foreground px-[14px] py-3 text-white shadow-raised dark:bg-secondary",
               item.variant === "success" ? "border-l-[3px] border-l-success" : "border-l-[3px] border-l-destructive",
             )}
           >

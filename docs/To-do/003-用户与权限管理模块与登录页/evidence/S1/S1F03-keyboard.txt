@@ -1,0 +1,8 @@
+S1-F03 键盘验证记录（Chrome headless CDP，1440×900）
+1. Tab 起点：侧栏 13 个导航链接依次获得焦点（工作台→…→操作日志），随后账号菜单、全局搜索、通知、头像账号菜单、页面动作按钮；所有焦点元素 outline 为 rgb(255,179,179) 2px（侧栏/顶栏）或 rgb(163,0,0) 2px（页面动作）。
+2. 账号菜单：点击后 aria-expanded=true、role=menu 可见、菜单项「个人信息」「退出登录」；按 Esc 后 menu=false、aria-expanded=false。截图 S1F03-account-menu-esc-1440x900.png
+3. Drawer：打开后焦点 #drawer-name；Tab 序列 drawer-note → 取消 → 保存 → 关闭 → drawer-name → drawer-note，焦点始终在 dialog 内；Esc 后关闭（afterEsc=false）。截图 S1F03-drawer-trap-1440x900.png
+4. Modal：打开后焦点标题「提示」；Tab 序列 取消 → 确定 → 取消…循环，焦点在 dialog 内；Esc 后关闭。截图 S1V05-modal-1440x900.png
+5. 全局搜索：Tab 到 INPUT 全局搜索后，父容器 border rgb(255,179,179)，box-shadow 0 0 0 2px rgba(255,179,179,.3)，input :focus/:focus-visible=true。截图 S1F03-search-focus-1440x900.png
+6. 表格滚动容器：Tab 到达 DIV[aria-label=演示用户表格]，outline rgb(163,0,0) 2px offset 2px；tabIndex=0、overflow-x=auto。分页按钮同样获得 rgb(163,0,0) 2px focus ring。截图 S1F03-table-focus-1440x900.png
+结论：S1-F03 通过（真实键盘 Tab/Esc 模拟，无未覆盖）。

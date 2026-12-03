@@ -31,6 +31,8 @@ export function OverlayPanel({
   widthClassName,
 }: OverlayPanelProps) {
   const [discardOpen, setDiscardOpen] = React.useState(false);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
 
   function requestClose(nextOpen: boolean) {
     if (!nextOpen && dirty) {
@@ -46,11 +48,21 @@ export function OverlayPanel({
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[rgba(20,16,12,0.45)] backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in" />
           <DialogPrimitive.Content
+            ref={contentRef}
+            aria-modal="true"
+            aria-labelledby={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              const firstInput = contentRef.current?.querySelector<HTMLElement>(
+                "input:not([disabled]), textarea:not([disabled]), select:not([disabled])",
+              );
+              (firstInput ?? titleRef.current)?.focus();
+            }}
             className={cn(
               "fixed z-50 bg-card shadow-drawer focus:outline-none",
               variant === "modal"
                 ? "top-1/2 left-1/2 max-h-[calc(100vh-48px)] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[12px] p-6 shadow-dialog"
-                : "top-0 right-0 flex h-full w-[560px] max-w-full flex-col",
+                : "overlay-panel-drawer top-0 right-0 flex h-full max-w-full flex-col",
               widthClassName,
             )}
             aria-describedby={description ? "overlay-panel-description" : undefined}
@@ -64,9 +76,11 @@ export function OverlayPanel({
             >
               <div>
                 <DialogPrimitive.Title
+                  ref={titleRef}
                   id={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+                  tabIndex={-1}
                   className={cn(
-                    "m-0 font-bold text-foreground",
+                    "m-0 font-bold text-foreground focus:outline-none",
                     variant === "modal" ? "text-lg leading-[1.4]" : "text-[17px] leading-[1.4]",
                   )}
                 >

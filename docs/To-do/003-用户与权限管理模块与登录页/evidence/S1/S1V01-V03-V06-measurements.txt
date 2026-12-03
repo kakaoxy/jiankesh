@@ -1,0 +1,42 @@
+S1-V01/V03/V06 实测（2026-12-03，Chrome headless 1440×900 viewport）
+
+== S1-V01 App Shell 1440 ==
+"{\"sidebarW\":256,\"sidebarH\":900,\"headerW\":1184,\"headerH\":64,\"mainMaxWidth\":\"1400px\",\"mainPadding\":\"26px 32px 40px\",\"navGroups\":5,\"navItems\":13,\"active\":\"用户管理36\",\"activeBg\":\"rgb(204, 0, 0)\"}"
+
+== S1-V06 PageHeader /design-system?demo=1 ==
+"{\"eyebrow\":{\"fontSize\":\"9.5px\",\"fontWeight\":\"700\",\"lineHeight\":\"14.25px\",\"letterSpacing\":\"1.71px\",\"color\":\"rgb(153, 0, 0)\",\"marginTop\":\"0px\",\"marginBottom\":\"8px\",\"paddingTop\":\"0px\",\"gap\":\"normal\",\"height\":\"14.25px\",\"borderRadius\":\"0px\"},\"h1\":{\"fontSize\":\"24px\",\"fontWeight\":\"700\",\"lineHeight\":\"31.2px\",\"letterSpacing\":\"-0.48px\",\"color\":\"rgb(66, 61, 56)\",\"marginTop\":\"0px\",\"marginBottom\":\"0px\",\"paddingTop\":\"0px\",\"gap\":\"normal\",\"height\":\"31.1875px\",\"borderRadius\":\"0px\"},\"desc\":{\"fontSize\":\"12.5px\",\"fontWeight\":\"400\",\"lineHeight\":\"20px\",\"letterSpacing\":\"normal\",\"color\":\"rgb(121, 112, 103)\",\"marginTop\":\"7px\",\"marginBottom\":\"0px\",\"paddingTop\":\"0px\",\"gap\":\"normal\",\"height\":\"20px\",\"borderRadius\":\"0px\"},\"actions\":{\"fontSize\":\"16px\",\"fontWeight\":\"400\",\"lineHeight\":\"24px\",\"letterSpacing\":\"normal\",\"color\":\"rgb(66, 61, 56)\",\"marginTop\":\"0px\",\"marginBottom\":\"0px\",\"paddingTop\":\"4px\",\"gap\":\"8px\",\"height\":\"40px\",\"borderRadius\":\"0px\"},\"button\":{\"fontSize\":\"12px\",\"fontWeight\":\"600\",\"lineHeight\":\"16px\",\"letterSpacing\":\"normal\",\"color\":\"rgb(66, 61, 56)\",\"marginTop\":\"0px\",\"marginBottom\":\"0px\",\"paddingTop\":\"0px\",\"gap\":\"7px\",\"height\":\"36px\",\"borderRadius\":\"6px\"}}"
+
+== S1-V03 各宽度 ==
+width=1440 "{\"innerWidth\":1440,\"scrollWidth\":1440,\"mainPadding\":\"26px 32px 40px\",\"navGroups\":\"flex\"}"
+width=1280 "{\"innerWidth\":1280,\"scrollWidth\":1280,\"mainPadding\":\"26px 32px 40px\",\"navGroups\":\"flex\"}"
+width=960 "{\"innerWidth\":960,\"scrollWidth\":960,\"mainPadding\":\"20px\",\"navGroups\":\"none\"}"
+width=900 "{\"innerWidth\":900,\"scrollWidth\":900,\"mainPadding\":\"20px\",\"navGroups\":\"none\"}"
+width=640 "{\"innerWidth\":640,\"scrollWidth\":640,\"mainPadding\":\"20px\",\"navGroups\":\"none\"}"
+width=320 "{\"innerWidth\":320,\"scrollWidth\":320,\"mainPadding\":\"20px\",\"navGroups\":\"none\"}"
+width=768 "{\"innerWidth\":768,\"scrollWidth\":768,\"mainPadding\":\"20px\",\"navGroups\":\"none\"}"
+
+== S1-V03 表格内部滚动 /design-system?demo=1 at 960/640 ==
+width=960 "{\"innerWidth\":960,\"pageScrollWidth\":960,\"containerWidth\":918,\"tableWidth\":1100,\"overflowX\":\"auto\",\"tabIndex\":0}"
+width=640 "{\"innerWidth\":640,\"pageScrollWidth\":640,\"containerWidth\":598,\"tableWidth\":1100,\"overflowX\":\"auto\",\"tabIndex\":0}"
+
+== S1-V03 <640 页面动作按钮 /design-system?demo=1 ==
+width=320 "{\"actionWidth\":280,\"buttonWidths\":[137,135],\"pageScrollWidth\":320,\"innerWidth\":320}"
+width=640 "{\"actionWidth\":600,\"buttonWidths\":[297,295],\"pageScrollWidth\":640,\"innerWidth\":640}"
+width=768 "{\"actionWidth\":156,\"buttonWidths\":[75,73],\"pageScrollWidth\":768,\"innerWidth\":768}"
+
+== S1-V03 分页简化 /design-system?demo=1 ==
+width=320 "{\"paginationPagesDisplay\":\"none\",\"pageButtonsVisible\":false,\"navWidth\":60}"
+width=640 "{\"paginationPagesDisplay\":\"none\",\"pageButtonsVisible\":false,\"navWidth\":60}"
+width=641 "{\"paginationPagesDisplay\":\"flex\",\"pageButtonsVisible\":true,\"navWidth\":188}"
+
+== S1-V05 Drawer 宽度 /design-system?demo=1 ==
+width=1440 "{\"drawerWidth\":560,\"innerWidth\":1440,\"ariaModal\":\"true\",\"labelledby\":\"drawer-title\",\"initialFocus\":\"drawer-name\"}"
+width=960 "{\"drawerWidth\":960,\"innerWidth\":960,\"ariaModal\":\"true\",\"labelledby\":\"drawer-title\",\"initialFocus\":\"drawer-name\"}"
+width=640 "{\"drawerWidth\":640,\"innerWidth\":640,\"ariaModal\":\"true\",\"labelledby\":\"drawer-title\",\"initialFocus\":\"drawer-name\"}"
+width=320 "{\"drawerWidth\":320,\"innerWidth\":320,\"ariaModal\":\"true\",\"labelledby\":\"drawer-title\",\"initialFocus\":\"drawer-name\"}"
+
+== S1-V05 Modal ==
+"{\"width\":480,\"ariaModal\":\"true\",\"labelledby\":\"overlay-panel-title\",\"initialFocus\":\"提示\"}"
+
+== S1-V05 Toast ==
+"{\"x\":1056,\"y\":24,\"w\":360,\"bg\":\"rgb(66, 61, 56)\",\"color\":\"rgb(255, 255, 255)\",\"radius\":\"8px\",\"role\":\"status\"}"

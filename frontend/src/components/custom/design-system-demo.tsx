@@ -89,7 +89,7 @@ export function DesignSystemDemo() {
           <span className="size-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true" />
           保存中
         </ActionButton>
-        <span className="rounded-[8px] bg-foreground px-4 py-2">
+        <span className="rounded-[8px] bg-sidebar px-4 py-2">
           <ActionButton variant="ghost">深色 Ghost</ActionButton>
         </span>
       </Section>

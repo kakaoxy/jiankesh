@@ -316,6 +316,10 @@
     outline-offset: 2px;
   }
 
+  .overlay-panel-drawer {
+    width: 560px;
+  }
+
   @media (max-width: 960px) {
     .app-shell {
       flex-direction: column;
@@ -342,6 +346,57 @@
 
     .metric-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .overlay-panel-drawer {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .app-header {
+      gap: 8px;
+      padding: 0 16px;
+    }
+
+    .app-breadcrumb {
+      flex-shrink: 0;
+    }
+
+    .app-header-actions {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .app-global-search {
+      width: auto;
+      flex: 0 1 280px;
+      min-width: 72px;
+    }
+
+    .app-search-kbd {
+      display: none;
+    }
+
+    .page-head-actions {
+      width: 100%;
+    }
+
+    .page-head-actions > button {
+      flex: 1 1 0;
+    }
+
+    .pagination-pages {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .app-breadcrumb-parent,
+    .app-breadcrumb-sep {
+      display: none;
     }
   }
 

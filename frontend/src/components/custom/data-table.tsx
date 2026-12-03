@@ -29,7 +29,7 @@ export function DataTable<T>({
   ariaLabel: string;
 }) {
   return (
-    <div className="w-full overflow-x-auto" tabIndex={0} aria-label={ariaLabel}>
+    <div className="w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus" tabIndex={0} aria-label={ariaLabel}>
       <table
         className="w-full border-collapse table-fixed"
         style={{ minWidth }}
@@ -68,7 +68,7 @@ export function DataTable<T>({
               <tr
                 key={rowKey(row, index)}
                 className={cn(
-                  "min-h-14 border-b border-divider-users transition-colors last:border-b-0 hover:bg-surface-raised focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary",
+                  "h-14 border-b border-divider-users transition-colors last:border-b-0 hover:bg-surface-raised focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary",
                   rowClassName?.(row),
                 )}
               >

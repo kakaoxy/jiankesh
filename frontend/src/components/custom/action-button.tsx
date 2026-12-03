@@ -12,7 +12,8 @@ const actionButtonVariants = cva(
         secondary:
           "border border-input bg-card text-foreground hover:border-border-hover hover:bg-surface-raised active:bg-surface-hover",
         ghost: "bg-transparent text-white/70 hover:bg-white/10 hover:text-white",
-        dangerText: "bg-transparent text-primary hover:text-primary-strong active:text-primary-deep",
+        dangerText:
+          "bg-transparent text-primary-text hover:text-primary active:text-primary-deep dark:hover:text-primary-focus dark:active:text-primary-warm",
       },
       size: {
         lg: "h-9 px-[14px]",

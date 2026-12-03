@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const controlBase =
-  "w-full rounded-[6px] border border-input bg-card text-xs text-foreground placeholder:text-text-faint transition-colors hover:border-border-hover focus:border-primary focus:ring-[3px] focus:ring-primary/12 focus:outline-none disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-text-faint";
+  "w-full rounded-[6px] border border-input bg-card text-xs text-foreground placeholder:text-text-faint transition-colors hover:border-border-hover focus:border-primary focus:ring-[3px] focus:ring-primary/12 focus:outline-none aria-invalid:border-destructive aria-invalid:hover:border-destructive aria-invalid:focus:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-text-faint";
 
 export const Input = React.forwardRef<
   HTMLInputElement,

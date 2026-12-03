@@ -1,0 +1,5 @@
+S1-F02 未知业务路由检查（HTTP + DOM）
+/unknown-business        HTTP=200  h1=功能建设中
+/system/unknown          HTTP=200  h1=功能建设中
+/appointments/xyz        HTTP=200  h1=功能建设中
+/foo/bar/baz             HTTP=200  h1=功能建设中

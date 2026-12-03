@@ -24,7 +24,7 @@ export function PageHeader({
           <p className="mt-[7px] text-[12.5px] leading-[1.6] text-muted-foreground">{description}</p>
         ) : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2 pt-1">{actions}</div> : null}
+      {actions ? <div className="page-head-actions flex shrink-0 items-center gap-2 pt-1">{actions}</div> : null}
     </div>
   );
 }

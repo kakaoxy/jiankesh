@@ -1,0 +1,17 @@
+/                            200
+/login                       200
+/system/users                200
+/system/roles                200
+/system/audit                200
+/appointments                200
+/dispatch                    200
+/orders                      200
+/cases                       200
+/banks                       200
+/merchants                   200
+/finance/orders              200
+/finance/imports             200
+/performance                 200
+/design-system               200
+/design-system?demo=1        200
+/unknown-business            200

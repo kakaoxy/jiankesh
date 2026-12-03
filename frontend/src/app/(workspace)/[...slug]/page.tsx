@@ -19,7 +19,15 @@ export function generateStaticParams() {
 export default async function ModulePage({ params }: { params: Promise<{ slug: string[] }> }) {
   const { slug } = await params;
   const config = modules[slug.join("/") as keyof typeof modules];
-  if (!config) return null;
+  if (!config) {
+    return (
+      <ModulePlaceholder
+        eyebrow="SYSTEM / PLACEHOLDER"
+        title="功能建设中"
+        description="该模块尚未上线，敬请期待。"
+      />
+    );
+  }
   const [eyebrow, title, description] = config;
   return <ModulePlaceholder eyebrow={eyebrow} title={title} description={description} />;
 }

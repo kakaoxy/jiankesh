@@ -1,0 +1,8 @@
+命令：cd frontend && pnpm lint && pnpm typecheck && pnpm build
+执行时间：2026-12-03
+结果：全部通过（exit 0）
+- pnpm lint: eslint . 完成，无错误，LINT_EXIT=0
+- pnpm typecheck: tsc --noEmit 完成，无错误，TYPECHECK_EXIT=0
+- pnpm build: Next.js 16.5.0 (Turbopack) Compiled successfully in 310ms；Generating static pages 19/19；BUILD_EXIT=0
+  - 路由：/、/_not-found、/[...slug]（含 /appointments /dispatch 等 7 条）、/design-system、/login、/system/audit、/system/roles、/system/users
+- 构建后复查：curl http://127.0.0.1:3000 → 200；curl http://127.0.0.1:8000/docs → 200
