@@ -1,0 +1,47 @@
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+
+import { cn } from "@/lib/utils";
+
+const actionButtonVariants = cva(
+  "inline-flex items-center justify-center gap-[7px] whitespace-nowrap rounded-[6px] text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        primary: "bg-primary text-primary-foreground hover:bg-primary-strong active:bg-primary-deep",
+        secondary:
+          "border border-input bg-card text-foreground hover:border-border-hover hover:bg-surface-raised active:bg-surface-hover",
+        ghost: "bg-transparent text-white/70 hover:bg-white/10 hover:text-white",
+        dangerText: "bg-transparent text-primary hover:text-primary-strong active:text-primary-deep",
+      },
+      size: {
+        lg: "h-9 px-[14px]",
+        md: "h-10 px-[14px]",
+        sm: "h-[34px] px-[14px]",
+        xs: "h-7 px-2",
+        icon: "size-[34px]",
+        iconSm: "size-[30px]",
+      },
+    },
+    defaultVariants: {
+      variant: "primary",
+      size: "lg",
+    },
+  },
+);
+
+export interface ActionButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+    VariantProps<typeof actionButtonVariants> {}
+
+export const ActionButton = React.forwardRef<HTMLButtonElement, ActionButtonProps>(
+  ({ className, variant, size, type = "button", ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      className={cn(actionButtonVariants({ variant, size }), className)}
+      {...props}
+    />
+  ),
+);
+ActionButton.displayName = "ActionButton";

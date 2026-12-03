@@ -1,0 +1,139 @@
+"use client";
+
+import * as React from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+
+import { ActionButton } from "@/components/custom/action-button";
+import { cn } from "@/lib/utils";
+
+type OverlayPanelProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  variant?: "modal" | "drawer";
+  dirty?: boolean;
+  widthClassName?: string;
+};
+
+export function OverlayPanel({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  variant = "modal",
+  dirty = false,
+  widthClassName,
+}: OverlayPanelProps) {
+  const [discardOpen, setDiscardOpen] = React.useState(false);
+
+  function requestClose(nextOpen: boolean) {
+    if (!nextOpen && dirty) {
+      setDiscardOpen(true);
+      return;
+    }
+    onOpenChange(nextOpen);
+  }
+
+  return (
+    <>
+      <DialogPrimitive.Root open={open} onOpenChange={requestClose}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[rgba(20,16,12,0.45)] backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in" />
+          <DialogPrimitive.Content
+            className={cn(
+              "fixed z-50 bg-card shadow-drawer focus:outline-none",
+              variant === "modal"
+                ? "top-1/2 left-1/2 max-h-[calc(100vh-48px)] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[12px] p-6 shadow-dialog"
+                : "top-0 right-0 flex h-full w-[560px] max-w-full flex-col",
+              widthClassName,
+            )}
+            aria-describedby={description ? "overlay-panel-description" : undefined}
+          >
+            <div
+              className={cn(
+                variant === "modal"
+                  ? "flex flex-col gap-2"
+                  : "flex items-start justify-between gap-4 border-b border-divider-users px-6 pt-[22px] pb-[18px]",
+              )}
+            >
+              <div>
+                <DialogPrimitive.Title
+                  id={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+                  className={cn(
+                    "m-0 font-bold text-foreground",
+                    variant === "modal" ? "text-lg leading-[1.4]" : "text-[17px] leading-[1.4]",
+                  )}
+                >
+                  {title}
+                </DialogPrimitive.Title>
+                {description ? (
+                  <DialogPrimitive.Description
+                    id="overlay-panel-description"
+                    className="mt-[6px] text-[12.5px] leading-[1.6] text-muted-foreground"
+                  >
+                    {description}
+                  </DialogPrimitive.Description>
+                ) : null}
+              </div>
+              {variant === "drawer" ? (
+                <DialogPrimitive.Close asChild>
+                  <button
+                    type="button"
+                    aria-label="关闭"
+                    className="mt-[2px] flex size-8 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </button>
+                </DialogPrimitive.Close>
+              ) : null}
+            </div>
+            <div className={cn(variant === "modal" ? "mt-4" : "flex-1 overflow-y-auto px-6 py-5")}>{children}</div>
+            {footer ? (
+              <div
+                className={cn(
+                  "flex items-center justify-end gap-2",
+                  variant === "modal" ? "mt-6" : "border-t border-divider-users px-6 py-[14px]",
+                )}
+              >
+                {footer}
+              </div>
+            ) : null}
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+
+      <DialogPrimitive.Root open={discardOpen} onOpenChange={setDiscardOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-[60] bg-[rgba(20,16,12,0.45)] backdrop-blur-[2px]" />
+          <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-[70] w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-card p-6 shadow-dialog focus:outline-none">
+            <DialogPrimitive.Title className="m-0 text-lg font-bold text-foreground">
+              放弃未保存的修改？
+            </DialogPrimitive.Title>
+            <DialogPrimitive.Description className="mt-2 text-[12.5px] leading-[1.6] text-muted-foreground">
+              当前修改尚未保存，关闭后将丢失。
+            </DialogPrimitive.Description>
+            <div className="mt-6 flex justify-end gap-2">
+              <ActionButton variant="secondary" onClick={() => setDiscardOpen(false)}>
+                继续编辑
+              </ActionButton>
+              <ActionButton
+                onClick={() => {
+                  setDiscardOpen(false);
+                  onOpenChange(false);
+                }}
+              >
+                放弃修改
+              </ActionButton>
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </>
+  );
+}

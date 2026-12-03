@@ -26,6 +26,10 @@
   --color-primary-warm: var(--primary-warm);
   --color-primary-focus: var(--primary-focus);
   --color-primary-foreground: var(--primary-foreground);
+  --color-success: #00c758;
+  --color-warning: #edb200;
+  --color-danger: #fb2c36;
+  --color-info: #3080ff;
   --color-status-mock: var(--status-mock-bg);
   --color-status-mock-foreground: var(--status-mock-fg);
   --color-status-planned: var(--status-planned-bg);
@@ -60,6 +64,24 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-text-faint: var(--text-faint);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-input: var(--surface-input);
+  --color-surface-group: var(--surface-group);
+  --color-divider-soft: var(--divider-soft);
+  --color-divider-users: var(--divider-users);
+  --color-surface-hover: var(--surface-hover);
+  --color-avatar-blue: var(--avatar-blue);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-deep: var(--danger-deep);
+  --color-danger-row: var(--danger-row);
+  --color-border-hover: var(--border-hover);
+  --color-focus-inverse: var(--focus-inverse);
+
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --shadow-dialog: 0 20px 25px rgba(0, 0, 0, 0.1), 0 8px 10px rgba(0, 0, 0, 0.04);
+  --shadow-drawer: -24px 0 64px rgba(0, 0, 0, 0.18);
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -122,6 +144,19 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #a30000;
+  --text-faint: #9b948c;
+  --surface-raised: #faf9f7;
+  --surface-input: #fcfaf7;
+  --surface-group: #fbfaf8;
+  --divider-soft: #f1efec;
+  --divider-users: #edebe9;
+  --surface-hover: #f3f1ee;
+  --avatar-blue: #e8effd;
+  --danger-soft: #ffe2e2;
+  --danger-deep: #a3001b;
+  --danger-row: #fffbfa;
+  --border-hover: #b8b2aa;
+  --focus-inverse: #ffb3b3;
 }
 
 .dark {
@@ -167,6 +202,19 @@
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: #ff6b6b;
+  --text-faint: #b9b3ac;
+  --surface-raised: #4a423a;
+  --surface-input: #453c35;
+  --surface-group: #453c35;
+  --divider-soft: rgba(250, 250, 249, 0.1);
+  --divider-users: rgba(250, 250, 249, 0.1);
+  --surface-hover: #4a423a;
+  --avatar-blue: #2b3a55;
+  --danger-soft: rgba(251, 44, 54, 0.18);
+  --danger-deep: #ffb3b3;
+  --danger-row: rgba(251, 44, 54, 0.06);
+  --border-hover: rgba(250, 250, 249, 0.28);
+  --focus-inverse: #ffb3b3;
 }
 
 @layer base {
@@ -181,4 +229,171 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+}
+
+
+@layer components {
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  .app-sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px 16px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .app-column {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-header {
+    height: 64px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 0 28px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .app-main {
+    flex: 1;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 26px 32px 40px;
+  }
+
+  .app-nav-group-label {
+    margin: 0 10px 6px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: rgba(255, 255, 255, 0.36);
+  }
+
+  .app-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    font-size: 12.5px;
+    transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .app-nav-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  .app-nav-item[aria-current="page"] {
+    background: #cc0000;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .app-nav-item:focus-visible {
+    outline: 2px solid var(--focus-inverse);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .app-shell {
+      flex-direction: column;
+    }
+
+    .app-sidebar {
+      width: 100%;
+      min-height: 0;
+      padding: 12px 16px;
+    }
+
+    .app-sidebar .app-nav-groups,
+    .app-sidebar .app-account {
+      display: none !important;
+    }
+
+    .app-main {
+      padding: 20px;
+    }
+
+    .page-head {
+      flex-direction: column;
+    }
+
+    .metric-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* 登录页骨架：S1 仅搭建左右分栏，S2 填充表单。 */
+.login-split {
+  display: flex;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+}
+.login-visual {
+  position: relative;
+  display: flex;
+  flex: 1 1 50%;
+  flex-direction: column;
+  padding: 48px 64px 32px;
+  background-color: var(--background);
+  background-image: radial-gradient(rgba(66, 61, 56, 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.login-panel {
+  position: relative;
+  display: flex;
+  flex: 1 1 50%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 48px;
+  background: linear-gradient(145deg, #cc0000 0%, #8f0000 100%);
+}
+.login-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+.login-ring-one { width: 520px; height: 520px; right: -180px; bottom: -120px; }
+.login-ring-two { width: 720px; height: 720px; right: -280px; bottom: -220px; border-color: rgba(255, 255, 255, 0.1); }
+.login-ring-three { width: 920px; height: 920px; right: -380px; bottom: -320px; border-color: rgba(255, 255, 255, 0.07); }
+@media (max-width: 900px) {
+  .login-split { flex-direction: column; }
+  .login-visual { display: none; }
+  .login-panel { min-height: 100vh; padding: 32px 20px; }
 }

@@ -2,12 +2,22 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  devIndicators: false,
   partialPrefetching: true,
   agentRules: false,
   allowedDevOrigins: ["127.0.0.1"],
   experimental: {
     // 不在仓库中生成 Next.js 自动升级提醒文件（AGENTS.md）。
     agentUpgrade: false,
+  },
+  async rewrites() {
+    const backend = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
+    return [
+      {
+        source: "/api/v1/:path*",
+        destination: `${backend}/api/v1/:path*`,
+      },
+    ];
   },
   turbopack: {
     rules: {
