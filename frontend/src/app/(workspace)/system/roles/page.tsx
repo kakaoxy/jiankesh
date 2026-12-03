@@ -1,5 +1,8 @@
 import { ModulePlaceholder } from "@/components/custom/module-placeholder";
 
+// 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
+export const instant = false;
+
 export default function RolesPage() {
   return (
     <ModulePlaceholder
