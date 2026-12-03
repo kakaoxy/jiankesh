@@ -1,0 +1,38 @@
+# 工程校验证据（06-验收与发布.md §1.2 第 4 条 / §6.2 / §8.3）
+# 生成时间：2026-12-04 02:31:19 CST
+# 仓库：/Users/bugco/Desktop/jiankesh @ 395983b
+
+## 1) 后端 ruff check
+All checks passed!
+
+## 2) 后端 ruff format --check
+71 files already formatted
+
+## 3) 后端单测（全新空库 jiankesh_test_s6，先跑迁移再跑用例）
+命令：TEST_DATABASE_URL=postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5433/jiankesh_test_s6 ./.venv/bin/python -m pytest -q
+结果：136 passed, 1 warning in 86.79s（2026-12-04 02:31）
+
+## 4) 后端覆盖率（jiankesh_test_main）
+app/services/users/queries.py         27      3    89%
+------------------------------------------------------
+TOTAL                               2071     75    96%
+
+## 5) 前端 lint / typecheck / build
+pnpm lint     → 0 error 0 warning
+pnpm typecheck → tsc --noEmit 0 error
+pnpm build    → 成功，19 个静态页，/login 与 /system/{users,roles,audit} 为 ƒ Dynamic
+
+## 6) 前端单测
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.66625
+
+## 7) E2E（Playwright + 系统 Chrome）
+命令：cd frontend && pnpm exec playwright test --trace on
+结果：17 passed (30.8s)（main-flow 4 + security 8 + states 5）
+
+## 8) 迁移幂等（空库 jiankesh_mig_test）
+upgrade head 0001→0006 通过 → 再次 upgrade head 无动作 → downgrade base 逐级回退 → 再 upgrade head 通过

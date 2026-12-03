@@ -1,0 +1,52 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "api": "http://127.0.0.1:8000",
+  "steps": [
+    {
+      "name": "登录",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/"
+    },
+    {
+      "name": "会话 Cookie 属性",
+      "ok": true,
+      "detail": "httpOnly=true sameSite=Lax secure=false"
+    },
+    {
+      "name": "用户列表",
+      "ok": true,
+      "detail": "9 行"
+    },
+    {
+      "name": "角色页权限矩阵",
+      "ok": true,
+      "detail": "15 行"
+    },
+    {
+      "name": "操作日志",
+      "ok": true,
+      "detail": "9 行"
+    },
+    {
+      "name": "登录审计留痕",
+      "ok": true,
+      "detail": "auth.login · 陈知行 · 2026-12-03T18:14:29.459122Z"
+    },
+    {
+      "name": "退出登录",
+      "ok": true,
+      "detail": "无 Cookie"
+    },
+    {
+      "name": "退出后不可直接访问业务页",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/login?returnTo=%2Fsystem%2Fusers"
+    },
+    {
+      "name": "健康检查",
+      "ok": true,
+      "detail": "{\"status\":\"ok\"}"
+    }
+  ],
+  "failed": 0
+}

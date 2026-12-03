@@ -1,0 +1,32 @@
+# 回滚演练与「已有库」迁移验证（06-验收与发布.md §1.2 第 5/6 条、§8.2 第 1/8 步）
+# 生成时间：2026-12-04 02:4x CST
+# 仓库：/Users/bugco/Desktop/jiankesh @ 395983b
+
+## 1) 迁移前备份
+文件：tmp/db-backup/jiankesh-before-s6.sql（pg_dump 16.15 自定义文本格式，643,114 bytes）
+来源：S6 开工前对 dev 库 jiankesh（5433）做的整库快照。
+
+## 2) 备份可恢复（回滚包有效性）
+$ docker exec jiankesh-db-1 psql -U jiankesh -d postgres -c "CREATE DATABASE jiankesh_rollback OWNER jiankesh;"
+$ docker exec -i jiankesh-db-1 psql -U jiankesh -d jiankesh_rollback -v ON_ERROR_STOP=1 -q < tmp/db-backup/jiankesh-before-s6.sql
+exit=0（无 ERROR，仅 setval 输出）
+
+恢复后核对：
+alembic_version = 20261203_0006
+users = 55、audit_logs = 1234、roles = 13、audit_export_tasks = 16
+
+## 3) 「已有库」上的回滚/再升级（§8.2 第 8 步）
+$ DATABASE_URL=postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5433/jiankesh_rollback ./.venv/bin/alembic downgrade -1
+INFO  Running downgrade 20261203_0006 -> 20261203_0005, backfill audit_logs module/sensitive to the S5 action dictionary
+$ ./.venv/bin/alembic current
+20261203_0005
+$ ./.venv/bin/alembic upgrade head
+INFO  Running upgrade 20261203_0005 -> 20261203_0006, backfill audit_logs module/sensitive to the S5 action dictionary
+$ ./.venv/bin/alembic current
+20261203_0006 (head)
+
+结论：带真实数据（1234 条审计、55 用户）的库可降级到上一版本再升回 head，数据未丢（降级/升级均为 backfill，可重入）。
+
+## 4) 空库迁移（§1.2 第 5 条，另见 S6Q-01-checks.txt 第 8 项）
+库 jiankesh_mig_test：upgrade head 0001→0006 → 再次 upgrade head 无动作 → downgrade base 逐级回退 → 再 upgrade head 通过。
+库 jiankesh_test_s6：全新空库直接 upgrade head 后跑 pytest，136 passed。

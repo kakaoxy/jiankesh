@@ -1,0 +1,23 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "shots": [
+    {
+      "name": "users",
+      "viewport": "390x844",
+      "file": "S6/S6V-users-390x844.png",
+      "overflow": false
+    },
+    {
+      "name": "roles",
+      "viewport": "390x844",
+      "file": "S6/S6V-roles-390x844.png",
+      "overflow": false
+    },
+    {
+      "name": "audit",
+      "viewport": "390x844",
+      "file": "S6/S6V-audit-390x844.png",
+      "overflow": false
+    }
+  ]
+}

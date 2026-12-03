@@ -1,0 +1,122 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "deviceScaleFactor": 1,
+  "shots": [
+    {
+      "name": "login",
+      "viewport": "1440x900",
+      "file": "S6/S6V-login-1440x900.png"
+    },
+    {
+      "name": "login",
+      "viewport": "1024x768",
+      "file": "S6/S6V-login-1024x768.png"
+    },
+    {
+      "name": "login",
+      "viewport": "390x844",
+      "file": "S6/S6V-login-390x844.png"
+    },
+    {
+      "name": "users",
+      "viewport": "1440x1024",
+      "file": "S6/S6V-users-1440x1024.png"
+    },
+    {
+      "name": "users",
+      "viewport": "1280x800",
+      "file": "S6/S6V-users-1280x800.png"
+    },
+    {
+      "name": "users",
+      "viewport": "960x800",
+      "file": "S6/S6V-users-960x800.png"
+    },
+    {
+      "name": "users",
+      "viewport": "900x900",
+      "file": "S6/S6V-users-900x900.png"
+    },
+    {
+      "name": "users",
+      "viewport": "640x900",
+      "file": "S6/S6V-users-640x900.png"
+    },
+    {
+      "name": "users-create",
+      "viewport": "1440x1024",
+      "file": "S6/S6V-users-create-1440x1024.png"
+    },
+    {
+      "name": "users-create",
+      "viewport": "1280x800",
+      "file": "S6/S6V-users-create-1280x800.png"
+    },
+    {
+      "name": "users-create",
+      "viewport": "960x800",
+      "file": "S6/S6V-users-create-960x800.png"
+    },
+    {
+      "name": "users-create",
+      "viewport": "900x900",
+      "file": "S6/S6V-users-create-900x900.png"
+    },
+    {
+      "name": "users-create",
+      "viewport": "640x900",
+      "file": "S6/S6V-users-create-640x900.png"
+    },
+    {
+      "name": "roles",
+      "viewport": "1440x1024",
+      "file": "S6/S6V-roles-1440x1024.png"
+    },
+    {
+      "name": "roles",
+      "viewport": "1280x800",
+      "file": "S6/S6V-roles-1280x800.png"
+    },
+    {
+      "name": "roles",
+      "viewport": "960x800",
+      "file": "S6/S6V-roles-960x800.png"
+    },
+    {
+      "name": "roles",
+      "viewport": "900x900",
+      "file": "S6/S6V-roles-900x900.png"
+    },
+    {
+      "name": "roles",
+      "viewport": "640x900",
+      "file": "S6/S6V-roles-640x900.png"
+    },
+    {
+      "name": "audit",
+      "viewport": "1440x1024",
+      "file": "S6/S6V-audit-1440x1024.png"
+    },
+    {
+      "name": "audit",
+      "viewport": "1280x800",
+      "file": "S6/S6V-audit-1280x800.png"
+    },
+    {
+      "name": "audit",
+      "viewport": "960x800",
+      "file": "S6/S6V-audit-960x800.png"
+    },
+    {
+      "name": "audit",
+      "viewport": "900x900",
+      "file": "S6/S6V-audit-900x900.png"
+    },
+    {
+      "name": "audit",
+      "viewport": "640x900",
+      "file": "S6/S6V-audit-640x900.png"
+    }
+  ],
+  "overflow": []
+}

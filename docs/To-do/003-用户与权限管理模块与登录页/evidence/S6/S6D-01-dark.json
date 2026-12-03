@@ -1,0 +1,160 @@
+{
+  "base": "http://127.0.0.1:3000",
+  "results": [
+    {
+      "name": "login",
+      "theme": true,
+      "body": "rgb(65, 56, 48)",
+      "samples": [
+        {
+          "selector": "h1",
+          "text": "从一张报单开始，让每笔按揭都有迹可循。",
+          "color": "rgb(250, 250, 249)",
+          "size": "42px",
+          "background": "rgb(65, 56, 48)"
+        },
+        {
+          "selector": "p",
+          "text": "SECURE WORKSPACE / 内部作业平",
+          "color": "rgb(255, 179, 179)",
+          "size": "10px",
+          "background": "rgb(65, 56, 48)"
+        },
+        {
+          "selector": "button",
+          "text": "",
+          "color": "rgb(185, 179, 172)",
+          "size": "16px",
+          "background": "rgb(74, 66, 58)"
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "theme": true,
+      "body": "rgb(65, 56, 48)",
+      "samples": [
+        {
+          "selector": "h1",
+          "text": "用户管理",
+          "color": "rgb(250, 250, 249)",
+          "size": "24px",
+          "background": "rgb(65, 56, 48)"
+        },
+        {
+          "selector": "p",
+          "text": "总览",
+          "color": "rgba(255, 255, 255, 0.36)",
+          "size": "9.5px",
+          "background": "rgb(0, 0, 0)"
+        },
+        {
+          "selector": "table thead th",
+          "text": "用户",
+          "color": "rgb(255, 179, 179)",
+          "size": "11px",
+          "background": "rgb(74, 66, 58)"
+        },
+        {
+          "selector": "table tbody td",
+          "text": "晏晏清和demo36",
+          "color": "rgb(250, 250, 249)",
+          "size": "12px",
+          "background": "rgb(74, 66, 58)"
+        },
+        {
+          "selector": "button",
+          "text": "陈陈知行管理员 · 全量数据",
+          "color": "rgb(250, 250, 249)",
+          "size": "16px",
+          "background": "rgb(0, 0, 0)"
+        }
+      ]
+    },
+    {
+      "name": "roles",
+      "theme": true,
+      "body": "rgb(65, 56, 48)",
+      "samples": [
+        {
+          "selector": "h1",
+          "text": "角色与权限",
+          "color": "rgb(250, 250, 249)",
+          "size": "24px",
+          "background": "rgb(65, 56, 48)"
+        },
+        {
+          "selector": "p",
+          "text": "总览",
+          "color": "rgba(255, 255, 255, 0.36)",
+          "size": "9.5px",
+          "background": "rgb(0, 0, 0)"
+        },
+        {
+          "selector": "table thead th",
+          "text": "功能模块",
+          "color": "rgb(185, 179, 172)",
+          "size": "10.5px",
+          "background": "rgb(74, 66, 58)"
+        },
+        {
+          "selector": "table tbody td",
+          "text": "预约单与报单",
+          "color": "rgb(250, 250, 249)",
+          "size": "12px",
+          "background": "rgb(74, 66, 58)"
+        },
+        {
+          "selector": "button",
+          "text": "陈陈知行管理员 · 全量数据",
+          "color": "rgb(250, 250, 249)",
+          "size": "16px",
+          "background": "rgb(0, 0, 0)"
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "theme": true,
+      "body": "rgb(65, 56, 48)",
+      "samples": [
+        {
+          "selector": "h1",
+          "text": "操作日志",
+          "color": "rgb(250, 250, 249)",
+          "size": "24px",
+          "background": "rgb(65, 56, 48)"
+        },
+        {
+          "selector": "p",
+          "text": "总览",
+          "color": "rgba(255, 255, 255, 0.36)",
+          "size": "9.5px",
+          "background": "rgb(0, 0, 0)"
+        },
+        {
+          "selector": "table thead th",
+          "text": "时间",
+          "color": "rgb(185, 179, 172)",
+          "size": "10.5px",
+          "background": "rgb(74, 66, 58)"
+        },
+        {
+          "selector": "table tbody td",
+          "text": "12-04 02:19",
+          "color": "rgb(185, 179, 172)",
+          "size": "11px",
+          "background": "rgb(74, 66, 58)"
+        },
+        {
+          "selector": "button",
+          "text": "陈陈知行管理员 · 全量数据",
+          "color": "rgb(250, 250, 249)",
+          "size": "16px",
+          "background": "rgb(0, 0, 0)"
+        }
+      ]
+    }
+  ],
+  "lowContrast": []
+}

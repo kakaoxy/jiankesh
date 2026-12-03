@@ -1,0 +1,53 @@
+# 代码扫描证据（06-验收与发布.md §5 / S-09 / S6-S07 / C2）
+# 生成时间：2026-12-04 02:26:26 CST
+# 仓库：/Users/bugco/Desktop/jiankesh @ 395983b
+
+## 1) XSS：dangerouslySetInnerHTML / innerHTML（期望 0 命中）
+（无命中）
+
+## 2) 硬编码密钥模式 sk- / AKIA / BEGIN PRIVATE KEY（期望 0 命中）
+（无命中）
+
+## 3) 真实客户 PII：18 位身份证 / 非假号段手机号（期望 0 命中）
+（无命中：无 18 位身份证）
+-- 演示数据手机号号段分布（应全部为 13x/15x/18x 虚构号，且脚本内为常量）：
+13300007088
+13500006619
+13600005521
+13700009042
+13800002046
+13900007810
+15000008430
+15800003307
+
+## 4) 明文密码落日志（期望 0 命中）
+（无命中）
+
+## 5) CSV 公式注入防护（期望命中 csv_cell 定义与两处调用）
+backend/app/services/audit/common.py:179:def csv_cell(value: str) -> str:
+backend/app/services/users/exports.py:47:def _csv_cell(value: str) -> str:
+backend/app/services/users/exports.py:91:                _csv_cell(user.name),
+backend/app/services/users/exports.py:92:                _csv_cell(user.account),
+backend/app/services/users/exports.py:93:                _csv_cell(mask_phone(user.phone)),
+backend/app/services/users/exports.py:94:                _csv_cell("、".join(role.name for role in user_roles)),
+backend/app/services/users/exports.py:95:                _csv_cell(scopes),
+backend/app/services/users/exports.py:96:                _csv_cell(departments.get(user.department_id, "")),
+backend/app/services/users/exports.py:97:                _csv_cell(STATUS_LABELS.get(user.status, user.status)),
+backend/app/services/users/exports.py:98:                _csv_cell(_format_last_login(user.last_login_at)),
+backend/app/services/users/exports.py:99:                _csv_cell(user.created_at.astimezone(SHANGHAI).strftime("%Y-%m-%d %H:%M")),
+
+## 6) 安全响应头（SecurityHeadersMiddleware）
+30:        response.headers["X-Content-Type-Options"] = "nosniff"
+31:        response.headers["X-Frame-Options"] = "DENY"
+32:        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+## 7) 审计表只读授权（app_rw 仅 SELECT/INSERT）
+1:-- 审计日志只追加：为应用连接账号 app_rw 授予 audit_logs 的 SELECT/INSERT，
+8:    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_rw') THEN
+9:        CREATE ROLE app_rw LOGIN PASSWORD 'change_me_in_production';
+14:REVOKE ALL ON TABLE audit_logs FROM app_rw;
+15:GRANT SELECT, INSERT ON TABLE audit_logs TO app_rw;
+16:GRANT USAGE ON SCHEMA public TO app_rw;
+19:GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+21:TO app_rw;
+23:GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_rw;
