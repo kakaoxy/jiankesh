@@ -1,0 +1,16 @@
+# S4-F03 数据范围 dirty + 保存 + 用户列表刷新
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/f03.json tmp/s4ac/out-f03
+
+## scenario: out-f03/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=16&tab=scope","h2":"验收复制角色","tab":["数据范围"],"checked":[],"boxCount":0,"disabled":0,"footer":"已授予 24 / 50 项功能权限","barW":96,"fillW":46,"save":[{"t":"恢复默认","d":true},{"t":"保存数据范围","d":true}],"dialog":null,"toasts":[],"scopeChecked":["全部订单"],"readOnlyNote":null,"body":null}
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=16&tab=scope","h2":"验收复制角色","tab":["数据范围"],"checked":[],"boxCount":0,"disabled":0,"footer":"已授予 24 / 50 项功能权限","barW":96,"fillW":46,"save":[{"t":"恢复默认","d":false},{"t":"保存数据范围","d":false}],"dialog":null,"toasts":[],"scopeChecked":["本部门及下属"],"readOnlyNote":null,"body":null}
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=16&tab=scope","h2":"验收复制角色","tab":["数据范围"],"checked":[],"boxCount":0,"disabled":0,"footer":"已授予 24 / 50 项功能权限","barW":96,"fillW":46,"save":[{"t":"恢复默认","d":true},{"t":"保存数据范围","d":true}],"dialog":null,"toasts":["数据范围已保存"],"scopeChecked":["本部门及下属"],"readOnlyNote":null,"body":null}
+
+## scenario: out-f15-scope-refresh/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=13&tab=scope","role":"角色编辑验收","sticky":"已授予 0 / 50 项功能权限 | 恢复默认 | 保存数据范围","toasts":[]}
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=13&tab=scope","role":"角色编辑验收","sticky":"已授予 0 / 50 项功能权限 | 恢复默认 | 保存数据范围","toasts":["数据范围已保存"]}
+  EVAL  {"found":true,"row":"角 角色编辑员 acrole 139****7778 角色编辑验收 本部门及下属 运营中心 启用 今日 23:55 编辑"}

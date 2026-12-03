@@ -1,0 +1,30 @@
+# S4 工程门禁（验收员独立复跑）
+# date: 2026-12-03T16:19:50Z (UTC) / 2026-12-04 00:19:50 CST
+# 注：pytest 使用独立测试库 jiankesh_test_s4ac（TEST_DATABASE_URL 覆盖），避免与并行的另一个 pytest 进程共用 jiankesh_test 造成 DROP TABLE 死锁；这不改变任何断言。
+
+## 1) backend/.venv/bin/ruff check .
+All checks passed!
+
+## 2) backend/.venv/bin/ruff format --check .
+69 files already formatted
+
+## 3) TEST_DATABASE_URL=...jiankesh_test_s4ac coverage run -m pytest -q
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+136 passed, 1 warning in 90.65s (0:01:30)
+
+## 4) coverage report（角色模块相关行）
+Name                               Stmts   Miss  Cover
+app/api/routes/roles.py               43      0   100%
+app/core/business_permissions.py      36      2    94%
+app/schemas/role.py                   76      0   100%
+app/services/roles/__init__.py         3      0   100%
+app/services/roles/commands.py       112      1    99%
+app/services/roles/common.py          73      3    96%
+app/services/roles/queries.py         42      1    98%
+TOTAL                               2071     75    96%
+
+## 5) 角色模块专项回归测试
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+30 passed, 1 warning in 18.61s

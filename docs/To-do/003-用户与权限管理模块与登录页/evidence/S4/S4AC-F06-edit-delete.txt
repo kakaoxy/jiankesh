@@ -1,0 +1,39 @@
+# S4-F06 编辑 / 删除（内置不可删 / code 只读 / 有成员 409 / 删除回退）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/f06a.json tmp/s4ac/out-f06a 等
+
+## scenario: out-f06a/result.json  failures=0  consoleErrors=0
+  EVAL  OK
+  EVAL  {"menu":["编辑角色信息"],"dialogs":[],"code":null,"toasts":[],"url":"http://127.0.0.1:3000/system/roles?roleId=1"}
+  EVAL  OK
+  EVAL  {"menu":null,"dialogs":[{"title":"编辑角色信息","text":"编辑角色信息 |  | 角色标识创建后不可修改。 |  | 角色名称* | 角色标识 |  | 创建后不可修改。 |  | 描述 | 取消 | 保存"}],"code":{"value":"admin","disabled":true,"readOnly":true},"toasts":[],"url":"http://127.0.0.1:3000/system/roles?roleId=1"}
+  EVAL  管理员
+  EVAL  OK
+  EVAL  {"menu":null,"dialogs":[{"title":"编辑角色信息","text":"编辑角色信息 |  | 角色标识创建后不可修改。 |  | 角色名称* | 角色标识 |  | 创建后不可修改。 |  | 描述 | 取消 | 保存"},{"title":"内置角色变更","text":"内置角色变更 |  | 内置角色变更会影响所有成员，确认继续？ |  | 取消 | 确认保存"}],"code":{"value":"admin","disabled":true,"readOnly":true},"toasts":[],"url":"http://127.0.0.1:3000/system/roles?roleId=1"}
+
+## scenario: out-f06b/result.json  failures=0  consoleErrors=0
+  EVAL  OK
+  EVAL  {"menu":["编辑角色信息","删除角色"],"dialogs":[],"code":null,"toasts":[],"url":"http://127.0.0.1:3000/system/roles?roleId=5"}
+  EVAL  OK
+  EVAL  {"menu":null,"dialogs":[{"title":"删除角色","text":"删除角色 |  | 删除后该角色的权限配置将无法恢复，且不能有成员。确认删除「只读验收」？ |  | 取消 | 删除角色"}],"code":null,"toasts":[],"url":"http://127.0.0.1:3000/system/roles?roleId=5"}
+  EVAL  OK
+  EVAL  {"menu":null,"dialogs":[],"code":null,"toasts":["角色仍被成员使用，不能删除"],"url":"http://127.0.0.1:3000/system/roles?roleId=5"}
+
+## scenario: out-f16-edit-name/result.json  failures=0  consoleErrors=0
+  EVAL  {"role":"验收复制角色","checked":23,"del":false,"sticky":"已授予 23 / 50 项功能权限 | 恢复默认 | 保存变更","toasts":[]}
+  EVAL  OK
+  EVAL  OK
+  EVAL  {"name":"验收复制角色","code":"ac_copy_test","codeDisabled":true}
+  EVAL  OK
+  EVAL  {"role":"验收复制角色改","checked":23,"del":false,"sticky":"已授予 23 / 50 项功能权限 | 恢复默认 | 保存变更","toasts":["角色信息已更新"]}
+
+## scenario: out-f11/result.json  failures=0  consoleErrors=0
+  EVAL  OK
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=29","role":"验收删除角色","toasts":["角色已创建"],"dlgs":[],"save":[{"t":"保存变更","d":true}]}
+  EVAL  OK
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=29","role":"验收删除角色","toasts":[],"dlgs":["删除角色 |  | 删除后该角色的权限配置将无法恢复，且不能有成员。确认删除「验收删除角色」？ |  | 取消 | 删除角色"],"save":[{"t":"保存变更","d":true}]}
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=1","role":"管理员","toasts":["角色已删除"],"dlgs":[],"save":[]}

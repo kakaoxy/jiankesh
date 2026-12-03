@@ -1,0 +1,156 @@
+# S4 接口验收原始输出（验收员独立复跑，2026-12-03 23:40 CST）
+# 后端: http://127.0.0.1:8000/api/v1    DB: docker exec jiankesh-db-1 psql -U jiankesh -d jiankesh
+# 覆盖: S01 system.* 不可授予 / F04 保存 / S02 数据范围后端计算 / S04 权限即时生效 / F06+F09 删除保护 / F05 新建校验与复制 / F07 成员分页脱敏 / F08 权限分级 / S03 内置保护与最后管理员 / S05+F10 审计 / 收尾一致性
+
+S4 功能与安全接口验收（独立复验，S4AC）
+时间: 2026-12-03 23:40:16  后端: http://127.0.0.1:8000/api/v1
+DB: docker jiankesh-db-1 / jiankesh
+login ops01 -> HTTP 200
+role2(operations) 已授予 24 项: ['order.appointment.view', 'order.appointment.create', 'order.appointment.update', 'order.appointment.export', 'order.dispatch.view', 'order.dispatch.create', 'order.dispatch.update', 'order.dispatch.export', 'order.case.view', 'order.case.update', 'order.case.export', 'bank.branch.view', 'bank.branch.create', 'bank.branch.update', 'bank.loan_officer.view', 'bank.loan_officer.create', 'bank.loan_officer.update', 'bank.policy.view', 'bank.policy.create', 'bank.policy.update', 'bank.policy.export', 'merchant.store.view', 'merchant.agent.view', 'finance.order.view']
+role2 permissions 数组长度=50 granted_count=24
+
+## S01 system.* 权限不可经矩阵授予（矩阵仅 50 项业务权限）
+PUT /roles/16 {system.role.view} -> HTTP 422 {"code":42201,"message":"权限键不合法：system.role.view","request_id":"req_3f5137ab58a649f3b25c279282057c5c"}
+PUT /roles/16 {system.user.update} -> HTTP 422 {"code":42201,"message":"权限键不合法：system.user.update","request_id":"req_24339e75e8cf4345bc6990d610a3e1ac"}
+PUT /roles/16 {order.appointment.view + system.role.view} -> HTTP 422 {"code":42201,"message":"权限键不合法：system.role.view","request_id":"req_63926b30d043441d993e4d53cd45802a"}
+role16 权限未被污染: True
+GET /permissions total=50 applicable_total=41 groups=4 resources=10 keys=50 system_keys=[]
+role_permissions 中 system.* 行（应仅来自内置/验收角色种子，非矩阵写入）:
+1 -> system.user.view,system.user.create,system.user.update,system.user.disable,system.user.reset_password,system.user.export,system.role.view,system.role.create,system.role.update,system.role.delete,system.audit.view,system.audit.export
+5 -> system.user.view,system.user.update
+6 -> system.user.view
+7 -> system.user.view,system.user.disable,system.user.update
+8 -> system.user.view
+13 -> system.role.view,system.role.update,system.user.update
+14 -> system.role.view
+不可授予键（applicable=false）共 9 项: ['finance.order.create', 'finance.order.update', 'finance.order.delete', 'finance.order.export', 'performance.commission.view', 'performance.commission.create', 'performance.commission.update', 'performance.commission.delete', 'performance.commission.export']
+
+## F04 保存权限 PUT（完整键集合 / 自动补 view / 422 分支）
+PUT /roles/16 {order.case.update}（缺 view） -> HTTP 200 {"id":16,"code":"ac_copy_test","name":"验收复制角色","description":"验收：复制跟单人权限","is_builtin":false,"data_scope":"all_orders","member_count":0,"updated_at":"2026-12-03T15:39:48.245965Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":false,"applicable":true
+role16 落库键: order.case.update,order.case.view
+PUT 不适用键 performance.commission.view -> HTTP 422 {"code":42201,"message":"权限键不合法：performance.commission.view","request_id":"req_52fccfbeefc34c098c217b0b532a2f31"}
+PUT 不适用键 finance.order.create -> HTTP 422 {"code":42201,"message":"权限键不合法：finance.order.create","request_id":"req_dd88bd94ad2746e4be7606ab2f03d873"}
+PUT 未知键 order.nope.view -> HTTP 422 {"code":42201,"message":"权限键不合法：order.nope.view","request_id":"req_db6efa622f054dd5b40926e50f3de215"}
+PUT 重复键 -> HTTP 422 {"code":42201,"message":"权限键重复","request_id":"req_46e0c8d1782647208b0d53dc9fd441b6"}
+PUT 非法 data_scope -> HTTP 422 {"code":42201,"message":"Input should be 'all', 'all_orders', 'finance', 'department', 'self_store' or 'self'","request_id":"req_95bfacd7846d471e9573a20605dd6dd7"}
+PUT 空数组 -> HTTP 200 {"id":16,"code":"ac_copy_test","name":"验收复制角色","description":"验收：复制跟单人权限","is_builtin":false,"data_scope":"self","member_count":0,"updated_at":"2026-12-03T15:40:16.998084Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":false,"applicable":true},{"ke
+清空后 role16 键数: 0
+恢复 role16 = operations 默认 24 项 + all_orders -> HTTP 200 {"id":16,"code":"ac_copy_test","name":"验收复制角色","description":"验收：复制跟单人权限","is_builtin":false,"data_scope":"all_orders","member_count":0,"updated_at":"2026-12-03T15:40:17.062123Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":true,"applicable":true}
+恢复后 role16 键数: 24
+并发两次相同 PUT -> 200 / 200（规格 §4.3 不做乐观锁，均为幂等成功）
+
+## S02 数据范围由后端计算并随角色即时变化
+login acself -> HTTP 200
+acself roles=[('ac_self', 'self_store')] effective_scopes=['self_store']
+PUT /roles/9 data_scope=all_orders -> HTTP 200 {"id":9,"code":"ac_self","name":"自助范围","description":"验收用：仅本人订单","is_builtin":false,"data_scope":"all_orders","member_count":1,"updated_at":"2026-12-03T15:40:17.379696Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":true,"applicable":true},{"key":"
+同一 Cookie 再取 effective_scopes=['all_orders']
+恢复 role9 self_store -> HTTP 200 {"id":9,"code":"ac_self","name":"自助范围","description":"验收用：仅本人订单","is_builtin":false,"data_scope":"self_store","member_count":1,"updated_at":"2026-12-03T15:40:17.393156Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":true,"applicable":true},{"key":"
+恢复后 effective_scopes=['self_store']
+多角色并集样例（库内 guqh=finance+operations）: all_orders,finance
+
+## S04 权限变更即时生效（无缓存）
+login acroread -> HTTP 200
+acroread GET /roles（撤销前） -> HTTP 200 {"items":[{"id":1,"code":"admin","name":"管理员","description":"全量功能、全量数据与系统配置","is_builtin":true,"data_scope":"all","member_count":3,"updated_at":"2026-12-03T12:02:23.545789Z","updated_by":null,"updated_by_name":null},{"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","is_b
+撤销 role14 system.role.view 后 GET /roles（同一 Cookie） -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_ddc5c007ac25486fa10200e8215718f5"}
+撤销后 GET /permissions -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_224fecb3772e426c867e4e5880618992"}
+撤销后 GET /roles/2 -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_d25a884d266f4c72ba7f6155d5852625"}
+恢复后 GET /roles -> HTTP 200 {"items":[{"id":1,"code":"admin","name":"管理员","description":"全量功能、全量数据与系统配置","is_builtin":true,"data_scope":"all","member_count":3,"updated_at":"2026-12-03T12:02:23.545789Z","updated_by":null,"updated_by_name":null},{"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","is_b
+
+## F06/F09 删除保护（内置 403 / 有成员 409 / 空角色 204）
+DELETE /roles/2（13 名成员） -> HTTP 403 {"code":40301,"message":"内置角色不可删除","request_id":"req_73e9e7a5dd844ec5830c627ba884a43c"}
+DELETE /roles/4（内置 sales） -> HTTP 403 {"code":40301,"message":"内置角色不可删除","request_id":"req_cfd3d5fec2bc47d0b4494eab3370c83b"}
+DELETE /roles/1（内置 admin） -> HTTP 403 {"code":40301,"message":"内置角色不可删除","request_id":"req_f4f5b0d003d74167b14331bad1920490"}
+POST /roles ac_tmp_del -> HTTP 201 {"id":26,"code":"ac_tmp_del","name":"验收临时角色","description":"验收临时","is_builtin":false,"data_scope":"self","member_count":0,"updated_at":"2026-12-03T15:40:17.844023Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":false,"applicable":true},{"key":"orde
+DELETE /roles/26 -> HTTP 204 
+再查 GET /roles/26 -> HTTP 404 {"code":40401,"message":"角色不存在","request_id":"req_35c13c23126b4c74a3c42f5fef7477d9"}
+
+## F05 新建角色校验与复制权限
+POST 名称 1 字 + code 2 位 -> HTTP 422 {"code":42201,"message":"String should have at least 2 characters","request_id":"req_e62abff9d26346aaa4872115ee6ff890"}
+POST code 含大写 -> HTTP 422 {"code":42201,"message":"String should match pattern '^[a-z0-9_]{3,32}$'","request_id":"req_b15cc73cfe894900b4447d368b952326"}
+POST code=admin（重复） -> HTTP 409 {"code":40906,"message":"角色标识已存在","request_id":"req_76a817da84524f30b7ab4593b4711a04"}
+POST copy_from_role_id=999999 -> HTTP 422 {"code":42201,"message":"复制来源角色不存在","request_id":"req_7614790844094f11a76c34acbe2d4992"}
+POST 复制自 role3(finance)，data_scope 传 all -> HTTP 201 {"id":27,"code":"ac_tmp_copy","name":"复制测试","description":null,"is_builtin":false,"data_scope":"finance","member_count":0,"updated_at":"2026-12-03T15:40:17.891626Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":true,"applicable":true},{"key":"order
+新角色 id=27 data_scope=finance granted_count=3 granted=['order.appointment.view', 'order.case.view', 'finance.order.view']
+DELETE /roles/27 -> HTTP 204 
+
+## F07 成员列表分页与脱敏
+role2 members page=1 page_size=9 total=13 items=9
+首条: {"id": 93, "name": "临时验收", "account": "zzz9", "phone_masked": "139****0000", "department": {"id": 1, "name": "运营中心"}, "status": "active", "last_login_at": null, "roles": ["跟单人（运营）"]}
+phone_masked 样例: ['139****0000', '139****2201', '139****1111']
+库内含完整手机号用户数: 54
+page=2 page=2 items=4
+page=99 HTTP 200 items=0
+page_size=1000 -> 100
+page=0 -> HTTP 422
+role2 成员顺序（user_roles.created_at desc）: zzz9@12-03 15:19,acfeat01@12-03 15:16,accept01@12-03 15:16,demo29@12-03 13:14,demo12@12-03 13:14,demo15@12-03 13:14,demo19@12-03 13:14,demo22@12-03 13:14,songzy@12-03 13:14,demo26@12-03 13:14,demo32@12-03 13:14,linwq@12-03 13:14,guqh@12-03 13:14
+
+## F08 权限分级（后端）
+login acroread -> HTTP 200
+[仅 system.role.view] GET /roles -> HTTP 200 {"items":[{"id":1,"code":"admin","name":"管理员","description":"全量功能、全量数据与系统配置","is_builtin":true,"data_scope":"all","member_count":3,"updated_at":"2026-12-03T12:02:23.545789Z","updated_by":null,"updated_by_name":null},{"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","is_b
+[仅 system.role.view] GET /roles/2 -> HTTP 200 {"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","is_builtin":true,"data_scope":"all_orders","member_count":13,"updated_at":"2026-12-03T15:02:19.653503Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":true,"applicable":
+[仅 system.role.view] GET /permissions -> HTTP 200 {"total":50,"applicable_total":41,"groups":[{"key":"order","name":"订单管理","resources":[{"resource":"order.appointment","name":"预约单与报单","group_key":"order","group_name":"订单管理","permissions":[{"key":"order.appointment.view","label":"预约单与报单 查看","action":"view","action_label":"查看","applicable":true},{"ke
+[仅 system.role.view] GET /roles/2/members -> HTTP 200 {"items":[{"id":93,"name":"临时验收","account":"zzz9","phone_masked":"139****0000","department":{"id":1,"name":"运营中心"},"status":"active","last_login_at":null,"roles":["跟单人（运营）"]},{"id":60,"name":"验收改名二","account":"acfeat01","phone_masked":"139****2201","department":{"id":1,"name":"运营中心"},"status":"activ
+[仅 system.role.view] PATCH /roles/5 同名 -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_1723eb410cc946648e7c05cbbc3d061f"}
+[仅 system.role.view] POST /roles -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_20ba5dffca2d4bd6a28c5cc064c88aef"}
+[仅 system.role.view] DELETE /roles/5 -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_77834e7804cf4dd0afb9678e2733cdf0"}
+[仅 system.role.view] GET /roles?scope=assignable -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_7301ef52808945eebc45f28d136b9702"}
+login acrole -> HTTP 200
+[role.view+role.update+user.update] GET /roles -> HTTP 200 {"items":[{"id":1,"code":"admin","name":"管理员","description":"全量功能、全量数据与系统配置","is_builtin":true,"data_scope":"all","member_count":3,"updated_at":"2026-12-03T12:02:23.545789Z","updated_by":null,"updated_by_name":null},{"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","is_b
+[role.view+role.update+user.update] GET /roles/2 -> HTTP 200 {"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","is_builtin":true,"data_scope":"all_orders","member_count":13,"updated_at":"2026-12-03T15:02:19.653503Z","updated_by":4,"updated_by_name":"验收管理员","permissions":[{"key":"order.appointment.view","granted":true,"applicable":
+[role.view+role.update+user.update] GET /permissions -> HTTP 200 {"total":50,"applicable_total":41,"groups":[{"key":"order","name":"订单管理","resources":[{"resource":"order.appointment","name":"预约单与报单","group_key":"order","group_name":"订单管理","permissions":[{"key":"order.appointment.view","label":"预约单与报单 查看","action":"view","action_label":"查看","applicable":true},{"ke
+[role.view+role.update+user.update] GET /roles/2/members -> HTTP 200 {"items":[{"id":93,"name":"临时验收","account":"zzz9","phone_masked":"139****0000","department":{"id":1,"name":"运营中心"},"status":"active","last_login_at":null,"roles":["跟单人（运营）"]},{"id":60,"name":"验收改名二","account":"acfeat01","phone_masked":"139****2201","department":{"id":1,"name":"运营中心"},"status":"activ
+[role.view+role.update+user.update] PATCH /roles/5 同名 -> HTTP 200 {"id":5,"code":"ac_viewer","name":"只读验收","description":"验收用：仅查看与编辑","is_builtin":false,"data_scope":"all","member_count":1,"updated_at":"2026-12-03T13:58:12.947088Z","updated_by":null,"updated_by_name":null,"permissions":[{"key":"order.appointment.view","granted":false,"applicable":true},{"key":"ord
+[role.view+role.update+user.update] POST /roles -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_19234a669a094f3bbaed2b4c1a2f07a9"}
+[role.view+role.update+user.update] DELETE /roles/5 -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_04c8aa613a0446ab9cec911413791900"}
+[role.view+role.update+user.update] GET /roles?scope=assignable -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_e2d0f148aaee4390ad02104cb1aa67cf"}
+login acread -> HTTP 200
+[仅 user.view] GET /roles -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_146776a87df94e6a93ec488f5c587893"}
+[仅 user.view] GET /roles/2 -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_4dc834bd38b54d8581a60d5e8883c698"}
+[仅 user.view] GET /permissions -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_10d9961b549c4db088bf95dce2af58d5"}
+[仅 user.view] GET /roles?scope=assignable -> HTTP 200 [{"id":2,"code":"operations","name":"跟单人（运营）","description":"全部订单、配单、案件进度与银行政策","data_scope":"all_orders"},{"id":3,"code":"finance","name":"财务","description":"财务订单、应收应付与绩效锁定","data_scope":"finance"},{"id":4,"code":"sales","name":"销售/报单人","description":"本人订单、本人维护门店与业务确认","data_scope":"self_store"},{"
+login sales01 -> HTTP 200
+[sales 无 system.*] GET /roles -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_166c0b6720a14cbaa7b658a80778d2e1"}
+[sales 无 system.*] GET /roles/2/members -> HTTP 403 {"code":40301,"message":"无访问权限","request_id":"req_cb3eda2f5b76427794238e3e5038022e"}
+
+## S03 内置角色保护与最后一名管理员守卫
+DELETE /roles/1（内置管理员，应 403） -> HTTP 403 {"code":40301,"message":"内置角色不可删除","request_id":"req_e1fafcd9959d448b8a9ede42780fd180"}
+PUT /roles/1/permissions（应 403） -> HTTP 403 {"code":40301,"message":"管理员角色的权限与数据范围不可修改","request_id":"req_59ad8b9ebf96432a8a35fedb8b88ee90"}
+PATCH /roles/1 {code} -> HTTP 422 {"code":42201,"message":"Extra inputs are not permitted","request_id":"req_b23ed013efd546e085f3836a8f591943"}
+admin 成员（操作前）: 1:admin:active,4:ops01:active,7:chenzx:active
+login acrole -> HTTP 200
+DELETE /roles/1/members/1 -> HTTP 200 {"ok":true,"member_count":2}
+DELETE /roles/1/members/4 -> HTTP 200 {"ok":true,"member_count":1}
+DELETE /roles/1/members/7（最后一名启用管理员，应 409） -> HTTP 409 {"code":40905,"message":"必须保留至少一名启用的管理员","request_id":"req_9f40d703308941138793d2d4c447b0a4"}
+admin 成员（还原后）: 1:admin:active,4:ops01:active,7:chenzx:active
+
+## S05 / F10 审计：五类动作、敏感标记、模块名、无 PII
+角色审计分布（action_code | sensitive 是否全为 true | 条数）:
+role.create | false | 8
+role.delete | true | 7
+role.member.remove | true | 13
+role.permission.update | true | 29
+role.update | false | 1
+最近 6 条角色审计:
+828 | 2026-12-03 23:40:19 | 角色编辑员 | role.member.remove | sens=true | role_member | 管理员 | 从「管理员」移除成员 验收管理员
+827 | 2026-12-03 23:40:19 | 角色编辑员 | role.member.remove | sens=true | role_member | 管理员 | 从「管理员」移除成员 陈知行
+821 | 2026-12-03 23:40:17 | 验收管理员 | role.delete | sens=true | role | 复制测试 | 删除角色 复制测试
+820 | 2026-12-03 23:40:17 | 验收管理员 | role.create | sens=false | role | 复制测试 | 创建角色 复制测试
+819 | 2026-12-03 23:40:17 | 验收管理员 | role.delete | sens=true | role | 验收临时角色 | 删除角色 验收临时角色
+818 | 2026-12-03 23:40:17 | 验收管理员 | role.create | sens=false | role | 验收临时角色 | 创建角色 验收临时角色
+模块名: 角色权限
+role.permission.update before/after 样例:
+{"added": [], "removed": [], "data_scope": "all_orders", "granted_count": 1}  ->  {"added": [], "removed": [], "data_scope": "self_store", "granted_count": 1}
+{"added": [], "removed": [], "data_scope": "self_store", "granted_count": 1}  ->  {"added": [], "removed": [], "data_scope": "all_orders", "granted_count": 1}
+role.create / role.update / role.delete 样例:
+role.delete | {"code": "ac_tmp_copy", "name": "复制测试", "data_scope": "finance", "granted_count": 3} -> null
+role.create | null -> {"code": "ac_tmp_copy", "name": "复制测试", "copy_from": "finance", "data_scope": "finance", "permissions": 3}
+role.delete | {"code": "ac_tmp_del", "name": "验收临时角色", "data_scope": "self", "granted_count": 0} -> null
+审计 PII 扫描（完整手机号 / password 字样 / bcrypt 哈希）: 0 / 47 / 0
+五类动作计数: role.create=8, role.delete=7, role.member.remove=13, role.permission.update=29, role.update=1
+审计 app_rw 权限（应不可 update/delete）: INSERT,SELECT
+
+## 收尾一致性核对
+roles=12 role_permissions=121
+user_roles=53 audit_logs=818
+ops01 角色: admin
+admin(1)/ops01(4)/chenzx(7) 状态: 1:admin:active,4:ops01:active,7:chenzx:active

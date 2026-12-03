@@ -1,0 +1,33 @@
+# S4 迁移幂等复验（upgrade head -> downgrade -1 -> upgrade head）
+# date: 2026-12-04 00:13:45 CST
+# 校验：迁移前后 roles / role_permissions 内容指纹一致，且最终 alembic current 回到 head。
+
+## 迁移前 current
+20261203_0006
+
+## 迁移前指纹
+roles md5: 36760a51836c91af8945905eadc4cc2a
+role_permissions md5: 45deb8a6096562ccdf1fac3747d4990f
+counts: 13 roles / 122 role_permissions
+
+## alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
+## alembic downgrade -1
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 20261203_0006 -> 20261203_0005, backfill audit_logs module/sensitive to the S5 action dictionary
+
+## alembic upgrade head (回到 head)
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0005 -> 20261203_0006, backfill audit_logs module/sensitive to the S5 action dictionary
+
+## 迁移后 current
+20261203_0006
+
+## 迁移后指纹
+roles md5: 36760a51836c91af8945905eadc4cc2a
+role_permissions md5: 45deb8a6096562ccdf1fac3747d4990f
+counts: 13 roles / 122 role_permissions

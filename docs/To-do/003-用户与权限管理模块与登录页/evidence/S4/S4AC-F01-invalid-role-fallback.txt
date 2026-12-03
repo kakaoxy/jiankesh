@@ -1,0 +1,9 @@
+# S4-F01 补充：非法 roleId 回退（?roleId=99999）
+# 采集时间: 2026-12-04 00:25:18 CST   工具: tmp/cdp-run.mjs (headless Chrome/CDP)
+# 规格 §3.10：roleMissing 时 Toast「角色不存在，已切换到默认角色」并 router.replace 到默认角色
+
+## scenario: out-v10-invalid-toast/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"/system/roles?roleId=1","toasts":["角色不存在，已切换到默认角色"]}
+  EVAL  {"url":"/system/roles?roleId=1","toasts":["角色不存在，已切换到默认角色"]}
+
+# 结论：URL 由 roleId=99999 被 replace 为 roleId=1，Toast「角色不存在，已切换到默认角色」出现 → 符合 §3.10。

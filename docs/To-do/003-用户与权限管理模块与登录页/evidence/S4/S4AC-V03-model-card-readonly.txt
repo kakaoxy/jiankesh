@@ -1,0 +1,13 @@
+# S4-V03 补充：数据范围模型卡 radio 不可交互（点击 / 键盘空格均不改变选中）
+# 采集时间: 2026-12-04 00:25:18 CST   工具: tmp/cdp-run.mjs (headless Chrome/CDP)
+# 规格 §3.3：4 个说明性选项，aria-disabled=true，不响应点击；仅第 1 项 checked（与画板 Roles.dc.html:233 一致）
+
+## scenario: out-v12-model-card-click/result.json  failures=0  consoleErrors=0
+  EVAL  {"n":4,"checked":[true,false,false,false],"labels":["全部数据","本部门及下属","本人及本人维护门店","仅本人"]}
+  EVAL  clicked3
+  EVAL  {"checkedAfterClick":[true,false,false,false]}
+  EVAL  {"focused": true, "tabIndex": [-1, -1, -1, -1]}
+  EVAL  {"checkedAfterSpace":[true,false,false,false]}
+
+# 结论：4 个 radio 初始 checked=[true,false,false,false]；点击第 3 项后仍为 [true,false,false,false]；
+#      聚焦后按空格仍为 [true,false,false,false]；tabIndex 全为 -1（不进 Tab 序列）→ 确为只读展示，符合 §3.3。

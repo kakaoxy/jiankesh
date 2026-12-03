@@ -1,0 +1,32 @@
+# S4 缺陷 D-1/D-2/D-3 修复验证（前端）
+# 采集时间: 2026-12-04 00:22:01 CST
+# 工具: tmp/cdp-run.mjs (headless Chrome / CDP)，真实前端 3000 + 真实后端 8000
+
+## D-1「放弃并切换」未丢弃草稿（修复前：切回原角色时被丢弃的勾选会复活）
+修复位置: frontend/src/app/(workspace)/system/roles/roles-client.tsx  ConfirmDialog onConfirm 增加 setDraft(null)
+修复后实测 out-f10（role2 勾一项 -> 切财务 -> 放弃并切换 -> 切回 role2，应恢复 24/50 且 dirty 清除）:
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2","role":"跟单人（运营）","checked":24,"del":false,"footer":"已授予 24 / 50 项功能权限","save":[{"t":"恢复默认","d":true},{"t":"保存变更","d":true}]}
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2","role":"跟单人（运营）","checked":25,"del":true,"footer":"已授予 25 / 50 项功能权限","save":[{"t":"恢复默认","d":false},{"t":"保存变更","d":false}]}
+  EVAL  OK
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=3","role":"财务","checked":3,"del":false,"footer":"已授予 3 / 50 项功能权限","save":[{"t":"恢复默认","d":true},{"t":"保存变更","d":true}]}
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2","role":"跟单人（运营）","checked":24,"del":false,"footer":"已授予 24 / 50 项功能权限","save":[{"t":"恢复默认","d":true},{"t":"保存变更","d":true}]}
+
+## D-2 admin/只读态不显示「已授予 n / 50」与进度条（规格 §3.6 要求 admin 固定 41/50 = 82%）
+修复位置: 同一文件保存条，计数块从 readOnly 条件分支移出，始终渲染
+修复前 out-f12（admin，sticky 只有提示文案、barW:null）:
+  EVAL  {"n":50,"checked":41,"disabled":50,"uncheckedLabels":["财务订单 新增","财务订单 编辑","财务订单 删除","财务订单 导出","绩效佣金 查看","绩效佣金 新增","绩效佣金 编辑","绩效佣金 删除","绩效佣金 导出"],"footerTxt":"管理员角色的权限与数据范围固定，不可修改。","barW":null,"sticky":true}
+修复后 out-f13（admin）:
+  EVAL  {"checked":41,"disabled":50,"stickyTxt":"已授予 41 / 50 项功能权限 | 管理员角色的权限与数据范围固定，不可修改。","barW":"82%","barPx":78.71875,"btns":[]}
+修复后 out-f14-acroread（仅 role.view，只读）：
+  EVAL  {"stickyTxt":"已授予 24 / 50 项功能权限 | 当前账号无修改权限，仅可查看。","barW":"48%","btns":[]}
+修复后 out-f14-acrole（role.view+role.update，可编辑）：
+  EVAL  {"stickyTxt":"已授予 24 / 50 项功能权限 | 恢复默认 | 保存变更","barW":"48%","btns":["恢复默认","保存变更"]}
+
+## D-3 标题区下边距 0px -> 20px（规格 §3.1；画板 designs/user-permission/project/Roles.dc.html:158 margin-top:20px）
+修复位置: roles-client.tsx  <div className="role-layout mt-5">
+修复前 out-v07-scope（gapPx:0，page-head 底 = role-layout 顶）:
+  EVAL  {"headBottom":170.4375,"layoutTop":170.4375,"gapPx":0,"h1":{"t":"角色与权限","fs":"24px","fw":"700"},"eyebrow":"SYSTEM / ROLE MATRIX"}
+修复后 out-v08-spacing（gap:20 / marginTop:20px）:
+  EVAL  {"headBottom":170.4,"layoutTop":190.4,"gap":20,"marginTop":"20px","parent":"app-main","parentGap":"normal","parentDisplay":"block"}

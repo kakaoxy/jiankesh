@@ -1,0 +1,20 @@
+# S4-F07 成员页签（分页 / 脱敏 / 移除确认 / 成员数更新）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/f07.json tmp/s4ac/out-f07
+
+## scenario: out-f07/result.json  failures=0  consoleErrors=0
+  EVAL  {"rows":9,"head":["姓名","手机号","归属部门","状态","最近登录","操作"],"first":"临 | 临时验收 | \t139****0000\t运营中心\t | 启用\t未登录\t","phones":["临时验收","验收改名二","验收改名","林晚晴"],"pager":"已显示 9 / 13 条记录 | 1 | 2","url":"http://127.0.0.1:3000/system/roles?roleId=2&tab=members","empty":false}
+  EVAL  OK
+  EVAL  {"rows":4,"head":["姓名","手机号","归属部门","状态","最近登录","操作"],"first":"裴 | 裴云舟 | \t136****0022\t运营中心\t | 停用\t11-13 20:00\t","phones":["裴云舟","涂山月","顾南枝","闻人镜"],"pager":"已显示 4 / 13 条记录 | 1 | 2","url":"http://127.0.0.1:3000/system/roles?roleId=2&tab=members&page=2","empty":false}
+  EVAL  裴云舟 的更多操作
+  EVAL  {"items":["移除成员"]}
+  EVAL  OK
+  EVAL  {"title":"移除成员","text":"移除成员 |  | 将从「跟单人（运营）」移除 裴云舟，不影响其其他角色。确认移除？ |  | 取消 | 移除"}
+
+## scenario: out-f18-remove/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2&tab=members","rows":9,"tabs":["成员13","1"],"first":"临 临时验收 139****0000 运营中心 启用 未登录 ","pager":["1 2"],"toasts":[]}
+  EVAL  OK
+  EVAL  OK
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2&tab=members","rows":9,"tabs":["成员12","1"],"first":"验 验收改名二 139****2201 运营中心 启用 今日 23:09 ","pager":["1 2"],"toasts":["已移除成员"]}

@@ -1,0 +1,7 @@
+# S4-V04 详情头几何（19px 角色名 / 3 胶囊 / 3 页签）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/v04.json tmp/s4ac/out-v04
+
+## scenario: out-v04/result.json  failures=0  consoleErrors=0
+  EVAL  {"name":"跟单人（运营）","nameFont":"19px","nameWeight":"700","pills":[{"text":"可编辑","font":"9.5px","bg":"rgba(0, 0, 0, 0)","color":"rgb(121, 112, 103)","border":"rgb(227, 224, 221)"},{"text":"13 名成员","font":"9.5px","bg":"rgb(219, 234, 254)","color":"rgb(20, 71, 230)","border":"rgb(227, 224, 221)"},{"text":"内置","font":"9.5px","bg":"rgba(0, 0, 0, 0)","color":"rgb(121, 112, 103)","border":"rgb(227, 224, 221)"},{"text":"临","font":"10px","bg":"rgb(242, 184, 184)","color":"rgb(66, 61, 56)","border":"rgb(227, 224, 221)"},{"text":"启用","font":"10px","bg":"rgb(220, 252, 231)","color":"rgb(1, 102, 48)","border":"rgb(227, 224, 221)"},{"text":"","font":"10px","bg":"rgb(0, 199, 88)","color":"rgb(1, 102, 48)","border":"rgb(227, 224, 221)"}],"tabs":[{"text":"功能权限","font":"12px","weight":"500","borderBottom":"rgba(0, 0, 0, 0) 2px","paddingBottom":"10px"},{"text":"数据范围","font":"12px","weight":"500","borderBottom":"rgba(0, 0, 0, 0) 2px","paddingBottom":"10px"},{"text":"成员13","font":"12px","weight":"700","borderBottom":"rgb(204, 0, 0) 2px","paddingBottom":"10px"}],"tabRowBorder":"rgb(241, 239, 236) 1px","tabGap":"24px","updated":"最近更新 2026-12-03 23:02 · 操作人 验收管理员"}

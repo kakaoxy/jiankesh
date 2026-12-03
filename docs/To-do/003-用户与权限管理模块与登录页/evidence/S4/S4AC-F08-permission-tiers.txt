@@ -1,0 +1,13 @@
+# S4-F08 权限分级（只读 / 可改不可建删 / 整页 403）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: 分别以 acroread / acrole / acread 登录后 goto /system/roles?roleId=2
+
+## scenario: out-f08-acroread/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2","boxCount":50,"disabled":50,"btnTexts":["验收新建角色\n自定义\n暂无描述\n0 人"],"plus":false,"more":false,"note":"当前账号无修改权限，仅可查看。","forbidden":false,"body":"间客权证 / EVREGHEN · OPS / 总览 / 工作台 / 业务 / 报单预约 / 派单大厅 / 按揭订单 / 案件进度 / 基础数据 / 合作银行 / 商户门店 / 财务与绩效 / 财务订单 / 回款导入 / 绩效佣金 / 系统管理 / 角色权限 / 角 / 角色只读员 / 角色只读验收 · 全量数据 / 系统管理 / / / 角色权限 / ⌘K / 角 / SYSTEM / ROLE MATRIX / 角色与权限 / 按角"}
+
+## scenario: out-f08-acrole/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2","boxCount":50,"disabled":9,"btnTexts":["验收新建角色\n自定义\n暂无描述\n0 人","恢复默认","保存变更"],"plus":false,"more":true,"note":null,"forbidden":false,"body":"间客权证 / EVREGHEN · OPS / 总览 / 工作台 / 业务 / 报单预约 / 派单大厅 / 按揭订单 / 案件进度 / 基础数据 / 合作银行 / 商户门店 / 财务与绩效 / 财务订单 / 回款导入 / 绩效佣金 / 系统管理 / 角色权限 / 角 / 角色编辑员 / 角色编辑验收 · 全量数据 / 系统管理 / / / 角色权限 / ⌘K / 角 / SYSTEM / ROLE MATRIX / 角色与权限 / 按角"}
+
+## scenario: out-f08-acread/result.json  failures=0  consoleErrors=0
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=2","boxCount":0,"disabled":0,"btnTexts":[],"plus":false,"more":false,"note":null,"forbidden":true,"body":"间客权证 / EVREGHEN · OPS / 总览 / 工作台 / 业务 / 报单预约 / 派单大厅 / 按揭订单 / 案件进度 / 基础数据 / 合作银行 / 商户门店 / 财务与绩效 / 财务订单 / 回款导入 / 绩效佣金 / 系统管理 / 用户管理 / 只 / 只读二号 / 只读验收2 · 全量数据 / 系统管理 / / / 角色权限 / ⌘K / 只 / 无访问权限 / 当前账号无权访问该页面，请联系系统管理员调整角色与权限"}

@@ -1,0 +1,15 @@
+# S4-V05 权限矩阵几何（10 行 × 5 列 / 表头 48 / 行高 40 / 24-50 + 48%）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/v05.json tmp/s4ac/out-v05
+
+## scenario: out-v05/result.json  failures=0  consoleErrors=0
+  EVAL  {"tableW":806,"minWidth":"768px","headerH":48,"cols":[386,84,84,84,84,84],"groupRows":4,"groupH":32,"groupText":["订单管理3 项","银行与政策3 项","商户与经纪人2 项","财务与绩效2 项"],"fnRows":10,"rowH":40,"checkboxes":50,"checked":24,"disabled":9,"disabledOpacity":"0.3","disabledTitle":"该功能不支持此操作","footerText":"已授予 24 / 50 项功能权限","barW":96,"fillW":46}
+
+## scenario: out-v06-1200/result.json  failures=0  consoleErrors=0
+  EVAL  {"grid":"260px 604px","gap":"16px","alignItems":"start","layoutW":880,"mainMaxW":"1400px","mainPad":"26px 32px 40px","leftW":260,"rightW":604,"docScrollW":1200,"innerW":1200}
+  EVAL  {"tableW":768,"minWidth":"768px","headerH":48,"cols":[368,80,80,80,80,80],"groupRows":4,"groupH":32,"groupText":["订单管理3 项","银行与政策3 项","商户与经纪人2 项","财务与绩效2 项"],"fnRows":10,"rowH":40,"checkboxes":50,"checked":24,"disabled":9,"disabledOpacity":"0.3","disabledTitle":"该功能不支持此操作","footerText":"已授予 24 / 50 项功能权限","barW":96,"fillW":46}
+
+## scenario: out-v06-960/result.json  failures=0  consoleErrors=0
+  EVAL  {"grid":"920px","gap":"16px","alignItems":"start","layoutW":920,"mainMaxW":"1400px","mainPad":"20px","leftW":920,"rightW":920,"docScrollW":960,"innerW":960}
+  EVAL  {"tableW":918,"minWidth":"768px","headerH":48,"cols":[440,96,96,96,96,96],"groupRows":4,"groupH":32,"groupText":["订单管理3 项","银行与政策3 项","商户与经纪人2 项","财务与绩效2 项"],"fnRows":10,"rowH":40,"checkboxes":50,"checked":24,"disabled":9,"disabledOpacity":"0.3","disabledTitle":"该功能不支持此操作","footerText":"已授予 24 / 50 项功能权限","barW":96,"fillW":46}

@@ -1,0 +1,31 @@
+# S4-F04 保存权限 / 保存失败保留 / admin 只读 41-50（D-2 修复前后）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+out-f12 为 D-2 修复前（sticky 只有提示文案、barW:null）；out-f13 为修复后（41/50、82%）。
+out-f17 的 failures=2 来自两次故意注入 fetch 失败的 eval 返回值断言，非页面缺陷；toasts 已出现「保存失败，请重试」。
+
+## scenario: out-f04/result.json  failures=0  consoleErrors=0
+  EVAL  OK
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=16","h2":"验收复制角色","tab":["功能权限"],"checked":["预约单与报单 查看","预约单与报单 新增","预约单与报单 编辑","预约单与报单 导出","派单配单 查看","派单配单 新增","派单配单 编辑","派单配单 删除","派单配单 导出","按揭订单与案件进度 查看","按揭订单与案件进度 编辑","按揭订单与案件进度 导出","合作银行与支行 查看","合作银行与支行 新增","合作银行与支行 编辑","信贷员 查看","信贷员 新增","信贷员 编辑","银行合作政策 查看","银行合作政策 新增","银行合作政策 编辑","银行合作政策 导出","商户门店 查看","门店经纪人 查看","财务订单 查看"],"boxCount":50,"disabled":9,"footer":"已授予 25 / 50 项功能权限","barW":96,"fillW":48,"save":[{"t":"恢复默认","d":true},{"t":"保存变更","d":true}],"dialog":null,"toasts":["权限已保存"],"scopeChecked":null,"readOnlyNote":null,"body":null}
+  EVAL  {"url":"http://127.0.0.1:3000/system/roles?roleId=1","h2":"管理员","tab":["功能权限"],"checked":["预约单与报单 查看","预约单与报单 新增","预约单与报单 编辑","预约单与报单 删除","预约单与报单 导出","派单配单 查看","派单配单 新增","派单配单 编辑","派单配单 删除","派单配单 导出","按揭订单与案件进度 查看","按揭订单与案件进度 新增","按揭订单与案件进度 编辑","按揭订单与案件进度 删除","按揭订单与案件进度 导出","合作银行与支行 查看","合作银行与支行 新增","合作银行与支行 编辑","合作银行与支行 删除","合作银行与支行 导出","信贷员 查看","信贷员 新增","信贷员 编辑","信贷员 删除","信贷员 导出","银行合作政策 查看","银行合作政策 新增","银行合作政策 编辑","银行合作政策 删除","银行合作政策 导出","商户门店 查看","商户门店 新增","商户门店 编辑","商户门店 删除","商户门店 导出","门店经纪人 查看","门店经纪人 新增","门店经纪人 编辑","门店经纪人 删除","门店经纪人 导出","财务订单 查看"],"boxCount":50,"disabled":50,"footer":null,"barW":null,"fillW":null,"save":[],"dialog":null,"toasts":[],"scopeChecked":null,"readOnlyNote":"管理员角色的权限与数据范围固定，不可修改。","body":null}
+
+## scenario: out-f12/result.json  failures=0  consoleErrors=0
+  EVAL  {"n":50,"checked":41,"disabled":50,"uncheckedLabels":["财务订单 新增","财务订单 编辑","财务订单 删除","财务订单 导出","绩效佣金 查看","绩效佣金 新增","绩效佣金 编辑","绩效佣金 删除","绩效佣金 导出"],"footerTxt":"管理员角色的权限与数据范围固定，不可修改。","barW":null,"sticky":true}
+
+## scenario: out-f13/result.json  failures=0  consoleErrors=0
+  EVAL  {"checked":41,"disabled":50,"stickyTxt":"已授予 41 / 50 项功能权限 | 管理员角色的权限与数据范围固定，不可修改。","barW":"82%","barPx":78.71875,"btns":[]}
+
+## scenario: out-f14-acroread/result.json  failures=0  consoleErrors=0
+  EVAL  {"stickyTxt":"已授予 24 / 50 项功能权限 | 当前账号无修改权限，仅可查看。","barW":"48%","btns":[]}
+
+## scenario: out-f14-acrole/result.json  failures=0  consoleErrors=0
+  EVAL  {"stickyTxt":"已授予 24 / 50 项功能权限 | 恢复默认 | 保存变更","barW":"48%","btns":["恢复默认","保存变更"]}
+
+## scenario: out-f17-save-fail/result.json  failures=2  consoleErrors=0
+  EVAL  {"checked":24,"exp":true,"sticky":"已授予 24 / 50 项功能权限 | 恢复默认 | 保存变更","toasts":[]}
+  EVAL  {"checked":23,"exp":false,"sticky":"已授予 23 / 50 项功能权限 | 恢复默认 | 保存变更","toasts":[]}
+  EVAL  "patched"
+  EVAL  OK
+  EVAL  {"checked":23,"exp":false,"sticky":"已授予 23 / 50 项功能权限 | 恢复默认 | 保存变更","toasts":["保存失败，请重试"]}
+  EVAL  null
+  EVAL  null

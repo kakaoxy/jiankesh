@@ -1,0 +1,20 @@
+# S4-V01 布局几何实测（296px / 1fr / gap16 / 主区 padding）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/v01.json tmp/s4ac/out-v01
+采集脚本: 登录 ops01 -> goto /system/roles?roleId=2 -> eval 读取 .role-layout 的 computedStyle(grid-template-columns/gap/align-items) 与 getBoundingClientRect
+
+## scenario: out-v01/result.json  failures=0  consoleErrors=0
+  EVAL  {"grid":"296px 808px","gap":"16px","alignItems":"start","layoutW":1120,"mainMaxW":"1400px","mainPad":"26px 32px 40px","leftW":296,"rightW":808,"docScrollW":1440,"innerW":1440}
+  EVAL  {"h1":"角色与权限","h1Font":"24px","h1Y":112,"eyebrow":"SYSTEM / ROLE MATRIX","eyebrowFont":"9.5px","desc":"按角色配置功能权限与数据范围，成员通过角色继承；一人可多角色，权限取并集。","createBtn":{"w":97,"h":36,"text":"新建角色"},"gapToCards":27}
+
+## scenario: out-v06-1440/result.json  failures=0  consoleErrors=0
+  EVAL  {"grid":"296px 808px","gap":"16px","alignItems":"start","layoutW":1120,"mainMaxW":"1400px","mainPad":"26px 32px 40px","leftW":296,"rightW":808,"docScrollW":1440,"innerW":1440}
+  EVAL  {"tableW":806,"minWidth":"768px","headerH":48,"cols":[386,84,84,84,84,84],"groupRows":4,"groupH":32,"groupText":["订单管理3 项","银行与政策3 项","商户与经纪人2 项","财务与绩效2 项"],"fnRows":10,"rowH":40,"checkboxes":50,"checked":24,"disabled":9,"disabledOpacity":"0.3","disabledTitle":"该功能不支持此操作","footerText":"已授予 24 / 50 项功能权限","barW":96,"fillW":46}
+
+## scenario: out-v07-1280/result.json  failures=0  consoleErrors=0
+  EVAL  {"w":1280,"cols":"296px 648px","gap":"16px","align":"start","layoutW":960,"mainPad":"26px 32px 40px","scrollW":1280,"innerW":1280,"tableW":768,"wrapW":646,"wrapOverflowX":"auto","wrapScrollW":768,"tableCols":["368px","80px","80px","80px","80px","80px"]}
+
+## scenario: out-v07-900/result.json  failures=0  consoleErrors=0
+  EVAL  {"w":900,"cols":"860px","gap":"16px","align":"start","layoutW":860,"mainPad":"20px","scrollW":900,"innerW":900,"tableW":858,"wrapW":858,"wrapOverflowX":"auto","wrapScrollW":858,"tableCols":["368px","80px","80px","80px","80px","80px"]}
+  EVAL  0/858

@@ -1,0 +1,8 @@
+# S4-V07 数据范围页签几何（6 项 / 2 列 / radio 16 / 说明卡 #FCFAF7）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/v07-scope.json tmp/s4ac/out-v07-scope
+
+## scenario: out-v07-scope/result.json  failures=0  consoleErrors=0
+  EVAL  {"headBottom":170.4375,"layoutTop":170.4375,"gapPx":0,"h1":{"t":"角色与权限","fs":"24px","fw":"700"},"eyebrow":"SYSTEM / ROLE MATRIX"}
+  EVAL  {"n":6,"cols":"378px 378px","gap":"10px","radio":["16x16"],"accent":["rgb(204, 0, 0)"],"labels":["全部数据","全部订单","财务数据 + 必要订单","本部门及下属","本人及本人维护门店","仅本人"],"checked":["全部订单"],"cardBg":"rgb(252, 250, 247)","cardRadius":"8px","cardPad":"12px","cardTxt":"数据范围与功能权限取交集；用户多角色时取并集。","itemBorder":"rgb(227, 224, 221)","itemH":65.796875}

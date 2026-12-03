@@ -1,0 +1,7 @@
+# S4-V03 数据范围模型卡几何（4 radio 只读）
+# 采集时间: 2026-12-04 (CST)  工具: tmp/cdp-run.mjs (headless Chrome, CDP)
+
+复现命令: node tmp/cdp-run.mjs tmp/s4ac/v03.json tmp/s4ac/out-v03
+
+## scenario: out-v03/result.json  failures=0  consoleErrors=0
+  EVAL  {"title":"数据范围模型","titleFont":"13px","radios":[{"label":"全部数据 | 全部订单、银行与财务数据","checked":true,"ariaDisabled":"true","tabIndex":-1,"size":[14,14],"accent":"rgb(204, 0, 0)","disabled":false},{"label":"本部门及下属 | 按组织架构限定可见范围","checked":false,"ariaDisabled":"true","tabIndex":-1,"size":[14,14],"accent":"rgb(204, 0, 0)","disabled":false},{"label":"本人及本人维护门店 | 销售 / 报单人默认范围","checked":false,"ariaDisabled":"true","tabIndex":-1,"size":[14,14],"accent":"rgb(204, 0, 0)","disabled":false},{"label":"仅本人 | 个人数据与个人备忘","checked":false,"ariaDisabled":"true","tabIndex":-1,"size":[14,14],"accent":"rgb(204, 0, 0)","disabled":false}],"note":true,"footnote":["支行全称、政策、信贷员与单量仅跟单、财务、管理员可见。","以上为模型说明，实际配置见右侧数据范围页签。"]}

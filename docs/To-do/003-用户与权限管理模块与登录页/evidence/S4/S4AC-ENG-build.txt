@@ -1,0 +1,50 @@
+# S4 前端生产构建（验收员独立复跑）
+# date: 2026-12-04 00:13:37 CST
+# 注：本次构建含 lead 并行开发的 S5 未提交文件，构建输出中 /system/audit 等路由属 S5 范围。
+
+## pnpm build
+✓ Running next.config.ts took 15ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+⚠ The "middleware" file convention is deprecated. Please use "proxy" instead.
+
+  To migrate automatically, run:
+  npx @next/codemod@canary middleware-to-proxy .
+
+  Learn more: https://nextjs.org/docs/messages/middleware-to-proxy
+  Creating an optimized production build ...
+✓ Compiled successfully in 127ms
+  Running TypeScript ...
+  Finished TypeScript in 641ms ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/19) ...
+  Generating static pages using 9 workers (4/19) 
+  Generating static pages using 9 workers (9/19) 
+  Generating static pages using 9 workers (14/19) 
+✓ Generating static pages using 9 workers (19/19) in 291ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├   /[...slug]
+│ ├ ƒ /[...slug]
+│ ├ ƒ /appointments
+│ ├ ƒ /dispatch
+│ └ ƒ [+7 more paths]
+├ ƒ /design-system
+├ ○ /icon.png
+├ ƒ /login
+├ ƒ /system/audit
+├ ƒ /system/roles
+└ ƒ /system/users
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

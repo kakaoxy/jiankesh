@@ -1,0 +1,14 @@
+# S4 前端工程门禁（验收员独立复跑）
+# date: 2026-12-04 00:13:31 CST
+
+## 1) pnpm lint
+
+> frontend@0.1.0 lint /Users/bugco/Desktop/jiankesh/frontend
+> eslint .
+
+
+## 2) pnpm typecheck (tsc --noEmit)
+
+> frontend@0.1.0 typecheck /Users/bugco/Desktop/jiankesh/frontend
+> tsc --noEmit
+

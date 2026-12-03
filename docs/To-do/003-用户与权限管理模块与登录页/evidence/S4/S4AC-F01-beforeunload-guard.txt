@@ -1,0 +1,11 @@
+# S4-F01 补充：离开页面守卫（beforeunload 仅在 dirty 时注册）
+# 采集时间: 2026-12-04 00:25:18 CST   工具: tmp/cdp-run.mjs (headless Chrome/CDP)
+# 规格 §3.10：离开页面 beforeunload + 应用内确认；非 dirty 时不应拦截
+
+## scenario: out-v11-beforeunload/result.json  failures=0  consoleErrors=0
+  EVAL  {"dirty_expected":false,"defaultPrevented":false,"returnValue":true}
+  EVAL  clicked
+  EVAL  {"dirty_expected":true,"defaultPrevented":true,"returnValue":false}
+
+# 结论：非 dirty 时 dispatchEvent 返回 defaultPrevented=false（不拦截）；
+#      勾选一项制造 dirty 后同一事件 defaultPrevented=true（已注册拦截）→ 符合 §3.10。

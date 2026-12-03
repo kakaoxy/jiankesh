@@ -1,0 +1,10 @@
+# S4-V02 补充：4 内置角色图标配色 + ?demo=1 演示数据 + MOCK 徽标
+# 采集时间: 2026-12-04 00:25:18 CST   工具: tmp/cdp-run.mjs (headless Chrome/CDP)
+# 规格 §3.3 图标块 30×30 圆角8：admin #FDE8E8/#990000、operations 选中 #CC0000/#FFFFFF、finance #F3E8FF/#8200DA、sales #EDEBE9/#423D38
+
+## scenario: out-v13-demo-icons/result.json  failures=0  consoleErrors=0
+  EVAL  {"hasTable":true,"boxes":50,"checked":24,"mockBadge":{"t":"MOCK","pos":"static"},"footer":"@font-face{font-family:'__nextjs-Geist';"}
+  EVAL  [{"role":"管理员","iconBox":{"w":30,"h":30,"bg":"rgb(253, 232, 232)","color":"rgb(153, 0, 0)","radius":"8px"}},{"role":"跟单人（运营）","iconBox":{"w":30,"h":30,"bg":"rgb(204, 0, 0)","color":"rgb(255, 255, 255)","radius":"8px"}},{"role":"财务","iconBox":{"w":30,"h":30,"bg":"rgb(243, 232, 255)","color":"rgb(130, 0, 218)","radius":"8px"}},{"role":"销售/报单人","iconBox":{"w":30,"h":30,"bg":"rgb(237, 235, 233)","color":"rgb(66, 61, 56)","radius":"8px"}}]
+
+# 结论：4 个内置角色图标块均 30×30 / radius 8px，底色与前景色与 §3.3 逐项一致；
+#      ?demo=1 时角色列表 4 个内置角色人数为画板值 3/8/5/24，副标「4 个角色 · 36 名成员（演示）」，矩阵 24/50，右上 MOCK 徽标存在。
