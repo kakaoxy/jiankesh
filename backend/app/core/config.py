@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     user_reset_password_rate_limit: int = 20
     user_reset_password_rate_window_minutes: int = 15
 
+    # 操作日志（阶段 5）
+    audit_retention_days: int = 180
+    audit_export_max_rows: int = 50_000
+    audit_export_dir: str = "tmp/audit-exports"
+    audit_export_concurrent_limit: int = 3
+    audit_export_download_minutes: int = 10
+    audit_export_task_retention_days: int = 7
+    audit_export_poll_seconds: int = 2
+    audit_stats_timezone: str = "Asia/Shanghai"
+
     # 初始管理员：密码只从未入库的 backend/.env / 部署环境变量读取，仓库不提供默认密码。
     initial_admin_account: str = "admin"
     initial_admin_password: str = ""

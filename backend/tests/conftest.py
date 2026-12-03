@@ -11,6 +11,7 @@ from app.core.db import get_db
 from app.core.security import hash_password
 from app.main import app
 from app.models import (
+    AuditExportTask,
     AuditLog,
     AuthLoginAttempt,
     AuthSession,
@@ -45,6 +46,7 @@ def _prepare_database() -> Generator[None, None, None]:
 def _clean_tables() -> Generator[None, None, None]:
     with TestingSessionLocal() as db:
         for model in (
+            AuditExportTask,
             AuthLoginAttempt,
             AuditLog,
             AuthSession,

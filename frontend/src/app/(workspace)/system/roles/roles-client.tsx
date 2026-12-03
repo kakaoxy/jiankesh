@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { History, Plus } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
+import { AuditListDrawer } from "@/components/custom/audit/audit-list-drawer";
 import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { ErrorState } from "@/components/custom/empty-state";
 import { PageHeader } from "@/components/custom/page-header";
@@ -41,6 +42,7 @@ export type RolesPageData = {
     update: boolean;
     delete: boolean;
     removeMember: boolean;
+    viewAudit: boolean;
   };
 };
 
@@ -55,6 +57,7 @@ function sameKeys(a: string[], b: string[]): boolean {
 export function RolesClient(props: RolesPageData) {
   const router = useRouter();
   const { toast } = useToast();
+  const [auditOpen, setAuditOpen] = React.useState(false);
   const detail = props.detail;
 
   const savedKeys = React.useMemo(
@@ -198,12 +201,20 @@ export function RolesClient(props: RolesPageData) {
         title="角色与权限"
         description="按角色配置功能权限与数据范围，成员通过角色继承；一人可多角色，权限取并集。"
         actions={
-          props.permissions.create ? (
-            <ActionButton onClick={() => setFormMode("create")}>
-              <Plus aria-hidden="true" />
-              新建角色
-            </ActionButton>
-          ) : null
+          <>
+            {props.permissions.viewAudit ? (
+              <ActionButton variant="secondary" onClick={() => setAuditOpen(true)}>
+                <History aria-hidden="true" />
+                变更记录
+              </ActionButton>
+            ) : null}
+            {props.permissions.create ? (
+              <ActionButton onClick={() => setFormMode("create")}>
+                <Plus aria-hidden="true" />
+                新建角色
+              </ActionButton>
+            ) : null}
+          </>
         }
       />
 
@@ -345,6 +356,12 @@ export function RolesClient(props: RolesPageData) {
           setDraft(null);
           action?.();
         }}
+      />
+
+      <AuditListDrawer
+        open={auditOpen}
+        onClose={() => setAuditOpen(false)}
+        module="角色权限"
       />
 
       {formMode ? (

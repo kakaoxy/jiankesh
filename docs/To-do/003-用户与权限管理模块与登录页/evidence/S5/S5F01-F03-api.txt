@@ -1,0 +1,45 @@
+== 环境 ==
+date: 2026-12-04T00:10:06+08:00
+
+== 列表接口（ops01，admin） ==
+{"total": 1055, "page": 1, "page_size": 3}
+{
+ "id": 2444,
+ "occurred_at": "2026-12-03T16:09:29.087036Z",
+ "actor": {
+  "id": 4,
+  "name": "验收管理员",
+  "account": "ops01"
+ },
+ "module": "系统管理",
+ "action": "登录",
+ "action_code": "auth.login",
+ "sensitive": false,
+ "object_type": null,
+ "object_id": null,
+ "object_name": null,
+ "ip": "::ffff:127.0.0.1",
+ "result": "success",
+ "detail_summary": "登录成功",
+ "request_id": "req_629baffeee984be997da8562b23b4db1"
+}
+
+== 统计 ==
+{
+    "today_operations": 85,
+    "today_delta_percent": null,
+    "sensitive_today": 12,
+    "sensitive_7d": 162,
+    "failed_today": 2
+}
+
+== 字典 ==
+modules: ['用户管理', '角色权限', '按揭订单', '财务订单', '系统管理', '报单预约', '基础数据']
+actions: 21
+[{"code": "user.create", "label": "创建用户", "sensitive": false, "module": "用户管理"}, {"code": "user.update", "label": "编辑用户", "sensitive": false, "module": "用户管理"}, {"code": "user.role.update", "label": "修改用户角色", "sensitive": true, "module": "用户管理"}]
+
+== 180 天上限 ==
+{"code":42201,"message":"时间范围不能超过 180 天","request_id":"req_d2100c6301834ddbb9d3e704a4d8ec09"} [HTTP 422]
+== 非法模块/动作 ==
+{"code":42201,"message":"模块不合法","request_id":"req_f6d4b58430e04fe8a6f9bb19c67afb05"} [HTTP 422]
+{"code":42201,"message":"动作不合法","request_id":"req_d5efdae8def74ea59be5cd45fe8dc5f2"} [HTTP 422]

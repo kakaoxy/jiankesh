@@ -35,6 +35,37 @@ function dateKey(parts: DateTimeParts): string {
 }
 
 /**
+ * 操作日志时间：同年显示 `MM-DD HH:mm`，跨年补全年份（阶段 5 §3.5）。
+ * 统一按 Asia/Shanghai 渲染，避免服务端与浏览器时区不一致。
+ */
+export function formatAuditTime(value: string, now: Date = new Date()): string {
+  const target = new Date(value);
+  if (Number.isNaN(target.getTime())) return "—";
+  const targetParts = toParts(target);
+  const nowParts = toParts(now);
+  const clock = `${targetParts.hour}:${targetParts.minute}`;
+  if (targetParts.year === nowParts.year) {
+    return `${targetParts.month}-${targetParts.day} ${clock}`;
+  }
+  return `${targetParts.year}-${targetParts.month}-${targetParts.day} ${clock}`;
+}
+
+/** 日志详情里的完整时间：`YYYY-MM-DD HH:mm:ss`（阶段 5 §3.7）。 */
+export function formatAuditDateTime(value: string): string {
+  const target = new Date(value);
+  if (Number.isNaN(target.getTime())) return "—";
+  const parts = toParts(target);
+  const seconds = new Intl.DateTimeFormat("zh-CN", {
+    timeZone: TIME_ZONE,
+    second: "2-digit",
+    hour12: false,
+  })
+    .formatToParts(target)
+    .find((part) => part.type === "second")?.value;
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${seconds ?? "00"}`;
+}
+
+/**
  * 最近登录时间按 Asia/Shanghai 渲染，避免浏览器时区漂移（阶段 3 §3.8）。
  */
 export function formatLastLogin(value: string | null | undefined, now: Date = new Date()): string {

@@ -2,6 +2,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
+from datetime import date, datetime
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,12 +16,18 @@ from app.core.middleware import (
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
+from app.services.audit import cleanup_audit_exports, purge_expired_audit_logs
+from app.services.audit.common import SHANGHAI
 from app.services.auth import cleanup_expired_sessions
 
 logger = logging.getLogger(__name__)
 
 
-CLEANUP_INTERVAL_SECONDS = 24 * 60 * 60
+# 每日维护（会话清理 + 保留期清理）在 03:00 后首次检查时执行；60 秒轮询 + 日期防重，
+# 不引入 APScheduler。
+MAINTENANCE_CHECK_INTERVAL_SECONDS = 60
+MAINTENANCE_HOUR = 3
+_last_maintenance_date: date | None = None
 
 
 def _run_cleanup(reason: str) -> None:
@@ -39,15 +46,47 @@ def _run_cleanup(reason: str) -> None:
         logger.warning("%s清理失败（数据库可能尚未迁移）", reason, exc_info=True)
 
 
+def _run_export_cleanup(reason: str) -> None:
+    """清理过期导出任务与文件；失败只写应用日志。"""
+    try:
+        tasks_deleted, files_deleted = cleanup_audit_exports()
+        logger.info("%s导出清理完成：任务 %s 条，文件 %s 个", reason, tasks_deleted, files_deleted)
+    except Exception:
+        logger.warning("%s导出清理失败", reason, exc_info=True)
+
+
+def _maintenance_due(now: datetime) -> bool:
+    """今日 03:00 后首次调用返回 True，其余返回 False（模块级日期防重）。"""
+    global _last_maintenance_date
+    today = now.date()
+    if now.hour < MAINTENANCE_HOUR or _last_maintenance_date == today:
+        return False
+    _last_maintenance_date = today
+    return True
+
+
+def _run_purge(reason: str) -> None:
+    try:
+        deleted = purge_expired_audit_logs()
+        logger.info("%s保留期清理完成：删除审计日志 %s 条", reason, deleted)
+    except Exception:
+        logger.warning("%s保留期清理失败", reason, exc_info=True)
+
+
 async def _cleanup_loop() -> None:
     while True:
-        await asyncio.sleep(CLEANUP_INTERVAL_SECONDS)
-        await asyncio.to_thread(_run_cleanup, "每日定时")
+        await asyncio.sleep(MAINTENANCE_CHECK_INTERVAL_SECONDS)
+        if not _maintenance_due(datetime.now(SHANGHAI)):
+            continue
+        await asyncio.to_thread(_run_cleanup, "每日 03:00")
+        await asyncio.to_thread(_run_export_cleanup, "每日 03:00")
+        await asyncio.to_thread(_run_purge, "每日 03:00")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await asyncio.to_thread(_run_cleanup, "启动")
+    await asyncio.to_thread(_run_export_cleanup, "启动")
     cleanup_task = asyncio.create_task(_cleanup_loop())
     try:
         yield

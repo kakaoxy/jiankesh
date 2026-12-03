@@ -1,0 +1,46 @@
+== audit_logs 授权（只追加） ==
+ grantee | privilege_type 
+---------+----------------
+ app_rw  | INSERT
+ app_rw  | SELECT
+(2 rows)
+
+== 应用账号尝试 UPDATE ==
+SET
+ERROR:  permission denied for table audit_logs
+== 应用账号尝试 DELETE ==
+ERROR:  permission denied for table audit_logs
+SET
+
+== 保留期与 PII ==
+ total | older_than_180d |         oldest         
+-------+-----------------+------------------------
+  1195 |               0 | 2026-11-05 01:00:00+00
+(1 row)
+
+before/after 中含完整手机号行数：
+0
+before/after 中含 password_hash 行数：
+0
+密码快照写法（重置密码）：
+  id  |     action_code     |     after_json      
+------+---------------------+---------------------
+ 2165 | user.reset_password | null
+  590 | user.reset_password | {"password": "***"}
+(2 rows)
+
+
+== 演示种子 ==
+demo 行数：248
+  module  | count 
+----------+-------
+ 用户管理 |    63
+ 系统管理 |    58
+ 角色权限 |    42
+ 财务订单 |    34
+ 按揭订单 |    18
+ 基础数据 |    17
+ 报单预约 |    16
+(7 rows)
+
+动作覆盖：21 个动作

@@ -349,6 +349,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit-logs/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志统计 */
+        get: operations["read_audit_stats_api_v1_audit_logs_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志筛选字典 */
+        get: operations["read_audit_options_api_v1_audit_logs_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 导出操作日志 */
+        post: operations["create_audit_export_api_v1_audit_logs_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询导出任务 */
+        get: operations["read_audit_export_api_v1_audit_logs_export__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export/{task_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载导出文件 */
+        get: operations["download_audit_export_api_v1_audit_logs_export__task_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志列表 */
+        get: operations["read_audit_logs_api_v1_audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志详情 */
+        get: operations["read_audit_log_api_v1_audit_logs__log_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -365,6 +484,166 @@ export interface components {
             description: string | null;
             /** Data Scope */
             data_scope: string;
+        };
+        /**
+         * AuditActionOption
+         * @description 筛选下拉的动作项；文案与敏感位一律来自后端字典（§4.2）。
+         */
+        AuditActionOption: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Module */
+            module: string;
+        };
+        /**
+         * AuditActor
+         * @description 操作人快照：`name` 来自写入时的 `actor_name`，`account` 关联用户实时读取。
+         */
+        AuditActor: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account */
+            account?: string | null;
+        };
+        /** AuditExportRequest */
+        AuditExportRequest: {
+            /** From */
+            from?: string | null;
+            /** To */
+            to?: string | null;
+            /** Operator */
+            operator?: string | null;
+            /** Module */
+            module?: string | null;
+            /** Action */
+            action?: string | null;
+            /** Object */
+            object?: string | null;
+        };
+        /** AuditLogDetail */
+        AuditLogDetail: {
+            /** Id */
+            id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            actor: components["schemas"]["AuditActor"] | null;
+            /** Module */
+            module: string;
+            /** Action */
+            action: string;
+            /** Action Code */
+            action_code: string;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Object Type */
+            object_type: string | null;
+            /** Object Id */
+            object_id: string | null;
+            /** Object Name */
+            object_name: string | null;
+            /** Ip */
+            ip: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "success" | "failure";
+            /** Detail Summary */
+            detail_summary: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Before Json */
+            before_json: {
+                [key: string]: unknown;
+            } | null;
+            /** After Json */
+            after_json: {
+                [key: string]: unknown;
+            } | null;
+            /** User Agent */
+            user_agent: string | null;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /** Field Labels */
+            field_labels?: {
+                [key: string]: string;
+            };
+        };
+        /** AuditLogItem */
+        AuditLogItem: {
+            /** Id */
+            id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            actor: components["schemas"]["AuditActor"] | null;
+            /** Module */
+            module: string;
+            /** Action */
+            action: string;
+            /** Action Code */
+            action_code: string;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Object Type */
+            object_type: string | null;
+            /** Object Id */
+            object_id: string | null;
+            /** Object Name */
+            object_name: string | null;
+            /** Ip */
+            ip: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "success" | "failure";
+            /** Detail Summary */
+            detail_summary: string | null;
+            /** Request Id */
+            request_id: string | null;
+        };
+        /** AuditLogList */
+        AuditLogList: {
+            /** Items */
+            items: components["schemas"]["AuditLogItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** AuditOptions */
+        AuditOptions: {
+            /** Modules */
+            modules: string[];
+            /** Actions */
+            actions: components["schemas"]["AuditActionOption"][];
+        };
+        /** AuditStats */
+        AuditStats: {
+            /** Today Operations */
+            today_operations: number;
+            /** Today Delta Percent */
+            today_delta_percent: number | null;
+            /** Sensitive Today */
+            sensitive_today: number;
+            /** Sensitive 7D */
+            sensitive_7d: number;
+            /** Failed Today */
+            failed_today: number;
         };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
@@ -398,6 +677,23 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** ExportTask */
+        ExportTask: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "processing" | "completed" | "failed";
+            /** Download Url */
+            download_url?: string | null;
+            /** Error */
+            error?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1545,6 +1841,219 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RemoveMemberResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_stats_api_v1_audit_logs_stats_get: {
+        parameters: {
+            query?: {
+                range?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_options_api_v1_audit_logs_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditOptions"];
+                };
+            };
+        };
+    };
+    create_audit_export_api_v1_audit_logs_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_export_api_v1_audit_logs_export__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_audit_export_api_v1_audit_logs_export__task_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_logs_api_v1_audit_logs_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                operator?: string | null;
+                module?: string | null;
+                action?: string | null;
+                object?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_log_api_v1_audit_logs__log_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogDetail"];
                 };
             };
             /** @description Validation Error */

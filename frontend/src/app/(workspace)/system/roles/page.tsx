@@ -101,6 +101,7 @@ export default async function RolesPage({
         update: permissions.has("system.role.update"),
         delete: permissions.has("system.role.delete"),
         removeMember: permissions.has("system.user.update"),
+        viewAudit: permissions.has("system.audit.view"),
       }}
     />
   );

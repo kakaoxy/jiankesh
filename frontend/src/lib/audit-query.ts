@@ -1,0 +1,50 @@
+import type { AuditFilterValues } from "@/lib/audit-filters";
+
+/**
+ * 筛选条件 ↔ URL 查询串（阶段 5 §3.4）：空值不写入，`page`/`page_size` 为默认值时省略，
+ * 保证刷新、后退与复制链接都能还原同一组条件。
+ */
+export function buildAuditQuery(
+  filters: AuditFilterValues,
+  page: number,
+  pageSize: number,
+  defaults: { pageSize?: number } = {},
+): string {
+  const params = new URLSearchParams();
+  for (const key of ["from", "to", "operator", "module", "action", "object"] as const) {
+    const value = filters[key];
+    if (value) params.set(key, value);
+  }
+  if (page > 1) params.set("page", String(page));
+  if (pageSize !== (defaults.pageSize ?? 9)) params.set("page_size", String(pageSize));
+  return params.toString();
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function first(params: Record<string, string | string[] | undefined>, key: string): string {
+  const value = params[key];
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
+}
+
+/** 解析 URL 参数；日期非法时留空由页面填默认范围，超长文本截断。 */
+export function parseAuditFilters(params: Record<string, string | string[] | undefined>): {
+  filters: AuditFilterValues;
+  page: number;
+} {
+  const rawPage = Number.parseInt(first(params, "page"), 10);
+  const rawFrom = first(params, "from");
+  const rawTo = first(params, "to");
+  return {
+    filters: {
+      from: ISO_DATE.test(rawFrom) ? rawFrom : "",
+      to: ISO_DATE.test(rawTo) ? rawTo : "",
+      operator: first(params, "operator").slice(0, 32),
+      module: first(params, "module"),
+      action: first(params, "action"),
+      object: first(params, "object").slice(0, 64),
+    },
+    page: Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1,
+  };
+}

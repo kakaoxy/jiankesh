@@ -1,0 +1,50 @@
+== 无 system.audit.view 的账号（acread，仅 system.user.view） ==
+login HTTP 200
+GET /audit-logs -> {"code":40301,"message":"无访问权限","request_id":"req_24888d1219aa4b2faa59e0f8af3de1f9"} [HTTP 403]
+
+GET /audit-logs/stats?range=today -> {"code":40301,"message":"无访问权限","request_id":"req_5b2085b6945047d9bdab197a6707a128"} [HTTP 403]
+
+GET /audit-logs/options -> {"code":40301,"message":"无访问权限","request_id":"req_e17ff880e6a340ac94c1e83257ed7ea7"} [HTTP 403]
+
+GET /audit-logs/1 -> {"code":40301,"message":"无访问权限","request_id":"req_28c6e01eab7441fe92970ea37d15fe09"} [HTTP 403]
+
+POST /audit-logs/export -> {"code":40301,"message":"无访问权限","request_id":"req_3342f14521834b508289a5584e4dfec0"} [HTTP 403]
+
+== 匿名 ==
+GET /audit-logs -> {"code":40101,"message":"未登录或登录已过期","request_id":"req_e10caa8005664851bb56da149b661f7d"} [HTTP 401]
+
+GET /audit-logs/stats?range=today -> {"code":40101,"message":"未登录或登录已过期","request_id":"req_2cda0e64f2c248c5a77bf95a758ab12c"} [HTTP 401]
+
+
+== 仅 system.audit.view 的账号（acaudit）：IP 脱敏 ==
+[(2446, None, '系统管理'), (2445, None, '系统管理')]
+detail 1652 ip -> None {'name': '姓名'}
+admin 同条 ip -> ::ffff:127.0.0.1
+acaudit 导出（无 export 权限） -> {"code":40301,"message":"无访问权限","request_id":"req_7fbec1c7912045709835c5d8a2b1ea07"} [HTTP 403]
+
+== 导出任务归属校验 ==
+task=cfefa6e0-17e7-4a6c-81c2-362ce56f97f1 (owner=ops01)
+owner download -> [HTTP 200] text/csv; charset=utf-8 116538B
+other user download -> {"code":40301,"message":"无访问权限","request_id":"req_7d52ec6dd59f472e96ebab9f9265f183"} [HTTP 403]
+other user poll -> {"code":40301,"message":"无访问权限","request_id":"req_9dff7882914a46a4a95a0f0bff76f9ba"} [HTTP 403]
+
+== 导出并发上限（429） ==
+{"code":42901,"message":"导出任务过多，请稍后再试","request_id":"req_582f8ada70704e599466799b7fbc9742"} [HTTP 429]
+
+== 导出 CSV 头部（BOM + 表头） ==
+00000000: efbb bf                                  ...
+﻿日志ID,操作时间,操作人,模块,动作,对象,IP,结果,详情摘要
+行数（含表头）: 977
+公式注入前缀样本：
+'=cmd注入0
+'=cmd
+'=cmd|calc
+
+== audit.export 审计（导出自身被记录） ==
+  id  |          occurred_at          | actor_name |  module  |  action  | sensitive |                 detail_summary                  
+------+-------------------------------+------------+----------+----------+-----------+-------------------------------------------------
+ 2437 | 2026-12-03 16:06:46.522344+00 | 验收管理员 | 系统管理 | 导出日志 | f         | 导出操作日志 976 行（2026-11-27 至 2026-12-03）
+ 2436 | 2026-12-03 16:06:46.497417+00 | 验收管理员 | 系统管理 | 导出日志 | f         | 导出操作日志 976 行（2026-11-27 至 2026-12-03）
+ 2435 | 2026-12-03 16:06:46.469626+00 | 验收管理员 | 系统管理 | 导出日志 | f         | 导出操作日志 976 行（2026-11-27 至 2026-12-03）
+(3 rows)
+

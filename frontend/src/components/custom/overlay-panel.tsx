@@ -42,6 +42,14 @@ export function OverlayPanel({
   const [discardOpen, setDiscardOpen] = React.useState(false);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
+  // 程序化打开的抽屉没有 Radix Trigger，关闭后需手动把焦点还给打开它的元素（阶段 5 §3.7）。
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const active = document.activeElement;
+    returnFocusRef.current = active instanceof HTMLElement ? active : null;
+  }, [open]);
 
   function requestClose(nextOpen: boolean) {
     if (!nextOpen && submitting) {
@@ -64,6 +72,10 @@ export function OverlayPanel({
             ref={contentRef}
             aria-modal="true"
             aria-labelledby={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              returnFocusRef.current?.focus();
+            }}
             onOpenAutoFocus={(event) => {
               event.preventDefault();
               const firstInput = contentRef.current?.querySelector<HTMLElement>(
