@@ -4,7 +4,7 @@ from fastapi import Request
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.core.business_permissions import permission_label
+from app.core.business_permissions import APPLICABLE_KEYS, permission_label
 from app.core.errors import AppError
 from app.core.permissions import DATA_SCOPE_LABELS
 from app.models.role import Role, RolePermission, UserRole
@@ -158,10 +158,16 @@ def update_permissions(
         raise AppError(MSG_ADMIN_FIXED, code=40301, status_code=403)
 
     next_keys = _validate_granted_keys(payload.granted_keys)
-    previous_keys = _stored_keys(db, role.id)
+    # 只比对/重建业务权限：system.* 不在 50 项矩阵内，保存矩阵不得连带删除（§4.1/§5.3）。
+    previous_keys = _stored_keys(db, role.id).intersection(APPLICABLE_KEYS)
     previous_scope = role.data_scope
 
-    db.execute(delete(RolePermission).where(RolePermission.role_id == role.id))
+    db.execute(
+        delete(RolePermission).where(
+            RolePermission.role_id == role.id,
+            RolePermission.permission_key.in_(APPLICABLE_KEYS),
+        )
+    )
     if next_keys:
         db.add_all(
             [RolePermission(role_id=role.id, permission_key=key) for key in sorted(next_keys)]

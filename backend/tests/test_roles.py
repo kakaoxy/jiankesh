@@ -380,6 +380,32 @@ def test_update_permissions_replaces_keys_and_scope(client: TestClient, db: Sess
     assert audit.sensitive is True
 
 
+def test_update_permissions_keeps_system_keys(client: TestClient, db: Session) -> None:
+    """保存 50 项矩阵不得连带删除该角色的 system.*（§4.1 system.* 不在矩阵内）。"""
+    _admin_ready(db)
+    _grant_admin(db, "system.role.update")
+    _seed_role(
+        db,
+        role_id=16,
+        code="perm_system_keep",
+        name="系统键保留",
+        keys=("system.user.view", "system.user.update"),
+    )
+    _login(client)
+
+    response = client.put(
+        f"{ROLES}/16/permissions",
+        json={"granted_keys": ["order.case.view"], "data_scope": "all"},
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+
+    stored = set(
+        db.scalars(select(RolePermission.permission_key).where(RolePermission.role_id == 16))
+    )
+    assert stored == {"order.case.view", "system.user.view", "system.user.update"}
+
+
 def test_update_permissions_rejects_invalid_keys(client: TestClient, db: Session) -> None:
     _admin_ready(db)
     _grant_admin(db, "system.role.update")

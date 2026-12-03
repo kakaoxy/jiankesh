@@ -31,6 +31,7 @@ type Props = {
   roles: AssignableRole[];
   departments: DepartmentItem[];
   currentUserId: number;
+  canResetPassword: boolean;
   onClose: () => void;
   onSaved: (message: string) => void;
   onResetPassword: (user: UserResponse) => void;
@@ -42,6 +43,7 @@ export function UserDrawer({
   roles,
   departments,
   currentUserId,
+  canResetPassword,
   onClose,
   onSaved,
   onResetPassword,
@@ -98,6 +100,7 @@ export function UserDrawer({
           roles={roles}
           departments={departments}
           editingSelf={editingSelf}
+          canResetPassword={canResetPassword}
           onSaved={onSaved}
           onResetPassword={onResetPassword}
           onServerError={setServerError}
@@ -518,6 +521,7 @@ function EditForm({
   roles,
   departments,
   editingSelf,
+  canResetPassword,
   onSaved,
   onResetPassword,
   onServerError,
@@ -528,6 +532,7 @@ function EditForm({
   roles: AssignableRole[];
   departments: DepartmentItem[];
   editingSelf: boolean;
+  canResetPassword: boolean;
   onSaved: (message: string) => void;
   onResetPassword: (user: UserResponse) => void;
   onServerError: (message: string | null) => void;
@@ -632,17 +637,19 @@ function EditForm({
               />
             </div>
           </Field>
-          <Field label="密码" htmlFor="user-reset-password">
-            <ActionButton
-              id="user-reset-password"
-              variant="secondary"
-              size="sm"
-              className="h-[38px]"
-              onClick={() => onResetPassword(user)}
-            >
-              重置密码
-            </ActionButton>
-          </Field>
+          {canResetPassword ? (
+            <Field label="密码" htmlFor="user-reset-password">
+              <ActionButton
+                id="user-reset-password"
+                variant="secondary"
+                size="sm"
+                className="h-[38px]"
+                onClick={() => onResetPassword(user)}
+              >
+                重置密码
+              </ActionButton>
+            </Field>
+          ) : null}
           <Field
             label="归属部门"
             htmlFor="user-department"

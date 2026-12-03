@@ -1,8 +1,44 @@
+import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic_core import PydanticCustomError
 
 from app.schemas.auth import DepartmentRef, RoleRef
+
+# 与前端 lib/validation/user.ts 及规格 §4.4 文案保持一致。
+NAME_RULE_MESSAGE = "请输入 2–20 位姓名"
+PHONE_RULE_MESSAGE = "请输入有效的 11 位手机号"
+ROLE_RULE_MESSAGE = "请至少选择一个角色"
+PHONE_PATTERN = re.compile(r"^1[3-9]\d{9}$")
+
+
+def _check_name(value: object) -> object:
+    """先 trim 再校验长度：避免 "   " 通过 min_length 后落库成空姓名。"""
+    if not isinstance(value, str):
+        return value
+    trimmed = value.strip()
+    if not 2 <= len(trimmed) <= 20:
+        raise PydanticCustomError("name_invalid", NAME_RULE_MESSAGE)
+    return trimmed
+
+
+def _check_phone(value: object, *, blank_as_none: bool) -> object:
+    """先 trim 再校验 11 位手机号；编辑时留空视为不修改（§4.6）。"""
+    if not isinstance(value, str):
+        return value
+    trimmed = value.strip()
+    if blank_as_none and not trimmed:
+        return None
+    if not PHONE_PATTERN.match(trimmed):
+        raise PydanticCustomError("phone_invalid", PHONE_RULE_MESSAGE)
+    return trimmed
+
+
+def _check_role_ids(value: object) -> object:
+    if isinstance(value, list) and not value:
+        raise PydanticCustomError("roles_required", ROLE_RULE_MESSAGE)
+    return value
 
 
 class UserResponse(BaseModel):
@@ -59,6 +95,12 @@ class UserCreate(BaseModel):
     # 关闭「创建后立即启用」时落 pending（待激活）；产品不提供创建为停用（§5.4）。
     enabled: bool = True
 
+    _validate_name = field_validator("name", mode="before")(_check_name)
+    _validate_phone = field_validator("phone", mode="before")(
+        lambda value: _check_phone(value, blank_as_none=False)
+    )
+    _validate_role_ids = field_validator("role_ids", mode="before")(_check_role_ids)
+
 
 class UserUpdate(BaseModel):
     """不含 account/initial_password/role_ids/enabled；多传 account 由 Service 拒绝。"""
@@ -70,9 +112,17 @@ class UserUpdate(BaseModel):
     department_id: int | None = None
     remark: str | None = Field(default=None, max_length=200)
 
+    # 编辑时手机号留空表示不修改（§4.6），非空则按 11 位校验。
+    _validate_name = field_validator("name", mode="before")(_check_name)
+    _validate_phone = field_validator("phone", mode="before")(
+        lambda value: _check_phone(value, blank_as_none=True)
+    )
+
 
 class UserRolesUpdate(BaseModel):
     role_ids: list[int] = Field(min_length=1)
+
+    _validate_role_ids = field_validator("role_ids", mode="before")(_check_role_ids)
 
 
 class ResetPasswordResponse(BaseModel):

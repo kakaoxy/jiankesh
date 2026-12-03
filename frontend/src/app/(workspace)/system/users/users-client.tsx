@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Download, Plus } from "lucide-react";
+import { Download, Loader2, Plus } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { ConfirmDialog } from "@/components/custom/confirm-dialog";
@@ -191,7 +191,11 @@ export function UsersClient(props: UsersPageData) {
           <>
             {props.permissions.export ? (
               <ActionButton variant="secondary" onClick={handleExport} disabled={exporting}>
-                <Download aria-hidden="true" />
+                {exporting ? (
+                  <Loader2 aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <Download aria-hidden="true" />
+                )}
                 {exporting ? "导出中…" : "导出名单"}
               </ActionButton>
             ) : null}
@@ -272,6 +276,7 @@ export function UsersClient(props: UsersPageData) {
           roles={props.roles}
           departments={props.departments}
           currentUserId={props.currentUserId}
+          canResetPassword={props.permissions.resetPassword}
           onClose={closeDrawer}
           onSaved={(message) => {
             closeDrawer();

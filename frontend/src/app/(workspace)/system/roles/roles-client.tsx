@@ -26,7 +26,6 @@ import {
   type RoleMemberList,
   type RoleSummary,
 } from "@/lib/api/roles";
-import { cn } from "@/lib/utils";
 
 export type RolesPageData = {
   roles: RoleListResponse;
@@ -208,7 +207,8 @@ export function RolesClient(props: RolesPageData) {
         }
       />
 
-      <div className="role-layout">
+      {/* 标题区下边距 20px（§3.1 / 画板 role-layout margin-top:20px）。 */}
+      <div className="role-layout mt-5">
         <RoleList
           roles={props.roles.items}
           roleCount={props.roles.role_count}
@@ -283,11 +283,20 @@ export function RolesClient(props: RolesPageData) {
 
           {props.tab !== "members" ? (
             <div
-              className={cn(
-                "sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-divider-soft bg-card px-5 py-3",
-                readOnly && "justify-end",
-              )}
+              className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-divider-soft bg-card px-5 py-3"
             >
+              {/* 计数与进度条在只读态也要显示：§3.6 要求 admin 固定显示 41/50（82%），不是隐藏。 */}
+              <div className="flex items-center gap-3">
+                <span className="text-[11.5px] text-muted-foreground">
+                  已授予 <strong className="font-bold text-foreground">{grantedCount}</strong> / 50 项功能权限
+                </span>
+                <span aria-hidden="true" className="h-1 w-24 overflow-hidden rounded-full bg-divider-soft">
+                  <span
+                    className="block h-full rounded-full bg-primary"
+                    style={{ width: `${Math.round((grantedCount / 50) * 100)}%` }}
+                  />
+                </span>
+              </div>
               {readOnly ? (
                 <span className="text-[11px] text-muted-foreground">
                   {detail.code === "admin"
@@ -296,17 +305,6 @@ export function RolesClient(props: RolesPageData) {
                 </span>
               ) : (
                 <>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[11.5px] text-muted-foreground">
-                      已授予 <strong className="font-bold text-foreground">{grantedCount}</strong> / 50 项功能权限
-                    </span>
-                    <span aria-hidden="true" className="h-1 w-24 overflow-hidden rounded-full bg-divider-soft">
-                      <span
-                        className="block h-full rounded-full bg-primary"
-                        style={{ width: `${Math.round((grantedCount / 50) * 100)}%` }}
-                      />
-                    </span>
-                  </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -341,8 +339,10 @@ export function RolesClient(props: RolesPageData) {
         description="有未保存的权限变更，切换后将丢失。"
         confirmText="放弃并切换"
         onConfirm={() => {
+          // 放弃变更必须真正丢弃草稿：否则切回原角色时被丢弃的勾选会“复活”（§3.10）。
           const action = pendingNav;
           setPendingNav(null);
+          setDraft(null);
           action?.();
         }}
       />
