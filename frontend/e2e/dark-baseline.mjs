@@ -20,7 +20,7 @@ const outDir = resolve(
   process.cwd(),
   process.argv.includes("--out")
     ? process.argv[process.argv.indexOf("--out") + 1]
-    : "../docs/To-do/003-用户与权限管理模块与登录页/evidence/S6",
+    : "../docs/Done/003-用户与权限管理模块与登录页/evidence/S6",
 );
 await mkdir(outDir, { recursive: true });
 

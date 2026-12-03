@@ -6,7 +6,7 @@
  *
  * 用法：
  *   cd frontend && node e2e/smoke-prod.mjs --base http://127.0.0.1:3100 \
- *     --out ../docs/To-do/003-用户与权限管理模块与登录页/evidence/S6
+ *     --out ../docs/Done/003-用户与权限管理模块与登录页/evidence/S6
  */
 
 import { chromium } from "@playwright/test";
@@ -23,7 +23,7 @@ const BASE = arg("base", "http://127.0.0.1:3100");
 const API = arg("api", "http://127.0.0.1:8000");
 const OUT = resolve(
   process.cwd(),
-  arg("out", "../docs/To-do/003-用户与权限管理模块与登录页/evidence/S6"),
+  arg("out", "../docs/Done/003-用户与权限管理模块与登录页/evidence/S6"),
 );
 const ACCOUNT = "chenzx";
 const PASSWORD = "Demo@12345";
