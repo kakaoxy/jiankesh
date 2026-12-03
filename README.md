@@ -1,0 +1,123 @@
+# 房屋交易按揭订单管理系统
+
+面向房屋交易按揭业务的订单管理系统：PC 管理端负责销售报单、跟单复核、支行签约、合同审批、放款与财务结算；微信小程序面向销售/报单人提供报单、订单进度、合同确认与消息通知。三端共用一套后端 API 与 OpenAPI 契约。
+
+## 技术栈
+
+| 端 | 技术 |
+|---|---|
+| `backend/` | FastAPI · SQLAlchemy 2（同步）· PostgreSQL · Alembic · Python 3.12 + uv |
+| `frontend/` | Next.js 16 App Router · TypeScript · Tailwind CSS v4 · shadcn/ui · pnpm |
+| `miniapp/` | 原生微信小程序 · TypeScript 编译插件 |
+| 基础设施 | Docker Compose 仅启动 PostgreSQL 16，应用本地直跑 |
+
+## 目录
+
+```
+.
+├── backend/                 # FastAPI 后端
+├── frontend/                # PC 管理端
+├── miniapp/                 # 原生微信小程序
+├── docs/Base/               # 业务规范、项目基础信息
+├── docs/To-do/              # 当前需求
+├── scripts/gen-api.sh       # OpenAPI → 三端类型
+├── scripts/ssh-ecs.sh       # ECS SSH 连接
+├── docker-compose.yml       # 本地 PostgreSQL
+└── .github/workflows/ci.yml # CI
+```
+
+## 环境要求
+
+- Node.js ≥ 20.9，pnpm 9（仓库使用 pnpm）
+- Python 3.12 + [uv](https://docs.astral.sh/uv/)
+- Docker + Docker Compose
+- 微信开发者工具（开发小程序时需要）
+
+## 快速开始
+
+### 1. 启动 PostgreSQL
+
+```bash
+docker compose up -d db
+docker compose ps
+```
+
+默认连接：`postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5432/jiankesh`。
+
+> 若本机 5432 已被其他 PostgreSQL 占用，可用 `POSTGRES_PORT=5433 docker compose up -d db` 启动，并同步修改 `backend/.env` 中 `DATABASE_URL` 的端口。
+
+### 2. 启动后端
+
+```bash
+cd backend
+cp .env.example .env
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+- 健康检查：<http://127.0.0.1:8000/api/v1/health>
+- API 文档：<http://127.0.0.1:8000/docs>
+
+### 3. 启动 PC 前端
+
+```bash
+cd frontend
+pnpm install
+pnpm dev
+```
+
+打开 <http://localhost:3000>。
+
+### 4. 启动小程序
+
+```bash
+cd miniapp
+pnpm install
+pnpm gen:config
+pnpm gen:api
+```
+
+用微信开发者工具导入 `miniapp/` 目录。AppID 当前为 `touristappid`（T1，仅本地调试），真机与发布需替换正式 AppID 并完成微信审核。
+
+## OpenAPI 类型
+
+API 类型禁止手写。修改后端 Pydantic/路由后，在仓库根目录执行：
+
+```bash
+./scripts/gen-api.sh
+```
+
+该脚本依次导出 `backend/openapi.json`、生成 `frontend/src/types/api.ts` 与 `miniapp/types/api.d.ts`。
+
+## 本地校验
+
+```bash
+# 后端
+cd backend
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+
+# 前端
+cd frontend
+pnpm lint
+pnpm typecheck
+pnpm build
+
+# 小程序
+cd miniapp
+pnpm typecheck
+```
+
+## 当前状态
+
+三端工程骨架已初始化，业务页面、数据模型与接口尚未开发。小程序 AppID 等外部条件按 Temporary 处理，详见 [002 工程脚手架初始化](docs/Done/002-工程脚手架初始化.md)。
+
+## 文档
+
+- 技术规范与协作约定：[AGENTS.md](AGENTS.md)
+- 视觉规范：[DESIGN.md](DESIGN.md)
+- 业务规范索引：[docs/Base/项目基础信息.md](docs/Base/项目基础信息.md)
+
+> 客户姓名、手机号、身份证、合同与凭证等真实 PII 禁止进入代码库、测试数据、日志或数据库快照。

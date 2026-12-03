@@ -1,0 +1,75 @@
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 32rpx;
+}
+
+.summary-card {
+  display: flex;
+  width: 31.5%;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: 24rpx;
+}
+
+.summary-value {
+  color: #423d38;
+  font-size: 44rpx;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.summary-label {
+  margin-top: 4rpx;
+  color: #797067;
+  font-size: 23rpx;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 32rpx;
+}
+
+.filter-chip {
+  margin: 0 16rpx 16rpx 0;
+  padding: 10rpx 26rpx;
+  border: 1rpx solid #e3e0dd;
+  border-radius: 999rpx;
+  background: #ffffff;
+  color: #797067;
+  font-size: 24rpx;
+}
+
+.filter-chip-active {
+  border-color: #fe6e00;
+  background: #fe6e00;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.orders-empty {
+  margin-top: 12rpx;
+  padding-bottom: 56rpx;
+}
+
+.create-button {
+  width: 280rpx;
+  margin: 32rpx 0 0;
+  padding: 0;
+  border-radius: 999rpx;
+  background: #fe6e00;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 80rpx;
+}
+
+.create-button::after {
+  border: none;
+}
+
+.create-button-hover {
+  background: #ff6b00;
+  opacity: 0.9;
+}

@@ -33,6 +33,9 @@ htmlcov/
 *.log
 logs/
 
+# 临时脚本与验证产物
+tmp/
+
 # 系统与 IDE
 .DS_Store
 Thumbs.db
@@ -42,3 +45,8 @@ Thumbs.db
 
 # Docker 本地覆盖配置
 docker-compose.override.yml
+
+.home/
+.local/
+.pnpm/
+.cache/

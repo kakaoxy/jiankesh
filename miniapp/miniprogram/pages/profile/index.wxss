@@ -1,0 +1,166 @@
+.profile-card {
+  display: flex;
+  align-items: center;
+  margin-top: 32rpx;
+  padding: 32rpx;
+}
+
+.avatar {
+  display: flex;
+  width: 104rpx;
+  height: 104rpx;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, #ff6b00, #ff9a3d);
+  color: #ffffff;
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.profile-copy {
+  display: flex;
+  flex-direction: column;
+  margin-left: 24rpx;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+}
+
+.profile-name {
+  color: #423d38;
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.profile-tag {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background: #fff1e6;
+  color: #fe6e00;
+  font-size: 20rpx;
+}
+
+.profile-role {
+  margin-top: 6rpx;
+  color: #797067;
+  font-size: 24rpx;
+}
+
+.menu-card {
+  overflow: hidden;
+  margin-top: 24rpx;
+  padding: 0 28rpx;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #f0ece6;
+}
+
+.menu-item-last {
+  border-bottom: none;
+}
+
+.menu-item-hover {
+  opacity: 0.7;
+}
+
+.menu-icon {
+  display: flex;
+  width: 64rpx;
+  height: 64rpx;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14rpx;
+  background: #f3f4f6;
+  color: #5b544c;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.menu-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-left: 20rpx;
+}
+
+.menu-label {
+  color: #423d38;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.menu-desc {
+  margin-top: 2rpx;
+  color: #a99f93;
+  font-size: 22rpx;
+}
+
+.menu-badge {
+  min-width: 36rpx;
+  margin-right: 8rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 999rpx;
+  background: #fff1e6;
+  color: #fe6e00;
+  font-size: 20rpx;
+  text-align: center;
+}
+
+.menu-arrow {
+  color: #c4bbb0;
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.env-card {
+  margin-top: 24rpx;
+  padding: 8rpx 28rpx;
+}
+
+.env-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f0ece6;
+}
+
+.env-row-last {
+  border-bottom: none;
+}
+
+.env-label {
+  flex-shrink: 0;
+  color: #797067;
+  font-size: 24rpx;
+}
+
+.env-value {
+  color: #423d38;
+  font-size: 24rpx;
+  text-align: right;
+}
+
+.env-url {
+  margin-left: 24rpx;
+  color: #a99f93;
+  font-size: 20rpx;
+  word-break: break-all;
+}
+
+.version {
+  margin-top: 48rpx;
+  color: #b9b1a7;
+  font-size: 22rpx;
+  text-align: center;
+}

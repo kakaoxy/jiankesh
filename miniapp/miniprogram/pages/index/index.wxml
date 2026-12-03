@@ -1,0 +1,58 @@
+<view class="page">
+  <view class="intro">
+    <view class="intro-copy">
+      <view class="eyebrow">HOUSE FINANCE / 按揭作业</view>
+      <view class="page-title">早上好，欢迎回来</view>
+      <view class="page-subtitle">{{todayLabel}} · 把每一单跟好</view>
+    </view>
+    <view class="service-pill {{backendStatus === '已连接' ? 'service-pill-online' : ''}}">
+      <view class="service-dot"></view>
+      <text>{{backendStatus}}</text>
+    </view>
+  </view>
+
+  <view class="todo-card">
+    <view class="todo-glow"></view>
+    <view class="todo-head">
+      <text class="todo-label">今日待办</text>
+      <text class="todo-chip">实时</text>
+    </view>
+    <view class="todo-count">0<text class="todo-unit">单</text></view>
+    <text class="todo-desc">暂无待处理事项，保持关注订单进度</text>
+    <button class="todo-action" hover-class="todo-action-hover" bindtap="onQuickAction" data-action="report">
+      ＋ 新增报单
+    </button>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">快捷入口</text>
+  </view>
+  <view class="quick-grid">
+    <view
+      wx:for="{{quickActions}}"
+      wx:key="key"
+      class="quick-item card"
+      hover-class="quick-item-hover"
+      bindtap="onQuickAction"
+      data-action="{{item.key}}"
+    >
+      <view class="quick-icon quick-icon-{{item.key}}">{{item.icon}}</view>
+      <view class="quick-copy">
+        <text class="quick-label">{{item.label}}</text>
+        <text class="quick-desc">{{item.description}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text class="section-title">最近订单</text>
+    <text class="section-link" bindtap="onViewOrders">查看全部</text>
+  </view>
+  <view class="empty-state">
+    <view class="empty-icon">单</view>
+    <text class="empty-title">还没有订单</text>
+    <text class="empty-desc">新增报单后，订单进度会显示在这里</text>
+  </view>
+
+  <view class="footer-note">数据仅供内部作业使用，请勿外传</view>
+</view>

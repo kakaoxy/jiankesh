@@ -1,0 +1,48 @@
+<view class="page">
+  <view class="eyebrow">PROFILE</view>
+  <view class="page-title">我的</view>
+  <view class="page-subtitle">账号信息与常用服务</view>
+
+  <view class="profile-card card">
+    <view class="avatar">销</view>
+    <view class="profile-copy">
+      <view class="profile-name-row">
+        <text class="profile-name">演示账号</text>
+        <text class="profile-tag">内部账号</text>
+      </view>
+      <text class="profile-role">销售 / 报单人</text>
+    </view>
+  </view>
+
+  <view class="menu-card card">
+    <view
+      wx:for="{{menuItems}}"
+      wx:key="key"
+      class="menu-item {{index === menuItems.length - 1 ? 'menu-item-last' : ''}}"
+      hover-class="menu-item-hover"
+      data-label="{{item.label}}"
+      bindtap="onMenuTap"
+    >
+      <view class="menu-icon">{{item.icon}}</view>
+      <view class="menu-copy">
+        <text class="menu-label">{{item.label}}</text>
+        <text class="menu-desc">{{item.description}}</text>
+      </view>
+      <text wx:if="{{item.badge}}" class="menu-badge">{{item.badge}}</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="env-card card">
+    <view class="env-row">
+      <text class="env-label">环境</text>
+      <text class="env-value">开发环境</text>
+    </view>
+    <view class="env-row env-row-last">
+      <text class="env-label">API 地址</text>
+      <text class="env-value env-url">{{apiBaseUrl}}</text>
+    </view>
+  </view>
+
+  <view class="version">按揭订单管理系统 v0.1.0</view>
+</view>

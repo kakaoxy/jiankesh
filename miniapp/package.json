@@ -1,0 +1,16 @@
+{
+  "name": "jiankesh-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "按揭订单管理系统 - 原生微信小程序",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "gen:api": "openapi-typescript ../backend/openapi.json -o types/api.d.ts",
+    "gen:config": "node scripts/gen-config.mjs"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^5.3.1",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9.3"
+  }
+}
