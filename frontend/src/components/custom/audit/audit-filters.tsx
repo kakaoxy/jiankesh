@@ -181,10 +181,16 @@ export function AuditFilters({
           }}
           className="min-w-[150px] max-w-[240px] flex-1 text-[11.5px]"
         />
-        <ActionButton size="sm" disabled={disabled} onClick={submit}>
+        <ActionButton size="sm" disabled={disabled} onClick={submit} className="text-[11.5px]">
           查询
         </ActionButton>
-        <ActionButton size="sm" variant="secondary" disabled={disabled} onClick={reset}>
+        <ActionButton
+          size="sm"
+          variant="secondary"
+          disabled={disabled}
+          onClick={reset}
+          className="px-[11px] text-[11.5px]"
+        >
           重置
         </ActionButton>
       </div>

@@ -95,7 +95,10 @@ export function AuditClient(props: AuditPageData) {
   };
 
   const tableFailed = props.logs === null;
-  const filtersActive = Object.values(props.filters).some(Boolean);
+  // from/to 恒有值（服务端已填默认范围），只有「非默认范围」或四个文本条件才算筛选生效（§3.9）。
+  const filtersActive =
+    props.range !== "7d" ||
+    Boolean(props.filters.operator || props.filters.module || props.filters.action || props.filters.object);
   const statsFailed = props.stats === null;
 
   return (
@@ -142,7 +145,7 @@ export function AuditClient(props: AuditPageData) {
           options={props.options}
           disabled={pending}
           onSearch={(next) => navigate({ filters: next.values, page: 1 })}
-          onReset={() => navigate({ filters: { from: props.filters.from, to: props.filters.to, operator: "", module: "", action: "", object: "" }, page: 1 })}
+          onReset={() => navigate({ filters: { from: "", to: "", operator: "", module: "", action: "", object: "" }, page: 1 })}
         />
         <AuditTable
           items={items}
@@ -172,14 +175,7 @@ export function AuditClient(props: AuditPageData) {
                     size="sm"
                     onClick={() =>
                       navigate({
-                        filters: {
-                          from: props.filters.from,
-                          to: props.filters.to,
-                          operator: "",
-                          module: "",
-                          action: "",
-                          object: "",
-                        },
+                        filters: { from: "", to: "", operator: "", module: "", action: "", object: "" },
                         page: 1,
                       })
                     }
