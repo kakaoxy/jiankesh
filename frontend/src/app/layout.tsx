@@ -13,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // suppressHydrationWarning：忽略浏览器扩展（如 Trancy）注入 html 属性导致的水合警告
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>
