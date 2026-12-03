@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     audit_export_poll_seconds: int = 2
     audit_stats_timezone: str = "Asia/Shanghai"
 
+    # 监控指标（阶段 6）：Token 为空时 /metrics 返回 404，不默认暴露内部计数。
+    metrics_token: str = ""
+
     # 初始管理员：密码只从未入库的 backend/.env / 部署环境变量读取，仓库不提供默认密码。
     initial_admin_account: str = "admin"
     initial_admin_password: str = ""

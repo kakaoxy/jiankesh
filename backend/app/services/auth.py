@@ -7,6 +7,7 @@ from fastapi import Request
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.core import metrics
 from app.core.config import settings
 from app.core.errors import AppError
 from app.core.permissions import ALL_SYSTEM_PERMISSION_KEYS, ordered_scopes
@@ -227,6 +228,7 @@ def authenticate(
             detail_summary="登录请求过于频繁",
         )
         db.commit()
+        metrics.incr(metrics.LOGIN_FAILED)
         raise AppError(
             f"登录失败次数过多，请 {settings.auth_login_rate_window_minutes} 分钟后重试",
             code=42901,
@@ -259,6 +261,7 @@ def authenticate(
             detail_summary=MSG_DETAIL_INVALID,
         )
         db.commit()
+        metrics.incr(metrics.LOGIN_FAILED)
         raise AppError(
             f"账号已锁定，请 {settings.auth_lock_minutes} 分钟后重试",
             code=42301,
@@ -299,6 +302,7 @@ def authenticate(
             detail_summary=MSG_DETAIL_INVALID,
         )
         db.commit()
+        metrics.incr(metrics.LOGIN_FAILED)
         if locked:
             raise AppError(
                 f"账号已锁定，请 {settings.auth_lock_minutes} 分钟后重试",
@@ -326,6 +330,7 @@ def authenticate(
             detail_summary=MSG_DETAIL_INVALID,
         )
         db.commit()
+        metrics.incr(metrics.LOGIN_FAILED)
         raise AppError(MSG_INVALID_CREDENTIALS, code=40102, status_code=401)
 
     expires_at, max_age = _session_window(remember)

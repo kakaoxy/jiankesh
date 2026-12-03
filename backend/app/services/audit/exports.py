@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app.core import metrics
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.errors import AppError
@@ -221,6 +222,7 @@ def run_export_task(task_id: uuid.UUID) -> None:
             db.commit()
         except Exception:
             # 只记录堆栈到应用日志；对外只给安全文案（§5.4）。
+            metrics.incr(metrics.EXPORT_FAILED)
             logger.exception("导出任务失败: %s", task_id)
             db.rollback()
             task = db.get(AuditExportTask, task_id)

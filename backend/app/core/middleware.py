@@ -1,4 +1,5 @@
 import logging
+import time
 import uuid
 from urllib.parse import urlsplit
 
@@ -6,6 +7,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from app.core import metrics
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -14,13 +16,30 @@ UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
-    """为每个请求分配/透传 request_id，并写入响应头。"""
+    """为每个请求分配/透传 request_id，写入响应头，并输出一行结构化访问日志。"""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         incoming = request.headers.get("x-request-id", "").strip()
         request.state.request_id = incoming[:64] if incoming else f"req_{uuid.uuid4().hex}"
+        request.state.error_code = 0
+        started = time.perf_counter()
         response = await call_next(request)
         response.headers["X-Request-ID"] = request.state.request_id
+        elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+        status = response.status_code
+        if status >= 500:
+            metrics.incr(metrics.HTTP_5XX)
+        logger.info(
+            "请求完成",
+            extra={
+                "request_id": request.state.request_id,
+                "method": request.method,
+                "route": request.url.path,
+                "status": status,
+                "duration_ms": elapsed_ms,
+                "code": request.state.error_code,
+            },
+        )
         return response
 
 

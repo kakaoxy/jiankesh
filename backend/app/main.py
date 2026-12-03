@@ -7,10 +7,11 @@ from datetime import date, datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.router import api_router
+from app.api.router import api_router, metrics_router
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.errors import register_exception_handlers
+from app.core.logging import configure_logging
 from app.core.middleware import (
     CSRFOriginMiddleware,
     RequestContextMiddleware,
@@ -97,6 +98,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
+    configure_logging()
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
@@ -116,6 +118,8 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+    # 监控指标在根路径，不参与 /api/v1 契约（06-验收与发布.md §8.3 ⑩）。
+    app.include_router(metrics_router)
     return app
 
 

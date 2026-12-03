@@ -27,6 +27,8 @@ def request_id_of(request: Request) -> str:
 def error_content(code: int, message: str, request: Request | None = None) -> dict[str, Any]:
     content: dict[str, Any] = {"code": code, "message": message}
     if request is not None:
+        # 供访问日志输出业务码（结构化日志字段 `code`），不额外暴露给客户端。
+        request.state.error_code = code
         content["request_id"] = request_id_of(request)
     return content
 
@@ -60,6 +62,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        # 5xx 指标统一由 RequestContextMiddleware 按响应码统计，这里不重复计数。
         logger.exception("未处理异常 request_id=%s", request_id_of(request), exc_info=exc)
         return JSONResponse(
             status_code=500,
