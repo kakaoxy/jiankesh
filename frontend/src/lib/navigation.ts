@@ -18,6 +18,8 @@ export type NavItem = {
   href: string;
   icon: NavIcon;
   badge?: "users" | "roles";
+  /** 有该权限码时才在侧栏显示；未设置表示所有登录用户可见。 */
+  permission?: string;
 };
 
 export type NavGroup = {
@@ -57,9 +59,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "系统管理",
     items: [
-      { label: "用户管理", href: "/system/users", icon: "users", badge: "users" },
-      { label: "角色权限", href: "/system/roles", icon: "roles", badge: "roles" },
-      { label: "操作日志", href: "/system/audit", icon: "audit" },
+      { label: "用户管理", href: "/system/users", icon: "users", badge: "users", permission: "system.user.view" },
+      { label: "角色权限", href: "/system/roles", icon: "roles", badge: "roles", permission: "system.role.view" },
+      { label: "操作日志", href: "/system/audit", icon: "audit", permission: "system.audit.view" },
     ],
   },
 ];

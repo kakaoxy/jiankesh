@@ -1,0 +1,111 @@
+import hashlib
+import hmac
+import secrets
+import threading
+import time
+from collections import deque
+
+import bcrypt
+
+from app.core.config import settings
+
+PASSWORD_RULE_MESSAGE = "密码需 8–32 位且包含至少 3 类字符，不能与账号相同或含连续重复字符"
+
+_dummy_hash: str | None = None
+
+
+def hash_password(password: str) -> str:
+    """bcrypt hash，cost 固定取配置（默认 12）。"""
+    return bcrypt.hashpw(
+        password.encode("utf-8"), bcrypt.gensalt(rounds=settings.bcrypt_cost)
+    ).decode("utf-8")
+
+
+def verify_password(password: str, password_hash: str) -> bool:
+    try:
+        return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
+    except ValueError:
+        # 非法 hash 视为校验失败，不向调用方泄露存储细节。
+        return False
+
+
+def dummy_password_hash() -> str:
+    """账号不存在时也执行一次等价 bcrypt 校验，降低账号枚举的时间差异。"""
+    global _dummy_hash
+    if _dummy_hash is None:
+        _dummy_hash = hash_password(secrets.token_urlsafe(24))
+    return _dummy_hash
+
+
+def validate_password(password: str, account: str) -> str | None:
+    """校验密码规则；通过返回 None，否则返回统一中文错误文案。"""
+    if not 8 <= len(password) <= 32:
+        return PASSWORD_RULE_MESSAGE
+    classes = sum(
+        (
+            any(char.isupper() for char in password),
+            any(char.islower() for char in password),
+            any(char.isdigit() for char in password),
+            any(not char.isalnum() for char in password),
+        )
+    )
+    if classes < 3:
+        return PASSWORD_RULE_MESSAGE
+    if password.casefold() == account.strip().casefold():
+        return PASSWORD_RULE_MESSAGE
+    if any(
+        password[index] == password[index + 1] == password[index + 2]
+        for index in range(len(password) - 2)
+    ):
+        return PASSWORD_RULE_MESSAGE
+    return None
+
+
+def generate_session_token() -> tuple[str, str]:
+    """返回 (明文 token, SHA-256 hex)；明文只写入 Cookie。"""
+    token = secrets.token_urlsafe(32)
+    return token, hash_session_token(token)
+
+
+def hash_session_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def login_key_hash(account: str) -> str:
+    """输入账号的 HMAC-SHA256，限流表不存明文账号。"""
+    normalized = account.strip().lower()
+    return hmac.new(
+        settings.auth_hmac_secret.encode("utf-8"), normalized.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+
+
+def mask_phone(phone: str) -> str:
+    if len(phone) <= 7:
+        return "*" * len(phone)
+    return f"{phone[:3]}{'*' * 4}{phone[-4:]}"
+
+
+class SlidingWindowRateLimiter:
+    """进程内滑动窗口限流（改密接口使用）；单实例开发/单机部署足够。"""
+
+    def __init__(self) -> None:
+        self._events: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def allow(self, key: str, limit: int, window_seconds: int) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            events = self._events.setdefault(key, deque())
+            while events and now - events[0] >= window_seconds:
+                events.popleft()
+            if len(events) >= limit:
+                return False
+            events.append(now)
+            return True
+
+    def reset(self) -> None:
+        with self._lock:
+            self._events.clear()
+
+
+change_password_limiter = SlidingWindowRateLimiter()

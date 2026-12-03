@@ -19,6 +19,28 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5432/jiankesh"
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
+    # 认证与会话（T#AUTH-01：阈值可由环境变量覆盖）
+    app_origin: str = "http://localhost:3000"
+    cookie_secure: bool = False
+    session_cookie_name: str = "jk_session"
+    session_hours: int = 12
+    session_remember_days: int = 30
+    auth_max_failed_attempts: int = 5
+    auth_lock_minutes: int = 5
+    auth_login_rate_limit: int = 20
+    auth_login_rate_window_minutes: int = 15
+    auth_change_password_rate_limit: int = 5
+    auth_change_password_rate_window_minutes: int = 5
+    auth_hmac_secret: str = "jiankesh-local-auth-hmac"
+    bcrypt_cost: int = 12
+
+    # 初始管理员：密码只从未入库的 backend/.env / 部署环境变量读取，仓库不提供默认密码。
+    initial_admin_account: str = "admin"
+    initial_admin_password: str = ""
+
+    initial_admin_name: str = "陈知行"
+    initial_admin_phone: str = "13800000000"
+
 
 @lru_cache
 def get_settings() -> Settings:

@@ -67,7 +67,9 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
       const returnTo = `${window.location.pathname}${window.location.search}`;
       // 统一请求层不在 React 组件内，401 时必须硬跳转清空客户端状态。
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+      window.location.assign(
+        `/login?returnTo=${encodeURIComponent(returnTo)}&reason=expired`,
+      );
     }
     throw new ApiError(payload, response.status);
   }

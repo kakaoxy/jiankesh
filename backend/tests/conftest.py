@@ -1,0 +1,112 @@
+import os
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, delete
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.core.config import settings
+from app.core.db import get_db
+from app.core.security import hash_password
+from app.main import app
+from app.models import (
+    AuditLog,
+    AuthLoginAttempt,
+    AuthSession,
+    Base,
+    Department,
+    Role,
+    RolePermission,
+    User,
+    UserRole,
+)
+
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5433/jiankesh_test",
+)
+
+engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
+TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+ORIGIN = {"origin": settings.app_origin}
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _prepare_database() -> Generator[None, None, None]:
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    yield
+    Base.metadata.drop_all(bind=engine)
+
+
+@pytest.fixture(autouse=True)
+def _clean_tables() -> Generator[None, None, None]:
+    with TestingSessionLocal() as db:
+        for model in (
+            AuthLoginAttempt,
+            AuditLog,
+            AuthSession,
+            UserRole,
+            RolePermission,
+            User,
+            Role,
+            Department,
+        ):
+            db.execute(delete(model))
+        db.commit()
+        department = Department(id=1, name="运营中心", sort_order=1)
+        role = Role(id=1, code="admin", name="管理员", data_scope="all", is_builtin=True)
+        viewer_role = Role(id=2, code="sales", name="销售", data_scope="self_store")
+        db.add_all([department, role, viewer_role])
+        db.flush()
+        db.add_all(
+            [
+                RolePermission(role_id=1, permission_key="system.user.view"),
+                RolePermission(role_id=1, permission_key="system.role.view"),
+            ]
+        )
+        admin = User(
+            id=1,
+            name="陈知行",
+            account="admin",
+            phone="13800000000",
+            password_hash=hash_password("Admin@12345"),
+            department_id=1,
+            status="active",
+            must_change_password=True,
+        )
+        viewer = User(
+            id=2,
+            name="李四",
+            account="viewer",
+            phone="13900000001",
+            password_hash=hash_password("Viewer@12345"),
+            department_id=1,
+            status="active",
+            must_change_password=False,
+        )
+        db.add_all([admin, viewer])
+        db.flush()
+        db.add_all([UserRole(user_id=1, role_id=1), UserRole(user_id=2, role_id=2)])
+        db.commit()
+    yield
+
+
+@pytest.fixture
+def db() -> Generator[Session, None, None]:
+    with TestingSessionLocal() as session:
+        yield session
+
+
+@pytest.fixture
+def client() -> Generator[TestClient, None, None]:
+    def override_get_db() -> Generator[Session, None, None]:
+        with TestingSessionLocal() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()

@@ -14,8 +14,8 @@ export function AppShell({
 }: {
   user: ShellUser;
   permissions: string[];
-  userCount: number;
-  roleCount: number;
+  userCount?: number | null;
+  roleCount?: number | null;
   children: ReactNode;
 }) {
   return (

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { BrandMark } from "@/components/custom/brand-mark";
+import { apiFetch } from "@/lib/api-client";
 import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { useToast } from "@/components/custom/toast";
 import { NAV_GROUPS, isNavActive, type NavIcon } from "@/lib/navigation";
@@ -64,6 +65,7 @@ export function AccountMenu({
   const containerRef = React.useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { toast } = useToast();
+  const [loggingOut, setLoggingOut] = React.useState(false);
 
   React.useEffect(() => {
     if (!open) return;
@@ -135,9 +137,18 @@ export function AccountMenu({
         title="确认退出登录？"
         description="退出后需要重新登录才能继续使用系统。"
         confirmText="退出登录"
-        onConfirm={() => {
-          document.cookie = "jk_session=; Max-Age=0; path=/";
-          router.push("/login");
+        onConfirm={async () => {
+          if (loggingOut) return;
+          setLoggingOut(true);
+          try {
+            await apiFetch("/auth/logout", { method: "POST", redirectOn401: false });
+            router.replace("/login");
+            router.refresh();
+          } catch {
+            toast({ title: "退出失败，请重试", variant: "error" });
+          } finally {
+            setLoggingOut(false);
+          }
         }}
       />
     </div>
@@ -147,8 +158,8 @@ export function AccountMenu({
 export function Sidebar({ user, permissions, userCount, roleCount }: {
   user: ShellUser;
   permissions: string[];
-  userCount: number;
-  roleCount: number;
+  userCount?: number | null;
+  roleCount?: number | null;
 }) {
   const pathname = usePathname();
 
@@ -163,33 +174,41 @@ export function Sidebar({ user, permissions, userCount, roleCount }: {
       </div>
 
       <nav className="app-nav-groups flex flex-col" aria-label="主导航">
-        {NAV_GROUPS.map((group, groupIndex) => (
-          <React.Fragment key={group.label}>
-            <p className={cn("app-nav-group-label", groupIndex > 0 && "mt-4")}>{group.label}</p>
-            {group.items.map((item) => {
-              const Icon = iconMap[item.icon];
-              const badgeCount = item.badge === "users" ? userCount : item.badge === "roles" ? roleCount : null;
-              const showBadge =
-                item.badge === "users" || (item.badge === "roles" && permissions.includes("system.role.view"));
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isNavActive(pathname, item.href) ? "page" : undefined}
-                  className="app-nav-item"
-                >
-                  <Icon aria-hidden="true" className="size-[15px]" strokeWidth={1.8} />
-                  {item.label}
-                  {showBadge && badgeCount !== null ? (
-                    <span className="ml-auto rounded-full bg-white/22 px-[7px] py-[2px] text-[10px] font-semibold text-white">
-                      {badgeCount}
-                    </span>
-                  ) : null}
-                </a>
-              );
-            })}
-          </React.Fragment>
-        ))}
+        {NAV_GROUPS.map((group, groupIndex) => {
+          const visibleItems = group.items.filter(
+            (item) => !item.permission || permissions.includes(item.permission),
+          );
+          if (visibleItems.length === 0) return null;
+          return (
+            <React.Fragment key={group.label}>
+              <p className={cn("app-nav-group-label", groupIndex > 0 && "mt-4")}>{group.label}</p>
+              {visibleItems.map((item) => {
+                const Icon = iconMap[item.icon];
+                const badgeCount = item.badge === "users" ? userCount : item.badge === "roles" ? roleCount : null;
+                const showBadge =
+                  badgeCount !== null &&
+                  badgeCount !== undefined &&
+                  (item.badge === "users" || (item.badge === "roles" && permissions.includes("system.role.view")));
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isNavActive(pathname, item.href) ? "page" : undefined}
+                    className="app-nav-item"
+                  >
+                    <Icon aria-hidden="true" className="size-[15px]" strokeWidth={1.8} />
+                    {item.label}
+                    {showBadge && badgeCount !== null && badgeCount !== undefined ? (
+                      <span className="ml-auto rounded-full bg-white/22 px-[7px] py-[2px] text-[10px] font-semibold text-white">
+                        {badgeCount}
+                      </span>
+                    ) : null}
+                  </a>
+                );
+              })}
+            </React.Fragment>
+          );
+        })}
       </nav>
 
       <div className="app-account mt-auto flex items-center gap-[10px] border-t border-white/10 pt-[14px]">

@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config, pool
 
 from alembic import context
 from app.core.config import settings
-from app.models import base  # noqa: F401  # 确保 Base.metadata 已加载
+from app.models import Base  # noqa: F401  # 导入汇总模块，确保全部业务模型已注册
 
 config = context.config
 
@@ -13,7 +13,7 @@ if config.config_file_name is not None:
 
 # Alembic 使用 configparser，百分号需要转义。
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
-target_metadata = base.Base.metadata
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
