@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/custom/app-shell";
@@ -22,7 +22,10 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const session = await getCurrentUser();
 
   if (!session) {
-    redirect(`/login?returnTo=${encodeURIComponent(currentPath)}`);
+    // 带 Cookie 仍取不到会话说明会话已失效，回登录页时给出过期提示。
+    const hasSessionCookie = (await cookies()).has("jk_session");
+    const reason = hasSessionCookie ? "&reason=expired" : "";
+    redirect(`/login?returnTo=${encodeURIComponent(currentPath)}${reason}`);
   }
 
   if (session.must_change_password) {
