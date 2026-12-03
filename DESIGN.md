@@ -273,6 +273,9 @@ The visual identity revolves around warm neutrals plus a concentrated deep-red b
 - **Focus Red (`#A30000`):** Focus rings, active outlines, and theme-driven highlights.
 - **Shell Black (`#000000` rendered at 70% opacity):** Sidebar and top bar are never fully opaque. The shell should feel dark and glassy, not matte black.
 - **Status colors:** Yellow for mock/demo, gray for planned, blue for in-development, purple for integrated, and green for production-ready.
+- **Component surfaces (`#FAF9F7` / `#FBFAF8` / `#F1EFEC` / `#FFFBFA`):** Table-head and row hover, permission group rows, table dividers in Roles/Audit, and failed audit row. These are implementation neutrals for data-dense modules; do not use them as page backgrounds.
+- **Weak metadata (`#9B948C`):** Non-critical captions, units, last-login text, and helper copy. Never use for body text or form values.
+- **Failure feedback (`#FFE2E2` background / `#A3001B` text):** Failed result pills in audit tables. Pair with the `danger` icon/dot, never as a primary action color.
 
 Red should be visually dominant, but not everywhere. The product works because most surfaces stay neutral and let red carry state, motion, and emphasis.
 
