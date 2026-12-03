@@ -157,7 +157,8 @@ export function ForcePasswordDialog({
                   autoComplete="new-password"
                   aria-invalid={errors.newPassword ? true : undefined}
                   aria-describedby={errors.newPassword ? "force-new-password-error" : "force-password-rules"}
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] outline-none"
+                  disabled={isSubmitting}
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
                   {...register("newPassword")}
                 />
                 <button
@@ -193,7 +194,8 @@ export function ForcePasswordDialog({
                   autoComplete="new-password"
                   aria-invalid={errors.confirmPassword ? true : undefined}
                   aria-describedby={errors.confirmPassword ? "force-confirm-password-error" : undefined}
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] outline-none"
+                  disabled={isSubmitting}
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
                   {...register("confirmPassword")}
                 />
                 <button

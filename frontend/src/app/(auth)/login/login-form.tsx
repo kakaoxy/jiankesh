@@ -171,7 +171,8 @@ export function LoginForm({
                 aria-required="true"
                 aria-invalid={errors.account ? true : undefined}
                 aria-describedby={errors.account ? "login-account-error" : undefined}
-                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground outline-none placeholder:text-text-faint"
+                disabled={isSubmitting}
+                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground outline-none placeholder:text-text-faint disabled:cursor-not-allowed disabled:text-muted-foreground"
                 {...register("account")}
               />
             </div>
@@ -201,7 +202,8 @@ export function LoginForm({
                 aria-required="true"
                 aria-invalid={errors.password ? true : undefined}
                 aria-describedby={errors.password ? "login-password-error" : undefined}
-                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground outline-none placeholder:text-text-faint"
+                disabled={isSubmitting}
+                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground outline-none placeholder:text-text-faint disabled:cursor-not-allowed disabled:text-muted-foreground"
                 {...register("password")}
               />
               <button
@@ -230,7 +232,8 @@ export function LoginForm({
               <input
                 id="login-remember"
                 type="checkbox"
-                className="size-[14px] accent-primary"
+                disabled={isSubmitting}
+                className="size-[14px] accent-primary disabled:cursor-not-allowed"
                 {...register("remember")}
               />
               记住此设备
