@@ -1,0 +1,46 @@
+# S3AC §7.4 工程项复核（修复后重跑）
+# 验收日期：2026-12-03  执行人：s3-accept
+
+## 后端
+$ cd backend && ./.venv/bin/ruff check .
+All checks passed!
+
+$ ./.venv/bin/ruff format --check .
+58 files already formatted
+
+# 首次 pytest 失败 90 errors 均为 psycopg.errors.DeadlockDetected，原因是 jiankesh_test 有残留 idle in transaction 连接；
+# 清理后重跑（未改任何测试）：
+$ docker exec jiankesh-db-1 psql -U jiankesh -d jiankesh_test -c \
+    "select pg_terminate_backend(pid) from pg_stat_activity where datname='jiankesh_test' and pid<>pg_backend_pid();"
+$ ./.venv/bin/python -m coverage run --source=app -m pytest -q
+90 passed, 1 warning in 64.73s (0:01:04)
+  （warning 为 starlette TestClient + httpx 的 StarletteDeprecationWarning，与本阶段无关）
+
+$ ./.venv/bin/python -m coverage report
+Name                               Stmts   Miss  Cover
+app/api/deps.py                       42      1    98%
+app/api/routes/roles.py               43      0   100%
+app/api/routes/users.py               45      0   100%
+app/core/permissions.py               16      0   100%
+app/core/security.py                  62      3    95%
+app/main.py                           44      3    93%
+app/schemas/user.py                   93      5    95%
+app/services/auth.py                 186      4    98%
+app/services/roles/commands.py       112      1    99%
+app/services/roles/common.py          73      3    96%
+app/services/roles/queries.py         42      1    98%
+app/services/users/commands.py       114      5    96%
+app/services/users/common.py         119      5    96%
+app/services/users/exports.py         61      5    92%
+app/services/users/queries.py         27      3    89%
+TOTAL                               1562     50    97%
+→ 覆盖率 97%，满足 ≥90% 要求。
+
+## 前端（本次未改动前端代码，重跑确认）
+$ cd frontend && pnpm lint        → 通过（0 error / 0 warning，exit 0）
+$ pnpm typecheck                  → 通过（exit 0）
+$ pnpm build                      → 成功，19 条路由；/system/users 为 ƒ (Dynamic) server-rendered
+
+## 迁移幂等
+$ cd backend && ./.venv/bin/alembic upgrade head && ./.venv/bin/alembic upgrade head
+→ 第二次执行无任何 DDL 输出，alembic_version 保持单行（详见 S3AC-migration-idempotent.txt）

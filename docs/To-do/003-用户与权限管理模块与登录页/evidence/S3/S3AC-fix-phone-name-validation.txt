@@ -1,0 +1,61 @@
+# S3AC 缺陷修复复验：PATCH/POST 用户手机号与姓名 strip 后无复校验
+# 验收日期：2026-12-03  执行人：s3-accept
+# 修复文件：backend/app/schemas/user.py（新增 _check_name/_check_phone/_check_role_ids + field_validator(mode="before")）
+
+## 1. 缺陷复现（修复前，curl 直调 API）
+$ curl -X PATCH http://127.0.0.1:8000/api/v1/users/51 -H 'Content-Type: application/json' \
+       -H 'Origin: http://localhost:3000' -b cookies.txt -d '{"phone":"12345"}'
+HTTP/1.1 200 OK
+{"id":51,"name":"验收改名","account":"acnew01","phone_masked":"*****",...}      # 5 位脏号被接受
+
+$ curl -X PATCH .../users/51 -d '{"phone":""}'
+HTTP/1.1 200 OK
+{"phone_masked":"",...}                                                          # 手机号被清空
+# DB: users.phone = '' （违反 §4.6「留空表示不修改」）
+
+$ curl -X PATCH .../users/51 -d '{"name":"   "}'
+HTTP/1.1 200 OK   # DB: users.name = '' （"   " 长度 3 通过 min_length=2，strip 后落空）
+
+$ curl -X POST .../users -d '{"name":"   ",...}'
+HTTP/1.1 201      # 同样可建出空姓名账号
+
+$ curl -X POST .../users -d '{"role_ids":[],...}'
+HTTP/1.1 422 {"code":42201,"message":"List should have at least 1 item after validation, not 0"}
+# 违反 §4.4 要求的文案「请至少选择一个角色」（英文 Pydantic 原文外泄）
+
+## 2. 修复内容
+- backend/app/schemas/user.py
+  - 新增模块级常量 NAME_RULE_MESSAGE / PHONE_RULE_MESSAGE / ROLE_RULE_MESSAGE / PHONE_PATTERN
+  - `_check_name`：先 strip 再校验 2–20 位，不合法抛 PydanticCustomError("name_invalid","请输入 2–20 位姓名")
+  - `_check_phone(blank_as_none=)`：先 strip 再匹配 `^1[3-9]\d{9}$`；编辑场景空串/空白 → None（不修改）
+  - `_check_role_ids`：空列表 → PydanticCustomError("roles_required","请至少选择一个角色")
+  - UserCreate / UserUpdate / UserRolesUpdate 各自挂 field_validator(mode="before")
+- 选用 mode="before" + PydanticCustomError 的原因：backend/app/core/errors.py:42-52 的 RequestValidationError
+  处理器只取 exc.errors()[0]["msg"] 原样外泄，只有 PydanticCustomError 能让中文文案直达前端。
+
+## 3. 修复后复验（tmp/ac_s3_fix_http.py，httpx 直调 8000 端口）
+login 200 ops01
+create 201 id=56 phone_masked=139****7788
+PATCH {"phone":"12345"}        → 422 {"code":42201,"message":"请输入有效的 11 位手机号"}
+PATCH {"phone":"   "}          → 200 phone_masked 仍为 139****7788（未修改）
+PATCH {"phone":""}             → 200 phone_masked 仍为 139****7788（未修改）
+PATCH {"phone":" 13900007799 "}→ 200 phone_masked 139****7799（trim 生效）
+PATCH {"name":"   "}           → 422 {"code":42201,"message":"请输入 2–20 位姓名"}
+PATCH {"name":" 修复复验改 "}   → 200 name="修复复验改"（trim 生效）
+PATCH {"account":"acfix02"}    → 422 {"code":42201,"message":"登录账号不可修改"}（既有守卫未被破坏）
+POST name="   "                → 422 请输入 2–20 位姓名
+POST phone="12345"             → 422 请输入有效的 11 位手机号
+POST role_ids=[]               → 422 请至少选择一个角色
+PUT  /users/56/roles role_ids=[] → 422 请至少选择一个角色
+
+## 4. 回归
+$ cd backend && ./.venv/bin/ruff check .            → All checks passed!
+$ ./.venv/bin/ruff format --check .                 → 58 files already formatted
+$ ./.venv/bin/python -m pytest tests/test_users.py -q → 32 passed, 1 warning in 26.64s
+$ ./.venv/bin/python -m pytest -q                    → 90 passed（见 S3AC-engineering-recheck.txt）
+$ 覆盖率 coverage report                             → TOTAL 97%
+$ cd frontend && pnpm lint / pnpm typecheck / pnpm build → 全绿（前端未改动）
+
+## 5. 数据清理
+$ docker exec jiankesh-db-1 psql -U jiankesh -d jiankesh -c "delete from user_roles where user_id=56; delete from users where id=56;"
+$ select count(*) from users where account like 'acfix%';  → 0

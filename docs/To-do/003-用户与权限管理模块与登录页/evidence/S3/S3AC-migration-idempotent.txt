@@ -1,0 +1,68 @@
+# S3AC 迁移幂等复验（2026-12-03，执行人 s3-accept）
+
+## 1. dev 库当前版本
+$ cd backend && ./.venv/bin/alembic current
+20261203_0004 (head)
+
+## 2. dev 库连续 upgrade head（无 DDL 输出 = 幂等）
+$ ./.venv/bin/alembic upgrade head   # 第 1 次
+(无输出 = 已在 head)
+$ ./.venv/bin/alembic upgrade head   # 第 2 次
+(无输出 = 幂等)
+
+## 3. 全新空库从零跑两遍（最强幂等证明）
+$ docker exec jiankesh-db-1 psql -U jiankesh -d postgres -c "drop database if exists jiankesh_migtest;" -c "create database jiankesh_migtest;"
+DROP DATABASE
+CREATE DATABASE
+$ DATABASE_URL=...jiankesh_migtest ./.venv/bin/alembic upgrade head   # 第 1 次（建表 + 种子）
+Context impl PostgresqlImpl.
+Will assume transactional DDL.
+Running upgrade  -> 20261203_0001, S2 用户与权限管理：认证相关表、索引与种子数据。
+Running upgrade 20261203_0001 -> 20261203_0002, S3 用户管理：内置角色展示名对齐规格（跟单人 / 销售/报单人）。
+Running upgrade 20261203_0002 -> 20261203_0003, S4 角色与权限：50 项业务权限字典与内置角色默认授权幂等种子。
+Running upgrade 20261203_0003 -> 20261203_0004, S4 角色与权限：内置角色名称/描述对齐 docs/Base 与阶段 4 §3.3 画板。
+$ DATABASE_URL=...jiankesh_migtest ./.venv/bin/alembic upgrade head   # 第 2 次
+Context impl PostgresqlImpl.
+Will assume transactional DDL.
+(无 Running upgrade = 幂等)
+
+## 4. 迁移结果：9 张表 + 单行 alembic_version
+  version_num  
+---------------
+ 20261203_0004
+(1 row)
+                List of relations
+ Schema |        Name         | Type  |  Owner   
+--------+---------------------+-------+----------
+ public | alembic_version     | table | jiankesh
+ public | audit_logs          | table | jiankesh
+ public | auth_login_attempts | table | jiankesh
+ public | departments         | table | jiankesh
+ public | role_permissions    | table | jiankesh
+ public | roles               | table | jiankesh
+ public | sessions            | table | jiankesh
+ public | user_roles          | table | jiankesh
+ public | users               | table | jiankesh
+(9 rows)
+
+## 5. S3 迁移脚本（backend/alembic/versions/）
+20261203_0001_s2_auth_core.py
+20261203_0002_s3_role_labels.py
+20261203_0003_s4_role_permissions.py
+20261203_0004_s4_role_descriptions.py
+
+## 6. 补测（同日晚，dev 库 head 已随并行 S5 工作前进到 20261203_0005）
+# 说明：0005 属并行进行的 S5 审计导出任务迁移（非 S3 交付物）；此处只复核「幂等」这一 §7.4 工程项在当前 head 仍成立。
+$ cd backend && ./.venv/bin/alembic current
+20261203_0005 (head)
+
+$ docker exec jiankesh-db-1 psql -U jiankesh -d postgres -c "create database jiankesh_migtest2;"
+$ DATABASE_URL=postgresql+psycopg://jiankesh:jiankesh_dev@127.0.0.1:5433/jiankesh_migtest2 ./.venv/bin/alembic upgrade head
+Running upgrade 次数 = 5     # 0001→0002→0003→0004→0005
+$ 同命令再跑一次
+Running upgrade 次数 = 0     # 无 DDL、无重复种子 → 幂等
+$ ./.venv/bin/alembic current
+20261203_0005 (head)
+
+$ docker exec jiankesh-db-1 psql -U jiankesh -d postgres -c "drop database jiankesh_migtest2;"
+# 残留校验：pg_database 中仅 jiankesh / jiankesh_test，无 migtest 残留

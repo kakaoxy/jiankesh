@@ -1,0 +1,52 @@
+# S3-F01 首屏四请求并行（FE-01 无瀑布）— 独立复验（2026-12-03，执行人 s3-accept）
+
+## 1. 实现位置（代码证据）
+frontend/src/app/(workspace)/system/users/page.tsx:82-95
+    : await Promise.all([
+        serverGet<PaginatedUsers>(`/users?${query.toString()}`),
+        serverGet<UserStats>("/users/stats"),
+        serverGet<DepartmentItem[]>("/departments"),
+        serverGet<AssignableRole[]>("/roles?scope=assignable"),
+      ]);
+→ 四个请求无相互依赖，同一 Promise.all 内并发发出。
+
+## 2. 浏览器侧为何抓不到：页面是 Server Component
+/system/users 为 ƒ (Dynamic) server-rendered；四个请求发生在 Next 服务端（frontend/src/lib/server-api.ts:17 直连 http://127.0.0.1:8000）。
+实测（CDP）：window.fetch/XHR hook 与 performance.getEntriesByType('resource') 均无这 4 个请求；localStorage/sessionStorage 为空；document.cookie 不含 jk_session（HttpOnly）。
+→ 因此改用「DB 锁重叠」证明服务端确实并发取数。
+
+## 3. 锁重叠实验（tmp/ac/par_test.sh、tmp/ac/par_test2.sh）
+方法：用 `LOCK TABLE ... IN ACCESS EXCLUSIVE MODE` + `pg_sleep(2.5)` 让某张表查询阻塞 2.5s；
+若 4 个请求串行，两把锁会叠加成 ≈5s；并行则 ≈2.5s。
+
+$ 基线（无锁，3 次）
+  第 1 次: 0.085934s
+  第 2 次: 0.058906s
+  第 3 次: 0.089502s
+
+$ 只锁 departments 2.5s
+  页面耗时: 2.312358s
+
+$ 只锁 roles 2.5s
+  页面耗时: 2.250404s
+
+$ 只锁 users 2.5s
+  页面耗时: 2.260240s
+
+$ 同时锁 departments + users 各 2.5s（串行应 ≈5s）
+  页面耗时: 2.247381s     ← 并行
+
+$ 同时锁 departments + roles 各 2.5s（串行应 ≈5s）
+  页面耗时: 2.265942s     ← 并行
+
+$ 同时锁 departments + role_permissions 各 2.5s
+  页面耗时: 2.215226s     ← 并行
+
+结论：两把互不相关的表锁被同一页面加载同时阻塞、总耗时等于单锁而非叠加 → 四个取数请求确为并行，FE-01 无瀑布成立。
+
+## 4. 单接口延迟基线（httpx 直连 8000）
+GET /users?page=1&page_size=9   5–8 ms
+GET /users/stats                4–5 ms
+GET /departments                4–5 ms
+GET /roles?scope=assignable     4 ms
+页面 TTFB（带会话 Cookie）       58–95 ms

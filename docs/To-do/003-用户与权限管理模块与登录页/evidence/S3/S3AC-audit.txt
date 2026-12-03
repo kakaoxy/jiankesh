@@ -1,0 +1,46 @@
+# S3-S05 审计独立复验（2026-12-03，s3-accept）
+# 查询：docker exec jiankesh-db-1 psql -U jiankesh -d jiankesh -tAc "..."
+# 注意：audit_logs.action 存中文名，动作码在 action_code 列。
+
+## 1. 七类用户动作齐全（action_code 计数）
+   user.create=10, user.disable=20, user.enable=15, user.export=15, user.reset_password=26, user.role.update=4, user.update=17
+
+## 2. 全量动作码分布
+   auth.change_password | 修改密码 | 6
+   auth.login | 登录 | 391
+   auth.login_failed | 登录失败 | 147
+   role.create | 创建角色 | 4
+   role.delete | 删除角色 | 3
+   role.member.remove | 移除成员 | 4
+   role.permission.update | 修改权限 | 11
+   role.update | 编辑角色 | 1
+   user.create | 新建用户 | 10
+   user.disable | 停用用户 | 20
+   user.enable | 启用用户 | 15
+   user.export | 导出用户名单 | 15
+   user.reset_password | 重置密码 | 26
+   user.role.update | 调整用户角色 | 4
+   user.update | 编辑用户 | 17
+
+## 3. before/after 样本（不含密码/完整手机号）
+user.create      after  = {"name": "验收新建", "phone": "139****2201", "roles": ["operations"], "status": "active", "account": "acfeat01", "password": "***", "department_id": 1}
+user.update      before -> after = {"remark": "acview"} -> {"remark": "acguard"}
+user.role.update before -> after = {"roles": ["operations"]} -> {"roles": ["operations"]}   # 本轮 PUT /users/60/roles 触发
+                 真实变更样本 = {"roles": ["operations"]} -> {"roles": ["operations", "finance"]}
+                 还原样本     = {"roles": ["operations", "finance"]} -> {"roles": ["operations"]}
+user.reset_password after = {"password": "***"}
+user.export      detail||after = 导出用户名单 6 行 || {"q": "", "role": "", "rows": 6, "status": "disabled", "department": null}
+
+## 4. 敏感信息扫描
+  明文密码（"password": 后非 *** ）条数 = 0
+  before/after 中出现 11 位完整手机号条数 = 0
+  注：手机号以 mask_phone 形式写入（如 139****2201）。
+
+## 5. 审计只追加（DB 权限层）
+  app_rw 对 audit_logs 的权限 = INSERT,SELECT
+  $ set role app_rw; update audit_logs set result='success' where id=1;
+  -> ERROR:  permission denied for table audit_logs
+
+## 6. 最后管理员守卫 409 不写审计
+  user.disable + object_id=4 + result=failure 计数 = 0
+  全部 user.* 失败审计计数 = 0（守卫在写审计前抛错，符合 §5.4）

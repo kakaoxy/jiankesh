@@ -1,0 +1,37 @@
+# S3-F04 / §3.6 行菜单键盘操作 + 切页进度条 独立复验（2026-12-03，s3-accept）
+# 工具：node tmp/cdp-run.mjs tmp/ac/s3ac-kbd.json / tmp/ac/s3ac-progress.json
+
+## 1. 行菜单键盘可达（§3.6「↑/↓/Enter/Esc 可操作」）
+$ node tmp/cdp-run.mjs tmp/ac/s3ac-kbd.json tmp/ac/outkbd
+  failures = 0
+  聚焦 [aria-label=更多操作] 后 click → activeElement = BUTTON
+  [role=menuitem] 项 = ["重置密码", "停用账号"]      # 危险项文案与顺序符合 §3.6
+  key ArrowDown → activeElement.innerText = "停用账号"   # 方向键在菜单项间移动
+  key Escape    → menuOpen = 0、focusAfterEsc = "更多操作"  # Esc 关闭并把焦点还给触发按钮
+
+## 2. 切页进度条（§3.10「切页保留旧表格 + 顶部 2px 红色进度条」）
+$ node tmp/cdp-run.mjs tmp/ac/s3ac-progress.json tmp/ac/outprog
+  进度条元素存在（h=2px、transition-opacity）、idle opacity = "0"
+  内层条背景 rgb(204,0,0) = #CC0000（主色红）
+  点「第 2 页」后 requestAnimationFrame 采样 120 帧：
+    sawFull = true                 # 过渡期间出现过 opacity-100
+    rowsDuring = ["9"]             # 过渡期间表格仍为上一页 9 行（未清空 → 保留旧表格）
+    location.search = "?page=2"、rows = 9
+  截图：S3AC-F04-page2-progress-1440x900.png
+
+## 3. 标题区几何与色值（§3.2，1440×900）
+$ node tmp/cdp-run.mjs tmp/ac/s3ac-colors.json tmp/ac/outcol
+  eyebrow "SYSTEM / ACCESS CONTROL"：9.5px / 700 / letter-spacing 1.71px / rgb(153,0,0) = #990000
+  H1 "用户管理"：24px / 700 / rgb(66,61,56) = #423D38
+  说明文案：12.5px / rgb(121,112,103) = #797067，全文「管理账号、角色与数据范围。一人可多角色，权限按“功能权限 + 数据范围”计算。」
+  行内「编辑」：11.5px / 600 / rgb(153,0,0) = #990000（§3.6 要求一致）
+  行菜单：宽 148px；项「重置密码」rgb(66,61,56)/12px/高 32；「停用账号」rgb(251,44,54)=#FB2C36/12px/高 32
+  → 危险项实际用 destructive 语义色 #FB2C36，规格 §3.6 写 #CC0000；记为视觉偏差 D-08（非阻塞，S2 已把 #FB2C36 定为错误/危险语义色）
+
+## 4. 导出按钮 loading（§3.2「导出时按钮显示 spinner 并禁用」）
+# 修复前（tmp/ac/outexp2）：点「导出名单」后文案变「导出中…」、disabled=true，但图标仍是 Download（hasSpinner=false）→ 缺 spinner，不符 §3.2
+# 修复：frontend/src/app/(workspace)/system/users/users-client.tsx:192-199 导出中改用 <Loader2 className="animate-spin" />；:5 import 增加 Loader2
+$ node tmp/cdp-run.mjs tmp/ac/s3ac-export2.json tmp/ac/outexp3   # delayUrls 把 /users/export 延迟 2500ms
+  点击后 600ms：{"txt":"导出中…","disabled":true,"hasSpinner":true,"spinnerCount":1}
+  2.6s 后：{"txt":"导出名单","disabled":false}
+  截图：S3AC-F09-export-loading-1440x900.png
