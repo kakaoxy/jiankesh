@@ -32,6 +32,11 @@ blob-report/
 .env
 .env.*
 !.env.example
+!.env.production.example
+
+# 部署运行时目录（服务器端持久化数据，仅根目录）
+/data/
+/backups/
 
 # 日志
 *.log

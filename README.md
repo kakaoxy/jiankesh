@@ -23,9 +23,12 @@
 ├── docs/Base/               # 业务规范、项目基础信息
 ├── docs/To-do/              # 当前需求
 ├── dev-start.sh             # 开发环境一键启动/停止
+├── deploy-local.sh          # 生产部署：本地构建、传输、触发远程部署
+├── deploy-server.sh         # 生产部署：服务器端执行
 ├── scripts/gen-api.sh       # OpenAPI → 三端类型
 ├── scripts/ssh-ecs.sh       # ECS SSH 连接
 ├── docker-compose.yml       # 本地 PostgreSQL
+├── docker-compose.prod.yml  # 生产编排（db/backend/frontend）
 └── .github/workflows/ci.yml # CI
 ```
 
@@ -130,6 +133,51 @@ pnpm build
 cd miniapp
 pnpm typecheck
 ```
+
+## 生产部署
+
+生产环境使用 `docker-compose.prod.yml` 运行 PostgreSQL、后端与前端。首版前端直接暴露 `80` 端口（未引入 nginx），后端与数据库不映射宿主端口；域名与 HTTPS 作为后续阶段。
+
+### 首次部署
+
+1. 在根目录 `.env` 中配置部署目标（该文件已被 gitignore）：
+
+   ```bash
+   DEPLOY_HOST=服务器公网IP
+   DEPLOY_USER=root
+   DEPLOY_PORT=22
+   DEPLOY_SSH_KEY_PATH=/绝对路径/私钥.pem
+   DEPLOY_PATH=/root/jiankesh
+   ```
+
+2. 确认本地可用 `docker buildx`，且 SSH 私钥可免密登录服务器。
+
+3. 执行：
+
+   ```bash
+   ./deploy-local.sh
+   ```
+
+首次运行会自动生成 `.env.production`（随机数据库密码、`AUTH_HMAC_SECRET`、`METRICS_TOKEN` 与初始管理员密码），并只在服务器没有 `.env` 时上传。初始管理员账号默认为 `admin`，密码保存在本地 `.env.production`（权限 600），首次登录后必须修改。
+
+### 后续部署
+
+```bash
+./deploy-local.sh            # 构建 + 传输 + 远端部署
+SYNC_ENV=1 ./deploy-local.sh # 用本地 .env.production 覆盖服务器 .env（谨慎）
+NO_CACHE=1 ./deploy-local.sh # 不使用构建缓存
+PUBLIC_PORT=8080 ./deploy-local.sh # 仅首次生成 .env.production 时生效
+```
+
+服务器端每次部署会先把现有数据库备份到 `backups/`（保留 7 份），再执行 `alembic upgrade head`、幂等创建初始管理员、启动服务并做健康检查。服务器上的持久化数据：
+
+- `pgdata` Docker 命名卷：PostgreSQL 数据；
+- `data/audit-exports/`：审计导出文件（容器 uid 1001 可写）；
+- `backups/`：数据库备份（root-only，容器不可读）。
+
+### 域名与 HTTPS
+
+`jiankesh.com` 尚未解析到目标服务器，首版通过 `http://<服务器IP>` 访问。DNS 切换与证书就绪后，需要同步修改服务器 `.env` 中的 `APP_ORIGIN`、`CORS_ORIGINS`，并设置 `COOKIE_SECURE=true`；具体步骤见 [004 生产部署](docs/Done/004-生产部署.md)。
 
 ## 当前状态
 

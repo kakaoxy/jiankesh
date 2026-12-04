@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // 生产镜像只拷贝 .next/standalone，运行时不依赖完整 node_modules
+  output: "standalone",
   cacheComponents: true,
   devIndicators: false,
   partialPrefetching: true,
