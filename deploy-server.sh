@@ -17,6 +17,7 @@ DB_TIMEOUT=90
 FRONTEND_TIMEOUT=90
 BACKUP_DIR="$PROJECT_DIR/backups"
 BACKUP_RETENTION=7
+LATEST_BACKUP=""
 DISK_THRESHOLD=90
 
 RED='\033[0;31m'
@@ -171,7 +172,6 @@ backup_database() {
     fi
 }
 
-LATEST_BACKUP=""
 if [ "$DB_VOLUME_EXISTS" = "1" ]; then
     backup_database
 else

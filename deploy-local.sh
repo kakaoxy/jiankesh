@@ -156,17 +156,15 @@ ensure_prod_env() {
     log "未找到 ${PROD_ENV_FILE}，生成生产配置（含随机密钥）..."
     command -v openssl >/dev/null 2>&1 || fail "生成密钥需要 openssl"
 
-    local origin public_port admin_account admin_name admin_phone
+    local origin admin_account admin_name admin_phone
     local pg_password auth_secret metrics_token admin_password
 
-    public_port="$(read_env_value "$PROD_ENV_FILE" PUBLIC_PORT "$PUBLIC_PORT")"
-    [[ "$public_port" =~ ^[0-9]+$ ]] || fail "PUBLIC_PORT 非法: $public_port"
     if [ -n "${DEPLOY_PUBLIC_ORIGIN:-}" ]; then
         origin="$DEPLOY_PUBLIC_ORIGIN"
-    elif [ "$public_port" = "80" ]; then
+    elif [ "$PUBLIC_PORT" = "80" ]; then
         origin="http://$DEPLOY_HOST"
     else
-        origin="http://$DEPLOY_HOST:$public_port"
+        origin="http://$DEPLOY_HOST:$PUBLIC_PORT"
     fi
     [[ "$origin" =~ ^https?://[A-Za-z0-9.:-]+$ ]] || fail "对外 origin 非法: $origin"
 
@@ -197,7 +195,7 @@ ensure_prod_env() {
         printf 'APP_ORIGIN=%s\n' "$origin"
         printf 'CORS_ORIGINS=["%s"]\n' "$origin"
         printf '%s\n' "COOKIE_SECURE=false"
-        printf 'PUBLIC_PORT=%s\n' "$public_port"
+        printf 'PUBLIC_PORT=%s\n' "$PUBLIC_PORT"
         printf '%s\n' ""
         printf '%s\n' "POSTGRES_DB=jiankesh"
         printf '%s\n' "POSTGRES_USER=jiankesh"
