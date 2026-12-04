@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>门店经纪人 · 经纪人名册</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#990000}a:hover{color:#7a0000}
+  button,input,select{font-family:inherit}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #cc0000;outline-offset:2px}
+  .page{display:flex;flex-wrap:wrap;align-items:stretch;min-height:100vh;background:#fcfaf7}
+  .aside{width:256px;flex:0 0 256px;display:flex;flex-direction:column;padding:18px 12px 14px;background:rgba(23,18,16,.93);backdrop-filter:blur(16px);color:#ede9e3;z-index:40}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+  .brand img{width:34px;height:34px;object-fit:contain;flex:0 0 34px}
+  .brand-name{font-size:13px;font-weight:650;letter-spacing:.02em;color:#f6f3ef;line-height:1.2}
+  .brand-sub{font-size:8px;letter-spacing:.14em;color:#8c837b;margin-top:4px}
+  .nav-group{font-size:9px;letter-spacing:.14em;color:#8a8077;padding:16px 10px 6px;font-weight:600}
+  .nav{display:block}
+  .nav-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:7px;color:#cfc8c1;font-size:12px;line-height:1.4;margin-bottom:2px}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.active{background:#cc0000;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .nav-count{font-size:9px;padding:1px 5px;border-radius:999px;background:rgba(255,255,255,.1);color:#ded8d1;font-weight:600}
+  .nav-item.active .nav-count{background:rgba(255,255,255,.22);color:#fff}
+  .aside-foot{margin-top:auto;padding:14px 8px 2px;border-top:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:9px}
+  .aside-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#51453d;color:#f4efe9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .aside-user{font-size:11px;color:#e7e1db;font-weight:600;line-height:1.2}
+  .aside-role{font-size:9px;color:#9b9087;margin-top:3px}
+  .content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+  .header{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 32px;background:rgba(252,250,247,.9);backdrop-filter:blur(12px);border-bottom:1px solid #e3e0dd;position:sticky;top:0;z-index:30}
+  .crumb{display:flex;align-items:center;gap:7px;font-size:11px;color:#797067;min-width:0}
+  .crumb a{color:#797067;text-decoration:none}
+  .crumb a:hover{color:#990000}
+  .crumb strong{color:#423d38;font-weight:600}
+  .crumb svg{opacity:.5;flex:0 0 12px}
+  .head-right{display:flex;align-items:center;gap:12px}
+  .search-box{width:250px;height:34px;display:flex;align-items:center;gap:8px;padding:0 11px;background:#fff;border:1px solid #e3e0dd;border-radius:8px;color:#797067}
+  .search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:11px;color:#423d38}
+  .search-box input::placeholder{color:#8a827a}
+  .icon-btn{width:32px;height:32px;border:0;background:transparent;border-radius:7px;color:#797067;display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+  .icon-btn:hover{background:#f3efeb;color:#423d38}
+  .dot{position:absolute;top:7px;right:8px;width:5px;height:5px;border-radius:50%;background:#cc0000;box-shadow:0 0 0 2px #fcfaf7}
+  .head-user{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid #e3e0dd}
+  .avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#ecdfd7;color:#6b4a38;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .head-user b{display:block;font-size:11px;font-weight:600;line-height:1.2}
+  .head-user span{display:block;font-size:9px;color:#797067;margin-top:2px}
+  .main{width:100%;max-width:1400px;margin:0 auto;padding:22px 32px 28px;display:flex;flex-direction:column;gap:12px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:2px 0 4px}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.13em;color:#990000;font-weight:650;margin-bottom:8px}
+  .eyebrow i{width:16px;height:1px;background:#cc0000;display:inline-block}
+  h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:650;color:#352f2a}
+  .page-sub{margin:7px 0 0;font-size:11px;line-height:1.65;color:#6f6860;max-width:660px}
+  .page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:2px}
+  .btn{height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:7px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;text-decoration:none}
+  .btn-primary{background:#cc0000;color:#fff;border-color:#cc0000;box-shadow:0 1px 2px rgba(153,0,0,.18)}
+  .btn-primary:hover{background:#8f0000;border-color:#8f0000;color:#fff}
+  .btn-ghost{background:#fff;color:#514a43;border-color:#ddd9d5}
+  .btn-ghost:hover{background:#f7f4f1;color:#352f2a;border-color:#cfc9c3}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid #e3e0dd;border-radius:10px;overflow:hidden}
+  .stat{padding:13px 16px;border-left:1px solid #edebe9;min-width:0}
+  .stat:first-child{border-left:0}
+  .stat-label{font-size:9.5px;letter-spacing:.05em;color:#797067;font-weight:600}
+  .stat-value{font-size:24px;line-height:1.1;font-weight:650;color:#352f2a;margin-top:6px;letter-spacing:-.02em}
+  .stat-value span{font-size:10.5px;font-weight:500;color:#797067;margin-left:3px;letter-spacing:0}
+  .stat-sub{font-size:9.5px;color:#797067;margin-top:5px}
+  .stat-sub b{color:#514a43;font-weight:600}
+  .stat-alert .stat-value{color:#cc0000}
+  .stat-link{display:inline-block;margin-top:5px;font-size:9.5px;color:#990000;font-weight:600;text-decoration:none}
+  .stat-link:hover{text-decoration:underline}
+  .card{background:#fff;border:1px solid #e3e0dd;border-radius:10px;overflow:hidden}
+  .tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #edebe9}
+  .tbl-title{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:#352f2a}
+  .tbl-count{font-size:9.5px;color:#990000;background:#fff1f1;border:1px solid #f5d0d0;border-radius:999px;padding:1px 6px;font-weight:600}
+  .tbl-meta{display:flex;align-items:center;gap:8px;font-size:9.5px;color:#797067}
+  .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #edebe9;background:#fffdfc}
+  .f-search{flex:1 1 200px;min-width:170px;max-width:280px;height:32px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #ddd9d5;border-radius:7px;background:#fff;color:#797067}
+  .f-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:11px;color:#423d38}
+  .f-search input::placeholder{color:#8a827a}
+  .ctl{height:32px;border:1px solid #ddd9d5;border-radius:7px;background:#fff;color:#514a43;font-size:10.5px;padding:0 8px;outline:0;cursor:pointer}
+  .ctl:focus{border-color:#cc0000;box-shadow:0 0 0 3px rgba(204,0,0,.09)}
+  .sel-store{width:142px}
+  .sel-sales{width:108px}
+  .seg{display:flex;align-items:center;gap:2px;padding:2px;background:#f3f0ed;border-radius:7px;height:32px}
+  .seg-btn{height:26px;border:0;background:transparent;border-radius:5px;padding:0 9px;font-size:10.5px;color:#6f6860;cursor:pointer;font-weight:500}
+  .seg-btn:hover{color:#352f2a}
+  .seg-active{background:#fff;color:#990000;font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+  .f-reset{margin-left:auto;border:0;background:transparent;color:#797067;font-size:10px;cursor:pointer;padding:4px 2px;white-space:nowrap}
+  .f-reset:hover{color:#990000;text-decoration:underline}
+  .tbl-scroll{overflow-x:auto}
+  .table-inner{min-width:960px}
+  .tbl-head,.tbl-row{display:grid;grid-template-columns:minmax(170px,1.35fr) 112px 140px 90px 64px minmax(105px,1fr) 72px 96px;gap:10px;align-items:center;padding:0 16px}
+  .tbl-head{height:32px;background:rgba(204,0,0,.045);border-bottom:1px solid #f0e4e4;font-size:9px;letter-spacing:.06em;color:#990000;font-weight:650}
+  .tbl-row{min-height:56px;border-bottom:1px solid #f1eeeb}
+  .tbl-row:last-child{border-bottom:0}
+  .tbl-row:hover{background:#fffbfa}
+  .cell{min-width:0}
+  .agent-cell{display:flex;align-items:center;gap:8px;min-width:0}
+  .avatar-sm{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#f2ebe4;color:#7b5a44;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:650}
+  .agent-name b{display:block;font-size:11.5px;font-weight:600;color:#3a332d;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agent-name span{display:block;font-size:9px;color:#797067;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phone{font-size:10.5px;color:#514a43;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .store-link{font-size:10.5px;color:#3a332d;font-weight:500;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .store-link:hover{color:#990000}
+  .owner-cell{display:flex;align-items:center;gap:6px;min-width:0}
+  .avatar-xs{width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#f0e8e0;color:#7b5a44;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+  .owner-name{font-size:10.5px;color:#514a43;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:999px;font-size:9.5px;font-weight:600;white-space:nowrap}
+  .badge i{width:4px;height:4px;border-radius:50%;display:inline-block}
+  .badge-on{background:#e7f8ec;color:#016630;border:1px solid #b8e6c9}
+  .badge-on i{background:#00b956}
+  .badge-off{background:#f4f2f0;color:#6f6860;border:1px solid #e1ddd9}
+  .badge-off i{background:#8f8780}
+  .note{font-size:10px;color:#797067;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .time{font-size:9.5px;color:#797067;white-space:nowrap}
+  .actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;white-space:nowrap}
+  .act{font-size:10px;color:#6f6860;border:0;background:transparent;padding:0;cursor:pointer;font-weight:500;text-decoration:none}
+  .act:hover{color:#990000}
+  .act-strong{color:#3a332d;font-weight:600}
+  .act-danger{color:#a33a2b}
+  .act-danger:hover{color:#cc0000}
+  .act-on{color:#067647;font-weight:600}
+  .act-on:hover{color:#016630}
+  .tbl-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid #edebe9;background:#fffdfc}
+  .foot-count{font-size:9.5px;color:#797067}
+  .pager{display:flex;align-items:center;gap:6px}
+  .pager-btn{height:26px;min-width:26px;border:1px solid #e3e0dd;background:#fff;border-radius:5px;color:#6f6860;font-size:10px;padding:0 7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .pager-btn:hover{border-color:#cc0000;color:#990000}
+  .pager-off{opacity:.4;cursor:not-allowed}
+  .pager-label{font-size:9.5px;color:#797067;margin:0 4px}
+  .empty{padding:46px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .empty-icon{width:40px;height:40px;border-radius:50%;background:#f7f3f0;display:flex;align-items:center;justify-content:center;color:#8a827a}
+  .empty b{font-size:12px;color:#514a43}
+  .empty span{font-size:10px;color:#797067}
+  .empty button{margin-top:4px}
+  .overlay{position:fixed;inset:0;z-index:80;background:rgba(28,22,18,.46);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal{width:100%;max-width:420px;background:#fff;border-radius:12px;box-shadow:0 24px 60px rgba(30,20,14,.24);padding:22px 22px 18px}
+  .modal-icon{width:38px;height:38px;border-radius:50%;background:#fff1f1;color:#cc0000;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .modal h2{margin:0;font-size:16px;font-weight:650;color:#352f2a;letter-spacing:-.01em}
+  .modal-desc{margin:8px 0 0;font-size:11px;line-height:1.65;color:#6f6860}
+  .impact{margin:14px 0 0;padding:11px 12px;border-radius:8px;background:#faf8f6;border:1px solid #eeeae6;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .impact li{display:flex;gap:7px;align-items:flex-start;font-size:10px;line-height:1.5;color:#6f6860}
+  .impact svg{flex:0 0 12px;margin-top:2px;color:#797067}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .toast{position:fixed;right:24px;bottom:24px;z-index:95;display:flex;align-items:center;gap:8px;max-width:380px;padding:10px 14px;border-radius:8px;background:#2f2924;color:#f6f1eb;font-size:10.5px;box-shadow:0 12px 30px rgba(20,14,10,.26)}
+  .toast svg{color:#7ce0a3;flex:0 0 14px}
+  @media (max-width:1180px){.main{padding:18px 22px 24px}.header{padding:0 22px}.search-box{width:200px}}
+  @media (max-width:900px){
+    .aside{width:100%;flex:1 0 100%;flex-direction:row;align-items:center;gap:6px;padding:8px 12px;overflow-x:auto;align-self:auto}
+    .brand{padding:0 8px 0 0;flex:0 0 auto}.brand-text{display:none}
+    .nav{display:flex;align-items:center;gap:2px}.nav-group{display:none}
+    .nav-item{padding:6px 8px;margin:0;font-size:10.5px;white-space:nowrap}.nav-count{display:none}
+    .aside-foot{display:none}.header{padding:0 16px}.search-box{width:170px}.main{padding:16px}
+    .page-head{flex-direction:column;align-items:flex-start;gap:14px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat:nth-child(3){border-left:0;border-top:1px solid #edebe9}
+    .stat:nth-child(4){border-top:1px solid #edebe9}
+  }
+  @media (max-width:640px){.search-box{display:none}.head-user .head-user-text{display:none}}
+</style>
+</helmet>
+<div class="page">
+  <aside class="aside">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div class="brand-text">
+        <div class="brand-name">间客权证</div>
+        <div class="brand-sub">ORDER OPERATIONS</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-group">总览</div>
+      <a class="nav-item" href="#">工作台</a>
+      <div class="nav-group">业务</div>
+      <a class="nav-item" href="#">订单管理 <span class="nav-count">128</span></a>
+      <a class="nav-item" href="#">派单大厅</a>
+      <a class="nav-item" href="#">合同与审批</a>
+      <a class="nav-item" href="#">放款与回款</a>
+      <div class="nav-group">基础数据</div>
+      <a class="nav-item" href="#">合作银行</a>
+      <a class="nav-item active" href="Main.dc.html" aria-current="page">商户门店 <span class="nav-count">12</span></a>
+      <a class="nav-item" href="#">产品与费率</a>
+      <div class="nav-group">财务与绩效</div>
+      <a class="nav-item" href="#">财务报表</a>
+      <a class="nav-item" href="#">佣金结算</a>
+      <a class="nav-item" href="#">绩效看板</a>
+      <div class="nav-group">系统管理</div>
+      <a class="nav-item" href="#">用户与权限</a>
+      <a class="nav-item" href="#">操作日志</a>
+    </div>
+    <div class="aside-foot">
+      <div class="aside-avatar">陈</div>
+      <div>
+        <div class="aside-user">陈知行</div>
+        <div class="aside-role">管理员</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="header">
+      <div class="crumb">
+        <a href="#">基础数据</a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        <a href="Main.dc.html">商户门店</a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        <strong>门店经纪人</strong>
+      </div>
+      <div class="head-right">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input type="text" placeholder="搜索门店、经纪人、订单号" aria-label="全局搜索">
+        </div>
+        <button class="icon-btn" aria-label="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="head-user">
+          <div class="avatar">陈</div>
+          <div class="head-user-text">
+            <b>陈知行</b>
+            <span>管理员</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><i></i>STORE AGENTS · 商户门店</div>
+          <h1>门店经纪人</h1>
+          <p class="page-sub">经纪人挂在门店下。报单时只可选启用门店中的启用经纪人；停用不会移除门店归属，也不影响历史报单快照。</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onClick="{{ onExport }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+            导出
+          </button>
+          <a class="btn btn-ghost" href="Main.dc.html">门店名册</a>
+          <a class="btn btn-primary" href="AgentForm.dc.html">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            新增经纪人
+          </a>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">经纪人总数</div>
+          <div class="stat-value">{{ total }}<span>人</span></div>
+          <div class="stat-sub">覆盖 <b>{{ coverage }}</b> 家门店</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">启用经纪人</div>
+          <div class="stat-value">{{ onCount }}<span>人</span></div>
+          <div class="stat-sub">可被新报单选择</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">停用经纪人</div>
+          <div class="stat-value">{{ offCount }}<span>人</span></div>
+          <div class="stat-sub">报单不可选，资料与归属保留</div>
+        </div>
+        <div class="stat stat-alert">
+          <div class="stat-label">无启用经纪人</div>
+          <div class="stat-value">{{ missingCount }}<span>家</span></div>
+          <a class="stat-link" href="Main.dc.html">查看门店 →</a>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="tbl-bar">
+          <div class="tbl-title">经纪人名册 <span class="tbl-count">{{ total }} 人</span></div>
+          <div class="tbl-meta">
+            <span>数据更新于 12-04 11:10</span>
+            <span>·</span>
+            <span>手机号按角色脱敏展示</span>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="f-search">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input type="text" placeholder="搜索经纪人 / 手机号 / 门店" aria-label="搜索经纪人" value="{{ q }}" onChange="{{ onSearch }}">
+          </div>
+          <select class="ctl sel-store" aria-label="所属门店" value="{{ store }}" onChange="{{ onStore }}">
+            <option value="all">全部门店</option>
+            <option value="静安寺门店">静安寺门店</option>
+            <option value="陆家嘴门店">陆家嘴门店</option>
+            <option value="徐家汇门店">徐家汇门店</option>
+            <option value="大宁门店">大宁门店</option>
+            <option value="中山公园门店">中山公园门店</option>
+            <option value="前滩门店">前滩门店</option>
+            <option value="七宝门店">七宝门店</option>
+            <option value="虹桥门店">虹桥门店</option>
+            <option value="金桥门店">金桥门店</option>
+            <option value="莘庄门店">莘庄门店</option>
+            <option value="五角场门店">五角场门店</option>
+            <option value="曹杨门店">曹杨门店</option>
+          </select>
+          <select class="ctl sel-sales" aria-label="所属销售" value="{{ sales }}" onChange="{{ onSales }}">
+            <option value="all">全部销售</option>
+            <option value="沈嘉禾">沈嘉禾</option>
+            <option value="许文澜">许文澜</option>
+            <option value="陆时雨">陆时雨</option>
+            <option value="林知夏">林知夏</option>
+          </select>
+          <div class="seg" role="group" aria-label="经纪人状态">
+            <sc-for list="{{ statusSegments }}" as="o" hint-placeholder-count="3">
+              <button class="{{ o.cls }}" onClick="{{ o.pick }}">{{ o.label }}</button>
+            </sc-for>
+          </div>
+          <button class="f-reset" onClick="{{ onReset }}">重置筛选</button>
+        </div>
+
+        <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+          <div class="tbl-scroll">
+            <div class="table-inner">
+              <div class="tbl-head">
+                <div>经纪人</div>
+                <div>手机号</div>
+                <div>所属门店</div>
+                <div>所属销售</div>
+                <div>状态</div>
+                <div>备注</div>
+                <div>更新</div>
+                <div style="text-align:right">操作</div>
+              </div>
+              <sc-for list="{{ paged }}" as="a" hint-placeholder-count="{{ paged.length }}">
+                <div class="tbl-row">
+                  <div class="agent-cell">
+                    <span class="avatar-sm">{{ a.initial }}</span>
+                    <div class="agent-name">
+                      <b>{{ a.name }}</b>
+                      <span>{{ a.role }}</span>
+                    </div>
+                  </div>
+                  <div class="phone">{{ a.phone }}</div>
+                  <div class="cell"><a class="store-link" href="StoreDetail.dc.html">{{ a.store }}</a></div>
+                  <div class="owner-cell">
+                    <span class="avatar-xs">{{ a.ownerInitial }}</span>
+                    <span class="owner-name">{{ a.owner }}</span>
+                  </div>
+                  <div><span class="{{ a.badgeClass }}"><i></i>{{ a.status }}</span></div>
+                  <div class="note" title="{{ a.note }}">{{ a.noteLabel }}</div>
+                  <div class="time">{{ a.updated }}</div>
+                  <div class="actions">
+                    <a class="act act-strong" href="AgentEdit.dc.html">编辑</a>
+                    <button class="{{ a.stopClass }}" onClick="{{ a.toggle }}">{{ a.stopLabel }}</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div class="tbl-foot">
+            <span class="foot-count">{{ footerCount }} · {{ rangeLabel }}</span>
+            <div class="pager">
+              <button class="{{ prevClass }}" onClick="{{ onPrev }}" aria-label="上一页">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+              </button>
+              <span class="pager-label">{{ pageLabel }}</span>
+              <button class="{{ nextClass }}" onClick="{{ onNext }}" aria-label="下一页">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ true }}">
+          <div class="empty">
+            <div class="empty-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+            <b>没有符合条件的经纪人</b>
+            <span>调整门店、销售或搜索条件后再试。</span>
+            <button class="btn btn-ghost" onClick="{{ onReset }}">清空筛选</button>
+          </div>
+        </sc-if>
+      </section>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{ stopTarget }}" hint-placeholder-val="{{ stopTarget }}">
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stop-title" aria-describedby="stop-desc">
+      <div class="modal-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8v5"></path><path d="M12 16h.01"></path><circle cx="12" cy="12" r="9"></circle></svg>
+      </div>
+      <h2 id="stop-title">停用「{{ stopTarget.name }}」？</h2>
+      <p class="modal-desc" id="stop-desc">停用不是删除。经纪人资料与门店归属都会保留，只影响之后的报单选择。</p>
+      <ul class="impact">
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>新报单中不再出现该经纪人</li>
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>所属门店与其他经纪人不受影响</li>
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>历史报单中的姓名与手机号快照保留</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onClick="{{ onCloseStop }}">取消</button>
+        <button class="btn btn-primary" onClick="{{ onConfirmStop }}">确认停用</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ toast }}">
+  <div class="toast" role="status">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    <span>{{ toast }}</span>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+const STORES = ['静安寺门店','陆家嘴门店','徐家汇门店','大宁门店','中山公园门店','前滩门店','七宝门店','虹桥门店','金桥门店','莘庄门店','五角场门店','曹杨门店'];
+const AGENTS = [
+  { id: 1, name: '王骁', phone: '138****4021', store: '静安寺门店', owner: '沈嘉禾', status: '启用', role: '从业 6 年 · 二手住宅', note: '主力报单人', updated: '12-04 09:30' },
+  { id: 2, name: '高远', phone: '138****5567', store: '陆家嘴门店', owner: '沈嘉禾', status: '启用', role: '豪宅顾问 · 陆家嘴', note: '—', updated: '12-04 08:55' },
+  { id: 3, name: '李梦琪', phone: '139****8870', store: '静安寺门店', owner: '沈嘉禾', status: '启用', role: '新房渠道', note: '—', updated: '12-03 18:12' },
+  { id: 4, name: '林晓', phone: '139****7731', store: '徐家汇门店', owner: '许文澜', status: '启用', role: '二手住宅', note: '徐家汇主力', updated: '12-03 16:40' },
+  { id: 5, name: '蒋文', phone: '138****3321', store: '大宁门店', owner: '陆时雨', status: '启用', role: '商铺顾问', note: '—', updated: '12-03 14:22' },
+  { id: 6, name: '周子昂', phone: '137****2156', store: '静安寺门店', owner: '沈嘉禾', status: '启用', role: '二手住宅', note: '—', updated: '12-02 11:05' },
+  { id: 7, name: '唐雪', phone: '137****3308', store: '陆家嘴门店', owner: '沈嘉禾', status: '启用', role: '新房渠道', note: '—', updated: '12-02 10:18' },
+  { id: 8, name: '马超', phone: '137****6612', store: '徐家汇门店', owner: '许文澜', status: '启用', role: '二手住宅', note: '—', updated: '12-01 17:36' },
+  { id: 9, name: '刘畅', phone: '139****6620', store: '中山公园门店', owner: '沈嘉禾', status: '启用', role: '租赁顾问', note: '—', updated: '12-01 09:44' },
+  { id: 10, name: '苏芮', phone: '136****0094', store: '徐家汇门店', owner: '许文澜', status: '启用', role: '二手住宅', note: '—', updated: '11-30 18:02' },
+  { id: 11, name: '陈一鸣', phone: '136****7742', store: '静安寺门店', owner: '沈嘉禾', status: '启用', role: '豪宅顾问', note: '—', updated: '11-30 16:48' },
+  { id: 12, name: '孙立', phone: '136****1189', store: '陆家嘴门店', owner: '沈嘉禾', status: '启用', role: '新房渠道', note: '—', updated: '11-30 09:12' },
+  { id: 13, name: '顾晨', phone: '135****8830', store: '徐家汇门店', owner: '许文澜', status: '启用', role: '二手住宅', note: '—', updated: '11-29 15:20' },
+  { id: 14, name: '韩雪', phone: '138****6641', store: '虹桥门店', owner: '林知夏', status: '启用', role: '虹桥板块', note: '—', updated: '11-29 10:05' },
+  { id: 15, name: '罗佳', phone: '137****1156', store: '前滩门店', owner: '许文澜', status: '启用', role: '前滩板块', note: '—', updated: '11-28 16:30' },
+  { id: 16, name: '何静', phone: '138****2290', store: '金桥门店', owner: '沈嘉禾', status: '启用', role: '金桥板块', note: '—', updated: '11-28 11:12' },
+  { id: 17, name: '程野', phone: '136****2287', store: '虹桥门店', owner: '林知夏', status: '启用', role: '二手住宅', note: '—', updated: '11-27 14:08' },
+  { id: 18, name: '邓超', phone: '138****9910', store: '莘庄门店', owner: '陆时雨', status: '启用', role: '莘庄板块', note: '—', updated: '11-27 09:26' },
+  { id: 19, name: '方圆', phone: '137****5560', store: '大宁门店', owner: '陆时雨', status: '启用', role: '租赁顾问', note: '—', updated: '11-26 17:44' },
+  { id: 20, name: '郑洁', phone: '135****7715', store: '中山公园门店', owner: '沈嘉禾', status: '启用', role: '二手住宅', note: '—', updated: '11-25 15:10' },
+  { id: 21, name: '吴霖', phone: '137****4402', store: '中山公园门店', owner: '沈嘉禾', status: '停用', role: '转岗中', note: '转岗中', updated: '11-24 10:35' },
+  { id: 22, name: '赵倩', phone: '135****9981', store: '静安寺门店', owner: '沈嘉禾', status: '停用', role: '暂停接单', note: '产假中，暂停接单', updated: '11-18 10:20' },
+  { id: 23, name: '沈昊', phone: '139****4478', store: '五角场门店', owner: '林知夏', status: '停用', role: '门店停用', note: '门店停用', updated: '11-16 14:02' },
+  { id: 24, name: '曹雨', phone: '136****9903', store: '五角场门店', owner: '林知夏', status: '停用', role: '门店停用', note: '门店停用', updated: '11-16 13:58' },
+  { id: 25, name: '谢婷', phone: '135****7749', store: '曹杨门店', owner: '许文澜', status: '停用', role: '门店停用', note: '门店停用', updated: '11-12 10:15' }
+];
+const PAGE_SIZE = 10;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      q: '',
+      store: 'all',
+      sales: 'all',
+      status: 'all',
+      page: 1,
+      overrides: {},
+      stopTarget: null,
+      toast: ''
+    };
+  }
+
+  allAgents() {
+    return AGENTS.map((a) => Object.assign({}, a, {
+      status: this.state.overrides[a.id] ? this.state.overrides[a.id] : a.status
+    }));
+  }
+
+  filteredAgents() {
+    const needle = this.state.q.trim().toLowerCase();
+    return this.allAgents().filter((a) => {
+      if (needle && (a.name + a.phone + a.store + a.owner).toLowerCase().indexOf(needle) < 0) return false;
+      if (this.state.store !== 'all' && a.store !== this.state.store) return false;
+      if (this.state.sales !== 'all' && a.owner !== this.state.sales) return false;
+      if (this.state.status !== 'all' && a.status !== this.state.status) return false;
+      return true;
+    });
+  }
+
+  setFilter(key, value) {
+    const patch = { page: 1 };
+    patch[key] = value;
+    this.setState(patch);
+  }
+
+  resetFilters() {
+    this.setState({ q: '', store: 'all', sales: 'all', status: 'all', page: 1 });
+  }
+
+  goPage(delta) {
+    const count = Math.max(1, Math.ceil(this.filteredAgents().length / PAGE_SIZE));
+    const next = Math.min(count, Math.max(1, this.state.page + delta));
+    if (next !== this.state.page) this.setState({ page: next });
+  }
+
+  requestToggle(a) {
+    if (a.status === '启用') {
+      this.setState({ stopTarget: { id: a.id, name: a.name } });
+    } else {
+      this.resume(a.id);
+    }
+  }
+
+  confirmStop() {
+    const target = this.state.stopTarget;
+    if (!target) return;
+    const overrides = Object.assign({}, this.state.overrides);
+    overrides[target.id] = '停用';
+    this.setState({ overrides: overrides, stopTarget: null });
+    this.notify('已停用「' + target.name + '」，新报单中将不再出现');
+  }
+
+  resume(id) {
+    const agent = AGENTS.filter((a) => a.id === id)[0];
+    if (!agent) return;
+    const overrides = Object.assign({}, this.state.overrides);
+    overrides[id] = '启用';
+    this.setState({ overrides: overrides });
+    this.notify('已重新启用「' + agent.name + '」');
+  }
+
+  notify(message) {
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this.setState({ toast: message });
+    this._toastTimer = setTimeout(() => {
+      this.setState({ toast: '' });
+    }, 3200);
+  }
+
+  exportNow() {
+    this.notify('导出任务已创建，完成后可在通知中心下载');
+  }
+
+  renderVals() {
+    const agents = this.allAgents();
+    const list = this.filteredAgents();
+    const total = agents.length;
+    const onCount = agents.filter((a) => a.status === '启用').length;
+    const coverage = STORES.filter((store) => agents.some((a) => a.store === store)).length;
+    const missing = STORES.filter((store) => !agents.some((a) => a.store === store && a.status === '启用')).length;
+    const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const page = Math.min(this.state.page, pageCount);
+    const start = (page - 1) * PAGE_SIZE;
+    const paged = list.slice(start, start + PAGE_SIZE).map((a) => ({
+      id: a.id,
+      name: a.name,
+      initial: a.name.slice(0, 1),
+      role: a.role,
+      phone: a.phone,
+      store: a.store,
+      owner: a.owner,
+      ownerInitial: a.owner.slice(0, 1),
+      status: a.status,
+      badgeClass: a.status === '启用' ? 'badge badge-on' : 'badge badge-off',
+      note: a.note,
+      noteLabel: a.note ? a.note : '—',
+      updated: a.updated,
+      stopLabel: a.status === '启用' ? '停用' : '启用',
+      stopClass: a.status === '启用' ? 'act act-danger' : 'act act-on',
+      toggle: () => this.requestToggle(a)
+    }));
+    const dirty = !!(this.state.q || this.state.store !== 'all' || this.state.sales !== 'all' || this.state.status !== 'all');
+    const statusSegments = [
+      { key: 'all', label: '全部' },
+      { key: '启用', label: '启用' },
+      { key: '停用', label: '停用' }
+    ].map((o) => ({
+      key: o.key,
+      label: o.label,
+      cls: this.state.status === o.key ? 'seg-btn seg-active' : 'seg-btn',
+      pick: () => this.setFilter('status', o.key)
+    }));
+    return {
+      q: this.state.q,
+      store: this.state.store,
+      sales: this.state.sales,
+      status: this.state.status,
+      statusSegments: statusSegments,
+      total: total,
+      onCount: onCount,
+      offCount: total - onCount,
+      coverage: coverage,
+      missingCount: missing,
+      paged: paged,
+      hasRows: paged.length > 0,
+      empty: list.length === 0,
+      footerCount: dirty ? '筛选出 ' + list.length + ' 人' : '共 ' + total + ' 人',
+      rangeLabel: list.length ? '显示 ' + (start + 1) + '–' + (start + paged.length) + ' 人' : '暂无匹配经纪人',
+      pageLabel: '第 ' + page + ' / ' + pageCount + ' 页',
+      prevClass: page <= 1 ? 'pager-btn pager-off' : 'pager-btn',
+      nextClass: page >= pageCount ? 'pager-btn pager-off' : 'pager-btn',
+      stopTarget: this.state.stopTarget,
+      toast: this.state.toast,
+      onSearch: (e) => this.setFilter('q', e.target.value),
+      onStore: (e) => this.setFilter('store', e.target.value),
+      onSales: (e) => this.setFilter('sales', e.target.value),
+      onReset: () => this.resetFilters(),
+      onPrev: () => this.goPage(-1),
+      onNext: () => this.goPage(1),
+      onExport: () => this.exportNow(),
+      onCloseStop: () => this.setState({ stopTarget: null }),
+      onConfirmStop: () => this.confirmStop()
+    };
+  }
+}
+</script>
+</body>
+</html>

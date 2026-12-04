@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>商户门店 · 门店名册</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#990000}a:hover{color:#7a0000}
+  button,input,select,textarea{font-family:inherit}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #cc0000;outline-offset:2px}
+  .page{display:flex;flex-wrap:wrap;align-items:stretch;min-height:100vh;background:#fcfaf7}
+  .aside{width:256px;flex:0 0 256px;display:flex;flex-direction:column;padding:18px 12px 14px;background:rgba(23,18,16,.93);backdrop-filter:blur(16px);color:#ede9e3;z-index:40}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px}
+  .brand img{width:34px;height:34px;object-fit:contain;flex:0 0 34px}
+  .brand-name{font-size:13px;font-weight:650;letter-spacing:.02em;color:#f6f3ef;line-height:1.2}
+  .brand-sub{font-size:8px;letter-spacing:.14em;color:#8c837b;margin-top:4px}
+  .nav-group{font-size:9px;letter-spacing:.14em;color:#8a8077;padding:16px 10px 6px;font-weight:600}
+  .nav{display:block}
+  .nav-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:7px;color:#cfc8c1;font-size:12px;line-height:1.4;margin-bottom:2px}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.active{background:#cc0000;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+  .nav-count{font-size:9px;padding:1px 5px;border-radius:999px;background:rgba(255,255,255,.1);color:#ded8d1;font-weight:600}
+  .nav-item.active .nav-count{background:rgba(255,255,255,.22);color:#fff}
+  .aside-foot{margin-top:auto;padding:14px 8px 2px;border-top:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:9px}
+  .aside-avatar{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#51453d;color:#f4efe9;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .aside-user{font-size:11px;color:#e7e1db;font-weight:600;line-height:1.2}
+  .aside-role{font-size:9px;color:#9b9087;margin-top:3px}
+  .content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+  .header{height:64px;flex:0 0 64px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 32px;background:rgba(252,250,247,.9);backdrop-filter:blur(12px);border-bottom:1px solid #e3e0dd;position:sticky;top:0;z-index:30}
+  .crumb{display:flex;align-items:center;gap:7px;font-size:11px;color:#797067;min-width:0}
+  .crumb strong{color:#423d38;font-weight:600}
+  .crumb svg{opacity:.5;flex:0 0 12px}
+  .head-right{display:flex;align-items:center;gap:12px;min-width:0}
+  .search-box{width:250px;height:34px;display:flex;align-items:center;gap:8px;padding:0 11px;background:#fff;border:1px solid #e3e0dd;border-radius:8px;color:#797067}
+  .search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:11px;color:#423d38}
+  .search-box input::placeholder{color:#8a827a}
+  .icon-btn{width:32px;height:32px;border:0;background:transparent;border-radius:7px;color:#797067;display:inline-flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+  .icon-btn:hover{background:#f3efeb;color:#423d38}
+  .dot{position:absolute;top:7px;right:8px;width:5px;height:5px;border-radius:50%;background:#cc0000;box-shadow:0 0 0 2px #fcfaf7}
+  .head-user{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid #e3e0dd}
+  .avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#ecdfd7;color:#6b4a38;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .head-user b{display:block;font-size:11px;font-weight:600;line-height:1.2;color:#423d38}
+  .head-user span{display:block;font-size:9px;color:#797067;margin-top:2px}
+  .main{width:100%;max-width:1400px;margin:0 auto;padding:22px 32px 28px;display:flex;flex-direction:column;gap:12px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:2px 0 4px}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:.13em;color:#990000;font-weight:650;margin-bottom:8px}
+  .eyebrow i{width:16px;height:1px;background:#cc0000;display:inline-block}
+  h1{margin:0;font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:650;color:#352f2a}
+  .page-sub{margin:7px 0 0;font-size:11px;line-height:1.65;color:#6f6860;max-width:650px}
+  .page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:2px}
+  .btn{height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;border-radius:7px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;text-decoration:none}
+  .btn-primary{background:#cc0000;color:#fff;border-color:#cc0000;box-shadow:0 1px 2px rgba(153,0,0,.18)}
+  .btn-primary:hover{background:#8f0000;border-color:#8f0000;color:#fff}
+  .btn-ghost{background:#fff;color:#514a43;border-color:#ddd9d5}
+  .btn-ghost:hover{background:#f7f4f1;color:#352f2a;border-color:#cfc9c3}
+  .alert{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:8px;background:#fff1f1;border:1px solid #f5b5b5;color:#8f1d1d}
+  .alert-icon{width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#cc0000;color:#fff;display:flex;align-items:center;justify-content:center}
+  .alert strong{font-size:11.5px;font-weight:650;color:#7a1414;margin-right:6px}
+  .alert span{font-size:10.5px;color:#8f3f3f}
+  .alert-link{margin-left:auto;font-size:10.5px;font-weight:600;color:#990000;white-space:nowrap;text-decoration:none}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid #e3e0dd;border-radius:10px;overflow:hidden}
+  .stat{padding:13px 16px;border-left:1px solid #edebe9;min-width:0}
+  .stat:first-child{border-left:0}
+  .stat-label{font-size:9.5px;letter-spacing:.05em;color:#797067;font-weight:600}
+  .stat-value{font-size:24px;line-height:1.1;font-weight:650;color:#352f2a;margin-top:6px;letter-spacing:-.02em}
+  .stat-value span{font-size:10.5px;font-weight:500;color:#797067;margin-left:3px;letter-spacing:0}
+  .stat-sub{font-size:9.5px;color:#797067;margin-top:5px}
+  .stat-sub b{color:#514a43;font-weight:600}
+  .stat-alert .stat-value{color:#cc0000}
+  .stat-link{border:0;background:transparent;padding:0;margin-top:5px;font-size:9.5px;color:#990000;font-weight:600;cursor:pointer}
+  .stat-link:hover{text-decoration:underline}
+  .card{background:#fff;border:1px solid #e3e0dd;border-radius:10px;overflow:hidden}
+  .tbl-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid #edebe9}
+  .tbl-title{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:#352f2a}
+  .tbl-count{font-size:9.5px;color:#990000;background:#fff1f1;border:1px solid #f5d0d0;border-radius:999px;padding:1px 6px;font-weight:600}
+  .tbl-meta{display:flex;align-items:center;gap:10px;font-size:9.5px;color:#797067}
+  .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #edebe9;background:#fffdfc}
+  .f-search{flex:1 1 200px;min-width:170px;max-width:300px;height:32px;display:flex;align-items:center;gap:7px;padding:0 10px;border:1px solid #ddd9d5;border-radius:7px;background:#fff;color:#797067}
+  .f-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:11px;color:#423d38}
+  .f-search input::placeholder{color:#8a827a}
+  .ctl{height:32px;border:1px solid #ddd9d5;border-radius:7px;background:#fff;color:#514a43;font-size:10.5px;padding:0 8px;outline:0;cursor:pointer}
+  .ctl:focus{border-color:#cc0000;box-shadow:0 0 0 3px rgba(204,0,0,.09)}
+  .sel-sales{width:118px}
+  .sel-district{width:112px}
+  .seg{display:flex;align-items:center;gap:2px;padding:2px;background:#f3f0ed;border-radius:7px;height:32px}
+  .seg-btn{height:26px;border:0;background:transparent;border-radius:5px;padding:0 9px;font-size:10.5px;color:#6f6860;cursor:pointer;font-weight:500}
+  .seg-btn:hover{color:#352f2a}
+  .seg-active{background:#fff;color:#990000;font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+  .chip{height:30px;display:inline-flex;align-items:center;gap:5px;border:1px dashed #d8d2cc;border-radius:999px;background:#fff;color:#6f6860;font-size:10px;padding:0 10px;cursor:pointer;white-space:nowrap}
+  .chip:hover{border-color:#c3bbb4;color:#423d38}
+  .chip-active{background:#fff1f1;border:1px solid #f0b9b9;color:#990000;font-weight:600}
+  .f-reset{margin-left:auto;border:0;background:transparent;color:#797067;font-size:10px;cursor:pointer;padding:4px 2px;white-space:nowrap}
+  .f-reset:hover{color:#990000;text-decoration:underline}
+  .tbl-scroll{overflow-x:auto}
+  .table-inner{min-width:960px}
+  .tbl-head,.tbl-row{display:grid;grid-template-columns:minmax(190px,1.45fr) 92px minmax(100px,.9fr) minmax(150px,1.15fr) 84px 66px 72px 108px;gap:10px;align-items:center;padding:0 16px}
+  .tbl-head{height:32px;background:rgba(204,0,0,.045);border-bottom:1px solid #f0e4e4;font-size:9px;letter-spacing:.06em;color:#990000;font-weight:650}
+  .tbl-row{min-height:56px;border-bottom:1px solid #f1eeeb}
+  .tbl-row:last-child{border-bottom:0}
+  .tbl-row:hover{background:#fffbfa}
+  .cell{min-width:0}
+  .cell-store{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .store-name{font-size:12px;font-weight:650;color:#3a332d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25;text-decoration:none}
+  .store-name:hover{color:#990000}
+  .store-company{font-size:9.5px;color:#797067;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .owner-cell{display:flex;align-items:center;gap:6px;min-width:0}
+  .avatar-xs{width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#f0e8e0;color:#7b5a44;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600}
+  .owner-name{font-size:10.5px;color:#514a43;white-space:nowrap}
+  .line-main{font-size:10.5px;color:#514a43;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line-sub{font-size:9.5px;color:#797067;line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .addr{font-size:10.5px;color:#6f6860;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .agents{font-size:10.5px;color:#514a43;white-space:nowrap}
+  .agents-warn{color:#b42318;font-weight:650}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:999px;font-size:9.5px;font-weight:600;white-space:nowrap}
+  .badge i{width:4px;height:4px;border-radius:50%;display:inline-block}
+  .badge-on{background:#e7f8ec;color:#016630;border:1px solid #b8e6c9}
+  .badge-on i{background:#00b956}
+  .badge-off{background:#f4f2f0;color:#6f6860;border:1px solid #e1ddd9}
+  .badge-off i{background:#8f8780}
+  .time{font-size:9.5px;color:#797067;white-space:nowrap}
+  .actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;white-space:nowrap}
+  .act{font-size:10px;color:#6f6860;border:0;background:transparent;padding:0;cursor:pointer;font-weight:500;text-decoration:none}
+  .act:hover{color:#990000}
+  .act-strong{color:#3a332d;font-weight:600}
+  .act-danger{color:#a33a2b}
+  .act-danger:hover{color:#cc0000}
+  .act-on{color:#067647;font-weight:600}
+  .act-on:hover{color:#016630}
+  .tbl-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid #edebe9;background:#fffdfc}
+  .foot-count{font-size:9.5px;color:#797067}
+  .pager{display:flex;align-items:center;gap:6px}
+  .pager-btn{height:26px;min-width:26px;border:1px solid #e3e0dd;background:#fff;border-radius:5px;color:#6f6860;font-size:10px;padding:0 7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+  .pager-btn:hover{border-color:#cc0000;color:#990000}
+  .pager-off{opacity:.4;cursor:not-allowed}
+  .pager-label{font-size:9.5px;color:#797067;margin:0 4px}
+  .empty{padding:46px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .empty-icon{width:40px;height:40px;border-radius:50%;background:#f7f3f0;display:flex;align-items:center;justify-content:center;color:#8a827a}
+  .empty b{font-size:12px;color:#514a43}
+  .empty span{font-size:10px;color:#797067}
+  .empty button{margin-top:4px}
+  .overlay{position:fixed;inset:0;z-index:80;background:rgba(28,22,18,.46);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal{width:100%;max-width:420px;background:#fff;border-radius:12px;box-shadow:0 24px 60px rgba(30,20,14,.24);padding:22px 22px 18px}
+  .modal-icon{width:38px;height:38px;border-radius:50%;background:#fff1f1;color:#cc0000;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .modal h2{margin:0;font-size:16px;font-weight:650;color:#352f2a;letter-spacing:-.01em}
+  .modal-desc{margin:8px 0 0;font-size:11px;line-height:1.65;color:#6f6860}
+  .impact{margin:14px 0 0;padding:11px 12px;border-radius:8px;background:#faf8f6;border:1px solid #eeeae6;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .impact li{display:flex;gap:7px;align-items:flex-start;font-size:10px;line-height:1.5;color:#6f6860}
+  .impact svg{flex:0 0 12px;margin-top:2px;color:#797067}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+  .toast{position:fixed;right:24px;bottom:24px;z-index:95;display:flex;align-items:center;gap:8px;max-width:380px;padding:10px 14px;border-radius:8px;background:#2f2924;color:#f6f1eb;font-size:10.5px;box-shadow:0 12px 30px rgba(20,14,10,.26)}
+  .toast svg{color:#7ce0a3;flex:0 0 14px}
+  @media (max-width:1180px){
+    .main{padding:18px 22px 24px}
+    .header{padding:0 22px}
+    .search-box{width:200px}
+  }
+  @media (max-width:900px){
+    .aside{width:100%;flex:1 0 100%;flex-direction:row;align-items:center;gap:6px;padding:8px 12px;overflow-x:auto;align-self:auto}
+    .brand{padding:0 8px 0 0;flex:0 0 auto}
+    .brand-text{display:none}
+    .nav{display:flex;align-items:center;gap:2px}
+    .nav-group{display:none}
+    .nav-item{padding:6px 8px;margin:0;font-size:10.5px;white-space:nowrap}
+    .nav-count{display:none}
+    .aside-foot{display:none}
+    .header{padding:0 16px}
+    .search-box{width:170px}
+    .main{padding:16px}
+    .page-head{flex-direction:column;align-items:flex-start;gap:14px}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stat:nth-child(3){border-left:0;border-top:1px solid #edebe9}
+    .stat:nth-child(4){border-top:1px solid #edebe9}
+  }
+  @media (max-width:640px){
+    .search-box{display:none}
+    .head-user .head-user-text{display:none}
+    .alert{flex-wrap:wrap}
+    .alert span{width:100%;margin-left:30px}
+    .alert-link{margin-left:30px}
+  }
+</style>
+</helmet>
+<div class="page">
+  <aside class="aside">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div class="brand-text">
+        <div class="brand-name">间客权证</div>
+        <div class="brand-sub">ORDER OPERATIONS</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-group">总览</div>
+      <a class="nav-item" href="#">工作台</a>
+      <div class="nav-group">业务</div>
+      <a class="nav-item" href="#">订单管理 <span class="nav-count">128</span></a>
+      <a class="nav-item" href="#">派单大厅</a>
+      <a class="nav-item" href="#">合同与审批</a>
+      <a class="nav-item" href="#">放款与回款</a>
+      <div class="nav-group">基础数据</div>
+      <a class="nav-item" href="#">合作银行</a>
+      <a class="nav-item active" href="Main.dc.html" aria-current="page">商户门店 <span class="nav-count">12</span></a>
+      <a class="nav-item" href="#">产品与费率</a>
+      <div class="nav-group">财务与绩效</div>
+      <a class="nav-item" href="#">财务报表</a>
+      <a class="nav-item" href="#">佣金结算</a>
+      <a class="nav-item" href="#">绩效看板</a>
+      <div class="nav-group">系统管理</div>
+      <a class="nav-item" href="#">用户与权限</a>
+      <a class="nav-item" href="#">操作日志</a>
+    </div>
+    <div class="aside-foot">
+      <div class="aside-avatar">陈</div>
+      <div>
+        <div class="aside-user">陈知行</div>
+        <div class="aside-role">管理员</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="header">
+      <div class="crumb">
+        <span>基础数据</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        <strong>商户门店</strong>
+      </div>
+      <div class="head-right">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input type="text" placeholder="搜索门店、经纪人、订单号" aria-label="全局搜索">
+        </div>
+        <button class="icon-btn" aria-label="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="head-user">
+          <div class="avatar">陈</div>
+          <div class="head-user-text">
+            <b>陈知行</b>
+            <span>管理员</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow"><i></i>MERCHANT STORES · 基础数据</div>
+          <h1>商户门店</h1>
+          <p class="page-sub">维护门店归属、位置与门店经纪人。报单只可选启用门店下的启用经纪人；停用与修改不影响历史报单的名称快照。</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onClick="{{ onExport }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+            导出
+          </button>
+          <a class="btn btn-ghost" href="Agents.dc.html">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            经纪人名册
+          </a>
+          <a class="btn btn-primary" href="StoreForm.dc.html">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            新增门店
+          </a>
+        </div>
+      </div>
+
+      <div class="alert">
+        <span class="alert-icon">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v5"></path><path d="M12 16h.01"></path><circle cx="12" cy="12" r="9"></circle></svg>
+        </span>
+        <div><strong>{{ missingCount }} 家门店没有可报单的经纪人</strong><span>{{ missingNames }} 当前没有启用的经纪人，报单时选不到人。</span></div>
+        <a class="alert-link" href="Agents.dc.html">去补充 →</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">门店总数</div>
+          <div class="stat-value">{{ total }}<span>家</span></div>
+          <div class="stat-sub">启用 <b>{{ onCount }}</b> · 停用 <b>{{ offCount }}</b></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">门店经纪人</div>
+          <div class="stat-value">{{ agentsAll }}<span>人</span></div>
+          <div class="stat-sub">启用 <b>{{ agentsOnAll }}</b> · 停用 <b>{{ agentsOff }}</b></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">归属销售</div>
+          <div class="stat-value">{{ ownerCount }}<span>人</span></div>
+          <div class="stat-sub">按销售隔离门店与数据范围</div>
+        </div>
+        <div class="stat stat-alert">
+          <div class="stat-label">无启用经纪人</div>
+          <div class="stat-value">{{ missingCount }}<span>家</span></div>
+          <button class="stat-link" onClick="{{ onToggleMissing }}">{{ missingLinkLabel }}</button>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="tbl-bar">
+          <div class="tbl-title">门店名册 <span class="tbl-count">{{ total }} 家</span></div>
+          <div class="tbl-meta">
+            <span>数据更新于 12-04 11:00</span>
+            <span>·</span>
+            <span>销售仅可维护本人门店</span>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="f-search">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input type="text" placeholder="搜索门店 / 公司 / 地址" aria-label="搜索门店" value="{{ q }}" onChange="{{ onSearch }}">
+          </div>
+          <select class="ctl sel-sales" aria-label="所属销售" value="{{ sales }}" onChange="{{ onSales }}">
+            <option value="all">全部销售</option>
+            <option value="沈嘉禾">沈嘉禾</option>
+            <option value="许文澜">许文澜</option>
+            <option value="陆时雨">陆时雨</option>
+            <option value="林知夏">林知夏</option>
+          </select>
+          <select class="ctl sel-district" aria-label="区域" value="{{ district }}" onChange="{{ onDistrict }}">
+            <option value="all">全部区域</option>
+            <option value="静安区">静安区</option>
+            <option value="浦东新区">浦东新区</option>
+            <option value="徐汇区">徐汇区</option>
+            <option value="长宁区">长宁区</option>
+            <option value="杨浦区">杨浦区</option>
+            <option value="闵行区">闵行区</option>
+            <option value="普陀区">普陀区</option>
+          </select>
+          <div class="seg" role="group" aria-label="门店状态">
+            <sc-for list="{{ statusSegments }}" as="o" hint-placeholder-count="3">
+              <button class="{{ o.cls }}" onClick="{{ o.pick }}">{{ o.label }}</button>
+            </sc-for>
+          </div>
+          <button class="{{ missingChipClass }}" onClick="{{ onToggleMissing }}">只看待补经纪人</button>
+          <button class="f-reset" onClick="{{ onReset }}">重置筛选</button>
+        </div>
+
+        <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+          <div class="tbl-scroll">
+            <div class="table-inner">
+              <div class="tbl-head">
+                <div>门店</div>
+                <div>所属销售</div>
+                <div>区域</div>
+                <div>地址</div>
+                <div>经纪人</div>
+                <div>状态</div>
+                <div>更新</div>
+                <div style="text-align:right">操作</div>
+              </div>
+              <sc-for list="{{ paged }}" as="s" hint-placeholder-count="{{ paged.length }}">
+                <div class="tbl-row">
+                  <div class="cell-store">
+                    <a class="store-name" href="StoreDetail.dc.html">{{ s.name }}</a>
+                    <span class="store-company">{{ s.companyLabel }}</span>
+                  </div>
+                  <div class="owner-cell">
+                    <span class="avatar-xs">{{ s.initial }}</span>
+                    <span class="owner-name">{{ s.owner }}</span>
+                  </div>
+                  <div class="cell">
+                    <div class="line-main">{{ s.district }}</div>
+                    <div class="line-sub">{{ s.area }}</div>
+                  </div>
+                  <div class="addr" title="{{ s.address }}">{{ s.address }}</div>
+                  <div class="{{ s.agentsClass }}">{{ s.agentsLabel }}</div>
+                  <div><span class="{{ s.statusClass }}"><i></i>{{ s.status }}</span></div>
+                  <div class="time">{{ s.updated }}</div>
+                  <div class="actions">
+                    <a class="act act-strong" href="StoreDetail.dc.html">详情</a>
+                    <a class="act" href="StoreEdit.dc.html">编辑</a>
+                    <button class="{{ s.stopClass }}" onClick="{{ s.toggle }}">{{ s.stopLabel }}</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div class="tbl-foot">
+            <span class="foot-count">{{ footerCount }} · {{ rangeLabel }}</span>
+            <div class="pager">
+              <button class="{{ prevClass }}" onClick="{{ onPrev }}" aria-label="上一页">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
+              </button>
+              <span class="pager-label">{{ pageLabel }}</span>
+              <button class="{{ nextClass }}" onClick="{{ onNext }}" aria-label="下一页">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ true }}">
+          <div class="empty">
+            <div class="empty-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"></path><path d="M4 9v11h16V9"></path><path d="M9 20v-6h6v6"></path><path d="M3 9h18"></path></svg>
+            </div>
+            <b>没有符合条件的门店</b>
+            <span>调整搜索词或筛选条件后再试。</span>
+            <button class="btn btn-ghost" onClick="{{ onReset }}">清空筛选</button>
+          </div>
+        </sc-if>
+      </section>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{ stopTarget }}" hint-placeholder-val="{{ stopTarget }}">
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="stop-title" aria-describedby="stop-desc">
+      <div class="modal-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8v5"></path><path d="M12 16h.01"></path><circle cx="12" cy="12" r="9"></circle></svg>
+      </div>
+      <h2 id="stop-title">停用「{{ stopTarget.name }}」？</h2>
+      <p class="modal-desc" id="stop-desc">停用不是删除。门店资料、经纪人资料与历史报单都会保留，只影响之后的报单选择。</p>
+      <ul class="impact">
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>新报单的门店选择中将隐藏该门店</li>
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>门店下经纪人不再出现在可选名单</li>
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>历史报单中的名称快照不受影响</li>
+      </ul>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onClick="{{ onCloseStop }}">取消</button>
+        <button class="btn btn-primary" onClick="{{ onConfirmStop }}">确认停用</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ toast }}">
+  <div class="toast" role="status">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    <span>{{ toast }}</span>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+const SHOPS = [
+  { id: 1, name: '静安寺门店', company: '上海澄明房地产经纪有限公司', owner: '沈嘉禾', district: '静安区', area: '南京西路', address: '南京西路1266号恒隆广场2座31F', status: '启用', agents: 5, agentsOn: 4, updated: '12-04 10:20' },
+  { id: 2, name: '陆家嘴门店', company: '上海澄明房地产经纪有限公司', owner: '沈嘉禾', district: '浦东新区', area: '陆家嘴', address: '世纪大道8号国金中心二期18F', status: '启用', agents: 3, agentsOn: 3, updated: '12-04 09:42' },
+  { id: 3, name: '徐家汇门店', company: '上海栖居房产经纪有限公司', owner: '许文澜', district: '徐汇区', area: '徐家汇', address: '漕溪北路88号圣爱大厦9F', status: '启用', agents: 4, agentsOn: 4, updated: '12-03 17:05' },
+  { id: 4, name: '大宁门店', company: '上海栖居房产经纪有限公司', owner: '陆时雨', district: '静安区', area: '大宁', address: '共和新路1988号3F', status: '启用', agents: 2, agentsOn: 2, updated: '12-03 15:31' },
+  { id: 5, name: '中山公园门店', company: '上海澄明房地产经纪有限公司', owner: '沈嘉禾', district: '长宁区', area: '中山公园', address: '长宁路1018号龙之梦12F', status: '启用', agents: 3, agentsOn: 2, updated: '12-03 11:48' },
+  { id: 6, name: '前滩门店', company: '', owner: '许文澜', district: '浦东新区', area: '前滩', address: '东育路588号5F', status: '启用', agents: 1, agentsOn: 1, updated: '12-02 16:22' },
+  { id: 7, name: '七宝门店', company: '上海邻家房地产经纪有限公司', owner: '陆时雨', district: '闵行区', area: '七宝', address: '漕宝路3369号2F', status: '启用', agents: 0, agentsOn: 0, updated: '12-01 09:15' },
+  { id: 8, name: '虹桥门店', company: '上海邻家房地产经纪有限公司', owner: '林知夏', district: '闵行区', area: '虹桥', address: '申长路688号8F', status: '启用', agents: 2, agentsOn: 2, updated: '11-29 13:40' },
+  { id: 9, name: '金桥门店', company: '上海澄明房地产经纪有限公司', owner: '沈嘉禾', district: '浦东新区', area: '金桥', address: '金桥路1388号4F', status: '启用', agents: 1, agentsOn: 1, updated: '11-28 18:12' },
+  { id: 10, name: '莘庄门店', company: '上海邻家房地产经纪有限公司', owner: '陆时雨', district: '闵行区', area: '莘庄', address: '莘建路200号3F', status: '启用', agents: 1, agentsOn: 1, updated: '11-27 16:36' },
+  { id: 11, name: '五角场门店', company: '上海邻家房地产经纪有限公司', owner: '林知夏', district: '杨浦区', area: '五角场', address: '淞沪路269号创智天地6F', status: '停用', agents: 2, agentsOn: 0, updated: '11-26 14:10' },
+  { id: 12, name: '曹杨门店', company: '上海栖居房产经纪有限公司', owner: '许文澜', district: '普陀区', area: '曹杨', address: '枫桥路88号1F', status: '停用', agents: 1, agentsOn: 0, updated: '11-20 10:05' }
+];
+const PAGE_SIZE = 8;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      q: '',
+      sales: 'all',
+      district: 'all',
+      status: 'all',
+      missing: false,
+      page: 1,
+      overrides: {},
+      stopTarget: null,
+      toast: ''
+    };
+  }
+
+  allStores() {
+    return SHOPS.map((s) => Object.assign({}, s, {
+      status: this.state.overrides[s.id] ? this.state.overrides[s.id] : s.status
+    }));
+  }
+
+  filteredStores() {
+    const needle = this.state.q.trim().toLowerCase();
+    return this.allStores().filter((s) => {
+      if (needle && (s.name + s.company + s.address + s.owner).toLowerCase().indexOf(needle) < 0) return false;
+      if (this.state.sales !== 'all' && s.owner !== this.state.sales) return false;
+      if (this.state.district !== 'all' && s.district !== this.state.district) return false;
+      if (this.state.status !== 'all' && s.status !== this.state.status) return false;
+      if (this.state.missing && s.agentsOn !== 0) return false;
+      return true;
+    });
+  }
+
+  setFilter(key, value) {
+    const patch = { page: 1 };
+    patch[key] = value;
+    this.setState(patch);
+  }
+
+  toggleMissing() {
+    this.setState({ missing: !this.state.missing, page: 1 });
+  }
+
+  resetFilters() {
+    this.setState({ q: '', sales: 'all', district: 'all', status: 'all', missing: false, page: 1 });
+  }
+
+  goPage(delta) {
+    const count = Math.max(1, Math.ceil(this.filteredStores().length / PAGE_SIZE));
+    const next = Math.min(count, Math.max(1, this.state.page + delta));
+    if (next !== this.state.page) this.setState({ page: next });
+  }
+
+  requestToggle(s) {
+    if (s.status === '启用') {
+      this.setState({ stopTarget: { id: s.id, name: s.name } });
+    } else {
+      this.resume(s.id);
+    }
+  }
+
+  confirmStop() {
+    const target = this.state.stopTarget;
+    if (!target) return;
+    const overrides = Object.assign({}, this.state.overrides);
+    overrides[target.id] = '停用';
+    this.setState({ overrides: overrides, stopTarget: null });
+    this.notify('已停用「' + target.name + '」，新报单中将不再显示');
+  }
+
+  resume(id) {
+    const store = SHOPS.filter((s) => s.id === id)[0];
+    if (!store) return;
+    const overrides = Object.assign({}, this.state.overrides);
+    overrides[id] = '启用';
+    this.setState({ overrides: overrides });
+    this.notify('已重新启用「' + store.name + '」');
+  }
+
+  notify(message) {
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this.setState({ toast: message });
+    this._toastTimer = setTimeout(() => {
+      this.setState({ toast: '' });
+    }, 3200);
+  }
+
+  exportNow() {
+    this.notify('导出任务已创建，完成后可在通知中心下载');
+  }
+
+  renderVals() {
+    const stores = this.allStores();
+    const list = this.filteredStores();
+    const total = stores.length;
+    const onCount = stores.filter((s) => s.status === '启用').length;
+    const agentsAll = stores.reduce((sum, s) => sum + s.agents, 0);
+    const agentsOnAll = stores.reduce((sum, s) => sum + s.agentsOn, 0);
+    const owners = [];
+    stores.forEach((s) => {
+      if (owners.indexOf(s.owner) < 0) owners.push(s.owner);
+    });
+    const missingStores = stores.filter((s) => s.agentsOn === 0);
+    const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const page = Math.min(this.state.page, pageCount);
+    const start = (page - 1) * PAGE_SIZE;
+    const paged = list.slice(start, start + PAGE_SIZE).map((s) => ({
+      id: s.id,
+      name: s.name,
+      companyLabel: s.company ? s.company : '未填写公司',
+      owner: s.owner,
+      initial: s.owner.slice(0, 1),
+      district: s.district,
+      area: s.area,
+      address: s.address,
+      agentsLabel: s.agentsOn === 0 ? '无启用 / ' + s.agents : '启用 ' + s.agentsOn + ' / ' + s.agents,
+      agentsClass: s.agentsOn === 0 ? 'agents agents-warn' : 'agents',
+      status: s.status,
+      statusClass: s.status === '启用' ? 'badge badge-on' : 'badge badge-off',
+      updated: s.updated,
+      stopLabel: s.status === '启用' ? '停用' : '启用',
+      stopClass: s.status === '启用' ? 'act act-danger' : 'act act-on',
+      toggle: () => this.requestToggle(s)
+    }));
+    const dirty = !!(this.state.q || this.state.sales !== 'all' || this.state.district !== 'all' || this.state.status !== 'all' || this.state.missing);
+    const statusSegments = [
+      { key: 'all', label: '全部' },
+      { key: '启用', label: '启用' },
+      { key: '停用', label: '停用' }
+    ].map((o) => ({
+      key: o.key,
+      label: o.label,
+      cls: this.state.status === o.key ? 'seg-btn seg-active' : 'seg-btn',
+      pick: () => this.setFilter('status', o.key)
+    }));
+    return {
+      q: this.state.q,
+      sales: this.state.sales,
+      district: this.state.district,
+      status: this.state.status,
+      statusSegments: statusSegments,
+      missingChipClass: this.state.missing ? 'chip chip-active' : 'chip',
+      missingLinkLabel: this.state.missing ? '取消待补筛选' : '只看待补门店 →',
+      total: total,
+      onCount: onCount,
+      offCount: total - onCount,
+      agentsAll: agentsAll,
+      agentsOnAll: agentsOnAll,
+      agentsOff: agentsAll - agentsOnAll,
+      ownerCount: owners.length,
+      missingCount: missingStores.length,
+      missingNames: missingStores.map((s) => s.name).join('、'),
+      paged: paged,
+      hasRows: paged.length > 0,
+      empty: list.length === 0,
+      footerCount: dirty ? '筛选出 ' + list.length + ' 家' : '共 ' + total + ' 家',
+      rangeLabel: list.length ? '显示 ' + (start + 1) + '–' + (start + paged.length) + ' 家' : '暂无匹配门店',
+      pageLabel: '第 ' + page + ' / ' + pageCount + ' 页',
+      prevClass: page <= 1 ? 'pager-btn pager-off' : 'pager-btn',
+      nextClass: page >= pageCount ? 'pager-btn pager-off' : 'pager-btn',
+      stopTarget: this.state.stopTarget,
+      toast: this.state.toast,
+      onSearch: (e) => this.setFilter('q', e.target.value),
+      onSales: (e) => this.setFilter('sales', e.target.value),
+      onDistrict: (e) => this.setFilter('district', e.target.value),
+      onReset: () => this.resetFilters(),
+      onToggleMissing: () => this.toggleMissing(),
+      onPrev: () => this.goPage(-1),
+      onNext: () => this.goPage(1),
+      onExport: () => this.exportNow(),
+      onCloseStop: () => this.setState({ stopTarget: null }),
+      onConfirmStop: () => this.confirmStop()
+    };
+  }
+}
+</script>
+</body>
+</html>

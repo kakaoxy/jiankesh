@@ -1,0 +1,35 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-04T15:20:07Z" },
+  "title": "商户门店",
+  "launch": { "view": "canvas" },
+  "pages": [
+    { "id": "stores", "name": "门店" },
+    { "id": "agents", "name": "经纪人" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1040, "title": "商户门店 · 门店名册", "page": "stores", "expand": "fill", "is_interactive": true },
+    "StoreDetail.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1000, "title": "门店详情 · 资料与经纪人", "page": "stores", "expand": "fill", "is_interactive": true },
+    "StoreForm.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 940, "title": "新建门店", "page": "stores", "expand": "fill", "is_interactive": true },
+    "StoreEdit.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 1000, "title": "编辑门店 · 删除二次确认", "page": "stores", "expand": "fill", "is_interactive": true },
+    "Agents.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1040, "title": "门店经纪人名册", "page": "agents", "expand": "fill", "is_interactive": true },
+    "AgentForm.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 940, "title": "新增经纪人", "page": "agents", "expand": "fill", "is_interactive": true },
+    "AgentEdit.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1000, "title": "编辑经纪人 · 停用与删除", "page": "agents", "expand": "fill", "is_interactive": true }
+  },
+  "order": [
+    "Main.dc.html",
+    "StoreDetail.dc.html",
+    "StoreForm.dc.html",
+    "StoreEdit.dc.html",
+    "Agents.dc.html",
+    "AgentForm.dc.html",
+    "AgentEdit.dc.html"
+  ],
+  "notes": {
+    "stores-title": { "x": 0, "y": -320, "text": "01 · 商户门店 · 名册 / 详情 / 建档 / 编辑", "kind": "title1", "maxW": 6000, "page": "stores" },
+    "stores-hint": { "x": 0, "y": -190, "w": 430, "text": "可点击：搜索与筛选、停用确认、详情 → 编辑 → 删除二次确认", "size": "s", "page": "stores" },
+    "agents-title": { "x": 0, "y": -320, "text": "02 · 门店经纪人 · 名册 / 建档 / 编辑", "kind": "title1", "maxW": 4480, "page": "agents" },
+    "agents-hint": { "x": 0, "y": -190, "w": 430, "text": "可点击：门店与销售筛选、停用与启用、编辑页删除确认", "size": "s", "page": "agents" }
+  },
+  "designSystems": []
+}

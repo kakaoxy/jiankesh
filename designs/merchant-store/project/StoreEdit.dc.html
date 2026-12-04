@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>编辑门店 · 删除二次确认</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:#990000}a:hover{color:#7a0000}
+  button,input,select,textarea{font-family:inherit}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #cc0000;outline-offset:2px}
+  .form-screen{position:relative;height:100vh;min-height:840px;overflow:hidden;background:#fcfaf7}
+  .bg{position:absolute;inset:0;overflow:hidden}
+  .backdrop{position:absolute;inset:0;background:rgba(20,16,12,.44);backdrop-filter:blur(2.5px)}
+  .drawer{position:absolute;top:0;right:0;bottom:0;width:640px;background:#fff;box-shadow:-24px 0 60px rgba(30,20,14,.2);display:flex;flex-direction:column;z-index:2}
+  .drawer-head{position:relative;flex:0 0 auto;padding:20px 24px 16px;border-bottom:1px solid #edebe9}
+  .eyebrow{font-size:9px;letter-spacing:.13em;color:#990000;font-weight:650;margin-bottom:7px}
+  h2{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:650;color:#352f2a}
+  .head-sub{margin:7px 0 0;font-size:10.5px;line-height:1.6;color:#6f6860}
+  .close-btn{position:absolute;top:18px;right:20px;width:30px;height:30px;border-radius:7px;border:1px solid #e3e0dd;background:#fff;color:#6f6860;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+  .close-btn:hover{background:#f7f4f1;color:#352f2a}
+  .drawer-body{flex:1;min-height:0;overflow-y:auto;padding:16px 24px 20px;display:flex;flex-direction:column;gap:15px}
+  .sec{padding-top:14px;border-top:1px solid #f1eeeb;display:flex;flex-direction:column;gap:11px}
+  .sec-head{display:flex;align-items:flex-start;gap:8px}
+  .sec-num{font-size:8.5px;line-height:1;color:#990000;font-weight:650;letter-spacing:.04em;padding-top:2px}
+  .sec-head b{display:block;font-size:11.5px;font-weight:650;color:#3a332d;line-height:1.3}
+  .sec-head p{margin:3px 0 0;font-size:9px;line-height:1.5;color:#797067}
+  .row-2{display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px}
+  .row-even{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#514a43;font-weight:600;line-height:1.3}
+  .field-label em{font-style:normal;color:#cc0000;font-weight:650;font-size:9px;margin-left:3px}
+  .input{width:100%;height:36px;border:1px solid #ddd9d5;border-radius:7px;background:#fff;font-size:11.5px;color:#423d38;padding:0 10px;outline:0}
+  .input::placeholder{color:#8a827a;font-size:11px}
+  .input:focus{border-color:#cc0000;box-shadow:0 0 0 3px rgba(204,0,0,.09)}
+  select.input{padding-right:6px;cursor:pointer}
+  textarea.input{height:74px;padding:8px 10px;line-height:1.6;resize:none}
+  .hint{font-size:9px;line-height:1.55;color:#797067}
+  .status-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .status-seg{display:flex;align-items:center;gap:2px;padding:2px;background:#f3f0ed;border-radius:7px}
+  .seg-opt{height:30px;border:1px solid transparent;background:transparent;border-radius:5px;padding:0 11px;font-size:10.5px;color:#6f6860;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+  .seg-opt:hover{color:#352f2a}
+  .seg-dot{width:5px;height:5px;border-radius:50%;background:#a8a099;display:inline-block}
+  .seg-active-on{background:#e7f8ec;border-color:#b8e6c9;color:#016630;font-weight:650}
+  .seg-active-on .seg-dot{background:#00b956}
+  .seg-active-off{background:#fff;border-color:#ddd9d5;color:#423d38;font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .seg-active-off .seg-dot{background:#8f8780}
+  .status-note{font-size:9px;line-height:1.5;color:#797067;flex:1;min-width:180px}
+  .badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:999px;font-size:9.5px;font-weight:600;white-space:nowrap}
+  .badge i{width:4px;height:4px;border-radius:50%;display:inline-block}
+  .badge-on{background:#e7f8ec;color:#016630;border:1px solid #b8e6c9}
+  .badge-on i{background:#00b956}
+  .badge-off{background:#f4f2f0;color:#6f6860;border:1px solid #e1ddd9}
+  .badge-off i{background:#8f8780}
+  .danger{margin-top:2px;padding:13px 14px;border:1px solid #f0d6d0;background:#fffafa;border-radius:9px}
+  .danger-head{display:flex;align-items:center;gap:8px}
+  .danger-head b{font-size:11px;font-weight:650;color:#8f1d1d}
+  .danger-head span{font-size:8.5px;color:#a33a2b;border:1px solid #ebc8c2;border-radius:999px;padding:1px 6px;font-weight:600}
+  .danger p{margin:5px 0 10px;font-size:9.5px;line-height:1.6;color:#797067}
+  .btn-danger-ghost{height:32px;padding:0 12px;border-radius:7px;border:1px solid #e3b6ae;background:#fff;color:#a33a2b;font-size:10.5px;font-weight:600;cursor:pointer}
+  .btn-danger-ghost:hover{background:#fff1f1;border-color:#cc0000;color:#990000}
+  .drawer-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 24px;border-top:1px solid #e3e0dd;background:#fffdfc}
+  .foot-hint{font-size:9px;line-height:1.55;color:#797067;max-width:290px}
+  .foot-hint b{color:#514a43;font-weight:600}
+  .foot-actions{display:flex;align-items:center;gap:8px}
+  .btn{height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border-radius:7px;font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;text-decoration:none}
+  .btn-primary{background:#cc0000;color:#fff;border-color:#cc0000;box-shadow:0 1px 2px rgba(153,0,0,.18)}
+  .btn-primary:hover{background:#8f0000;border-color:#8f0000;color:#fff}
+  .btn-ghost{background:#fff;color:#514a43;border-color:#ddd9d5}
+  .btn-ghost:hover{background:#f7f4f1;color:#352f2a;border-color:#cfc9c3}
+  .overlay{position:fixed;inset:0;z-index:80;background:rgba(28,22,18,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal{width:100%;max-width:440px;background:#fff;border-radius:12px;box-shadow:0 24px 60px rgba(30,20,14,.26);padding:22px 22px 18px}
+  .modal-icon{width:38px;height:38px;border-radius:50%;background:#fff1f1;color:#cc0000;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+  .modal h3{margin:0;font-size:16px;font-weight:650;color:#352f2a;letter-spacing:-.01em}
+  .modal-desc{margin:8px 0 0;font-size:11px;line-height:1.65;color:#6f6860}
+  .impact{margin:13px 0 0;padding:10px 12px;border-radius:8px;background:#faf8f6;border:1px solid #eeeae6;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .impact li{display:flex;gap:7px;align-items:flex-start;font-size:9.5px;line-height:1.5;color:#6f6860}
+  .impact svg{flex:0 0 12px;margin-top:2px;color:#797067}
+  .confirm-wrap{margin-top:14px}
+  .confirm-label{display:block;font-size:9.5px;color:#514a43;font-weight:600;margin-bottom:6px}
+  .confirm-label b{color:#cc0000;font-weight:650}
+  .confirm-input{width:100%;height:36px;border:1px solid #ddd9d5;border-radius:7px;padding:0 10px;font-size:11.5px;color:#423d38;outline:0}
+  .confirm-input:focus{border-color:#cc0000;box-shadow:0 0 0 3px rgba(204,0,0,.09)}
+  .confirm-hint{margin-top:5px;font-size:9px;line-height:1.4;color:#797067}
+  .confirm-hint-ok{color:#067647;font-weight:600}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .btn-danger{background:#cc0000;color:#fff;border-color:#cc0000}
+  .btn-danger:hover{background:#8f0000;border-color:#8f0000}
+  .btn-disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .success{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 32px;position:relative}
+  .success-icon{width:56px;height:56px;border-radius:50%;background:#e7f8ec;color:#067647;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .success h2{font-size:20px;margin:0}
+  .success p{margin:9px 0 22px;font-size:11px;line-height:1.75;color:#6f6860;max-width:360px}
+  .toast{position:fixed;right:24px;bottom:24px;z-index:95;display:flex;align-items:center;gap:8px;max-width:360px;padding:10px 14px;border-radius:8px;background:#2f2924;color:#f6f1eb;font-size:10.5px;box-shadow:0 12px 30px rgba(20,14,10,.26)}
+  .toast svg{color:#7ce0a3;flex:0 0 14px}
+  @media (max-width:760px){
+    .drawer{width:100%}
+    .drawer-head{padding:18px 18px 14px}
+    .drawer-body{padding:14px 18px 18px}
+    .drawer-foot{padding:12px 18px;flex-wrap:wrap}
+    .foot-hint{max-width:none;order:2;width:100%}
+    .foot-actions{order:1;margin-left:auto}
+    .row-2,.row-even{grid-template-columns:minmax(0,1fr)}
+  }
+</style>
+</helmet>
+<div class="form-screen">
+  <div class="bg" inert aria-hidden="true">
+    <dc-import name="StoreDetail" hint-size="100%,1000px"></dc-import>
+  </div>
+  <div class="backdrop"></div>
+
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <sc-if value="{{ deleted }}" hint-placeholder-val="{{ true }}">
+      <div class="success">
+        <a class="close-btn" href="Main.dc.html" aria-label="关闭">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </a>
+        <div class="success-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+        </div>
+        <h2>门店已删除</h2>
+        <p>「静安寺门店」及其 5 名经纪人已移除。<br>历史报单中的门店名称、经纪人姓名与手机号快照保留。</p>
+        <a class="btn btn-primary" href="Main.dc.html">返回门店名册</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ notDeleted }}" hint-placeholder-val="{{ true }}">
+      <div class="drawer-head">
+        <div class="eyebrow">EDIT STORE · 商户门店</div>
+        <h2 id="drawer-title">编辑门店</h2>
+        <p class="head-sub">静安寺门店 · 5 名经纪人 · 最近更新 2026-12-04 10:20</p>
+        <a class="close-btn" href="StoreDetail.dc.html" aria-label="关闭编辑门店">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </a>
+      </div>
+
+      <div class="drawer-body">
+        <section class="sec" style="border-top:0;padding-top:0">
+          <div class="sec-head">
+            <div class="sec-num">01</div>
+            <div>
+              <b>归属与名称</b>
+              <p>变更所属销售会同时转移门店的数据范围。</p>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label class="field-label" for="e-owner">所属销售 <em>*</em></label>
+              <select class="input" id="e-owner" defaultValue="沈嘉禾">
+                <option value="沈嘉禾">沈嘉禾</option>
+                <option value="许文澜">许文澜</option>
+                <option value="陆时雨">陆时雨</option>
+                <option value="林知夏">林知夏</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="e-name">门店名称 <em>*</em></label>
+              <input class="input" id="e-name" type="text" maxlength="30" defaultValue="静安寺门店">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="e-company">所属公司</label>
+            <input class="input" id="e-company" type="text" defaultValue="上海澄明房地产经纪有限公司">
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head">
+            <div class="sec-num">02</div>
+            <div>
+              <b>门店位置</b>
+              <p>区域与商圈用于名册筛选，地址展示在列表与详情。</p>
+            </div>
+          </div>
+          <div class="row-even">
+            <div class="field">
+              <label class="field-label" for="e-district">区域</label>
+              <input class="input" id="e-district" type="text" defaultValue="静安区">
+            </div>
+            <div class="field">
+              <label class="field-label" for="e-area">商圈</label>
+              <input class="input" id="e-area" type="text" defaultValue="南京西路">
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="e-address">地址</label>
+            <input class="input" id="e-address" type="text" defaultValue="南京西路1266号恒隆广场2座31F">
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head">
+            <div class="sec-num">03</div>
+            <div>
+              <b>开票与备注</b>
+              <p>修改备注不会影响历史报单。</p>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="e-invoice">发票抬头</label>
+            <input class="input" id="e-invoice" type="text" defaultValue="上海澄明房地产经纪有限公司">
+          </div>
+          <div class="field">
+            <label class="field-label" for="e-note">备注</label>
+            <textarea class="input" id="e-note">旗舰门店，工作日 9:00–18:00 可预约面签。</textarea>
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head">
+            <div class="sec-num">04</div>
+            <div>
+              <b>门店状态</b>
+              <p>停用仅影响之后的报单，不会移除门店下的经纪人。</p>
+            </div>
+          </div>
+          <div class="status-row">
+            <div class="status-seg" role="group" aria-label="门店状态">
+              <button class="{{ onClass }}" onClick="{{ setOn }}"><span class="seg-dot"></span>启用</button>
+              <button class="{{ offClass }}" onClick="{{ setOff }}"><span class="seg-dot"></span>停用</button>
+            </div>
+            <span class="status-note">{{ statusNote }}</span>
+          </div>
+        </section>
+
+        <div class="danger">
+          <div class="danger-head"><b>删除门店</b><span>不可恢复</span></div>
+          <p>删除后，门店及其 5 名经纪人会一并移除；历史报单中的名称、姓名与手机号快照保留。</p>
+          <button class="btn-danger-ghost" onClick="{{ openDelete }}">删除门店</button>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <div class="foot-hint">最近更新 <b>2026-12-04 10:20</b> · 由 沈嘉禾 操作</div>
+        <div class="foot-actions">
+          <a class="btn btn-ghost" href="StoreDetail.dc.html">取消</a>
+          <button class="btn btn-primary" onClick="{{ onSave }}">保存修改</button>
+        </div>
+      </div>
+    </sc-if>
+  </aside>
+</div>
+
+<sc-if value="{{ deleteOpen }}" hint-placeholder-val="{{ true }}">
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc">
+      <div class="modal-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+      </div>
+      <h3 id="del-title">删除「静安寺门店」？</h3>
+      <p class="modal-desc" id="del-desc">此操作不可恢复。门店下的经纪人会一并删除，但历史报单中的名称与手机号快照不会变化。</p>
+      <ul class="impact">
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>门店资料与 5 名经纪人一并删除</li>
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>历史报单的名称、姓名、手机号快照保留</li>
+        <li><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>该门店立即从报单选择中移除</li>
+      </ul>
+      <div class="confirm-wrap">
+        <label class="confirm-label" for="del-confirm">输入门店名称 <b>静安寺门店</b> 以确认</label>
+        <input class="confirm-input" id="del-confirm" type="text" placeholder="静安寺门店" value="{{ confirmText }}" onChange="{{ onConfirmInput }}" onKeyDown="{{ onConfirmKey }}" autoFocus>
+        <div class="{{ confirmHintClass }}">{{ confirmHint }}</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onClick="{{ closeDelete }}">取消</button>
+        <button class="{{ deleteBtnClass }}" onClick="{{ confirmDelete }}" aria-disabled="{{ deleteReady }}">确认删除</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ toast }}">
+  <div class="toast" role="status">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    <span>{{ toast }}</span>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+const STORE_NAME = '静安寺门店';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      status: '启用',
+      deleteOpen: false,
+      confirmText: '',
+      deleted: false,
+      toast: ''
+    };
+  }
+
+  notify(message) {
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this.setState({ toast: message });
+    this._toastTimer = setTimeout(() => {
+      this.setState({ toast: '' });
+    }, 3000);
+  }
+
+  save() {
+    this.notify('门店信息已保存');
+  }
+
+  openDelete() {
+    this.setState({ deleteOpen: true, confirmText: '' });
+  }
+
+  closeDelete() {
+    this.setState({ deleteOpen: false, confirmText: '' });
+  }
+
+  confirmDelete() {
+    if (this.state.confirmText.trim() !== STORE_NAME) return;
+    this.setState({ deleted: true, deleteOpen: false, confirmText: '' });
+  }
+
+  confirmKey(e) {
+    if (e.key === 'Enter') this.confirmDelete();
+  }
+
+  renderVals() {
+    const status = this.state.status;
+    const ready = this.state.confirmText.trim() === STORE_NAME;
+    return {
+      status: status,
+      badgeClass: status === '启用' ? 'badge badge-on' : 'badge badge-off',
+      onClass: status === '启用' ? 'seg-opt seg-active-on' : 'seg-opt',
+      offClass: status === '停用' ? 'seg-opt seg-active-off' : 'seg-opt',
+      statusNote: status === '启用'
+        ? '保存后生效：门店会重新出现在所属销售的新报单中。'
+        : '保存后生效：门店立即从新报单中隐藏，经纪人资料仍保留。',
+      onSave: () => this.save(),
+      setOn: () => this.setState({ status: '启用' }),
+      setOff: () => this.setState({ status: '停用' }),
+      deleteOpen: this.state.deleteOpen,
+      openDelete: () => this.openDelete(),
+      closeDelete: () => this.closeDelete(),
+      confirmText: this.state.confirmText,
+      onConfirmInput: (e) => this.setState({ confirmText: e.target.value }),
+      onConfirmKey: (e) => this.confirmKey(e),
+      deleteReady: ready,
+      deleteBtnClass: ready ? 'btn btn-danger' : 'btn btn-danger btn-disabled',
+      confirmHint: ready ? '名称一致，可以删除。' : '需与门店名称完全一致。',
+      confirmHintClass: ready ? 'confirm-hint confirm-hint-ok' : 'confirm-hint',
+      confirmDelete: () => this.confirmDelete(),
+      deleted: this.state.deleted,
+      notDeleted: !this.state.deleted,
+      toast: this.state.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
