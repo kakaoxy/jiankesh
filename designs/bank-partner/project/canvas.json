@@ -1,0 +1,132 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T09:45:00Z"
+  },
+  "title": "合作银行模块",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "network",
+      "name": "合作银行"
+    },
+    {
+      "id": "policy",
+      "name": "银行政策"
+    },
+    {
+      "id": "officers",
+      "name": "信贷员"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1040,
+      "title": "合作银行总览",
+      "page": "network",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "BankDetail.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 960,
+      "title": "机构详情 · 返点 / 信贷员 / 基础信息",
+      "page": "network",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "BankForm.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "新建合作银行 / 机构",
+      "page": "network",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PolicyCenter.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1020,
+      "title": "银行政策台账",
+      "page": "policy",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "PolicyForm.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "编辑银行返点与奖励",
+      "page": "policy",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Officers.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1080,
+      "title": "信贷员名册",
+      "page": "officers",
+      "expand": "fill"
+    },
+    "OfficerForm.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "信贷员建档",
+      "page": "officers",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "BankDetail.dc.html",
+    "BankForm.dc.html",
+    "PolicyCenter.dc.html",
+    "PolicyForm.dc.html",
+    "Officers.dc.html",
+    "OfficerForm.dc.html"
+  ],
+  "notes": {
+    "network-title": {
+      "x": 0,
+      "y": -320,
+      "text": "01 · 合作银行与机构名册（返点直接可见）",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "network"
+    },
+    "policy-title": {
+      "x": 0,
+      "y": -320,
+      "text": "02 · 对公 / 对私返点与奖励（一表维护）",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "policy"
+    },
+    "officers-title": {
+      "x": 0,
+      "y": -320,
+      "text": "03 · 信贷员建档与机构覆盖",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "officers"
+    }
+  },
+  "designSystems": []
+}

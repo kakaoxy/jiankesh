@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>编辑银行政策</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body{margin:0;background:#fcfaf7;color:#423d38;-webkit-font-smoothing:antialiased}
+  a{color:#990000}a:hover{color:#7a0000}
+  button,input,select,textarea{font-family:inherit}
+  button{cursor:pointer}
+  .fld{width:100%;height:34px;padding:0 10px;border:1px solid #e3e0dd;border-radius:6px;background:#fff;font-size:11.5px;color:#423d38;outline:none;box-sizing:border-box}
+  .fld:hover{border-color:#d1d5dc}
+  .fld:focus{border-color:#a30000;box-shadow:0 0 0 3px rgba(204,0,0,.12)}
+  .lbl{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#5a534b;margin-bottom:5px}
+  .req{color:#cc0000;font-weight:700}
+  .btn-primary{height:36px;padding:0 16px;border:1px solid #b00000;border-radius:8px;background:#cc0000;color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+  .btn-primary:hover{background:#8f0000;color:#fff}
+  .btn-ghost{height:36px;padding:0 14px;border:1px solid #e3e0dd;border-radius:8px;background:#fff;color:#423d38;font-size:12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn-ghost:hover{border-color:#d1d5dc;background:#fcfaf7;color:#423d38}
+  .sec+.sec{border-top:1px solid #edebe9;margin-top:16px;padding-top:15px}
+  .sec-num{width:20px;height:20px;border-radius:9999px;background:#fff1f1;color:#990000;font-size:8.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .drawer-body{flex:1;overflow-y:auto;padding:18px 24px 22px}
+  .drawer-body::-webkit-scrollbar{width:8px}
+  .drawer-body::-webkit-scrollbar-thumb{background:#e3e0dd;border-radius:9999px}
+  :focus-visible{outline:2px solid #a30000;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:100%;min-height:940px;overflow:hidden;background:#fcfaf7;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+
+  <div inert aria-hidden="true" style="position:absolute;inset:0">
+    <dc-import name="PolicyCenter" hint-size="100%,1020px"></dc-import>
+  </div>
+
+  <div style="position:absolute;inset:0;background:rgba(20,16,12,.46);backdrop-filter:blur(2px)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="pf-title" style="position:absolute;top:0;right:0;bottom:0;width:620px;max-width:96%;background:#fff;box-shadow:-20px 0 60px rgba(20,16,12,.28);display:flex;flex-direction:column;border-left:1px solid #e3e0dd">
+
+    <div style="flex:none;padding:16px 22px 14px;border-bottom:1px solid #edebe9;display:flex;align-items:flex-start;gap:12px">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:7px">
+          <span style="font-size:9px;font-weight:700;letter-spacing:.18em;color:#990000">POLICY RATES</span>
+          <span style="font-size:9px;color:#9b948c;font-family:ui-monospace,Menlo,monospace">EDIT</span>
+        </div>
+        <h1 id="pf-title" style="margin:5px 0 0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em">编辑银行政策</h1>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:#797067">
+          <span>中信银行 · 总行</span>
+          <span style="color:#d1d5dc">·</span>
+          <span>最近变更 12-01 09:10 林晚晴</span>
+        </div>
+      </div>
+      <a href="PolicyCenter.dc.html" aria-label="关闭" style="width:30px;height:30px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;color:#797067;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+    </div>
+
+    <div class="drawer-body">
+
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e3e0dd;border-radius:10px;background:#fcfaf7">
+        <span style="width:34px;height:34px;border-radius:8px;background:#fff1f1;color:#990000;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid #f5b5b5">中信</span>
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11.5px;font-weight:700">中信银行</span>
+            <span style="font-size:9px;font-weight:600;color:#5a534b;background:#f3f4f6;border-radius:3px;padding:0 4px;line-height:14px">总行</span>
+            <span style="font-size:9px;font-weight:600;color:#016630;background:#dcfce7;border-radius:9999px;padding:0 5px;line-height:15px">在册</span>
+          </div>
+          <div style="font-size:9.5px;color:#797067;margin-top:2px">政策按「银行 · 机构」一行维护，与台账逐行对应</div>
+        </div>
+      </div>
+
+      <section class="sec" aria-labelledby="sec-rate">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="sec-num">01</span>
+          <h2 id="sec-rate" style="margin:0;font-size:12.5px;font-weight:700">返点（千分之）</h2>
+          <span style="font-size:9.5px;color:#9b948c">无此项留空，台账显示「—」</span>
+        </div>
+        <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <div>
+            <label class="lbl" for="pub">对公</label>
+            <div style="position:relative">
+              <input id="pub" class="fld" type="text" inputmode="decimal" value="{{ pub }}" onInput="{{ onPub }}" placeholder="如 6.3" style="padding-right:28px;font-variant-numeric:tabular-nums">
+              <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="pri">对私</label>
+            <div style="position:relative">
+              <input id="pri" class="fld" type="text" inputmode="decimal" value="{{ pri }}" onInput="{{ onPri }}" placeholder="如 7.5" style="padding-right:28px;font-variant-numeric:tabular-nums">
+              <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="sub">对公补贴</label>
+            <div style="position:relative">
+              <input id="sub" class="fld" type="text" inputmode="decimal" value="{{ sub }}" onInput="{{ onSub }}" placeholder="如 1" style="padding-right:28px;font-variant-numeric:tabular-nums">
+              <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin:10px 0 0 28px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;background:#f3f4f6">
+          <span style="font-size:9.5px;color:#797067;flex:none">台账预览</span>
+          <span style="font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums">对公 {{ previewPub }}<span style="color:#c4beb7;margin:0 4px">/</span>对私 {{ previewPri }}<span style="color:#c4beb7;margin:0 4px">/</span>补贴 {{ previewSub }}</span>
+          <span style="margin-left:auto;font-size:9px;color:#9b948c">保留 1 位小数</span>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="sec-bonus">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="sec-num">02</span>
+          <h2 id="sec-bonus" style="margin:0;font-size:12.5px;font-weight:700">奖励政策</h2>
+          <span style="font-size:9.5px;color:#9b948c">写清金额与适用口径，无则留空</span>
+        </div>
+        <div style="margin-left:28px;display:flex;flex-direction:column;gap:10px">
+          <div>
+            <label class="lbl" for="stage">阶段性奖励</label>
+            <textarea id="stage" class="fld" rows="2" style="height:54px;padding:8px 10px;resize:vertical;line-height:1.6;font-size:11px" placeholder="如：三季度房东开卡奖励 500 元/单">三季度房东开卡奖励 500 元/单</textarea>
+            <div style="font-size:9px;color:#9b948c;margin-top:3px">按单 / 按户 / 按笔写明，避免与补贴混淆</div>
+          </div>
+          <div>
+            <label class="lbl" for="opening">开门红特别奖励政策</label>
+            <textarea id="opening" class="fld" rows="2" style="height:54px;padding:8px 10px;resize:vertical;line-height:1.6;font-size:11px" placeholder="如：元旦后放款，对公补贴万 7">元旦后放款，对公补贴万 7</textarea>
+            <div style="font-size:9px;color:#9b948c;margin-top:3px">涉及放款时点的，注明「元旦前 / 后」等口径</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="sec-time">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="sec-num">03</span>
+          <h2 id="sec-time" style="margin:0;font-size:12.5px;font-weight:700">执行时间与备注</h2>
+        </div>
+        <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div>
+            <label class="lbl" for="start">执行时间 <span class="req">*</span></label>
+            <input id="start" class="fld" type="date" value="2026-12-01">
+            <div style="font-size:9px;color:#9b948c;margin-top:3px">按签单确认日匹配，变更不影响已签单订单</div>
+          </div>
+          <div>
+            <label class="lbl" for="note">备注</label>
+            <input id="note" class="fld" type="text" placeholder="如：仅限对公业务 / 需随申办受理" value="对公补贴与开门红奖励可叠加">
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="sec-log">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="sec-num">04</span>
+          <h2 id="sec-log" style="margin:0;font-size:12.5px;font-weight:700">最近变更</h2>
+          <span style="margin-left:auto;font-size:9.5px;color:#797067">只读 · 变更自动记录</span>
+        </div>
+        <div style="margin-left:28px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px solid #f7f4f1;font-size:10px">
+            <span style="color:#797067;font-variant-numeric:tabular-nums;flex:none">12-01 09:10</span>
+            <span style="color:#423d38;min-width:0;flex:1">对公返点 6.0‰ → 6.3‰</span>
+            <span style="color:#9b948c;flex:none">林晚晴</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px solid #f7f4f1;font-size:10px">
+            <span style="color:#797067;font-variant-numeric:tabular-nums;flex:none">11-20 16:22</span>
+            <span style="color:#423d38;min-width:0;flex:1">新增开门红特别奖励</span>
+            <span style="color:#9b948c;flex:none">沈嘉禾</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;font-size:10px">
+            <span style="color:#797067;font-variant-numeric:tabular-nums;flex:none">10-08 10:05</span>
+            <span style="color:#423d38;min-width:0;flex:1">首次建档（对公 6.0‰，补贴 1‰）</span>
+            <span style="color:#9b948c;flex:none">林晚晴</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div style="flex:none;border-top:1px solid #e3e0dd;padding:12px 22px;display:flex;align-items:center;gap:9px;background:#fff">
+      <span style="font-size:9.5px;color:#797067">保存后更新台账与银行详情</span>
+      <span style="flex:1"></span>
+      <a class="btn-ghost" href="PolicyCenter.dc.html">取消</a>
+      <a class="btn-primary" href="PolicyCenter.dc.html">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+        保存
+      </a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { pub: '6.3', pri: '', sub: '1' };
+  }
+  renderVals() {
+    const self = this;
+    const st = this.state;
+    function fmt(v) {
+      const t = (v || '').trim();
+      if (!t) return '—';
+      const n = Number(t);
+      return isNaN(n) ? t : n.toFixed(1) + '‰';
+    }
+    return {
+      pub: st.pub,
+      pri: st.pri,
+      sub: st.sub,
+      previewPub: fmt(st.pub),
+      previewPri: fmt(st.pri),
+      previewSub: fmt(st.sub),
+      onPub: function (e) { self.setState({ pub: e.target.value }); },
+      onPri: function (e) { self.setState({ pri: e.target.value }); },
+      onSub: function (e) { self.setState({ sub: e.target.value }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

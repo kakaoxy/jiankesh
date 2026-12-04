@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>银行政策 · 返点与奖励</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body{margin:0;background:#fcfaf7;color:#423d38;-webkit-font-smoothing:antialiased}
+  a{color:#990000}a:hover{color:#7a0000}
+  button,input,select{font-family:inherit}
+  button{cursor:pointer}
+  .nav-link{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:rgba(255,255,255,.68);text-decoration:none;font-size:12px}
+  .nav-link svg{flex:none;opacity:.72}
+  .nav-link:hover{background:rgba(255,255,255,.08);color:#fff}
+  .nav-link.active{background:#cc0000;color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(204,0,0,.35)}
+  .nav-link.active svg{opacity:1}
+  .nav-group{font-size:9.5px;letter-spacing:.16em;color:rgba(255,255,255,.34);padding:0 10px;margin:16px 0 6px;font-weight:600}
+  .nav-count{margin-left:auto;font-size:9.5px;line-height:16px;padding:0 5px;border-radius:4px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
+  .nav-link.active .nav-count{background:rgba(0,0,0,.22);color:#fff}
+  .btn-primary{height:34px;padding:0 14px;border:1px solid #b00000;border-radius:8px;background:#cc0000;color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+  .btn-primary:hover{background:#8f0000;color:#fff}
+  .btn-ghost{height:34px;padding:0 12px;border:1px solid #e3e0dd;border-radius:8px;background:#fff;color:#423d38;font-size:12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn-ghost:hover{border-color:#d1d5dc;background:#fcfaf7;color:#423d38}
+  .p-row:hover{background:#fffbfa}
+  :focus-visible{outline:2px solid #a30000;outline-offset:2px}
+</style>
+</helmet>
+<div style="display:flex;min-height:100vh;background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+
+  <aside style="width:256px;flex:none;background:rgba(23,18,16,.93);backdrop-filter:blur(10px);color:#fff;padding:18px 14px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto" aria-label="主导航">
+    <div style="display:flex;align-items:center;gap:9px;padding:0 6px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" width="34" height="34" alt="间客权证" style="border-radius:9px;background:#fff;padding:3px;display:block">
+      <div style="min-width:0">
+        <div style="font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.2">间客权证</div>
+        <div style="font-size:9.5px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:.04em">房屋交易按揭订单管理</div>
+      </div>
+    </div>
+
+    <div class="nav-group">总览</div>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>工作台</a>
+
+    <div class="nav-group">业务</div>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg>订单管理</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>报单审核</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M9 13h6M9 16.5h4"/></svg>合同与审批</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 19v-8M9 14l3-3 3 3"/></svg>放款与回款</a>
+
+    <div class="nav-group">基础数据</div>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/></svg>房产评估</a>
+    <a class="nav-link" href="Main.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9l9-5 9 5"/><path d="M5 9v10h14V9"/><path d="M9 19v-5h6v5"/><path d="M3 21h18"/></svg>合作银行<span class="nav-count">9</span></a>
+    <a class="nav-link active" href="PolicyCenter.dc.html" aria-current="page"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>银行政策<span class="nav-count" style="background:rgba(204,0,0,.8);color:#fff">9</span></a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.5 7.5-8 9-4.5-1.5-8-4.5-8-9V7z"/><path d="M12 9v4M12 16h.01"/></svg>产品与费率</a>
+
+    <div class="nav-group">财务与绩效</div>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V6"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>财务报表</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.5 9.5h4a2 2 0 010 4h-4"/></svg>佣金结算</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/></svg>绩效看板</a>
+
+    <div class="nav-group">系统管理</div>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><path d="M17 4l4 2v4c0 2.5-1.8 4.3-4 5-2.2-.7-4-2.5-4-5V6z"/></svg>用户与权限</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>组织与门店</a>
+    <a class="nav-link" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>操作日志</a>
+
+    <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px;padding-left:4px;padding-right:4px">
+      <span style="width:30px;height:30px;border-radius:9999px;background:rgba(255,255,255,.12);color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">陈</span>
+      <div style="min-width:0;flex:1">
+        <div style="font-size:11.5px;font-weight:600;color:#fff">陈知行</div>
+        <div style="font-size:9.5px;color:rgba(255,255,255,.45);margin-top:1px">管理员 · 全量数据</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.8" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>
+    </div>
+  </aside>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header style="height:64px;flex:none;position:sticky;top:0;z-index:20;background:rgba(252,250,247,.88);backdrop-filter:blur(10px);border-bottom:1px solid #e3e0dd;display:flex;align-items:center;gap:14px;padding:0 28px 0 32px">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <a href="Main.dc.html" style="font-size:11.5px;color:#797067;text-decoration:none">基础数据</a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9b948c" stroke-width="1.8" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        <a href="Main.dc.html" style="font-size:11.5px;color:#797067;text-decoration:none">合作银行</a>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9b948c" stroke-width="1.8" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        <span style="font-size:11.5px;font-weight:600;color:#423d38">银行政策</span>
+        <span style="margin-left:4px;font-size:9px;font-weight:700;letter-spacing:.12em;color:#990000;background:#fff1f1;border:1px solid #f5b5b5;border-radius:4px;padding:1px 5px">RATES</span>
+      </div>
+      <div style="flex:1"></div>
+      <div style="position:relative;width:250px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9b948c" stroke-width="1.7" style="position:absolute;left:10px;top:9px" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="搜索订单、支行、信贷员" aria-label="全局搜索" style="width:100%;height:32px;padding:0 10px 0 31px;border:1px solid #e3e0dd;border-radius:8px;background:#fff;font-size:11.5px;color:#423d38;outline:none">
+      </div>
+      <button type="button" aria-label="通知" style="width:32px;height:32px;border:1px solid #e3e0dd;border-radius:8px;background:#fff;color:#797067;display:inline-flex;align-items:center;justify-content:center;position:relative">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 004 0"/></svg>
+        <span style="position:absolute;top:6px;right:7px;width:5px;height:5px;border-radius:9999px;background:#cc0000"></span>
+      </button>
+      <span style="width:1px;height:20px;background:#e3e0dd"></span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="width:26px;height:26px;border-radius:9999px;background:#fde8e8;color:#990000;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">陈</span>
+        <span style="font-size:11.5px;color:#423d38">陈知行</span>
+      </div>
+    </header>
+
+    <main style="width:100%;max-width:1400px;margin:0 auto;padding:24px 32px 40px;box-sizing:border-box">
+
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div style="min-width:0">
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#990000">POLICY RATES</div>
+          <h1 style="margin:6px 0 0;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em">银行政策：返点与奖励</h1>
+          <p style="margin:7px 0 0;font-size:12px;line-height:1.7;color:#797067;max-width:720px">一家银行机构一行，直接维护对公、对私、对公补贴返点与阶段性奖励。执行时间之后的签单按本行口径结算。</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding-top:14px">
+          <button type="button" class="btn-ghost">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
+            导出表格
+          </button>
+          <a class="btn-primary" href="PolicyForm.dc.html">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            新增政策
+          </a>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:stretch;border:1px solid #e3e0dd;border-radius:10px;background:#fff;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden">
+        <div style="flex:1;min-width:0;padding:11px 16px">
+          <div style="font-size:9.5px;color:#797067">对公返点</div>
+          <div style="display:flex;align-items:baseline;gap:5px;margin-top:3px"><span style="font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">4</span><span style="font-size:10px;color:#797067">家 · 最高</span><span style="font-size:12px;font-weight:700;color:#990000;font-variant-numeric:tabular-nums">6.5‰</span></div>
+        </div>
+        <div style="width:1px;background:#edebe9"></div>
+        <div style="flex:1;min-width:0;padding:11px 16px">
+          <div style="font-size:9.5px;color:#797067">对私返点</div>
+          <div style="display:flex;align-items:baseline;gap:5px;margin-top:3px"><span style="font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">2</span><span style="font-size:10px;color:#797067">家 · 最高</span><span style="font-size:12px;font-weight:700;color:#990000;font-variant-numeric:tabular-nums">7.5‰</span></div>
+        </div>
+        <div style="width:1px;background:#edebe9"></div>
+        <div style="flex:1;min-width:0;padding:11px 16px">
+          <div style="font-size:9.5px;color:#797067">对公补贴</div>
+          <div style="display:flex;align-items:baseline;gap:5px;margin-top:3px"><span style="font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">1</span><span style="font-size:10px;color:#797067">家 · 中信银行总行</span><span style="font-size:12px;font-weight:700;color:#990000;font-variant-numeric:tabular-nums">1‰</span></div>
+        </div>
+        <div style="width:1px;background:#edebe9"></div>
+        <div style="flex:1;min-width:0;padding:11px 16px">
+          <div style="font-size:9.5px;color:#797067">阶段性 / 开门红奖励</div>
+          <div style="display:flex;align-items:baseline;gap:5px;margin-top:3px"><span style="font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums">8</span><span style="font-size:10px;color:#797067">家 · 金额以元计</span></div>
+        </div>
+      </div>
+
+      <section class="card" style="margin-top:14px;overflow:hidden" aria-label="银行政策台账">
+        <div style="padding:13px 16px;border-bottom:1px solid #edebe9;display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+          <h2 style="margin:0;font-size:13px;font-weight:700">政策台账</h2>
+          <span style="font-size:10px;font-weight:600;color:#797067;background:#f3f4f6;border-radius:9999px;padding:1px 7px;font-variant-numeric:tabular-nums">9</span>
+          <span style="font-size:10.5px;color:#797067;margin-left:2px">返点单位千分之（‰），奖励金额为元</span>
+          <span style="margin-left:auto;font-size:10px;color:#9b948c">最近核对 12-04 · 陈知行</span>
+        </div>
+
+        <div style="padding:10px 16px;border-bottom:1px solid #edebe9;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="position:relative;width:260px;flex:none">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9b948c" stroke-width="1.8" style="position:absolute;left:9px;top:8px" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>
+            <input type="search" placeholder="银行 / 机构 / 奖励内容" aria-label="搜索政策" onInput="{{ onSearch }}" style="width:100%;height:30px;padding:0 9px 0 28px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;font-size:11px;color:#423d38;outline:none;box-sizing:border-box">
+          </div>
+          <span style="display:inline-flex;align-items:center;gap:4px;font-size:10px;color:#797067">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            留空表示该机构无此口径
+          </span>
+          <span style="margin-left:auto;font-size:10px;color:#797067">{{ resultText }}</span>
+        </div>
+
+        <div style="overflow-x:auto">
+          <div style="min-width:1080px">
+            <div style="display:grid;grid-template-columns:minmax(140px,1fr) 70px 70px 82px minmax(190px,1.2fr) minmax(190px,1.2fr) 104px 66px 48px;column-gap:10px;align-items:center;height:38px;padding:0 16px;background:rgba(204,0,0,.05);border-bottom:1px solid #f0d6d6;font-size:10px;font-weight:600;color:#990000">
+              <span>银行 · 机构</span>
+              <span style="text-align:right">对公 <span style="font-weight:400;opacity:.7">‰</span></span>
+              <span style="text-align:right">对私 <span style="font-weight:400;opacity:.7">‰</span></span>
+              <span style="text-align:right">对公补贴 <span style="font-weight:400;opacity:.7">‰</span></span>
+              <span style="padding-left:6px">阶段性奖励</span>
+              <span style="padding-left:6px">开门红特别奖励政策</span>
+              <span>执行时间</span>
+              <span>更新</span>
+              <span style="text-align:right">操作</span>
+            </div>
+
+            <sc-for list="{{ rows }}" as="p" hint-placeholder-count="9">
+              <div class="p-row" style="display:grid;grid-template-columns:minmax(140px,1fr) 70px 70px 82px minmax(190px,1.2fr) minmax(190px,1.2fr) 104px 66px 48px;column-gap:10px;align-items:center;min-height:56px;padding:8px 16px;border-bottom:1px solid #edebe9">
+                <div style="min-width:0">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0">
+                    <span style="font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.bank }}</span>
+                    <span style="font-size:9px;font-weight:600;color:#5a534b;background:#f3f4f6;border-radius:3px;padding:0 4px;line-height:14px;flex:none">{{ p.branch }}</span>
+                  </div>
+                  <div style="font-size:9px;color:#9b948c;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.fullName }}</div>
+                </div>
+                <div style="text-align:right;font-variant-numeric:tabular-nums">
+                  <span style="font-size:13.5px;font-weight:700;color:{{ p.pubColor }}">{{ p.pub }}</span>
+                </div>
+                <div style="text-align:right;font-variant-numeric:tabular-nums">
+                  <span style="font-size:13.5px;font-weight:700;color:{{ p.priColor }}">{{ p.pri }}</span>
+                </div>
+                <div style="text-align:right;font-variant-numeric:tabular-nums">
+                  <span style="font-size:13.5px;font-weight:700;color:{{ p.subColor }}">{{ p.sub }}</span>
+                </div>
+                <div style="padding-left:6px;font-size:10.5px;line-height:1.55;color:{{ p.stageColor }}">{{ p.stage }}</div>
+                <div style="padding-left:6px;font-size:10.5px;line-height:1.55;color:{{ p.openColor }}">{{ p.opening }}</div>
+                <div style="font-size:10px;color:#423d38;line-height:1.5;font-variant-numeric:tabular-nums">{{ p.start }}<span style="color:#9b948c"> 起</span></div>
+                <div style="font-size:9px;color:#797067;line-height:1.5">{{ p.updated }}<br>{{ p.editor }}</div>
+                <span style="text-align:right"><a href="PolicyForm.dc.html" style="font-size:10px;font-weight:600;color:#990000;text-decoration:none">编辑</a></span>
+              </div>
+            </sc-for>
+
+            <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:44px 20px;text-align:center">
+                <div style="font-size:12px;font-weight:600">没有符合条件的机构</div>
+                <p style="margin:6px 0 0;font-size:11px;color:#797067">换一个银行名、机构名或奖励关键词。</p>
+                <button type="button" class="btn-ghost" onClick="{{ clearSearch }}" style="margin-top:12px;height:30px;font-size:10.5px">清除搜索</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="padding:10px 16px;border-top:1px solid #edebe9;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;color:#797067">
+          <span>{{ footerText }}</span>
+          <span>执行时间按签单确认日匹配，变更不影响已签单订单</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q: '' };
+  }
+  renderVals() {
+    const self = this;
+    const rowsData = [
+      { bank: '兴业银行', branch: '静安', fullName: '静安支行', pub: null, pri: 7.5, sub: null, stage: '元旦后放款，元旦前无费用', opening: '', start: '2026-12-01', updated: '11-28', editor: '林晚晴' },
+      { bank: '中信银行', branch: '总行', fullName: '总行营业部', pub: 6.3, pri: null, sub: 1, stage: '三季度房东开卡奖励 500 元/单', opening: '元旦后放款，对公补贴万 7', start: '2026-12-01', updated: '12-01', editor: '林晚晴' },
+      { bank: '农商银行', branch: '总营', fullName: '总行营业部', pub: 6.5, pri: 2, sub: null, stage: '', opening: '', start: '2026-12-01', updated: '11-26', editor: '沈嘉禾' },
+      { bank: '邮储银行', branch: '分营', fullName: '分行营业部', pub: 6.5, pri: null, sub: null, stage: '', opening: '元旦后放款，对私补贴千 2', start: '2026-12-01', updated: '11-25', editor: '沈嘉禾' },
+      { bank: '中国银行', branch: '黄浦', fullName: '黄浦支行', pub: null, pri: 6, sub: null, stage: '', opening: '元旦后放款', start: '2026-12-01', updated: '11-22', editor: '陈知行' },
+      { bank: '建设银行', branch: '杨浦', fullName: '杨浦支行', pub: null, pri: 6, sub: null, stage: '', opening: '元旦后放款', start: '2026-12-01', updated: '11-22', editor: '陈知行' },
+      { bank: '农业银行', branch: '徐汇', fullName: '徐汇支行', pub: null, pri: 6, sub: null, stage: '', opening: '元旦后放款', start: '2026-12-01', updated: '11-22', editor: '陈知行' },
+      { bank: '工商银行', branch: '黄浦', fullName: '黄浦支行', pub: 5.5, pri: null, sub: null, stage: '', opening: '元旦后放款，对私补贴千 1', start: '2026-12-01', updated: '11-20', editor: '林晚晴' },
+      { bank: '光大银行', branch: '宝山', fullName: '宝山支行', pub: null, pri: null, sub: null, stage: '公积金单笔 50 万以上，且随申办受理，奖励 2400 元/单', opening: '', start: '2026-10', updated: '10-08', editor: '林晚晴' }
+    ];
+    const q = (this.state.q || '').trim().toLowerCase();
+    const filtered = rowsData.filter(function (p) {
+      if (!q) return true;
+      return (p.bank + p.branch + p.fullName + p.stage + p.opening).toLowerCase().indexOf(q) >= 0;
+    });
+    function rate(v) { return v == null ? '—' : v.toFixed(1); }
+    return {
+      onSearch: function (e) { self.setState({ q: e.target.value }); },
+      clearSearch: function () { self.setState({ q: '' }); },
+      rows: filtered.map(function (p) {
+        return {
+          bank: p.bank, branch: p.branch, fullName: p.fullName,
+          pub: rate(p.pub), pri: rate(p.pri), sub: rate(p.sub),
+          pubColor: p.pub == null ? '#c4beb7' : '#423d38',
+          priColor: p.pri == null ? '#c4beb7' : '#423d38',
+          subColor: p.sub == null ? '#c4beb7' : '#423d38',
+          stage: p.stage || '—', opening: p.opening || '—',
+          stageColor: p.stage ? '#5a534b' : '#c4beb7',
+          openColor: p.opening ? '#5a534b' : '#c4beb7',
+          start: p.start, updated: p.updated, editor: p.editor
+        };
+      }),
+      empty: filtered.length === 0,
+      resultText: q ? '筛选结果 ' + filtered.length + ' 家' : '共 9 家机构',
+      footerText: q ? '筛选中 · 共 9 家机构' : '显示全部 9 家机构 · 数据来自线下政策台账'
+    };
+  }
+}
+</script>
+</body>
+</html>
