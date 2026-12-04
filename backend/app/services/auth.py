@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import Request
 from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import metrics
@@ -13,6 +14,7 @@ from app.core.errors import AppError
 from app.core.permissions import ALL_SYSTEM_PERMISSION_KEYS, ordered_scopes
 from app.core.security import (
     change_password_limiter,
+    change_phone_limiter,
     dummy_password_hash,
     generate_session_token,
     hash_password,
@@ -29,6 +31,7 @@ from app.models.session import AuthSession
 from app.models.user import User
 from app.schemas.auth import (
     ChangePasswordResponse,
+    ChangePhoneResponse,
     DepartmentRef,
     LoginResponse,
     LoginUser,
@@ -489,6 +492,53 @@ def change_password(
     )
     db.commit()
     return ChangePasswordResponse(ok=True, must_change_password=False)
+
+
+def change_phone(
+    db: Session,
+    request: Request,
+    current: CurrentUser,
+    *,
+    phone: str,
+) -> ChangePhoneResponse:
+    """本人修改联系手机号：无需验证码，重复输入由前端保证；手机号全局唯一。"""
+    limiter_key = f"change_phone:{current.id}"
+    if not change_phone_limiter.allow(
+        limiter_key,
+        settings.auth_change_password_rate_limit,
+        settings.auth_change_password_rate_window_minutes * 60,
+    ):
+        raise AppError("操作过于频繁，请稍后重试", code=42901, status_code=429)
+
+    user = db.get(User, current.id)
+    if user is None or user.status != "active":
+        raise AppError("未登录或登录已过期", code=40101, status_code=401)
+    if user.phone == phone:
+        raise AppError("新手机号不能与当前手机号相同", code=42201, status_code=422)
+    if db.scalar(select(User.id).where(User.phone == phone, User.id != user.id)) is not None:
+        raise AppError("该手机号已被使用", code=40902, status_code=409)
+
+    before_phone = mask_phone(user.phone)
+    user.phone = phone
+    record_audit(
+        db,
+        request,
+        action_code="auth.change_phone",
+        result="success",
+        actor=user,
+        object_type="user",
+        object_id=str(user.id),
+        object_name=user.name,
+        detail_summary="修改手机号",
+        before={"phone": before_phone},
+        after={"phone": mask_phone(phone)},
+    )
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AppError("该手机号已被使用", code=40902, status_code=409) from None
+    return ChangePhoneResponse(ok=True)
 
 
 def logout(db: Session, request: Request) -> None:

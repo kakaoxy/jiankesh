@@ -13,6 +13,7 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "auth.login": AuditActionMeta(label="登录", sensitive=False, module="系统管理"),
     "auth.login_failed": AuditActionMeta(label="登录失败", sensitive=False, module="系统管理"),
     "auth.change_password": AuditActionMeta(label="修改密码", sensitive=True, module="系统管理"),
+    "auth.change_phone": AuditActionMeta(label="修改手机号", sensitive=True, module="系统管理"),
     "user.create": AuditActionMeta(label="创建用户", sensitive=False, module="用户管理"),
     "user.update": AuditActionMeta(label="编辑用户", sensitive=False, module="用户管理"),
     "user.role.update": AuditActionMeta(label="修改用户角色", sensitive=True, module="用户管理"),

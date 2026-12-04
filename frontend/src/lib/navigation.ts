@@ -77,6 +77,7 @@ export function getBreadcrumb(pathname: string): { parent: string; current: stri
       if (isNavActive(pathname, item.href)) return { parent: group.label, current: item.label };
     }
   }
+  if (pathname === "/account") return { parent: "账户中心", current: "个人信息" };
   if (pathname.startsWith("/system")) return { parent: "系统管理", current: "用户与权限" };
   return { parent: "总览", current: "工作台" };
 }

@@ -10,16 +10,29 @@
   },
   "pages": [
     { "id": "login", "name": "登录入口" },
-    { "id": "access", "name": "用户与权限" }
+    { "id": "access", "name": "用户与权限" },
+    { "id": "account", "name": "账户与安全" }
   ],
   "boards": {
     "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "登录页", "page": "login", "expand": "fill" },
     "Users.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1024, "title": "用户管理", "page": "access", "expand": "fill" },
     "Roles.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1024, "title": "角色与权限", "page": "access", "expand": "fill" },
     "UserForm.dc.html": { "x": 0, "y": 1144, "w": 1440, "h": 1024, "title": "新建用户抽屉", "page": "access", "expand": "fill" },
-    "Audit.dc.html": { "x": 1520, "y": 1144, "w": 1440, "h": 1024, "title": "操作日志", "page": "access", "expand": "fill" }
+    "Audit.dc.html": { "x": 1520, "y": 1144, "w": 1440, "h": 1024, "title": "操作日志", "page": "access", "expand": "fill" },
+    "Account.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "个人信息", "page": "account", "expand": "fill", "is_interactive": true },
+    "PhoneDialog.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 900, "title": "更换手机号", "page": "account", "expand": "fill", "is_interactive": true },
+    "PasswordDialog.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 900, "title": "修改密码", "page": "account", "expand": "fill", "is_interactive": true }
   },
-  "order": ["Main.dc.html", "Users.dc.html", "Roles.dc.html", "UserForm.dc.html", "Audit.dc.html"],
+  "order": [
+    "Main.dc.html",
+    "Users.dc.html",
+    "Roles.dc.html",
+    "UserForm.dc.html",
+    "Audit.dc.html",
+    "Account.dc.html",
+    "PhoneDialog.dc.html",
+    "PasswordDialog.dc.html"
+  ],
   "notes": {},
   "designSystems": []
 }

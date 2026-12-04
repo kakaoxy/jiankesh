@@ -9,6 +9,8 @@ from app.core.db import get_db
 from app.schemas.auth import (
     ChangePasswordRequest,
     ChangePasswordResponse,
+    ChangePhoneRequest,
+    ChangePhoneResponse,
     LoginRequest,
     LoginResponse,
     LogoutResponse,
@@ -59,6 +61,16 @@ def change_password(
         current_password=payload.current_password,
         new_password=payload.new_password,
     )
+
+
+@router.patch("/me/phone", response_model=ChangePhoneResponse, summary="修改本人手机号")
+def change_phone(
+    payload: ChangePhoneRequest,
+    request: Request,
+    current: CurrentUserDep,
+    db: Annotated[Session, Depends(get_db)],
+) -> ChangePhoneResponse:
+    return auth_service.change_phone(db, request, current, phone=payload.phone)
 
 
 @router.post("/logout", response_model=LogoutResponse, summary="退出登录")

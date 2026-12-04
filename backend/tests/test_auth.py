@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.core.errors import AppError
 from app.core.security import (
     change_password_limiter,
+    change_phone_limiter,
     hash_password,
     hash_session_token,
     login_key_hash,
@@ -20,6 +21,7 @@ from app.services.auth import cleanup_expired_sessions, get_current_user
 
 ORIGIN = {"origin": "http://localhost:3000"}
 LOGIN = "/api/v1/auth/login"
+CHANGE_PHONE = "/api/v1/auth/me/phone"
 
 
 def _login(
@@ -38,6 +40,7 @@ def _login(
 @pytest.fixture(autouse=True)
 def _reset_limiter() -> None:
     change_password_limiter.reset()
+    change_phone_limiter.reset()
 
 
 def test_login_success_contract_and_cookie(client: TestClient, db: Session) -> None:
@@ -497,3 +500,58 @@ def test_health_returns_status_only(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_change_phone_success_updates_profile_and_audit(client: TestClient, db: Session) -> None:
+    _login(client)
+
+    response = client.patch(CHANGE_PHONE, json={"phone": "13900000002"}, headers=ORIGIN)
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True}
+
+    me = client.get("/api/v1/auth/me")
+    assert me.status_code == 200
+    assert me.json()["user"]["phone_masked"] == "139****0002"
+
+    user = db.get(User, 1)
+    assert user is not None
+    db.refresh(user)
+    assert user.phone == "13900000002"
+
+    audit = db.scalars(select(AuditLog).where(AuditLog.action_code == "auth.change_phone")).one()
+    assert audit.sensitive is True
+    assert audit.actor_id == 1
+    assert audit.before_json == {"phone": "138****0000"}
+    assert audit.after_json == {"phone": "139****0002"}
+    assert "13900000002" not in response.text
+    assert "13900000002" not in me.text
+
+
+def test_change_phone_rejects_invalid_same_and_duplicate(client: TestClient) -> None:
+    _login(client)
+
+    invalid = client.patch(CHANGE_PHONE, json={"phone": "123"}, headers=ORIGIN)
+    assert invalid.status_code == 422
+    assert invalid.json()["message"] == "请输入有效的 11 位手机号"
+
+    unchanged = client.patch(CHANGE_PHONE, json={"phone": "13800000000"}, headers=ORIGIN)
+    assert unchanged.status_code == 422
+    assert unchanged.json()["message"] == "新手机号不能与当前手机号相同"
+
+    duplicate = client.patch(CHANGE_PHONE, json={"phone": "13900000001"}, headers=ORIGIN)
+    assert duplicate.status_code == 409
+    assert duplicate.json()["code"] == 40902
+
+
+def test_change_phone_requires_session_and_same_origin(client: TestClient) -> None:
+    anonymous = client.patch(CHANGE_PHONE, json={"phone": "13900000002"}, headers=ORIGIN)
+    assert anonymous.status_code == 401
+
+    _login(client)
+    cross_site = client.patch(
+        CHANGE_PHONE,
+        json={"phone": "13900000002"},
+        headers={"origin": "http://evil.example"},
+    )
+    assert cross_site.status_code == 403

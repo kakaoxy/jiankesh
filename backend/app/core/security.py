@@ -119,3 +119,4 @@ class SlidingWindowRateLimiter:
 
 
 change_password_limiter = SlidingWindowRateLimiter()
+change_phone_limiter = SlidingWindowRateLimiter()

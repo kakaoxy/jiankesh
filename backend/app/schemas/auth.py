@@ -1,6 +1,11 @@
+import re
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic_core import PydanticCustomError
+
+PHONE_RULE_MESSAGE = "请输入有效的 11 位手机号"
+_PHONE_PATTERN = re.compile(r"^1[3-9]\d{9}$")
 
 
 class LoginRequest(BaseModel):
@@ -54,6 +59,22 @@ class ChangePasswordRequest(BaseModel):
 class ChangePasswordResponse(BaseModel):
     ok: bool
     must_change_password: bool
+
+
+class ChangePhoneRequest(BaseModel):
+    phone: str = Field(min_length=1, max_length=20)
+
+    @field_validator("phone")
+    @classmethod
+    def _check_phone(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not _PHONE_PATTERN.fullmatch(trimmed):
+            raise PydanticCustomError("phone_invalid", PHONE_RULE_MESSAGE)
+        return trimmed
+
+
+class ChangePhoneResponse(BaseModel):
+    ok: bool
 
 
 class LogoutResponse(BaseModel):

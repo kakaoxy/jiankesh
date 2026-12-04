@@ -21,8 +21,12 @@ type OverlayPanelProps = {
   /** 提交中：关闭按钮与 Esc 仍可触发，但提示“正在提交，请稍候”（§4.3）。 */
   submitting?: boolean;
   widthClassName?: string;
-  /** 抽屉头部左侧图标（36×36 浅红底），仅 drawer 使用。 */
+  /** 头部左侧图标（36×36 浅红底），弹窗与抽屉均可使用。 */
   icon?: React.ReactNode;
+  /** 弹窗右上角关闭按钮；抽屉始终显示。 */
+  showClose?: boolean;
+  /** 弹窗底部样式：bar 为灰底通栏（带顶边框），默认 plain。 */
+  footerVariant?: "plain" | "bar";
 };
 
 export function OverlayPanel({
@@ -37,6 +41,8 @@ export function OverlayPanel({
   submitting = false,
   widthClassName,
   icon,
+  showClose = false,
+  footerVariant = "plain",
 }: OverlayPanelProps) {
   const { toast } = useToast();
   const [discardOpen, setDiscardOpen] = React.useState(false);
@@ -95,20 +101,31 @@ export function OverlayPanel({
             <div
               className={cn(
                 variant === "modal"
-                  ? "flex flex-col gap-2"
+                  ? icon || showClose
+                    ? "flex items-start gap-3"
+                    : "flex flex-col gap-2"
                   : "flex items-start justify-between gap-4 border-b border-divider-users px-6 pt-[22px] pb-[18px]",
               )}
             >
-              <div className={cn(variant === "drawer" && "flex min-w-0 items-start gap-3")}>
-                {variant === "drawer" && icon ? (
+              <div
+                className={cn(
+                  "min-w-0",
+                  (icon || (variant === "modal" && showClose) || variant === "drawer") &&
+                    "flex flex-1 items-start gap-3",
+                )}
+              >
+                {icon ? (
                   <span
                     aria-hidden="true"
-                    className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-primary-soft-strong text-primary-text"
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-[9px] text-primary-text",
+                      variant === "drawer" ? "bg-primary-soft-strong" : "bg-primary-soft",
+                    )}
                   >
                     {icon}
                   </span>
                 ) : null}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <DialogPrimitive.Title
                     ref={titleRef}
                     id={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
@@ -135,12 +152,15 @@ export function OverlayPanel({
                   ) : null}
                 </div>
               </div>
-              {variant === "drawer" ? (
+              {variant === "drawer" || showClose ? (
                 <DialogPrimitive.Close asChild>
                   <button
                     type="button"
                     aria-label="关闭"
-                    className="mt-[2px] flex size-8 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
+                    className={cn(
+                      "mt-[2px] flex shrink-0 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus",
+                      variant === "drawer" ? "size-8" : "size-7 border border-input bg-card",
+                    )}
                   >
                     <X aria-hidden="true" className="size-4" />
                   </button>
@@ -152,7 +172,11 @@ export function OverlayPanel({
               <div
                 className={cn(
                   "flex items-center justify-end gap-2",
-                  variant === "modal" ? "mt-6" : "border-t border-divider-users px-6 py-[14px]",
+                  variant === "modal"
+                    ? footerVariant === "bar"
+                      ? "-mx-6 -mb-6 mt-6 rounded-b-[14px] border-t border-divider-users bg-background px-6 py-4"
+                      : "mt-6"
+                    : "border-t border-divider-users px-6 py-[14px]",
                 )}
               >
                 {typeof footer === "function" ? footer(() => requestClose(false)) : footer}

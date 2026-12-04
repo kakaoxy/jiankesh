@@ -50,6 +50,15 @@ export function formatAuditTime(value: string, now: Date = new Date()): string {
   return `${targetParts.year}-${targetParts.month}-${targetParts.day} ${clock}`;
 }
 
+/** 业务时间：`YYYY-MM-DD HH:mm`（Asia/Shanghai）。 */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return "—";
+  const target = new Date(value);
+  if (Number.isNaN(target.getTime())) return "—";
+  const parts = toParts(target);
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+}
+
 /** 日志详情里的完整时间：`YYYY-MM-DD HH:mm:ss`（阶段 5 §3.7）。 */
 export function formatAuditDateTime(value: string): string {
   const target = new Date(value);

@@ -106,6 +106,47 @@
         }
       }
     },
+    "/api/v1/auth/me/phone": {
+      "patch": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "修改本人手机号",
+        "operationId": "change_phone_api_v1_auth_me_phone_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePhoneRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangePhoneResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/logout": {
       "post": {
         "tags": [
@@ -2083,6 +2124,34 @@
           "must_change_password"
         ],
         "title": "ChangePasswordResponse"
+      },
+      "ChangePhoneRequest": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Phone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "title": "ChangePhoneRequest"
+      },
+      "ChangePhoneResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "title": "ChangePhoneResponse"
       },
       "DataScope": {
         "type": "string",

@@ -110,7 +110,7 @@ export function AccountMenu({
             className="flex w-full items-center gap-2 px-3 py-2 text-xs text-foreground hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none"
             onClick={() => {
               setOpen(false);
-              toast({ title: "个人信息", description: "该功能将在后续版本开放。", variant: "success" });
+              router.push("/account");
             }}
           >
             <UserRound aria-hidden="true" className="size-3.5 text-muted-foreground" />

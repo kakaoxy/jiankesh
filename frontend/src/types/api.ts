@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/me/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 修改本人手机号 */
+        patch: operations["change_phone_api_v1_auth_me_phone_patch"];
+        trace?: never;
+    };
     "/api/v1/auth/logout": {
         parameters: {
             query?: never;
@@ -659,6 +676,16 @@ export interface components {
             /** Must Change Password */
             must_change_password: boolean;
         };
+        /** ChangePhoneRequest */
+        ChangePhoneRequest: {
+            /** Phone */
+            phone: string;
+        };
+        /** ChangePhoneResponse */
+        ChangePhoneResponse: {
+            /** Ok */
+            ok: boolean;
+        };
         /**
          * DataScope
          * @enum {string}
@@ -1185,6 +1212,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangePasswordResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_phone_api_v1_auth_me_phone_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePhoneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangePhoneResponse"];
                 };
             };
             /** @description Validation Error */
