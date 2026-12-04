@@ -65,9 +65,9 @@ if [ "$AUTH_HMAC_SECRET" = "jiankesh-local-auth-hmac" ]; then
     fail "AUTH_HMAC_SECRET 不能使用开发默认值"
 fi
 
-PUBLIC_PORT="$(env_value PUBLIC_PORT "80")"
-[[ "$PUBLIC_PORT" =~ ^[0-9]+$ ]] && [ "$PUBLIC_PORT" -ge 1 ] && [ "$PUBLIC_PORT" -le 65535 ] \
-    || fail "PUBLIC_PORT 非法: $PUBLIC_PORT"
+FRONTEND_PORT="$(env_value FRONTEND_PORT "3000")"
+[[ "$FRONTEND_PORT" =~ ^[0-9]+$ ]] && [ "$FRONTEND_PORT" -ge 1 ] && [ "$FRONTEND_PORT" -le 65535 ] \
+    || fail "FRONTEND_PORT 非法: $FRONTEND_PORT"
 
 APP_ORIGIN="$(env_value APP_ORIGIN "")"
 [[ "$APP_ORIGIN" =~ ^https?:// ]] || fail "APP_ORIGIN 必须以 http:// 或 https:// 开头"
@@ -216,7 +216,7 @@ docker compose -f "$COMPOSE_FILE" up -d --force-recreate --no-build frontend \
 wait_healthy frontend "$FRONTEND_TIMEOUT"
 
 # ---------- 冒烟检查（经前端 rewrites 访问后端） ----------
-BASE_URL="http://127.0.0.1:${PUBLIC_PORT}"
+BASE_URL="http://127.0.0.1:${FRONTEND_PORT}"
 log "冒烟检查 $BASE_URL ..."
 curl -fsS --max-time 10 "$BASE_URL/api/v1/health" >/dev/null \
     || fail "经前端访问 /api/v1/health 失败"

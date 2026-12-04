@@ -1,0 +1,18 @@
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 20261203_0001, S2 用户与权限管理：认证相关表、索引与种子数据。
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0001 -> 20261203_0002, S3 用户管理：内置角色展示名对齐规格（跟单人 / 销售/报单人）。
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0002 -> 20261203_0003, S4 角色与权限：50 项业务权限字典与内置角色默认授权幂等种子。
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0003 -> 20261203_0004, S4 角色与权限：内置角色名称/描述对齐 docs/Base 与阶段 4 §3.3 画板。
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0004 -> 20261203_0005, S5 操作日志：导出任务表 audit_export_tasks。
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0005 -> 20261203_0006, backfill audit_logs module/sensitive to the S5 action dictionary
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0006 -> 20261205_0007, 合作银行模块：banks / bank_branches / bank_policy_versions / loan_officers。
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 20261205_0007 -> 20261203_0006, 合作银行模块：banks / bank_branches / bank_policy_versions / loan_officers。
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 20261203_0006 -> 20261205_0007, 合作银行模块：banks / bank_branches / bank_policy_versions / loan_officers。
+EXIT:0

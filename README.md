@@ -1,6 +1,6 @@
 # 间客权证
 
-- 域名：<https://jiankesh.com>
+- 域名：<https://jiankesh.net>
 
 间客权证（房屋交易按揭订单管理系统）面向房屋交易按揭业务：PC 管理端负责销售报单、跟单复核、支行签约、合同审批、放款与财务结算；微信小程序面向销售/报单人提供报单、订单进度、合同确认与消息通知。三端共用一套后端 API 与 OpenAPI 契约。
 
@@ -27,6 +27,7 @@
 ├── deploy-server.sh         # 生产部署：服务器端执行
 ├── scripts/gen-api.sh       # OpenAPI → 三端类型
 ├── scripts/ssh-ecs.sh       # ECS SSH 连接
+├── deploy/nginx/            # 生产 nginx（HTTP 引导 + HTTPS 反代）
 ├── docker-compose.yml       # 本地 PostgreSQL
 ├── docker-compose.prod.yml  # 生产编排（db/backend/frontend）
 └── .github/workflows/ci.yml # CI
@@ -136,11 +137,13 @@ pnpm typecheck
 
 ## 生产部署
 
-生产环境使用 `docker-compose.prod.yml` 运行 PostgreSQL、后端与前端。首版前端直接暴露 `80` 端口（未引入 nginx），后端与数据库不映射宿主端口；域名与 HTTPS 作为后续阶段。
+生产环境使用 `docker-compose.prod.yml` 运行 PostgreSQL、后端与前端。宿主机 nginx 监听 `80/443`，反向代理到前端容器 `127.0.0.1:3000`；后端与数据库不映射宿主端口。nginx 配置在 `deploy/nginx/`，证书由 Certbot 管理，步骤见 [006 域名与 HTTPS](docs/Done/006-域名与HTTPS.md)。
 
 ### 首次部署
 
-1. 在根目录 `.env` 中配置部署目标（该文件已被 gitignore）：
+1. 先在服务器完成 nginx、DNS 与证书配置，见 [006 域名与 HTTPS](docs/Done/006-域名与HTTPS.md)（前端容器只监听回环端口）。
+
+2. 在根目录 `.env` 中配置部署目标（该文件已被 gitignore）：
 
    ```bash
    DEPLOY_HOST=服务器公网IP
@@ -150,9 +153,9 @@ pnpm typecheck
    DEPLOY_PATH=/root/jiankesh
    ```
 
-2. 确认本地可用 `docker buildx`，且 SSH 私钥可免密登录服务器。
+3. 确认本地可用 `docker buildx`，且 SSH 私钥可免密登录服务器。
 
-3. 执行：
+4. 执行：
 
    ```bash
    ./deploy-local.sh
@@ -166,8 +169,9 @@ pnpm typecheck
 ./deploy-local.sh            # 构建 + 传输 + 远端部署
 SYNC_ENV=1 ./deploy-local.sh # 用本地 .env.production 覆盖服务器 .env（谨慎）
 NO_CACHE=1 ./deploy-local.sh # 不使用构建缓存
-PUBLIC_PORT=8080 ./deploy-local.sh # 仅首次生成 .env.production 时生效
 ```
+
+`FRONTEND_PORT`（默认 `3000`）只控制前端容器的宿主机回环端口，不对外暴露；公网入口固定由 nginx 的 `80/443` 承担。
 
 服务器端每次部署会先把现有数据库备份到 `backups/`（保留 7 份），再执行 `alembic upgrade head`、幂等创建初始管理员、启动服务并做健康检查。服务器上的持久化数据：
 
@@ -177,7 +181,7 @@ PUBLIC_PORT=8080 ./deploy-local.sh # 仅首次生成 .env.production 时生效
 
 ### 域名与 HTTPS
 
-`jiankesh.com` 尚未解析到目标服务器，首版通过 `http://<服务器IP>` 访问。DNS 切换与证书就绪后，需要同步修改服务器 `.env` 中的 `APP_ORIGIN`、`CORS_ORIGINS`，并设置 `COOKIE_SECURE=true`；具体步骤见 [004 生产部署](docs/Done/004-生产部署.md)。
+正式入口为 <https://jiankesh.net>（`www` 301 到裸域）。宿主机 nginx 终止 TLS，证书由 Certbot 通过 webroot 签发，`certbot.timer` 自动续期并重载 nginx。服务器 `.env` 使用 `APP_ORIGIN=https://jiankesh.net`、同源 `CORS_ORIGINS`、`COOKIE_SECURE=true`；具体步骤与验收记录见 [006 域名与 HTTPS](docs/Done/006-域名与HTTPS.md)。
 
 ## 当前状态
 

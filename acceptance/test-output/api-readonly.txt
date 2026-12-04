@@ -1,0 +1,11 @@
+A1 items 9
+A1 summary {"bank_count": 9, "district_count": 6, "pub_bank_count": 4, "max_pub_rate": "6.5", "pri_bank_count": 5, "max_pri_rate": "7.5", "officer_active_total": 24, "covered_branch_count": 8, "branch_total": 9, "updated_at": "2026-12-03T09:20:00+08:00"}
+A2 version 4 stats {'active': 3, 'left': 1, 'total': 4}
+A3 2026-11-18 -> matched 3 | 该日期适用 V3（2026-01-01 至 2026-11-30）
+A3 2026-11-30 -> matched 3 | 该日期适用 V3（2026-01-01 至 2026-11-30）
+A3 2026-12-01 -> matched 4 | 该日期适用 V4（2026-12-01 至 至今）
+Traceback (most recent call last):
+  File "<stdin>", line 11, in <module>
+AttributeError: 'NoneType' object has no attribute 'get'
+A3 2025-03-17 -> before_first next 2025-03-18 | 签单日早于首版生效日 2025-03-18
+A4 403 {"code":40301,"message":"无访问权限","request_id":"req_2c42388c2e0a4e50ba1d0e162f40df8d"}

@@ -4,7 +4,7 @@ import { ToastProvider } from "@/components/custom/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jiankesh.com"),
+  metadataBase: new URL("https://jiankesh.net"),
   title: {
     default: "间客权证",
     template: "%s | 间客权证",

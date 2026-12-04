@@ -10,7 +10,8 @@
 # 常用覆盖项：
 #   SYNC_ENV=1 ./deploy-local.sh      # 用本地 .env.production 覆盖服务器 .env
 #   NO_CACHE=1 ./deploy-local.sh      # 不使用 Docker 构建缓存
-#   PUBLIC_PORT=8080 ./deploy-local.sh
+#   FRONTEND_PORT=3000 ./deploy-local.sh
+#   DEPLOY_PUBLIC_ORIGIN=https://jiankesh.net ./deploy-local.sh # 首次生成 .env.production 时指定对外 origin
 #
 set -Eeuo pipefail
 
@@ -40,7 +41,7 @@ DEPLOY_PATH="${DEPLOY_PATH:-/root/jiankesh}"
 DEPLOY_SSH_KEY_PATH="${DEPLOY_SSH_KEY_PATH:-}"
 SYNC_ENV="${SYNC_ENV:-0}"
 NO_CACHE="${NO_CACHE:-0}"
-PUBLIC_PORT="${PUBLIC_PORT:-80}"
+FRONTEND_PORT="${FRONTEND_PORT:-3000}"
 PROD_ENV_FILE="${PROD_ENV_FILE:-$ROOT_DIR/.env.production}"
 
 [ -n "$DEPLOY_HOST" ] || fail "请在 .env 中设置 DEPLOY_HOST（服务器公网 IP）"
@@ -48,8 +49,8 @@ PROD_ENV_FILE="${PROD_ENV_FILE:-$ROOT_DIR/.env.production}"
 [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || fail "DEPLOY_USER 含非法字符: $DEPLOY_USER"
 [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]] || fail "DEPLOY_PORT 必须是数字: $DEPLOY_PORT"
 [[ "$DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]] || fail "DEPLOY_PATH 必须是不含空格的绝对路径: $DEPLOY_PATH"
-[[ "$PUBLIC_PORT" =~ ^[0-9]+$ ]] && [ "$PUBLIC_PORT" -ge 1 ] && [ "$PUBLIC_PORT" -le 65535 ] \
-    || fail "PUBLIC_PORT 非法: $PUBLIC_PORT"
+[[ "$FRONTEND_PORT" =~ ^[0-9]+$ ]] && [ "$FRONTEND_PORT" -ge 1 ] && [ "$FRONTEND_PORT" -le 65535 ] \
+    || fail "FRONTEND_PORT 非法: $FRONTEND_PORT"
 
 if [ -n "$DEPLOY_SSH_KEY_PATH" ]; then
     case "$DEPLOY_SSH_KEY_PATH" in
@@ -161,12 +162,15 @@ ensure_prod_env() {
 
     if [ -n "${DEPLOY_PUBLIC_ORIGIN:-}" ]; then
         origin="$DEPLOY_PUBLIC_ORIGIN"
-    elif [ "$PUBLIC_PORT" = "80" ]; then
-        origin="http://$DEPLOY_HOST"
     else
-        origin="http://$DEPLOY_HOST:$PUBLIC_PORT"
+        # 公网 80 由宿主机 nginx 承担；HTTPS 场景请显式传 DEPLOY_PUBLIC_ORIGIN
+        origin="http://$DEPLOY_HOST"
     fi
     [[ "$origin" =~ ^https?://[A-Za-z0-9.:-]+$ ]] || fail "对外 origin 非法: $origin"
+    case "$origin" in
+        https://*) cookie_secure=true ;;
+        *) cookie_secure=false ;;
+    esac
 
     admin_account="${INITIAL_ADMIN_ACCOUNT:-admin}"
     admin_name="${INITIAL_ADMIN_NAME:-管理员}"
@@ -189,13 +193,13 @@ ensure_prod_env() {
     umask 077
     {
         printf '%s\n' "# 由 deploy-local.sh 于 $(date '+%Y-%m-%d %H:%M:%S') 生成"
-        printf '%s\n' "# 含生产密钥，勿提交；域名/TLS 就绪后修改 APP_ORIGIN / CORS_ORIGINS / COOKIE_SECURE"
+        printf '%s\n' "# 含生产密钥，勿提交；APP_ORIGIN 必须与公网入口一致"
         printf '%s\n' "ENVIRONMENT=production"
         printf '%s\n' "TZ=Asia/Shanghai"
         printf 'APP_ORIGIN=%s\n' "$origin"
         printf 'CORS_ORIGINS=["%s"]\n' "$origin"
-        printf '%s\n' "COOKIE_SECURE=false"
-        printf 'PUBLIC_PORT=%s\n' "$PUBLIC_PORT"
+        printf 'COOKIE_SECURE=%s\n' "$cookie_secure"
+        printf 'FRONTEND_PORT=%s\n' "$FRONTEND_PORT"
         printf '%s\n' ""
         printf '%s\n' "POSTGRES_DB=jiankesh"
         printf '%s\n' "POSTGRES_USER=jiankesh"
@@ -215,7 +219,6 @@ ensure_prod_env() {
 }
 
 ensure_prod_env
-PUBLIC_PORT="$(read_env_value "$PROD_ENV_FILE" PUBLIC_PORT "80")"
 PUBLIC_ORIGIN="$(read_env_value "$PROD_ENV_FILE" APP_ORIGIN "http://$DEPLOY_HOST")"
 PUBLIC_ORIGIN="${PUBLIC_ORIGIN%/}"
 
@@ -312,7 +315,7 @@ if command -v curl >/dev/null 2>&1; then
         log "公网访问检查通过：$PUBLIC_ORIGIN/api/v1/health"
     else
         warn "服务器本机检查已通过，但公网访问失败。"
-        warn "请检查云厂商安全组是否放行 TCP ${PUBLIC_PORT}（${DEPLOY_HOST}）。"
+        warn "请检查云厂商安全组是否放行 TCP 80/443，以及宿主机 nginx 是否运行（${DEPLOY_HOST}）。"
     fi
 fi
 

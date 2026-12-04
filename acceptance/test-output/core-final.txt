@@ -1,0 +1,69 @@
+
+Running 19 tests using 1 worker
+
+(node:84454) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 ui/core.spec.ts:24:1 › V1 名册骨架 (3.0s)
+  ✓   2 ui/core.spec.ts:37:1 › V2 列序与空值 (1.5s)
+  ✓   3 ui/core.spec.ts:58:1 › V3 中信详情 (1.3s)
+  ✓   4 ui/core.spec.ts:75:1 › V4 政策矩阵 (1.4s)
+  ✓   5 ui/core.spec.ts:99:1 › V5 信贷员名册 (1.0s)
+  ✓   6 ui/core.spec.ts:115:1 › V6 抽屉宽度与 Esc (2.5s)
+  ✓   7 ui/core.spec.ts:154:1 › V6b 银行抽屉分段切换 (1.1s)
+  ✓   8 ui/core.spec.ts:165:1 › I1 左栏筛选切换 (1.1s)
+  ✓   9 ui/core.spec.ts:177:1 › I2 搜索与空态 (1.0s)
+  ✓  10 ui/core.spec.ts:189:1 › I3 更新政策抽屉默认值 (1.1s)
+  ✓  11 ui/core.spec.ts:202:1 › I4 脏表单 Esc 放弃确认 (1.2s)
+  ✓  12 ui/core.spec.ts:217:1 › I5 键盘可达与表格横滚 (1.2s)
+  ✓  13 ui/core.spec.ts:228:1 › I6 详情页新增信贷员锁定机构 (1.4s)
+  ✓  14 ui/core.spec.ts:239:1 › I7 历史日期匹配 V3 (1.2s)
+  ✓  15 ui/core.spec.ts:248:1 › I8 建档前日期 (1.2s)
+  ✓  16 ui/core.spec.ts:257:1 › I9 离职筛选 (1.1s)
+  ✓  17 ui/core.spec.ts:268:1 › I10 座机搜索 (1.1s)
+  ✓  18 ui/core.spec.ts:278:1 › I12 抽屉 URL 刷新还原 (1.9s)
+  ✘  19 ui/core.spec.ts:291:1 › P1–P4 日期边界与 before_first (6.3s)
+
+
+  1) ui/core.spec.ts:291:1 › P1–P4 日期边界与 before_first ──────────────────────────────────────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('该日适用')
+    Expected: 2
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('该日适用') with timeout 5000ms
+      - waiting for getByText('该日适用')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      296 |   await date.fill('2026-11-18');
+      297 |   await expect(page.getByText('V3 · 历史版本')).toBeVisible();
+    > 298 |   await expect(page.getByText('该日适用')).toHaveCount(2);
+          |                                        ^
+      299 |   await expect(page.getByText('已停止').first()).toBeVisible();
+      300 |
+      301 |   await date.fill('2025-07-01');
+        at /Users/bugco/Desktop/jiankesh/acceptance/ui/core.spec.ts:298:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/core-P1–P4-日期边界与-before-first/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/core-P1–P4-日期边界与-before-first/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/core-P1–P4-日期边界与-before-first/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/core-P1–P4-日期边界与-before-first/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    ui/core.spec.ts:291:1 › P1–P4 日期边界与 before_first ───────────────────────────────────────────────
+  18 passed (32.6s)
+CORE_EXIT:1

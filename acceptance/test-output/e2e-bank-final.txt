@@ -1,0 +1,14 @@
+
+Running 6 tests using 1 worker
+
+(node:84306) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/bank-module.spec.ts:38:1 › 合作银行名册 9 行、KPI 与机构详情三个 tab (5.1s)
+  ✓  2 e2e/bank-module.spec.ts:92:1 › 更新政策抽屉显示现行值、新版号与旧版停止影响 (1.5s)
+  ✓  3 e2e/bank-module.spec.ts:109:1 › 政策版本矩阵按签单日高亮并支持切换机构与日期 (1.4s)
+  ✓  4 e2e/bank-module.spec.ts:134:1 › 信贷员名册统计、状态筛选与座机搜索 (1.7s)
+  ✓  5 e2e/bank-module.spec.ts:163:1 › 详情页新增信贷员并出现在名册 (1.7s)
+  ✓  6 e2e/bank-module.spec.ts:182:1 › 新建银行、机构并发布首个政策版本 (2.0s)
+
+  6 passed (14.9s)
+E2E_EXIT:0

@@ -1,0 +1,16 @@
+OpenAPI written to /Users/bugco/Desktop/jiankesh/backend/openapi.json
+EXPORT_EXIT:0
+
+> frontend@0.1.0 gen:api /Users/bugco/Desktop/jiankesh/frontend
+> openapi-typescript ../backend/openapi.json -o src/types/api.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi.json → src/types/api.ts [51.7ms]
+FE_EXIT:0
+
+> jiankesh-miniapp@0.1.0 gen:api /Users/bugco/Desktop/jiankesh/miniapp
+> openapi-typescript ../backend/openapi.json -o types/api.d.ts
+
+✨ openapi-typescript 7.13.0
+🚀 ../backend/openapi.json → types/api.d.ts [51.8ms]
+MP_EXIT:0

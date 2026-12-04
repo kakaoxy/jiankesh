@@ -1,0 +1,35 @@
+
+> frontend@0.1.0 test /Users/bugco/Desktop/jiankesh/frontend
+> node --experimental-strip-types --test "src/lib/*.test.ts"
+
+(node:84035) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/audit.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 筛选：空条件不写 URL，翻页与自定义范围可还原 (0.389292ms)
+✔ 筛选：URL 参数解析忽略空值与非法页码 (0.136959ms)
+✔ 日期范围：预设换算与反推一致，跨预设回退自定义 (0.894167ms)
+✔ 日期范围：闭区间天数含首尾，180 天边界 (0.055375ms)
+✔ 日期范围：统一 Asia/Shanghai 口径，UTC 日界与加减天数不偏移 (15.927375ms)
+✔ 分页：248 条 9 条一页为 28 页，末页 5 条 (0.089ms)
+✔ 分页：超过 7 页时首末常显、中段省略号 (0.083625ms)
+✔ diff：字段名用后端标签，未知键回退原始 key，敏感值为 *** (0.140875ms)
+✔ 导出轮询：完成/失败/超时三分支 (0.089208ms)
+(node:84036) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/return-to.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ returnTo：保留合法站内路径、查询串与锚点 (0.876291ms)
+✔ returnTo：拒绝外部地址、协议相对地址与反斜杠 (0.092125ms)
+✔ returnTo：拒绝 TAB/换行等 C0 控制字符绕过 (0.056459ms)
+✔ returnTo：循环解码最多 3 次，覆盖多重编码绕过 (0.044875ms)
+✔ returnTo：非法百分号编码回退首页 (0.046042ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.970875
+TEST_EXIT:0
