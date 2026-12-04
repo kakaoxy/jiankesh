@@ -62,7 +62,8 @@ def _optional_text(value: object, maximum: int) -> object:
 def _serialize_decimal(value: Decimal | None) -> str | None:
     if value is None:
         return None
-    return str(value.normalize())
+    # normalize() 会把 10/20/30 变成 1E+1/2E+1/3E+1；转普通十进制字符串再交给前端。
+    return format(value.normalize(), "f")
 
 
 class BankCreate(BaseModel):

@@ -50,6 +50,7 @@ export function OfficerDrawer({
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [team, setTeam] = React.useState<Officer[]>([]);
   const [teamLoading, setTeamLoading] = React.useState(false);
+  const [teamError, setTeamError] = React.useState(false);
   const editing = mode === "edit";
 
   const form = useForm<OfficerFormValues>({
@@ -94,13 +95,17 @@ export function OfficerDrawer({
       return;
     }
     let cancelled = false;
+    setTeamError(false);
     setTeamLoading(true);
     fetchLoanOfficers({ branch_id: branchId, page_size: 100, status: "all" })
       .then((response) => {
         if (!cancelled) setTeam(response.items);
       })
       .catch(() => {
-        if (!cancelled) setTeam([]);
+        if (!cancelled) {
+          setTeam([]);
+          setTeamError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setTeamLoading(false);
@@ -170,12 +175,12 @@ export function OfficerDrawer({
       description="信贷员按银行机构建档，报单时选择对接人；离职只停止新配单，历史订单保持原归属。"
       submitting={submitting}
       dirty={form.formState.isDirty}
-      footer={
+      footer={(requestClose) => (
         <>
           <p className="mr-auto max-w-[250px] text-[9.5px] leading-relaxed text-text-faint">
             同一机构内手机号不可重复；离职日用于历史订单追溯，不改动既有归属。
           </p>
-          <ActionButton variant="secondary" onClick={onClose} disabled={submitting}>
+          <ActionButton variant="secondary" onClick={requestClose} disabled={submitting}>
             取消
           </ActionButton>
           <ActionButton type="submit" form="officer-form" disabled={submitting}>
@@ -183,7 +188,7 @@ export function OfficerDrawer({
             {submitting ? "保存中…" : editing ? "保存修改" : "保存信贷员"}
           </ActionButton>
         </>
-      }
+      )}
     >
       <p className="mb-1 text-[9px] font-semibold tracking-[0.16em] text-primary-text uppercase">
         {editing ? "LOAN OFFICER · EDIT" : "LOAN OFFICER · NEW"}
@@ -302,7 +307,7 @@ export function OfficerDrawer({
             >
               <Input
                 id="officer-phone"
-                placeholder="如：021-6258 3012"
+                placeholder="如：021-0000 0001"
                 aria-invalid={Boolean(form.formState.errors.phone)}
                 {...form.register("phone")}
               />
@@ -388,6 +393,10 @@ export function OfficerDrawer({
           />
           {teamLoading ? (
             <p className="py-2 text-[10px] text-muted-foreground">正在加载团队…</p>
+          ) : teamError ? (
+            <p className="py-2 text-[10px] text-destructive">
+              该机构信贷员加载失败，暂不能判断是否重名。
+            </p>
           ) : team.length === 0 ? (
             <p className="py-2 text-[10px] text-muted-foreground">该机构暂无信贷员，保存后成为第一位。</p>
           ) : (

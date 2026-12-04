@@ -14,7 +14,7 @@ COMPOSE_FILE="docker-compose.prod.yml"
 ENV_FILE=".env"
 HEALTH_TIMEOUT=180
 DB_TIMEOUT=90
-FRONTEND_TIMEOUT=90
+FRONTEND_TIMEOUT=180
 BACKUP_DIR="$PROJECT_DIR/backups"
 BACKUP_RETENTION=7
 LATEST_BACKUP=""
@@ -28,6 +28,12 @@ NC='\033[0m'
 log()  { echo -e "${GREEN}[server]${NC} $*"; }
 warn() { echo -e "${YELLOW}[server]${NC} $*" >&2; }
 fail() { echo -e "${RED}[server]${NC} $*" >&2; exit 1; }
+
+# 失败时也清理上传的镜像包，避免残留几十/几百 MB 占满小磁盘。
+trap 'rm -f "$PROJECT_DIR"/jiankesh-*.tar.gz' EXIT
+# 同一时间只允许一个部署流程（迁移 + 重建容器不能交错）。
+exec 9>"$PROJECT_DIR/.deploy.lock"
+flock -n 9 || fail "已有部署正在进行（$PROJECT_DIR/.deploy.lock）"
 
 umask 077
 
@@ -57,6 +63,12 @@ for key in POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD AUTH_HMAC_SECRET APP_ORIG
     value="$(env_value "$key" "")"
     [ -n "$value" ] || fail "$ENV_FILE 缺少 $key"
     [ "$value" != "CHANGE_ME" ] || fail "$ENV_FILE 中 $key 仍是 CHANGE_ME"
+done
+
+# 密码会被原样拼进 DATABASE_URL，限制字符集避免 @ : / % 等破坏连接串。
+for key in POSTGRES_USER POSTGRES_PASSWORD; do
+    value="$(env_value "$key" "")"
+    [[ "$value" =~ ^[A-Za-z0-9._~-]+$ ]] || fail "$key 只能包含字母、数字和 . _ ~ -"
 done
 
 AUTH_HMAC_SECRET="$(env_value AUTH_HMAC_SECRET "")"

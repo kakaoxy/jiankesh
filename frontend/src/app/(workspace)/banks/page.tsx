@@ -35,14 +35,22 @@ export default async function BanksPage({
 }) {
   const session = await getCurrentUser();
   if (!session) redirect("/login?returnTo=/banks");
-  if (!session.user.permissions.includes("bank.branch.view")) return <ForbiddenState />;
+  if (
+    !session.user.permissions.includes("bank.branch.view") ||
+    !session.user.permissions.includes("bank.policy.view")
+  ) {
+    return <ForbiddenState />;
+  }
 
   const params = await searchParams;
   const drawerParam = first(params, "drawer") as BanksDrawerKind;
   const drawer = DRAWERS.has(drawerParam) ? drawerParam : null;
   const drawerId = parseId(first(params, "id"));
   const bankId = parseId(first(params, "bank_id"));
-  const branchId = parseId(first(params, "branch_id")) ?? drawerId;
+  // drawer=bank 的 id 是银行 ID，不能当作机构 ID 预选。
+  const branchId =
+    parseId(first(params, "branch_id")) ??
+    (drawer && drawer !== "bank" ? drawerId : null);
 
   // 只读页面数据并行获取；抽屉预填所需的机构详情按需追加同一批请求。
   const [roster, editBranch] = await Promise.all([

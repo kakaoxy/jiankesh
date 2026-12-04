@@ -35,13 +35,14 @@ def _clauses(filters: LoanOfficerFilter, *, include_status: bool = True) -> list
     if include_status and filters.status != "all":
         clauses.append(LoanOfficer.status == filters.status)
     if filters.q:
-        pattern = f"%{filters.q}%"
+        escaped = filters.q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
         clauses.append(
             or_(
-                LoanOfficer.name.ilike(pattern),
-                LoanOfficer.phone.ilike(pattern),
-                LoanOfficer.other_contact.ilike(pattern),
-                BankBranch.name.ilike(pattern),
+                LoanOfficer.name.ilike(pattern, escape="\\"),
+                LoanOfficer.phone.ilike(pattern, escape="\\"),
+                LoanOfficer.other_contact.ilike(pattern, escape="\\"),
+                BankBranch.name.ilike(pattern, escape="\\"),
             )
         )
     return clauses
@@ -129,10 +130,9 @@ def officer_stats(db: Session, filters: LoanOfficerFilter) -> LoanOfficerStats:
     left = sum(1 for status, *_ in rows if status == "left")
     covered = {branch_id for status, branch_id, *_ in rows if status == "active"}
     today = today_shanghai()
+    # 口径为“created_at 落在当前自然月”，不限制状态（002 §6.13）。
     month_added = sum(
-        1
-        for status, _branch_id, created_at, _phone in rows
-        if status == "active" and _in_month(created_at, today)
+        1 for _status, _branch_id, created_at, _phone in rows if _in_month(created_at, today)
     )
     with_phone = sum(1 for *_rest, phone in rows if phone)
     total = len(rows)

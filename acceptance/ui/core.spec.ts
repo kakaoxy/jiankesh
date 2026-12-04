@@ -272,7 +272,7 @@ test('I10 座机搜索', async ({ page }) => {
   await search.press('Enter');
   await expect(page).toHaveURL(/q=021/);
   await expect(page.getByText('顾一帆')).toBeVisible();
-  await expect(page.getByText('021-6258 3012')).toBeVisible();
+  await expect(page.getByText('021-0000 0001')).toBeVisible();
 });
 
 test('I12 抽屉 URL 刷新还原', async ({ page }) => {

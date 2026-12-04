@@ -37,7 +37,7 @@ def main() -> int:
     # D2 机构字段
     branch = client.get("/api/v1/banks/branches/2").json()
     check("D2 建档 2025-03-18 林晚晴", branch["created_at"].startswith("2025-03-18") and branch["created_by_name"] == "林晚晴")
-    check("D2 联系电话", branch["phone"] == "021-63215500")
+    check("D2 联系电话", branch["phone"] == "021-00000002")
     check("D2 对接 王敏", branch["contact_department"] == "零售信贷部" and branch["contact_name"] == "王敏")
     check("D2 现行 V4", branch["current_policy"]["version_no"] == 4)
 

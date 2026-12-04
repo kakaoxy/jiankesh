@@ -214,6 +214,35 @@ def department_subtree_ids(db: Session, department_id: int) -> set[int]:
     return {row[0] for row in rows}
 
 
+def assert_user_in_scope(db: Session, current: CurrentUser, user: User) -> None:
+    """写操作的数据范围校验：与列表/详情共用同一套 all/department/self 口径。"""
+    if user.id == current.id:
+        return
+    target_codes = {role.code for role in _roles_map(db, [user.id]).get(user.id, [])}
+    if "admin" in target_codes and "admin" not in current.role_codes:
+        raise AppError("无权操作管理员账号", code=40301, status_code=403)
+    if "all" in current.effective_scopes:
+        return
+    if (
+        "department" in current.effective_scopes
+        and user.department_id is not None
+        and user.department_id in department_subtree_ids(db, current.department_id)
+    ):
+        return
+    raise AppError("无权操作该用户", code=40301, status_code=403)
+
+
+def assert_department_in_scope(db: Session, current: CurrentUser, department_id: int) -> None:
+    """新建用户时也只能落在自己的数据范围内。"""
+    if "all" in current.effective_scopes:
+        return
+    if "department" in current.effective_scopes and department_id in department_subtree_ids(
+        db, current.department_id
+    ):
+        return
+    raise AppError("无权在该部门下创建用户", code=40301, status_code=403)
+
+
 def _apply_scope_filter(
     db: Session, query: Select, current_scopes: list[str], current_department: int
 ):

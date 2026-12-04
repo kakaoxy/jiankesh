@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog
+from app.models import AuditLog, RolePermission
 
 BANKS = "/api/v1/banks"
 ROSTER = "/api/v1/banks/roster"
@@ -81,7 +81,7 @@ def test_branch_detail_returns_current_version_and_stats(
     body = response.json()
 
     assert body["bank"]["name"] == "中信银行"
-    assert body["phone"] == "021-63215500"
+    assert body["phone"] == "021-00000002"
     assert body["created_by_name"] == "林晚晴"
     assert body["policy_version_count"] == 4
     assert body["current_policy"]["version_no"] == 4
@@ -145,12 +145,12 @@ def test_create_branch_duplicate_and_phone_canonical(client: TestClient, bank_en
         "level": "branch",
         "city": "上海",
         "district": "徐汇",
-        "phone": "021 6321 5500",
+        "phone": "021-0000 0002",
     }
     response = client.post(f"{BANKS}/branches", json=payload)
     assert response.status_code == 201, response.text
     body = response.json()
-    assert body["phone"] == "021-63215500"
+    assert body["phone"] == "021-00000002"
     assert body["sort_order"] == 3
 
     response = client.post(
@@ -172,17 +172,26 @@ def test_update_bank_and_branch(client: TestClient, bank_env: Session) -> None:
     assert response.json()["remark"] == "重点维护"
 
     response = client.patch(
-        f"{BANKS}/branches/1", json={"contact_name": "王敏", "phone": "021-62583013"}
+        f"{BANKS}/branches/1", json={"contact_name": "王敏", "phone": "021-00000013"}
     )
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["contact_name"] == "王敏"
-    assert body["phone"] == "021-62583013"
+    assert body["phone"] == "021-00000013"
 
     logs = bank_env.scalars(
         select(AuditLog).where(AuditLog.action_code == "bank.branch.update")
     ).all()
     assert len(logs) >= 2
+
+
+def test_roster_requires_both_view_permissions(client: TestClient, bank_env: Session) -> None:
+    login(client, "admin", "Admin@12345")
+    bank_env.query(RolePermission).filter_by(role_id=1, permission_key="bank.policy.view").delete()
+    bank_env.commit()
+    response = client.get(ROSTER)
+    assert response.status_code == 403
+    assert response.json()["code"] == 40301
 
 
 def test_bank_permissions_reject_viewer(client: TestClient, bank_env: Session) -> None:

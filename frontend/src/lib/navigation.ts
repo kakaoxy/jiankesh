@@ -20,6 +20,8 @@ export type NavItem = {
   badge?: "users" | "roles";
   /** 有该权限码时才在侧栏显示；未设置表示所有登录用户可见。 */
   permission?: string;
+  /** 需要同时具备的权限码（与 permission 二选一）。 */
+  permissions?: string[];
 };
 
 export type NavGroup = {
@@ -48,7 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: "合作银行",
         href: "/banks",
         icon: "banks",
-        permission: "bank.branch.view",
+        permissions: ["bank.branch.view", "bank.policy.view"],
       },
       {
         label: "信贷员名册",

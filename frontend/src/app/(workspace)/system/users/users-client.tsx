@@ -40,6 +40,10 @@ export type UsersPageData = {
   demo: boolean;
   /** 刷新后按地址栏还原抽屉（§4.1 `?drawer=create` / `?drawer=edit&id=`）。 */
   initialDrawer: "create" | { mode: "edit"; id: number } | null;
+  /** 深链编辑的用户可能不在当前分页，由服务端单独取回。 */
+  initialDrawerUser?: UserResponse | null;
+  /** 部门/角色字典失败时，新建用户表单无法选择必填项。 */
+  lookupsFailed: boolean;
 };
 
 type DrawerState = { mode: "create" } | { mode: "edit"; user: UserResponse } | null;
@@ -70,7 +74,10 @@ export function UsersClient(props: UsersPageData) {
     const initial = props.initialDrawer;
     if (initial === "create") return { mode: "create" };
     if (initial !== null) {
-      const target = props.users.find((user) => user.id === initial.id);
+      const target =
+        props.initialDrawerUser?.id === initial.id
+          ? props.initialDrawerUser
+          : props.users.find((user) => user.id === initial.id);
       return target ? { mode: "edit", user: target } : null;
     }
     return null;
@@ -220,7 +227,7 @@ export function UsersClient(props: UsersPageData) {
               </ActionButton>
             ) : null}
             {effectivePermissions.create ? (
-              <ActionButton onClick={openCreate}>
+              <ActionButton onClick={openCreate} disabled={props.lookupsFailed}>
                 <Plus aria-hidden="true" />
                 新建用户
               </ActionButton>
@@ -228,6 +235,15 @@ export function UsersClient(props: UsersPageData) {
           </>
         }
       />
+
+      {props.lookupsFailed ? (
+        <div
+          role="alert"
+          className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[10.5px] text-primary-text"
+        >
+          部门或角色字典加载失败，新建用户暂不可用；请刷新页面重试。
+        </div>
+      ) : null}
 
       <UserStats stats={props.stats} loading={isPending && props.stats === null} />
 

@@ -21,10 +21,1175 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 登录 */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 修改密码 */
+        post: operations["change_password_api_v1_auth_change_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 修改本人手机号 */
+        patch: operations["change_phone_api_v1_auth_me_phone_patch"];
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 退出登录 */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 当前登录用户 */
+        get: operations["me_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户统计 */
+        get: operations["read_user_stats_api_v1_users_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户列表 */
+        get: operations["read_users_api_v1_users_get"];
+        put?: never;
+        /** 新建用户 */
+        post: operations["create_user_api_v1_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 导出用户名单 */
+        post: operations["export_users_api_v1_users_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 用户详情 */
+        get: operations["read_user_api_v1_users__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** 编辑用户 */
+        patch: operations["update_user_api_v1_users__user_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 替换用户角色 */
+        put: operations["update_user_roles_api_v1_users__user_id__roles_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 停用用户 */
+        post: operations["disable_user_api_v1_users__user_id__disable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 启用用户 */
+        post: operations["enable_user_api_v1_users__user_id__enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{user_id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 重置密码 */
+        post: operations["reset_password_api_v1_users__user_id__reset_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 部门列表 */
+        get: operations["read_departments_api_v1_departments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 业务权限字典 */
+        get: operations["read_permissions_api_v1_permissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色列表（scope=assignable 返回分配用轻量列表） */
+        get: operations["read_roles_api_v1_roles_get"];
+        put?: never;
+        /** 新建角色 */
+        post: operations["create_role_api_v1_roles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色详情 */
+        get: operations["read_role_api_v1_roles__role_id__get"];
+        put?: never;
+        post?: never;
+        /** 删除角色 */
+        delete: operations["delete_role_api_v1_roles__role_id__delete"];
+        options?: never;
+        head?: never;
+        /** 编辑角色信息 */
+        patch: operations["update_role_api_v1_roles__role_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** 保存权限与数据范围 */
+        put: operations["update_role_permissions_api_v1_roles__role_id__permissions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 角色成员 */
+        get: operations["read_role_members_api_v1_roles__role_id__members_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/roles/{role_id}/members/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 移除角色成员 */
+        delete: operations["remove_role_member_api_v1_roles__role_id__members__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志统计 */
+        get: operations["read_audit_stats_api_v1_audit_logs_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志筛选字典 */
+        get: operations["read_audit_options_api_v1_audit_logs_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 导出操作日志 */
+        post: operations["create_audit_export_api_v1_audit_logs_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询导出任务 */
+        get: operations["read_audit_export_api_v1_audit_logs_export__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/export/{task_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 下载导出文件 */
+        get: operations["download_audit_export_api_v1_audit_logs_export__task_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志列表 */
+        get: operations["read_audit_logs_api_v1_audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 操作日志详情 */
+        get: operations["read_audit_log_api_v1_audit_logs__log_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Roster */
+        get: operations["get_roster_api_v1_banks_roster_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Branch */
+        post: operations["create_branch_api_v1_banks_branches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/branches/{branch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Branch */
+        get: operations["get_branch_api_v1_banks_branches__branch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Branch */
+        patch: operations["update_branch_api_v1_banks_branches__branch_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/banks/branches/{branch_id}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Policies */
+        get: operations["get_policies_api_v1_banks_branches__branch_id__policies_get"];
+        put?: never;
+        /** Publish Policy */
+        post: operations["publish_policy_api_v1_banks_branches__branch_id__policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/branches/{branch_id}/policies/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve Policy */
+        get: operations["resolve_policy_api_v1_banks_branches__branch_id__policies_resolve_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Bank */
+        post: operations["create_bank_api_v1_banks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/{bank_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bank */
+        get: operations["get_bank_api_v1_banks__bank_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Bank */
+        patch: operations["update_bank_api_v1_banks__bank_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/loan-officers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Officers */
+        get: operations["list_officers_api_v1_loan_officers_get"];
+        put?: never;
+        /** Create Officer */
+        post: operations["create_officer_api_v1_loan_officers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loan-officers/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Officer Stats */
+        get: operations["get_officer_stats_api_v1_loan_officers_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loan-officers/{officer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Officer */
+        get: operations["get_officer_api_v1_loan_officers__officer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Officer */
+        patch: operations["update_officer_api_v1_loan_officers__officer_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AssignableRole */
+        AssignableRole: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Data Scope */
+            data_scope: string;
+        };
+        /**
+         * AuditActionOption
+         * @description 筛选下拉的动作项；文案与敏感位一律来自后端字典（§4.2）。
+         */
+        AuditActionOption: {
+            /** Code */
+            code: string;
+            /** Label */
+            label: string;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Module */
+            module: string;
+        };
+        /**
+         * AuditActor
+         * @description 操作人快照：`name` 来自写入时的 `actor_name`，`account` 关联用户实时读取。
+         */
+        AuditActor: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account */
+            account?: string | null;
+        };
+        /** AuditExportRequest */
+        AuditExportRequest: {
+            /** From */
+            from?: string | null;
+            /** To */
+            to?: string | null;
+            /** Operator */
+            operator?: string | null;
+            /** Module */
+            module?: string | null;
+            /** Action */
+            action?: string | null;
+            /** Object */
+            object?: string | null;
+        };
+        /** AuditLogDetail */
+        AuditLogDetail: {
+            /** Id */
+            id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            actor: components["schemas"]["AuditActor"] | null;
+            /** Module */
+            module: string;
+            /** Action */
+            action: string;
+            /** Action Code */
+            action_code: string;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Object Type */
+            object_type: string | null;
+            /** Object Id */
+            object_id: string | null;
+            /** Object Name */
+            object_name: string | null;
+            /** Ip */
+            ip: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "success" | "failure";
+            /** Detail Summary */
+            detail_summary: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Before Json */
+            before_json: {
+                [key: string]: unknown;
+            } | null;
+            /** After Json */
+            after_json: {
+                [key: string]: unknown;
+            } | null;
+            /** User Agent */
+            user_agent: string | null;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /** Field Labels */
+            field_labels?: {
+                [key: string]: string;
+            };
+        };
+        /** AuditLogItem */
+        AuditLogItem: {
+            /** Id */
+            id: number;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            actor: components["schemas"]["AuditActor"] | null;
+            /** Module */
+            module: string;
+            /** Action */
+            action: string;
+            /** Action Code */
+            action_code: string;
+            /** Sensitive */
+            sensitive: boolean;
+            /** Object Type */
+            object_type: string | null;
+            /** Object Id */
+            object_id: string | null;
+            /** Object Name */
+            object_name: string | null;
+            /** Ip */
+            ip: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "success" | "failure";
+            /** Detail Summary */
+            detail_summary: string | null;
+            /** Request Id */
+            request_id: string | null;
+        };
+        /** AuditLogList */
+        AuditLogList: {
+            /** Items */
+            items: components["schemas"]["AuditLogItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** AuditOptions */
+        AuditOptions: {
+            /** Modules */
+            modules: string[];
+            /** Actions */
+            actions: components["schemas"]["AuditActionOption"][];
+        };
+        /** AuditStats */
+        AuditStats: {
+            /** Today Operations */
+            today_operations: number;
+            /** Today Delta Percent */
+            today_delta_percent: number | null;
+            /** Sensitive Today */
+            sensitive_today: number;
+            /** Sensitive 7D */
+            sensitive_7d: number;
+            /** Failed Today */
+            failed_today: number;
+        };
+        /** BankBranchRef */
+        BankBranchRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** District */
+            district: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Officers Active */
+            officers_active: number;
+        };
+        /** BankCreate */
+        BankCreate: {
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BankPolicyListResponse */
+        BankPolicyListResponse: {
+            /** Items */
+            items: components["schemas"]["PolicyVersionResponse"][];
+        };
+        /** BankRef */
+        BankRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+        };
+        /** BankResponse */
+        BankResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark: string | null;
+            /** Branches */
+            branches: components["schemas"]["BankBranchRef"][];
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** BankRosterItem */
+        BankRosterItem: {
+            /** Branch Id */
+            branch_id: number;
+            /** Bank Id */
+            bank_id: number;
+            /** Bank Name */
+            bank_name: string;
+            /** Bank Short Name */
+            bank_short_name: string;
+            /**
+             * Bank Status
+             * @enum {string}
+             */
+            bank_status: "active" | "disabled";
+            /** Branch Name */
+            branch_name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** City */
+            city: string;
+            /** District */
+            district: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            /** Stage Reward */
+            stage_reward: string | null;
+            /** Stage Reward Note */
+            stage_reward_note: string | null;
+            /** Opening Reward */
+            opening_reward: string | null;
+            /** Effective From */
+            effective_from: string | null;
+            /** Officers Active */
+            officers_active: number;
+            /** Officers Left */
+            officers_left: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** BankRosterResponse */
+        BankRosterResponse: {
+            /** Items */
+            items: components["schemas"]["BankRosterItem"][];
+            summary: components["schemas"]["BankRosterSummary"];
+            /**
+             * Unassigned Banks
+             * @default []
+             */
+            unassigned_banks: components["schemas"]["BankRef"][];
+        };
+        /** BankRosterSummary */
+        BankRosterSummary: {
+            /** Bank Count */
+            bank_count: number;
+            /** District Count */
+            district_count: number;
+            /** Pub Bank Count */
+            pub_bank_count: number;
+            /** Max Pub Rate */
+            max_pub_rate: string | null;
+            /** Pri Bank Count */
+            pri_bank_count: number;
+            /** Max Pri Rate */
+            max_pri_rate: string | null;
+            /** Officer Active Total */
+            officer_active_total: number;
+            /** Covered Branch Count */
+            covered_branch_count: number;
+            /** Branch Total */
+            branch_total: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** BankUpdate */
+        BankUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Short Name */
+            short_name?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BranchCreate */
+        BranchCreate: {
+            /** Bank Id */
+            bank_id: number;
+            /** Name */
+            name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @default branch
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** City */
+            city: string;
+            /** District */
+            district: string;
+            /** Address */
+            address?: string | null;
+            /** Phone */
+            phone: string;
+            /** Contact Department */
+            contact_department?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BranchDetailResponse */
+        BranchDetailResponse: {
+            /** Id */
+            id: number;
+            bank: components["schemas"]["BankRef"];
+            /** Name */
+            name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** City */
+            city: string;
+            /** District */
+            district: string;
+            /** Address */
+            address: string | null;
+            /** Phone */
+            phone: string;
+            /** Contact Department */
+            contact_department: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark: string | null;
+            /** Sort Order */
+            sort_order: number;
+            /** Created At */
+            created_at: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
+            /** Updated At */
+            updated_at: string | null;
+            current_policy: components["schemas"]["PolicySummary"] | null;
+            /** Policy Version Count */
+            policy_version_count: number;
+            officer_stats: components["schemas"]["OfficerStats"];
+        };
+        /** BranchUpdate */
+        BranchUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Full Name */
+            full_name?: string | null;
+            /** Level */
+            level?: ("headquarters" | "branch" | "sub_branch" | "business_dept") | null;
+            /** City */
+            city?: string | null;
+            /** District */
+            district?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Contact Department */
+            contact_department?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** ChangePasswordRequest */
+        ChangePasswordRequest: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
+        };
+        /** ChangePasswordResponse */
+        ChangePasswordResponse: {
+            /** Ok */
+            ok: boolean;
+            /** Must Change Password */
+            must_change_password: boolean;
+        };
+        /** ChangePhoneRequest */
+        ChangePhoneRequest: {
+            /** Phone */
+            phone: string;
+        };
+        /** ChangePhoneResponse */
+        ChangePhoneResponse: {
+            /** Ok */
+            ok: boolean;
+        };
+        /**
+         * DataScope
+         * @enum {string}
+         */
+        DataScope: "all" | "all_orders" | "finance" | "department" | "self_store" | "self";
+        /** DepartmentItem */
+        DepartmentItem: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** DepartmentRef */
+        DepartmentRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** ExportTask */
+        ExportTask: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "processing" | "completed" | "failed";
+            /** Download Url */
+            download_url?: string | null;
+            /** Error */
+            error?: string | null;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -33,12 +1198,623 @@ export interface components {
              * @constant
              */
             status: "ok";
-            /** Service */
-            service: string;
-            /** Version */
-            version: string;
-            /** Environment */
-            environment: string;
+        };
+        /** LoanOfficerCreate */
+        LoanOfficerCreate: {
+            /** Branch Id */
+            branch_id: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Other Contact */
+            other_contact?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "left";
+            /** Leave Date */
+            leave_date?: string | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** LoanOfficerResponse */
+        LoanOfficerResponse: {
+            /** Id */
+            id: number;
+            /** Bank Id */
+            bank_id: number;
+            /** Bank Name */
+            bank_name: string;
+            /** Bank Short Name */
+            bank_short_name: string;
+            /** Branch Id */
+            branch_id: number;
+            /** Branch Name */
+            branch_name: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Other Contact */
+            other_contact: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "left";
+            /** Leave Date */
+            leave_date: string | null;
+            /** Remark */
+            remark: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** LoanOfficerStats */
+        LoanOfficerStats: {
+            /** Active Total */
+            active_total: number;
+            /** Left Total */
+            left_total: number;
+            /** Total */
+            total: number;
+            /** Covered Branch Count */
+            covered_branch_count: number;
+            /** Branch Total */
+            branch_total: number;
+            /** Month Added */
+            month_added: number;
+            /** Contact Rate */
+            contact_rate: number;
+        };
+        /** LoanOfficerUpdate */
+        LoanOfficerUpdate: {
+            /** Branch Id */
+            branch_id?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Other Contact */
+            other_contact?: string | null;
+            /** Status */
+            status?: ("active" | "left") | null;
+            /** Leave Date */
+            leave_date?: string | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Account */
+            account: string;
+            /** Password */
+            password: string;
+            /**
+             * Remember
+             * @default false
+             */
+            remember: boolean;
+        };
+        /** LoginResponse */
+        LoginResponse: {
+            user: components["schemas"]["LoginUser"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Must Change Password */
+            must_change_password: boolean;
+        };
+        /** LoginUser */
+        LoginUser: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account */
+            account: string;
+            /** Phone Masked */
+            phone_masked: string;
+            department: components["schemas"]["DepartmentRef"];
+            /** Roles */
+            roles: components["schemas"]["RoleRef"][];
+            /** Effective Scopes */
+            effective_scopes: string[];
+            /** Permissions */
+            permissions: string[];
+        };
+        /** LogoutResponse */
+        LogoutResponse: {
+            /** Ok */
+            ok: boolean;
+        };
+        /** MeResponse */
+        MeResponse: {
+            user: components["schemas"]["LoginUser"];
+            /** Must Change Password */
+            must_change_password: boolean;
+            /** Last Login At */
+            last_login_at: string | null;
+        };
+        /** OfficerStats */
+        OfficerStats: {
+            /** Active */
+            active: number;
+            /** Left */
+            left: number;
+            /** Total */
+            total: number;
+        };
+        /** PaginatedLoanOfficers */
+        PaginatedLoanOfficers: {
+            /** Items */
+            items: components["schemas"]["LoanOfficerResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** PaginatedUsers */
+        PaginatedUsers: {
+            /** Items */
+            items: components["schemas"]["UserResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * PermissionCatalog
+         * @description 50 项权限字典：矩阵渲染以此为准，前端不硬编码（§4.1）。
+         */
+        PermissionCatalog: {
+            /** Total */
+            total: number;
+            /** Applicable Total */
+            applicable_total: number;
+            /** Groups */
+            groups: components["schemas"]["PermissionGroup"][];
+        };
+        /** PermissionDefinition */
+        PermissionDefinition: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Action */
+            action: string;
+            /** Action Label */
+            action_label: string;
+            /** Applicable */
+            applicable: boolean;
+        };
+        /** PermissionGroup */
+        PermissionGroup: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Resources */
+            resources: components["schemas"]["PermissionResource"][];
+        };
+        /** PermissionResource */
+        PermissionResource: {
+            /** Resource */
+            resource: string;
+            /** Name */
+            name: string;
+            /** Group Key */
+            group_key: string;
+            /** Group Name */
+            group_name: string;
+            /** Permissions */
+            permissions: components["schemas"]["PermissionDefinition"][];
+        };
+        /** PermissionUpdate */
+        PermissionUpdate: {
+            /** Granted Keys */
+            granted_keys?: string[];
+            data_scope: components["schemas"]["DataScope"];
+        };
+        /** PolicyPublishRequest */
+        PolicyPublishRequest: {
+            /** Pub Rate */
+            pub_rate?: number | string | null;
+            /** Pri Rate */
+            pri_rate?: number | string | null;
+            /** Sub Rate */
+            sub_rate?: number | string | null;
+            /** Stage Reward */
+            stage_reward?: string | null;
+            /** Stage Reward Note */
+            stage_reward_note?: string | null;
+            /** Opening Reward */
+            opening_reward?: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Change Note */
+            change_note?: string | null;
+        };
+        /** PolicyResolveResponse */
+        PolicyResolveResponse: {
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            matched: components["schemas"]["PolicySummary"] | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "matched" | "before_first" | "no_version" | "no_policy";
+            /** Message */
+            message: string;
+            /** Version Count */
+            version_count: number;
+            /** Next Effective From */
+            next_effective_from: string | null;
+        };
+        /** PolicySummary */
+        PolicySummary: {
+            /** Id */
+            id: number;
+            /** Version No */
+            version_no: number;
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "effective" | "stopped";
+        };
+        /** PolicyVersionResponse */
+        PolicyVersionResponse: {
+            /** Id */
+            id: number;
+            /** Branch Id */
+            branch_id: number;
+            /** Version No */
+            version_no: number;
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            /** Stage Reward */
+            stage_reward: string | null;
+            /** Stage Reward Note */
+            stage_reward_note: string | null;
+            /** Opening Reward */
+            opening_reward: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "effective" | "stopped";
+            /** Order Signed Count */
+            order_signed_count?: number | null;
+            /** Change Note */
+            change_note: string | null;
+            /** Published By */
+            published_by: number | null;
+            /** Published By Name */
+            published_by_name: string | null;
+            /** Published At */
+            published_at: string | null;
+        };
+        /** RemoveMemberResponse */
+        RemoveMemberResponse: {
+            /**
+             * Ok
+             * @default true
+             */
+            ok: boolean;
+            /** Member Count */
+            member_count: number;
+        };
+        /** ResetPasswordResponse */
+        ResetPasswordResponse: {
+            /** Temporary Password */
+            temporary_password: string;
+        };
+        /** RoleCreate */
+        RoleCreate: {
+            /** Name */
+            name: string;
+            /** Code */
+            code: string;
+            /** Description */
+            description?: string | null;
+            /** @default self */
+            data_scope: components["schemas"]["DataScope"];
+            /** Copy From Role Id */
+            copy_from_role_id?: number | null;
+        };
+        /** RoleDetail */
+        RoleDetail: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Is Builtin */
+            is_builtin: boolean;
+            data_scope: components["schemas"]["DataScope"];
+            /** Member Count */
+            member_count: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: number | null;
+            /** Updated By Name */
+            updated_by_name?: string | null;
+            /** Permissions */
+            permissions: components["schemas"]["RolePermissionState"][];
+            /** Granted Count */
+            granted_count: number;
+        };
+        /** RoleListResponse */
+        RoleListResponse: {
+            /** Items */
+            items: components["schemas"]["RoleSummary"][];
+            /** Role Count */
+            role_count: number;
+            /** Member Total */
+            member_total: number;
+        };
+        /** RoleMember */
+        RoleMember: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account */
+            account: string;
+            /** Phone Masked */
+            phone_masked: string;
+            department: components["schemas"]["DepartmentRef"];
+            /** Status */
+            status: string;
+            /** Last Login At */
+            last_login_at: string | null;
+            /** Roles */
+            roles?: string[];
+        };
+        /** RoleMemberList */
+        RoleMemberList: {
+            /** Items */
+            items: components["schemas"]["RoleMember"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** RolePermissionState */
+        RolePermissionState: {
+            /** Key */
+            key: string;
+            /** Granted */
+            granted: boolean;
+            /** Applicable */
+            applicable: boolean;
+        };
+        /** RoleRef */
+        RoleRef: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Data Scope */
+            data_scope: string;
+        };
+        /** RoleSummary */
+        RoleSummary: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string | null;
+            /** Is Builtin */
+            is_builtin: boolean;
+            data_scope: components["schemas"]["DataScope"];
+            /** Member Count */
+            member_count: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Updated By */
+            updated_by: number | null;
+            /** Updated By Name */
+            updated_by_name?: string | null;
+        };
+        /**
+         * RoleUpdate
+         * @description 仅名称/描述；code 与 data_scope 走权限接口（§3.9）。
+         */
+        RoleUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+        };
+        /** UserCreate */
+        UserCreate: {
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Account */
+            account: string;
+            /** Initial Password */
+            initial_password: string;
+            /** Department Id */
+            department_id: number;
+            /** Role Ids */
+            role_ids: number[];
+            /** Remark */
+            remark?: string | null;
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+        };
+        /**
+         * UserFilter
+         * @description 列表查询与导出共用的筛选条件（阶段 3 §5.3）。
+         */
+        UserFilter: {
+            /** Q */
+            q?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Status */
+            status?: string | null;
+            /** Department */
+            department?: number | null;
+            /**
+             * Page
+             * @default 1
+             */
+            page: number;
+            /**
+             * Page Size
+             * @default 9
+             */
+            page_size: number;
+        };
+        /**
+         * UserResponse
+         * @description 用户列表/详情统一响应；手机号只返回脱敏值。
+         */
+        UserResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Account */
+            account: string;
+            /** Phone Masked */
+            phone_masked: string;
+            department: components["schemas"]["DepartmentRef"];
+            /** Roles */
+            roles: components["schemas"]["RoleRef"][];
+            /** Effective Scopes */
+            effective_scopes: string[];
+            /** Status */
+            status: string;
+            /** Last Login At */
+            last_login_at: string | null;
+            /** Remark */
+            remark: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** UserRolesUpdate */
+        UserRolesUpdate: {
+            /** Role Ids */
+            role_ids: number[];
+        };
+        /** UserStats */
+        UserStats: {
+            /** Total Users */
+            total_users: number;
+            /** Active Users */
+            active_users: number;
+            /** Disabled Users */
+            disabled_users: number;
+            /** Pending Users */
+            pending_users: number;
+        };
+        /**
+         * UserUpdate
+         * @description 不含 account/initial_password/role_ids/enabled；多传 account 由 Service 拒绝。
+         */
+        UserUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Department Id */
+            department_id?: number | null;
+            /** Remark */
+            remark?: string | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -65,6 +1841,1470 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_api_v1_auth_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_phone_api_v1_auth_me_phone_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePhoneRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangePhoneResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoutResponse"];
+                };
+            };
+        };
+    };
+    me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+        };
+    };
+    read_user_stats_api_v1_users_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserStats"];
+                };
+            };
+        };
+    };
+    read_users_api_v1_users_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                role?: string | null;
+                status?: string | null;
+                department?: number | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedUsers"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_user_api_v1_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_users_api_v1_users_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserFilter"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_user_api_v1_users__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_api_v1_users__user_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_roles_api_v1_users__user_id__roles_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRolesUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disable_user_api_v1_users__user_id__disable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enable_user_api_v1_users__user_id__enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_password_api_v1_users__user_id__reset_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_departments_api_v1_departments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepartmentItem"][];
+                };
+            };
+        };
+    };
+    read_permissions_api_v1_permissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionCatalog"];
+                };
+            };
+        };
+    };
+    read_roles_api_v1_roles_get: {
+        parameters: {
+            query?: {
+                scope?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleListResponse"] | components["schemas"]["AssignableRole"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_role_api_v1_roles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_role_api_v1_roles__role_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_role_api_v1_roles__role_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_roles__role_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_permissions_api_v1_roles__role_id__permissions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PermissionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_role_members_api_v1_roles__role_id__members_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                role_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleMemberList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_role_member_api_v1_roles__role_id__members__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: number;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveMemberResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_stats_api_v1_audit_logs_stats_get: {
+        parameters: {
+            query?: {
+                range?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_options_api_v1_audit_logs_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditOptions"];
+                };
+            };
+        };
+    };
+    create_audit_export_api_v1_audit_logs_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_export_api_v1_audit_logs_export__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_audit_export_api_v1_audit_logs_export__task_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_logs_api_v1_audit_logs_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+                operator?: string | null;
+                module?: string | null;
+                action?: string | null;
+                object?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_audit_log_api_v1_audit_logs__log_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_roster_api_v1_banks_roster_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                bank_id?: number | null;
+                staff?: "all" | "has" | "none";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankRosterResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_branch_api_v1_banks_branches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_branch_api_v1_banks_branches__branch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_branch_api_v1_banks_branches__branch_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_policies_api_v1_banks_branches__branch_id__policies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPolicyListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_policy_api_v1_banks_branches__branch_id__policies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyPublishRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyVersionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_policy_api_v1_banks_branches__branch_id__policies_resolve_get: {
+        parameters: {
+            query: {
+                sign_date: string;
+            };
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyResolveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_bank_api_v1_banks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bank_api_v1_banks__bank_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bank_api_v1_banks__bank_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_officers_api_v1_loan_officers_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                bank_id?: number | null;
+                branch_id?: number | null;
+                status?: "all" | "active" | "left";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLoanOfficers"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_officer_api_v1_loan_officers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanOfficerCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_officer_stats_api_v1_loan_officers_stats_get: {
+        parameters: {
+            query?: {
+                branch_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_officer_api_v1_loan_officers__officer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_officer_api_v1_loan_officers__officer_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanOfficerUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

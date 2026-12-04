@@ -9,7 +9,7 @@ import { Field, Input } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { useToast } from "@/components/custom/toast";
 import { ApiError, apiFetch } from "@/lib/api-client";
-import { PASSWORD_RULES, passwordIssues } from "@/lib/validation/user";
+import { PASSWORD_RULES, passwordByteLength, passwordIssues } from "@/lib/validation/user";
 import { cn } from "@/lib/utils";
 
 const STRENGTH_LABELS = ["弱", "一般", "良好", "强"] as const;
@@ -44,6 +44,10 @@ export function ChangePasswordDialog({ account }: { account: string }) {
     {
       label: PASSWORD_RULES[3],
       ok: newPassword.length > 0 && newPassword.toLowerCase() !== account.trim().toLowerCase(),
+    },
+    {
+      label: PASSWORD_RULES[4],
+      ok: newPassword.length > 0 && passwordByteLength(newPassword) <= 72,
     },
   ];
   const passedRules = ruleChecks.filter((rule) => rule.ok).length;
@@ -240,7 +244,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
                 allRulesPassed ? "text-status-production-foreground" : "text-muted-foreground",
               )}
             >
-              已满足 {passedRules}/4
+              已满足 {passedRules}/{ruleChecks.length}
             </p>
           </div>
 

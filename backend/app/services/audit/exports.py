@@ -92,6 +92,15 @@ def _export_dir() -> Path:
     return directory
 
 
+def _safe_export_path(file_path: str) -> Path | None:
+    """只允许下载/清理导出目录内的文件，防止 DB 中路径被污染后读取任意文件。"""
+    directory = _export_dir().resolve()
+    path = Path(file_path).resolve()
+    if not path.is_relative_to(directory):
+        return None
+    return path
+
+
 def _row_count(db: Session, filters: AuditFilter) -> int:
     base = filtered_query(filters)
     return db.scalar(select(func.count()).select_from(base.subquery())) or 0
@@ -267,8 +276,8 @@ def download_export(db: Session, current: CurrentUser, task_id: uuid.UUID) -> Fi
         raise AppError(MSG_EXPORT_EXPIRED, code=41001, status_code=410)
     if task.status != "completed" or not task.file_path:
         raise AppError(MSG_TASK_NOT_FOUND, code=40401, status_code=404)
-    path = Path(task.file_path)
-    if not path.is_file():
+    path = _safe_export_path(task.file_path)
+    if path is None or not path.is_file():
         raise AppError(MSG_TASK_NOT_FOUND, code=40401, status_code=404)
     return FileResponse(
         path,
@@ -288,8 +297,8 @@ def cleanup_audit_exports() -> tuple[int, int]:
         )
         for task in expired:
             if task.file_path:
-                path = Path(task.file_path)
-                if path.is_file():
+                path = _safe_export_path(task.file_path)
+                if path is not None and path.is_file():
                     path.unlink(missing_ok=True)
                     deleted_files += 1
         if expired:

@@ -48,7 +48,12 @@ export default async function BranchDetailPage({
 }) {
   const session = await getCurrentUser();
   if (!session) redirect(`/login?returnTo=/banks`);
-  if (!session.user.permissions.includes("bank.branch.view")) return <ForbiddenState />;
+  if (
+    !session.user.permissions.includes("bank.branch.view") ||
+    !session.user.permissions.includes("bank.policy.view")
+  ) {
+    return <ForbiddenState />;
+  }
 
   const { branchId: rawBranchId } = await params;
   const branchId = parseId(rawBranchId);

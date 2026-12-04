@@ -10,6 +10,23 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: jiankesh
+          POSTGRES_PASSWORD: jiankesh_ci
+          POSTGRES_DB: jiankesh_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jiankesh -d jiankesh_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # tests/conftest.py 会在这个库上 drop_all/create_all，必须指向独立测试库。
+      TEST_DATABASE_URL: postgresql+psycopg://jiankesh:jiankesh_ci@127.0.0.1:5432/jiankesh_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -20,21 +37,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest -q
       - run: uv run python scripts/export_openapi.py
-      # openapi.json 不入库：先在当前代码上重新生成，再与其做全量比对；已提交类型的漂移由 frontend/miniapp 的 gen:api + git diff 拦截。
-      - name: 校验 OpenAPI 与后端定义一致
-        run: |
-          uv run python - <<'PY'
-          import json
-          from pathlib import Path
-
-          from app.main import app
-
-          exported = json.loads(Path("openapi.json").read_text(encoding="utf-8"))
-          current = app.openapi()
-          assert current.get("paths"), "OpenAPI paths 为空"
-          assert exported == current, "openapi.json 与后端当前定义不一致"
-          print(f"OpenAPI 一致性校验通过：{len(current['paths'])} 条路径")
-          PY
+      # openapi.json 不入库：导出后作为 artifact 供前端/小程序生成类型；
+      # 漂移由下游 gen:api + git diff 拦截（同源再比对本文件无额外检查力）。
       - uses: actions/upload-artifact@v4
         with:
           name: backend-openapi
@@ -66,6 +70,7 @@ jobs:
       - run: git diff --exit-code -- src/types/api.ts
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm test
       - run: pnpm build
 
   miniapp:

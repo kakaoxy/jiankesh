@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import AuditLog
+from app.models import AuditLog, LoanOfficer
 
 OFFICERS = "/api/v1/loan-officers"
 BANKS = "/api/v1/banks"
@@ -76,7 +76,7 @@ def test_officer_detail_and_404(client: TestClient, bank_env: Session) -> None:
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["name"] == "张岚"
-    assert body["phone"] == "13801762046"
+    assert body["phone"] == "13800000001"
     assert body["bank_short_name"] == "兴业"
     assert body["branch_name"] == "静安"
     assert body["status"] == "active"
@@ -113,7 +113,7 @@ def test_create_officer_normalizes_phone_and_writes_audit(
 
 
 def test_create_officer_duplicate_phone_per_branch(client: TestClient, bank_env: Session) -> None:
-    payload = {"branch_id": 1, "name": "重复号码", "phone": "138 0176 2046"}
+    payload = {"branch_id": 1, "name": "重复号码", "phone": "138 0000 0001"}
     response = client.post(OFFICERS, json=payload)
     assert response.status_code == 409
     body = response.json()
@@ -121,7 +121,7 @@ def test_create_officer_duplicate_phone_per_branch(client: TestClient, bank_env:
 
     # 不同机构允许相同电话。
     payload["branch_id"] = 2
-    payload["phone"] = "13801762046"
+    payload["phone"] = "13800000001"
     assert client.post(OFFICERS, json=payload).status_code == 201
 
 
@@ -171,6 +171,42 @@ def test_create_officer_phone_and_leave_rules(client: TestClient, bank_env: Sess
     assert response.json()["leave_date"] is None
 
 
+def test_create_officer_on_missing_branch_uses_42216(client: TestClient, bank_env: Session) -> None:
+    response = client.post(
+        OFFICERS, json={"branch_id": 99999, "name": "无机构", "phone": "13800138006"}
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == 42216
+
+
+def test_search_wildcards_are_literal(client: TestClient, bank_env: Session) -> None:
+    assert client.get(OFFICERS, params={"q": "%"}).json()["total"] == 0
+    assert client.get(OFFICERS, params={"q": "%_"}).json()["total"] == 0
+
+
+def test_month_added_keeps_left_officers(client: TestClient, bank_env: Session) -> None:
+    before = client.get(f"{OFFICERS}/stats").json()["month_added"]
+    created = client.post(
+        OFFICERS, json={"branch_id": 2, "name": "当月离职", "phone": "13800138007"}
+    )
+    assert created.status_code == 201, created.text
+    officer_id = created.json()["id"]
+    left = client.patch(
+        f"{OFFICERS}/{officer_id}", json={"status": "left", "leave_date": "2026-12-01"}
+    )
+    assert left.status_code == 200, left.text
+    assert client.get(f"{OFFICERS}/stats").json()["month_added"] == before + 1
+
+
+def test_roster_updated_at_ignores_left_officers(client: TestClient, bank_env: Session) -> None:
+    before = client.get(f"{BANKS}/roster").json()["summary"]["updated_at"]
+    left_id = bank_env.scalar(select(LoanOfficer.id).where(LoanOfficer.status == "left"))
+    assert left_id is not None
+    response = client.patch(f"{OFFICERS}/{left_id}", json={"remark": "离职后更新"})
+    assert response.status_code == 200, response.text
+    assert client.get(f"{BANKS}/roster").json()["summary"]["updated_at"] == before
+
+
 def test_create_officer_on_disabled_branch(client: TestClient, bank_env: Session) -> None:
     response = client.patch(f"{BANKS}/branches/1", json={"status": "disabled"})
     assert response.status_code == 200
@@ -211,7 +247,7 @@ def test_update_officer_branch_and_phone_conflict(client: TestClient, bank_env: 
     assert response.status_code == 200, response.text
     assert response.json()["branch_id"] == 3
 
-    response = client.patch(f"{OFFICERS}/1", json={"phone": "13901778821", "branch_id": 3})
+    response = client.patch(f"{OFFICERS}/1", json={"phone": "13800000008", "branch_id": 3})
     assert response.status_code == 409
     body = response.json()
     assert (body["code"], body["message"]) == (40923, "该机构下已存在相同手机号")

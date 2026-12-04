@@ -143,7 +143,10 @@ export function OfficersClient({
         {
           label: "本月新增",
           value: `${stats.month_added} 人`,
-          hint: "12 月",
+          hint: `${new Intl.DateTimeFormat("zh-CN", {
+            month: "numeric",
+            timeZone: "Asia/Shanghai",
+          }).format(new Date())}`,
         },
         {
           label: "离职（历史）",

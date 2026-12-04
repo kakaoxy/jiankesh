@@ -111,7 +111,11 @@ export function PoliciesClient({
       }
       setResolved(nextResolve);
     } catch {
-      if (token === requestRef.current) setFailed(true);
+      if (token === requestRef.current) {
+        setFailed(true);
+        // 解析失败后不能继续用旧日期的 matched 展示“该日适用”。
+        setResolved(null);
+      }
     } finally {
       if (token === requestRef.current) {
         setLoadingVersions(false);
@@ -287,6 +291,19 @@ export function PoliciesClient({
               </div>
             </div>
 
+            {failed ? (
+              <div
+                role="alert"
+                className="mb-3 flex items-center justify-between gap-3 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2"
+              >
+                <p className="text-[10.5px] text-primary-text">
+                  该签单日适用政策解析失败，当前不显示“该日适用”高亮。
+                </p>
+                <ActionButton variant="secondary" onClick={retry}>
+                  重试
+                </ActionButton>
+              </div>
+            ) : null}
             {failed && !versions ? (
               <ErrorState
                 title="政策版本加载失败"

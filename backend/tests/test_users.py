@@ -248,7 +248,7 @@ def test_create_user_pending_when_disabled_switch(client: TestClient, db: Sessio
 def test_create_user_requires_admin_role_for_admin(client: TestClient, db: Session) -> None:
     _admin_ready(db)
     _new_user(db, user_id=7, name="运营甲", account="opsa", phone="13700001111", role_id=2)
-    db.add(Role(id=3, code="operations", name="运营", data_scope="all_orders"))
+    db.add(Role(id=3, code="operations", name="运营", data_scope="all"))
     db.commit()
     from app.models import RolePermission
 
@@ -631,3 +631,80 @@ def test_expired_session_cannot_access_users(client: TestClient, db: Session) ->
     db.execute(update(AuthSession).values(expires_at=datetime.now(UTC) - timedelta(hours=1)))
     db.commit()
     assert client.get(USERS).status_code == 401
+
+
+def test_department_scope_applies_to_user_writes(client: TestClient, db: Session) -> None:
+    """部门主管只能写自己子树内的用户，且不能操作管理员账号。"""
+    from app.models import Department, RolePermission
+
+    _admin_ready(db)
+    db.add_all(
+        [
+            Department(id=2, name="销售中心", parent_id=1, sort_order=2),
+            Department(id=3, name="华东分部", parent_id=2, sort_order=3),
+            Department(id=4, name="财务部", parent_id=None, sort_order=4),
+        ]
+    )
+    db.commit()
+    db.add(Role(id=20, code="dept_manager", name="部门主管", data_scope="department"))
+    db.commit()
+    db.add_all(
+        [
+            RolePermission(role_id=20, permission_key="system.user.view"),
+            RolePermission(role_id=20, permission_key="system.user.update"),
+            RolePermission(role_id=20, permission_key="system.user.disable"),
+            RolePermission(role_id=20, permission_key="system.user.reset_password"),
+        ]
+    )
+    manager = User(
+        id=30,
+        name="主管甲",
+        account="deptmgr",
+        phone="13700003333",
+        password_hash=hash_password("Member@12345"),
+        department_id=1,
+        status="active",
+        must_change_password=False,
+    )
+    child_user = User(
+        id=31,
+        name="分部员工",
+        account="childuser",
+        phone="13700004444",
+        password_hash=hash_password("Member@12345"),
+        department_id=3,
+        status="active",
+        must_change_password=False,
+    )
+    sibling_user = User(
+        id=32,
+        name="财务员工",
+        account="finuser",
+        phone="13700005555",
+        password_hash=hash_password("Member@12345"),
+        department_id=4,
+        status="active",
+        must_change_password=False,
+    )
+    db.add_all([manager, child_user, sibling_user])
+    db.flush()
+    db.add_all(
+        [
+            UserRole(user_id=30, role_id=20),
+            UserRole(user_id=31, role_id=2),
+            UserRole(user_id=32, role_id=2),
+        ]
+    )
+    db.commit()
+
+    _login(client, "deptmgr", "Member@12345")
+    # 子树内可写
+    assert client.patch(f"{USERS}/31", json={"name": "改名"}, headers=ORIGIN).status_code == 200
+    # 子树外不可写/停用/重置
+    assert client.patch(f"{USERS}/32", json={"name": "越权"}, headers=ORIGIN).status_code == 403
+    assert client.post(f"{USERS}/32/disable", headers=ORIGIN).status_code == 403
+    assert client.post(f"{USERS}/32/reset-password", headers=ORIGIN).status_code == 403
+    # 不能把子树内用户移到范围外的部门
+    assert client.patch(f"{USERS}/31", json={"department_id": 4}, headers=ORIGIN).status_code == 403
+    # 管理员账号即使落在子树内也不允许非管理员重置
+    assert client.post(f"{USERS}/1/reset-password", headers=ORIGIN).status_code == 403

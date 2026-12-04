@@ -235,7 +235,7 @@ export function BranchFormBody({
           >
             <Input
               id="branch-phone"
-              placeholder="021-6258 3012"
+              placeholder="021-0000 0001"
               aria-invalid={Boolean(form.formState.errors.phone)}
               {...form.register("phone")}
             />

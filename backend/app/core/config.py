@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,8 +32,8 @@ class Settings(BaseSettings):
     auth_login_rate_window_minutes: int = 15
     auth_change_password_rate_limit: int = 5
     auth_change_password_rate_window_minutes: int = 5
-    auth_change_phone_rate_limit: int = 5
-    auth_change_phone_rate_window_minutes: int = 5
+    auth_change_phone_rate_limit: int = Field(default=5, ge=1, le=60)
+    auth_change_phone_rate_window_minutes: int = Field(default=5, ge=1, le=60)
     auth_hmac_secret: str = "jiankesh-local-auth-hmac"
     bcrypt_cost: int = 12
 
@@ -60,6 +61,18 @@ class Settings(BaseSettings):
 
     initial_admin_name: str = "陈知行"
     initial_admin_phone: str = "13800000000"
+
+    @model_validator(mode="after")
+    def _guard_production_secrets(self) -> "Settings":
+        if self.environment != "production":
+            return self
+        if self.auth_hmac_secret == "jiankesh-local-auth-hmac" or len(self.auth_hmac_secret) < 32:
+            raise ValueError("生产环境 AUTH_HMAC_SECRET 必须是至少 32 位的随机值")
+        if not self.cookie_secure:
+            raise ValueError("生产环境 COOKIE_SECURE 必须为 true")
+        if "jiankesh_dev" in self.database_url:
+            raise ValueError("生产环境 DATABASE_URL 仍在使用开发默认口令")
+        return self
 
 
 @lru_cache

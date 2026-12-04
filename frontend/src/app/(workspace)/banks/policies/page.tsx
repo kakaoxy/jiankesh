@@ -44,7 +44,12 @@ export default async function PoliciesPage({
 }) {
   const session = await getCurrentUser();
   if (!session) redirect("/login?returnTo=/banks/policies");
-  if (!session.user.permissions.includes("bank.policy.view")) return <ForbiddenState />;
+  if (
+    !session.user.permissions.includes("bank.branch.view") ||
+    !session.user.permissions.includes("bank.policy.view")
+  ) {
+    return <ForbiddenState />;
+  }
 
   const params = await searchParams;
   const signDate = parseDate(first(params, "sign_date")) ?? todayInShanghai();

@@ -175,9 +175,10 @@ export function Sidebar({ user, permissions, userCount, roleCount }: {
 
       <nav className="app-nav-groups flex flex-col" aria-label="主导航">
         {NAV_GROUPS.map((group, groupIndex) => {
-          const visibleItems = group.items.filter(
-            (item) => !item.permission || permissions.includes(item.permission),
-          );
+          const visibleItems = group.items.filter((item) => {
+            const required = item.permissions ?? (item.permission ? [item.permission] : []);
+            return required.every((key) => permissions.includes(key));
+          });
           if (visibleItems.length === 0) return null;
           return (
             <React.Fragment key={group.label}>

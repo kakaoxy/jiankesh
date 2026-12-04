@@ -182,12 +182,19 @@ export function BankDrawer({
     } catch (error) {
       setServerError(applyApiError(error, bankForm.setError));
     } finally {
+      // 失败后复位“保存并新建机构”的意图，避免后续回车误触发。
+      continueToBranchRef.current = false;
       setSubmitting(false);
     }
   }
 
   async function onSubmitBranch(values: BranchFormValues) {
     setServerError(null);
+    if (editing && !branch) {
+      // 编辑深链的机构详情可能加载失败；此时绝不能把表单当新建提交，否则会复制机构。
+      setServerError("机构数据加载失败，请关闭抽屉后重试");
+      return;
+    }
     setSubmitting(true);
     try {
       if (editing && branch) {
@@ -249,12 +256,12 @@ export function BankDrawer({
       }
       submitting={submitting}
       dirty={bankForm.formState.isDirty || branchForm.formState.isDirty}
-      footer={
+      footer={(requestClose) => (
         <>
           <p className="mr-auto text-[9.5px] text-text-faint">
             带 <span className="text-primary">*</span> 为必填；保存后可在名册继续维护政策。
           </p>
-          <ActionButton variant="secondary" onClick={onClose} disabled={submitting}>
+          <ActionButton variant="secondary" onClick={requestClose} disabled={submitting}>
             取消
           </ActionButton>
           {!editing && currentMode === "bank" ? (
@@ -283,13 +290,17 @@ export function BankDrawer({
               </ActionButton>
             </>
           ) : (
-            <ActionButton type="submit" form="branch-form" disabled={submitting}>
+            <ActionButton
+              type="submit"
+              form="branch-form"
+              disabled={submitting || (editing && !branch)}
+            >
               <Check aria-hidden="true" />
               {submitting ? "保存中…" : editing ? "保存修改" : "保存机构"}
             </ActionButton>
           )}
         </>
-      }
+      )}
     >
       <DrawerEyebrow text={editing ? "基础数据 · BRANCH" : "基础数据 · BANK / BRANCH"} />
       {!editing ? (

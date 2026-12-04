@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -11,7 +12,6 @@ from app.services.banks.common import (
     ERR_BRANCH_DISABLED,
     ERR_LEAVE_FUTURE,
     ERR_OFFICER_NOT_FOUND,
-    branch_or_404,
     today_shanghai,
 )
 
@@ -24,7 +24,10 @@ def officer_or_404(db: Session, officer_id: int) -> LoanOfficer:
 
 
 def ensure_branch_accepts_officer(db: Session, branch_id: int) -> BankBranch:
-    branch = branch_or_404(db, branch_id)
+    # 锁住机构行：并发停用必须等本事务结束，避免 check-then-act 竞态。
+    branch = db.scalar(select(BankBranch).where(BankBranch.id == branch_id).with_for_update())
+    if branch is None:
+        raise AppError("银行机构不存在", code=42216, status_code=422)
     if branch.status != "active":
         raise AppError(ERR_BRANCH_DISABLED, code=42216, status_code=422)
     return branch

@@ -2,6 +2,7 @@
 
 from fastapi import Request
 from sqlalchemy import delete
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -26,6 +27,8 @@ from app.services.users.common import (
     _roles_map,
     _single_response,
     _user_or_404,
+    assert_department_in_scope,
+    assert_user_in_scope,
     reset_password_limiter,
 )
 
@@ -42,6 +45,7 @@ def create_user(
     _assert_account_available(db, account)
     _assert_phone_available(db, phone)
     _resolve_department(db, payload.department_id)
+    assert_department_in_scope(db, current, payload.department_id)
     roles = _resolve_roles(db, current, payload.role_ids)
     rule_error = validate_password(payload.initial_password, account)
     if rule_error:
@@ -80,7 +84,11 @@ def create_user(
             "password": "***",
         },
     )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AppError("账号或手机号已存在", code=40902, status_code=409) from None
     db.refresh(user)
     return _single_response(db, user)
 
@@ -96,6 +104,7 @@ def update_user(
     if "account" in extra:
         raise AppError("登录账号不可修改", code=42201, status_code=422)
     user = _user_or_404(db, user_id)
+    assert_user_in_scope(db, current, user)
     before: dict[str, object] = {}
     after: dict[str, object] = {}
 
@@ -116,6 +125,7 @@ def update_user(
         if user.id == current.id:
             raise AppError(MSG_SELF_ROLE_OR_DEPT, code=42201, status_code=422)
         _resolve_department(db, payload.department_id)
+        assert_department_in_scope(db, current, payload.department_id)
         before["department_id"] = user.department_id
         after["department_id"] = payload.department_id
         user.department_id = payload.department_id
@@ -142,7 +152,11 @@ def update_user(
             before=before,
             after=after,
         )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise AppError("手机号已被使用", code=40902, status_code=409) from None
     db.refresh(user)
     return _single_response(db, user)
 
@@ -161,7 +175,9 @@ def update_user_roles(
     previous = _roles_map(db, [user.id]).get(user.id, [])
     next_codes = [role.code for role in roles]
     if "admin" in [role.code for role in previous] and "admin" not in next_codes:
+        # 先保留规格 40905：非管理员摘除最后一个管理员时返回“最后一个管理员”而不是 403。
         _assert_last_admin_survives(db, removed_user_id=user.id)
+    assert_user_in_scope(db, current, user)
 
     db.execute(delete(UserRole).where(UserRole.user_id == user.id))
     db.add_all([UserRole(user_id=user.id, role_id=role.id) for role in roles])
@@ -199,10 +215,14 @@ def set_user_enabled(
             code=42201,
             status_code=422,
         )
+    if not enabled and "admin" in {
+        role.code for role in _roles_map(db, [user.id]).get(user.id, [])
+    }:
+        # 同上：最后管理员守卫的错误码优先于数据范围 403。
+        _assert_last_admin_survives(db, removed_user_id=user.id)
+    assert_user_in_scope(db, current, user)
     previous_status = user.status
     if not enabled:
-        if "admin" in [role.code for role in _roles_map(db, [user.id]).get(user.id, [])]:
-            _assert_last_admin_survives(db, removed_user_id=user.id)
         user.status = "disabled"
         _revoke_sessions(db, user.id)
     else:
@@ -238,6 +258,7 @@ def reset_user_password(
         raise AppError("操作过于频繁，请稍后重试", code=42901, status_code=429)
 
     user = _user_or_404(db, user_id)
+    assert_user_in_scope(db, current, user)
     temporary_password = _generate_temporary_password()
     user.password_hash = hash_password(temporary_password)
     user.must_change_password = True

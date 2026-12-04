@@ -192,7 +192,9 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         if policy is not None and policy.published_at > candidate:
             candidate = policy.published_at
         updated_candidates.append(candidate)
-    latest_officer = db.scalar(select(func.max(LoanOfficer.updated_at)))
+    latest_officer = db.scalar(
+        select(func.max(LoanOfficer.updated_at)).where(LoanOfficer.status == "active")
+    )
     if latest_officer is not None:
         updated_candidates.append(latest_officer)
 

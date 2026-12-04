@@ -8,6 +8,7 @@ import type {
   AssignableRole,
   DepartmentItem,
   PaginatedUsers,
+  UserResponse,
   UserStats,
 } from "@/lib/api/users";
 import { getCurrentUser } from "@/lib/session";
@@ -93,7 +94,7 @@ export default async function UsersPage({
   query.set("page_size", String(pageSize));
 
   // 四个接口互不依赖，并行取数以消除瀑布（FE-01）。
-  const [usersResult, statsResult, departmentsResult, rolesResult] = demo
+  const [usersResult, statsResult, departmentsResult, rolesResult, editUserResult] = demo
     ? [
         {
           ok: true as const,
@@ -107,12 +108,19 @@ export default async function UsersPage({
         { ok: true as const, data: MOCK_USER_STATS },
         { ok: true as const, data: MOCK_DEPARTMENTS },
         { ok: true as const, data: MOCK_ASSIGNABLE_ROLES },
+        {
+          ok: true as const,
+          data: MOCK_USERS.find((user) => user.id === drawerId) ?? null,
+        },
       ]
     : await Promise.all([
         serverGet<PaginatedUsers>(`/users?${query.toString()}`),
         serverGet<UserStats>("/users/stats"),
         serverGet<DepartmentItem[]>("/departments"),
         serverGet<AssignableRole[]>("/roles?scope=assignable"),
+        drawerParam === "edit" && Number.isFinite(drawerId)
+          ? serverGet<UserResponse>(`/users/${drawerId}`)
+          : Promise.resolve(null),
       ]);
 
   const users = usersResult.ok ? usersResult.data.items : [];
@@ -138,6 +146,8 @@ export default async function UsersPage({
         export: permissions.has("system.user.export"),
       }}
       demo={demo}
+      initialDrawerUser={editUserResult?.ok ? editUserResult.data : null}
+      lookupsFailed={!departmentsResult.ok || !rolesResult.ok}
       initialDrawer={
         drawerParam === "create"
           ? "create"

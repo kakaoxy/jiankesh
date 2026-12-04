@@ -74,8 +74,9 @@ export function BranchDetailClient({
         }
       : null);
   const timeline = versions.slice(0, 3);
-  const activeTotal = officers?.filter((item) => item.status === "active").length ?? branch.officer_stats.active;
-  const leftTotal = officers?.filter((item) => item.status === "left").length ?? branch.officer_stats.left;
+  // 列表最多取 100 人，统计必须用后端汇总值，否则大机构会少算。
+  const activeTotal = branch.officer_stats.active;
+  const leftTotal = branch.officer_stats.left;
 
   function writeDrawerParam(kind: BranchDrawerKind | null, id?: number | null) {
     const url = new URL(window.location.href);

@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
-import type { components } from "@/types/api";
+import type { components, operations } from "@/types/api";
 
 export type BankRosterItem = components["schemas"]["BankRosterItem"];
 export type BankRosterResponse = components["schemas"]["BankRosterResponse"];
@@ -15,7 +15,11 @@ export type PolicyPublishRequest = components["schemas"]["PolicyPublishRequest"]
 export type PolicyResolveResponse = components["schemas"]["PolicyResolveResponse"];
 export type BankPolicyListResponse = components["schemas"]["BankPolicyListResponse"];
 
-function toQuery(params: Record<string, string | number | null | undefined>): string {
+export type BankRosterFilter = NonNullable<
+  operations["get_roster_api_v1_banks_roster_get"]["parameters"]["query"]
+>;
+
+function toQuery(params: object): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value === null || value === undefined || value === "") continue;
@@ -25,11 +29,7 @@ function toQuery(params: Record<string, string | number | null | undefined>): st
   return query ? `?${query}` : "";
 }
 
-export function fetchRoster(params: {
-  q?: string;
-  bank_id?: number | string;
-  staff?: "all" | "has" | "none";
-} = {}): Promise<BankRosterResponse> {
+export function fetchRoster(params: BankRosterFilter = {}): Promise<BankRosterResponse> {
   return apiFetch<BankRosterResponse>(`/banks/roster${toQuery(params)}`);
 }
 

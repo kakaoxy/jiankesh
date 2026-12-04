@@ -68,9 +68,16 @@ export default async function OfficersPage({
   if (bankId) query.set("bank_id", String(bankId));
   if (branchId) query.set("branch_id", String(branchId));
 
+  // KPI 与列表使用同一组筛选（状态除外），避免同屏出现两个“总数”。
+  const statsQuery = new URLSearchParams();
+  if (q) statsQuery.set("q", q);
+  if (bankId) statsQuery.set("bank_id", String(bankId));
+  if (branchId) statsQuery.set("branch_id", String(branchId));
+  const statsUrl = `/loan-officers/stats${statsQuery.size ? `?${statsQuery.toString()}` : ""}`;
+
   // KPI、名册、机构选项与抽屉预填互不依赖，一次并行拉取（FE-01）。
   const [stats, list, roster, editOfficer] = await Promise.all([
-    serverGet<LoanOfficerStats>("/loan-officers/stats"),
+    serverGet<LoanOfficerStats>(statsUrl),
     serverGet<PaginatedLoanOfficers>(`/loan-officers?${query.toString()}`),
     serverGet<BankRosterResponse>("/banks/roster"),
     drawer === "edit" && drawerId
@@ -80,6 +87,8 @@ export default async function OfficersPage({
 
   return (
     <OfficersClient
+      // q 变化时重挂载，保证搜索框跟随 URL（前进/后退、直接改地址）。
+      key={`officers-${q}`}
       stats={stats.ok ? stats.data : null}
       list={list.ok ? list.data : null}
       listFailed={!list.ok}

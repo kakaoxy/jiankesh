@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUserDep, require_permission
+from app.api.deps import CurrentUserDep, require_all_permissions, require_permission
 from app.core.db import get_db
 from app.schemas.bank import (
     BankCreate,
@@ -28,10 +28,11 @@ router = APIRouter(tags=["banks"])
 
 DbDep = Annotated[Session, Depends(get_db)]
 
-VIEW = [Depends(require_permission("bank.branch.view"))]
+# 查看名册/详情/政策与解析按 §8.2 需同时具备两个权限键。
+VIEW = [Depends(require_all_permissions("bank.branch.view", "bank.policy.view"))]
+POLICY_VIEW = [Depends(require_all_permissions("bank.branch.view", "bank.policy.view"))]
 BRANCH_CREATE = [Depends(require_permission("bank.branch.create"))]
 BRANCH_UPDATE = [Depends(require_permission("bank.branch.update"))]
-POLICY_VIEW = [Depends(require_permission("bank.policy.view"))]
 POLICY_UPDATE = [Depends(require_permission("bank.policy.update"))]
 
 

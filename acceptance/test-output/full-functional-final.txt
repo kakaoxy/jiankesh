@@ -1,0 +1,19 @@
+
+Running 12 tests using 1 worker
+
+(node:24794) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 ui/full-functional.spec.ts:126:3 › 合作银行模块 · 全功能 › 1. 新增合作银行：必填校验、简称重复、仅保存银行 (4.4s)
+  ✓   2 ui/full-functional.spec.ts:165:3 › 合作银行模块 · 全功能 › 2. 保存并新建机构、单独新建机构 (2.2s)
+  ✓   3 ui/full-functional.spec.ts:219:3 › 合作银行模块 · 全功能 › 3. 编辑机构：地址、对接人、停用/启用 (1.8s)
+  ✓   4 ui/full-functional.spec.ts:254:3 › 合作银行模块 · 全功能 › 4. 发布首版政策与前端校验 (1.7s)
+  ✓   5 ui/full-functional.spec.ts:291:3 › 合作银行模块 · 全功能 › 5. 发布新版政策：旧版停止、按签单日解析、矩阵联动 (2.0s)
+  ✓   6 ui/full-functional.spec.ts:337:3 › 合作银行模块 · 全功能 › 6. 倒签政策被服务端拒绝 (1.5s)
+  ✓   7 ui/full-functional.spec.ts:349:3 › 合作银行模块 · 全功能 › 7. 新增信贷员与同机构手机号重复 (1.7s)
+  ✓   8 ui/full-functional.spec.ts:385:3 › 合作银行模块 · 全功能 › 8. 编辑信贷员：联系方式、离职必填、恢复在职 (1.7s)
+  ✓   9 ui/full-functional.spec.ts:432:3 › 合作银行模块 · 全功能 › 9. 信贷员筛选、分页、机构详情与政策矩阵入口 (1.9s)
+  ✓  10 ui/full-functional.spec.ts:470:3 › 合作银行模块 · 全功能 › 10. 银行 PATCH 接口（无 UI 编辑入口）落库 (772ms)
+  ✓  11 ui/full-functional.spec.ts:485:3 › 合作银行模块 · 全功能 › 11. 移动端 390px 名册无页面级横向溢出 (1.3s)
+  ✓  12 ui/full-functional.spec.ts:496:3 › 合作银行模块 · 全功能 › 12. 销售角色访问银行模块 403 (1.6s)
+
+  12 passed (23.8s)

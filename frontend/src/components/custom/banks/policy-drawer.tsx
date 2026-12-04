@@ -127,7 +127,7 @@ export function PolicyDrawer({
   }, [open, branchId]);
 
   async function onSubmit(values: PolicyFormValues) {
-    if (!branchId) return;
+    if (!branchId || loadError) return;
     setServerError(null);
     setSubmitting(true);
     try {
@@ -169,20 +169,24 @@ export function PolicyDrawer({
       description={`${bankName} · ${branchName} · 现行 ${current ? `V${current.version_no} · ${versionPeriod(current)}` : "未设置"}`}
       submitting={submitting}
       dirty={form.formState.isDirty}
-      footer={
+      footer={(requestClose) => (
         <>
           <p className="mr-auto max-w-[270px] text-[9.5px] leading-relaxed text-text-faint">
             发布后名册切到 V{nextVersionNo}，{oldImpact}。
           </p>
-          <ActionButton variant="secondary" onClick={onClose} disabled={submitting}>
+          <ActionButton variant="secondary" onClick={requestClose} disabled={submitting}>
             取消
           </ActionButton>
-          <ActionButton type="submit" form="policy-form" disabled={submitting || loading}>
+          <ActionButton
+            type="submit"
+            form="policy-form"
+            disabled={submitting || loading || !!loadError}
+          >
             <Check aria-hidden="true" />
             {submitting ? "发布中…" : "发布更新"}
           </ActionButton>
         </>
-      }
+      )}
     >
       <DrawerEyebrow text={`POLICY RATES · NEW VERSION · V${nextVersionNo}`} />
       <div className="mb-4 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10.5px] leading-relaxed text-primary-text">
@@ -217,7 +221,10 @@ export function PolicyDrawer({
       ) : null}
 
       <form id="policy-form" noValidate onSubmit={form.handleSubmit(onSubmit)}>
-        <fieldset disabled={loading} className="m-0 flex min-w-0 flex-col gap-5 border-0 p-0">
+        <fieldset
+          disabled={loading || !!loadError}
+          className="m-0 flex min-w-0 flex-col gap-5 border-0 p-0"
+        >
         <section>
           <SectionTitle index="01" title="返点（千分之）" hint="无此项留空，名册显示「—」" />
           <div className="grid grid-cols-3 gap-3">

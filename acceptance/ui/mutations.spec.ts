@@ -89,5 +89,5 @@ test('R4 审计日志与脱敏', async ({ page }) => {
   const drawer = page.getByRole('dialog');
   await expect(drawer.getByRole('heading', { name: '日志详情' })).toBeVisible();
   await expect(drawer).toContainText('******');
-  await expect(drawer).not.toContainText('136 5188 9027');
+  await expect(drawer).not.toContainText('138 0000 0004');
 });

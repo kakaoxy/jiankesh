@@ -12,6 +12,7 @@
 #   NO_CACHE=1 ./deploy-local.sh      # 不使用 Docker 构建缓存
 #   FRONTEND_PORT=3000 ./deploy-local.sh
 #   DEPLOY_PUBLIC_ORIGIN=https://jiankesh.net ./deploy-local.sh # 首次生成 .env.production 时指定对外 origin
+#   DEPLOY_STRICT_HOST_KEY_CHECKING=accept-new ./deploy-local.sh # 明确接受首次出现的主机指纹（默认 yes）
 #
 set -Eeuo pipefail
 
@@ -42,6 +43,7 @@ DEPLOY_SSH_KEY_PATH="${DEPLOY_SSH_KEY_PATH:-}"
 SYNC_ENV="${SYNC_ENV:-0}"
 NO_CACHE="${NO_CACHE:-0}"
 FRONTEND_PORT="${FRONTEND_PORT:-3000}"
+DEPLOY_STRICT_HOST_KEY_CHECKING="${DEPLOY_STRICT_HOST_KEY_CHECKING:-yes}"
 PROD_ENV_FILE="${PROD_ENV_FILE:-$ROOT_DIR/.env.production}"
 
 [ -n "$DEPLOY_HOST" ] || fail "请在 .env 中设置 DEPLOY_HOST（服务器公网 IP）"
@@ -59,18 +61,25 @@ if [ -n "$DEPLOY_SSH_KEY_PATH" ]; then
     [ -f "$DEPLOY_SSH_KEY_PATH" ] || fail "SSH 私钥不存在: $DEPLOY_SSH_KEY_PATH"
 fi
 
+# 默认严格校验主机指纹：首次部署前先人工执行 ssh-keyscan 并核对指纹。
+# 仅当明确接受首次出现的主机时才允许 accept-new。
+case "$DEPLOY_STRICT_HOST_KEY_CHECKING" in
+    yes|accept-new) ;;
+    *) fail "DEPLOY_STRICT_HOST_KEY_CHECKING 只能是 yes 或 accept-new" ;;
+esac
+
 SSH_OPTS=(
     -p "$DEPLOY_PORT"
     -o BatchMode=yes
     -o ConnectTimeout=15
     -o ServerAliveInterval=15
-    -o StrictHostKeyChecking=accept-new
+    -o StrictHostKeyChecking="$DEPLOY_STRICT_HOST_KEY_CHECKING"
 )
 SCP_OPTS=(
     -P "$DEPLOY_PORT"
     -o BatchMode=yes
     -o ConnectTimeout=15
-    -o StrictHostKeyChecking=accept-new
+    -o StrictHostKeyChecking="$DEPLOY_STRICT_HOST_KEY_CHECKING"
 )
 if [ -n "$DEPLOY_SSH_KEY_PATH" ]; then
     SSH_OPTS+=(-i "$DEPLOY_SSH_KEY_PATH" -o IdentitiesOnly=yes)
@@ -244,14 +253,18 @@ if [ "$NO_CACHE" = "1" ]; then
     log "本次构建不使用缓存"
 fi
 
-log "构建 backend 镜像（linux/amd64）..."
-docker build "${BUILD_ARGS[@]}" -t jiankesh-backend:prod ./backend \
+GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || date +%s)"
+BACKEND_TAG="jiankesh-backend:prod-${GIT_SHA}"
+FRONTEND_TAG="jiankesh-frontend:prod-${GIT_SHA}"
+
+log "构建 backend 镜像（linux/amd64，${BACKEND_TAG}）..."
+docker build "${BUILD_ARGS[@]}" -t "$BACKEND_TAG" -t jiankesh-backend:prod ./backend \
     || fail "backend 镜像构建失败"
 
-log "构建 frontend 镜像（linux/amd64）..."
+log "构建 frontend 镜像（linux/amd64，${FRONTEND_TAG}）..."
 docker build "${BUILD_ARGS[@]}" \
     --build-arg BACKEND_API_URL=http://backend:8000 \
-    -t jiankesh-frontend:prod ./frontend \
+    -t "$FRONTEND_TAG" -t jiankesh-frontend:prod ./frontend \
     || fail "frontend 镜像构建失败"
 
 # ---------- 导出镜像 ----------
@@ -263,11 +276,11 @@ cleanup() {
 trap cleanup EXIT
 
 log "导出 backend 镜像..."
-docker save jiankesh-backend:prod | gzip -1 > "$SAVE_DIR/jiankesh-backend.tar.gz" \
+docker save "$BACKEND_TAG" jiankesh-backend:prod | gzip -1 > "$SAVE_DIR/jiankesh-backend.tar.gz" \
     || fail "backend 镜像导出失败"
 
 log "导出 frontend 镜像..."
-docker save jiankesh-frontend:prod | gzip -1 > "$SAVE_DIR/jiankesh-frontend.tar.gz" \
+docker save "$FRONTEND_TAG" jiankesh-frontend:prod | gzip -1 > "$SAVE_DIR/jiankesh-frontend.tar.gz" \
     || fail "frontend 镜像导出失败"
 
 # ---------- 传输 ----------

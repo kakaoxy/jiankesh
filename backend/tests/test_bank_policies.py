@@ -167,7 +167,7 @@ def test_resolve_before_first_and_no_policy(client: TestClient, bank_env: Sessio
             "level": "branch",
             "city": "上海",
             "district": "浦东新区",
-            "phone": "021-63216666",
+            "phone": "021-00000014",
         },
     ).json()
     response = client.get(
@@ -189,7 +189,7 @@ def test_resolve_no_version_between_coverage(client: TestClient, bank_env: Sessi
             "level": "branch",
             "city": "上海",
             "district": "浦东新区",
-            "phone": "021-63216666",
+            "phone": "021-00000014",
         },
     ).json()
     bank_env.add(
@@ -228,3 +228,19 @@ def test_policy_publish_permission(client: TestClient, bank_env: Session) -> Non
     response = client.post(f"{BRANCHES}/2/policies", json=_publish_payload())
     assert response.status_code == 403
     assert response.json()["code"] == 40301
+
+
+def test_publish_serializes_round_rates_without_scientific_notation(
+    client: TestClient, bank_env: Session
+) -> None:
+    """10/20/30‰ 是合法值，不能被 Decimal.normalize() 序列化成 1E+1。"""
+    payload = _publish_payload(
+        pub_rate="10", pri_rate="20", sub_rate="30", effective_from="2026-12-16"
+    )
+    response = client.post(f"{BRANCHES}/2/policies", json=payload)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert (body["pub_rate"], body["pri_rate"], body["sub_rate"]) == ("10", "20", "30")
+
+    listing = client.get(f"{BRANCHES}/2/policies").json()["items"][0]
+    assert (listing["pub_rate"], listing["pri_rate"], listing["sub_rate"]) == ("10", "20", "30")

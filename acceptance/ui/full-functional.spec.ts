@@ -182,7 +182,7 @@ test.describe("合作银行模块 · 全功能", () => {
     await panel.locator("#branch-level").selectOption({ label: "支行" });
     await panel.locator("#branch-district").fill("浦东新区");
     await panel.locator("#branch-address").fill("验收路 88 号");
-    await panel.locator("#branch-phone").fill("021-6258 3012");
+    await panel.locator("#branch-phone").fill("021-0000 0001");
     await panel.locator("#branch-contact-department").fill("验收金融部");
     await panel.locator("#branch-contact-name").fill("验收联系人");
     await panel.getByRole("button", { name: "保存机构" }).click();
@@ -223,7 +223,7 @@ test.describe("合作银行模块 · 全功能", () => {
     let panel = drawer(page);
     await expect(panel.getByRole("heading", { name: "编辑机构" })).toBeVisible();
     await expect(panel.locator("#branch-name")).toHaveValue(BRANCH_B);
-    await expect(panel.locator("#branch-phone")).toHaveValue("021-62583012");
+    await expect(panel.locator("#branch-phone")).toHaveValue("021-00000001");
 
     await panel.locator("#branch-address").fill("验收路 99 号 2 楼");
     await panel.locator("#branch-contact-department").fill("验收运营部");

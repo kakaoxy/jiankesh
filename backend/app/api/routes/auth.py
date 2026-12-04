@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUserDep
+from app.api.deps import CurrentUserDep, require_password_changed
 from app.core.config import settings
 from app.core.db import get_db
 from app.schemas.auth import (
@@ -70,6 +70,7 @@ def change_phone(
     current: CurrentUserDep,
     db: Annotated[Session, Depends(get_db)],
 ) -> ChangePhoneResponse:
+    require_password_changed(current)
     return auth_service.change_phone(db, request, current, phone=payload.phone)
 
 

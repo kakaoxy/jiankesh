@@ -316,6 +316,9 @@ def test_must_change_password_blocks_business_dependencies(client: TestClient, d
     _login(client)
     current = get_current_user(db, _request_with_token(client))
     assert current.must_change_password is True
+    blocked_phone = client.patch(CHANGE_PHONE, json={"phone": "13900000002"}, headers=ORIGIN)
+    assert blocked_phone.status_code == 403
+    assert blocked_phone.json()["code"] == 40303
 
     dependency = require_permission("system.user.view")
     with pytest.raises(AppError) as excinfo:
@@ -504,6 +507,9 @@ def test_health_returns_status_only(client: TestClient) -> None:
 
 def test_change_phone_success_updates_profile_and_audit(client: TestClient, db: Session) -> None:
     _login(client)
+    # 改手机号属个人资料操作，页面仅在完成强制改密后可达。
+    db.execute(update(User).where(User.id == 1).values(must_change_password=False))
+    db.commit()
 
     response = client.patch(CHANGE_PHONE, json={"phone": "13900000002"}, headers=ORIGIN)
 
@@ -528,8 +534,10 @@ def test_change_phone_success_updates_profile_and_audit(client: TestClient, db: 
     assert "13900000002" not in me.text
 
 
-def test_change_phone_rejects_invalid_same_and_duplicate(client: TestClient) -> None:
+def test_change_phone_rejects_invalid_same_and_duplicate(client: TestClient, db: Session) -> None:
     _login(client)
+    db.execute(update(User).where(User.id == 1).values(must_change_password=False))
+    db.commit()
 
     invalid = client.patch(CHANGE_PHONE, json={"phone": "123"}, headers=ORIGIN)
     assert invalid.status_code == 422
