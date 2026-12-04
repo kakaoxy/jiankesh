@@ -14,10 +14,6 @@
       "name": "合作银行"
     },
     {
-      "id": "policy",
-      "name": "银行政策"
-    },
-    {
       "id": "officers",
       "name": "信贷员"
     }
@@ -53,23 +49,23 @@
       "expand": "fill",
       "is_interactive": true
     },
-    "PolicyCenter.dc.html": {
-      "x": 0,
+    "PolicyForm.dc.html": {
+      "x": 6080,
       "y": 0,
       "w": 1440,
-      "h": 1020,
-      "title": "银行政策台账",
-      "page": "policy",
+      "h": 1040,
+      "title": "更新银行政策（发布 V4）",
+      "page": "network",
       "expand": "fill",
       "is_interactive": true
     },
-    "PolicyForm.dc.html": {
-      "x": 0,
+    "PolicyHistory.dc.html": {
+      "x": 7600,
       "y": 0,
       "w": 1440,
-      "h": 940,
-      "title": "编辑银行返点与奖励",
-      "page": "policy",
+      "h": 1120,
+      "title": "政策版本平铺",
+      "page": "network",
       "expand": "fill",
       "is_interactive": true
     },
@@ -91,14 +87,24 @@
       "page": "officers",
       "expand": "fill",
       "is_interactive": true
+    },
+    "OfficerNew.dc.html": {
+      "title": "新增信贷员（归属由机构带入）",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "page": "network",
+      "sub": "机构详情 › 新增信贷员"
     }
   },
   "order": [
     "Main.dc.html",
     "BankDetail.dc.html",
     "BankForm.dc.html",
-    "PolicyCenter.dc.html",
+    "OfficerNew.dc.html",
     "PolicyForm.dc.html",
+    "PolicyHistory.dc.html",
     "Officers.dc.html",
     "OfficerForm.dc.html"
   ],
@@ -106,18 +112,10 @@
     "network-title": {
       "x": 0,
       "y": -320,
-      "text": "01 · 合作银行与机构名册（返点直接可见）",
+      "text": "01 · 合作银行 / 机构名册 · 政策版本 · 更新抽屉",
       "kind": "title1",
-      "maxW": 4480,
+      "maxW": 9040,
       "page": "network"
-    },
-    "policy-title": {
-      "x": 0,
-      "y": -320,
-      "text": "02 · 对公 / 对私返点与奖励（一表维护）",
-      "kind": "title1",
-      "maxW": 2960,
-      "page": "policy"
     },
     "officers-title": {
       "x": 0,

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>新增信贷员</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  body{margin:0;background:#fcfaf7;color:#423d38;-webkit-font-smoothing:antialiased}
+  a{color:#990000}a:hover{color:#7a0000}
+  button,input,select,textarea{font-family:inherit}
+  button{cursor:pointer}
+  .fld{width:100%;height:34px;padding:0 10px;border:1px solid #e3e0dd;border-radius:6px;background:#fff;font-size:11.5px;color:#423d38;outline:none;box-sizing:border-box}
+  .fld:hover{border-color:#d1d5dc}
+  .fld:focus{border-color:#a30000;box-shadow:0 0 0 3px rgba(204,0,0,.12)}
+  .lbl{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:#5a534b;margin-bottom:5px}
+  .req{color:#cc0000;font-weight:700}
+  .seg{display:flex;padding:2px;border:1px solid #e3e0dd;border-radius:8px;background:#f7f4f1;gap:2px;width:150px}
+  .seg-btn{flex:1;height:28px;border:0;border-radius:6px;background:transparent;font-size:10.5px;font-weight:600;color:#797067;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .seg-btn:hover{color:#423d38}
+  .btn-primary{height:36px;padding:0 16px;border:1px solid #b00000;border-radius:8px;background:#cc0000;color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+  .btn-primary:hover{background:#8f0000;color:#fff}
+  .btn-ghost{height:36px;padding:0 14px;border:1px solid #e3e0dd;border-radius:8px;background:#fff;color:#423d38;font-size:12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+  .btn-ghost:hover{border-color:#d1d5dc;background:#fcfaf7;color:#423d38}
+  .sec+.sec{border-top:1px solid #edebe9;margin-top:12px;padding-top:11px}
+  .sec-num{width:20px;height:20px;border-radius:9999px;background:#fff1f1;color:#990000;font-size:8.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .drawer-body{flex:1;overflow-y:auto;padding:14px 22px 18px}
+  .drawer-body::-webkit-scrollbar{width:8px}
+  .drawer-body::-webkit-scrollbar-thumb{background:#e3e0dd;border-radius:9999px}
+  :focus-visible{outline:2px solid #a30000;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;width:100%;min-height:940px;overflow:hidden;background:#fcfaf7;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+
+  <div inert aria-hidden="true" style="position:absolute;inset:0">
+    <dc-import name="BankDetail" hint-size="100%,960px"></dc-import>
+  </div>
+
+  <div style="position:absolute;inset:0;background:rgba(20,16,12,.46);backdrop-filter:blur(2px)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="on-title" style="position:absolute;top:0;right:0;bottom:0;width:600px;max-width:96%;background:#fff;box-shadow:-20px 0 60px rgba(20,16,12,.28);display:flex;flex-direction:column;border-left:1px solid #e3e0dd">
+
+    <div style="flex:none;padding:15px 22px 13px;border-bottom:1px solid #edebe9;display:flex;align-items:flex-start;gap:12px">
+      <div style="min-width:0;flex:1">
+        <div style="display:flex;align-items:center;gap:7px">
+          <span style="font-size:9px;font-weight:700;letter-spacing:.18em;color:#990000">LOAN OFFICER</span>
+          <span style="font-size:9px;color:#9b948c;font-family:ui-monospace,Menlo,monospace">NEW</span>
+        </div>
+        <h1 id="on-title" style="margin:5px 0 0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em">新增信贷员</h1>
+        <div style="font-size:10.5px;color:#797067;margin-top:4px">中信银行 · 总行 · 零售信贷部</div>
+      </div>
+      <a href="BankDetail.dc.html" aria-label="关闭" style="width:30px;height:30px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;color:#797067;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+    </div>
+
+    <div class="drawer-body">
+
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e3e0dd;border-radius:10px;background:#fcfaf7">
+        <span style="width:36px;height:36px;border-radius:9999px;background:#fde8e8;color:#990000;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none">{{ initial }}</span>
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:12px;font-weight:700">{{ displayName }}</span>
+            <span style="font-size:9px;font-weight:600;color:#874b00;background:#fef9c2;border-radius:9999px;padding:0 6px;line-height:16px">新建</span>
+          </div>
+          <div style="font-size:9.5px;color:#797067;margin-top:2px">中信银行 · 总行 &nbsp;·&nbsp; 保存后出现在该机构的报单对接人选项</div>
+        </div>
+      </div>
+
+      <section class="sec" aria-labelledby="on-org" style="margin-top:12px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+          <span class="sec-num">01</span>
+          <h2 id="on-org" style="margin:0;font-size:12.5px;font-weight:700">归属机构</h2>
+          <span style="margin-left:auto;font-size:9.5px;color:#797067;display:inline-flex;align-items:center;gap:4px">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#9b948c" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            由机构带入
+          </span>
+        </div>
+        <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div style="border:1px solid #e3e0dd;border-radius:8px;background:#fcfaf7;padding:7px 10px">
+            <div style="font-size:9px;color:#9b948c">银行</div>
+            <div style="font-size:11.5px;font-weight:600;margin-top:2px">中信银行</div>
+          </div>
+          <div style="border:1px solid #e3e0dd;border-radius:8px;background:#fcfaf7;padding:7px 10px">
+            <div style="font-size:9px;color:#9b948c">机构</div>
+            <div style="font-size:11.5px;font-weight:600;margin-top:2px">总行 <span style="font-size:9px;font-weight:500;color:#797067">· 黄浦区</span></div>
+          </div>
+        </div>
+        <div style="margin:8px 0 0 28px;font-size:9px;line-height:1.6;color:#797067">归属已锁定为当前机构，保存后自动挂到「中信银行 · 总行」下；要建到别的机构，请从对应机构详情点「新增信贷员」。</div>
+      </section>
+
+      <section class="sec" aria-labelledby="on-contact">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+          <span class="sec-num">02</span>
+          <h2 id="on-contact" style="margin:0;font-size:12.5px;font-weight:700">联系方式</h2>
+          <span style="font-size:9.5px;color:#9b948c">至少留一个可联系号码</span>
+        </div>
+        <div style="margin-left:28px;display:flex;flex-direction:column;gap:9px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label class="lbl" for="name">姓名 <span class="req">*</span></label>
+              <input id="name" class="fld" type="text" placeholder="请输入信贷员姓名" onInput="{{ onName }}">
+            </div>
+            <div>
+              <label class="lbl" for="phone">联系电话 <span class="req">*</span></label>
+              <input id="phone" class="fld" type="tel" placeholder="手机号或座机" style="font-variant-numeric:tabular-nums">
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="other">其他联系方式</label>
+            <input id="other" class="fld" type="text" placeholder="微信 / 企业微信 / 座机转分机">
+            <div style="font-size:9px;color:#9b948c;margin-top:3px">仅内部跟单与财务可见，不对客户展示</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="on-status">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+          <span class="sec-num">03</span>
+          <h2 id="on-status" style="margin:0;font-size:12.5px;font-weight:700">在职状态</h2>
+          <span style="margin-left:auto;font-size:9.5px;color:#797067">影响新配单，不改历史</span>
+        </div>
+        <div style="margin-left:28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="在职状态">
+            <button type="button" class="seg-btn" onClick="{{ toIn }}" aria-pressed="{{ inAria }}" style="{{ inStyle }}">在职</button>
+            <button type="button" class="seg-btn leave" onClick="{{ toOut }}" aria-pressed="{{ outAria }}" style="{{ outStyle }}">离职</button>
+          </div>
+          <span style="font-size:10px;color:#797067">{{ statusHint }}</span>
+        </div>
+        <sc-if value="{{ isOut }}" hint-placeholder-val="{{ false }}">
+          <div style="margin:9px 0 0 28px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
+            <div>
+              <label class="lbl" for="leaveDate">离职日期 <span class="req">*</span></label>
+              <input id="leaveDate" class="fld" type="date" value="2026-12-04">
+            </div>
+            <div style="font-size:9px;color:#797067;line-height:1.6">离职后从报单可选项中移除，已归属订单保持不变。</div>
+          </div>
+        </sc-if>
+        <div style="margin-left:28px;margin-top:9px;display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid {{ warnBorder }};border-radius:8px;background:{{ warnBg }}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{ warnColor }}" stroke-width="1.8" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <div style="min-width:0;flex:1;font-size:10px;line-height:1.65;color:{{ warnText }}">
+            <span style="font-weight:600">{{ warnTitle }}</span><br>{{ warnBody }}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="on-team">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="sec-num">04</span>
+          <h2 id="on-team" style="margin:0;font-size:12.5px;font-weight:700">所在机构团队</h2>
+          <span style="margin-left:auto;font-size:9.5px;color:#797067">中信银行 · 总行</span>
+        </div>
+        <div style="margin-left:28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center">
+            <span style="width:26px;height:26px;border-radius:9999px;background:#fde8e8;border:2px solid #fff;color:#990000;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">唐</span>
+            <span style="width:26px;height:26px;border-radius:9999px;background:#fde8e8;border:2px solid #fff;color:#990000;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-7px">周</span>
+            <span style="width:26px;height:26px;border-radius:9999px;background:#fde8e8;border:2px solid #fff;color:#990000;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-7px">罗</span>
+            <span style="width:26px;height:26px;border-radius:9999px;background:#f3f4f6;border:2px solid #fff;color:#9b948c;font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:-7px">许</span>
+          </div>
+          <span style="font-size:10px;color:#797067">3 人在职 · 1 人离职（许立群 09-30）</span>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="on-note">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span class="sec-num">05</span>
+          <h2 id="on-note" style="margin:0;font-size:12.5px;font-weight:700">备注</h2>
+        </div>
+        <div style="margin-left:28px">
+          <label class="lbl" for="note" style="visibility:hidden">备注</label>
+          <textarea id="note" class="fld" rows="2" placeholder="如对接业务范围、可约时间" style="height:46px;padding:8px 10px;resize:vertical;line-height:1.6;font-size:11px"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <div style="flex:none;border-top:1px solid #e3e0dd;padding:12px 22px;display:flex;align-items:center;gap:9px;background:#fff">
+      <span style="font-size:9.5px;color:#797067">保存后同步报单可选项</span>
+      <span style="flex:1"></span>
+      <a class="btn-ghost" href="BankDetail.dc.html">取消</a>
+      <a class="btn-ghost" href="OfficerNew.dc.html">保存并继续新增</a>
+      <a class="btn-primary" href="BankDetail.dc.html">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+        保存
+      </a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { out: false, name: '' };
+  }
+  renderVals() {
+    const self = this;
+    const out = this.state.out;
+    const name = String(this.state.name || '').trim();
+    return {
+      displayName: name || '未填写姓名',
+      initial: name ? name.slice(0, 1) : '?',
+      isOut: out,
+      inAria: out ? 'false' : 'true',
+      outAria: out ? 'true' : 'false',
+      inStyle: out ? '' : 'background:#fff;color:#423d38;box-shadow:0 1px 2px rgba(0,0,0,.1)',
+      outStyle: out ? 'background:#fff;color:#990000;box-shadow:0 1px 2px rgba(0,0,0,.1)' : '',
+      onName: function (e) { self.setState({ name: e.target.value }); },
+      toIn: function () { self.setState({ out: false }); },
+      toOut: function () { self.setState({ out: true }); },
+      statusHint: out ? '已标记离职' : '在职：可被报单选择',
+      warnBorder: out ? '#f5b5b5' : '#e3e0dd',
+      warnBg: out ? '#fff8f8' : '#fcfaf7',
+      warnColor: out ? '#990000' : '#797067',
+      warnTitle: out ? '离职后不再参与配单' : '在职状态不受历史订单影响',
+      warnText: out ? '#7a0000' : '#797067',
+      warnBody: out
+        ? '该信贷员将从报单的对接人选项中移除；已归属的订单、已计提的佣金保持原归属，不做任何回改。'
+        : '改变状态只影响后续报单的可选项；历史订单与佣金归属始终保持建档时的记录。'
+    };
+  }
+}
+</script>
+</body>
+</html>

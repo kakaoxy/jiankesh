@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>编辑银行政策</title>
+<title>更新银行政策</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -30,10 +30,10 @@
   :focus-visible{outline:2px solid #a30000;outline-offset:2px}
 </style>
 </helmet>
-<div style="position:relative;width:100%;min-height:940px;overflow:hidden;background:#fcfaf7;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+<div style="position:relative;width:100%;min-height:1040px;overflow:hidden;background:#fcfaf7;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
 
   <div inert aria-hidden="true" style="position:absolute;inset:0">
-    <dc-import name="PolicyCenter" hint-size="100%,1020px"></dc-import>
+    <dc-import name="Main" hint-size="100%,1040px"></dc-import>
   </div>
 
   <div style="position:absolute;inset:0;background:rgba(20,16,12,.46);backdrop-filter:blur(2px)"></div>
@@ -44,21 +44,28 @@
       <div style="min-width:0;flex:1">
         <div style="display:flex;align-items:center;gap:7px">
           <span style="font-size:9px;font-weight:700;letter-spacing:.18em;color:#990000">POLICY RATES</span>
-          <span style="font-size:9px;color:#9b948c;font-family:ui-monospace,Menlo,monospace">EDIT</span>
+          <span style="font-size:9px;color:#9b948c;font-family:ui-monospace,Menlo,monospace">NEW VERSION · V4</span>
         </div>
-        <h1 id="pf-title" style="margin:5px 0 0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em">编辑银行政策</h1>
+        <h1 id="pf-title" style="margin:5px 0 0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em">更新银行政策</h1>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:10.5px;color:#797067">
           <span>中信银行 · 总行</span>
           <span style="color:#d1d5dc">·</span>
-          <span>最近变更 12-01 09:10 林晚晴</span>
+          <span>现行 V3 · 2026-01-01 至 2026-11-30</span>
         </div>
       </div>
-      <a href="PolicyCenter.dc.html" aria-label="关闭" style="width:30px;height:30px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;color:#797067;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none">
+      <a href="Main.dc.html" aria-label="关闭" style="width:30px;height:30px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;color:#797067;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:none">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </a>
     </div>
 
     <div class="drawer-body">
+
+      <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid #f5b5b5;border-radius:9px;background:#fff8f8;margin-bottom:12px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#990000" stroke-width="1.8" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
+        <div style="font-size:10px;line-height:1.65;color:#5a534b">
+          <b style="color:#8f0000;font-weight:700">更新政策 = 发布新版 V4</b>：V4 自 2026-12-01 生效，现行 V3 于 11-30 停止并留档只读。订单按签单确认日落在哪一版，就用哪一版结算。
+        </div>
+      </div>
 
       <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e3e0dd;border-radius:10px;background:#fcfaf7">
         <span style="width:34px;height:34px;border-radius:8px;background:#fff1f1;color:#990000;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid #f5b5b5">中信</span>
@@ -68,7 +75,7 @@
             <span style="font-size:9px;font-weight:600;color:#5a534b;background:#f3f4f6;border-radius:3px;padding:0 4px;line-height:14px">总行</span>
             <span style="font-size:9px;font-weight:600;color:#016630;background:#dcfce7;border-radius:9999px;padding:0 5px;line-height:15px">在册</span>
           </div>
-          <div style="font-size:9.5px;color:#797067;margin-top:2px">政策按「银行 · 机构」一行维护，与台账逐行对应</div>
+          <div style="font-size:9.5px;color:#797067;margin-top:2px">政策按「银行 · 机构」一行维护，与合作银行名册逐行对应</div>
         </div>
       </div>
 
@@ -76,7 +83,7 @@
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span class="sec-num">01</span>
           <h2 id="sec-rate" style="margin:0;font-size:12.5px;font-weight:700">返点（千分之）</h2>
-          <span style="font-size:9.5px;color:#9b948c">无此项留空，台账显示「—」</span>
+          <span style="font-size:9.5px;color:#9b948c">无此项留空，名册显示「—」</span>
         </div>
         <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
           <div>
@@ -102,7 +109,7 @@
           </div>
         </div>
         <div style="margin:10px 0 0 28px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;background:#f3f4f6">
-          <span style="font-size:9.5px;color:#797067;flex:none">台账预览</span>
+          <span style="font-size:9.5px;color:#797067;flex:none">名册预览</span>
           <span style="font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums">对公 {{ previewPub }}<span style="color:#c4beb7;margin:0 4px">/</span>对私 {{ previewPri }}<span style="color:#c4beb7;margin:0 4px">/</span>补贴 {{ previewSub }}</span>
           <span style="margin-left:auto;font-size:9px;color:#9b948c">保留 1 位小数</span>
         </div>
@@ -131,16 +138,16 @@
       <section class="sec" aria-labelledby="sec-time">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span class="sec-num">03</span>
-          <h2 id="sec-time" style="margin:0;font-size:12.5px;font-weight:700">执行时间与备注</h2>
+          <h2 id="sec-time" style="margin:0;font-size:12.5px;font-weight:700">生效时间与变更说明</h2>
         </div>
         <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div>
-            <label class="lbl" for="start">执行时间 <span class="req">*</span></label>
+            <label class="lbl" for="start">V4 生效时间 <span class="req">*</span></label>
             <input id="start" class="fld" type="date" value="2026-12-01">
-            <div style="font-size:9px;color:#9b948c;margin-top:3px">按签单确认日匹配，变更不影响已签单订单</div>
+            <div style="font-size:9px;color:#9b948c;margin-top:3px;line-height:1.6">V4 自该日生效，V3 于前一日停止；两版均保留，旧版只读 · <a href="PolicyHistory.dc.html" style="color:#990000;text-decoration:none;font-weight:600">预览版本平铺</a></div>
           </div>
           <div>
-            <label class="lbl" for="note">备注</label>
+            <label class="lbl" for="note">变更说明</label>
             <input id="note" class="fld" type="text" placeholder="如：仅限对公业务 / 需随申办受理" value="对公补贴与开门红奖励可叠加">
           </div>
         </div>
@@ -149,42 +156,42 @@
       <section class="sec" aria-labelledby="sec-log">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
           <span class="sec-num">04</span>
-          <h2 id="sec-log" style="margin:0;font-size:12.5px;font-weight:700">最近变更</h2>
-          <span style="margin-left:auto;font-size:9.5px;color:#797067">只读 · 变更自动记录</span>
+          <h2 id="sec-log" style="margin:0;font-size:12.5px;font-weight:700">历史版本</h2>
+          <a href="PolicyHistory.dc.html" style="margin-left:auto;font-size:9.5px;font-weight:600;color:#990000;text-decoration:none">全部版本平铺 →</a>
         </div>
         <div style="margin-left:28px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px solid #f7f4f1;font-size:10px">
-            <span style="color:#797067;font-variant-numeric:tabular-nums;flex:none">12-01 09:10</span>
-            <span style="color:#423d38;min-width:0;flex:1">对公返点 6.0‰ → 6.3‰</span>
-            <span style="color:#9b948c;flex:none">林晚晴</span>
+            <span style="color:#8f0000;font-weight:600;font-variant-numeric:tabular-nums;flex:none">V3</span>
+            <span style="color:#423d38;min-width:0;flex:1">2026-01-01 至 11-30 · 对公 6.0‰ · 开卡 300</span>
+            <span style="color:#9b948c;flex:none">已停止</span>
           </div>
           <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px solid #f7f4f1;font-size:10px">
-            <span style="color:#797067;font-variant-numeric:tabular-nums;flex:none">11-20 16:22</span>
-            <span style="color:#423d38;min-width:0;flex:1">新增开门红特别奖励</span>
-            <span style="color:#9b948c;flex:none">沈嘉禾</span>
+            <span style="color:#797067;font-weight:600;font-variant-numeric:tabular-nums;flex:none">V2</span>
+            <span style="color:#423d38;min-width:0;flex:1">2025-06-01 至 12-31 · 对公 5.8‰ · 补贴 0.8‰</span>
+            <span style="color:#9b948c;flex:none">已停止</span>
           </div>
           <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;font-size:10px">
-            <span style="color:#797067;font-variant-numeric:tabular-nums;flex:none">10-08 10:05</span>
-            <span style="color:#423d38;min-width:0;flex:1">首次建档（对公 6.0‰，补贴 1‰）</span>
-            <span style="color:#9b948c;flex:none">林晚晴</span>
+            <span style="color:#797067;font-weight:600;font-variant-numeric:tabular-nums;flex:none">V1</span>
+            <span style="color:#423d38;min-width:0;flex:1">2025-03-18 至 05-31 · 对公 5.5‰</span>
+            <span style="color:#9b948c;flex:none">已停止</span>
           </div>
         </div>
       </section>
     </div>
 
     <div style="flex:none;border-top:1px solid #e3e0dd;padding:12px 22px;display:flex;align-items:center;gap:9px;background:#fff">
-      <span style="font-size:9.5px;color:#797067">保存后更新台账与银行详情</span>
+      <span style="font-size:9.5px;color:#797067">发布后名册切到 V4，V3 自 11-30 停止并留档</span>
       <span style="flex:1"></span>
-      <a class="btn-ghost" href="PolicyCenter.dc.html">取消</a>
-      <a class="btn-primary" href="PolicyCenter.dc.html">
+      <a class="btn-ghost" href="Main.dc.html">取消</a>
+      <a class="btn-primary" href="Main.dc.html">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
-        保存
+        发布更新
       </a>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
