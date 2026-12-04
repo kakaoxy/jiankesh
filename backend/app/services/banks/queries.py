@@ -209,6 +209,13 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         updated_at=max(updated_candidates) if updated_candidates else None,
     )
 
+    branch_bank_ids = {branch.bank_id for branch, _bank in rows}
+    unassigned_banks = [
+        BankRef(id=bank.id, name=bank.name, short_name=bank.short_name, status=bank.status)
+        for bank in db.scalars(select(Bank).order_by(Bank.id))
+        if bank.id not in branch_bank_ids
+    ]
+
     needle = filters.q.casefold() if filters.q else None
     items: list[BankRosterItem] = []
     for branch, bank in rows:
@@ -250,4 +257,8 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
                 updated_at=updated_at,
             )
         )
-    return BankRosterResponse(items=items, summary=summary)
+    return BankRosterResponse(
+        items=items,
+        summary=summary,
+        unassigned_banks=unassigned_banks,
+    )

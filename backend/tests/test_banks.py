@@ -122,6 +122,10 @@ def test_create_bank_duplicate_and_success(client: TestClient, bank_env: Session
     assert body["status"] == "active"
     assert body["branches"] == []
 
+    roster = client.get(ROSTER).json()
+    assert created_id in {bank["id"] for bank in roster["unassigned_banks"]}
+    assert created_id not in {item["bank_id"] for item in roster["items"]}
+
     response = client.post(BANKS, json={"name": "招商银行上海分行", "short_name": "招行"})
     assert response.status_code == 409
     body = response.json()

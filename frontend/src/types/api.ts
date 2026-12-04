@@ -975,6 +975,11 @@ export interface components {
             /** Items */
             items: components["schemas"]["BankRosterItem"][];
             summary: components["schemas"]["BankRosterSummary"];
+            /**
+             * Unassigned Banks
+             * @default []
+             */
+            unassigned_banks: components["schemas"]["BankRef"][];
         };
         /** BankRosterSummary */
         BankRosterSummary: {

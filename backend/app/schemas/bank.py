@@ -267,6 +267,8 @@ class BankRosterFilter(BaseModel):
 class BankRosterResponse(BaseModel):
     items: list[BankRosterItem]
     summary: BankRosterSummary
+    # 只保存了银行、尚未建机构的银行：不进名册/KPI，但要能在“新建机构”里被选到。
+    unassigned_banks: list[BankRef] = []
 
 
 class BranchCreate(BaseModel):

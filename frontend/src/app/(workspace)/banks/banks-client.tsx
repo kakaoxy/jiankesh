@@ -46,6 +46,7 @@ export function BanksClient({
   const [, startTransition] = useTransition();
   const items = useMemo(() => roster?.items ?? [], [roster]);
   const summary = roster?.summary ?? null;
+  const unassignedBanks = roster?.unassigned_banks ?? [];
 
   const firstOfBank = initialBankId
     ? items.find((item) => item.bank_id === initialBankId)
@@ -61,6 +62,7 @@ export function BanksClient({
   const [query, setQuery] = useState("");
   const [drawer, setDrawer] = useState<BanksDrawerKind | null>(initialDrawer);
   const [drawerId, setDrawerId] = useState<number | null>(initialDrawerId);
+  const [drawerBankId, setDrawerBankId] = useState<number | null>(initialBankId);
   const [branchMode, setBranchMode] = useState<"create" | "edit">(
     initialDrawer === "branch" && initialDrawerId ? "edit" : "create",
   );
@@ -108,9 +110,10 @@ export function BanksClient({
     window.history.replaceState(null, "", url.toString());
   }
 
-  function openDrawer(kind: BanksDrawerKind, id?: number | null) {
+  function openDrawer(kind: BanksDrawerKind, id?: number | null, bankId?: number | null) {
     writeDrawerParam(kind, id ?? null);
     setDrawerId(id ?? null);
+    setDrawerBankId(kind === "branch" ? (bankId ?? null) : null);
     setDrawer(kind);
     if (kind === "branch") {
       setBranchMode(id ? "edit" : "create");
@@ -129,6 +132,7 @@ export function BanksClient({
     writeDrawerParam(null);
     setDrawer(null);
     setDrawerId(null);
+    setDrawerBankId(null);
     setEditingBranch(null);
   }
 
@@ -216,6 +220,24 @@ export function BanksClient({
             className="font-semibold text-primary-text hover:underline"
           >
             去建档 →
+          </button>
+        </div>
+      ) : null}
+
+      {unassignedBanks.length > 0 && canCreateBank ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[11px]">
+          <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+          <p className="text-foreground">
+            有 {unassignedBanks.length} 家合作银行尚未建档机构：
+            {unassignedBanks.map((bank) => bank.name).join("、")}
+            。建档后才会进入名册。
+          </p>
+          <button
+            type="button"
+            onClick={() => openDrawer("branch", null, unassignedBanks[0]?.id)}
+            className="font-semibold text-primary-text hover:underline"
+          >
+            去建机构 →
           </button>
         </div>
       ) : null}
@@ -329,6 +351,8 @@ export function BanksClient({
         open={drawer === "bank" || drawer === "branch"}
         mode={drawer === "bank" ? "bank" : branchMode === "edit" ? "branch-edit" : "branch"}
         banks={items}
+        extraBanks={unassignedBanks}
+        defaultBankId={drawerBankId}
         branch={editingBranch}
         onClose={closeDrawer}
         onSaved={handleSaved}

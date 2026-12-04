@@ -54,6 +54,8 @@ export function BankDrawer({
   open,
   mode,
   banks,
+  extraBanks = [],
+  defaultBankId,
   branch,
   onClose,
   onSaved,
@@ -61,6 +63,9 @@ export function BankDrawer({
   open: boolean;
   mode: BankDrawerMode;
   banks: BankRosterItem[];
+  /** 尚未建机构的银行：不在名册里，但必须能在“新建机构”中被选到。 */
+  extraBanks?: BankOption[];
+  defaultBankId?: number | null;
   branch?: BranchDetailResponse | null;
   onClose: () => void;
   onSaved: (message: string) => void;
@@ -75,11 +80,11 @@ export function BankDrawer({
 
   const options = React.useMemo(() => {
     const map = new Map<number, BankOption>();
-    for (const item of [...bankOptionsFromRoster(banks), ...createdBanks]) {
+    for (const item of [...extraBanks, ...bankOptionsFromRoster(banks), ...createdBanks]) {
       map.set(item.id, item);
     }
     return [...map.values()];
-  }, [banks, createdBanks]);
+  }, [banks, createdBanks, extraBanks]);
 
   const bankForm = useForm<BankFormValues>({
     resolver: zodResolver(bankFormSchema),
@@ -127,8 +132,12 @@ export function BankDrawer({
         remark: branch.remark ?? "",
       });
     } else {
+      const presetBankId =
+        defaultBankId && options.some((bank) => bank.id === defaultBankId)
+          ? defaultBankId
+          : (options[0]?.id ?? 0);
       branchForm.reset({
-        bank_id: options[0]?.id ?? 0,
+        bank_id: presetBankId,
         name: "",
         full_name: "",
         level: "branch",
@@ -145,7 +154,7 @@ export function BankDrawer({
     bankForm.reset({ name: "", short_name: "", status: "active", remark: "" });
     // options 变化会重置用户已填内容，这里只在抽屉打开/模式变化时执行。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, mode, branch?.id]);
+  }, [open, mode, branch?.id, defaultBankId]);
 
   async function onSubmitBank(values: BankFormValues) {
     setServerError(null);

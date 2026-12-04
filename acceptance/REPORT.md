@@ -174,3 +174,13 @@ cd .. && backend/.venv/bin/python acceptance/api_check.py
 
 - 套件外已再次 `seed_bank_demo.py --reset`，最终计数 9 banks / 9 branches / 14 policies / 31 officers，测试数据未残留。
 - 未覆盖：银行编辑无 UI（仅 PATCH 备注字段）；机构状态改为停用后「禁止新增信贷员」42216 未单独构造；信贷员编辑改归属机构未单独断言；暗色模式与 768–1023 断点未逐页截图。上述不阻塞本次「功能正常」结论，已标 ⚠️ 未覆盖。
+
+## 2026-12-04 补充：只有银行、尚未建机构时的入口修复
+
+- 现象：用户新建「测试银行」后刷新 `/banks`，名册没有该银行，怀疑前端用 mock 数据。
+- 核对：前端不是 mock。数据库确有 `banks.id=10`「测试银行」，但该银行没有 `bank_branches` 记录；名册按机构行展示，因此不会出现。
+- 根因：`保存银行` 只建银行；名册只返回有机构的银行（D14），`新建机构` 抽屉的归属银行又只从名册行反推，导致刷新后这家银行既不在名册里，也无法在新建机构时选到，形成死路。
+- 修复：`GET /banks/roster` 增加 `unassigned_banks`（未建机构的银行）；名册顶部提示「有 N 家合作银行尚未建档机构」并提供「去建机构」，打开抽屉时预选该银行；抽屉归属银行选项合并名册银行与 `unassigned_banks`。名册行数、KPI 口径不变。
+- 验证：API 返回 `items=9`、`summary.bank_count=9`、`unassigned_banks=[{id:10,name:"测试银行"}]`；有头 Chrome 实测提示可见，点「去建机构」后 `#branch-bank` 选中 `10 / 测试银行`。截图 `screenshots/full-bank-20261204/18-unassigned-bank-notice.png`、`19-unassigned-bank-preselected.png`。
+- 回归：只读 UI 19 条 + 响应式 13 条 = 32 passed；后端 `tests/test_banks.py` 9 passed；`tsc --noEmit`、ESLint（0 error）、ruff 均通过。
+- 数据：未执行 reset，保留用户创建的「测试银行」id=10；本轮未写入新银行/机构。
