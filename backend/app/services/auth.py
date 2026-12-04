@@ -505,8 +505,8 @@ def change_phone(
     limiter_key = f"change_phone:{current.id}"
     if not change_phone_limiter.allow(
         limiter_key,
-        settings.auth_change_password_rate_limit,
-        settings.auth_change_password_rate_window_minutes * 60,
+        settings.auth_change_phone_rate_limit,
+        settings.auth_change_phone_rate_window_minutes * 60,
     ):
         raise AppError("操作过于频繁，请稍后重试", code=42901, status_code=429)
 

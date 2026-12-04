@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     auth_login_rate_window_minutes: int = 15
     auth_change_password_rate_limit: int = 5
     auth_change_password_rate_window_minutes: int = 5
+    auth_change_phone_rate_limit: int = 5
+    auth_change_phone_rate_window_minutes: int = 5
     auth_hmac_secret: str = "jiankesh-local-auth-hmac"
     bcrypt_cost: int = 12
 
