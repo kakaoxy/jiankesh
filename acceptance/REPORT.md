@@ -139,3 +139,38 @@ cd .. && backend/.venv/bin/python acceptance/api_check.py
 2. 单独修复 `miniapp/types/api.d.ts` 历史漂移并提交生成结果。
 3. 补暗色与 768 断点的截图核对。
 4. 上述确认完成后再将 `docs/To-do/002-合作银行模块.md` 移入 `docs/Done/` 并补验收结论。
+
+## 2026-12-04 全功能交互复验
+
+- 触发：用户要求用 Computer Use 对 `http://localhost:3000/banks` 银行模块逐项操作，覆盖新增银行/新增机构/更新政策等，确认功能正常。
+- 方式：有头 Chrome（Playwright 驱动真实浏览器，1440×900）逐项点击、填写、提交、刷新，并在 390px 复验；不是 mock 或只调接口。
+- 代码：`fc7b006`（工作区新增 `acceptance/ui/full-functional.spec.ts`，未提交）。
+- 结论：**通过**。主流程、校验、权限、落库与页面联动均正常，本轮未发现产品功能缺陷。
+
+### 本轮结果
+
+| 套件 | 结果 | 证据 |
+|------|------|------|
+| 全功能交互（新增 12 条） | **12 passed** | `test-output/full-functional.log`；截图 `screenshots/full-bank-20261204/01–17` |
+| 只读 UI（核心 19 条） | **19 passed** | `test-output/core-responsive-full.log` |
+| 响应式（13 条：4 路由×3 断点 + 1024 机构下拉） | **13 passed** | 同上；`screenshots/*-{1920,1024,390}.png` |
+| 既有变更套件（5 条） | **5 passed** | `test-output/mutations-full.log` |
+| 后端银行相关 pytest | **76 passed** | `test-output/backend-bank-pytest.log` |
+| API 验收脚本 | **23/23 ALL PASS** | `test-output/api-check-full.log` |
+| 前端类型/ESLint | `tsc --noEmit` 通过；ESLint 0 error、3 个既有 React Hook Form warning | `test-output/frontend-check.log` |
+| 后端 lint/format | ruff check 通过；103 files formatted | `test-output/backend-lint.log` |
+
+全功能 12 条覆盖：银行必填/简称重复/仅保存银行；保存并新建机构与独立新建机构；机构地址/对接人/停用启用；首版政策及三项前端校验；第二版政策、旧版停止、按签单日解析与矩阵联动；倒签拒绝；信贷员新增/同机构手机号重复；信贷员联系方式/离职必填/恢复在职；名册分页、机构筛选、状态筛选与详情 Tab；银行 PATCH 落库；390px 无页面级横向溢出；销售角色 403（页面 + API）。
+
+### 测试侧修正（非产品缺陷）
+
+1. 简称重复用例最初误用完整行名「中信银行」，实际种子简称为「中信」，导致创建了脏数据；改回简称后 40920 正常。
+2. 机构电话后端会去空格规范化，编辑抽屉回显为 `021-62583012`；用例按落库值断言，页面展示仍由 `formatPhone` 格式化为 `021-6258 3012`。
+3. 信贷员表 `aria-label` 在 `<table>` 上，初始用例定位 `div[aria-label]` 找不到行；改为 `getByRole("table", { name: "信贷员名册" })`。
+4. 政策矩阵在页面 hydration 完成前 `fill` 日期可能丢事件；增加 React 属性就绪等待后稳定通过。
+5. 机构筛选清空后立即点状态 chip 存在 URL 竞态；增加「筛选值已清空且 URL 无 branch_id」等待后稳定通过。
+
+### 数据与未覆盖
+
+- 套件外已再次 `seed_bank_demo.py --reset`，最终计数 9 banks / 9 branches / 14 policies / 31 officers，测试数据未残留。
+- 未覆盖：银行编辑无 UI（仅 PATCH 备注字段）；机构状态改为停用后「禁止新增信贷员」42216 未单独构造；信贷员编辑改归属机构未单独断言；暗色模式与 768–1023 断点未逐页截图。上述不阻塞本次「功能正常」结论，已标 ⚠️ 未覆盖。
