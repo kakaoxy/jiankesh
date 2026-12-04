@@ -34,6 +34,14 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     ),
     "appointment.submit": AuditActionMeta(label="提交报单", sensitive=False, module="报单预约"),
     "bank.policy.update": AuditActionMeta(label="修改政策", sensitive=False, module="基础数据"),
+    "bank.branch.create": AuditActionMeta(label="新增银行机构", sensitive=False, module="基础数据"),
+    "bank.branch.update": AuditActionMeta(label="编辑银行机构", sensitive=False, module="基础数据"),
+    "bank.loan_officer.create": AuditActionMeta(
+        label="新增信贷员", sensitive=False, module="基础数据"
+    ),
+    "bank.loan_officer.update": AuditActionMeta(
+        label="编辑信贷员", sensitive=False, module="基础数据"
+    ),
 }
 
 # 模块枚举顺序即筛选下拉顺序（规格 §4.3）。

@@ -485,6 +485,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/banks/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Roster */
+        get: operations["get_roster_api_v1_banks_roster_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/branches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Branch */
+        post: operations["create_branch_api_v1_banks_branches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/branches/{branch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Branch */
+        get: operations["get_branch_api_v1_banks_branches__branch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Branch */
+        patch: operations["update_branch_api_v1_banks_branches__branch_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/banks/branches/{branch_id}/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Policies */
+        get: operations["get_policies_api_v1_banks_branches__branch_id__policies_get"];
+        put?: never;
+        /** Publish Policy */
+        post: operations["publish_policy_api_v1_banks_branches__branch_id__policies_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/branches/{branch_id}/policies/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resolve Policy */
+        get: operations["resolve_policy_api_v1_banks_branches__branch_id__policies_resolve_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Bank */
+        post: operations["create_bank_api_v1_banks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/banks/{bank_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bank */
+        get: operations["get_bank_api_v1_banks__bank_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Bank */
+        patch: operations["update_bank_api_v1_banks__bank_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/loan-officers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Officers */
+        get: operations["list_officers_api_v1_loan_officers_get"];
+        put?: never;
+        /** Create Officer */
+        post: operations["create_officer_api_v1_loan_officers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loan-officers/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Officer Stats */
+        get: operations["get_officer_stats_api_v1_loan_officers_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loan-officers/{officer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Officer */
+        get: operations["get_officer_api_v1_loan_officers__officer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Officer */
+        patch: operations["update_officer_api_v1_loan_officers__officer_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -662,6 +837,289 @@ export interface components {
             /** Failed Today */
             failed_today: number;
         };
+        /** BankBranchRef */
+        BankBranchRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** District */
+            district: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Officers Active */
+            officers_active: number;
+        };
+        /** BankCreate */
+        BankCreate: {
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BankPolicyListResponse */
+        BankPolicyListResponse: {
+            /** Items */
+            items: components["schemas"]["PolicyVersionResponse"][];
+        };
+        /** BankRef */
+        BankRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+        };
+        /** BankResponse */
+        BankResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark: string | null;
+            /** Branches */
+            branches: components["schemas"]["BankBranchRef"][];
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** BankRosterItem */
+        BankRosterItem: {
+            /** Branch Id */
+            branch_id: number;
+            /** Bank Id */
+            bank_id: number;
+            /** Bank Name */
+            bank_name: string;
+            /** Bank Short Name */
+            bank_short_name: string;
+            /**
+             * Bank Status
+             * @enum {string}
+             */
+            bank_status: "active" | "disabled";
+            /** Branch Name */
+            branch_name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** City */
+            city: string;
+            /** District */
+            district: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            /** Stage Reward */
+            stage_reward: string | null;
+            /** Stage Reward Note */
+            stage_reward_note: string | null;
+            /** Opening Reward */
+            opening_reward: string | null;
+            /** Effective From */
+            effective_from: string | null;
+            /** Officers Active */
+            officers_active: number;
+            /** Officers Left */
+            officers_left: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** BankRosterResponse */
+        BankRosterResponse: {
+            /** Items */
+            items: components["schemas"]["BankRosterItem"][];
+            summary: components["schemas"]["BankRosterSummary"];
+        };
+        /** BankRosterSummary */
+        BankRosterSummary: {
+            /** Bank Count */
+            bank_count: number;
+            /** District Count */
+            district_count: number;
+            /** Pub Bank Count */
+            pub_bank_count: number;
+            /** Max Pub Rate */
+            max_pub_rate: string | null;
+            /** Pri Bank Count */
+            pri_bank_count: number;
+            /** Max Pri Rate */
+            max_pri_rate: string | null;
+            /** Officer Active Total */
+            officer_active_total: number;
+            /** Covered Branch Count */
+            covered_branch_count: number;
+            /** Branch Total */
+            branch_total: number;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** BankUpdate */
+        BankUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Short Name */
+            short_name?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BranchCreate */
+        BranchCreate: {
+            /** Bank Id */
+            bank_id: number;
+            /** Name */
+            name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @default branch
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** City */
+            city: string;
+            /** District */
+            district: string;
+            /** Address */
+            address?: string | null;
+            /** Phone */
+            phone: string;
+            /** Contact Department */
+            contact_department?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** BranchDetailResponse */
+        BranchDetailResponse: {
+            /** Id */
+            id: number;
+            bank: components["schemas"]["BankRef"];
+            /** Name */
+            name: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "headquarters" | "branch" | "sub_branch" | "business_dept";
+            /** City */
+            city: string;
+            /** District */
+            district: string;
+            /** Address */
+            address: string | null;
+            /** Phone */
+            phone: string;
+            /** Contact Department */
+            contact_department: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark: string | null;
+            /** Sort Order */
+            sort_order: number;
+            /** Created At */
+            created_at: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
+            /** Updated At */
+            updated_at: string | null;
+            current_policy: components["schemas"]["PolicySummary"] | null;
+            /** Policy Version Count */
+            policy_version_count: number;
+            officer_stats: components["schemas"]["OfficerStats"];
+        };
+        /** BranchUpdate */
+        BranchUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Full Name */
+            full_name?: string | null;
+            /** Level */
+            level?: ("headquarters" | "branch" | "sub_branch" | "business_dept") | null;
+            /** City */
+            city?: string | null;
+            /** District */
+            district?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Contact Department */
+            contact_department?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Sort Order */
+            sort_order?: number | null;
+            /** Remark */
+            remark?: string | null;
+        };
         /** ChangePasswordRequest */
         ChangePasswordRequest: {
             /** Current Password */
@@ -736,6 +1194,95 @@ export interface components {
              */
             status: "ok";
         };
+        /** LoanOfficerCreate */
+        LoanOfficerCreate: {
+            /** Branch Id */
+            branch_id: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Other Contact */
+            other_contact?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "left";
+            /** Leave Date */
+            leave_date?: string | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** LoanOfficerResponse */
+        LoanOfficerResponse: {
+            /** Id */
+            id: number;
+            /** Bank Id */
+            bank_id: number;
+            /** Bank Name */
+            bank_name: string;
+            /** Bank Short Name */
+            bank_short_name: string;
+            /** Branch Id */
+            branch_id: number;
+            /** Branch Name */
+            branch_name: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string;
+            /** Other Contact */
+            other_contact: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "left";
+            /** Leave Date */
+            leave_date: string | null;
+            /** Remark */
+            remark: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** LoanOfficerStats */
+        LoanOfficerStats: {
+            /** Active Total */
+            active_total: number;
+            /** Left Total */
+            left_total: number;
+            /** Total */
+            total: number;
+            /** Covered Branch Count */
+            covered_branch_count: number;
+            /** Branch Total */
+            branch_total: number;
+            /** Month Added */
+            month_added: number;
+            /** Contact Rate */
+            contact_rate: number;
+        };
+        /** LoanOfficerUpdate */
+        LoanOfficerUpdate: {
+            /** Branch Id */
+            branch_id?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Other Contact */
+            other_contact?: string | null;
+            /** Status */
+            status?: ("active" | "left") | null;
+            /** Leave Date */
+            leave_date?: string | null;
+            /** Remark */
+            remark?: string | null;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Account */
@@ -789,6 +1336,26 @@ export interface components {
             must_change_password: boolean;
             /** Last Login At */
             last_login_at: string | null;
+        };
+        /** OfficerStats */
+        OfficerStats: {
+            /** Active */
+            active: number;
+            /** Left */
+            left: number;
+            /** Total */
+            total: number;
+        };
+        /** PaginatedLoanOfficers */
+        PaginatedLoanOfficers: {
+            /** Items */
+            items: components["schemas"]["LoanOfficerResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
         };
         /** PaginatedUsers */
         PaginatedUsers: {
@@ -853,6 +1420,120 @@ export interface components {
             /** Granted Keys */
             granted_keys?: string[];
             data_scope: components["schemas"]["DataScope"];
+        };
+        /** PolicyPublishRequest */
+        PolicyPublishRequest: {
+            /** Pub Rate */
+            pub_rate?: number | string | null;
+            /** Pri Rate */
+            pri_rate?: number | string | null;
+            /** Sub Rate */
+            sub_rate?: number | string | null;
+            /** Stage Reward */
+            stage_reward?: string | null;
+            /** Stage Reward Note */
+            stage_reward_note?: string | null;
+            /** Opening Reward */
+            opening_reward?: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Change Note */
+            change_note?: string | null;
+        };
+        /** PolicyResolveResponse */
+        PolicyResolveResponse: {
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            matched: components["schemas"]["PolicySummary"] | null;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "matched" | "before_first" | "no_version" | "no_policy";
+            /** Message */
+            message: string;
+            /** Version Count */
+            version_count: number;
+            /** Next Effective From */
+            next_effective_from: string | null;
+        };
+        /** PolicySummary */
+        PolicySummary: {
+            /** Id */
+            id: number;
+            /** Version No */
+            version_no: number;
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "effective" | "stopped";
+        };
+        /** PolicyVersionResponse */
+        PolicyVersionResponse: {
+            /** Id */
+            id: number;
+            /** Branch Id */
+            branch_id: number;
+            /** Version No */
+            version_no: number;
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            /** Stage Reward */
+            stage_reward: string | null;
+            /** Stage Reward Note */
+            stage_reward_note: string | null;
+            /** Opening Reward */
+            opening_reward: string | null;
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Effective To */
+            effective_to: string | null;
+            /** Is Current */
+            is_current: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "effective" | "stopped";
+            /** Order Signed Count */
+            order_signed_count?: number | null;
+            /** Change Note */
+            change_note: string | null;
+            /** Published By */
+            published_by: number | null;
+            /** Published By Name */
+            published_by_name: string | null;
+            /** Published At */
+            published_at: string | null;
         };
         /** RemoveMemberResponse */
         RemoveMemberResponse: {
@@ -2114,6 +2795,502 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditLogDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_roster_api_v1_banks_roster_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                bank_id?: number | null;
+                staff?: "all" | "has" | "none";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankRosterResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_branch_api_v1_banks_branches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_branch_api_v1_banks_branches__branch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_branch_api_v1_banks_branches__branch_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BranchUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BranchDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_policies_api_v1_banks_branches__branch_id__policies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPolicyListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_policy_api_v1_banks_branches__branch_id__policies_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyPublishRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyVersionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_policy_api_v1_banks_branches__branch_id__policies_resolve_get: {
+        parameters: {
+            query: {
+                sign_date: string;
+            };
+            header?: never;
+            path: {
+                branch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyResolveResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_bank_api_v1_banks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bank_api_v1_banks__bank_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bank_api_v1_banks__bank_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bank_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BankUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_officers_api_v1_loan_officers_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                bank_id?: number | null;
+                branch_id?: number | null;
+                status?: "all" | "active" | "left";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLoanOfficers"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_officer_api_v1_loan_officers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanOfficerCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_officer_stats_api_v1_loan_officers_stats_get: {
+        parameters: {
+            query?: {
+                branch_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_officer_api_v1_loan_officers__officer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_officer_api_v1_loan_officers__officer_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                officer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoanOfficerUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoanOfficerResponse"];
                 };
             };
             /** @description Validation Error */

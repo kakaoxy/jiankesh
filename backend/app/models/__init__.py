@@ -2,8 +2,10 @@
 
 from app.models.audit_export_task import AuditExportTask
 from app.models.audit_log import AuditLog
+from app.models.bank import Bank, BankBranch, BankPolicyVersion
 from app.models.base import Base
 from app.models.department import Department
+from app.models.loan_officer import LoanOfficer
 from app.models.login_attempt import AuthLoginAttempt
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
@@ -14,8 +16,12 @@ __all__ = [
     "AuditLog",
     "AuthLoginAttempt",
     "AuthSession",
+    "Bank",
+    "BankBranch",
+    "BankPolicyVersion",
     "Base",
     "Department",
+    "LoanOfficer",
     "Role",
     "RolePermission",
     "User",

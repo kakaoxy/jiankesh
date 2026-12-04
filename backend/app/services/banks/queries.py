@@ -1,0 +1,252 @@
+"""合作银行查询：名册聚合、银行详情、机构详情。"""
+
+from collections import defaultdict
+from datetime import datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.models.bank import Bank, BankBranch, BankPolicyVersion
+from app.models.loan_officer import LoanOfficer
+from app.schemas.bank import (
+    BankBranchRef,
+    BankRef,
+    BankResponse,
+    BankRosterFilter,
+    BankRosterItem,
+    BankRosterResponse,
+    BankRosterSummary,
+    BranchDetailResponse,
+    OfficerStats,
+)
+from app.services.banks.common import (
+    ERR_BANK_NOT_FOUND,
+    bank_or_404,
+    branch_or_404,
+    current_policy,
+    policy_summary,
+)
+
+
+def _officer_counts(db: Session, branch_ids: list[int]) -> dict[int, tuple[int, int]]:
+    if not branch_ids:
+        return {}
+    rows = db.execute(
+        select(LoanOfficer.branch_id, LoanOfficer.status, func.count(LoanOfficer.id))
+        .where(LoanOfficer.branch_id.in_(branch_ids))
+        .group_by(LoanOfficer.branch_id, LoanOfficer.status)
+    ).all()
+    counts: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for branch_id, status, count in rows:
+        counts[branch_id][0 if status == "active" else 1] = count
+    return {branch_id: (value[0], value[1]) for branch_id, value in counts.items()}
+
+
+def _branch_response(
+    branch: BankBranch,
+    bank: Bank,
+    policy: BankPolicyVersion | None,
+    version_count: int,
+    counts: tuple[int, int],
+) -> BranchDetailResponse:
+    return BranchDetailResponse(
+        id=branch.id,
+        bank=BankRef(
+            id=bank.id,
+            name=bank.name,
+            short_name=bank.short_name,
+            status=bank.status,
+        ),
+        name=branch.name,
+        full_name=branch.full_name,
+        level=branch.level,
+        city=branch.city,
+        district=branch.district,
+        address=branch.address,
+        phone=branch.phone,
+        contact_department=branch.contact_department,
+        contact_name=branch.contact_name,
+        status=branch.status,
+        remark=branch.remark,
+        sort_order=branch.sort_order,
+        created_at=branch.created_at,
+        created_by_name=branch.created_by_name,
+        updated_at=branch.updated_at,
+        current_policy=policy_summary(policy) if policy else None,
+        policy_version_count=version_count,
+        officer_stats=OfficerStats(active=counts[0], left=counts[1], total=sum(counts)),
+    )
+
+
+def build_bank_response(db: Session, bank: Bank) -> BankResponse:
+    branches = list(
+        db.scalars(
+            select(BankBranch)
+            .where(BankBranch.bank_id == bank.id)
+            .order_by(BankBranch.sort_order, BankBranch.id)
+        )
+    )
+    counts = _officer_counts(db, [item.id for item in branches])
+    return BankResponse(
+        id=bank.id,
+        name=bank.name,
+        short_name=bank.short_name,
+        status=bank.status,
+        remark=bank.remark,
+        branches=[
+            BankBranchRef(
+                id=branch.id,
+                name=branch.name,
+                full_name=branch.full_name,
+                level=branch.level,
+                district=branch.district,
+                status=branch.status,
+                officers_active=counts.get(branch.id, (0, 0))[0],
+            )
+            for branch in branches
+        ],
+        created_at=bank.created_at,
+        updated_at=bank.updated_at,
+    )
+
+
+def get_bank(db: Session, bank_id: int) -> BankResponse:
+    return build_bank_response(db, bank_or_404(db, bank_id))
+
+
+def get_branch(db: Session, branch_id: int) -> BranchDetailResponse:
+    branch = branch_or_404(db, branch_id)
+    bank = db.get(Bank, branch.bank_id)
+    if bank is None:
+        raise AppError(ERR_BANK_NOT_FOUND, code=40410, status_code=404)
+    policy = current_policy(db, branch.id)
+    version_count = (
+        db.scalar(
+            select(func.count(BankPolicyVersion.id)).where(BankPolicyVersion.branch_id == branch.id)
+        )
+        or 0
+    )
+    counts = _officer_counts(db, [branch.id]).get(branch.id, (0, 0))
+    return _branch_response(branch, bank, policy, version_count, counts)
+
+
+def _matches_keyword(
+    branch: BankBranch, bank: Bank, policy: BankPolicyVersion | None, needle: str
+) -> bool:
+    parts = [
+        bank.name,
+        bank.short_name,
+        branch.name,
+        branch.full_name,
+        branch.district,
+    ]
+    if policy is not None:
+        parts.extend(
+            value
+            for value in (
+                policy.stage_reward,
+                policy.stage_reward_note,
+                policy.opening_reward,
+            )
+            if value
+        )
+    return needle in "\n".join(parts).casefold()
+
+
+def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
+    rows = db.execute(
+        select(BankBranch, Bank)
+        .join(Bank, Bank.id == BankBranch.bank_id)
+        .order_by(BankBranch.sort_order, BankBranch.id)
+    ).all()
+    branch_ids = [branch.id for branch, _ in rows]
+    counts = _officer_counts(db, branch_ids)
+    policies = {
+        version.branch_id: version
+        for version in db.scalars(
+            select(BankPolicyVersion).where(BankPolicyVersion.is_current.is_(True))
+        )
+    }
+
+    bank_count = db.scalar(select(func.count(Bank.id))) or 0
+    districts = {branch.district for branch, _ in rows}
+    pub_bank_ids = {
+        branch.bank_id
+        for branch, _ in rows
+        if (policy := policies.get(branch.id)) is not None and policy.pub_rate is not None
+    }
+    pri_bank_ids = {
+        branch.bank_id
+        for branch, _ in rows
+        if (policy := policies.get(branch.id)) is not None and policy.pri_rate is not None
+    }
+    pub_rates = [policy.pub_rate for policy in policies.values() if policy.pub_rate is not None]
+    pri_rates = [policy.pri_rate for policy in policies.values() if policy.pri_rate is not None]
+    active_counts = {branch_id: value[0] for branch_id, value in counts.items()}
+    updated_candidates: list[datetime] = []
+    for branch, _bank in rows:
+        policy = policies.get(branch.id)
+        candidate = branch.updated_at
+        if policy is not None and policy.published_at > candidate:
+            candidate = policy.published_at
+        updated_candidates.append(candidate)
+    latest_officer = db.scalar(select(func.max(LoanOfficer.updated_at)))
+    if latest_officer is not None:
+        updated_candidates.append(latest_officer)
+
+    summary = BankRosterSummary(
+        bank_count=bank_count,
+        district_count=len(districts),
+        pub_bank_count=len(pub_bank_ids),
+        max_pub_rate=max(pub_rates) if pub_rates else None,
+        pri_bank_count=len(pri_bank_ids),
+        max_pri_rate=max(pri_rates) if pri_rates else None,
+        officer_active_total=sum(active_counts.values()),
+        covered_branch_count=sum(1 for value in active_counts.values() if value > 0),
+        branch_total=len(rows),
+        updated_at=max(updated_candidates) if updated_candidates else None,
+    )
+
+    needle = filters.q.casefold() if filters.q else None
+    items: list[BankRosterItem] = []
+    for branch, bank in rows:
+        if filters.bank_id is not None and bank.id != filters.bank_id:
+            continue
+        policy = policies.get(branch.id)
+        if needle and not _matches_keyword(branch, bank, policy, needle):
+            continue
+        active, left = counts.get(branch.id, (0, 0))
+        if filters.staff == "has" and active == 0:
+            continue
+        if filters.staff == "none" and active > 0:
+            continue
+        updated_at = branch.updated_at
+        if policy is not None and policy.published_at > updated_at:
+            updated_at = policy.published_at
+        items.append(
+            BankRosterItem(
+                branch_id=branch.id,
+                bank_id=bank.id,
+                bank_name=bank.name,
+                bank_short_name=bank.short_name,
+                bank_status=bank.status,
+                branch_name=branch.name,
+                full_name=branch.full_name,
+                level=branch.level,
+                city=branch.city,
+                district=branch.district,
+                status=branch.status,
+                pub_rate=policy.pub_rate if policy else None,
+                pri_rate=policy.pri_rate if policy else None,
+                sub_rate=policy.sub_rate if policy else None,
+                stage_reward=policy.stage_reward if policy else None,
+                stage_reward_note=policy.stage_reward_note if policy else None,
+                opening_reward=policy.opening_reward if policy else None,
+                effective_from=policy.effective_from if policy else None,
+                officers_active=active,
+                officers_left=left,
+                updated_at=updated_at,
+            )
+        )
+    return BankRosterResponse(items=items, summary=summary)

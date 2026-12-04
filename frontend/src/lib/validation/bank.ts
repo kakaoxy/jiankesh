@@ -1,0 +1,104 @@
+import { z } from "zod";
+
+/**
+ * 与 `backend/app/schemas/bank.py` 对齐（002 §6）。
+ * 唯一性（银行简称 40920、机构名 40921）由后端兜底，前端只做即时校验。
+ */
+export const BRANCH_LEVELS = [
+  { value: "headquarters", label: "总行" },
+  { value: "branch", label: "分行" },
+  { value: "sub_branch", label: "支行" },
+  { value: "business_dept", label: "营业部" },
+] as const;
+
+export const BRANCH_LEVEL_LABEL: Record<string, string> = Object.fromEntries(
+  BRANCH_LEVELS.map((item) => [item.value, item.label]),
+);
+
+// 手机号或座机（允许 `021-6258 3012` 这类书写），后端最终只校验 7–30 位。
+export const PHONE_PATTERN = /^(?:1[3-9]\d{9}|0\d{2,3}-?\d{3,4}\s?\d{4}(?:-\d{1,6})?)$/;
+
+const statusField = z.enum(["active", "disabled"]);
+
+export const bankFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "银行全称需 2–100 字")
+    .max(100, "银行全称需 2–100 字"),
+  short_name: z
+    .string()
+    .trim()
+    .min(2, "银行简称需 2–20 字")
+    .max(20, "银行简称需 2–20 字"),
+  status: statusField,
+  remark: z.string().trim().max(500, "备注不能超过 500 字").optional(),
+});
+
+export type BankFormValues = z.infer<typeof bankFormSchema>;
+
+const branchBase = {
+  name: z.string().trim().min(2, "机构简称需 2–50 字").max(50, "机构简称需 2–50 字"),
+  full_name: z.string().trim().min(2, "机构全称需 2–200 字").max(200, "机构全称需 2–200 字"),
+  level: z.enum(["headquarters", "branch", "sub_branch", "business_dept"], {
+    error: "请选择机构层级",
+  }),
+  city: z.string().trim().min(2, "城市需 2–20 字").max(20, "城市需 2–20 字"),
+  district: z.string().trim().min(2, "区域需 2–20 字").max(20, "区域需 2–20 字"),
+  address: z.string().trim().max(200, "地址不能超过 200 字").optional(),
+  phone: z.string().trim().regex(PHONE_PATTERN, "请输入有效手机号或座机（如 021-6258 3012）"),
+  contact_department: z.string().trim().max(50, "对接部门不能超过 50 字").optional(),
+  contact_name: z.string().trim().max(20, "对接人不能超过 20 字").optional(),
+  status: statusField,
+  remark: z.string().trim().max(500, "备注不能超过 500 字").optional(),
+};
+
+export const branchFormSchema = z.object({
+  bank_id: z.number({ error: "请选择归属银行" }).int().positive("请选择归属银行"),
+  ...branchBase,
+});
+
+export type BranchFormValues = z.infer<typeof branchFormSchema>;
+export type BranchEditFormValues = Omit<BranchFormValues, "bank_id">;
+
+const rateField = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value === "" || /^\d{1,2}(\.\d)?$/.test(value),
+    "返点保留 1 位小数（0–30）",
+  )
+  .refine((value) => value === "" || (Number(value) > 0 && Number(value) <= 30), "返点需在 0–30 之间");
+
+const rewardField = (label: string, max = 300) =>
+  z.string().trim().max(max, `${label}不能超过 ${max} 字`);
+
+export const policyFormSchema = z
+  .object({
+    pub_rate: rateField,
+    pri_rate: rateField,
+    sub_rate: rateField,
+    stage_reward: rewardField("阶段性奖励"),
+    stage_reward_note: rewardField("阶段性奖励说明", 200),
+    opening_reward: rewardField("开门红奖励"),
+    effective_from: z.string().trim().min(1, "请选择生效时间"),
+    change_note: z.string().trim().max(500, "变更说明不能超过 500 字"),
+  })
+  .superRefine((values, ctx) => {
+    const hasRate = [values.pub_rate, values.pri_rate, values.sub_rate].some((value) => value !== "");
+    const hasReward = [values.stage_reward, values.opening_reward].some((value) => value.trim() !== "");
+    if (!hasRate && !hasReward) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["pub_rate"],
+        message: "三项返点至少填一项，或至少填一项奖励政策",
+      });
+    }
+  });
+
+export type PolicyFormValues = z.infer<typeof policyFormSchema>;
+
+export function toRateOrNull(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed === "" ? null : trimmed;
+}

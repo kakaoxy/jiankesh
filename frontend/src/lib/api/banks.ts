@@ -1,0 +1,78 @@
+import { apiFetch } from "@/lib/api-client";
+import type { components } from "@/types/api";
+
+export type BankRosterItem = components["schemas"]["BankRosterItem"];
+export type BankRosterResponse = components["schemas"]["BankRosterResponse"];
+export type BankRosterSummary = components["schemas"]["BankRosterSummary"];
+export type BankResponse = components["schemas"]["BankResponse"];
+export type BankCreate = components["schemas"]["BankCreate"];
+export type BankUpdate = components["schemas"]["BankUpdate"];
+export type BranchCreate = components["schemas"]["BranchCreate"];
+export type BranchUpdate = components["schemas"]["BranchUpdate"];
+export type BranchDetailResponse = components["schemas"]["BranchDetailResponse"];
+export type PolicyVersionResponse = components["schemas"]["PolicyVersionResponse"];
+export type PolicyPublishRequest = components["schemas"]["PolicyPublishRequest"];
+export type PolicyResolveResponse = components["schemas"]["PolicyResolveResponse"];
+export type BankPolicyListResponse = components["schemas"]["BankPolicyListResponse"];
+
+function toQuery(params: Record<string, string | number | null | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === null || value === undefined || value === "") continue;
+    search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `?${query}` : "";
+}
+
+export function fetchRoster(params: {
+  q?: string;
+  bank_id?: number | string;
+  staff?: "all" | "has" | "none";
+} = {}): Promise<BankRosterResponse> {
+  return apiFetch<BankRosterResponse>(`/banks/roster${toQuery(params)}`);
+}
+
+export function fetchBank(id: number): Promise<BankResponse> {
+  return apiFetch<BankResponse>(`/banks/${id}`);
+}
+
+export function createBank(payload: BankCreate): Promise<BankResponse> {
+  return apiFetch<BankResponse>("/banks", { method: "POST", body: payload });
+}
+
+export function updateBank(id: number, payload: BankUpdate): Promise<BankResponse> {
+  return apiFetch<BankResponse>(`/banks/${id}`, { method: "PATCH", body: payload });
+}
+
+export function fetchBranch(id: number): Promise<BranchDetailResponse> {
+  return apiFetch<BranchDetailResponse>(`/banks/branches/${id}`);
+}
+
+export function createBranch(payload: BranchCreate): Promise<BranchDetailResponse> {
+  return apiFetch<BranchDetailResponse>("/banks/branches", { method: "POST", body: payload });
+}
+
+export function updateBranch(id: number, payload: BranchUpdate): Promise<BranchDetailResponse> {
+  return apiFetch<BranchDetailResponse>(`/banks/branches/${id}`, { method: "PATCH", body: payload });
+}
+
+export function fetchPolicies(branchId: number): Promise<BankPolicyListResponse> {
+  return apiFetch<BankPolicyListResponse>(`/banks/branches/${branchId}/policies`);
+}
+
+export function publishPolicy(
+  branchId: number,
+  payload: PolicyPublishRequest,
+): Promise<PolicyVersionResponse> {
+  return apiFetch<PolicyVersionResponse>(`/banks/branches/${branchId}/policies`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function resolvePolicy(branchId: number, signDate: string): Promise<PolicyResolveResponse> {
+  return apiFetch<PolicyResolveResponse>(
+    `/banks/branches/${branchId}/policies/resolve${toQuery({ sign_date: signDate })}`,
+  );
+}
