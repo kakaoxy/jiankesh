@@ -13,7 +13,14 @@ export const PASSWORD_RULES = [
   "大写、小写、数字、符号至少 3 类",
   "不含连续 3 位相同字符",
   "与登录账号不同",
+  "UTF-8 编码后不超过 72 字节",
 ] as const;
+
+export const PASSWORD_MAX_BYTES = 72;
+
+export function passwordByteLength(password: string): number {
+  return new TextEncoder().encode(password).length;
+}
 
 export function passwordIssues(password: string, account: string): string[] {
   const issues: string[] = [];
@@ -21,7 +28,12 @@ export function passwordIssues(password: string, account: string): string[] {
   const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((rule) => rule.test(password)).length;
   if (classes < 3) issues.push("需包含大写、小写、数字、符号中的至少 3 类");
   if (/(.)\1{2,}/.test(password)) issues.push("不能含连续 3 位相同字符");
-  if (account && password.toLowerCase().includes(account.toLowerCase())) issues.push("不能与登录账号相同");
+  if (account && password.toLowerCase() === account.trim().toLowerCase()) {
+    issues.push("不能与登录账号相同");
+  }
+  if (passwordByteLength(password) > PASSWORD_MAX_BYTES) {
+    issues.push("UTF-8 编码后不能超过 72 字节");
+  }
   return issues;
 }
 
@@ -89,6 +101,17 @@ export const updateUserSchema = z.object({
 export type CreateUserValues = z.infer<typeof createUserSchema>;
 export type UpdateUserValues = z.infer<typeof updateUserSchema>;
 
+/** 使用加密安全随机数的 [0, max) 整数，拒绝采样消除取模偏差。 */
+function randomInt(max: number): number {
+  const range = 2 ** 32;
+  const limit = Math.floor(range / max) * max;
+  const buffer = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buffer);
+  } while (buffer[0] >= limit);
+  return buffer[0] % max;
+}
+
 /** 14 位随机密码：至少含大写/小写/数字/符号各 1，剔除易混淆字符。 */
 export function generatePassword(): string {
   const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -96,12 +119,12 @@ export function generatePassword(): string {
   const digits = "23456789";
   const symbols = "!@#$%^&*";
   const all = upper + lower + digits + symbols;
-  const pick = (pool: string) => pool[Math.floor(Math.random() * pool.length)];
+  const pick = (pool: string) => pool[randomInt(pool.length)];
 
   const chars = [pick(upper), pick(lower), pick(digits), pick(symbols)];
   while (chars.length < 14) chars.push(pick(all));
   for (let index = chars.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(Math.random() * (index + 1));
+    const swap = randomInt(index + 1);
     [chars[index], chars[swap]] = [chars[swap], chars[index]];
   }
   return chars.join("");

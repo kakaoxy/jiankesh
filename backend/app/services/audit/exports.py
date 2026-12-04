@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core import metrics
 from app.core.config import settings
+from app.core.csv import csv_cell
 from app.core.db import SessionLocal
 from app.core.errors import AppError
 from app.models.audit_export_task import AuditExportTask
@@ -30,7 +31,6 @@ from app.services.audit.common import (
     MSG_TASK_NOT_FOUND,
     SHANGHAI,
     AuditFilter,
-    csv_cell,
     filtered_query,
     range_summary,
     user_is_admin,
@@ -106,6 +106,9 @@ def create_export_task(
     if rows > settings.audit_export_max_rows:
         raise AppError(MSG_EXPORT_TOO_LARGE, code=42201, status_code=422)
 
+    # 并发上限必须串行判定：先锁当前用户的 users 行，再计数，避免两个并发请求都读到
+    # running=2 后一起落库突破 concurrent_limit（审计导出接口本身有 429 语义）。
+    db.execute(select(User.id).where(User.id == current.id).with_for_update()).scalar_one()
     running = (
         db.scalar(
             select(func.count())

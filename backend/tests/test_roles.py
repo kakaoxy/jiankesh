@@ -327,6 +327,20 @@ def test_create_role_validation(client: TestClient, db: Session, payload: dict) 
     assert response.status_code == 422
 
 
+def test_role_name_whitespace_only_rejected(client: TestClient, db: Session) -> None:
+    """先 trim 再校验长度，纯空白不能落库成空名称。"""
+    _admin_ready(db)
+    _grant_admin(db, "system.role.create", "system.role.update")
+    _login(client)
+
+    created = client.post(ROLES, json={"name": "   ", "code": "blank_role"}, headers=ORIGIN)
+    assert created.status_code == 422, created.text
+    assert db.scalar(select(Role).where(Role.code == "blank_role")) is None
+
+    updated = client.patch(f"{ROLES}/2", json={"name": "  \t "}, headers=ORIGIN)
+    assert updated.status_code == 422, updated.text
+
+
 # --- 编辑与权限保存 ---------------------------------------------------------
 
 

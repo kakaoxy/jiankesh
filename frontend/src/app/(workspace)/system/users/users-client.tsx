@@ -48,6 +48,24 @@ export function UsersClient(props: UsersPageData) {
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = React.useTransition();
+  // demo 模式只读：页面数据来自 MOCK，任何写操作都不得触达真实 API（03-用户管理 §4）。
+  // update 保留为 true 仅用于打开抽屉查看 mock 用户，抽屉内的保存/重置密码会被禁用。
+  const readOnly = props.demo;
+  const effectivePermissions = readOnly
+    ? {
+        create: false,
+        update: props.permissions.update,
+        disable: false,
+        resetPassword: false,
+        export: false,
+      }
+    : props.permissions;
+
+  function rejectWriteInDemo(): boolean {
+    if (!readOnly) return false;
+    toast({ title: "演示模式只读，操作不会生效", variant: "error" });
+    return true;
+  }
   const [drawer, setDrawer] = React.useState<DrawerState>(() => {
     const initial = props.initialDrawer;
     if (initial === "create") return { mode: "create" };
@@ -128,6 +146,7 @@ export function UsersClient(props: UsersPageData) {
   }
 
   async function toggleEnabled(user: UserResponse) {
+    if (rejectWriteInDemo()) return;
     const enabled = user.status !== "active";
     try {
       await setUserEnabled(user.id, enabled);
@@ -148,6 +167,7 @@ export function UsersClient(props: UsersPageData) {
   }
 
   async function handleExport() {
+    if (rejectWriteInDemo()) return;
     setExporting(true);
     try {
       const filter = {
@@ -189,7 +209,7 @@ export function UsersClient(props: UsersPageData) {
         description="管理账号、角色与数据范围。一人可多角色，权限按“功能权限 + 数据范围”计算。"
         actions={
           <>
-            {props.permissions.export ? (
+            {effectivePermissions.export ? (
               <ActionButton variant="secondary" onClick={handleExport} disabled={exporting}>
                 {exporting ? (
                   <Loader2 aria-hidden="true" className="animate-spin" />
@@ -199,7 +219,7 @@ export function UsersClient(props: UsersPageData) {
                 {exporting ? "导出中…" : "导出名单"}
               </ActionButton>
             ) : null}
-            {props.permissions.create ? (
+            {effectivePermissions.create ? (
               <ActionButton onClick={openCreate}>
                 <Plus aria-hidden="true" />
                 新建用户
@@ -241,9 +261,10 @@ export function UsersClient(props: UsersPageData) {
           <UserTable
             users={props.users}
             currentUserId={props.currentUserId}
-            permissions={props.permissions}
+            permissions={effectivePermissions}
             onEdit={openEdit}
             onAction={(action, user) => {
+              if (rejectWriteInDemo()) return;
               if (action === "reset-password") setResetTarget(user);
               else if (action === "disable") setPendingDisable(user);
               else void toggleEnabled(user);
@@ -251,7 +272,7 @@ export function UsersClient(props: UsersPageData) {
             empty={
               <UserTableEmpty
                 hasFilters={hasFilters}
-                canCreate={props.permissions.create}
+                canCreate={effectivePermissions.create}
                 onCreate={openCreate}
                 onClearFilters={resetFilters}
               />
@@ -276,7 +297,8 @@ export function UsersClient(props: UsersPageData) {
           roles={props.roles}
           departments={props.departments}
           currentUserId={props.currentUserId}
-          canResetPassword={props.permissions.resetPassword}
+          canResetPassword={effectivePermissions.resetPassword}
+          readOnly={readOnly}
           onClose={closeDrawer}
           onSaved={(message) => {
             closeDrawer();

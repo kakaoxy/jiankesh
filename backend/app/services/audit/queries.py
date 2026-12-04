@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.audit_actions import AUDIT_ACTION_OPTIONS, AUDIT_MODULES
+from app.core.config import settings
 from app.core.errors import AppError
 from app.models.audit_log import AuditLog
 from app.models.user import User
@@ -88,7 +89,8 @@ def list_audit_logs(db: Session, current: CurrentUser, filters: AuditFilter) -> 
 def get_audit_log(db: Session, current: CurrentUser, log_id: int) -> AuditLogDetail:
     log = db.get(AuditLog, log_id)
     now = datetime.now(UTC)
-    if log is None or log.occurred_at < now - timedelta(days=180):
+    threshold = now - timedelta(days=settings.audit_retention_days)
+    if log is None or log.occurred_at < threshold:
         raise AppError(MSG_LOG_NOT_FOUND, code=40401, status_code=404)
     accounts = _actor_map(db, {log.actor_id} if log.actor_id is not None else set())
     item = _to_item(log, accounts, show_ip=is_admin(current))

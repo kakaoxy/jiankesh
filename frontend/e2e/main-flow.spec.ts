@@ -75,25 +75,33 @@ test.describe("主链路：登录 → 用户 → 角色 → 日志", () => {
     await loginAsAdmin(page);
     await page.goto("/system/roles?roleId=2");
     await expect(page.getByRole("heading", { name: "角色与权限", level: 1 })).toBeVisible();
-    await expect(page.getByText("已授予 24 / 50 项功能权限")).toBeVisible();
 
     const matrix = page.locator('table[aria-label="功能权限矩阵"]');
     const target = matrix.getByRole("checkbox", { name: "派单配单 删除" });
-    await expect(target).not.toBeChecked();
-    await target.check();
-    await expect(page.getByText("已授予 25 / 50 项功能权限")).toBeVisible();
+    // 内置角色保存需二次确认（04-角色与权限.md §3.9）。
+    async function savePermissions() {
+      await page.getByRole("button", { name: "保存变更" }).click();
+      await page.getByRole("dialog").getByRole("button", { name: "确认保存" }).click();
+      await expectToast(page, "权限已保存");
+    }
 
-    await page.getByRole("button", { name: "保存变更" }).click();
-    await expectToast(page, "权限已保存");
+    try {
+      await expect(page.getByText("已授予 24 / 50 项功能权限")).toBeVisible();
+      await expect(target).not.toBeChecked();
+      await target.check();
+      await expect(page.getByText("已授予 25 / 50 项功能权限")).toBeVisible();
 
-    await page.reload();
-    await expect(page.getByText("已授予 25 / 50 项功能权限")).toBeVisible();
+      await savePermissions();
 
-    // 复原，避免污染后续用例与人工验收
-    await matrix.getByRole("checkbox", { name: "派单配单 删除" }).uncheck();
-    await page.getByRole("button", { name: "保存变更" }).click();
-    await expectToast(page, "权限已保存");
-    await expect(page.getByText("已授予 24 / 50 项功能权限")).toBeVisible();
+      await page.reload();
+      await expect(page.getByText("已授予 25 / 50 项功能权限")).toBeVisible();
+    } finally {
+      // 无论断言是否失败都复原，避免数据库内置角色权限漂移污染后续用例与人工验收。
+      await page.reload();
+      await target.uncheck();
+      await savePermissions();
+      await expect(page.getByText("已授予 24 / 50 项功能权限")).toBeVisible();
+    }
   });
 
   test("日志页可按模块筛选、查看详情 diff 并导出 CSV", async ({ page }) => {

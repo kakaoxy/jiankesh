@@ -32,6 +32,8 @@ type Props = {
   departments: DepartmentItem[];
   currentUserId: number;
   canResetPassword: boolean;
+  /** demo 模式只读：可打开抽屉查看，但禁止提交与重置密码（03-用户管理 §4）。 */
+  readOnly?: boolean;
   onClose: () => void;
   onSaved: (message: string) => void;
   onResetPassword: (user: UserResponse) => void;
@@ -44,6 +46,7 @@ export function UserDrawer({
   departments,
   currentUserId,
   canResetPassword,
+  readOnly = false,
   onClose,
   onSaved,
   onResetPassword,
@@ -74,7 +77,8 @@ export function UserDrawer({
           mode={mode}
           formId="user-drawer-form"
           submitting={submitting}
-          blocked={!hasRole}
+          blocked={!hasRole || readOnly}
+          readOnly={readOnly}
           onCancel={requestClose}
         />
       )}
@@ -100,7 +104,7 @@ export function UserDrawer({
           roles={roles}
           departments={departments}
           editingSelf={editingSelf}
-          canResetPassword={canResetPassword}
+          canResetPassword={canResetPassword && !readOnly}
           onSaved={onSaved}
           onResetPassword={onResetPassword}
           onServerError={setServerError}
@@ -121,6 +125,7 @@ function DrawerFooter({
   formId,
   submitting,
   blocked,
+  readOnly,
   onCancel,
 }: {
   mode: UserDrawerMode;
@@ -128,11 +133,16 @@ function DrawerFooter({
   submitting: boolean;
   /** 未选角色等前置条件不满足时禁用提交（§4.2-B 至少选择 1 个角色）。 */
   blocked: boolean;
+  readOnly: boolean;
   onCancel: () => void;
 }) {
   return (
     <div className="flex w-full items-center justify-between gap-4">
-      {mode === "create" ? (
+      {readOnly ? (
+        <p className="m-0 max-w-[260px] text-[9.5px] leading-[1.5] text-text-faint">
+          演示模式只读：示例数据不会被修改。
+        </p>
+      ) : mode === "create" ? (
         <p className="m-0 max-w-[260px] text-[9.5px] leading-[1.5] text-text-faint">
           创建成功后请管理员线下告知初始密码。
         </p>
@@ -149,7 +159,7 @@ function DrawerFooter({
           className="max-[960px]:flex-1"
           disabled={submitting || blocked}
         >
-          {submitting ? "提交中…" : mode === "create" ? "创建用户" : "保存修改"}
+          {readOnly ? "演示模式只读" : submitting ? "提交中…" : mode === "create" ? "创建用户" : "保存修改"}
         </ActionButton>
       </div>
     </div>
@@ -573,12 +583,16 @@ function EditForm({
         name: values.name,
         phone: values.phone ? values.phone : null,
         department_id: values.department_id,
-        remark: values.remark ? values.remark : null,
+        // 空字符串必须原样提交：后端用 `remark is not None` 判断是否更新，
+        // 传 null 会被当作“不修改”，导致备注无法清空。
+        remark: values.remark ?? "",
       });
       const currentRoleIds = user.roles.map((role) => role.id).sort((a, b) => a - b);
       const nextRoleIds = [...values.role_ids].sort((a, b) => a - b);
       const rolesChanged = currentRoleIds.join(",") !== nextRoleIds.join(",");
       if (rolesChanged) {
+        // TODO(task-5): 后端 `UserUpdate` 尚未支持 role_ids（backend/app/schemas/user.py
+        // 明确不含），暂保留第二次请求；待后端提供单次更新接口后合并为一次事务提交。
         await updateUserRoles(user.id, nextRoleIds);
       }
       onSaved("用户信息已更新");

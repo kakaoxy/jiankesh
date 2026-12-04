@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { buildDiff, displayValue, hasSnapshot } from "./audit-diff.ts";
 import { decidePoll } from "./audit-export.ts";
 import { buildAuditQuery, parseAuditFilters } from "./audit-query.ts";
-import { diffInDays, rangeToDates, resolveRange, toISODate } from "./audit-filters.ts";
+import { addDaysISO, diffInDays, rangeToDates, resolveRange, shanghaiDate } from "./audit-filters.ts";
 import { pageList, totalPagesOf, visibleRange } from "./pagination.ts";
 
 test("筛选：空条件不写 URL，翻页与自定义范围可还原", () => {
@@ -36,10 +36,14 @@ test("筛选：URL 参数解析忽略空值与非法页码", () => {
   assert.equal(filters.filters.module, "角色权限");
   assert.equal(filters.filters.object.length, 64);
   assert.equal(filters.page, 1);
+  assert.equal(filters.pageSize, 9);
+  assert.equal(parseAuditFilters({ page_size: "20" }).pageSize, 20);
+  assert.equal(parseAuditFilters({ page_size: "999" }).pageSize, 9);
+  assert.equal(parseAuditFilters({ page_size: "abc" }).pageSize, 9);
 });
 
 test("日期范围：预设换算与反推一致，跨预设回退自定义", () => {
-  const today = new Date(2026, 11, 3);
+  const today = "2026-12-03";
   assert.deepEqual(rangeToDates("today", today), { from: "2026-12-03", to: "2026-12-03" });
   assert.deepEqual(rangeToDates("7d", today), { from: "2026-11-27", to: "2026-12-03" });
   assert.deepEqual(rangeToDates("30d", today), { from: "2026-11-04", to: "2026-12-03" });
@@ -54,7 +58,15 @@ test("日期范围：闭区间天数含首尾，180 天边界", () => {
   assert.equal(diffInDays("2026-06-07", "2026-12-03"), 180);
   assert.equal(diffInDays("2026-06-06", "2026-12-03"), 181);
   assert.equal(diffInDays("", "2026-12-03"), null);
-  assert.equal(toISODate(new Date(2026, 0, 5)), "2026-01-05");
+});
+
+test("日期范围：统一 Asia/Shanghai 口径，UTC 日界与加减天数不偏移", () => {
+  assert.equal(shanghaiDate(new Date("2026-12-03T17:30:00Z")), "2026-12-04");
+  assert.equal(shanghaiDate(new Date("2026-12-03T15:59:59Z")), "2026-12-03");
+  assert.equal(addDaysISO("2026-12-03", -6), "2026-11-27");
+  assert.equal(addDaysISO("2026-12-03", -29), "2026-11-04");
+  assert.equal(addDaysISO("2026-03-01", -1), "2026-02-28");
+  assert.equal(addDaysISO("2026-12-03", -179), "2026-06-07");
 });
 
 test("分页：248 条 9 条一页为 28 页，末页 5 条", () => {

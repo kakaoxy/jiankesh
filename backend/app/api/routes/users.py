@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUserDep, require_permission
+from app.api.deps import CurrentUserDep, require_password_settled, require_permission
 from app.core.db import get_db
 from app.schemas.user import (
     DepartmentItem,
@@ -163,6 +163,11 @@ def reset_password(
     return user_service.reset_user_password(db, request, current, user_id)
 
 
-@router.get("/departments", response_model=list[DepartmentItem], summary="部门列表")
+@router.get(
+    "/departments",
+    response_model=list[DepartmentItem],
+    summary="部门列表",
+    dependencies=[Depends(require_password_settled())],
+)
 def read_departments(current: CurrentUserDep, db: DbDep) -> list[DepartmentItem]:
     return user_service.list_departments(db)

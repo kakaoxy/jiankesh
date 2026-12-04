@@ -61,9 +61,9 @@ export function UserToolbar({
     }, 300);
   }
 
-  function submitSearch() {
+  function submitSearch(value = keyword) {
     if (timer.current !== null) window.clearTimeout(timer.current);
-    onChange({ q: keyword.trim() });
+    onChange({ q: value.trim() });
   }
 
   const dirty =
@@ -91,7 +91,7 @@ export function UserToolbar({
         }}
         onClear={() => {
           setKeyword("");
-          submitSearch();
+          submitSearch("");
         }}
         className="user-toolbar-search"
       />

@@ -47,35 +47,45 @@ export function AuditClient(props: AuditPageData) {
   const [detail, setDetail] = React.useState<AuditLogDetail | null>(null);
   const [detailLoading, setDetailLoading] = React.useState(false);
   const [detailError, setDetailError] = React.useState<string | null>(null);
+  // 详情请求序号：快速点两条时只保留最后一次的结果。
+  const detailSeq = React.useRef(0);
 
   const total = props.logs?.total ?? 0;
   const items = props.logs?.items ?? [];
 
   const navigate = React.useCallback(
     (next: { filters: AuditFilterValues; page: number }) => {
-      const query = buildAuditQuery(next.filters, next.page, props.pageSize);
+      const params = new URLSearchParams(buildAuditQuery(next.filters, next.page, props.pageSize));
+      // 演示标记必须随筛选/翻页保留，否则一操作就回到真实数据（§6.3）。
+      if (props.demo) params.set("demo", "1");
+      const search = params.toString();
       startTransition(() => {
-        router.push(query ? `/system/audit?${query}` : "/system/audit", { scroll: false });
+        router.push(search ? `/system/audit?${search}` : "/system/audit", { scroll: false });
       });
     },
-    [props.pageSize, router],
+    [props.demo, props.pageSize, router],
   );
 
   const openDetail = async (id: number) => {
+    const seq = ++detailSeq.current;
     setDetailId(id);
     setDetail(null);
     setDetailError(null);
-    setDetailLoading(true);
+    setDetailLoading(!props.demo);
     if (props.demo) {
       // 演示态的行来自本地 mock，详情也必须取 mock，否则会读到同 id 的真实日志（§6.3）。
-      setDetail(mockAuditDetail(id));
-      setDetailLoading(false);
+      const mock = mockAuditDetail(id);
+      if (seq !== detailSeq.current) return;
+      if (mock) setDetail(mock);
+      else setDetailError("日志不存在或已过保留期");
       return;
     }
     try {
       const data = await fetchAuditLog(id);
+      if (seq !== detailSeq.current) return;
       setDetail(data);
     } catch (error) {
+      if (seq !== detailSeq.current) return;
       if (error instanceof ApiError && error.status === 404) {
         setDetailError("日志不存在或已过保留期");
       } else if (error instanceof ApiError && error.status === 403) {
@@ -84,11 +94,12 @@ export function AuditClient(props: AuditPageData) {
         setDetailError("加载失败，请稍后重试");
       }
     } finally {
-      setDetailLoading(false);
+      if (seq === detailSeq.current) setDetailLoading(false);
     }
   };
 
   const closeDetail = () => {
+    detailSeq.current += 1;
     setDetailId(null);
     setDetail(null);
     setDetailError(null);
@@ -115,7 +126,7 @@ export function AuditClient(props: AuditPageData) {
           description="账号、权限与关键业务操作全程留痕；日志只读，保留 180 天。"
         />
         <div className="flex shrink-0 items-center gap-2 pt-1">
-          {props.canExport ? (
+          {props.canExport && !props.demo ? (
             <AuditExportButton query={{ ...props.filters }} disabled={pending || tableFailed} />
           ) : null}
           <span className="inline-flex h-9 items-center gap-[8px] rounded-[6px] border border-border bg-surface-raised px-[11px] text-[10.5px] font-normal text-muted-foreground">

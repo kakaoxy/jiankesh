@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.csv import csv_cell
 from app.core.errors import AppError
 from app.core.permissions import DATA_SCOPE_LABELS
 from app.core.security import mask_phone
@@ -44,13 +45,6 @@ def _format_last_login(value: datetime | None) -> str:
     return f"{local:%Y-%m-%d}"
 
 
-def _csv_cell(value: str) -> str:
-    text = value.replace("\r", " ").replace("\n", " ")
-    if text.startswith(("=", "+", "-", "@")):
-        return "'" + text
-    return text
-
-
 def export_users(
     db: Session,
     request: Request,
@@ -59,7 +53,7 @@ def export_users(
 ) -> tuple[str, int, str]:
     """返回 (csv 文本, 行数, 文件名)；超过上限抛 422/42201。"""
     base = _apply_filters(select(User), filters)
-    base = _apply_scope_filter(base, current.effective_scopes, current.department_id)
+    base = _apply_scope_filter(db, base, current.effective_scopes, current.department_id)
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
     if total > settings.user_export_max_rows:
         raise AppError("导出数据量过大，请缩小筛选范围", code=42201, status_code=422)
@@ -88,15 +82,15 @@ def export_users(
         scopes = " + ".join(DATA_SCOPE_LABELS.get(scope, scope) for scope in _scopes_of(user_roles))
         writer.writerow(
             [
-                _csv_cell(user.name),
-                _csv_cell(user.account),
-                _csv_cell(mask_phone(user.phone)),
-                _csv_cell("、".join(role.name for role in user_roles)),
-                _csv_cell(scopes),
-                _csv_cell(departments.get(user.department_id, "")),
-                _csv_cell(STATUS_LABELS.get(user.status, user.status)),
-                _csv_cell(_format_last_login(user.last_login_at)),
-                _csv_cell(user.created_at.astimezone(SHANGHAI).strftime("%Y-%m-%d %H:%M")),
+                csv_cell(user.name),
+                csv_cell(user.account),
+                csv_cell(mask_phone(user.phone)),
+                csv_cell("、".join(role.name for role in user_roles)),
+                csv_cell(scopes),
+                csv_cell(departments.get(user.department_id, "")),
+                csv_cell(STATUS_LABELS.get(user.status, user.status)),
+                csv_cell(_format_last_login(user.last_login_at)),
+                csv_cell(user.created_at.astimezone(SHANGHAI).strftime("%Y-%m-%d %H:%M")),
             ]
         )
 

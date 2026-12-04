@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from fastapi import Request
-from sqlalchemy import Select, or_, select, update
+from sqlalchemy import Select, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -194,12 +194,34 @@ def _generate_temporary_password() -> str:
             return candidate
 
 
-def _apply_scope_filter(query: Select, current_scopes: list[str], current_department: int):
-    """数据范围：全量不过滤；部门范围只看本部门；其余只看自己（阶段 3 仅管理员可访问）。"""
+def department_subtree_ids(db: Session, department_id: int) -> set[int]:
+    """部门数据范围 = 本部门及递归子部门（00-总览与阶段规划 §4.4）。"""
+    rows = db.execute(
+        text(
+            """
+            WITH RECURSIVE subtree AS (
+                SELECT id FROM departments WHERE id = :root
+                UNION ALL
+                SELECT child.id
+                FROM departments AS child
+                JOIN subtree AS parent ON child.parent_id = parent.id
+            )
+            SELECT id FROM subtree
+            """
+        ),
+        {"root": department_id},
+    ).all()
+    return {row[0] for row in rows}
+
+
+def _apply_scope_filter(
+    db: Session, query: Select, current_scopes: list[str], current_department: int
+):
+    """数据范围：全量不过滤；部门范围看本部门及子部门；其余只看自己（阶段 3 仅管理员可访问）。"""
     if "all" in current_scopes:
         return query
     if "department" in current_scopes:
-        return query.where(User.department_id == current_department)
+        return query.where(User.department_id.in_(department_subtree_ids(db, current_department)))
     return query.where(User.id == -1)
 
 

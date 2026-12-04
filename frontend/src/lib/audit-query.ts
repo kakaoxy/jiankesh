@@ -22,6 +22,10 @@ export function buildAuditQuery(
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** 日志表默认每页 9 条；URL 只接受 1–100 的 page_size（阶段 5 §3.4）。 */
+export const AUDIT_PAGE_SIZE = 9;
+const MAX_PAGE_SIZE = 100;
+
 function first(params: Record<string, string | string[] | undefined>, key: string): string {
   const value = params[key];
   if (Array.isArray(value)) return value[0] ?? "";
@@ -32,8 +36,10 @@ function first(params: Record<string, string | string[] | undefined>, key: strin
 export function parseAuditFilters(params: Record<string, string | string[] | undefined>): {
   filters: AuditFilterValues;
   page: number;
+  pageSize: number;
 } {
   const rawPage = Number.parseInt(first(params, "page"), 10);
+  const rawPageSize = Number.parseInt(first(params, "page_size"), 10);
   const rawFrom = first(params, "from");
   const rawTo = first(params, "to");
   return {
@@ -46,5 +52,9 @@ export function parseAuditFilters(params: Record<string, string | string[] | und
       object: first(params, "object").slice(0, 64),
     },
     page: Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1,
+    pageSize:
+      Number.isFinite(rawPageSize) && rawPageSize > 0 && rawPageSize <= MAX_PAGE_SIZE
+        ? rawPageSize
+        : AUDIT_PAGE_SIZE,
   };
 }

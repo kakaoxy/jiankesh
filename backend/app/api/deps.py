@@ -26,6 +26,15 @@ def require_password_changed(user: CurrentUser) -> CurrentUser:
     return user
 
 
+def require_password_settled() -> Callable[[CurrentUser], CurrentUser]:
+    """仅拦截未改初始密码的会话，不要求具体权限码（登录后的选项类接口用）。"""
+
+    def dependency(user: CurrentUserDep) -> CurrentUser:
+        return require_password_changed(user)
+
+    return dependency
+
+
 def ensure_permission(user: CurrentUser, *permission_keys: str) -> CurrentUser:
     """在路由体内做权限校验（同一路径按参数返回不同视图时使用）。"""
     require_password_changed(user)

@@ -56,29 +56,32 @@ export default async function RolesPage({
   const session = await getCurrentUser();
   if (!session) redirect("/login?returnTo=%2Fsystem%2Froles");
 
-  const rolesResult = demo
-    ? { ok: true as const, data: MOCK_ROLE_LIST }
-    : await serverGet<RoleListResponse>("/roles");
+  // 角色列表与权限字典互不依赖，第一段并行取数（FE-01）。
+  const [rolesResult, catalogResult] = demo
+    ? [
+        { ok: true as const, data: MOCK_ROLE_LIST },
+        { ok: true as const, data: MOCK_PERMISSION_CATALOG },
+      ]
+    : await Promise.all([serverGet<RoleListResponse>("/roles"), serverGet<PermissionCatalog>("/permissions")]);
 
+  const rolesError = !rolesResult.ok;
   const roles = rolesResult.ok ? rolesResult.data : { items: [], role_count: 0, member_total: 0 };
   const selected =
     roles.items.find((role) => role.id === roleIdParam) ?? roles.items[0] ?? null;
   // roleId 非法或已被删除：回退第一个角色，并由客户端提示一次（阶段 4 §3.5）。
   const roleMissing =
-    Number.isFinite(roleIdParam) && !roles.items.some((role) => role.id === roleIdParam);
+    !rolesError && Number.isFinite(roleIdParam) && !roles.items.some((role) => role.id === roleIdParam);
 
-  // 角色详情、权限字典、成员列表互不依赖，并行取数（FE-01）。
-  const [detailResult, catalogResult, membersResult] = demo
+  // 详情与成员都依赖已选角色，第二段并行取数（FE-01）。
+  const [detailResult, membersResult] = demo
     ? [
         { ok: true as const, data: selected ? mockRoleDetail(selected) : null },
-        { ok: true as const, data: MOCK_PERMISSION_CATALOG },
         { ok: true as const, data: selected ? MOCK_ROLE_MEMBERS : null },
       ]
     : await Promise.all([
         selected
           ? serverGet<RoleDetail>(`/roles/${selected.id}`)
           : Promise.resolve({ ok: false as const, status: 404 }),
-        serverGet<PermissionCatalog>("/permissions"),
         tab === "members" && selected
           ? serverGet<RoleMemberList>(`/roles/${selected.id}/members?page=${page}&page_size=${PAGE_SIZE}`)
           : Promise.resolve({ ok: true as const, data: null }),
@@ -89,6 +92,7 @@ export default async function RolesPage({
   return (
     <RolesClient
       roles={roles}
+      rolesError={rolesError}
       catalog={catalogResult.ok ? catalogResult.data : null}
       detail={detailResult.ok ? detailResult.data : null}
       members={membersResult.ok ? membersResult.data : null}

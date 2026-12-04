@@ -1,4 +1,4 @@
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components } from "@/types/api";
 
 export type UserResponse = components["schemas"]["UserResponse"];
@@ -10,29 +10,6 @@ export type UserUpdate = components["schemas"]["UserUpdate"];
 export type ResetPasswordResponse = components["schemas"]["ResetPasswordResponse"];
 export type AssignableRole = components["schemas"]["AssignableRole"];
 export type DepartmentItem = components["schemas"]["DepartmentItem"];
-
-export type UserListQuery = {
-  q?: string;
-  role?: string;
-  status?: string;
-  department?: string;
-  page?: number;
-  page_size?: number;
-};
-
-function toQueryString(query: UserListQuery): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query)) {
-    if (value === undefined || value === null || value === "") continue;
-    params.set(key, String(value));
-  }
-  const text = params.toString();
-  return text ? `?${text}` : "";
-}
-
-export function fetchUsers(query: UserListQuery): Promise<PaginatedUsers> {
-  return apiFetch<PaginatedUsers>(`/users${toQueryString(query)}`);
-}
 
 export function fetchUserStats(): Promise<UserStats> {
   return apiFetch<UserStats>("/users/stats");
@@ -84,6 +61,9 @@ export async function exportUsers(
     body: JSON.stringify(filter),
   });
   if (!response.ok) {
+    if (response.status === 401) {
+      redirectToLogin();
+    }
     let message = "导出失败，请稍后重试。";
     let code = response.status;
     try {

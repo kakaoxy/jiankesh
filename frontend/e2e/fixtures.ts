@@ -6,7 +6,8 @@ import { expect, test as base } from "@playwright/test";
 /**
  * E2E 截图夹具（06-验收与发布.md §6.2「每个场景至少 1 条截图/Trace」）。
  *
- * 每条用例结束时把当前页面截一张图落到 `evidence/S6/`，文件名带 spec、用例序号与标题，
+ * 每条用例结束时把当前页面截一张图落到 `docs/Done/003-用户与权限管理模块与登录页/evidence/S6/`
+ * （需求已归档，证据与文档同目录，避免写回 docs/To-do/），文件名带 spec、用例序号与标题，
  * 便于验收时按场景逐条对照。截图失败不影响用例结论（只打日志）。
  */
 
@@ -14,7 +15,7 @@ const EVIDENCE_DIR = join(
   process.cwd(),
   "..",
   "docs",
-  "To-do",
+  "Done",
   "003-用户与权限管理模块与登录页",
   "evidence",
   "S6",

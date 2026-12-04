@@ -176,14 +176,6 @@ def field_labels_for(before: dict[str, Any] | None, after: dict[str, Any] | None
     return {key: AUDIT_FIELD_LABELS.get(key, key) for key in keys}
 
 
-def csv_cell(value: str) -> str:
-    """CSV 注入防护：`= + - @` 开头前置 `'`；换行替换为空格。"""
-    text = value.replace("\r", " ").replace("\n", " ")
-    if text.startswith(("=", "+", "-", "@")):
-        return "'" + text
-    return text
-
-
 def range_summary(filters: AuditFilter, now: datetime | None = None) -> str:
     """导出审计的筛选摘要（近 7 天 / 起止日期）。"""
     if filters.from_ is None and filters.to is None:

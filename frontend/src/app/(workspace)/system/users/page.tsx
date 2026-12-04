@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { UsersClient } from "./users-client";
@@ -38,6 +39,24 @@ function parsePage(raw: string): number {
   return Number.isFinite(value) && value > 0 ? value : 1;
 }
 
+const STATUS_VALUES = new Set(["active", "disabled", "pending"]);
+const ROLE_CODE_PATTERN = /^[a-z0-9_]{3,32}$/;
+
+function parseStatus(raw: string): string {
+  const value = raw.trim();
+  return STATUS_VALUES.has(value) ? value : "";
+}
+
+function parseRole(raw: string): string {
+  const value = raw.trim();
+  return ROLE_CODE_PATTERN.test(value) ? value : "";
+}
+
+function parseDepartment(raw: string): string {
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) && value > 0 ? String(value) : "";
+}
+
 export default async function UsersPage({
   searchParams,
 }: {
@@ -48,9 +67,9 @@ export default async function UsersPage({
 
   const filters: UserFilters = {
     q: first(params, "q"),
-    role: first(params, "role"),
-    status: first(params, "status"),
-    department: first(params, "department"),
+    role: parseRole(first(params, "role")),
+    status: parseStatus(first(params, "status")),
+    department: parseDepartment(first(params, "department")),
   };
   const page = parsePage(first(params, "page"));
   const pageSize = 9;
@@ -58,7 +77,11 @@ export default async function UsersPage({
   const drawerId = Number.parseInt(first(params, "id"), 10);
 
   const session = await getCurrentUser();
-  if (!session) redirect("/login?returnTo=%2Fsystem%2Fusers");
+  if (!session) {
+    // 保留完整路径（含筛选/分页/抽屉参数），登录后可回到同一视图。
+    const currentPath = (await headers()).get("x-current-path") ?? "/system/users";
+    redirect(`/login?returnTo=${encodeURIComponent(currentPath)}`);
+  }
 
   const permissions = new Set(session.user.permissions);
   const query = new URLSearchParams();

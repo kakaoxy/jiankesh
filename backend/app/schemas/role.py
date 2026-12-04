@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.permissions import DataScope
 from app.schemas.auth import DepartmentRef
@@ -69,12 +69,19 @@ class RoleDetail(RoleSummary):
     granted_count: int
 
 
+def _strip_name(value: object) -> object:
+    """先 trim 再校验长度：避免 "   " 通过 min_length 后落库成空角色名。"""
+    return value.strip() if isinstance(value, str) else value
+
+
 class RoleCreate(BaseModel):
     name: str = Field(min_length=2, max_length=20)
     code: str = Field(pattern=r"^[a-z0-9_]{3,32}$")
     description: str | None = Field(default=None, max_length=100)
     data_scope: DataScope = DataScope.SELF
     copy_from_role_id: int | None = None
+
+    _validate_name = field_validator("name", mode="before")(_strip_name)
 
 
 class RoleUpdate(BaseModel):
@@ -84,6 +91,8 @@ class RoleUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=2, max_length=20)
     description: str | None = Field(default=None, max_length=100)
+
+    _validate_name = field_validator("name", mode="before")(_strip_name)
 
 
 class PermissionUpdate(BaseModel):

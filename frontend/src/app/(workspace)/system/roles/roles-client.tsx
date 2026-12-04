@@ -30,6 +30,7 @@ import {
 
 export type RolesPageData = {
   roles: RoleListResponse;
+  rolesError: boolean;
   catalog: PermissionCatalog | null;
   detail: RoleDetail | null;
   members: RoleMemberList | null;
@@ -75,6 +76,7 @@ export function RolesClient(props: RolesPageData) {
   const [saving, setSaving] = React.useState(false);
   const [pendingNav, setPendingNav] = React.useState<(() => void) | null>(null);
   const [formMode, setFormMode] = React.useState<"create" | "edit" | null>(null);
+  const [confirmBuiltinSave, setConfirmBuiltinSave] = React.useState(false);
 
   const granted = draft && draft.roleId === detail?.id ? draft.keys : savedKeys;
   const scope: DataScope = draft && draft.roleId === detail?.id ? draft.scope : savedScope;
@@ -84,7 +86,8 @@ export function RolesClient(props: RolesPageData) {
     setDraft({ roleId: detail?.id ?? 0, keys: granted, scope: next });
 
   const isDirty = !sameKeys(granted, savedKeys) || scope !== savedScope;
-  const readOnly = !props.permissions.update || detail?.code === "admin";
+  // 演示模式只读：示例数据绝不写入真实库（阶段 4 §6.3）。
+  const readOnly = props.demo || !props.permissions.update || detail?.code === "admin";
   const grantedCount = props.catalog ? countGranted(props.catalog.groups, granted) : 0;
 
   // 离开页面（刷新/关闭标签）时提示未保存变更（§6.2）。
@@ -105,8 +108,13 @@ export function RolesClient(props: RolesPageData) {
     if (!roleMissing || noticeShown.current) return;
     noticeShown.current = true;
     toast({ title: "角色不存在，已切换到默认角色" });
-    if (detail) router.replace(`/system/roles?roleId=${detail.id}`);
-  }, [roleMissing, detail, router, toast]);
+    if (detail) {
+      const params = new URLSearchParams({ roleId: String(detail.id) });
+      if (props.tab !== "permissions") params.set("tab", props.tab);
+      if (props.demo) params.set("demo", "1");
+      router.replace(`/system/roles?${params.toString()}`);
+    }
+  }, [roleMissing, detail, props.demo, props.tab, router, toast]);
 
   function guard(action: () => void) {
     if (isDirty) setPendingNav(() => action);
@@ -133,8 +141,27 @@ export function RolesClient(props: RolesPageData) {
     guard(() => goTo({ tab }));
   }
 
+  function openForm(mode: "create" | "edit") {
+    if (props.demo) {
+      toast({ title: "演示模式只读，示例数据不会被修改。" });
+      return;
+    }
+    setFormMode(mode);
+  }
+
+  // 内置角色的权限/数据范围保存前必须二次确认（阶段 4 §3.9）。
+  function requestSave() {
+    if (!detail || readOnly) return;
+    if (detail.is_builtin) setConfirmBuiltinSave(true);
+    else void save();
+  }
+
   async function save() {
     if (!detail) return;
+    if (props.demo) {
+      toast({ title: "演示模式只读，示例数据不会被修改。" });
+      return;
+    }
     setSaving(true);
     try {
       await saveRolePermissions(detail.id, { granted_keys: granted, data_scope: scope });
@@ -154,11 +181,18 @@ export function RolesClient(props: RolesPageData) {
 
   async function removeRole() {
     if (!detail) return;
+    if (props.demo) {
+      toast({ title: "演示模式只读，示例数据不会被修改。" });
+      return;
+    }
     try {
       await deleteRole(detail.id);
       toast({ title: "角色已删除" });
       const next = props.roles.items.find((item) => item.id !== detail.id);
-      router.push(next ? `/system/roles?roleId=${next.id}` : "/system/roles");
+      const params = new URLSearchParams();
+      if (next) params.set("roleId", String(next.id));
+      if (props.demo) params.set("demo", "1");
+      router.push(params.size > 0 ? `/system/roles?${params.toString()}` : "/system/roles");
     } catch (error) {
       const message =
         error instanceof ApiError && error.code === 40903
@@ -168,6 +202,18 @@ export function RolesClient(props: RolesPageData) {
             : "删除失败，请重试";
       toast({ title: message, variant: "error" });
     }
+  }
+
+  if (props.rolesError) {
+    return (
+      <div className="rounded-[12px] border border-border bg-card shadow-subtle">
+        <ErrorState
+          title="角色列表加载失败"
+          description="服务暂时不可用，请稍后重试。"
+          onRetry={() => router.refresh()}
+        />
+      </div>
+    );
   }
 
   if (props.roles.items.length === 0) {
@@ -208,8 +254,8 @@ export function RolesClient(props: RolesPageData) {
                 变更记录
               </ActionButton>
             ) : null}
-            {props.permissions.create ? (
-              <ActionButton onClick={() => setFormMode("create")}>
+            {props.permissions.create && !props.demo ? (
+              <ActionButton onClick={() => openForm("create")}>
                 <Plus aria-hidden="true" />
                 新建角色
               </ActionButton>
@@ -225,9 +271,9 @@ export function RolesClient(props: RolesPageData) {
           roleCount={props.roles.role_count}
           memberTotal={props.roles.member_total}
           selectedId={detail.id}
-          canCreate={props.permissions.create}
+          canCreate={props.permissions.create && !props.demo}
           onSelect={selectRole}
-          onCreate={() => setFormMode("create")}
+          onCreate={() => openForm("create")}
           demo={props.demo}
         />
 
@@ -241,10 +287,10 @@ export function RolesClient(props: RolesPageData) {
             updatedByName={detail.updated_by_name ?? null}
             activeTab={props.tab}
             actions={{
-              canUpdate: props.permissions.update,
+              canUpdate: props.permissions.update && !props.demo,
               // 内置角色不可删除，菜单里直接隐藏该项（阶段 4 §3.5）。
-              canDelete: props.permissions.delete && !detail.is_builtin,
-              onEditInfo: () => setFormMode("edit"),
+              canDelete: props.permissions.delete && !detail.is_builtin && !props.demo,
+              onEditInfo: () => openForm("edit"),
               onDelete: removeRole,
             }}
             onTabChange={changeTab}
@@ -279,7 +325,12 @@ export function RolesClient(props: RolesPageData) {
                 total={props.members.total}
                 page={props.members.page}
                 pageSize={PAGE_SIZE}
-                canRemove={props.permissions.removeMember && !(detail.is_builtin && detail.code === "admin")}
+                canRemove={
+                  !props.demo &&
+                  props.permissions.removeMember &&
+                  !(detail.is_builtin && detail.code === "admin")
+                }
+                currentUserId={props.currentUserId}
                 onRemoved={() => {
                   toast({ title: "已移除成员" });
                   router.refresh();
@@ -301,18 +352,20 @@ export function RolesClient(props: RolesPageData) {
                 <span className="text-[11.5px] text-muted-foreground">
                   已授予 <strong className="font-bold text-foreground">{grantedCount}</strong> / 50 项功能权限
                 </span>
-                <span aria-hidden="true" className="h-1 w-24 overflow-hidden rounded-full bg-divider-soft">
-                  <span
-                    className="block h-full rounded-full bg-primary"
-                    style={{ width: `${Math.round((grantedCount / 50) * 100)}%` }}
-                  />
-                </span>
+                <progress
+                  aria-label="已授予权限占比"
+                  value={grantedCount}
+                  max={50}
+                  className="h-1 w-24 appearance-none overflow-hidden rounded-full bg-divider-soft [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-divider-soft [&::-webkit-progress-value]:bg-primary"
+                />
               </div>
               {readOnly ? (
                 <span className="text-[11px] text-muted-foreground">
-                  {detail.code === "admin"
-                    ? "管理员角色的权限与数据范围固定，不可修改。"
-                    : "当前账号无修改权限，仅可查看。"}
+                  {props.demo
+                    ? "演示模式只读：示例数据不会被修改。"
+                    : detail.code === "admin"
+                      ? "管理员角色的权限与数据范围固定，不可修改。"
+                      : "当前账号无修改权限，仅可查看。"}
                 </span>
               ) : (
                 <>
@@ -328,7 +381,7 @@ export function RolesClient(props: RolesPageData) {
                     <button
                       type="button"
                       disabled={saving || !isDirty}
-                      onClick={save}
+                      onClick={requestSave}
                       className="h-[34px] rounded-[6px] bg-primary px-[14px] text-[11.5px] font-semibold text-primary-foreground hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       {saving ? "保存中…" : saveLabel}
@@ -362,6 +415,21 @@ export function RolesClient(props: RolesPageData) {
         open={auditOpen}
         onClose={() => setAuditOpen(false)}
         module="角色权限"
+        demo={props.demo}
+      />
+
+      <ConfirmDialog
+        open={confirmBuiltinSave}
+        onOpenChange={(open) => {
+          if (!open) setConfirmBuiltinSave(false);
+        }}
+        title="内置角色变更"
+        description="内置角色变更会影响所有成员，确认继续？"
+        confirmText="确认保存"
+        onConfirm={() => {
+          setConfirmBuiltinSave(false);
+          void save();
+        }}
       />
 
       {formMode ? (
@@ -373,7 +441,9 @@ export function RolesClient(props: RolesPageData) {
           onSaved={(roleId, message) => {
             setFormMode(null);
             toast({ title: message });
-            router.push(`/system/roles?roleId=${roleId}`);
+            const params = new URLSearchParams({ roleId: String(roleId) });
+            if (props.demo) params.set("demo", "1");
+            router.push(`/system/roles?${params.toString()}`);
           }}
         />
       ) : null}

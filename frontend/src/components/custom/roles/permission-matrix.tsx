@@ -63,13 +63,12 @@ export function PermissionMatrix({
     <div className="overflow-x-auto">
       <table
         aria-label="功能权限矩阵"
-        className="w-full min-w-[768px] border-collapse text-left"
-        style={{ tableLayout: "fixed" }}
+        className="w-full min-w-[768px] table-fixed border-collapse text-left"
       >
         <colgroup>
-          <col style={{ width: "368px" }} />
+          <col className="w-[368px]" />
           {ACTION_ORDER.map((action) => (
-            <col key={action} style={{ width: "80px" }} />
+            <col key={action} className="w-20" />
           ))}
         </colgroup>
         <thead>

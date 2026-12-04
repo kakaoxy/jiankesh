@@ -8,6 +8,7 @@ import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
 import { buildDiff, displayValue, hasSnapshot } from "@/lib/audit-diff";
+import { formatAuditDateTime } from "@/lib/format";
 import type { AuditLogDetail } from "@/lib/api/audit";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -93,7 +94,7 @@ export function AuditDetailDrawer({
           <>
             <div className="border-b border-divider-users px-6 pt-1 pb-4">
               <p className="m-0 font-mono text-[14px] font-bold text-foreground">
-                {detail.occurred_at.replace("T", " ").slice(0, 19)}
+                {formatAuditDateTime(detail.occurred_at)}
               </p>
               <span className="mt-2 inline-flex rounded-full bg-secondary px-2 py-[2px] text-[9.5px] font-semibold text-muted-foreground">
                 只读
@@ -104,7 +105,11 @@ export function AuditDetailDrawer({
                 <span className="font-mono">{detail.id}</span>
               </Row>
               <Row label="操作人">
-                {detail.actor ? `${detail.actor.name}（${detail.actor.account}）` : "系统"}
+                {detail.actor
+                  ? detail.actor.account
+                    ? `${detail.actor.name}（${detail.actor.account}）`
+                    : detail.actor.name
+                  : "系统"}
               </Row>
               <Row label="模块">{detail.module}</Row>
               <Row label="动作">

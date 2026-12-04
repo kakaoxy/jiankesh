@@ -27,18 +27,19 @@ export default function AuditLoading() {
 
       <div className="mt-[14px] overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b border-divider-users px-4 py-3">
-          {[110, 132, 116, 116, 200].map((width, index) => (
-            <div
-              key={index}
-              className="h-[34px] animate-pulse rounded-[6px] bg-secondary"
-              style={{ width }}
-            />
-          ))}
+          {["w-[110px]", "w-[132px]", "w-[116px]", "w-[116px]", "w-[200px]"].map(
+            (widthClassName, index) => (
+              <div
+                key={index}
+                className={`h-[34px] animate-pulse rounded-[6px] bg-secondary ${widthClassName}`}
+              />
+            ),
+          )}
           <div className="h-[34px] w-[64px] animate-pulse rounded-[6px] bg-secondary" />
           <div className="h-[34px] w-[60px] animate-pulse rounded-[6px] bg-secondary" />
         </div>
 
-        <table className="w-full border-collapse" style={{ minWidth: 1020, tableLayout: "fixed" }}>
+        <table className="w-full min-w-[1020px] table-fixed border-collapse">
           <thead>
             <tr className="h-12 bg-surface-raised">
               {["时间", "操作人", "模块", "动作", "对象", "IP", "结果", "详情"].map((header) => (

@@ -3,7 +3,7 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { AuditClient } from "./audit-client";
-import { diffInDays, rangeToDates, resolveRange, toISODate } from "@/lib/audit-filters";
+import { addDaysISO, diffInDays, rangeToDates, resolveRange, shanghaiDate } from "@/lib/audit-filters";
 import { buildAuditQuery, parseAuditFilters } from "@/lib/audit-query";
 import type { AuditLogList, AuditOptions, AuditStats } from "@/lib/api/audit";
 import { getCurrentUser } from "@/lib/session";
@@ -36,8 +36,9 @@ export default async function AuditPage({
   const demo = first(params, "demo") === "1" && process.env.NODE_ENV !== "production";
 
   const parsed = parseAuditFilters(params);
-  const range = resolveRange(parsed.filters.from, parsed.filters.to);
-  const defaults = rangeToDates(range === "custom" ? "7d" : range, new Date());
+  const todayISO = shanghaiDate();
+  const range = resolveRange(parsed.filters.from, parsed.filters.to, todayISO);
+  const defaults = rangeToDates(range === "custom" ? "7d" : range, todayISO);
   const from = parsed.filters.from || defaults.from;
   const to = parsed.filters.to || defaults.to;
 
@@ -45,17 +46,12 @@ export default async function AuditPage({
   const span = diffInDays(from, to);
   const safeRange =
     span !== null && (span > 180 || span < 0)
-      ? (() => {
-          const today = new Date();
-          const start = new Date(today);
-          start.setDate(start.getDate() - 179);
-          return { from: toISODate(start), to: toISODate(today) };
-        })()
+      ? { from: addDaysISO(todayISO, -179), to: todayISO }
       : { from, to };
 
   const filters = { ...parsed.filters, from: safeRange.from, to: safeRange.to };
   const page = parsed.page;
-  const pageSize = 9;
+  const pageSize = parsed.pageSize;
 
   const session = await getCurrentUser();
   if (!session) redirect("/login?returnTo=%2Fsystem%2Faudit");

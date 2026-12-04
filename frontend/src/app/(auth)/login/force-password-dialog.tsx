@@ -10,35 +10,50 @@ import { z } from "zod";
 
 import { useToast } from "@/components/custom/toast";
 import { ApiError, apiFetch } from "@/lib/api-client";
+import { PASSWORD_MAX_BYTES, passwordByteLength } from "@/lib/validation/user";
 import { cn } from "@/lib/utils";
 
-const passwordSchema = z
-  .object({
-    newPassword: z.string().min(1, "请输入新密码"),
-    confirmPassword: z.string().min(1, "请再次输入新密码"),
-  })
-  .superRefine((values, ctx) => {
-    const password = values.newPassword;
-    const categories = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(password)).length;
-    if (password.length < 8 || password.length > 32 || categories < 3) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["newPassword"],
-        message: "密码需 8–32 位且包含至少 3 类字符，不能与账号相同或含连续重复字符",
-      });
-    } else if (/(.)\1\1/.test(password)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["newPassword"],
-        message: "密码不能包含连续 3 位相同字符",
-      });
-    }
-    if (values.confirmPassword && values.newPassword !== values.confirmPassword) {
-      ctx.addIssue({ code: "custom", path: ["confirmPassword"], message: "两次输入的新密码不一致" });
-    }
-  });
+function createPasswordSchema(account: string) {
+  return z
+    .object({
+      newPassword: z.string().min(1, "请输入新密码"),
+      confirmPassword: z.string().min(1, "请再次输入新密码"),
+    })
+    .superRefine((values, ctx) => {
+      const password = values.newPassword;
+      const categories = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(password)).length;
+      if (password.length < 8 || password.length > 32 || categories < 3) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["newPassword"],
+          message: "密码需 8–32 位且包含至少 3 类字符，不能与账号相同或含连续重复字符",
+        });
+      } else if (account && password.toLowerCase() === account.trim().toLowerCase()) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["newPassword"],
+          message: "新密码不能与登录账号相同",
+        });
+      } else if (passwordByteLength(password) > PASSWORD_MAX_BYTES) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["newPassword"],
+          message: `密码 UTF-8 编码后不能超过 ${PASSWORD_MAX_BYTES} 字节`,
+        });
+      } else if (/(.)\1\1/.test(password)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["newPassword"],
+          message: "密码不能包含连续 3 位相同字符",
+        });
+      }
+      if (values.confirmPassword && values.newPassword !== values.confirmPassword) {
+        ctx.addIssue({ code: "custom", path: ["confirmPassword"], message: "两次输入的新密码不一致" });
+      }
+    });
+}
 
-type PasswordValues = z.infer<typeof passwordSchema>;
+type PasswordValues = z.infer<ReturnType<typeof createPasswordSchema>>;
 
 export function ForcePasswordDialog({
   open,
@@ -58,6 +73,7 @@ export function ForcePasswordDialog({
   const [showNew, setShowNew] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
+  const passwordSchema = React.useMemo(() => createPasswordSchema(account), [account]);
 
   const {
     register,
@@ -79,7 +95,14 @@ export function ForcePasswordDialog({
       { label: "8–32 位", passed: newPassword.length >= 8 && newPassword.length <= 32 },
       { label: "大写/小写/数字/符号中至少 3 类", passed: categories >= 3 },
       { label: "不含连续 3 位相同字符", passed: newPassword.length > 0 && !/(.)\1\1/.test(newPassword) },
-      { label: "与登录账号不同", passed: newPassword.length > 0 && newPassword !== account },
+      {
+        label: "与登录账号不同（不区分大小写）",
+        passed: newPassword.length > 0 && newPassword.toLowerCase() !== account.trim().toLowerCase(),
+      },
+      {
+        label: `UTF-8 编码后不超过 ${PASSWORD_MAX_BYTES} 字节`,
+        passed: newPassword.length > 0 && passwordByteLength(newPassword) <= PASSWORD_MAX_BYTES,
+      },
     ];
   }, [newPassword, account]);
 

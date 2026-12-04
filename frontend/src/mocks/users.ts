@@ -137,9 +137,9 @@ export const MOCK_USERS: UserResponse[] = [
 ];
 
 export const MOCK_USER_STATS: UserStats = {
-  total_users: 36,
-  active_users: 32,
-  disabled_users: 3,
+  total_users: 9,
+  active_users: 7,
+  disabled_users: 1,
   pending_users: 1,
 };
 

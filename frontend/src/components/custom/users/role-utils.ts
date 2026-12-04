@@ -1,14 +1,8 @@
 import type { AssignableRole, UserResponse } from "@/lib/api/users";
+import { DATA_SCOPE_LABELS } from "@/lib/data-scope";
 
 /** 数据范围词表：与 `backend/app/core/permissions.py` 的 DataScope 一一对应（阶段 3 §3.5）。 */
-export const SCOPE_LABELS: Record<string, string> = {
-  all: "全量数据",
-  all_orders: "全部订单",
-  finance: "财务数据 + 必要订单",
-  department: "本部门及下属",
-  self_store: "仅本人订单及维护门店",
-  self: "仅本人",
-};
+export const SCOPE_LABELS = DATA_SCOPE_LABELS;
 
 export function scopeLabel(scope: string): string {
   return SCOPE_LABELS[scope] ?? scope;

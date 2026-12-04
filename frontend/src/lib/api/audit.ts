@@ -1,5 +1,5 @@
 import { apiFetch } from "@/lib/api-client";
-import type { components } from "@/types/api";
+import type { components, operations } from "@/types/api";
 
 export type AuditLogItem = components["schemas"]["AuditLogItem"];
 export type AuditLogDetail = components["schemas"]["AuditLogDetail"];
@@ -8,18 +8,12 @@ export type AuditStats = components["schemas"]["AuditStats"];
 export type AuditExportTask = components["schemas"]["ExportTask"];
 export type AuditOptions = components["schemas"]["AuditOptions"];
 
-export type AuditListQuery = {
-  from?: string;
-  to?: string;
-  operator?: string;
-  module?: string;
-  action?: string;
-  object?: string;
-  page?: number;
-  page_size?: number;
-};
+/** 查询参数直接取 OpenAPI 生成类型（FE-03），禁止手写第二份。 */
+export type AuditListQuery = NonNullable<
+  operations["read_audit_logs_api_v1_audit_logs_get"]["parameters"]["query"]
+>;
 
-function toQueryString(query: Record<string, string | number | undefined>): string {
+function toQueryString(query: AuditListQuery): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value === undefined || value === null || value === "") continue;

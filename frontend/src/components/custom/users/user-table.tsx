@@ -195,7 +195,7 @@ function RowMenu({
   onAction: (action: RowAction, user: UserResponse) => void;
 }) {
   const [open, setOpen] = React.useState(false);
-  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [activeIndex, setActiveIndex] = React.useState(-1);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const itemRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -231,7 +231,12 @@ function RowMenu({
         event.preventDefault();
         if (items.length === 0) return;
         const delta = event.key === "ArrowDown" ? 1 : -1;
-        const next = (activeIndex + delta + items.length) % items.length;
+        const next =
+          activeIndex === -1
+            ? event.key === "ArrowDown"
+              ? 0
+              : items.length - 1
+            : (activeIndex + delta + items.length) % items.length;
         setActiveIndex(next);
         itemRefs.current[next]?.focus();
         return;
@@ -265,7 +270,7 @@ function RowMenu({
         aria-expanded={open}
         onClick={() => {
           setOpen((value) => !value);
-          setActiveIndex(0);
+          setActiveIndex(-1);
         }}
         className="flex items-center justify-center rounded-[4px] p-1 text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
       >

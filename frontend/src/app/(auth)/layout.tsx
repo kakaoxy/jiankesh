@@ -19,7 +19,11 @@ export const instant = false;
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   const store = await cookies();
   const currentPath = (await headers()).get("x-current-path") ?? "";
-  const isExpiredEntry = currentPath.includes("reason=");
+  // 只有 expired/pending 两个精确值才允许已登录用户停留在登录页；
+  // 避免 `currentPath.includes("reason=")` 被任意查询串绕过。
+  const queryStart = currentPath.indexOf("?");
+  const reason = new URLSearchParams(queryStart >= 0 ? currentPath.slice(queryStart + 1) : "").get("reason");
+  const isExpiredEntry = reason === "expired" || reason === "pending";
 
   if (store.has("jk_session") && !isExpiredEntry) {
     redirect("/");

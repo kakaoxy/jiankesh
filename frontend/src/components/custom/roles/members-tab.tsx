@@ -22,6 +22,7 @@ export function MembersTab({
   page,
   pageSize,
   canRemove,
+  currentUserId,
   onRemoved,
   onFailed,
   onPageChange,
@@ -33,6 +34,7 @@ export function MembersTab({
   page: number;
   pageSize: number;
   canRemove: boolean;
+  currentUserId: number;
   onRemoved: () => void;
   onFailed: (message: string) => void;
   onPageChange: (page: number) => void;
@@ -73,7 +75,11 @@ export function MembersTab({
       header: "状态",
       width: "12%",
       render: (member) => (
-        <StatusBadge status={member.status === "active" ? "active" : "disabled"} />
+        <StatusBadge
+          status={
+            member.status === "active" ? "active" : member.status === "pending" ? "pending" : "disabled"
+          }
+        />
       ),
     },
     {
@@ -91,8 +97,11 @@ export function MembersTab({
       header: "操作",
       width: "8%",
       align: "right",
+      // 自己的成员行隐藏移除入口（后端 42201 拒绝移除自己）。
       render: (member) =>
-        canRemove ? <RowMenu onRemove={() => setTarget(member)} name={member.name} /> : null,
+        canRemove && member.id !== currentUserId ? (
+          <RowMenu onRemove={() => setTarget(member)} name={member.name} />
+        ) : null,
     },
   ];
 
@@ -102,14 +111,15 @@ export function MembersTab({
     try {
       await removeRoleMember(roleId, target.id);
       onRemoved();
-      // 当前页移除后为空且不是第一页时回退上一页（§3.8）。
+      // 当前页移除后为空且不是第一页时回退上一页（§3.8）；同页靠 onRemoved 刷新，避免双刷。
       if (members.length === 1 && page > 1) onPageChange(page - 1);
-      else onPageChange(page);
     } catch (error) {
       onFailed(
-        error instanceof ApiError && error.code === 40905
-          ? "系统至少保留一名启用状态的管理员"
-          : "移除失败，请重试",
+        error instanceof ApiError && error.code === 42201
+          ? "不能移除自己的角色"
+          : error instanceof ApiError && error.code === 40905
+            ? "系统至少保留一名启用状态的管理员"
+            : "移除失败，请重试",
       );
     } finally {
       setPending(false);

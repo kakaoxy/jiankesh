@@ -3,16 +3,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/custom/app-shell";
+import { DATA_SCOPE_LABELS } from "@/lib/data-scope";
 import { getCurrentUser } from "@/lib/session";
-
-const DATA_SCOPE_LABELS: Record<string, string> = {
-  all: "全量数据",
-  all_orders: "全部订单",
-  finance: "财务数据",
-  department: "本部门及下属",
-  self_store: "本人及门店",
-  self: "本人",
-};
 
 // 工作台布局按服务端会话渲染用户信息与权限，属于阻塞式路由，不参与预渲染。
 export const instant = false;

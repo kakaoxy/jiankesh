@@ -459,6 +459,17 @@ def test_export_neutralizes_formula_injection(client: TestClient, db: Session) -
     assert "'=1+1" in text
 
 
+def test_csv_cell_neutralizes_leading_whitespace_formula() -> None:
+    from app.core.csv import csv_cell
+
+    # Excel 会忽略前导空白后再识别公式，必须按去空白后的首字符判断。
+    assert csv_cell("\t=1+1") == "'\t=1+1"
+    assert csv_cell("  @cmd") == "'  @cmd"
+    assert csv_cell(" -3") == "' -3"
+    assert csv_cell("普通文本") == "普通文本"
+    assert csv_cell("a\nb") == "a b"
+
+
 def test_export_rejects_oversized_result(
     client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -470,6 +481,102 @@ def test_export_rejects_oversized_result(
     response = client.post(f"{USERS}/export", json={}, headers=ORIGIN)
     assert response.status_code == 422
     assert response.json()["message"] == "导出数据量过大，请缩小筛选范围"
+
+
+def test_create_user_rejects_password_over_72_bytes(client: TestClient, db: Session) -> None:
+    """32 个中文字符 = 96 字节，bcrypt 会静默截断，必须在入口拦截。"""
+    _admin_ready(db)
+    _login(client)
+    long_password = "Abcdefg1" + "中" * 23  # 31 字符 / 77 字节，满足字符类与长度
+    assert len(long_password) == 31
+    assert len(long_password.encode("utf-8")) == 77
+    payload = {
+        "name": "字节校验",
+        "phone": "13800007777",
+        "account": "bytescheck",
+        "initial_password": long_password,
+        "department_id": 1,
+        "role_ids": [2],
+    }
+    response = client.post(USERS, json=payload, headers=ORIGIN)
+    assert response.status_code == 422, response.text
+    assert db.scalar(select(User).where(User.account == "bytescheck")) is None
+
+
+def test_departments_blocked_before_password_change(client: TestClient, db: Session) -> None:
+    _login(client)
+    response = client.get("/api/v1/departments")
+    assert response.status_code == 403
+    assert response.json()["code"] == 40303
+
+
+def test_department_scope_includes_child_departments(client: TestClient, db: Session) -> None:
+    """部门数据范围 = 本部门及递归子部门（00-总览 §4.4），不能只看本部门。"""
+    from app.models import Department, RolePermission
+
+    _admin_ready(db)
+    db.add_all(
+        [
+            Department(id=2, name="销售中心", parent_id=1, sort_order=2),
+            Department(id=3, name="华东分部", parent_id=2, sort_order=3),
+            Department(id=4, name="财务部", parent_id=None, sort_order=4),
+        ]
+    )
+    db.commit()
+    # 部门范围角色：system.user.view + data_scope=department
+    db.add(Role(id=20, code="dept_manager", name="部门主管", data_scope="department"))
+    db.commit()
+    db.add(RolePermission(role_id=20, permission_key="system.user.view"))
+    db.commit()
+    manager = User(
+        id=30,
+        name="主管甲",
+        account="deptmgr",
+        phone="13700003333",
+        password_hash=hash_password("Member@12345"),
+        department_id=1,
+        status="active",
+        must_change_password=False,
+    )
+    child_user = User(
+        id=31,
+        name="分部员工",
+        account="childuser",
+        phone="13700004444",
+        password_hash=hash_password("Member@12345"),
+        department_id=3,
+        status="active",
+        must_change_password=False,
+    )
+    sibling_user = User(
+        id=32,
+        name="财务员工",
+        account="finuser",
+        phone="13700005555",
+        password_hash=hash_password("Member@12345"),
+        department_id=4,
+        status="active",
+        must_change_password=False,
+    )
+    db.add_all([manager, child_user, sibling_user])
+    db.flush()
+    db.add_all(
+        [
+            UserRole(user_id=30, role_id=20),
+            UserRole(user_id=31, role_id=2),
+            UserRole(user_id=32, role_id=2),
+        ]
+    )
+    db.commit()
+
+    _login(client, "deptmgr", "Member@12345")
+    listing = client.get(USERS, params={"page_size": 50}).json()["items"]
+    accounts = {item["account"] for item in listing}
+    assert "childuser" in accounts
+    assert "finuser" not in accounts
+    # 详情接口同样按子部门放行
+    assert client.get(f"{USERS}/31").status_code == 200
+    assert client.get(f"{USERS}/32").status_code == 403
 
 
 def test_departments_listing(client: TestClient, db: Session) -> None:

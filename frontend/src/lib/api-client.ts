@@ -35,6 +35,15 @@ function toFieldErrors(detail: unknown): Record<string, string> | undefined {
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+/** 统一 401 处理：带上当前地址回登录页，登录后原路返回。 */
+export function redirectToLogin(): void {
+  if (typeof window === "undefined") return;
+  const returnTo = `${window.location.pathname}${window.location.search}`;
+  // 统一请求层不在 React 组件内，401 时必须硬跳转清空客户端状态。
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/login?returnTo=${encodeURIComponent(returnTo)}&reason=expired`);
+}
+
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
   const { body, redirectOn401 = true, headers, ...rest } = options;
   const response = await fetch(`/api/v1${path}`, {
@@ -63,13 +72,8 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     } catch {
       // 保留默认安全文案，禁止展示后端异常原文。
     }
-    if (response.status === 401 && redirectOn401 && typeof window !== "undefined") {
-      const returnTo = `${window.location.pathname}${window.location.search}`;
-      // 统一请求层不在 React 组件内，401 时必须硬跳转清空客户端状态。
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign(
-        `/login?returnTo=${encodeURIComponent(returnTo)}&reason=expired`,
-      );
+    if (response.status === 401 && redirectOn401) {
+      redirectToLogin();
     }
     throw new ApiError(payload, response.status);
   }

@@ -8,13 +8,14 @@ import {
   AUDIT_RANGE_OPTIONS,
   diffInDays,
   rangeToDates,
+  shanghaiDate,
   type AuditFilterValues,
   type RangeKey,
 } from "@/lib/audit-filters";
 import type { AuditOptions } from "@/lib/api/audit";
 
 export type { AuditFilterValues, RangeKey } from "@/lib/audit-filters";
-export { EMPTY_AUDIT_FILTERS, rangeToDates, toISODate } from "@/lib/audit-filters";
+export { EMPTY_AUDIT_FILTERS, rangeToDates } from "@/lib/audit-filters";
 
 /**
  * 筛选区（阶段 5 §3.4）：改动只落本地草稿，点「查询」或按 Enter 才写 URL 并请求。
@@ -58,7 +59,9 @@ export function AuditFilters({
   const submit = () => {
     const nextRange = draftRange;
     const dates =
-      nextRange === "custom" ? { from: draft.from, to: draft.to } : rangeToDates(nextRange, new Date());
+      nextRange === "custom"
+        ? { from: draft.from, to: draft.to }
+        : rangeToDates(nextRange, shanghaiDate());
     if (nextRange === "custom") {
       if (!dates.from || !dates.to) {
         setError("请选择完整的开始与结束日期");
@@ -113,7 +116,7 @@ export function AuditFilters({
             const next = event.target.value as RangeKey;
             setDraftRange(next);
             if (next !== "custom") {
-              const dates = rangeToDates(next, new Date());
+              const dates = rangeToDates(next, shanghaiDate());
               setDraft((current) => ({ ...current, ...dates }));
               setError(null);
             }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 
 import type { components } from "@/types/api";
@@ -8,22 +9,25 @@ export type SessionInfo = components["schemas"]["MeResponse"];
 const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 /**
- * 服务端读取并校验当前会话。失败一律视为未登录，由调用方决定跳转。
- * `(workspace)/layout.tsx` 是唯一需要它的业务入口。
+ * 服务端读取并校验当前会话。仅 401 视为未登录；5xx/网络异常必须向上抛出，
+ * 避免把后端故障误判为会话过期并强制用户重新登录。
+ *
+ * 使用 React `cache()` 做请求级去重：嵌套 layout 与 page 多次调用只会请求一次。
  */
-export async function getCurrentUser(): Promise<SessionInfo | null> {
+export const getCurrentUser = cache(async (): Promise<SessionInfo | null> => {
   const store = await cookies();
   const token = store.get("jk_session")?.value;
   if (!token) return null;
 
-  try {
-    const response = await fetch(`${BACKEND_API_URL}/api/v1/auth/me`, {
-      headers: { cookie: `jk_session=${token}` },
-      cache: "no-store",
-    });
-    if (!response.ok) return null;
-    return (await response.json()) as SessionInfo;
-  } catch {
-    return null;
+  const response = await fetch(`${BACKEND_API_URL}/api/v1/auth/me`, {
+    headers: { cookie: `jk_session=${token}` },
+    cache: "no-store",
+  });
+
+  if (response.status === 401) return null;
+  if (!response.ok) {
+    console.error(`[session] getCurrentUser failed with HTTP ${response.status}`);
+    throw new Error(`加载会话失败（HTTP ${response.status}）`);
   }
-}
+  return (await response.json()) as SessionInfo;
+});

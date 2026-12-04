@@ -10,12 +10,20 @@ import bcrypt
 from app.core.config import settings
 
 PASSWORD_RULE_MESSAGE = "密码需 8–32 位且包含至少 3 类字符，不能与账号相同或含连续重复字符"
+# bcrypt 只取前 72 字节，超出部分被静默丢弃；不设上限会让两个不同密码产生同一 hash。
+BCRYPT_MAX_PASSWORD_BYTES = 72
 
 _dummy_hash: str | None = None
 
 
 def hash_password(password: str) -> str:
-    """bcrypt hash，cost 固定取配置（默认 12）。"""
+    """bcrypt hash，cost 固定取配置（默认 12）。
+
+    超过 72 字节直接抛错：静默截断会让“密码后半段不同”的两个密码等价。
+    上层入口（create/change_password/重置）已用 validate_password 拦截，这里只做兜底。
+    """
+    if len(password.encode("utf-8")) > BCRYPT_MAX_PASSWORD_BYTES:
+        raise ValueError("密码超过 72 字节，无法安全哈希")
     return bcrypt.hashpw(
         password.encode("utf-8"), bcrypt.gensalt(rounds=settings.bcrypt_cost)
     ).decode("utf-8")
@@ -40,6 +48,8 @@ def dummy_password_hash() -> str:
 def validate_password(password: str, account: str) -> str | None:
     """校验密码规则；通过返回 None，否则返回统一中文错误文案。"""
     if not 8 <= len(password) <= 32:
+        return PASSWORD_RULE_MESSAGE
+    if len(password.encode("utf-8")) > BCRYPT_MAX_PASSWORD_BYTES:
         return PASSWORD_RULE_MESSAGE
     classes = sum(
         (

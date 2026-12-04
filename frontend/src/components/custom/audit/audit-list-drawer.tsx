@@ -10,34 +10,42 @@ import { cn } from "@/lib/utils";
 import { formatAuditTime } from "@/lib/format";
 import { fetchAuditLog, fetchAuditLogs, type AuditLogDetail, type AuditLogItem } from "@/lib/api/audit";
 import { ApiError } from "@/lib/api-client";
+import { MOCK_AUDIT_LIST, mockAuditDetail } from "@/mocks/audit";
 
 const LIST_PAGE_SIZE = 20;
 
 /**
  * 角色页「变更记录」入口（阶段 5 §3.10）：复用审计只读能力，
  * 只查 `模块=角色权限` 最近 20 条，不新起第二套日志 UI。
+ * `demo` 时只读本地假数据，绝不请求真实审计接口。
  */
 export function AuditListDrawer({
   open,
   onClose,
   module,
+  demo = false,
 }: {
   open: boolean;
   onClose: () => void;
   module: string;
+  demo?: boolean;
 }) {
   const [items, setItems] = React.useState<AuditLogItem[]>([]);
   // 用「已加载的模块」推导 loading，避免在 effect 体内同步 setState（react-hooks/set-state-in-effect）。
   const [loadedModule, setLoadedModule] = React.useState<string | null>(null);
+  // 失败不记为已加载，保证重新打开/点击重试会真正重新请求。
+  const [failedModule, setFailedModule] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const loading = open && loadedModule !== module;
+  const loading = open && !demo && loadedModule !== module && failedModule !== module;
   const [detailId, setDetailId] = React.useState<number | null>(null);
   const [detail, setDetail] = React.useState<AuditLogDetail | null>(null);
   const [detailLoading, setDetailLoading] = React.useState(false);
   const [detailError, setDetailError] = React.useState<string | null>(null);
+  // 详情请求序号：快速点两条时只保留最后一次的结果。
+  const detailSeq = React.useRef(0);
 
   React.useEffect(() => {
-    if (!open || loadedModule === module) return;
+    if (!open || demo || loadedModule === module || failedModule === module) return;
     let cancelled = false;
     fetchAuditLogs({ module, page: 1, page_size: LIST_PAGE_SIZE })
       .then((data) => {
@@ -49,27 +57,47 @@ export function AuditListDrawer({
       .catch(() => {
         if (cancelled) return;
         setError("变更记录加载失败，请稍后重试。");
-        setLoadedModule(module);
+        setFailedModule(module);
       });
     return () => {
       cancelled = true;
     };
-  }, [open, module, loadedModule]);
+  }, [open, module, demo, loadedModule, failedModule]);
+
+  const visibleItems = demo ? MOCK_AUDIT_LIST.items.filter((item) => item.module === module) : items;
 
   const openDetail = async (id: number) => {
+    const seq = ++detailSeq.current;
     setDetailId(id);
     setDetail(null);
     setDetailError(null);
-    setDetailLoading(true);
+    setDetailLoading(!demo);
+    if (demo) {
+      const mock = mockAuditDetail(id);
+      if (seq !== detailSeq.current) return;
+      if (mock) setDetail(mock);
+      else setDetailError("日志不存在或已过保留期");
+      return;
+    }
     try {
-      setDetail(await fetchAuditLog(id));
+      const data = await fetchAuditLog(id);
+      if (seq !== detailSeq.current) return;
+      setDetail(data);
     } catch (err) {
+      if (seq !== detailSeq.current) return;
       if (err instanceof ApiError && err.status === 404) setDetailError("日志不存在或已过保留期");
       else if (err instanceof ApiError && err.status === 403) setDetailError("无权查看该日志");
       else setDetailError("加载失败，请稍后重试");
     } finally {
-      setDetailLoading(false);
+      if (seq === detailSeq.current) setDetailLoading(false);
     }
+  };
+
+  const closeDetail = () => {
+    detailSeq.current += 1;
+    setDetailId(null);
+    setDetail(null);
+    setDetailError(null);
   };
 
   return (
@@ -82,8 +110,12 @@ export function AuditListDrawer({
         variant="drawer"
         widthClassName="w-[480px]"
         title="变更记录"
-        description="角色与权限的最近 20 条操作，只读。"
-        footer={<ActionButton variant="secondary" onClick={onClose}>关闭</ActionButton>}
+        description={demo ? "演示数据：角色与权限的最近记录，只读。" : "角色与权限的最近 20 条操作，只读。"}
+        footer={
+          <ActionButton variant="secondary" onClick={onClose}>
+            关闭
+          </ActionButton>
+        }
       >
         {loading ? (
           <div className="space-y-2">
@@ -96,14 +128,27 @@ export function AuditListDrawer({
             ))}
           </div>
         ) : error ? (
-          <p role="alert" className="m-0 rounded-[8px] bg-danger-soft px-3 py-2 text-[11.5px] text-danger-deep">
-            {error}
-          </p>
-        ) : items.length === 0 ? (
+          <div className="rounded-[8px] bg-danger-soft px-3 py-2">
+            <p role="alert" className="m-0 text-[11.5px] text-danger-deep">
+              {error}
+            </p>
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              className="mt-2"
+              onClick={() => {
+                setError(null);
+                setFailedModule(null);
+              }}
+            >
+              重试
+            </ActionButton>
+          </div>
+        ) : visibleItems.length === 0 ? (
           <p className="m-0 text-[11.5px] text-text-faint">暂无变更记录</p>
         ) : (
           <ul className="m-0 list-none space-y-2 p-0">
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
@@ -149,11 +194,7 @@ export function AuditListDrawer({
         detail={detail}
         loading={detailLoading}
         error={detailError}
-        onClose={() => {
-          setDetailId(null);
-          setDetail(null);
-          setDetailError(null);
-        }}
+        onClose={closeDetail}
       />
     </>
   );
