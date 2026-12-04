@@ -10,7 +10,7 @@ function statusPill(version: PolicyVersionResponse) {
     version.status === "effective"
       ? "border-status-production-foreground/30 bg-status-production text-status-production-foreground"
       : version.status === "pending"
-        ? "border-[#fde68a] bg-[#fef9c2] text-[#874b00]"
+        ? "border-status-mock-foreground/30 bg-status-mock text-status-mock-foreground"
         : "border-divider-users bg-secondary text-muted-foreground";
   return { label, className };
 }
@@ -125,8 +125,8 @@ export function PolicyMatrix({
               <span
                 className={
                   version.pub_rate
-                    ? "text-[15px] font-bold tabular-nums text-[#8f0000] dark:text-primary-warm"
-                    : "text-[15px] text-[#c4beb7]"
+                    ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                    : "text-[15px] text-text-faint"
                 }
               >
                 {formatRate(version.pub_rate)}
@@ -139,8 +139,8 @@ export function PolicyMatrix({
               <span
                 className={
                   version.pri_rate
-                    ? "text-[15px] font-bold tabular-nums text-[#8f0000] dark:text-primary-warm"
-                    : "text-[15px] text-[#c4beb7]"
+                    ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                    : "text-[15px] text-text-faint"
                 }
               >
                 {formatRate(version.pri_rate)}
@@ -153,8 +153,8 @@ export function PolicyMatrix({
               <span
                 className={
                   version.sub_rate
-                    ? "text-[15px] font-bold tabular-nums text-[#8f0000] dark:text-primary-warm"
-                    : "text-[15px] text-[#c4beb7]"
+                    ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                    : "text-[15px] text-text-faint"
                 }
               >
                 {formatRate(version.sub_rate)}
@@ -165,7 +165,7 @@ export function PolicyMatrix({
             title: "阶段性奖励",
             render: (version: PolicyVersionResponse) => (
               <>
-                <p className={version.stage_reward ? "text-[10.5px]" : "text-[10.5px] text-[#c4beb7]"}>
+                <p className={version.stage_reward ? "text-[10.5px]" : "text-[10.5px] text-text-faint"}>
                   {version.stage_reward || "—"}
                 </p>
                 {version.stage_reward_note ? (
@@ -177,7 +177,7 @@ export function PolicyMatrix({
           {
             title: "开门红奖励",
             render: (version: PolicyVersionResponse) => (
-              <p className={version.opening_reward ? "text-[10.5px]" : "text-[10.5px] text-[#c4beb7]"}>
+              <p className={version.opening_reward ? "text-[10.5px]" : "text-[10.5px] text-text-faint"}>
                 {version.opening_reward || "—"}
               </p>
             ),
@@ -199,7 +199,7 @@ export function PolicyMatrix({
                   className={`text-[10px] font-semibold ${
                     version.status === "effective"
                       ? "text-status-production-foreground"
-                      : "text-[#54606e] dark:text-muted-foreground"
+                      : "text-status-planned-foreground dark:text-muted-foreground"
                   }`}
                 >
                   {statusPill(version).label}

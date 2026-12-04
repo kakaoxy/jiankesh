@@ -131,7 +131,9 @@ export function PoliciesClient({
     if (!next) return;
     setSignDate(next);
     syncParam(branchId, next);
-    void load(branchId, next, false);
+    // 切机构后立刻改日期时，版本列表可能还在加载（versions 被清空）：
+    // 此时必须补拉版本，否则本次请求会作废上一个请求，矩阵永远停在 0 版。
+    void load(branchId, next, !versions || versions.length === 0);
   }
 
   function retry() {
@@ -237,7 +239,7 @@ export function PoliciesClient({
                   headline.tone === "current"
                     ? "text-status-production-foreground"
                     : headline.tone === "history"
-                      ? "text-[#8f0000] dark:text-primary-warm"
+                      ? "text-primary-text"
                       : "text-muted-foreground",
                 ].join(" ")}
               >

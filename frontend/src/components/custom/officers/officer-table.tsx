@@ -73,7 +73,7 @@ export function OfficerTable({
                         "flex size-[22px] shrink-0 items-center justify-center rounded-full text-[9px] font-bold",
                         active
                           ? "bg-primary-soft-strong text-primary-text"
-                          : "bg-secondary text-[#9b948c]",
+                          : "bg-secondary text-text-faint",
                       ].join(" ")}
                     >
                       {officer.name.slice(0, 1)}

@@ -19,7 +19,7 @@ export const officerFormSchema = z
   .superRefine((values, ctx) => {
     if (values.status === "left") {
       if (!values.leave_date) {
-        ctx.addIssue({ code: "custom", path: ["leave_date"], message: "离职状态需填写离职日" });
+        ctx.addIssue({ code: "custom", path: ["leave_date"], message: "请选择离职日期" });
         return;
       }
       const today = new Date();

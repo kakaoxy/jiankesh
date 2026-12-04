@@ -59,7 +59,7 @@ function PolicyRow({
             ? "bg-status-production text-status-production-foreground"
             : version.status === "stopped"
               ? "bg-secondary text-muted-foreground"
-              : "bg-[#fef9c2] text-[#874b00]",
+              : "bg-status-mock text-status-mock-foreground",
         ].join(" ")}
       >
         {version.is_current ? "生效中" : version.status === "stopped" ? "已停止" : "待生效"}
@@ -143,12 +143,14 @@ export function OfficersTab({
   onOpenOfficer: (id: number | null) => void;
   onRetry: () => void;
 }) {
+  // 卡片只列在职；离职人数由 leftTotal 提示，与 §9.1 V3「3 行 + 1 人离职」一致。
+  const activeOfficers = officers?.filter((officer) => officer.status === "active") ?? null;
   return (
     <section className="overflow-hidden rounded-[10px] border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
         <h2 className="text-[12px] font-bold">信贷员</h2>
         <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
-          {officers?.length ?? 0}
+          {activeOfficers?.length ?? 0}
         </span>
         <span className="text-[9.5px] text-text-faint">
           建档后可在报单时选择 · {leftTotal} 人离职
@@ -165,13 +167,13 @@ export function OfficersTab({
           ) : null}
         </div>
       </div>
-      {officers === null ? (
+      {activeOfficers === null ? (
         <ErrorState
           title="信贷员加载失败"
           description="机构信息与政策仍可查看。"
           onRetry={onRetry}
         />
-      ) : officers.length === 0 ? (
+      ) : activeOfficers.length === 0 ? (
         <p className="border-t border-divider-users px-4 py-8 text-center text-[11px] text-muted-foreground">
           该机构暂无信贷员，新增后报单才可选中对接人。
         </p>
@@ -194,7 +196,7 @@ export function OfficersTab({
             </tr>
           </thead>
           <tbody>
-            {officers.map((officer) => (
+            {activeOfficers.map((officer) => (
               <tr key={officer.id} className="border-t border-divider-users">
                 <td className="px-4 py-2.5">
                   <div className="flex items-center gap-2">

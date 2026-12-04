@@ -50,7 +50,13 @@ export default async function OfficersPage({
   const status = STATUS_VALUES.has(statusRaw) ? statusRaw : "all";
   const page = Math.max(1, Number.parseInt(first(params, "page"), 10) || 1);
   const drawerParam = first(params, "drawer");
-  const drawer = drawerParam === "officer" || drawerParam === "officer-edit" ? drawerParam : null;
+  // §7.4 地址：?drawer=create / ?drawer=edit&id=；兼容旧链接 officer/officer-edit。
+  const drawer =
+    drawerParam === "create" || drawerParam === "officer"
+      ? "create"
+      : drawerParam === "edit" || drawerParam === "officer-edit"
+        ? "edit"
+        : null;
   const drawerId = parseId(first(params, "id"));
 
   const query = new URLSearchParams({
@@ -67,7 +73,7 @@ export default async function OfficersPage({
     serverGet<LoanOfficerStats>("/loan-officers/stats"),
     serverGet<PaginatedLoanOfficers>(`/loan-officers?${query.toString()}`),
     serverGet<BankRosterResponse>("/banks/roster"),
-    drawer === "officer-edit" && drawerId
+    drawer === "edit" && drawerId
       ? serverGet<LoanOfficerResponse>(`/loan-officers/${drawerId}`)
       : Promise.resolve(null),
   ]);

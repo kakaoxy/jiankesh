@@ -11,7 +11,7 @@ function RateCell({ value }: { value: string | null }) {
     <span
       className={
         value === null
-          ? "text-[13.5px] text-[#c4beb7]"
+          ? "text-[13.5px] text-text-faint"
           : "text-[13.5px] font-bold tabular-nums text-foreground"
       }
     >
@@ -51,7 +51,12 @@ export function RosterTable({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div
+      className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+      tabIndex={0}
+      role="region"
+      aria-label="机构名册表格"
+    >
       <table className="w-full min-w-[780px] table-fixed border-collapse" aria-label="机构名册">
         <colgroup>
           <col className="w-[22%]" />
@@ -105,7 +110,7 @@ export function RosterTable({
               <td className="px-2 py-2.5">
                 <div className="flex items-start gap-1.5 text-[10px] leading-[1.45]">
                   <span className="shrink-0 text-[8.5px] text-text-faint">奖</span>
-                  <span className={item.stage_reward ? "" : "text-[#c4beb7]"}>
+                  <span className={item.stage_reward ? "" : "text-text-faint"}>
                     {formatReward(item.stage_reward)}
                   </span>
                 </div>
@@ -118,7 +123,7 @@ export function RosterTable({
               <td className="px-2 py-2.5">
                 <div className="flex items-start gap-1.5 text-[10px] leading-[1.45]">
                   <span className="shrink-0 text-[8.5px] text-text-faint">开</span>
-                  <span className={item.opening_reward ? "" : "text-[#c4beb7]"}>
+                  <span className={item.opening_reward ? "" : "text-text-faint"}>
                     {formatReward(item.opening_reward)}
                   </span>
                 </div>
@@ -154,7 +159,7 @@ export function RosterTable({
                       更新
                     </button>
                   ) : null}
-                  <span aria-hidden="true" className="text-[#d1d5dc]">·</span>
+                  <span aria-hidden="true" className="text-text-faint">·</span>
                   <Link
                     href={`/banks/${item.branch_id}`}
                     className="font-semibold text-primary-text hover:underline"

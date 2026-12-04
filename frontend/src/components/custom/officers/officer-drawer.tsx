@@ -330,9 +330,13 @@ export function OfficerDrawer({
               <div id="officer-status">
                 <StatusToggle
                   value={status}
-                  onChange={(value) =>
-                    form.setValue("status", value, { shouldDirty: true, shouldValidate: false })
-                  }
+                  onChange={(value) => {
+                    form.setValue("status", value, { shouldDirty: true, shouldValidate: false });
+                    // 切回在职时清空离职日，否则隐藏字段仍会触发「在职时无需填写离职日」。
+                    if (value === "active") {
+                      form.setValue("leave_date", "", { shouldDirty: true, shouldValidate: false });
+                    }
+                  }}
                   options={[
                     { value: "active", label: "在职" },
                     { value: "left", label: "离职" },

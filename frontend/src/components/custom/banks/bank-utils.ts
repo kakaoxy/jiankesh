@@ -25,17 +25,12 @@ export function formatEffective(from: string | null | undefined, to: string | nu
   return to ? `${from.slice(0, 10)} → ${to.slice(0, 10)}` : `${from.slice(0, 10)} 起`;
 }
 
-/** 手机 11 位按 3-4-4 分组，座机按 区号-4-4 分组，方便对照台账。 */
+/** 手机 11 位按 3-4-4 分组；座机原样展示（§7.5），避免区号与号码切错。 */
 export function formatPhone(value: string | null | undefined): string {
   if (!value) return "—";
   const compact = value.replace(/[\s-]/g, "");
   if (/^1\d{10}$/.test(compact)) {
     return `${compact.slice(0, 3)} ${compact.slice(3, 7)} ${compact.slice(7)}`;
-  }
-  const landline = compact.match(/^(0\d{2,3})(\d{7,8})$/);
-  if (landline) {
-    const [, area, number] = landline;
-    return `${area}-${number.slice(0, number.length - 4)} ${number.slice(-4)}`;
   }
   return value;
 }

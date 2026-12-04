@@ -214,7 +214,7 @@ export function BranchDetailClient({
             <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.15fr]">
               <div className="border-divider-users px-4 py-3 lg:border-r">
                 <p className="text-[9.5px] text-muted-foreground">对公返点</p>
-                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-[#8f0000] dark:text-primary-warm">
+                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(current.pub_rate)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
@@ -223,7 +223,7 @@ export function BranchDetailClient({
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 lg:border-r">
                 <p className="text-[9.5px] text-muted-foreground">对私返点</p>
-                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-[#8f0000] dark:text-primary-warm">
+                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(current.pri_rate)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
@@ -232,7 +232,7 @@ export function BranchDetailClient({
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 lg:border-r">
                 <p className="text-[9.5px] text-muted-foreground">对公补贴</p>
-                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-[#8f0000] dark:text-primary-warm">
+                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(current.sub_rate)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
@@ -253,7 +253,7 @@ export function BranchDetailClient({
               <div className="min-w-[180px] flex-1">
                 <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
                   开门红特别奖励政策
-                  <span className="rounded-[3px] bg-[#fef9c2] px-1 py-px text-[8px] text-[#874b00]">
+                  <span className="rounded-[3px] bg-status-mock px-1 py-px text-[8px] text-status-mock-foreground">
                     跨年
                   </span>
                 </p>
@@ -368,7 +368,7 @@ export function BranchDetailClient({
                         aria-hidden="true"
                         className={[
                           "mt-1 size-2 rounded-full",
-                          version.is_current ? "bg-primary" : "bg-[#c4beb7]",
+                          version.is_current ? "bg-primary" : "bg-status-planned",
                         ].join(" ")}
                       />
                       {index < timeline.length - 1 ? (

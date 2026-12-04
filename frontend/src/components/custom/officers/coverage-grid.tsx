@@ -29,7 +29,7 @@ export function CoverageGrid({ items }: { items: BankRosterItem[] }) {
                 aria-hidden="true"
                 className={[
                   "size-2 shrink-0 rounded-full",
-                  empty ? "bg-primary" : "bg-[#00c758]",
+                  empty ? "bg-primary" : "bg-success",
                 ].join(" ")}
               />
               <div className="min-w-0 flex-1">

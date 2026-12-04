@@ -17,7 +17,7 @@ import { OfficerDrawer } from "@/components/custom/officers/officer-drawer";
 import { PageHeader } from "@/components/custom/page-header";
 import { useToast } from "@/components/custom/toast";
 import { fetchBranch } from "@/lib/api/banks";
-import type { BankRosterResponse, BranchDetailResponse } from "@/lib/api/banks";
+import type { BankRosterItem, BankRosterResponse, BranchDetailResponse } from "@/lib/api/banks";
 
 export type BanksDrawerKind = "bank" | "branch" | "policy" | "officer";
 
@@ -232,14 +232,24 @@ export function BanksClient({
         <>
           <MetricStrip items={kpiItems} />
 
-          <div className="grid gap-3 lg:grid-cols-[296px_minmax(0,1fr)]">
-            <InstitutionRail
-              items={items}
-              selectedBranchId={selectedBranchId}
-              onSelect={setSelectedBranchId}
-              onCreateBank={canCreateBank ? () => openDrawer("bank") : undefined}
-              onCreateBranch={canCreateBank ? () => openDrawer("branch") : undefined}
-            />
+          <BranchFilter
+            items={items}
+            selectedBranchId={selectedBranchId}
+            onSelect={setSelectedBranchId}
+            onCreateBank={canCreateBank ? () => openDrawer("bank") : undefined}
+            onCreateBranch={canCreateBank ? () => openDrawer("branch") : undefined}
+          />
+
+          <div className="grid gap-3 xl:grid-cols-[296px_minmax(0,1fr)]">
+            <div className="hidden xl:block">
+              <InstitutionRail
+                items={items}
+                selectedBranchId={selectedBranchId}
+                onSelect={setSelectedBranchId}
+                onCreateBank={canCreateBank ? () => openDrawer("bank") : undefined}
+                onCreateBranch={canCreateBank ? () => openDrawer("branch") : undefined}
+              />
+            </div>
 
             <section
               aria-labelledby="roster-title"
@@ -338,6 +348,73 @@ export function BanksClient({
         onClose={closeDrawer}
         onSaved={handleSaved}
       />
+    </div>
+  );
+}
+
+function BranchFilter({
+  items,
+  selectedBranchId,
+  onSelect,
+  onCreateBank,
+  onCreateBranch,
+}: {
+  items: BankRosterItem[];
+  selectedBranchId: number | null;
+  onSelect: (branchId: number | null) => void;
+  onCreateBank?: () => void;
+  onCreateBranch?: () => void;
+}) {
+  const groups = useMemo(() => {
+    const grouped = new Map<number, { name: string; branches: BankRosterItem[] }>();
+    for (const item of items) {
+      const group = grouped.get(item.bank_id) ?? { name: item.bank_name, branches: [] };
+      group.branches.push(item);
+      grouped.set(item.bank_id, group);
+    }
+    return [...grouped.values()];
+  }, [items]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2.5 xl:hidden">
+      <label htmlFor="branch-filter" className="text-[11.5px] font-semibold">
+        机构
+      </label>
+      <select
+        id="branch-filter"
+        value={selectedBranchId ?? ""}
+        onChange={(event) => onSelect(event.target.value ? Number(event.target.value) : null)}
+        className="h-8 min-w-[200px] flex-1 rounded-[7px] border border-border bg-card px-2 text-[11.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+      >
+        <option value="">全部机构（{items.length}）</option>
+        {groups.map((group) => (
+          <optgroup key={group.name} label={group.name}>
+            {group.branches.map((item) => (
+              <option key={item.branch_id} value={item.branch_id}>
+                {item.branch_name} · {item.district} · 在职 {item.officers_active}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+      {onCreateBranch ? (
+        <button
+          type="button"
+          onClick={onCreateBranch}
+          className="text-[10.5px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
+        >
+          ＋ 新建机构
+        </button>
+      ) : null}
+      {onCreateBank ? (
+        <button
+          type="button"
+          onClick={onCreateBank}
+          className="text-[10.5px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
+        >
+          ＋ 新建银行
+        </button>
+      ) : null}
     </div>
   );
 }

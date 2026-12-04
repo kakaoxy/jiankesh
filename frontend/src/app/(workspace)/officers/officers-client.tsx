@@ -38,7 +38,7 @@ type Props = {
   rosterUpdatedAt: string | null;
   permissions: string[];
   filters: Filters;
-  initialDrawer: "officer" | "officer-edit" | null;
+  initialDrawer: "create" | "edit" | null;
   initialOfficer: LoanOfficerResponse | null;
 };
 
@@ -63,7 +63,7 @@ export function OfficersClient({
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState(filters.q);
-  const [drawer, setDrawer] = useState<"officer" | "officer-edit" | null>(initialDrawer);
+  const [drawer, setDrawer] = useState<"create" | "edit" | null>(initialDrawer);
   const [editingOfficer, setEditingOfficer] = useState<LoanOfficerResponse | null>(initialOfficer);
 
   const canCreate = permissions.includes("bank.loan_officer.create");
@@ -91,7 +91,7 @@ export function OfficersClient({
     startTransition(() => router.push("/officers", { scroll: false }));
   }
 
-  function writeDrawerParam(kind: "officer" | "officer-edit" | null, id?: number | null) {
+  function writeDrawerParam(kind: "create" | "edit" | null, id?: number | null) {
     const url = new URL(window.location.href);
     if (kind) {
       url.searchParams.set("drawer", kind);
@@ -106,8 +106,8 @@ export function OfficersClient({
 
   function openCreate(branchId?: number | null) {
     setEditingOfficer(null);
-    writeDrawerParam("officer");
-    setDrawer("officer");
+    writeDrawerParam("create");
+    setDrawer("create");
     if (branchId) setDrawerDefaultBranchId(branchId);
   }
 
@@ -117,8 +117,8 @@ export function OfficersClient({
 
   function openEdit(officer: LoanOfficerResponse) {
     setEditingOfficer(officer);
-    writeDrawerParam("officer-edit", officer.id);
-    setDrawer("officer-edit");
+    writeDrawerParam("edit", officer.id);
+    setDrawer("edit");
   }
 
   function closeDrawer() {
@@ -311,7 +311,7 @@ export function OfficersClient({
 
       <OfficerDrawer
         open={drawer !== null}
-        mode={drawer === "officer-edit" && editingOfficer ? "edit" : "create"}
+        mode={drawer === "edit" && editingOfficer ? "edit" : "create"}
         officer={editingOfficer}
         branches={roster}
         defaultBranchId={drawerDefaultBranchId ?? filters.branch_id}
