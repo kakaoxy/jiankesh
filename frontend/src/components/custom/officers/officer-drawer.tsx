@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
+import { formatPhone } from "@/components/custom/banks/bank-utils";
 import { FormError, SectionTitle, StatusToggle } from "@/components/custom/banks/drawer-parts";
 import type { BankRosterItem } from "@/lib/api/banks";
 import type { LoanOfficerResponse as Officer } from "@/lib/api/loan-officers";
@@ -396,7 +397,7 @@ export function OfficerDrawer({
                       ? "border-divider-users bg-card text-foreground"
                       : "border-transparent bg-secondary text-text-faint",
                   ].join(" ")}
-                  title={`${member.name} · ${member.phone}`}
+                  title={`${member.name} · ${formatPhone(member.phone)}`}
                 >
                   <span
                     aria-hidden="true"

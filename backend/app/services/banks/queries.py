@@ -169,7 +169,8 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         )
     }
 
-    bank_count = db.scalar(select(func.count(Bank.id))) or 0
+    # 名册的“合作银行”只统计已有机构的银行，避免新建银行后未建机构时 KPI 与表格行数不一致。
+    bank_count = len({branch.bank_id for branch, _bank in rows})
     districts = {branch.district for branch, _ in rows}
     pub_bank_ids = {
         branch.bank_id

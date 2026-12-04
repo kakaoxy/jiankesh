@@ -67,9 +67,9 @@ export function RosterTable({
         <thead>
           <tr className="bg-primary/[0.05] text-left text-[9px] font-medium text-primary-text">
             <th scope="col" className="px-3.5 py-2.5">银行 · 机构</th>
-            <th scope="col" className="px-2 py-2.5 text-right">对公 ‰</th>
-            <th scope="col" className="px-2 py-2.5 text-right">对私 ‰</th>
-            <th scope="col" className="px-2 py-2.5 text-right">补贴 ‰</th>
+            <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对公 ‰</th>
+            <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对私 ‰</th>
+            <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">补贴 ‰</th>
             <th scope="col" className="px-2 py-2.5">阶段</th>
             <th scope="col" className="px-2 py-2.5">开门红奖励</th>
             <th scope="col" className="px-2 py-2.5 text-center">在职</th>

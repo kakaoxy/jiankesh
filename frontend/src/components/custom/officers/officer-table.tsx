@@ -1,7 +1,7 @@
 "use client";
 
 import { EmptyState } from "@/components/custom/empty-state";
-import { formatMonthDay } from "@/components/custom/banks/bank-utils";
+import { formatMonthDay, formatPhone } from "@/components/custom/banks/bank-utils";
 import type { LoanOfficerResponse } from "@/lib/api/loan-officers";
 
 export function OfficerTable({
@@ -95,7 +95,7 @@ export function OfficerTable({
                   ) : null}
                 </td>
                 <td className="px-2 py-2.5 text-[10px] tabular-nums text-foreground">
-                  {officer.phone}
+                  {formatPhone(officer.phone)}
                 </td>
                 <td className="px-2 py-2.5">
                   <span className="line-clamp-1 text-[10px] text-muted-foreground">

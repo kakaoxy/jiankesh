@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/custom/empty-state";
 import {
   formatDay,
   formatEffective,
+  formatPhone,
   formatRate,
   levelLabel,
 } from "@/components/custom/banks/bank-utils";
@@ -206,7 +207,7 @@ export function OfficersTab({
                     <span className="truncate text-[11px] font-semibold">{officer.name}</span>
                   </div>
                 </td>
-                <td className="px-2 py-2.5 text-[10.5px] tabular-nums">{officer.phone}</td>
+                <td className="px-2 py-2.5 text-[10.5px] tabular-nums">{formatPhone(officer.phone)}</td>
                 <td className="px-2 py-2.5">
                   <span className="line-clamp-1 text-[10px] text-muted-foreground">
                     {officer.other_contact || "—"}

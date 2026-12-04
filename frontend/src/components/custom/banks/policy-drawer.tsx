@@ -151,9 +151,11 @@ export function PolicyDrawer({
 
   const bankName = detail?.bank.name ?? "—";
   const branchName = detail?.name ?? "—";
-  const oldImpact = effectiveFrom
-    ? `${current ? `现行 V${current.version_no}` : "现行版本"}于 ${addDays(effectiveFrom, -1)} 停止并留档只读`
-    : "旧版于新生效日前一日停止";
+  const oldImpact = !current
+    ? "这是该机构的第一个版本，无旧版需要停止"
+    : effectiveFrom
+      ? `现行 V${current.version_no} 于 ${addDays(effectiveFrom, -1)} 停止并留档只读`
+      : `现行 V${current.version_no} 于新生效日前一日停止`;
 
   return (
     <OverlayPanel
@@ -185,7 +187,9 @@ export function PolicyDrawer({
       <DrawerEyebrow text={`POLICY RATES · NEW VERSION · V${nextVersionNo}`} />
       <div className="mb-4 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10.5px] leading-relaxed text-primary-text">
         更新政策 = 发布新版 V{nextVersionNo}：V{nextVersionNo} 自 {formatDay(effectiveFrom)} 生效，
-        {current ? `现行 V${current.version_no}` : "旧版"}于 {addDays(effectiveFrom || todayInShanghai(), -1)} 停止并留档只读。
+        {current
+          ? `现行 V${current.version_no} 于 ${addDays(effectiveFrom || todayInShanghai(), -1)} 停止并留档只读。`
+          : "这是该机构的第一个版本，无旧版需要停止。"}
         订单按签单确认日落在哪一版，就用哪一版结算。
       </div>
 
@@ -212,7 +216,8 @@ export function PolicyDrawer({
         </div>
       ) : null}
 
-      <form id="policy-form" noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <form id="policy-form" noValidate onSubmit={form.handleSubmit(onSubmit)}>
+        <fieldset disabled={loading} className="m-0 flex min-w-0 flex-col gap-5 border-0 p-0">
         <section>
           <SectionTitle index="01" title="返点（千分之）" hint="无此项留空，名册显示「—」" />
           <div className="grid grid-cols-3 gap-3">
@@ -233,7 +238,7 @@ export function PolicyDrawer({
                   <Input
                     id={id}
                     inputMode="decimal"
-                    placeholder="如 6.3"
+                    placeholder="未提供"
                     className="pr-7 tabular-nums"
                     aria-invalid={Boolean(form.formState.errors[name])}
                     {...form.register(name)}
@@ -376,6 +381,7 @@ export function PolicyDrawer({
             <ArrowUpRight aria-hidden="true" className="size-3" />
           </p>
         </section>
+        </fieldset>
       </form>
     </OverlayPanel>
   );

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -7,8 +8,8 @@ import { loginAsAdmin } from "./helpers";
 
 /**
  * 合作银行模块验收（docs/To-do/002-合作银行模块.md §9）。
- * 只读用例可重复执行；最后一条会新增一名信贷员，跑完用
- * `backend/.venv/bin/python scripts/seed_bank_demo.py --reset` 复原。
+ * 写操作用例结束后自动跑 seed --reset 复原本地演示库；
+ * CI 或 BANK_E2E_RESET=0 时跳过，避免误清环境。
  */
 const EVIDENCE_DIR = join(process.cwd(), "test-results", "bank-module-evidence");
 
@@ -20,6 +21,19 @@ async function shot(page: Page, name: string) {
 function rows(page: Page, label: string) {
   return page.getByRole("table", { name: label }).locator("tbody tr");
 }
+
+test.afterAll(() => {
+  if (process.env.CI || process.env.BANK_E2E_RESET === "0") return;
+  try {
+    const backendDir = join(process.cwd(), "../backend");
+    execFileSync(join(backendDir, ".venv/bin/python"), [
+      join(backendDir, "scripts/seed_bank_demo.py"),
+      "--reset",
+    ], { cwd: backendDir, stdio: "ignore" });
+  } catch {
+    // 本地没有后端或脚本时忽略，避免只读验收因清理失败而报红。
+  }
+});
 
 test("合作银行名册 9 行、KPI 与机构详情三个 tab", async ({ page }) => {
   await loginAsAdmin(page);
@@ -163,4 +177,37 @@ test("详情页新增信贷员并出现在名册", async ({ page }) => {
 
   await expect(page.getByText("信贷员已添加")).toBeVisible();
   await expect(rows(page, "该机构信贷员").filter({ hasText: name })).toHaveCount(1);
+});
+
+test("新建银行、机构并发布首个政策版本", async ({ page }) => {
+  const stamp = String(Date.now()).slice(-5);
+  const bankName = `测试银行${stamp}`;
+  await loginAsAdmin(page);
+  await page.goto("/banks");
+
+  await page.getByRole("button", { name: /新建合作银行|新建银行/ }).first().click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByRole("heading", { name: "新建合作银行" })).toBeVisible();
+  await drawer.locator("#bank-name").fill(`${bankName}股份有限公司`);
+  await drawer.locator("#bank-short-name").fill(bankName);
+  await drawer.getByRole("button", { name: "保存并新建机构" }).click();
+
+  await expect(drawer.getByRole("heading", { name: "新建机构" })).toBeVisible({ timeout: 15_000 });
+  await drawer.locator("#branch-name").fill(`测试${stamp}`);
+  await drawer.locator("#branch-full-name").fill(`${bankName}上海测试支行`);
+  await drawer.locator("#branch-district").fill("黄浦区");
+  await drawer.locator("#branch-phone").fill("021-6000 0000");
+  await drawer.getByRole("button", { name: "保存机构" }).click();
+
+  await expect(page.getByText("机构已添加")).toBeVisible({ timeout: 15_000 });
+  await page.getByPlaceholder("银行 / 机构 / 奖励关键词").fill(bankName);
+  const row = rows(page, "机构名册").first();
+  await expect(row).toContainText(bankName);
+
+  await row.getByRole("button", { name: "更新", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "更新银行政策" })).toBeVisible();
+  await page.locator("#pub-rate").fill("6.6");
+  await page.getByRole("button", { name: "发布更新" }).click();
+  await expect(page.getByText(/政策 V\d+ 已发布/)).toBeVisible({ timeout: 15_000 });
+  await expect(row).toContainText("6.6‰");
 });
