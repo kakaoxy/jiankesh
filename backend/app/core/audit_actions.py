@@ -42,6 +42,16 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "bank.loan_officer.update": AuditActionMeta(
         label="编辑信贷员", sensitive=False, module="基础数据"
     ),
+    "merchant.store.create": AuditActionMeta(label="新增门店", sensitive=False, module="基础数据"),
+    "merchant.store.update": AuditActionMeta(label="编辑门店", sensitive=False, module="基础数据"),
+    "merchant.store.delete": AuditActionMeta(label="删除门店", sensitive=True, module="基础数据"),
+    "merchant.agent.create": AuditActionMeta(
+        label="新增经纪人", sensitive=False, module="基础数据"
+    ),
+    "merchant.agent.update": AuditActionMeta(
+        label="编辑经纪人", sensitive=False, module="基础数据"
+    ),
+    "merchant.agent.delete": AuditActionMeta(label="删除经纪人", sensitive=True, module="基础数据"),
 }
 
 # 模块枚举顺序即筛选下拉顺序（规格 §4.3）。

@@ -58,7 +58,23 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: "users",
         permission: "bank.loan_officer.view",
       },
-      { label: "商户门店", href: "/merchants", icon: "merchants" },
+    ],
+  },
+  {
+    label: "商户门店",
+    items: [
+      {
+        label: "门店名册",
+        href: "/merchant/stores",
+        icon: "merchants",
+        permission: "merchant.store.view",
+      },
+      {
+        label: "经纪人名册",
+        href: "/merchant/agents",
+        icon: "users",
+        permission: "merchant.agent.view",
+      },
     ],
   },
   {

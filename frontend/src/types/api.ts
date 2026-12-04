@@ -660,6 +660,182 @@ export interface paths {
         patch: operations["update_officer_api_v1_loan_officers__officer_id__patch"];
         trace?: never;
     };
+    "/api/v1/merchant/stores/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Store Stats */
+        get: operations["get_store_stats_api_v1_merchant_stores_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/stores/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Store Options */
+        get: operations["get_store_options_api_v1_merchant_stores_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/stores/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Stores */
+        get: operations["export_stores_api_v1_merchant_stores_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stores */
+        get: operations["list_stores_api_v1_merchant_stores_get"];
+        put?: never;
+        /** Create Store */
+        post: operations["create_store_api_v1_merchant_stores_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/stores/{store_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Store */
+        get: operations["get_store_api_v1_merchant_stores__store_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Store */
+        delete: operations["delete_store_api_v1_merchant_stores__store_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Store */
+        patch: operations["update_store_api_v1_merchant_stores__store_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/merchant/agents/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent Stats */
+        get: operations["get_agent_stats_api_v1_merchant_agents_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/agents/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Agents */
+        get: operations["export_agents_api_v1_merchant_agents_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/agents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Agents */
+        get: operations["list_agents_api_v1_merchant_agents_get"];
+        put?: never;
+        /** Create Agent */
+        post: operations["create_agent_api_v1_merchant_agents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/merchant/agents/{agent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Agent */
+        get: operations["get_agent_api_v1_merchant_agents__agent_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Agent */
+        delete: operations["delete_agent_api_v1_merchant_agents__agent_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Agent */
+        patch: operations["update_agent_api_v1_merchant_agents__agent_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/merchant/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Owners */
+        get: operations["list_owners_api_v1_merchant_owners_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1154,6 +1330,16 @@ export interface components {
          * @enum {string}
          */
         DataScope: "all" | "all_orders" | "finance" | "department" | "self_store" | "self";
+        /** DeleteAgentResponse */
+        DeleteAgentResponse: {
+            /** Id */
+            id: number;
+        };
+        /** DeleteStoreResponse */
+        DeleteStoreResponse: {
+            /** Deleted Agents */
+            deleted_agents: number;
+        };
         /** DepartmentItem */
         DepartmentItem: {
             /** Id */
@@ -1342,6 +1528,242 @@ export interface components {
             /** Last Login At */
             last_login_at: string | null;
         };
+        /** MerchantAgentCreate */
+        MerchantAgentCreate: {
+            /** Store Id */
+            store_id: number;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark?: string | null;
+        };
+        /** MerchantAgentResponse */
+        MerchantAgentResponse: {
+            /** Id */
+            id: number;
+            /** Store Id */
+            store_id: number;
+            /** Store Name */
+            store_name: string;
+            /**
+             * Store Status
+             * @enum {string}
+             */
+            store_status: "active" | "disabled";
+            /** Owner Id */
+            owner_id: number;
+            /** Owner Name */
+            owner_name: string;
+            /** Name */
+            name: string;
+            /** Phone */
+            phone: string | null;
+            /** Phone Masked */
+            phone_masked: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** MerchantAgentStats */
+        MerchantAgentStats: {
+            /** Agent Total */
+            agent_total: number;
+            /** Agent Active */
+            agent_active: number;
+            /** Agent Disabled */
+            agent_disabled: number;
+            /** Covered Store Count */
+            covered_store_count: number;
+            /** Store Total */
+            store_total: number;
+            /** Missing Agent Store Count */
+            missing_agent_store_count: number;
+        };
+        /** MerchantAgentUpdate */
+        MerchantAgentUpdate: {
+            /** Store Id */
+            store_id?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** MerchantOwnerOption */
+        MerchantOwnerOption: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+            /** Store Count */
+            store_count: number;
+        };
+        /** MerchantStoreCreate */
+        MerchantStoreCreate: {
+            /** Owner Id */
+            owner_id: number;
+            /** Name */
+            name: string;
+            /** Company */
+            company?: string | null;
+            /** District */
+            district?: string | null;
+            /** Area */
+            area?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Invoice Title */
+            invoice_title?: string | null;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Remark */
+            remark?: string | null;
+        };
+        /** MerchantStoreOption */
+        MerchantStoreOption: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Owner Id */
+            owner_id: number;
+            /** Owner Name */
+            owner_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Agent Total */
+            agent_total: number;
+            /** Agent Active */
+            agent_active: number;
+        };
+        /** MerchantStoreResponse */
+        MerchantStoreResponse: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Company */
+            company: string | null;
+            /** District */
+            district: string | null;
+            /** Area */
+            area: string | null;
+            /** Address */
+            address: string | null;
+            /** Invoice Title */
+            invoice_title: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Owner Id */
+            owner_id: number;
+            /** Owner Name */
+            owner_name: string;
+            /** Owner Status */
+            owner_status: string;
+            /** Remark */
+            remark: string | null;
+            /** Agent Total */
+            agent_total: number;
+            /** Agent Active */
+            agent_active: number;
+            /** Agent Disabled */
+            agent_disabled: number;
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** MerchantStoreStats */
+        MerchantStoreStats: {
+            /** Store Total */
+            store_total: number;
+            /** Store Active */
+            store_active: number;
+            /** Store Disabled */
+            store_disabled: number;
+            /** Agent Total */
+            agent_total: number;
+            /** Agent Active */
+            agent_active: number;
+            /** Agent Disabled */
+            agent_disabled: number;
+            /** Owner Count */
+            owner_count: number;
+            /** Missing Agent Store Count */
+            missing_agent_store_count: number;
+            /** Missing Stores */
+            missing_stores: components["schemas"]["MissingStoreRef"][];
+            /** Districts */
+            districts: string[];
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** MerchantStoreUpdate */
+        MerchantStoreUpdate: {
+            /** Owner Id */
+            owner_id?: number | null;
+            /** Name */
+            name?: string | null;
+            /** Company */
+            company?: string | null;
+            /** District */
+            district?: string | null;
+            /** Area */
+            area?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Invoice Title */
+            invoice_title?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Remark */
+            remark?: string | null;
+        };
+        /** MissingStoreRef */
+        MissingStoreRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /** Owner Name */
+            owner_name: string;
+        };
         /** OfficerStats */
         OfficerStats: {
             /** Active */
@@ -1355,6 +1777,28 @@ export interface components {
         PaginatedLoanOfficers: {
             /** Items */
             items: components["schemas"]["LoanOfficerResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** PaginatedMerchantAgents */
+        PaginatedMerchantAgents: {
+            /** Items */
+            items: components["schemas"]["MerchantAgentResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /** PaginatedMerchantStores */
+        PaginatedMerchantStores: {
+            /** Items */
+            items: components["schemas"]["MerchantStoreResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -3305,6 +3749,503 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_store_stats_api_v1_merchant_stores_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantStoreStats"];
+                };
+            };
+        };
+    };
+    get_store_options_api_v1_merchant_stores_options_get: {
+        parameters: {
+            query?: {
+                status?: "all" | "active" | "disabled";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantStoreOption"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_stores_api_v1_merchant_stores_export_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                owner_id?: number | null;
+                district?: string | null;
+                status?: "all" | "active" | "disabled";
+                missing_agents?: boolean;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stores_api_v1_merchant_stores_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                owner_id?: number | null;
+                district?: string | null;
+                status?: "all" | "active" | "disabled";
+                missing_agents?: boolean;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMerchantStores"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_store_api_v1_merchant_stores_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerchantStoreCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantStoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_store_api_v1_merchant_stores__store_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantStoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_store_api_v1_merchant_stores__store_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteStoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_store_api_v1_merchant_stores__store_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                store_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerchantStoreUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantStoreResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_stats_api_v1_merchant_agents_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAgentStats"];
+                };
+            };
+        };
+    };
+    export_agents_api_v1_merchant_agents_export_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                store_id?: number | null;
+                owner_id?: number | null;
+                status?: "all" | "active" | "disabled";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_agents_api_v1_merchant_agents_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                store_id?: number | null;
+                owner_id?: number | null;
+                status?: "all" | "active" | "disabled";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMerchantAgents"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_agent_api_v1_merchant_agents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerchantAgentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAgentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_agent_api_v1_merchant_agents__agent_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAgentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_agent_api_v1_merchant_agents__agent_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteAgentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_agent_api_v1_merchant_agents__agent_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agent_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerchantAgentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAgentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_owners_api_v1_merchant_owners_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantOwnerOption"][];
                 };
             };
         };

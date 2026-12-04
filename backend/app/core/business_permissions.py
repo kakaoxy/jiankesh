@@ -117,7 +117,9 @@ OPERATIONS_DEFAULTS: tuple[str, ...] = (
     "bank.policy.update",
     "bank.policy.export",
     "merchant.store.view",
+    "merchant.store.export",
     "merchant.agent.view",
+    "merchant.agent.export",
     "finance.order.view",
 )
 
@@ -125,6 +127,10 @@ FINANCE_DEFAULTS: tuple[str, ...] = (
     "finance.order.view",
     "order.appointment.view",
     "order.case.view",
+    "merchant.store.view",
+    "merchant.store.export",
+    "merchant.agent.view",
+    "merchant.agent.export",
 )
 
 SALES_DEFAULTS: tuple[str, ...] = (
@@ -133,6 +139,15 @@ SALES_DEFAULTS: tuple[str, ...] = (
     "order.appointment.update",
     "order.case.view",
     "merchant.store.view",
+    "merchant.store.create",
+    "merchant.store.update",
+    "merchant.store.delete",
+    "merchant.store.export",
+    "merchant.agent.view",
+    "merchant.agent.create",
+    "merchant.agent.update",
+    "merchant.agent.delete",
+    "merchant.agent.export",
 )
 
 DEFAULT_ROLE_PERMISSIONS: dict[str, tuple[str, ...]] = {

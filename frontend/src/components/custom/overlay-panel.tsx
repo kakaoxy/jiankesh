@@ -27,6 +27,8 @@ type OverlayPanelProps = {
   showClose?: boolean;
   /** 弹窗底部样式：bar 为灰底通栏（带顶边框），默认 plain。 */
   footerVariant?: "plain" | "bar";
+  /** 需要盖在已打开的抽屉之上时置顶（删除确认等）。 */
+  layer?: "base" | "top";
 };
 
 export function OverlayPanel({
@@ -43,6 +45,7 @@ export function OverlayPanel({
   icon,
   showClose = false,
   footerVariant = "plain",
+  layer = "base",
 }: OverlayPanelProps) {
   const { toast } = useToast();
   const [discardOpen, setDiscardOpen] = React.useState(false);
@@ -73,7 +76,12 @@ export function OverlayPanel({
     <>
       <DialogPrimitive.Root open={open} onOpenChange={requestClose}>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-[rgba(20,16,12,0.45)] backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in" />
+          <DialogPrimitive.Overlay
+            className={cn(
+              "fixed inset-0 bg-[rgba(20,16,12,0.45)] backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:fade-in",
+              layer === "top" ? "z-[60]" : "z-40",
+            )}
+          />
           <DialogPrimitive.Content
             ref={contentRef}
             aria-modal="true"
@@ -90,7 +98,8 @@ export function OverlayPanel({
               (firstInput ?? titleRef.current)?.focus();
             }}
             className={cn(
-              "fixed z-50 bg-card shadow-drawer focus:outline-none",
+              "fixed bg-card shadow-drawer focus:outline-none",
+              layer === "top" ? "z-[70]" : "z-50",
               variant === "modal"
                 ? "top-1/2 left-1/2 max-h-[calc(100vh-48px)] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[12px] p-6 shadow-dialog"
                 : "overlay-panel-drawer top-0 right-0 flex h-full max-w-full flex-col",

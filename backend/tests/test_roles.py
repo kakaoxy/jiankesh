@@ -606,12 +606,17 @@ def test_role_endpoints_block_unfinished_password_change(client: TestClient, db:
 
 
 def test_business_defaults_match_spec() -> None:
+    # 003 商户门店模块 additive 追加 merchant.* 默认键（docs/To-do/003 §7）。
     assert len(APPLICABLE_KEYS) == 41
-    assert len(DEFAULT_ROLE_PERMISSIONS["operations"]) == 24
+    assert len(DEFAULT_ROLE_PERMISSIONS["operations"]) == 26
     assert set(DEFAULT_ROLE_PERMISSIONS["finance"]) == {
         "finance.order.view",
         "order.appointment.view",
         "order.case.view",
+        "merchant.store.view",
+        "merchant.store.export",
+        "merchant.agent.view",
+        "merchant.agent.export",
     }
     assert set(DEFAULT_ROLE_PERMISSIONS["sales"]) == {
         "order.appointment.view",
@@ -619,5 +624,14 @@ def test_business_defaults_match_spec() -> None:
         "order.appointment.update",
         "order.case.view",
         "merchant.store.view",
+        "merchant.store.create",
+        "merchant.store.update",
+        "merchant.store.delete",
+        "merchant.store.export",
+        "merchant.agent.view",
+        "merchant.agent.create",
+        "merchant.agent.update",
+        "merchant.agent.delete",
+        "merchant.agent.export",
     }
     assert len(ALL_BUSINESS_KEYS) == 50

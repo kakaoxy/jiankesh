@@ -7,6 +7,8 @@ from app.models.base import Base
 from app.models.department import Department
 from app.models.loan_officer import LoanOfficer
 from app.models.login_attempt import AuthLoginAttempt
+from app.models.merchant_agent import MerchantAgent
+from app.models.merchant_store import MerchantStore
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
 from app.models.user import User
@@ -22,6 +24,8 @@ __all__ = [
     "Base",
     "Department",
     "LoanOfficer",
+    "MerchantAgent",
+    "MerchantStore",
     "Role",
     "RolePermission",
     "User",
