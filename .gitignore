@@ -45,6 +45,9 @@ logs/
 # 临时脚本与验证产物
 tmp/
 
+# API 生成中间产物（本地生成，不入库；CI 自行导出校验）
+backend/openapi.json
+
 # 系统与 IDE
 .DS_Store
 Thumbs.db
