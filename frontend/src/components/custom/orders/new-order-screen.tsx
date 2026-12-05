@@ -36,7 +36,6 @@ type FormState = {
   address: string;
   storeId: number | null;
   agentId: number | null;
-  contactPhone: string;
   contractAmount: string;
   amount: string;
   loanMethod: LoanMethod | "";
@@ -57,7 +56,6 @@ const INITIAL_FORM: FormState = {
   address: "",
   storeId: null,
   agentId: null,
-  contactPhone: "",
   contractAmount: "",
   amount: "",
   loanMethod: "",
@@ -93,6 +91,7 @@ export function NewOrderScreen({
 
   const storeAgents = form.storeId === null ? [] : agents.filter((item) => item.store_id === form.storeId);
   const store = stores.find((item) => item.id === form.storeId);
+  const selectedAgent = agents.find((item) => item.id === form.agentId) ?? null;
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -106,20 +105,14 @@ export function NewOrderScreen({
       ...current,
       storeId,
       agentId: firstAgent?.id ?? null,
-      contactPhone: firstAgent?.phone ?? "",
     }));
-    setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined, contactPhone: undefined }));
+    setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined }));
   }
 
   function changeAgent(value: string) {
     const agentId = Number(value) || null;
-    const agent = agents.find((item) => item.id === agentId);
-    setForm((current) => ({
-      ...current,
-      agentId,
-      contactPhone: agent?.phone ?? current.contactPhone,
-    }));
-    setErrors((current) => ({ ...current, agentId: undefined, contactPhone: undefined }));
+    setForm((current) => ({ ...current, agentId }));
+    setErrors((current) => ({ ...current, agentId: undefined }));
   }
 
   async function submit() {
@@ -131,7 +124,6 @@ export function NewOrderScreen({
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
-    if (!form.contactPhone.trim()) next.contactPhone = "请填写对接人电话";
     if (!form.contractAmount.trim()) next.contractAmount = "请填写合同价";
     else if (!Number.isFinite(contractAmount) || contractAmount <= 0) next.contractAmount = "合同价必须大于 0";
     if (!form.amount.trim()) next.amount = "请填写贷款金额";
@@ -169,8 +161,6 @@ export function NewOrderScreen({
       store_name: store?.name ?? null,
       agent_id: form.agentId,
       agent_name: agent?.name ?? null,
-      contact_name: agent?.name || salesName,
-      contact_phone: form.contactPhone.trim(),
       contract_amount: toYuan(contractAmount),
       loan_method: form.loanMethod as LoanMethod,
       loan_amount: toYuan(loanAmount),
@@ -199,7 +189,6 @@ export function NewOrderScreen({
       else if (field === "appointment_address") mapped.address = message;
       else if (field === "store_id") mapped.storeId = message;
       else if (field === "agent_id") mapped.agentId = message;
-      else if (field === "contact_phone") mapped.contactPhone = message;
       else if (field === "marriage") mapped.marriage = message;
       else if (field === "work_type") mapped.work = message;
       else if (field === "loan_method") mapped.loanMethod = message;
@@ -296,8 +285,8 @@ export function NewOrderScreen({
                   {storeAgents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </Select>
               </Field>
-              <Field label="对接人电话" htmlFor="new-agent-phone" description="自动带出 · 可修改" required error={errors.contactPhone}>
-                <Input id="new-agent-phone" value={form.contactPhone} onChange={(event) => update("contactPhone", event.target.value)} aria-invalid={Boolean(errors.contactPhone)} />
+              <Field label="对接人电话" htmlFor="new-agent-phone" description="随经纪人档案自动更新">
+                <Input id="new-agent-phone" value={selectedAgent?.phone ?? ""} placeholder={form.agentId ? "经纪人未维护电话" : "选择经纪人后带出"} readOnly aria-readonly />
               </Field>
             </div>
           </FormSection>

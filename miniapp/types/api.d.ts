@@ -2173,10 +2173,6 @@ export interface components {
             agent_id?: number | null;
             /** Agent Name */
             agent_name?: string | null;
-            /** Contact Name */
-            contact_name: string;
-            /** Contact Phone */
-            contact_phone: string;
             /** Contract Amount */
             contract_amount: number | string;
             /**

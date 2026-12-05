@@ -95,8 +95,6 @@ def create_order(
         follow_up_name=follow_up_name,
         receiver_id=payload.receiver_id,
         receiver_name=receiver_name,
-        contact_name=payload.contact_name,
-        contact_phone=payload.contact_phone,
         contract_amount=payload.contract_amount,
         loan_method=payload.loan_method,
         loan_amount=payload.loan_amount,

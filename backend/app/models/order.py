@@ -128,6 +128,7 @@ class MortgageOrder(Base):
     follow_up_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     receiver_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     receiver_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # 遗留快照，仅用于无 agent_id 的历史单兜底；展示一律读 agent_id 当前档案。
     contact_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     contact_phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
 

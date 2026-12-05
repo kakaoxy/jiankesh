@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import MortgageOrder, OrderAttachment
+from app.models import MerchantAgent, MortgageOrder, OrderAttachment
 from app.schemas.order import (
     TAB_STAGE,
     OrderFilter,
@@ -47,6 +47,9 @@ def _conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: bool)
                 MortgageOrder.appointment_no.ilike(like),
                 MortgageOrder.customer_name.ilike(like),
                 MortgageOrder.contact_name.ilike(like),
+                MortgageOrder.agent_id.in_(
+                    select(MerchantAgent.id).where(MerchantAgent.name.ilike(like))
+                ),
             )
         )
     if filters.bank_branch_id:
@@ -80,8 +83,17 @@ def list_orders(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         .offset((filters.page - 1) * filters.page_size)
         .limit(filters.page_size)
     ).all()
+    agent_ids = {row.agent_id for row in rows if row.agent_id is not None}
+    agents = (
+        {
+            agent.id: agent
+            for agent in db.scalars(select(MerchantAgent).where(MerchantAgent.id.in_(agent_ids)))
+        }
+        if agent_ids
+        else {}
+    )
     return OrderListResponse(
-        items=[serialize_order(db, row, sales_view=sales_view) for row in rows],
+        items=[serialize_order(db, row, sales_view=sales_view, agents=agents) for row in rows],
         total=total,
         page=filters.page,
         page_size=filters.page_size,

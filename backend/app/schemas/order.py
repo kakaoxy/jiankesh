@@ -66,8 +66,6 @@ class OrderCreate(OrderRequest):
     store_name: str | None = Field(None, max_length=30)
     agent_id: int | None = Field(None, ge=1)
     agent_name: str | None = Field(None, max_length=20)
-    contact_name: str = Field(min_length=2, max_length=20)
-    contact_phone: str = Field(max_length=20)
     contract_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
     loan_method: LoanMethod
     loan_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
@@ -80,7 +78,7 @@ class OrderCreate(OrderRequest):
     follow_up_id: int | None = Field(None, ge=1)
     receiver_id: int | None = Field(None, ge=1)
 
-    _phone = field_validator("customer_phone", "contact_phone")(_clean_phone)
+    _phone = field_validator("customer_phone")(_clean_phone)
 
     @field_validator("customer_id_card")
     @classmethod

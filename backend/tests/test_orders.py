@@ -19,6 +19,9 @@ from app.models import (
     BankPolicyVersion,
     FinanceOrder,
     LoanOfficer,
+    MerchantAgent,
+    MerchantStore,
+    MortgageOrder,
     OrderNumberSequence,
     OrderReassignmentRequest,
     RolePermission,
@@ -118,8 +121,6 @@ def _order_payload(**overrides) -> dict:
         "work_type": "上班族",
         "store_name": "测试门店",
         "agent_name": "测试经纪人",
-        "contact_name": "测试联系人",
-        "contact_phone": "13800002222",
         "contract_amount": "3000000.00",
         "loan_method": "商贷",
         "loan_amount": "2000000.00",
@@ -198,6 +199,46 @@ def _signed_order(client, env: dict) -> dict:
     )
     assert response.status_code == 200, response.text
     return response.json()
+
+
+def test_agent_contact_is_reference(client, order_env):
+    """对接人姓名/电话不落订单快照：新建单只存 agent_id，读时取经纪人当前档案。"""
+    db: Session = order_env["db"]
+    suffix = uuid4().hex[:6]
+    store = MerchantStore(owner_id=1, name=f"测试门店{suffix}", status="active")
+    db.add(store)
+    db.flush()
+    agent = MerchantAgent(
+        store_id=store.id, name="测试经纪人甲", phone="13800007777", status="active"
+    )
+    db.add(agent)
+    db.commit()
+
+    order = _create_order(
+        client,
+        store_id=store.id,
+        store_name=None,
+        agent_id=agent.id,
+        agent_name=None,
+    )
+    assert order["agent_name"] == "测试经纪人甲"
+    assert order["contact_name"] == "测试经纪人甲"
+    assert order["contact_phone"] == "13800007777"
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None
+    assert stored.contact_name is None
+    assert stored.contact_phone is None
+
+    agent.name = "测试经纪人乙"
+    agent.phone = "13900008888"
+    db.commit()
+    detail = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN)
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["contact_name"] == "测试经纪人乙"
+    assert detail.json()["contact_phone"] == "13900008888"
+    found = client.get(f"{ORDERS}?keyword=测试经纪人乙", headers=ORIGIN)
+    assert found.status_code == 200, found.text
+    assert any(item["id"] == order["id"] for item in found.json()["items"])
 
 
 def test_full_flow_number_policy_finance_and_confirm(client, order_env):

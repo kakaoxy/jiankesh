@@ -19,7 +19,7 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, bankName, downPaymentPercent, formatWan } from "@/lib/orders/presentation";
+import { bankBranchLabel, bankName, calculateRebate, downPaymentPercent, formatWan } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
@@ -339,6 +339,8 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   { label: "签单地址", value: order.address ?? "—" },
                   { label: "报单门店", value: order.store || "—" },
                   { label: "销售人", value: order.sales },
+                  { label: "对接经纪人", value: order.agentName || "—" },
+                  { label: "对接人电话", value: order.contactPhone || "—" },
                   { label: "贷款方式 · 套数", value: order.loanMethod ? `${order.loanMethod} · ${order.loanCount ?? "—"}` : "—" },
                   { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
@@ -585,7 +587,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
               <KV label="给销售政策">{order.salesPolicy ?? "待补充"}</KV>
               <KV label="测算返点">
                 {order.approval?.passed
-                  ? `${formatWan(Math.round((order.approvedAmount ?? order.approval.amount ?? 0) * 10))} 元`
+                  ? `${formatWan(calculateRebate(order.approvedAmount ?? order.approval.amount ?? 0, order.salesPolicy))} 元`
                   : "—"}
               </KV>
             </div>

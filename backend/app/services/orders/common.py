@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import ensure_permission
 from app.core.errors import AppError
+from app.core.security import mask_phone
 from app.models import (
     Bank,
     BankBranch,
@@ -233,6 +234,7 @@ def serialize_order(
     *,
     with_relations: bool = False,
     sales_view: bool = False,
+    agents: dict[int, MerchantAgent] | None = None,
 ) -> OrderResponse:
     response = OrderResponse.model_validate(order)
     if sales_view:
@@ -242,6 +244,24 @@ def serialize_order(
                 "officer_phone": None,
             }
         )
+    # 对接人姓名/电话不落订单快照，读时以经纪人档案为准，档案更新后订单自动跟随。
+    if order.agent_id is not None:
+        agent = (
+            agents.get(order.agent_id)
+            if agents is not None
+            else db.get(MerchantAgent, order.agent_id)
+        )
+        if agent is not None:
+            phone = agent.phone
+            if sales_view and phone:
+                phone = mask_phone(phone)
+            response = response.model_copy(
+                update={
+                    "agent_name": agent.name,
+                    "contact_name": agent.name,
+                    "contact_phone": phone,
+                }
+            )
     if not with_relations:
         return response
 

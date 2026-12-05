@@ -69,6 +69,8 @@ export type Order = {
   clientWork?: WorkType;
   store: string;
   sales: string;
+  agentName?: string;
+  contactPhone?: string;
   owner: string;
   stage: OrderStage;
   businessConfirm?: BusinessConfirmStatus;

@@ -80,6 +80,8 @@ export function mapApiOrder(api: ApiOrder): Order {
     clientWork: api.work_type ?? undefined,
     store: api.store_name ?? "",
     sales: api.sales_name ?? "",
+    agentName: api.agent_name ?? undefined,
+    contactPhone: api.contact_phone ?? undefined,
     owner: api.follow_up_name ?? "",
     stage,
     businessConfirm: api.business_confirm,

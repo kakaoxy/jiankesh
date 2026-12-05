@@ -22,7 +22,7 @@ import type {
   MerchantStoreOption,
   PaginatedMerchantAgents,
 } from "@/lib/api/merchant";
-import { agentExportUrl, updateAgent } from "@/lib/api/merchant";
+import { agentExportUrl, fetchAgent, updateAgent } from "@/lib/api/merchant";
 import { ApiError } from "@/lib/api-client";
 
 type Filters = {
@@ -113,8 +113,15 @@ export function AgentsClient({
     setDrawer("create");
   }
 
-  function openEdit(agent: MerchantAgentResponse) {
-    setEditingAgent(agent);
+  async function openEdit(agent: MerchantAgentResponse) {
+    // 列表手机号是脱敏值，编辑前取详情，避免把 138****4021 原样提交。
+    let detail = agent;
+    try {
+      detail = await fetchAgent(agent.id);
+    } catch {
+      // 详情失败时退回列表数据，保存会由后端校验兜底。
+    }
+    setEditingAgent(detail);
     writeDrawerParam("edit", agent.id);
     setDrawer("edit");
   }
