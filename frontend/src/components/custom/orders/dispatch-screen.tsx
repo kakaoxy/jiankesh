@@ -1,0 +1,498 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, CheckCircle2, CircleAlert , Phone, UserRound } from "lucide-react";
+
+import { ActionButton } from "@/components/custom/action-button";
+import { Field, Input, SearchInput, Select, Textarea } from "@/components/custom/form-controls";
+import { useToast } from "@/components/custom/toast";
+import {
+  InfoGrid,
+  OrderPanel,
+  OrderScreenHeader,
+  Pill,
+  RailCard,
+  SectionTitle,
+  SuccessBanner,
+  WarningBanner,
+} from "@/components/custom/orders/order-ui";
+import { cn } from "@/lib/utils";
+import { ORGANIZATIONS, OWNERS, RECEIVERS, SALES_POLICIES } from "@/lib/orders/options";
+import type { Organization } from "@/lib/orders/options";
+import { bankName, formatWan } from "@/lib/orders/presentation";
+import { useOrderStore } from "@/lib/orders/store";
+import type { SalesPolicy, Supervision } from "@/lib/orders/types";
+
+type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner", string>>;
+
+const SUPERVISION_TABS: Supervision[] = ["不监管", "纯监管", "带押过户"];
+
+export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
+  const { getOrder, dispatchOrder } = useOrderStore();
+  const order = getOrder(appointmentId);
+  const { toast } = useToast();
+
+  const [orgQuery, setOrgQuery] = useState("");
+  const [orgId, setOrgId] = useState("citic-jingan");
+  const [officerId, setOfficerId] = useState("wang-min");
+  const [policy, setPolicy] = useState<SalesPolicy>("标准 0.12%");
+  const [owner, setOwner] = useState("顾清和");
+  const [receiver, setReceiver] = useState("沈嘉禾");
+  const [supervision, setSupervision] = useState<Supervision>("纯监管");
+  const [note, setNote] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [dispatched, setDispatched] = useState(false);
+
+  const org = useMemo(() => ORGANIZATIONS.find((item) => item.id === orgId) ?? ORGANIZATIONS[0], [orgId]);
+  const officer = org.officers.find((item) => item.id === officerId) ?? org.officers[0];
+  const filteredOrgs = ORGANIZATIONS.filter((item) =>
+    `${item.shortName}${item.branch}${item.fullName}`.includes(orgQuery.trim()),
+  );
+
+  if (!order) {
+    return (
+      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+        <p className="text-sm font-semibold text-foreground">未找到该预约单</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">预约单可能已被分配或取消，请返回名册查看最新状态。</p>
+        <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
+          返回订单名册
+        </Link>
+      </div>
+    );
+  }
+
+  if (order.stage !== "dispatch" && !dispatched) {
+    return (
+      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+        <p className="text-sm font-semibold text-foreground">该预约单已完成派单</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          当前状态：{order.stage === "sign" ? "待签单确认" : "已进入后续流程"}，如需调整请联系跟单主管。
+        </p>
+        <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
+          返回订单名册
+        </Link>
+      </div>
+    );
+  }
+
+  const orderKey = order.key;
+  const orderAgency = order.agency;
+
+  function selectOrg(next: Organization) {
+    setOrgId(next.id);
+    setOfficerId(next.officers[0]?.id ?? "");
+    setErrors((current) => ({ ...current, org: undefined, officer: undefined }));
+  }
+
+  function submit() {
+    const next: FieldErrors = {};
+    if (!org) next.org = "请选择签单机构";
+    if (!officer) next.officer = "请选择信贷员";
+    if (!policy) next.policy = "请选择给销售政策";
+    if (!owner) next.owner = "请选择跟单人";
+    setErrors(next);
+    if (Object.keys(next).length > 0 || !org || !officer) return;
+
+    dispatchOrder(orderKey, {
+      bankShort: org.shortName,
+      branch: org.branch,
+      bankFull: org.fullName,
+      officer: officer.name,
+      officerPhone: officer.phone,
+      salesPolicy: policy,
+      owner,
+      receiver,
+      supervision,
+      agency: supervision === "纯监管" || supervision === "带押过户" ? orderAgency ?? "置业担保" : undefined,
+      note,
+    });
+    setDispatched(true);
+    toast({ title: `派单完成：${org.shortName} · ${org.branch}`, description: "已同步销售端，状态更新为待签单确认。" });
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <OrderScreenHeader
+        eyebrow="DISPATCH · 预约单分配"
+        title="分配签单机构"
+        badges={
+          <>
+            <Pill tone="amber">待派单</Pill>
+            <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
+          </>
+        }
+        description="选择签单机构、信贷员与给销售政策，分配后销售端即时可见；订单编号在签单确认时生成。"
+        meta={
+          <>
+            <span>{order.sales}</span>
+            <span aria-hidden="true">·</span>
+            <span>{order.store}</span>
+            <span aria-hidden="true">·</span>
+            <span>{order.createdAt}</span>
+          </>
+        }
+        actions={<ActionButton variant="secondary" size="sm" onClick={() => toast({ title: "已打开报单原始资料（演示）" })}>查看原始报单</ActionButton>}
+        back={{ href: "/orders", label: "返回名册" }}
+      />
+
+      {dispatched ? (
+        <SuccessBanner
+          title={`已分配 ${org.shortName} · ${org.branch}`}
+          description={
+            <>
+              销售已可见，预约单状态更新为<strong className="font-semibold">待签单确认</strong>；订单编号将在签单确认时生成。
+              跟单人 {owner}，信贷员 {officer.name}（{officer.phone}）。
+            </>
+          }
+        >
+          <Link href="/orders" className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong bg-card px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus">
+            返回名册
+          </Link>
+          <Link
+            href={`/orders/${order.key}/sign-confirm`}
+            className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+          >
+            去签单确认
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </Link>
+        </SuccessBanner>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_348px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
+              <SectionTitle index={1} title="报单摘要" hint="只读 · 来自销售报单" />
+              <div className="rounded-[8px] bg-[#fbf9f7] px-[14px] py-3">
+                <InfoGrid
+                  columns={3}
+                  items={[
+                    { label: "主贷人", value: `${order.clientName}（${order.loanCount}·${order.loanMethod}）` },
+                    { label: "报单门店", value: order.store },
+                    { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
+                    { label: "意向银行", value: order.bankShort ? bankName(order.bankShort) : "待定" },
+                    { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                    { label: "预约签单", value: order.key === "A-1042" ? "12-07 14:00" : order.updatedAt },
+                    { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
+                    { label: "物业地址", value: order.address ?? "未提供" },
+                    { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
+                  ]}
+                />
+              </div>
+            </div>
+          </OrderPanel>
+
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <SectionTitle index={2} title="签单机构" hint="直接选择机构" />
+                <SearchInput
+                  label="搜索签单机构"
+                  value={orgQuery}
+                  onChange={(event) => setOrgQuery(event.target.value)}
+                  onClear={() => setOrgQuery("")}
+                  placeholder="搜索机构或支行"
+                  className="w-full sm:w-[220px]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label="签单机构">
+                {filteredOrgs.map((item) => {
+                  const active = item.id === org.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => selectOrg(item)}
+                      className={cn(
+                        "flex items-start gap-2.5 rounded-[9px] border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary-focus",
+                        active ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover hover:bg-[#fffaf8]",
+                      )}
+                    >
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-border bg-card text-[9px] font-semibold text-primary-text">
+                        {item.mark}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-1.5">
+                          <span className="truncate text-[11.5px] font-semibold text-foreground">
+                            {item.shortName} · {item.branch}
+                          </span>
+                          {active ? <span className="size-1.5 shrink-0 rounded-full bg-primary" /> : null}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[9px] text-muted-foreground">{item.fullName}</span>
+                        <span className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-muted-foreground">
+                          <span>本月 {item.monthCount} 笔</span>
+                          <span>可结算 {item.settleAmount}</span>
+                          <span className="text-primary-text">政策 {item.policy}</span>
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {filteredOrgs.length === 0 ? (
+                <p className="rounded-[8px] border border-dashed border-border py-6 text-center text-[10px] text-muted-foreground">
+                  没有匹配的签单机构，请调整搜索词。
+                </p>
+              ) : null}
+
+              {errors.org ? <p className="text-[11px] text-destructive">{errors.org}</p> : null}
+
+              <div className="rounded-[8px] border border-primary-border bg-[#fffafa] px-3.5 py-2.5 text-[9.5px] text-muted-foreground">
+                <p className="font-semibold text-foreground">
+                  已选：{org.shortName} · {org.branch}
+                </p>
+                <p className="mt-1 grid gap-x-4 gap-y-1 sm:grid-cols-2">
+                  <span>全称：{org.fullName}</span>
+                  <span>地址：{org.address}</span>
+                  <span>本月签单：{org.monthCount} 笔</span>
+                  <span>平均放款周期：{org.cycle}</span>
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
+                <Field label="信贷员" htmlFor="dispatch-officer" required error={errors.officer}>
+                  <Select
+                    id="dispatch-officer"
+                    controlSize="form"
+                    value={officer.id}
+                    onChange={(event) => {
+                      setOfficerId(event.target.value);
+                      setErrors((current) => ({ ...current, officer: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.officer)}
+                  >
+                    {org.officers.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} · {item.title}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="信贷员电话" htmlFor="dispatch-officer-phone" description="档案带出 · 只读">
+                  <div className="relative">
+                    <Phone aria-hidden="true" className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input id="dispatch-officer-phone" value={officer.phone} readOnly className="pl-8" />
+                  </div>
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Field label="给销售政策" htmlFor="dispatch-policy" required error={errors.policy}>
+                  <Select
+                    id="dispatch-policy"
+                    controlSize="form"
+                    value={policy}
+                    onChange={(event) => setPolicy(event.target.value as SalesPolicy)}
+                  >
+                    {SALES_POLICIES.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="跟单人" htmlFor="dispatch-owner" required error={errors.owner}>
+                  <Select
+                    id="dispatch-owner"
+                    controlSize="form"
+                    value={owner}
+                    onChange={(event) => {
+                      setOwner(event.target.value);
+                      setErrors((current) => ({ ...current, owner: undefined }));
+                    }}
+                  >
+                    {OWNERS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Field label="接待人" htmlFor="dispatch-receiver" description="选填 · 默认同跟单人">
+                  <Select id="dispatch-receiver" controlSize="form" value={receiver} onChange={(event) => setReceiver(event.target.value)}>
+                    {RECEIVERS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs font-semibold text-foreground">监管情况</p>
+                <div className="inline-flex max-w-full flex-wrap rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="监管情况">
+                  {SUPERVISION_TABS.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      role="tab"
+                      aria-selected={supervision === item}
+                      onClick={() => setSupervision(item)}
+                      className={cn(
+                        "h-9 rounded-[6px] px-3 text-[10px] whitespace-nowrap",
+                        supervision === item
+                          ? "border border-primary-border bg-card font-semibold text-primary-text"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+                {supervision !== "不监管" ? (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[7px] border border-border bg-secondary px-3 py-2 text-[10px] text-muted-foreground">
+                    <span>监管机构：</span>
+                    <span className="font-semibold text-foreground">{order.agency ?? "置业担保"}</span>
+                    <span className="text-[9px]">来自报单 · 只读</span>
+                  </div>
+                ) : null}
+              </div>
+
+              <Field
+                label="分配说明"
+                htmlFor="dispatch-note"
+                description={`最多 200 字 · 销售端可见 · ${note.length}/200`}
+              >
+                <Textarea
+                  id="dispatch-note"
+                  maxLength={200}
+                  rows={3}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  placeholder="例如：客户希望周三下午签约，资料已齐全，请协助安排。"
+                />
+              </Field>
+            </div>
+          </OrderPanel>
+
+          {dispatched ? (
+            <div className="rounded-[9px] border border-border bg-card px-4 py-3 text-[10px] text-muted-foreground">
+              分配结果与操作记录已写入 T# 本地演示状态；销售端可见银行简称、预约时间与跟单人，不展示机构全称与信贷员电话。
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
+              <p className="text-[10px] text-muted-foreground">
+                确认后预约单进入<strong className="font-semibold text-foreground">待签单确认</strong>，销售端即时可见。
+              </p>
+              <div className="flex gap-2">
+                <Link
+                  href="/orders"
+                  className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                >
+                  取消
+                </Link>
+                <ActionButton onClick={submit}>确认分配</ActionButton>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <aside className="flex min-w-0 flex-col gap-3.5">
+          <RailCard title="机构实时数据" action={<span className="text-[9px] text-muted-foreground">更新于 11:48</span>}>
+            <div className="grid grid-cols-2 gap-2 text-[10px]">
+              <MiniStat label="本月签单" value={`${org.monthCount} 笔`} />
+              <MiniStat label="可结算" value={org.settleAmount} />
+              <MiniStat label="平均放款周期" value={org.cycle} />
+              <MiniStat label="当前政策" value={org.policy} accent />
+            </div>
+            <p className="mt-2.5 border-t border-divider-users pt-2 text-[9px] leading-[1.5] text-muted-foreground">{org.address}</p>
+          </RailCard>
+
+          <RailCard title="派单检查">
+            <ul className="space-y-2">
+              <CheckRow ok label="预约仍在有效期内" hint="12-07 14:00 · 未过期" />
+              <CheckRow ok={order.docs >= 3} label={`资料完整度 ${order.docs}/5`} hint={order.docs >= 4 ? "关键资料已齐全" : "缺婚姻证明、房产证"} />
+              <CheckRow ok label="未发现重复报单" hint="同门店同客户近 30 天无重复" />
+            </ul>
+          </RailCard>
+
+          <RailCard title="销售端可见">
+            <div className="rounded-[8px] border border-border bg-[#fbf9f7] p-3">
+              <div className="flex items-center gap-2">
+                <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary-text">
+                  {order.clientName.slice(0, 1)}
+                </span>
+                <div>
+                  <p className="text-[11px] font-semibold text-foreground">{order.clientName}</p>
+                  <p className="text-[9px] text-muted-foreground">{order.store}</p>
+                </div>
+              </div>
+              <div className="mt-2.5 space-y-1 text-[9.5px] text-muted-foreground">
+                <p className="flex justify-between gap-2">
+                  <span>签单机构</span>
+                  <span className="font-medium text-foreground">
+                    {org.shortName} · {org.branch}
+                  </span>
+                </p>
+                <p className="flex justify-between gap-2">
+                  <span>预约时间</span>
+                  <span className="font-medium text-foreground">{order.key === "A-1042" ? "12-07 14:00" : "待确认"}</span>
+                </p>
+                <p className="flex justify-between gap-2">
+                  <span>跟单人</span>
+                  <span className="font-medium text-foreground">{owner}</span>
+                </p>
+              </div>
+            </div>
+            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">
+              销售端仅显示银行简称；机构全称、信贷员联系方式仅内部作业可见。
+            </p>
+          </RailCard>
+
+          <RailCard title="操作记录">
+            <ol className="space-y-2.5">
+              {[
+                { name: order.sales, action: "提交报单", time: order.createdAt, icon: UserRound },
+                { name: "陈知行", action: "打开派单页", time: "今天 09:20", icon: CalendarDays },
+              ].map((item) => (
+                <li key={item.action} className="flex items-start gap-2">
+                  <item.icon aria-hidden="true" className="mt-0.5 size-3 text-text-faint" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[9.5px] text-foreground">
+                      <strong className="font-semibold">{item.name}</strong> {item.action}
+                    </p>
+                    <p className="text-[8.5px] text-muted-foreground">{item.time}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </RailCard>
+
+          <WarningBanner>
+            调休/节假日可能影响银行放款周期；当周政策以机构最新发布版本为准。本页为 T# 演示数据。
+          </WarningBanner>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function MiniStat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
+  return (
+    <div className="rounded-[7px] bg-[#fbf9f7] px-2.5 py-2">
+      <p className="text-[8.5px] text-muted-foreground">{label}</p>
+      <p className={cn("mt-0.5 text-[12px] font-semibold", accent ? "text-primary-text" : "text-foreground")}>{value}</p>
+    </div>
+  );
+}
+
+function CheckRow({ ok, label, hint }: { ok: boolean; label: string; hint: string }) {
+  return (
+    <li className="flex items-start gap-2">
+      {ok ? (
+        <CheckCircle2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#059669]" />
+      ) : (
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#c98a00]" />
+      )}
+      <div className="min-w-0">
+        <p className="text-[10px] font-medium text-foreground">{label}</p>
+        <p className="text-[9px] text-muted-foreground">{hint}</p>
+      </div>
+    </li>
+  );
+}

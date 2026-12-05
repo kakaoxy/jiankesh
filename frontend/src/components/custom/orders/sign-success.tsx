@@ -1,0 +1,123 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+import {
+  InfoGrid,
+  OrderPanel,
+  OrderScreenHeader,
+  Pill,
+  RailCard,
+  SectionTitle,
+  SuccessBanner,
+  WarningBanner,
+} from "@/components/custom/orders/order-ui";
+import { formatWan } from "@/lib/orders/presentation";
+import type { Order } from "@/lib/orders/types";
+
+export function SignSuccess({
+  order,
+  orderNo,
+  financeNo,
+  signDate,
+  signTime,
+  costIncurred,
+  costValue,
+  address,
+  supervision,
+  agency,
+  otherAgency,
+}: {
+  order: Order;
+  orderNo: string;
+  financeNo: string;
+  signDate: string;
+  signTime: string;
+  costIncurred: boolean;
+  costValue: number;
+  address: string;
+  supervision: string;
+  agency: string;
+  otherAgency: string;
+}) {
+  return (
+      <div className="flex flex-col gap-4">
+        <OrderScreenHeader
+          eyebrow="SIGNING · 签单确认"
+          title="签单确认"
+          badges={
+            <>
+              <Pill tone="green">已签单</Pill>
+              <span className="font-mono text-[11px] text-muted-foreground">{orderNo}</span>
+            </>
+          }
+          description="订单已成立并进入待登记审批，订单编号与财务订单已生成。"
+          back={{ href: "/orders", label: "返回名册" }}
+        />
+        <SuccessBanner
+          title={`签单确认已提交 · 订单编号 ${orderNo}`}
+          description={
+            <>
+              订单已成立，状态更新为<strong className="font-semibold">贷款合同审批通过（待登记审批）</strong>；
+              财务订单 {financeNo} 与 2026-12 政策快照已生成并锁定。跟单人 {order.owner || "顾清和"} 将跟进银行审批。
+            </>
+          }
+        >
+          <Link href="/orders" className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong bg-card px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus">
+            返回名册
+          </Link>
+          <Link
+            href={`/orders/${order.key}/approval`}
+            className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+          >
+            下一步：登记审批
+            <ArrowRight aria-hidden="true" className="size-3.5" />
+          </Link>
+        </SuccessBanner>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
+              <SectionTitle index={1} title="签单结果" hint="只读 · 提交后锁定" />
+              <InfoGrid
+                columns={3}
+                items={[
+                  { label: "订单编号", value: <span className="font-mono">{orderNo}</span> },
+                  { label: "签单日期 / 时间", value: `${signDate} ${signTime}` },
+                  { label: "主贷人", value: order.clientName },
+                  { label: "签单机构", value: `${order.bankShort ?? "中信"} · ${order.branch ?? "静安"}` },
+                  { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                  { label: "成本金额", value: costIncurred ? `${formatWan(costValue)} 元` : "无支出" },
+                ]}
+              />
+              <div className="rounded-[8px] border border-border bg-[#fbf9f7] p-3 text-[10px] text-muted-foreground">
+                签单地址：{address}
+                <br />
+                监管：{supervision}
+                {supervision !== "不监管" ? ` · ${agency === "其他机构" ? otherAgency : agency}` : ""}
+              </div>
+            </div>
+          </OrderPanel>
+          <aside className="flex flex-col gap-3.5">
+            <RailCard title="财务与政策">
+              <div className="space-y-2 text-[10px]">
+                <p className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">财务订单</span>
+                  <span className="font-mono font-semibold text-foreground">{financeNo}</span>
+                </p>
+                <p className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">政策快照</span>
+                  <span className="font-semibold text-foreground">2026-12 · V3</span>
+                </p>
+                <p className="flex justify-between gap-2">
+                  <span className="text-muted-foreground">锁定状态</span>
+                  <span className="font-semibold text-[#016630]">已锁定</span>
+                </p>
+              </div>
+            </RailCard>
+            <WarningBanner>订单编号已锁定；如需更正签单信息，请联系跟单主管走变更流程。</WarningBanner>
+          </aside>
+        </div>
+      </div>
+  );
+}

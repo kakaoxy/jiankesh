@@ -1,0 +1,15 @@
+import type { Metadata } from "next";
+
+import { OrderDetailScreen } from "@/components/custom/orders/order-detail-screen";
+
+export const instant = false;
+
+export async function generateMetadata({ params }: { params: Promise<{ orderKey: string }> }): Promise<Metadata> {
+  const { orderKey } = await params;
+  return { title: `订单详情 ${orderKey} · 间客权证` };
+}
+
+export default async function OrderDetailPage({ params }: { params: Promise<{ orderKey: string }> }) {
+  const { orderKey } = await params;
+  return <OrderDetailScreen orderKey={orderKey} />;
+}

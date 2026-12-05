@@ -1,0 +1,80 @@
+"use client";
+
+import { KV, RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
+import { formatWan } from "@/lib/orders/presentation";
+import type { Order } from "@/lib/orders/types";
+
+export function ApprovalRail({
+  order,
+  submitted,
+  approvedTotal,
+  rebate,
+  defaultBank,
+}: {
+  order: Order;
+  submitted: boolean;
+  approvedTotal: number;
+  rebate: number;
+  defaultBank: string;
+}) {
+  return (
+        <aside className="flex min-w-0 flex-col gap-3.5">
+          <RailCard title="订单摘要">
+            <div className="space-y-0">
+              <KV label="订单编号">
+                <span className="font-mono">{order.orderNo}</span>
+              </KV>
+              <KV label="主贷人">{order.clientName} · {order.loanCount}</KV>
+              <KV label="签单机构">{defaultBank}</KV>
+              <KV label="申请金额">{formatWan(order.amount)} 万</KV>
+              <KV label="签单时间">{order.signDate ?? "2026-12-03"} {order.signTime ?? "14:30"}</KV>
+              <KV label="跟单人">{order.owner || "唐思远"}</KV>
+              <KV label="业务确认">
+                {submitted ? <span className="text-[#8a5300]">待提交 / 待复核</span> : <span className="text-muted-foreground">未提交</span>}
+              </KV>
+            </div>
+          </RailCard>
+
+          <RailCard title="提交后影响">
+            <ol className="space-y-2.5 text-[9.5px] leading-[1.5] text-muted-foreground">
+              <li className="flex gap-2">
+                <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
+                订单状态更新为“贷款合同审批通过”，销售端即时可见。
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
+                通知销售沈嘉禾复核实际审批金额、放款条件与成本。
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
+                放款登记不受业务确认限制，可继续登记放款。
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
+                归档、结算与绩效在业务确认完成前保持锁定。
+              </li>
+            </ol>
+          </RailCard>
+
+          <RailCard title="政策与返点">
+            <div className="space-y-0">
+              <KV label="政策快照">2026-12 · V3</KV>
+              <KV label="给销售政策">{order.salesPolicy ?? "标准 0.10%"}</KV>
+              <KV label="测算基数">{formatWan(approvedTotal)} 万</KV>
+              <KV label="预计返点">{formatWan(rebate)} 元</KV>
+            </div>
+            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">按实际审批金额 × 政策比例测算，最终以回款与归档为准。</p>
+          </RailCard>
+
+          <RailCard title="登记口径">
+            <ul className="space-y-1.5 text-[9px] leading-[1.5] text-muted-foreground">
+              <li>· 再次确认银行以批复主体为准，不一定是原签单支行。</li>
+              <li>· 审批未通过金额记 0，订单保留，成本不清空。</li>
+              <li>· 更正登记会覆盖最近一次审批记录，并保留操作日志。</li>
+            </ul>
+          </RailCard>
+
+          <WarningBanner>T# 演示：审批结果仅保存在本机浏览器，不会调用后端接口或生成真实财务数据。</WarningBanner>
+        </aside>
+  );
+}

@@ -1,0 +1,190 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { AlertTriangle, CheckCircle2, Lock } from "lucide-react";
+
+import { ActionButton } from "@/components/custom/action-button";
+import { OverlayPanel } from "@/components/custom/overlay-panel";
+import { RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
+import { cn } from "@/lib/utils";
+import { formatWan } from "@/lib/orders/presentation";
+import type { Order } from "@/lib/orders/types";
+
+export function SignConfirmAside({
+  order,
+  orderNo,
+  financeNo,
+  policy,
+  rebate,
+  signDate,
+  costIncurred,
+  costValue,
+  address,
+  supervision,
+  agency,
+}: {
+  order: Order;
+  orderNo: string;
+  financeNo: string;
+  policy: string;
+  rebate: number;
+  signDate: string;
+  costIncurred: boolean;
+  costValue: number;
+  address: string;
+  supervision: string;
+  agency: string;
+}) {
+  return (
+        <aside className="flex min-w-0 flex-col gap-3.5">
+          <RailCard title="订单编号" className="border-primary-border bg-[#fffafa]">
+            <div className="rounded-[7px] border border-dashed border-primary-border bg-card px-3 py-3 text-center">
+              <p className="text-[8.5px] text-muted-foreground">签单确认后生成</p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-[0.04em] text-primary-text">{orderNo}</p>
+              <p className="mt-1 text-[8.5px] text-muted-foreground">JK + 签单年月 + 3 位自增序号</p>
+            </div>
+            <p className="mt-2 flex items-center gap-1 text-[9px] text-muted-foreground">
+              <Lock aria-hidden="true" className="size-3" />
+              提交后编号锁定，不可修改
+            </p>
+          </RailCard>
+
+          <RailCard title="政策快照">
+            <div className="space-y-2 text-[10px]">
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">适用版本</span>
+                <span className="font-semibold text-foreground">2026-12 · V3</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">给销售政策</span>
+                <span className="font-semibold text-primary-text">{policy}</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">预计返点</span>
+                <span className="font-semibold text-foreground">{formatWan(rebate)} 元</span>
+              </p>
+              <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
+                <CheckCircle2 aria-hidden="true" className="size-3" />
+                按签单日期 {signDate} 匹配
+              </p>
+            </div>
+          </RailCard>
+
+          <RailCard title="财务订单">
+            <div className="space-y-2 text-[10px]">
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">财务单号</span>
+                <span className="font-mono font-semibold text-foreground">{financeNo}</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">贷款金额</span>
+                <span className="font-semibold text-foreground">{formatWan(order.amount)} 万</span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">成本</span>
+                <span className="font-semibold text-foreground">{costIncurred ? `${formatWan(costValue)} 元` : "无支出"}</span>
+              </p>
+              <p className="text-[9px] leading-[1.5] text-muted-foreground">
+                签单确认时同步生成，审批通过后进入回款与结算流程。
+              </p>
+            </div>
+          </RailCard>
+
+          <RailCard title="提交前检查">
+            <ul className="space-y-2">
+              <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期、时间与签约地址" />
+              <CheckLine ok={order.docs >= 4} label={`资料 ${order.docs}/5`} hint={order.docs >= 4 ? "关键资料已收" : "还缺关键资料"} />
+              <CheckLine ok={supervision === "不监管" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" ? "不监管" : `${supervision} · ${agency}`} />
+              <CheckLine ok={!costIncurred || costValue > 0} label="成本金额有效" hint={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
+            </ul>
+          </RailCard>
+
+          <WarningBanner>
+            提交即视为订单成立；签单日期、金额与成本将写入财务订单，后续变更需走改派/更正审批。
+          </WarningBanner>
+        </aside>
+  );
+}
+
+export function SignConfirmDialog({
+  open,
+  onOpenChange,
+  order,
+  orderNo,
+  signDate,
+  signTime,
+  costIncurred,
+  costValue,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  order: Order;
+  orderNo: string;
+  signDate: string;
+  signTime: string;
+  costIncurred: boolean;
+  costValue: number;
+  onConfirm: () => void;
+}) {
+  return (
+      <OverlayPanel
+        open={open}
+        onOpenChange={onOpenChange}
+        title="提交签单确认并生成订单编号？"
+        icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
+        footer={
+          <>
+            <ActionButton variant="secondary" onClick={() => onOpenChange(false)}>
+              返回检查
+            </ActionButton>
+            <ActionButton onClick={onConfirm}>确认提交</ActionButton>
+          </>
+        }
+      >
+        <div className="space-y-2 text-[12px]">
+          <Row label="主贷人 / 机构" value={`${order.clientName} · ${order.bankShort ?? "中信"} ${order.branch ?? "静安"}`} />
+          <Row label="签单时间" value={`${signDate} ${signTime}`} />
+          <Row label="申请金额" value={`${formatWan(order.amount)} 万`} />
+          <Row label="成本金额" value={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
+          <Row label="将生成编号" value={<span className="font-mono font-semibold text-primary-text">{orderNo}</span>} />
+        </div>
+        <div className="mt-4 flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10px] leading-[1.6] text-[#7a4b00]">
+          <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+          <span>
+            提交后订单成立，编号、政策快照与财务订单同时锁定；签单信息如需更正，须由跟单主管发起变更审批。
+          </span>
+        </div>
+      </OverlayPanel>
+  );
+}
+
+function Row({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <p className="flex items-start justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-right font-medium text-foreground">{value}</span>
+    </p>
+  );
+}
+
+function CheckLine({ ok, label, hint }: { ok: boolean; label: string; hint: string }) {
+  return (
+    <li className="flex items-start gap-2">
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[8px]",
+          ok ? "border-[#b8e6c9] bg-[#e7f8ec] text-[#016630]" : "border-[#efd9a9] bg-[#fdf3df] text-[#8a5300]",
+        )}
+      >
+        {ok ? "✓" : "!"}
+      </span>
+      <div className="min-w-0">
+        <p className="text-[10px] font-medium text-foreground">{label}</p>
+        <p className="text-[9px] text-muted-foreground">{hint}</p>
+      </div>
+    </li>
+  );
+}
+
