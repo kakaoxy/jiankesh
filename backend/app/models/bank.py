@@ -154,10 +154,21 @@ class BankPolicyRateTier(Base):
         UniqueConstraint(
             "policy_version_id", "min_amount", name="uq_bank_policy_rate_tiers_amount"
         ),
-        CheckConstraint("min_amount >= 0", name="min_amount"),
-        CheckConstraint("pub_rate IS NULL OR (pub_rate > 0 AND pub_rate <= 30)", name="pub_rate"),
-        CheckConstraint("pri_rate IS NULL OR (pri_rate > 0 AND pri_rate <= 30)", name="pri_rate"),
-        CheckConstraint("sub_rate IS NULL OR (sub_rate > 0 AND sub_rate <= 30)", name="sub_rate"),
+        # 迁移 0009 以书面全名建表，Base.metadata 命名约定会再前缀表名，故库内为双前缀；
+        # 此处同样写全名，保证模型与库内约束名一致，避免 autogenerate 误判。
+        CheckConstraint("min_amount >= 0", name="ck_bank_policy_rate_tiers_min_amount"),
+        CheckConstraint(
+            "pub_rate IS NULL OR (pub_rate > 0 AND pub_rate <= 30)",
+            name="ck_bank_policy_rate_tiers_pub_rate",
+        ),
+        CheckConstraint(
+            "pri_rate IS NULL OR (pri_rate > 0 AND pri_rate <= 30)",
+            name="ck_bank_policy_rate_tiers_pri_rate",
+        ),
+        CheckConstraint(
+            "sub_rate IS NULL OR (sub_rate > 0 AND sub_rate <= 30)",
+            name="ck_bank_policy_rate_tiers_sub_rate",
+        ),
         Index("ix_bank_policy_rate_tiers_version", "policy_version_id"),
     )
 
