@@ -3,17 +3,25 @@
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowUpRight, Check, History } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, Textarea } from "@/components/custom/form-controls";
+import { Field, Input, Switch, Textarea } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import {
   DrawerEyebrow,
   FormError,
   SectionTitle,
 } from "@/components/custom/banks/drawer-parts";
-import { formatDay, formatRate, todayInShanghai } from "@/components/custom/banks/bank-utils";
+import { PolicyTierEditor } from "@/components/custom/banks/policy-tier-editor";
+import {
+  formatDay,
+  formatRate,
+  tierRangeLabel,
+  todayInShanghai,
+  wanToYuan,
+  yuanToWanInput,
+} from "@/components/custom/banks/bank-utils";
 import type { BranchDetailResponse, PolicyVersionResponse } from "@/lib/api/banks";
 import { fetchBranch, fetchPolicies, publishPolicy } from "@/lib/api/banks";
 import { ApiError } from "@/lib/api-client";
@@ -30,6 +38,10 @@ function versionPeriod(version: PolicyVersionResponse): string {
   return version.effective_to
     ? `${formatDay(version.effective_from)} → ${formatDay(version.effective_to)}`
     : `${formatDay(version.effective_from)} 起`;
+}
+
+function ratePreview(value: string): string {
+  return value.trim() === "" ? "—" : `${Number(value).toFixed(1)}‰`;
 }
 
 export function PolicyDrawer({
@@ -51,6 +63,7 @@ export function PolicyDrawer({
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
+  const [tiered, setTiered] = React.useState(false);
 
   const current = React.useMemo(
     () => versions.find((version) => version.is_current) ?? versions[0] ?? null,
@@ -65,6 +78,7 @@ export function PolicyDrawer({
       pub_rate: "",
       pri_rate: "",
       sub_rate: "",
+      rate_tiers: [],
       stage_reward: "",
       stage_reward_note: "",
       opening_reward: "",
@@ -72,9 +86,14 @@ export function PolicyDrawer({
       change_note: "",
     },
   });
+  const { fields: tierFields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "rate_tiers",
+  });
 
   const effectiveFrom = form.watch("effective_from");
-  const preview = [
+  const tiers = form.watch("rate_tiers");
+  const flatPreview = [
     ["对公", form.watch("pub_rate")],
     ["对私", form.watch("pri_rate")],
     ["补贴", form.watch("sub_rate")],
@@ -97,13 +116,22 @@ export function PolicyDrawer({
         if (!branch) setDetail(branchDetail);
         setVersions(items);
         const latest = items.find((item) => item.is_current) ?? items[0] ?? null;
+        const latestTiers = latest?.rate_tiers ?? [];
+        const hasTiers = latestTiers.length > 0;
+        setTiered(hasTiers);
         const today = todayInShanghai();
         const minimum = latest ? addDays(latest.effective_from, 1) : today;
         const effective = today >= minimum ? today : minimum;
         form.reset({
-          pub_rate: latest?.pub_rate ?? "",
-          pri_rate: latest?.pri_rate ?? "",
-          sub_rate: latest?.sub_rate ?? "",
+          pub_rate: hasTiers ? "" : (latest?.pub_rate ?? ""),
+          pri_rate: hasTiers ? "" : (latest?.pri_rate ?? ""),
+          sub_rate: hasTiers ? "" : (latest?.sub_rate ?? ""),
+          rate_tiers: latestTiers.map((tier) => ({
+            min_amount_wan: yuanToWanInput(tier.min_amount),
+            pub_rate: tier.pub_rate ?? "",
+            pri_rate: tier.pri_rate ?? "",
+            sub_rate: tier.sub_rate ?? "",
+          })),
           stage_reward: latest?.stage_reward ?? "",
           stage_reward_note: latest?.stage_reward_note ?? "",
           opening_reward: latest?.opening_reward ?? "",
@@ -126,15 +154,38 @@ export function PolicyDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, branchId]);
 
+  function onTieredChange(checked: boolean) {
+    setTiered(checked);
+    if (checked) {
+      form.setValue("pub_rate", "");
+      form.setValue("pri_rate", "");
+      form.setValue("sub_rate", "");
+      if (tierFields.length === 0) {
+        append({ min_amount_wan: "0", pub_rate: "", pri_rate: "", sub_rate: "" });
+      }
+    } else {
+      form.setValue("rate_tiers", []);
+    }
+  }
+
   async function onSubmit(values: PolicyFormValues) {
     if (!branchId || loadError) return;
     setServerError(null);
     setSubmitting(true);
+    const hasTiers = values.rate_tiers.length > 0;
     try {
       const created = await publishPolicy(branchId, {
-        pub_rate: toRateOrNull(values.pub_rate),
-        pri_rate: toRateOrNull(values.pri_rate),
-        sub_rate: toRateOrNull(values.sub_rate),
+        pub_rate: hasTiers ? null : toRateOrNull(values.pub_rate),
+        pri_rate: hasTiers ? null : toRateOrNull(values.pri_rate),
+        sub_rate: hasTiers ? null : toRateOrNull(values.sub_rate),
+        rate_tiers: hasTiers
+          ? values.rate_tiers.map((tier) => ({
+              min_amount: wanToYuan(tier.min_amount_wan),
+              pub_rate: toRateOrNull(tier.pub_rate),
+              pri_rate: toRateOrNull(tier.pri_rate),
+              sub_rate: toRateOrNull(tier.sub_rate),
+            }))
+          : null,
         stage_reward: values.stage_reward.trim() || null,
         stage_reward_note: values.stage_reward_note.trim() || null,
         opening_reward: values.opening_reward.trim() || null,
@@ -227,48 +278,97 @@ export function PolicyDrawer({
         >
         <section>
           <SectionTitle index="01" title="返点（千分之）" hint="无此项留空，名册显示「—」" />
-          <div className="grid grid-cols-3 gap-3">
-            {(
-              [
-                ["pub_rate", "对公返点", "pub-rate"],
-                ["pri_rate", "对私返点", "pri-rate"],
-                ["sub_rate", "对公补贴", "sub-rate"],
-              ] as const
-            ).map(([name, label, id]) => (
-              <Field
-                key={name}
-                label={label}
-                htmlFor={id}
-                error={form.formState.errors[name]?.message}
-              >
-                <div className="relative">
-                  <Input
-                    id={id}
-                    inputMode="decimal"
-                    placeholder="未提供"
-                    className="pr-7 tabular-nums"
-                    aria-invalid={Boolean(form.formState.errors[name])}
-                    {...form.register(name)}
-                  />
-                  <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-text-faint">
-                    ‰
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2">
+            <div className="min-w-0">
+              <p className="text-[10.5px] font-semibold">按按揭金额分档</p>
+              <p className="mt-0.5 text-[9px] leading-relaxed text-text-faint">
+                按签单金额匹配档位；与版本级返点二选一，名册显示各档最高。
+              </p>
+            </div>
+            <Switch
+              checked={tiered}
+              onCheckedChange={onTieredChange}
+              label="按按揭金额分档"
+              disabled={loading || !!loadError}
+            />
+          </div>
+
+          {tiered ? (
+            <PolicyTierEditor
+              form={form}
+              fields={tierFields}
+              append={append}
+              remove={remove}
+            />
+          ) : (
+            <div className="grid grid-cols-3 gap-3">
+              {(
+                [
+                  ["pub_rate", "对公返点", "pub-rate"],
+                  ["pri_rate", "对私返点", "pri-rate"],
+                  ["sub_rate", "对公补贴", "sub-rate"],
+                ] as const
+              ).map(([name, label, id]) => (
+                <Field
+                  key={name}
+                  label={label}
+                  htmlFor={id}
+                  error={form.formState.errors[name]?.message}
+                >
+                  <div className="relative">
+                    <Input
+                      id={id}
+                      inputMode="decimal"
+                      placeholder="未提供"
+                      className="pr-7 tabular-nums"
+                      aria-invalid={Boolean(form.formState.errors[name])}
+                      {...form.register(name)}
+                    />
+                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-text-faint">
+                      ‰
+                    </span>
+                  </div>
+                </Field>
+              ))}
+            </div>
+          )}
+
+          {tiered ? (
+            <div className="mt-3 rounded-[6px] bg-secondary px-2.5 py-2 text-[9.5px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-muted-foreground">名册预览</span>
+                <span className="text-muted-foreground">
+                  分 <strong className="text-primary-text">{tiers.length}</strong> 档 ·
+                  显示各档最高返点
+                </span>
+                <span className="ml-auto text-text-faint">金额单位：万元</span>
+              </div>
+              <div className="mt-1 flex flex-col gap-0.5">
+                {tiers.map((tier, index) => (
+                  <span key={index} className="truncate text-muted-foreground">
+                    ≥{tier.min_amount_wan || "0"} 万：对公{" "}
+                    <strong className="text-primary-text">{ratePreview(tier.pub_rate)}</strong> ·
+                    对私 <strong className="text-primary-text">{ratePreview(tier.pri_rate)}</strong>{" "}
+                    · 补贴{" "}
+                    <strong className="text-primary-text">{ratePreview(tier.sub_rate)}</strong>
                   </span>
-                </div>
-              </Field>
-            ))}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[6px] bg-secondary px-2.5 py-2 text-[9.5px]">
-            <span className="font-semibold text-muted-foreground">名册预览</span>
-            {preview.map(([label, value]) => (
-              <span key={label} className="text-muted-foreground">
-                {label}{" "}
-                <strong className={value ? "text-primary-text" : "text-text-faint"}>
-                  {value ? `${Number(value).toFixed(1)}‰` : "—"}
-                </strong>
-              </span>
-            ))}
-            <span className="ml-auto text-text-faint">保留 1 位小数</span>
-          </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-[6px] bg-secondary px-2.5 py-2 text-[9.5px]">
+              <span className="font-semibold text-muted-foreground">名册预览</span>
+              {flatPreview.map(([label, value]) => (
+                <span key={label} className="text-muted-foreground">
+                  {label}{" "}
+                  <strong className={value ? "text-primary-text" : "text-text-faint"}>
+                    {value ? `${Number(value).toFixed(1)}‰` : "—"}
+                  </strong>
+                </span>
+              ))}
+              <span className="ml-auto text-text-faint">保留 1 位小数</span>
+            </div>
+          )}
         </section>
 
         <section>
@@ -366,8 +466,10 @@ export function PolicyDrawer({
                 >
                   <span className="w-7 font-bold text-primary-text">V{version.version_no}</span>
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                    {versionPeriod(version)} · 对公 {formatRate(version.pub_rate)} · 对私{" "}
-                    {formatRate(version.pri_rate)} · 补贴 {formatRate(version.sub_rate)}
+                    {versionPeriod(version)} ·{" "}
+                    {version.rate_tiers && version.rate_tiers.length > 0
+                      ? `分 ${version.rate_tiers.length} 档 · ${tierRangeLabel(version.rate_tiers)}`
+                      : `对公 ${formatRate(version.pub_rate)} · 对私 ${formatRate(version.pri_rate)} · 补贴 ${formatRate(version.sub_rate)}`}
                   </span>
                   <span
                     className={

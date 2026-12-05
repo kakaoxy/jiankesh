@@ -11,6 +11,7 @@ export type BranchCreate = components["schemas"]["BranchCreate"];
 export type BranchUpdate = components["schemas"]["BranchUpdate"];
 export type BranchDetailResponse = components["schemas"]["BranchDetailResponse"];
 export type PolicyVersionResponse = components["schemas"]["PolicyVersionResponse"];
+export type PolicyRateTier = components["schemas"]["PolicyRateTier"];
 export type PolicyPublishRequest = components["schemas"]["PolicyPublishRequest"];
 export type PolicyResolveResponse = components["schemas"]["PolicyResolveResponse"];
 export type BankPolicyListResponse = components["schemas"]["BankPolicyListResponse"];
@@ -71,8 +72,15 @@ export function publishPolicy(
   });
 }
 
-export function resolvePolicy(branchId: number, signDate: string): Promise<PolicyResolveResponse> {
+export function resolvePolicy(
+  branchId: number,
+  signDate: string,
+  minLoanAmount?: string,
+): Promise<PolicyResolveResponse> {
   return apiFetch<PolicyResolveResponse>(
-    `/banks/branches/${branchId}/policies/resolve${toQuery({ sign_date: signDate })}`,
+    `/banks/branches/${branchId}/policies/resolve${toQuery({
+      sign_date: signDate,
+      min_loan_amount: minLoanAmount,
+    })}`,
   );
 }

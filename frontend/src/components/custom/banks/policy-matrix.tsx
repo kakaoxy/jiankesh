@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { formatDay, formatEffective, formatRate } from "@/components/custom/banks/bank-utils";
+import { formatDay, formatEffective, formatRate, tierRangeLabel } from "@/components/custom/banks/bank-utils";
 import type { PolicyVersionResponse } from "@/lib/api/banks";
 
 function statusPill(version: PolicyVersionResponse) {
@@ -121,45 +121,70 @@ export function PolicyMatrix({
         {[
           {
             title: "对公返点",
-            render: (version: PolicyVersionResponse) => (
-              <span
-                className={
-                  version.pub_rate
-                    ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                    : "text-[15px] text-text-faint"
-                }
-              >
-                {formatRate(version.pub_rate)}
-              </span>
-            ),
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <span className="text-[10px] text-text-faint">按档位</span>
+              ) : (
+                <span
+                  className={
+                    version.pub_rate
+                      ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                      : "text-[15px] text-text-faint"
+                  }
+                >
+                  {formatRate(version.pub_rate)}
+                </span>
+              ),
           },
           {
             title: "对私返点",
-            render: (version: PolicyVersionResponse) => (
-              <span
-                className={
-                  version.pri_rate
-                    ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                    : "text-[15px] text-text-faint"
-                }
-              >
-                {formatRate(version.pri_rate)}
-              </span>
-            ),
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <span className="text-[10px] text-text-faint">按档位</span>
+              ) : (
+                <span
+                  className={
+                    version.pri_rate
+                      ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                      : "text-[15px] text-text-faint"
+                  }
+                >
+                  {formatRate(version.pri_rate)}
+                </span>
+              ),
           },
           {
             title: "对公补贴",
-            render: (version: PolicyVersionResponse) => (
-              <span
-                className={
-                  version.sub_rate
-                    ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                    : "text-[15px] text-text-faint"
-                }
-              >
-                {formatRate(version.sub_rate)}
-              </span>
-            ),
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <span className="text-[10px] text-text-faint">按档位</span>
+              ) : (
+                <span
+                  className={
+                    version.sub_rate
+                      ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                      : "text-[15px] text-text-faint"
+                  }
+                >
+                  {formatRate(version.sub_rate)}
+                </span>
+              ),
+          },
+          {
+            title: "返点档位",
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <>
+                  <p className="text-[10.5px] font-semibold text-primary-text">
+                    {version.rate_tiers.length} 档
+                  </p>
+                  <p className="mt-0.5 text-[8.5px] leading-[1.4] text-text-faint">
+                    {tierRangeLabel(version.rate_tiers)}
+                  </p>
+                </>
+              ) : (
+                <p className="text-[10px] text-text-faint">平铺口径</p>
+              ),
           },
           {
             title: "阶段性奖励",

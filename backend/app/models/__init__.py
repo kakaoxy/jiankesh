@@ -2,7 +2,7 @@
 
 from app.models.audit_export_task import AuditExportTask
 from app.models.audit_log import AuditLog
-from app.models.bank import Bank, BankBranch, BankPolicyVersion
+from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.base import Base
 from app.models.department import Department
 from app.models.loan_officer import LoanOfficer
@@ -20,6 +20,7 @@ __all__ = [
     "AuthSession",
     "Bank",
     "BankBranch",
+    "BankPolicyRateTier",
     "BankPolicyVersion",
     "Base",
     "Department",

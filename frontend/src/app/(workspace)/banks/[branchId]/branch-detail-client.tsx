@@ -8,7 +8,7 @@ import { ArrowLeft, History, PencilLine } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { BankDrawer } from "@/components/custom/banks/bank-drawer";
 import { PolicyDrawer } from "@/components/custom/banks/policy-drawer";
-import { formatEffective, formatMonthDay, formatRate, levelLabel } from "@/components/custom/banks/bank-utils";
+import { formatEffective, formatMonthDay, formatRate, levelLabel, tierRangeLabel, topRate } from "@/components/custom/banks/bank-utils";
 import { InfoTab, OfficersTab, PolicyTab, StatusPill, rateLine } from "@/components/custom/banks/detail-tabs";
 import { OfficerDrawer } from "@/components/custom/officers/officer-drawer";
 import { useToast } from "@/components/custom/toast";
@@ -74,6 +74,14 @@ export function BranchDetailClient({
         }
       : null);
   const timeline = versions.slice(0, 3);
+  const currentTiers = current?.rate_tiers ?? [];
+  const hasTiers = currentTiers.length > 0;
+  const heroRates = {
+    pub: topRate(currentTiers, "pub_rate") ?? current?.pub_rate ?? null,
+    pri: topRate(currentTiers, "pri_rate") ?? current?.pri_rate ?? null,
+    sub: topRate(currentTiers, "sub_rate") ?? current?.sub_rate ?? null,
+  };
+  const tierNote = hasTiers ? `分 ${currentTiers.length} 档最高 · ${tierRangeLabel(currentTiers)}` : null;
   // 列表最多取 100 人，统计必须用后端汇总值，否则大机构会少算。
   const activeTotal = branch.officer_stats.active;
   const leftTotal = branch.officer_stats.left;
@@ -187,6 +195,11 @@ export function BranchDetailClient({
           ) : (
             <span className="text-[9.5px] text-text-faint">尚未发布政策</span>
           )}
+          {hasTiers ? (
+            <span className="rounded-[3px] border border-primary-border bg-primary-soft px-1.5 py-px text-[8.5px] font-semibold text-primary-text">
+              按揭分档 · {currentTiers.length} 档
+            </span>
+          ) : null}
           <div className="ml-auto flex items-center gap-2 text-[10px]">
             <button
               type="button"
@@ -216,28 +229,28 @@ export function BranchDetailClient({
               <div className="border-divider-users px-4 py-3 lg:border-r">
                 <p className="text-[9.5px] text-muted-foreground">对公返点</p>
                 <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
-                  {formatRate(current.pub_rate)}
+                  {formatRate(heroRates.pub)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
-                  {current.pub_rate ? "按对公业务口径计提" : "该机构暂未提供对公口径"}
+                  {tierNote ?? (current.pub_rate ? "按对公业务口径计提" : "该机构暂未提供对公口径")}
                 </p>
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 lg:border-r">
                 <p className="text-[9.5px] text-muted-foreground">对私返点</p>
                 <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
-                  {formatRate(current.pri_rate)}
+                  {formatRate(heroRates.pri)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
-                  {current.pri_rate ? "按对私业务口径计提" : "该机构暂未提供对私口径"}
+                  {tierNote ?? (current.pri_rate ? "按对私业务口径计提" : "该机构暂未提供对私口径")}
                 </p>
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 lg:border-r">
                 <p className="text-[9.5px] text-muted-foreground">对公补贴</p>
                 <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
-                  {formatRate(current.sub_rate)}
+                  {formatRate(heroRates.sub)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
-                  {current.sub_rate ? "对公补贴按千分之一补贴" : "该机构暂未提供补贴"}
+                  {tierNote ?? (current.sub_rate ? "对公补贴按千分之一补贴" : "该机构暂未提供补贴")}
                 </p>
               </div>
               <div className="border-t border-divider-users bg-danger-row px-4 py-3 sm:border-t-0">

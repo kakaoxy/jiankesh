@@ -1,6 +1,7 @@
-"""银行政策版本：查询、发布、按签单日解析（spec 002 §5.4/§6.6–§6.9）。"""
+"""银行政策版本：查询、发布、按签单日与金额解析（spec 002 §5.4/§5.4.1/§6.6–§6.11）。"""
 
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Any
 
 from fastapi import Request
@@ -9,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models.bank import BankBranch, BankPolicyVersion
+from app.models.bank import BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.schemas.bank import (
     BankPolicyListResponse,
     PolicyPublishRequest,
@@ -26,21 +27,40 @@ from app.services.banks.common import (
     SHANGHAI,
     actor,
     branch_or_404,
+    load_rate_tiers,
     policy_response,
     policy_summary,
+    rate_tier_response,
     trimmed_or_none,
+    validate_min_amount,
+    validate_rate_tiers,
     validate_rates,
 )
 
 
-def _policy_snapshot(version: BankPolicyVersion | None) -> dict[str, Any] | None:
+def _rate_snapshot(value: Decimal | None) -> str | None:
+    return str(value) if value is not None else None
+
+
+def _policy_snapshot(
+    version: BankPolicyVersion | None, tiers: list[BankPolicyRateTier] | None = None
+) -> dict[str, Any] | None:
     if version is None:
         return None
     return {
         "version_no": version.version_no,
-        "pub_rate": str(version.pub_rate) if version.pub_rate is not None else None,
-        "pri_rate": str(version.pri_rate) if version.pri_rate is not None else None,
-        "sub_rate": str(version.sub_rate) if version.sub_rate is not None else None,
+        "pub_rate": _rate_snapshot(version.pub_rate),
+        "pri_rate": _rate_snapshot(version.pri_rate),
+        "sub_rate": _rate_snapshot(version.sub_rate),
+        "rate_tiers": [
+            {
+                "min_amount": str(tier.min_amount),
+                "pub_rate": _rate_snapshot(tier.pub_rate),
+                "pri_rate": _rate_snapshot(tier.pri_rate),
+                "sub_rate": _rate_snapshot(tier.sub_rate),
+            }
+            for tier in (tiers or [])
+        ],
         "stage_reward": version.stage_reward,
         "stage_reward_note": version.stage_reward_note,
         "opening_reward": version.opening_reward,
@@ -49,6 +69,16 @@ def _policy_snapshot(version: BankPolicyVersion | None) -> dict[str, Any] | None
         "is_current": version.is_current,
         "change_note": version.change_note,
     }
+
+
+def _version_tiers(db: Session, version_id: int) -> list[BankPolicyRateTier]:
+    return list(
+        db.scalars(
+            select(BankPolicyRateTier)
+            .where(BankPolicyRateTier.policy_version_id == version_id)
+            .order_by(BankPolicyRateTier.min_amount)
+        )
+    )
 
 
 def list_policies(db: Session, branch_id: int) -> BankPolicyListResponse:
@@ -63,7 +93,12 @@ def list_policies(db: Session, branch_id: int) -> BankPolicyListResponse:
             )
         )
     )
-    return BankPolicyListResponse(items=[policy_response(version) for version in versions])
+    tiers_by_version = load_rate_tiers(db, [version.id for version in versions])
+    return BankPolicyListResponse(
+        items=[
+            policy_response(version, tiers=tiers_by_version.get(version.id)) for version in versions
+        ]
+    )
 
 
 def publish_policy(
@@ -73,14 +108,16 @@ def publish_policy(
     payload: PolicyPublishRequest,
     request: Request | None = None,
 ) -> PolicyVersionResponse:
-    rates = (payload.pub_rate, payload.pri_rate, payload.sub_rate)
+    flat_rates = (payload.pub_rate, payload.pri_rate, payload.sub_rate)
     rewards = (
         trimmed_or_none(payload.stage_reward),
         trimmed_or_none(payload.opening_reward),
     )
-    if all(rate is None for rate in rates) and not any(rewards):
-        raise AppError(ERR_POLICY_EMPTY, code=42213, status_code=422)
-    validate_rates(*rates)
+    tier_payloads = validate_rate_tiers(payload.rate_tiers, flat_rates)
+    if not tier_payloads:
+        if all(rate is None for rate in flat_rates) and not any(rewards):
+            raise AppError(ERR_POLICY_EMPTY, code=42213, status_code=422)
+        validate_rates(*flat_rates)
 
     branch = branch_or_404(db, branch_id)
     created_on = branch.created_at.astimezone(SHANGHAI).date()
@@ -98,7 +135,8 @@ def publish_policy(
         )
         .with_for_update()
     )
-    before = _policy_snapshot(previous)
+    previous_tiers = _version_tiers(db, previous.id) if previous is not None else []
+    before = _policy_snapshot(previous, previous_tiers)
     if previous is not None and payload.effective_from <= previous.effective_from:
         raise AppError(ERR_POLICY_DATE_ORDER, code=42211, status_code=422)
 
@@ -124,8 +162,21 @@ def publish_policy(
         published_by_name=current.name,
     )
     db.add(version)
+    tier_rows: list[BankPolicyRateTier] = []
     try:
         db.flush()
+        for tier in tier_payloads:
+            row = BankPolicyRateTier(
+                policy_version_id=version.id,
+                min_amount=tier.min_amount,
+                pub_rate=tier.pub_rate,
+                pri_rate=tier.pri_rate,
+                sub_rate=tier.sub_rate,
+            )
+            db.add(row)
+            tier_rows.append(row)
+        if tier_rows:
+            db.flush()
     except IntegrityError:
         db.rollback()
         raise AppError(ERR_POLICY_CONFLICT, code=40922, status_code=409) from None
@@ -140,7 +191,7 @@ def publish_policy(
         object_name=f"V{version_no}",
         detail_summary=f"发布政策 V{version_no}，{payload.effective_from.isoformat()} 生效",
         before=before,
-        after=_policy_snapshot(version),
+        after=_policy_snapshot(version, tier_rows),
     )
     try:
         db.commit()
@@ -148,11 +199,18 @@ def publish_policy(
         db.rollback()
         raise AppError(ERR_POLICY_CONFLICT, code=40922, status_code=409) from None
     db.refresh(version)
-    return policy_response(version)
+    return policy_response(version, tiers=_version_tiers(db, version.id))
 
 
-def resolve_policy(db: Session, branch_id: int, sign_date: date) -> PolicyResolveResponse:
+def resolve_policy(
+    db: Session,
+    branch_id: int,
+    sign_date: date,
+    min_loan_amount: Decimal | None = None,
+) -> PolicyResolveResponse:
     branch_or_404(db, branch_id)
+    if min_loan_amount is not None:
+        validate_min_amount(min_loan_amount)
     versions = list(
         db.scalars(
             select(BankPolicyVersion)
@@ -175,14 +233,52 @@ def resolve_policy(db: Session, branch_id: int, sign_date: date) -> PolicyResolv
             version.effective_to is None or sign_date <= version.effective_to
         ):
             end = version.effective_to.isoformat() if version.effective_to else "至今"
+            tiers = _version_tiers(db, version.id)
+            summary = policy_summary(version, tiers=tiers)
+            base = (
+                f"该日期适用 V{version.version_no}（{version.effective_from.isoformat()} 至 {end}）"
+            )
+            if not tiers:
+                return PolicyResolveResponse(
+                    sign_date=sign_date,
+                    matched=summary,
+                    reason="matched",
+                    message=base,
+                    version_count=len(versions),
+                    next_effective_from=None,
+                )
+            if min_loan_amount is None:
+                return PolicyResolveResponse(
+                    sign_date=sign_date,
+                    matched=summary,
+                    reason="amount_required",
+                    message=f"{base}；该版本按按揭金额分档，请填写按揭金额",
+                    version_count=len(versions),
+                    next_effective_from=None,
+                )
+            first_tier = tiers[0]
+            if min_loan_amount < first_tier.min_amount:
+                return PolicyResolveResponse(
+                    sign_date=sign_date,
+                    matched=summary,
+                    reason="below_min_amount",
+                    message=(
+                        f"{base}；最低档为 {first_tier.min_amount} 元，"
+                        f"当前金额 {min_loan_amount} 元不适用"
+                    ),
+                    version_count=len(versions),
+                    next_effective_from=None,
+                )
+            selected = tiers[0]
+            for tier in tiers:
+                if tier.min_amount <= min_loan_amount:
+                    selected = tier
             return PolicyResolveResponse(
                 sign_date=sign_date,
-                matched=policy_summary(version),
+                matched=summary,
+                matched_tier=rate_tier_response(selected),
                 reason="matched",
-                message=(
-                    f"该日期适用 V{version.version_no}"
-                    f"（{version.effective_from.isoformat()} 至 {end}）"
-                ),
+                message=(f"{base}，按揭 {min_loan_amount} 元命中 ≥{selected.min_amount} 元档"),
                 version_count=len(versions),
                 next_effective_from=None,
             )

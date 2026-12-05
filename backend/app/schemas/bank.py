@@ -18,7 +18,9 @@ from pydantic_core import PydanticCustomError
 BankStatus = Literal["active", "disabled"]
 BranchLevel = Literal["headquarters", "branch", "sub_branch", "business_dept"]
 PolicyStatus = Literal["pending", "effective", "stopped"]
-ResolveReason = Literal["matched", "before_first", "no_version", "no_policy"]
+ResolveReason = Literal[
+    "matched", "amount_required", "below_min_amount", "before_first", "no_version", "no_policy"
+]
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 
@@ -158,12 +160,36 @@ class OfficerStats(BaseModel):
     total: int
 
 
+class PolicyRateTier(BaseModel):
+    """政策版本的返点档位（金额单位元，十进制字符串输出）。"""
+
+    id: int
+    min_amount: Decimal
+    pub_rate: Decimal | None
+    pri_rate: Decimal | None
+    sub_rate: Decimal | None
+
+    @field_serializer("min_amount", "pub_rate", "pri_rate", "sub_rate")
+    def _serialize_amounts(self, value: Decimal | None) -> str | None:
+        return _serialize_decimal(value)
+
+
+class PolicyRateTierRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    min_amount: Decimal
+    pub_rate: Decimal | None = None
+    pri_rate: Decimal | None = None
+    sub_rate: Decimal | None = None
+
+
 class PolicySummary(BaseModel):
     id: int
     version_no: int
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
+    rate_tiers: list[PolicyRateTier] | None = None
     effective_from: date
     effective_to: date | None
     is_current: bool
@@ -220,6 +246,7 @@ class BankRosterItem(BaseModel):
     stage_reward_note: str | None
     opening_reward: str | None
     effective_from: date | None
+    rate_tier_count: int = 0
     officers_active: int
     officers_left: int
     updated_at: datetime
@@ -410,6 +437,7 @@ class PolicyVersionResponse(BaseModel):
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
+    rate_tiers: list[PolicyRateTier] | None = None
     stage_reward: str | None
     stage_reward_note: str | None
     opening_reward: str | None
@@ -438,6 +466,7 @@ class PolicyPublishRequest(BaseModel):
     pub_rate: Decimal | None = None
     pri_rate: Decimal | None = None
     sub_rate: Decimal | None = None
+    rate_tiers: list[PolicyRateTierRequest] | None = None
     stage_reward: str | None = Field(default=None, max_length=300)
     stage_reward_note: str | None = Field(default=None, max_length=200)
     opening_reward: str | None = Field(default=None, max_length=300)
@@ -472,6 +501,7 @@ class BankPolicyListResponse(BaseModel):
 class PolicyResolveResponse(BaseModel):
     sign_date: date
     matched: PolicySummary | None
+    matched_tier: PolicyRateTier | None = None
     reason: ResolveReason
     message: str
     version_count: int

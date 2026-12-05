@@ -1,6 +1,7 @@
 """合作银行域公共规则：机构/银行存在性、电话规范化、政策状态与响应映射。"""
 
 import re
+from collections.abc import Iterable
 from datetime import date, datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -9,9 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models.bank import Bank, BankBranch, BankPolicyVersion
+from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.user import User
-from app.schemas.bank import PolicySummary, PolicyVersionResponse
+from app.schemas.bank import (
+    PolicyRateTier,
+    PolicyRateTierRequest,
+    PolicySummary,
+    PolicyVersionResponse,
+)
 from app.services.auth import CurrentUser
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
@@ -26,12 +32,16 @@ ERR_POLICY_DATE_ORDER = "生效日期必须晚于现行版本起始日"
 ERR_POLICY_BEFORE_BRANCH = "生效日期不能早于机构建档日"
 ERR_POLICY_EMPTY = "请至少填写一项返点或奖励"
 ERR_POLICY_RATE = "返点需在 0–30‰ 之间且最多 1 位小数"
+ERR_POLICY_TIER_MODE = "返点档位与版本返点不能同时填写，且每档至少一项返点"
+ERR_AMOUNT_INVALID = "按揭金额不能为负，且最多 2 位小数"
 ERR_PHONE_INVALID = "请输入有效的联系电话"
 ERR_BRANCH_DISABLED = "该机构已停用，不能新增信贷员"
 ERR_LEAVE_FUTURE = "离职日期不能晚于今天"
 
 RATE_MAX = Decimal("30")
 RATE_STEP = Decimal("0.1")
+MAX_RATE_TIERS = 20
+AMOUNT_MAX = Decimal("999999999999.99")
 
 _MOBILE_RE = re.compile(r"^1[3-9]\d{9}$")
 _AREA_RE = re.compile(r"^0\d{2,3}$")
@@ -92,6 +102,61 @@ def validate_rates(*rates: Decimal | None) -> None:
             raise AppError(ERR_POLICY_RATE, code=42214, status_code=422)
 
 
+def validate_min_amount(amount: Decimal) -> None:
+    if not amount.is_finite() or amount < 0 or amount > AMOUNT_MAX:
+        raise AppError(ERR_AMOUNT_INVALID, code=42222, status_code=422)
+    exponent = amount.normalize().as_tuple().exponent
+    if not isinstance(exponent, int) or exponent < -2:
+        raise AppError(ERR_AMOUNT_INVALID, code=42222, status_code=422)
+
+
+def validate_rate_tiers(
+    tiers: list[PolicyRateTierRequest] | None, flat_rates: tuple[Decimal | None, ...]
+) -> list[PolicyRateTierRequest]:
+    """档位模式下版本级返点必须为空；每档至少一项、金额严格递增；返回按金额升序的档位。"""
+    if not tiers:
+        return []
+    if len(tiers) > MAX_RATE_TIERS or any(rate is not None for rate in flat_rates):
+        raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
+    ordered = sorted(tiers, key=lambda tier: tier.min_amount)
+    previous: Decimal | None = None
+    for tier in ordered:
+        validate_min_amount(tier.min_amount)
+        if tier.pub_rate is None and tier.pri_rate is None and tier.sub_rate is None:
+            raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
+        validate_rates(tier.pub_rate, tier.pri_rate, tier.sub_rate)
+        if previous is not None and tier.min_amount <= previous:
+            raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
+        previous = tier.min_amount
+    return ordered
+
+
+def rate_tier_response(tier: BankPolicyRateTier) -> PolicyRateTier:
+    return PolicyRateTier(
+        id=tier.id,
+        min_amount=tier.min_amount,
+        pub_rate=tier.pub_rate,
+        pri_rate=tier.pri_rate,
+        sub_rate=tier.sub_rate,
+    )
+
+
+def load_rate_tiers(db: Session, version_ids: Iterable[int]) -> dict[int, list[BankPolicyRateTier]]:
+    """批量取档位，避免名册/版本列表 N+1；返回 {version_id: [tier, ...]}。"""
+    ids = list(version_ids)
+    if not ids:
+        return {}
+    rows = db.scalars(
+        select(BankPolicyRateTier)
+        .where(BankPolicyRateTier.policy_version_id.in_(ids))
+        .order_by(BankPolicyRateTier.policy_version_id, BankPolicyRateTier.min_amount)
+    ).all()
+    grouped: dict[int, list[BankPolicyRateTier]] = {}
+    for row in rows:
+        grouped.setdefault(row.policy_version_id, []).append(row)
+    return grouped
+
+
 def trimmed_or_none(value: str | None) -> str | None:
     if value is None:
         return None
@@ -108,7 +173,11 @@ def policy_status(version: BankPolicyVersion, today: date | None = None) -> str:
     return "effective"
 
 
-def policy_response(version: BankPolicyVersion, today: date | None = None) -> PolicyVersionResponse:
+def policy_response(
+    version: BankPolicyVersion,
+    today: date | None = None,
+    tiers: list[BankPolicyRateTier] | None = None,
+) -> PolicyVersionResponse:
     return PolicyVersionResponse(
         id=version.id,
         branch_id=version.branch_id,
@@ -116,6 +185,7 @@ def policy_response(version: BankPolicyVersion, today: date | None = None) -> Po
         pub_rate=version.pub_rate,
         pri_rate=version.pri_rate,
         sub_rate=version.sub_rate,
+        rate_tiers=[rate_tier_response(tier) for tier in tiers] if tiers else None,
         stage_reward=version.stage_reward,
         stage_reward_note=version.stage_reward_note,
         opening_reward=version.opening_reward,
@@ -131,13 +201,18 @@ def policy_response(version: BankPolicyVersion, today: date | None = None) -> Po
     )
 
 
-def policy_summary(version: BankPolicyVersion, today: date | None = None) -> PolicySummary:
+def policy_summary(
+    version: BankPolicyVersion,
+    today: date | None = None,
+    tiers: list[BankPolicyRateTier] | None = None,
+) -> PolicySummary:
     return PolicySummary(
         id=version.id,
         version_no=version.version_no,
         pub_rate=version.pub_rate,
         pri_rate=version.pri_rate,
         sub_rate=version.sub_rate,
+        rate_tiers=[rate_tier_response(tier) for tier in tiers] if tiers else None,
         effective_from=version.effective_from,
         effective_to=version.effective_to,
         is_current=version.is_current,

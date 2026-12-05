@@ -11,6 +11,7 @@ import {
   formatPhone,
   formatRate,
   levelLabel,
+  tierRangeLabel,
 } from "@/components/custom/banks/bank-utils";
 import type { BranchDetailResponse, PolicyVersionResponse } from "@/lib/api/banks";
 import type { LoanOfficerResponse } from "@/lib/api/loan-officers";
@@ -30,12 +31,16 @@ export function StatusPill({ status }: { status: string }) {
 }
 
 export function rateLine(version: PolicyVersionResponse): string {
+  const rewards = Boolean(version.stage_reward || version.opening_reward);
+  if (version.rate_tiers && version.rate_tiers.length > 0) {
+    const tierLine = `分 ${version.rate_tiers.length} 档（${tierRangeLabel(version.rate_tiers)}）`;
+    return `${tierLine}${rewards ? " · 含奖励" : ""}`;
+  }
   const parts = [
     version.pub_rate ? `对公 ${formatRate(version.pub_rate)}` : null,
     version.pri_rate ? `对私 ${formatRate(version.pri_rate)}` : null,
     version.sub_rate ? `补贴 ${formatRate(version.sub_rate)}` : null,
   ].filter(Boolean);
-  const rewards = Boolean(version.stage_reward || version.opening_reward);
   return `${parts.join(" · ") || "无返点口径"}${rewards ? " · 含奖励" : ""}`;
 }
 

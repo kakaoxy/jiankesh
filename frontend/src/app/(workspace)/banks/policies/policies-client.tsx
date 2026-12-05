@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, PencilLine } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { formatRate } from "@/components/custom/banks/bank-utils";
+import { formatRate, formatWan, topRate } from "@/components/custom/banks/bank-utils";
 import { PolicyDrawer } from "@/components/custom/banks/policy-drawer";
 import { PolicyMatrix } from "@/components/custom/banks/policy-matrix";
 import { ErrorState } from "@/components/custom/empty-state";
@@ -39,10 +39,28 @@ function resolveHeadline(
   if (!resolved) return { text: "—", sub: "选择机构与签单日查看适用版本", tone: "none" };
   if (resolved.matched) {
     const current = resolved.matched.is_current;
+    const tone = current ? ("current" as const) : ("history" as const);
+    if (resolved.reason === "amount_required") {
+      return {
+        text: `V${resolved.matched.version_no} · 需填写按揭金额`,
+        sub: "该版本按按揭金额分档，填写金额后匹配具体档位",
+        tone,
+      };
+    }
+    if (resolved.reason === "below_min_amount") {
+      return {
+        text: `V${resolved.matched.version_no} · 低于最低档`,
+        sub: resolved.message,
+        tone,
+      };
+    }
+    const matchedTier = resolved.matched_tier;
     return {
       text: `V${resolved.matched.version_no} · ${current ? "现行版本" : "历史版本"}`,
-      sub: `${resolved.matched.effective_from} → ${resolved.matched.effective_to ?? "现在"} · 共 ${resolved.version_count} 版`,
-      tone: current ? "current" : "history",
+      sub: `${resolved.matched.effective_from} → ${resolved.matched.effective_to ?? "现在"} · 共 ${resolved.version_count} 版${
+        matchedTier ? ` · 命中 ≥${formatWan(matchedTier.min_amount)} 万` : ""
+      }`,
+      tone,
     };
   }
   return {
@@ -344,13 +362,17 @@ export function PoliciesClient({
                 <div className="rounded-[7px] border border-border bg-surface-raised px-2.5 py-2">
                   <p className="text-[8.5px] font-semibold text-text-faint">A · 现行</p>
                   <p className="mt-1 text-[10.5px] font-bold">
-                    {current ? `V${current.version_no} · 对公 ${formatRate(current.pub_rate)}` : "—"}
+                    {current
+                      ? current.rate_tiers && current.rate_tiers.length > 0
+                        ? `V${current.version_no} · 分 ${current.rate_tiers.length} 档 · 对公最高 ${formatRate(topRate(current.rate_tiers, "pub_rate"))}`
+                        : `V${current.version_no} · 对公 ${formatRate(current.pub_rate)}`
+                      : "—"}
                   </p>
                   <p className="mt-0.5 text-[8.5px] text-text-faint">名册与报单正在使用</p>
                 </div>
                 <div className="rounded-[7px] border border-border bg-surface-raised px-2.5 py-2">
                   <p className="text-[8.5px] font-semibold text-text-faint">B · 更新</p>
-                  <p className="mt-1 text-[10.5px] font-bold">填新返点与奖励</p>
+                  <p className="mt-1 text-[10.5px] font-bold">填返点或分档规则</p>
                   <p className="mt-0.5 text-[8.5px] text-text-faint">写清生效日与变更说明</p>
                 </div>
                 <div className="rounded-[7px] border border-status-production-foreground/25 bg-status-production px-2.5 py-2">
@@ -371,6 +393,7 @@ export function PoliciesClient({
               <h2 className="text-[11.5px] font-bold">结算与对账</h2>
               <ul className="mt-2 space-y-1.5 text-[9.5px] leading-relaxed text-muted-foreground">
                 <li>· 签单确认日落在哪一版，结算就按哪一版，不随之后更新变动。</li>
+                <li>· 分档版本再按签单确认的按揭金额落档，边界金额归较高档。</li>
                 <li>· 已生成结算单不因政策更新改算；差异走调整单留痕。</li>
                 <li>· 签单日早于首版生效日，显示「建档前，无适用口径」。</li>
                 <li>· 跨年回看选机构 + 日期，对应列直接高亮。</li>

@@ -1,6 +1,7 @@
 """合作银行与政策路由：只做参数/权限/响应，业务在 services.banks。"""
 
 from datetime import date
+from decimal import Decimal
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, status
@@ -116,8 +117,9 @@ def resolve_policy(
     branch_id: int,
     sign_date: Annotated[date, Query(...)],
     db: DbDep,
+    min_loan_amount: Annotated[Decimal | None, Query()] = None,
 ) -> PolicyResolveResponse:
-    return bank_service.resolve_policy(db, branch_id, sign_date)
+    return bank_service.resolve_policy(db, branch_id, sign_date, min_loan_amount)
 
 
 @router.post(

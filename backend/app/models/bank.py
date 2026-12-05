@@ -144,3 +144,29 @@ class BankPolicyVersion(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
     )
+
+
+class BankPolicyRateTier(Base):
+    """政策版本的返点档位：按按揭金额跳点，随版本创建、不可单独修改（spec 002 §5.4.1）。"""
+
+    __tablename__ = "bank_policy_rate_tiers"
+    __table_args__ = (
+        UniqueConstraint(
+            "policy_version_id", "min_amount", name="uq_bank_policy_rate_tiers_amount"
+        ),
+        CheckConstraint("min_amount >= 0", name="min_amount"),
+        CheckConstraint("pub_rate IS NULL OR (pub_rate > 0 AND pub_rate <= 30)", name="pub_rate"),
+        CheckConstraint("pri_rate IS NULL OR (pri_rate > 0 AND pri_rate <= 30)", name="pri_rate"),
+        CheckConstraint("sub_rate IS NULL OR (sub_rate > 0 AND sub_rate <= 30)", name="sub_rate"),
+        Index("ix_bank_policy_rate_tiers_version", "policy_version_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    policy_version_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    min_amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

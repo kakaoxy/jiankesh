@@ -1,9 +1,61 @@
 import { BRANCH_LEVELS } from "@/lib/validation/bank";
+import type { PolicyRateTier } from "@/lib/api/banks";
 
 /** 合作银行模块共用的纯展示格式化；金额/比率按后端字符串直出。 */
 
 export function formatRate(value: string | null | undefined): string {
   return value === null || value === undefined || value === "" ? "—" : `${value}‰`;
+}
+
+/** 档位返点按按揭金额（元）展示为万元，去掉无意义的尾零。 */
+export function formatWan(value: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const wan = Number(value) / 10000;
+  if (!Number.isFinite(wan)) return "—";
+  return Number.isInteger(wan) ? String(wan) : String(Number(wan.toFixed(2)));
+}
+
+/** 平铺版本返回自身返点；档位版本返回各档最高值（名册/详情展示口径）。 */
+export function topRate(
+  tiers: PolicyRateTier[] | null | undefined,
+  field: "pub_rate" | "pri_rate" | "sub_rate",
+): string | null {
+  const values = (tiers ?? [])
+    .map((tier) => tier[field])
+    .filter((value): value is string => Boolean(value));
+  if (values.length === 0) return null;
+  return values.reduce((best, value) => (Number(value) > Number(best) ? value : best));
+}
+
+export function tierRangeLabel(tiers: PolicyRateTier[] | null | undefined): string {
+  const items = tiers ?? [];
+  if (items.length === 0) return "—";
+  return items.map((tier) => `≥${formatWan(tier.min_amount)} 万`).join(" / ");
+}
+
+export function tierSummary(tiers: PolicyRateTier[] | null | undefined): string {
+  const items = tiers ?? [];
+  if (items.length === 0) return "—";
+  return items
+    .map(
+      (tier) =>
+        `≥${formatWan(tier.min_amount)} 万 对公 ${formatRate(tier.pub_rate)} · 对私 ${formatRate(
+          tier.pri_rate,
+        )} · 补贴 ${formatRate(tier.sub_rate)}`,
+    )
+    .join("；");
+}
+
+/** 万元输入转元，保留 2 位小数；仅供分档表单提交。 */
+export function wanToYuan(value: string): string {
+  const amount = Number(value.trim());
+  return Number.isFinite(amount) ? (amount * 10000).toFixed(2) : "0";
+}
+
+export function yuanToWanInput(value: string | null | undefined): string {
+  if (!value) return "";
+  const wan = Number(value) / 10000;
+  return Number.isFinite(wan) ? String(Number(wan.toFixed(2))) : "";
 }
 
 export function formatReward(value: string | null | undefined): string {

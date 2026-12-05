@@ -2,12 +2,13 @@
 
 from collections import defaultdict
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models.bank import Bank, BankBranch, BankPolicyVersion
+from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.loan_officer import LoanOfficer
 from app.schemas.bank import (
     BankBranchRef,
@@ -25,8 +26,25 @@ from app.services.banks.common import (
     bank_or_404,
     branch_or_404,
     current_policy,
+    load_rate_tiers,
     policy_summary,
 )
+
+
+def _top_rates(
+    policy: BankPolicyVersion | None, tiers: list[BankPolicyRateTier] | None
+) -> tuple[Decimal | None, Decimal | None, Decimal | None]:
+    """名册展示口径：档位版本取各档最大值，平铺版本取版本返点。"""
+    if policy is None:
+        return None, None, None
+    if not tiers:
+        return policy.pub_rate, policy.pri_rate, policy.sub_rate
+
+    def top(field: str) -> Decimal | None:
+        values = [getattr(tier, field) for tier in tiers if getattr(tier, field) is not None]
+        return max(values) if values else None
+
+    return top("pub_rate"), top("pri_rate"), top("sub_rate")
 
 
 def _officer_counts(db: Session, branch_ids: list[int]) -> dict[int, tuple[int, int]]:
@@ -49,6 +67,7 @@ def _branch_response(
     policy: BankPolicyVersion | None,
     version_count: int,
     counts: tuple[int, int],
+    tiers: list[BankPolicyRateTier] | None = None,
 ) -> BranchDetailResponse:
     return BranchDetailResponse(
         id=branch.id,
@@ -73,7 +92,7 @@ def _branch_response(
         created_at=branch.created_at,
         created_by_name=branch.created_by_name,
         updated_at=branch.updated_at,
-        current_policy=policy_summary(policy) if policy else None,
+        current_policy=policy_summary(policy, tiers=tiers) if policy else None,
         policy_version_count=version_count,
         officer_stats=OfficerStats(active=counts[0], left=counts[1], total=sum(counts)),
     )
@@ -121,6 +140,7 @@ def get_branch(db: Session, branch_id: int) -> BranchDetailResponse:
     if bank is None:
         raise AppError(ERR_BANK_NOT_FOUND, code=40410, status_code=404)
     policy = current_policy(db, branch.id)
+    tiers = load_rate_tiers(db, [policy.id]).get(policy.id) if policy else None
     version_count = (
         db.scalar(
             select(func.count(BankPolicyVersion.id)).where(BankPolicyVersion.branch_id == branch.id)
@@ -128,7 +148,7 @@ def get_branch(db: Session, branch_id: int) -> BranchDetailResponse:
         or 0
     )
     counts = _officer_counts(db, [branch.id]).get(branch.id, (0, 0))
-    return _branch_response(branch, bank, policy, version_count, counts)
+    return _branch_response(branch, bank, policy, version_count, counts, tiers)
 
 
 def _matches_keyword(
@@ -168,22 +188,26 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
             select(BankPolicyVersion).where(BankPolicyVersion.is_current.is_(True))
         )
     }
+    tiers_by_policy = load_rate_tiers(db, [policy.id for policy in policies.values()])
 
     # 名册的“合作银行”只统计已有机构的银行，避免新建银行后未建机构时 KPI 与表格行数不一致。
     bank_count = len({branch.bank_id for branch, _bank in rows})
     districts = {branch.district for branch, _ in rows}
-    pub_bank_ids = {
-        branch.bank_id
-        for branch, _ in rows
-        if (policy := policies.get(branch.id)) is not None and policy.pub_rate is not None
-    }
-    pri_bank_ids = {
-        branch.bank_id
-        for branch, _ in rows
-        if (policy := policies.get(branch.id)) is not None and policy.pri_rate is not None
-    }
-    pub_rates = [policy.pub_rate for policy in policies.values() if policy.pub_rate is not None]
-    pri_rates = [policy.pri_rate for policy in policies.values() if policy.pri_rate is not None]
+    pub_bank_ids: set[int] = set()
+    pri_bank_ids: set[int] = set()
+    pub_rates: list[Decimal] = []
+    pri_rates: list[Decimal] = []
+    for branch, _ in rows:
+        policy = policies.get(branch.id)
+        if policy is None:
+            continue
+        pub_rate, pri_rate, _sub_rate = _top_rates(policy, tiers_by_policy.get(policy.id))
+        if pub_rate is not None:
+            pub_bank_ids.add(branch.bank_id)
+            pub_rates.append(pub_rate)
+        if pri_rate is not None:
+            pri_bank_ids.add(branch.bank_id)
+            pri_rates.append(pri_rate)
     active_counts = {branch_id: value[0] for branch_id, value in counts.items()}
     updated_candidates: list[datetime] = []
     for branch, _bank in rows:
@@ -234,6 +258,8 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         updated_at = branch.updated_at
         if policy is not None and policy.published_at > updated_at:
             updated_at = policy.published_at
+        policy_tiers = tiers_by_policy.get(policy.id) if policy else None
+        pub_rate, pri_rate, sub_rate = _top_rates(policy, policy_tiers)
         items.append(
             BankRosterItem(
                 branch_id=branch.id,
@@ -247,13 +273,14 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
                 city=branch.city,
                 district=branch.district,
                 status=branch.status,
-                pub_rate=policy.pub_rate if policy else None,
-                pri_rate=policy.pri_rate if policy else None,
-                sub_rate=policy.sub_rate if policy else None,
+                pub_rate=pub_rate,
+                pri_rate=pri_rate,
+                sub_rate=sub_rate,
                 stage_reward=policy.stage_reward if policy else None,
                 stage_reward_note=policy.stage_reward_note if policy else None,
                 opening_reward=policy.opening_reward if policy else None,
                 effective_from=policy.effective_from if policy else None,
+                rate_tier_count=len(policy_tiers) if policy_tiers else 0,
                 officers_active=active,
                 officers_left=left,
                 updated_at=updated_at,

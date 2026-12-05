@@ -99,6 +99,14 @@ export function RosterTable({
                   <span className="shrink-0 rounded-[3px] border border-divider-users bg-secondary px-1 py-px text-[8.5px] font-normal text-muted-foreground">
                     {item.branch_name}
                   </span>
+                  {item.rate_tier_count > 0 ? (
+                    <span
+                      title={`按按揭金额分 ${item.rate_tier_count} 档，表格显示各档最高返点`}
+                      className="shrink-0 rounded-[3px] border border-primary-border bg-primary-soft px-1 py-px text-[8.5px] font-normal text-primary-text"
+                    >
+                      分 {item.rate_tier_count} 档
+                    </span>
+                  ) : null}
                 </Link>
                 <div className="mt-1 text-[8.5px] tabular-nums text-text-faint">
                   {item.city} · {item.district} · 更新 {formatMonthDay(item.updated_at)}

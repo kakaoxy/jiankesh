@@ -73,11 +73,25 @@ const rateField = z
 const rewardField = (label: string, max = 300) =>
   z.string().trim().max(max, `${label}不能超过 ${max} 字`);
 
+const tierAmountField = z
+  .string()
+  .trim()
+  .refine((value) => /^\d+(\.\d{1,2})?$/.test(value), "请填写万元金额，最多 2 位小数")
+  .refine((value) => Number(value) <= 99999999.99, "金额不能超过 99999999.99 万元");
+
+export const policyTierSchema = z.object({
+  min_amount_wan: tierAmountField,
+  pub_rate: rateField,
+  pri_rate: rateField,
+  sub_rate: rateField,
+});
+
 export const policyFormSchema = z
   .object({
     pub_rate: rateField,
     pri_rate: rateField,
     sub_rate: rateField,
+    rate_tiers: z.array(policyTierSchema).max(20, "最多设置 20 个返点档位"),
     stage_reward: rewardField("阶段性奖励"),
     stage_reward_note: rewardField("阶段性奖励说明", 200),
     opening_reward: rewardField("开门红奖励"),
@@ -85,13 +99,51 @@ export const policyFormSchema = z
     change_note: z.string().trim().max(500, "变更说明不能超过 500 字"),
   })
   .superRefine((values, ctx) => {
-    const hasRate = [values.pub_rate, values.pri_rate, values.sub_rate].some((value) => value !== "");
-    const hasReward = [values.stage_reward, values.opening_reward].some((value) => value.trim() !== "");
-    if (!hasRate && !hasReward) {
+    const tiers = values.rate_tiers;
+    const hasTier = tiers.length > 0;
+    const hasFlat = [values.pub_rate, values.pri_rate, values.sub_rate].some(
+      (value) => value.trim() !== "",
+    );
+    if (hasTier && hasFlat) {
       ctx.addIssue({
         code: "custom",
         path: ["pub_rate"],
-        message: "三项返点至少填一项，或至少填一项奖励政策",
+        message: "已按按揭金额分档，请勿再填写版本级返点",
+      });
+      return;
+    }
+    if (!hasTier) {
+      const hasReward = [values.stage_reward, values.opening_reward].some(
+        (value) => value.trim() !== "",
+      );
+      if (!hasFlat && !hasReward) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["pub_rate"],
+          message: "三项返点至少填一项，或至少填一项奖励政策",
+        });
+      }
+      return;
+    }
+
+    tiers.forEach((tier, index) => {
+      const hasRate = [tier.pub_rate, tier.pri_rate, tier.sub_rate].some(
+        (value) => value.trim() !== "",
+      );
+      if (!hasRate) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["rate_tiers", index, "pub_rate"],
+          message: "每档至少填一项返点",
+        });
+      }
+    });
+    const amounts = tiers.map((tier) => Number(tier.min_amount_wan));
+    if (amounts.some((amount, index) => index > 0 && amount <= amounts[index - 1])) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["rate_tiers"],
+        message: "档位金额需从低到高严格递增",
       });
     }
   });

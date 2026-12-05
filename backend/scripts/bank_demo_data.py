@@ -223,11 +223,11 @@ def _upsert(
 
 
 def reset_demo(db: Session) -> None:
-    """只清本模块 4 张表，并重置自增（PostgreSQL）。"""
+    """只清本模块 5 张表，并重置自增（PostgreSQL）。"""
     db.execute(
         text(
-            "TRUNCATE TABLE loan_officers, bank_policy_versions, "
-            "bank_branches, banks RESTART IDENTITY"
+            "TRUNCATE TABLE bank_policy_rate_tiers, loan_officers, "
+            "bank_policy_versions, bank_branches, banks RESTART IDENTITY"
         )
     )
     db.commit()

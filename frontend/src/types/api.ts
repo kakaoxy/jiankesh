@@ -1139,6 +1139,11 @@ export interface components {
             opening_reward: string | null;
             /** Effective From */
             effective_from: string | null;
+            /**
+             * Rate Tier Count
+             * @default 0
+             */
+            rate_tier_count: number;
             /** Officers Active */
             officers_active: number;
             /** Officers Left */
@@ -1878,6 +1883,8 @@ export interface components {
             pri_rate?: number | string | null;
             /** Sub Rate */
             sub_rate?: number | string | null;
+            /** Rate Tiers */
+            rate_tiers?: components["schemas"]["PolicyRateTierRequest"][] | null;
             /** Stage Reward */
             stage_reward?: string | null;
             /** Stage Reward Note */
@@ -1892,6 +1899,33 @@ export interface components {
             /** Change Note */
             change_note?: string | null;
         };
+        /**
+         * PolicyRateTier
+         * @description 政策版本的返点档位（金额单位元，十进制字符串输出）。
+         */
+        PolicyRateTier: {
+            /** Id */
+            id: number;
+            /** Min Amount */
+            min_amount: string | null;
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+        };
+        /** PolicyRateTierRequest */
+        PolicyRateTierRequest: {
+            /** Min Amount */
+            min_amount: number | string;
+            /** Pub Rate */
+            pub_rate?: number | string | null;
+            /** Pri Rate */
+            pri_rate?: number | string | null;
+            /** Sub Rate */
+            sub_rate?: number | string | null;
+        };
         /** PolicyResolveResponse */
         PolicyResolveResponse: {
             /**
@@ -1900,11 +1934,12 @@ export interface components {
              */
             sign_date: string;
             matched: components["schemas"]["PolicySummary"] | null;
+            matched_tier?: components["schemas"]["PolicyRateTier"] | null;
             /**
              * Reason
              * @enum {string}
              */
-            reason: "matched" | "before_first" | "no_version" | "no_policy";
+            reason: "matched" | "amount_required" | "below_min_amount" | "before_first" | "no_version" | "no_policy";
             /** Message */
             message: string;
             /** Version Count */
@@ -1924,6 +1959,8 @@ export interface components {
             pri_rate: string | null;
             /** Sub Rate */
             sub_rate: string | null;
+            /** Rate Tiers */
+            rate_tiers?: components["schemas"]["PolicyRateTier"][] | null;
             /**
              * Effective From
              * Format: date
@@ -1953,6 +1990,8 @@ export interface components {
             pri_rate: string | null;
             /** Sub Rate */
             sub_rate: string | null;
+            /** Rate Tiers */
+            rate_tiers?: components["schemas"]["PolicyRateTier"][] | null;
             /** Stage Reward */
             stage_reward: string | null;
             /** Stage Reward Note */
@@ -3459,6 +3498,7 @@ export interface operations {
         parameters: {
             query: {
                 sign_date: string;
+                min_loan_amount?: number | string | null;
             };
             header?: never;
             path: {
