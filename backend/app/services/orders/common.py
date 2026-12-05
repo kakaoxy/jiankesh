@@ -148,9 +148,7 @@ def resolve_store(
     return store.id, store.name
 
 
-def resolve_agent(
-    db: Session, agent_id: int | None, fallback_name: str | None, store_id: int | None
-) -> MerchantAgent | None:
+def resolve_agent(db: Session, agent_id: int | None, store_id: int | None) -> MerchantAgent | None:
     if agent_id is None:
         return None
     agent = db.get(MerchantAgent, agent_id)

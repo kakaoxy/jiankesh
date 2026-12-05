@@ -54,7 +54,7 @@ def create_order(
 ) -> OrderResponse:
     """新建预约单；销售人取登录人，预约单号在 flush 后按 id 生成。"""
     store_id, store_name = resolve_store(db, payload.store_id, payload.store_name)
-    agent = resolve_agent(db, payload.agent_id, payload.agent_name, store_id)
+    agent = resolve_agent(db, payload.agent_id, store_id)
     agent_id = agent.id if agent is not None else None
     agent_name = agent.name if agent is not None else (payload.agent_name or "未分配经纪人")
     follow_up_name = None
