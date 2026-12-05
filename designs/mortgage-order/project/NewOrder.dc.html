@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按揭订单 · 新建报单</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{
+  --bg:#fcfaf7;--ink:#423d38;--muted:#797067;--line:#e3e0dd;--red:#cc0000;--red-dark:#8f0000;
+  --red-text:#990000;--red-soft:#fff1f1;--red-soft2:#fff7f6;--red-border:#f5b5b5;--ok:#016630;
+  --warm:#f7f3ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:hover{color:var(--red-text)}
+button{font:inherit;color:inherit}
+.sales{min-height:100vh;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Noto Sans SC',sans-serif;font-size:12px;line-height:1.55}
+
+.s-top{height:64px;display:flex;align-items:center;gap:22px;padding:0 32px;background:rgba(252,250,247,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.s-brand{display:flex;align-items:center;gap:9px;flex:none}
+.s-brand img{width:30px;height:30px;border-radius:8px;background:#fff;object-fit:contain}
+.s-brand b{font-size:12.5px;letter-spacing:.02em;display:block;line-height:1.2}
+.s-brand span{display:block;font-size:8.5px;color:var(--muted);letter-spacing:.04em}
+.s-nav{display:flex;align-items:center;gap:2px;height:64px;overflow-x:auto}
+.s-nav a{height:64px;display:flex;align-items:center;padding:0 12px;text-decoration:none;color:#6b635b;font-size:11px;white-space:nowrap;border-bottom:2px solid transparent}
+.s-nav a:hover{color:var(--ink)}
+.s-nav a.active{color:var(--red-text);font-weight:650;border-bottom-color:var(--red)}
+.s-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative}
+.iconbtn:hover{color:var(--red);border-color:var(--red-border)}
+.iconbtn .dot{position:absolute;top:8px;right:8px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.s-who{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--line)}
+.s-who .avatar{width:30px;height:30px;border-radius:50%;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;font-size:11px;font-weight:650;border:1px solid var(--red-border);flex:none}
+.s-who b{display:block;font-size:10.5px;line-height:1.3}
+.s-who span{display:block;font-size:8.5px;color:var(--muted)}
+.ic{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.s-main{width:100%;max-width:1280px;margin:0 auto;padding:22px 32px 48px;display:flex;flex-direction:column;gap:14px}
+.back{font-size:10px;color:var(--muted);text-decoration:none;display:inline-flex;gap:5px;align-items:center;margin-bottom:6px}
+.back:hover{color:var(--red-text)}
+.back .ic{width:12px;height:12px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--red);font-weight:600;margin-bottom:6px}
+h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lede{margin:7px 0 0;font-size:11px;color:var(--muted);max-width:720px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.meta .dot{color:#c8c1b9}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}
+.pill.amber{background:#fff8e6;color:#8a5a00;border:1px solid #f0d59a}
+.pill.green{background:#e7f8ec;color:var(--ok);border:1px solid #b8e6c9}
+.pill.grey{background:#f4f2f0;color:#6f6860;border:1px solid #e1ddd9}
+
+.mini{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 14px;overflow-x:auto}
+.ms{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--muted);white-space:nowrap;flex:none}
+.ms .dot{width:6px;height:6px;border-radius:50%;border:1px solid #c8c1b9;background:#fff}
+.ms.on{color:var(--red-text);font-weight:650}
+.ms.on .dot{background:var(--red);border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,.1)}
+.ms.done{color:#5c544c}
+.ms.done .dot{background:#e9d7d7;border-color:var(--red-border)}
+.ms:after{content:"";width:28px;height:1px;background:var(--line);margin:0 10px}
+.ms:last-child:after{display:none}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sec{padding:15px 18px;display:flex;flex-direction:column;gap:11px}
+.sec+.sec{border-top:1px solid #f1ede9}
+.sec-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;flex-wrap:wrap}
+.sec-h .n{font-size:9.5px;color:var(--muted);font-weight:500;margin-left:auto}
+.idx{width:18px;height:18px;border-radius:5px;background:var(--red-soft);color:var(--red-text);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:650;flex:none}
+.hint{font-size:9.5px;color:var(--muted);line-height:1.55}
+.req{color:#c40000;font-size:10px;margin-left:2px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.label{font-size:10px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label .opt{color:var(--muted);font-weight:400;font-size:9px;margin-left:4px}
+.input,.select,.textarea{width:100%;border:1px solid #d9d3cc;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:11px;outline:none}
+.input,.select{height:36px;padding:0 10px}
+.textarea{min-height:70px;padding:8px 10px;resize:vertical;line-height:1.6}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.input::placeholder,.textarea::placeholder{color:#a49b93}
+.input.invalid,.select.invalid,.textarea.invalid{border-color:#e58a8a;background:#fffafa}
+.input[readonly]{background:#f7f4f1;color:#6b635b}
+.err{font-size:9px;color:#b30000;line-height:1.4;display:flex;gap:4px;align-items:center}
+.err .ic{width:10px;height:10px}
+.full{grid-column:1/-1}
+.pick-hint{font-size:9px;color:var(--muted);line-height:1.45;margin-top:1px}
+.inline-add{border:1px solid var(--red-border);background:#fffafa;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.inline-head{display:flex;align-items:baseline;gap:8px;font-size:10.5px;font-weight:650;flex-wrap:wrap}
+.inline-head span{font-size:9px;color:var(--muted);font-weight:400}
+.inline-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.inline-actions{display:flex;gap:6px;padding-bottom:1px}
+.inline-actions .btn{height:32px;font-size:10px;padding:0 11px}
+
+.seg{display:flex;width:100%;height:36px;border:1px solid #d9d3cc;border-radius:7px;padding:2px;background:#f7f4f1;gap:2px}
+.seg button{flex:1;border:0;background:transparent;border-radius:5px;font-size:10px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 4px}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--red-text);font-weight:650;box-shadow:0 0 0 1px var(--red-border)}
+
+.money-wrap{display:flex;align-items:center;border:1px solid #d9d3cc;border-radius:7px;background:#fff;padding:0 10px;height:36px;width:100%}
+.money-wrap:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.money-wrap.invalid{border-color:#e58a8a;background:#fffafa}
+.money-wrap .cur{font-size:11px;color:var(--muted);flex:none}
+.money-wrap input{border:0;outline:0;font:inherit;font-size:12px;font-weight:600;width:100%;padding:0 6px;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
+.money-wrap .unit{font-size:9px;color:var(--muted);flex:none}
+.calc{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fbf9f7;border:1px solid #efeae6;border-radius:7px;padding:8px 11px;font-size:10px;flex-wrap:wrap}
+.calc span{color:var(--muted)}
+.calc b{font-variant-numeric:tabular-nums;font-weight:650}
+.calc .sep{color:#c8c1b9}
+
+.uploads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.up{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px dashed #d9d3cc;border-radius:7px;padding:9px 4px;background:#fbf9f7;cursor:pointer;font-size:9px;color:var(--muted);text-align:center;line-height:1.35}
+.up:hover{border-color:var(--red-border);color:var(--red-text)}
+.up.on{border-style:solid;border-color:#b8e6c9;background:#f4fbf7;color:#2f6b47}
+.up .ic{width:14px;height:14px}
+.up .state{font-size:8px;color:var(--muted)}
+.up.on .state{color:#0d8a4e}
+
+.form-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #f1ede9;background:#fffdfb}
+.form-foot .note{font-size:9px;color:var(--muted);line-height:1.5}
+.form-foot .spacer{margin-left:auto}
+.btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:11px;font-weight:550;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#cfc7bf;color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark);border-color:var(--red-dark);color:#fff}
+.btn.lg{height:38px;padding:0 18px;font-size:12px}
+.btn .ic{width:14px;height:14px}
+
+.rail{display:flex;flex-direction:column;gap:12px;position:sticky;top:84px}
+.rsec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:650;margin-bottom:8px}
+.rhead .n{font-size:9px;color:var(--muted);font-weight:500}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:10px;padding:4px 0;line-height:1.5}
+.kv span{color:var(--muted);flex:none}
+.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.kv b.mono{font-variant-numeric:tabular-nums}
+.kv b.warn{color:#a15c00}
+.rail-note{font-size:9px;color:var(--muted);line-height:1.6;padding-top:9px;margin-top:5px;border-top:1px dashed #eae5e0}
+.rule{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #f0ebe6;font-size:9.5px;line-height:1.5}
+.rule:last-child{border-bottom:0;padding-bottom:0}
+.rule .n{width:15px;height:15px;border-radius:50%;background:#f7f3ee;color:#7a6f65;font-size:8px;display:grid;place-items:center;flex:none;margin-top:1px;font-variant-numeric:tabular-nums}
+.rule b{display:block;font-size:9.5px;font-weight:600}
+.rule span{display:block;color:var(--muted);font-size:9px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #efeae6;border-radius:7px;overflow:hidden;background:#fbf9f7}
+.stat{padding:7px 8px;min-width:0}
+.stat+.stat{border-left:1px solid #efeae6}
+.stat span{font-size:8.5px;color:var(--muted);display:block}
+.stat b{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;display:block;line-height:1.4}
+.stat em{font-style:normal;font-size:8px;color:var(--muted)}
+.help{display:flex;align-items:center;gap:8px;background:#fbf9f7;border:1px solid #efeae6;border-radius:7px;padding:8px 10px;font-size:9.5px;color:#5f5851}
+.help .avatar{width:24px;height:24px;border-radius:50%;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;font-size:9px;font-weight:650;border:1px solid var(--red-border);flex:none}
+.help b{display:block;font-size:9.5px}
+.help span{display:block;color:var(--muted);font-size:8.5px}
+
+.success-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:40px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-height:560px;justify-content:center}
+.success-ic{width:48px;height:48px;border-radius:50%;background:#e7f8ec;border:1px solid #b8e6c9;color:#0d8a4e;display:grid;place-items:center;margin-bottom:2px}
+.success-ic .ic{width:24px;height:24px;stroke-width:2}
+.success-card h2{margin:0;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.success-card p{margin:0;font-size:10.5px;color:var(--muted);max-width:460px;line-height:1.7}
+.success-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:600px;background:#fbf9f7;border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin-top:10px;text-align:left}
+.success-meta span{display:block;font-size:8.5px;color:var(--muted)}
+.success-meta b{display:block;font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.success-note{width:100%;max-width:600px;text-align:left;font-size:9px;color:#7a4a12;background:#fff8ef;border:1px solid #f0d59a;border-radius:7px;padding:8px 10px;line-height:1.6;margin-top:2px}
+.success-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#241e1a;color:#f7f2ec;border-radius:9px;padding:10px 16px;font-size:11px;box-shadow:0 12px 30px rgba(30,20,15,.24);display:flex;align-items:center;gap:8px;z-index:80;max-width:calc(100vw - 32px)}
+.toast .ic{width:14px;height:14px;color:#7ee3a5;flex:none}
+
+@media(max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 300px}
+  .s-nav a{padding:0 9px}
+}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rail .rsec:last-child{grid-column:1/-1}
+  .s-brand span{display:none}
+}
+@media(max-width:760px){
+  .s-top{padding:0 18px;gap:10px}
+  .s-nav{order:3;width:100%;height:44px;border-top:1px solid var(--line)}
+  .s-nav a{height:44px;padding:0 10px}
+  .s-top{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:0}
+  .s-right{margin-left:auto}
+  .s-main{padding:18px}
+  .grid3{grid-template-columns:1fr 1fr}
+  .uploads{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:640px){
+  .s-main{padding:14px}
+  .form-grid,.grid3{grid-template-columns:1fr}
+  .rail{grid-template-columns:1fr}
+  .rail .rsec:last-child{grid-column:auto}
+  .head-actions{width:100%}
+  h1{font-size:21px}
+  .success-meta{grid-template-columns:1fr 1fr}
+  .form-foot .spacer{display:none}
+  .form-foot .btn{flex:1;justify-content:center}
+}
+</style>
+</helmet>
+<div class="sales">
+  <header class="s-top">
+    <div class="s-brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div><b>间客权证</b><span>销售工作台</span></div>
+    </div>
+    <nav class="s-nav" aria-label="销售导航">
+      <a href="#">工作台</a>
+      <a href="NewOrder.dc.html" class="active" aria-current="page">报单</a>
+      <a href="SalesOrder.dc.html">我的订单</a>
+      <a href="#">我的门店</a>
+      <a href="#">返佣与提成</a>
+      <a href="#">消息</a>
+    </nav>
+    <div class="s-right">
+      <button type="button" class="iconbtn" aria-label="通知" onClick="{{ onBell }}">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        <span class="dot"></span>
+      </button>
+      <div class="s-who">
+        <span class="avatar">沈</span>
+        <div><b>沈嘉禾</b><span>报单人 · 陆家嘴门店</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="s-main">
+    <div>
+      <a class="back" href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        返回工作台
+      </a>
+      <div class="head">
+        <div>
+          <div class="eyebrow">NEW REPORT · 报单</div>
+          <h1>
+            新建报单
+            <span class="pill {{ statusCls }}">{{ statusText }}</span>
+          </h1>
+          <p class="lede">提交客户与按揭基础信息。跟单人将在后台分配签单银行，分配结果与银行简称可在「我的订单」查看。</p>
+          <div class="meta">
+            <span>报单人 <b>沈嘉禾</b></span><span class="dot">·</span>
+            <span>门店 <b>陆家嘴门店</b></span><span class="dot">·</span>
+            <span>提交后 <b>2 小时内</b> 联系</span><span class="dot">·</span>
+            <span>资料齐全可加快派单</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mini" aria-label="报单流程">
+      <div class="ms {{ firstStepCls }}"><span class="dot"></span>提交报单</div>
+      <div class="ms"><span class="dot"></span>分配签单银行</div>
+      <div class="ms"><span class="dot"></span>签单确认 · 生成编号</div>
+      <div class="ms"><span class="dot"></span>审批与业务确认</div>
+      <div class="ms"><span class="dot"></span>放款与完结</div>
+    </div>
+
+    <div class="layout">
+      <div class="col">
+        <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
+          <section class="panel">
+            <div class="sec">
+              <div class="sec-h"><span class="idx">1</span>签单基础信息 <span class="n">带 * 为必填</span></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label class="label" for="signDate">签单日期<span class="req">*</span></label>
+                  <input class="input {{ signDateCls }}" id="signDate" type="date" value="{{ signDate }}" onChange="{{ onSignDate }}">
+                  <sc-if value="{{ errors.signDate }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.signDate }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="signTime">签单时间<span class="req">*</span></label>
+                  <select class="select" id="signTime" value="{{ signTime }}" onChange="{{ onSignTime }}">
+                    <option value="10:00">10:00</option>
+                    <option value="14:30">14:30</option>
+                    <option value="16:00">16:00</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label class="label" for="address">签单地址<span class="req">*</span></label>
+                  <input class="input {{ addressCls }}" id="address" type="text" value="{{ address }}" placeholder="小区 / 楼栋 / 室号，签约地点" onChange="{{ onAddress }}">
+                  <sc-if value="{{ errors.address }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.address }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="store">商户 / 门店<span class="req">*</span></label>
+                  <select class="select" id="store" value="{{ store }}" onChange="{{ onStore }}">
+                    <sc-for list="{{ stores }}" as="s" hint-placeholder-count="3">
+                      <option value="{{ s }}">{{ s }}</option>
+                    </sc-for>
+                    <option value="__new">＋ 新增门店…</option>
+                  </select>
+                  <span class="pick-hint">找不到门店？选「＋ 新增门店…」直接创建</span>
+                </div>
+                <div class="field">
+                  <label class="label" for="sales">销售人<span class="req">*</span></label>
+                  <select class="select" id="sales" value="{{ sales }}" onChange="{{ onSales }}">
+                    <sc-for list="{{ salespeople }}" as="p" hint-placeholder-count="3">
+                      <option value="{{ p.name }}">{{ p.label }}</option>
+                    </sc-for>
+                  </select>
+                  <span class="pick-hint">默认本人，可选择公司内有报单权限的销售</span>
+                </div>
+                <div class="field">
+                  <label class="label" for="contact">对接人 / 经纪人</label>
+                  <select class="select" id="contact" value="{{ contact }}" onChange="{{ onContact }}">
+                    <option value="" disabled>请选择门店经纪人</option>
+                    <sc-for list="{{ agentOptions }}" as="a" hint-placeholder-count="2">
+                      <option value="{{ a.name }}">{{ a.name }} · {{ a.phone }}</option>
+                    </sc-for>
+                    <option value="__new">＋ 新增经纪人…</option>
+                  </select>
+                  <span class="pick-hint">仅显示「{{ store }}」的经纪人；找不到可直接新增</span>
+                </div>
+                <div class="field">
+                  <label class="label" for="contactPhone">联系电话</label>
+                  <input class="input" id="contactPhone" type="text" value="{{ contactPhone }}" placeholder="选择经纪人后自动带出" onChange="{{ onContactPhone }}">
+                </div>
+              </div>
+
+              <sc-if value="{{ newStoreOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="inline-add">
+                  <div class="inline-head">新增门店<span>创建后自动选中；经纪人可稍后补充</span></div>
+                  <div class="inline-grid">
+                    <div class="field">
+                      <label class="label" for="newStoreName">门店名称<span class="req">*</span></label>
+                      <input class="input" id="newStoreName" type="text" value="{{ newStoreName }}" placeholder="例如：前滩门店" onChange="{{ onNewStoreName }}">
+                    </div>
+                    <div class="field">
+                      <label class="label" for="newStoreAddr">门店地址<span class="opt">选填</span></label>
+                      <input class="input" id="newStoreAddr" type="text" value="{{ newStoreAddr }}" placeholder="便于安排签约地点" onChange="{{ onNewStoreAddr }}">
+                    </div>
+                    <div class="inline-actions">
+                      <button type="button" class="btn" onClick="{{ onCancelNewStore }}">取消</button>
+                      <button type="button" class="btn primary" onClick="{{ onSaveNewStore }}">创建并选中</button>
+                    </div>
+                  </div>
+                  <sc-if value="{{ newStoreError }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ newStoreError }}</span>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ newAgentOpen }}" hint-placeholder-val="{{ false }}">
+                <div class="inline-add">
+                  <div class="inline-head">新增门店经纪人<span>将加入「{{ store }}」并自动选中</span></div>
+                  <div class="inline-grid">
+                    <div class="field">
+                      <label class="label" for="newAgentName">经纪人姓名<span class="req">*</span></label>
+                      <input class="input" id="newAgentName" type="text" value="{{ newAgentName }}" placeholder="例如：王*敏" onChange="{{ onNewAgentName }}">
+                    </div>
+                    <div class="field">
+                      <label class="label" for="newAgentPhone">手机号<span class="req">*</span></label>
+                      <input class="input" id="newAgentPhone" type="text" value="{{ newAgentPhone }}" placeholder="用于签约联系" onChange="{{ onNewAgentPhone }}">
+                    </div>
+                    <div class="inline-actions">
+                      <button type="button" class="btn" onClick="{{ onCancelNewAgent }}">取消</button>
+                      <button type="button" class="btn primary" onClick="{{ onSaveNewAgent }}">新增并选中</button>
+                    </div>
+                  </div>
+                  <sc-if value="{{ newAgentError }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ newAgentError }}</span>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </div>
+
+            <div class="sec">
+              <div class="sec-h"><span class="idx">2</span>按揭需求 <span class="n">金额单位：万元</span></div>
+              <div class="grid3">
+                <div class="field">
+                  <label class="label" for="price">合同价<span class="req">*</span></label>
+                  <div class="money-wrap {{ priceCls }}">
+                    <span class="cur">¥</span>
+                    <input id="price" type="text" inputmode="decimal" value="{{ price }}" aria-label="合同价（万元）" onChange="{{ onPrice }}">
+                    <span class="unit">万</span>
+                  </div>
+                  <sc-if value="{{ errors.price }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.price }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="loan">贷款金额<span class="req">*</span></label>
+                  <div class="money-wrap {{ loanCls }}">
+                    <span class="cur">¥</span>
+                    <input id="loan" type="text" inputmode="decimal" value="{{ loan }}" aria-label="贷款金额（万元）" onChange="{{ onLoan }}">
+                    <span class="unit">万</span>
+                  </div>
+                  <sc-if value="{{ errors.loan }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.loan }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <span class="label">首付测算</span>
+                  <div class="calc">
+                    <span>首付 <b>{{ downText }} 万</b></span>
+                    <span class="sep">·</span>
+                    <span>占比 <b>{{ pctText }}</b></span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <span class="label">贷款方式<span class="req">*</span></span>
+                  <div class="seg" role="group" aria-label="贷款方式">
+                    <button type="button" class="{{ loanCommercialCls }}" aria-pressed="{{ isCommercial }}" onClick="{{ onLoanTypeCommercial }}">商贷</button>
+                    <button type="button" class="{{ loanComboCls }}" aria-pressed="{{ isCombo }}" onClick="{{ onLoanTypeCombo }}">组合贷</button>
+                    <button type="button" class="{{ loanFundCls }}" aria-pressed="{{ isFund }}" onClick="{{ onLoanTypeFund }}">公积金</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="label">套数<span class="req">*</span></span>
+                  <div class="seg" role="group" aria-label="套数">
+                    <button type="button" class="{{ firstCls }}" aria-pressed="{{ isFirst }}" onClick="{{ onFirst }}">首套</button>
+                    <button type="button" class="{{ secondCls }}" aria-pressed="{{ isSecond }}" onClick="{{ onSecond }}">二套</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <span class="label">多孩家庭</span>
+                  <div class="seg" role="group" aria-label="多孩家庭">
+                    <button type="button" class="{{ multiYesCls }}" aria-pressed="{{ isMultiYes }}" onClick="{{ onMultiYes }}">是</button>
+                    <button type="button" class="{{ multiNoCls }}" aria-pressed="{{ isMultiNo }}" onClick="{{ onMultiNo }}">否</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="intentBank">意向银行</label>
+                  <select class="select" id="intentBank" value="{{ intentBank }}" onChange="{{ onIntentBank }}">
+                    <option value="招商银行">招商银行</option>
+                    <option value="中国银行">中国银行</option>
+                    <option value="中信银行">中信银行</option>
+                    <option value="建设银行">建设银行</option>
+                    <option value="暂不确定">暂不确定</option>
+                  </select>
+                </div>
+              </div>
+              <div class="hint">首付按「合同价 − 贷款金额」测算，仅供报单参考；最终首付与贷款成数以银行审批为准。</div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-h"><span class="idx">3</span>客户信息 <span class="n">仅用于本次按揭办理</span></div>
+              <div class="grid3">
+                <div class="field">
+                  <label class="label" for="clientName">主贷人姓名<span class="req">*</span></label>
+                  <input class="input {{ nameCls }}" id="clientName" type="text" value="{{ name }}" placeholder="请输入真实姓名" onChange="{{ onName }}">
+                  <sc-if value="{{ errors.name }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.name }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="idNo">证件号码<span class="req">*</span></label>
+                  <input class="input {{ idNoCls }}" id="idNo" type="text" value="{{ idNo }}" placeholder="身份证号" onChange="{{ onIdNo }}">
+                  <sc-if value="{{ errors.idNo }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.idNo }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="phone">联系手机<span class="req">*</span></label>
+                  <input class="input {{ phoneCls }}" id="phone" type="text" value="{{ phone }}" placeholder="11 位手机号" onChange="{{ onPhone }}">
+                  <sc-if value="{{ errors.phone }}" hint-placeholder-val="{{ false }}">
+                    <span class="err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>{{ errors.phone }}</span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="marriage">婚姻状况</label>
+                  <select class="select" id="marriage" value="{{ marriage }}" onChange="{{ onMarriage }}">
+                    <option value="已婚">已婚</option>
+                    <option value="未婚">未婚</option>
+                    <option value="离异">离异</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="job">工作情况</label>
+                  <select class="select" id="job" value="{{ job }}" onChange="{{ onJob }}">
+                    <option value="上班族">上班族</option>
+                    <option value="企业主">企业主</option>
+                    <option value="灵活就业">灵活就业</option>
+                    <option value="其他">其他</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="label">资料完整度</span>
+                  <div class="calc">
+                    <span>已收 <b>{{ docCount }} / 5</b></span>
+                    <span class="sep">·</span>
+                    <span>{{ docHint }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="uploads" aria-label="客户资料">
+                <button type="button" class="up {{ docIdCls }}" aria-pressed="{{ docs.idcard }}" onClick="{{ onDocIdcard }}">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3"/><path d="M14 9h4M14 13h4"/></svg>
+                  身份证<span class="state">{{ docIdText }}</span>
+                </button>
+                <button type="button" class="up {{ docHukouCls }}" aria-pressed="{{ docs.hukou }}" onClick="{{ onDocHukou }}">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-3-2-2 2-2 2-2-2-2 2-3-2V4Z"/><path d="M9 8h6M9 12h6"/></svg>
+                  户口本<span class="state">{{ docHukouText }}</span>
+                </button>
+                <button type="button" class="up {{ docMarriageCls }}" aria-pressed="{{ docs.marriage }}" onClick="{{ onDocMarriage }}">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/></svg>
+                  婚姻证明<span class="state">{{ docMarriageText }}</span>
+                </button>
+                <button type="button" class="up {{ docIncomeCls }}" aria-pressed="{{ docs.income }}" onClick="{{ onDocIncome }}">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2 2-2 2-3-2V3Z"/><path d="M9 8h6M9 12h4"/></svg>
+                  收入证明<span class="state">{{ docIncomeText }}</span>
+                </button>
+                <button type="button" class="up {{ docDeedCls }}" aria-pressed="{{ docs.deed }}" onClick="{{ onDocDeed }}">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 11v9h14v-9"/><path d="M9 20v-5h6v5"/></svg>
+                  房产证<span class="state">{{ docDeedText }}</span>
+                </button>
+              </div>
+              <div class="hint">示例为脱敏演示数据；正式环境资料上传至对象存储，仅跟单人与审批人可见。</div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-h"><span class="idx">4</span>监管与备注 <span class="n">选填</span></div>
+              <div class="form-grid">
+                <div class="field">
+                  <span class="label">监管情况</span>
+                  <div class="seg" role="radiogroup" aria-label="监管情况">
+                    <button type="button" role="radio" aria-checked="{{ supUnknownAria }}" class="{{ supUnknownCls }}" onClick="{{ onSupUnknown }}">暂不确定</button>
+                    <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="{{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
+                    <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="{{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
+                    <button type="button" role="radio" aria-checked="{{ supTransferAria }}" class="{{ supTransferCls }}" onClick="{{ onSupTransfer }}">带押过户</button>
+                  </div>
+                </div>
+                <sc-if value="{{ needsAgency }}" hint-placeholder-val="{{ false }}">
+                  <div class="field">
+                    <label class="label" for="agency">监管机构</label>
+                    <select class="select" id="agency" value="{{ agency }}" onChange="{{ onAgency }}">
+                      <option value="置业担保">置业担保</option>
+                      <option value="同策">同策</option>
+                    </select>
+                  </div>
+                </sc-if>
+                <div class="field full">
+                  <label class="label" for="clientNote">特殊情况备注</label>
+                  <textarea class="textarea" id="clientNote" placeholder="如：客户为置换客，需先出售现有房产；或收入流水需补充。" onChange="{{ onNote }}">{{ note }}</textarea>
+                </div>
+              </div>
+              <div class="hint">监管情况可在签单确认前补充；选择「纯监管」或「带押过户」后需指定监管机构。</div>
+            </div>
+
+            <div class="form-foot">
+              <span class="note">提交后进入待派单，报单信息可在「我的订单」查看；签单确认前可联系跟单人补充。</span>
+              <div class="spacer"></div>
+              <button type="button" class="btn" onClick="{{ onSaveDraft }}">保存草稿</button>
+              <button type="button" class="btn primary lg" onClick="{{ onSubmit }}">提交报单</button>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+          <section class="success-card">
+            <div class="success-ic">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h2>报单已提交</h2>
+            <p>预约单 <b>{{ reservationNo }}</b> 已进入待派单。跟单人将在 2 小时内与您联系，分配签单银行后可在「我的订单」查看银行简称与进度。</p>
+            <div class="success-meta">
+              <div><span>主贷人</span><b>{{ name }}</b></div>
+              <div><span>合同价 / 贷款</span><b>{{ price }} / {{ loan }} 万</b></div>
+              <div><span>意向银行</span><b>{{ intentBank }}</b></div>
+              <div><span>当前状态</span><b>待派单</b></div>
+            </div>
+            <div class="success-note">当前为预约单，不生成订单编号。订单编号将在跟单人完成签单确认后生成（JK + 年月 + 3 位序号），并在订单详情中展示。</div>
+            <div class="success-actions">
+              <button type="button" class="btn" onClick="{{ onReset }}">再报一单</button>
+              <a class="btn primary" href="SalesOrder.dc.html">查看我的订单</a>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+
+      <aside class="rail" aria-label="报单侧栏">
+        <div class="rsec">
+          <div class="rhead">预约单预览 <span class="n">{{ previewTag }}</span></div>
+          <div class="kv"><span>预约编号</span><b class="mono {{ previewNoCls }}">{{ previewNo }}</b></div>
+          <div class="kv"><span>主贷人</span><b>{{ previewName }}</b></div>
+          <div class="kv"><span>门店</span><b>{{ store }}</b></div>
+          <div class="kv"><span>销售人</span><b>{{ sales }}</b></div>
+          <div class="kv"><span>合同价</span><b class="mono">{{ previewPrice }} 万</b></div>
+          <div class="kv"><span>贷款金额</span><b class="mono">{{ previewLoan }} 万</b></div>
+          <div class="kv"><span>首付</span><b class="mono">{{ downText }} 万 · {{ pctText }}</b></div>
+          <div class="kv"><span>贷款方式</span><b>{{ loanType }} · {{ count }}</b></div>
+          <div class="kv"><span>意向银行</span><b>{{ intentBank }}</b></div>
+          <div class="kv"><span>监管情况</span><b>{{ supervision }}</b></div>
+          <div class="kv"><span>状态</span><b class="{{ previewStatusCls }}">{{ previewStatus }}</b></div>
+          <div class="rail-note">提交前请核对主贷人姓名、证件号码与贷款金额；预约阶段银行机构与信贷员由跟单人分配。</div>
+        </div>
+
+        <div class="rsec">
+          <div class="rhead">提交须知</div>
+          <div class="rule"><span class="n">1</span><div><b>报单不生成编号</b><span>预约单仅生成预约号，不进入财务订单</span></div></div>
+          <div class="rule"><span class="n">2</span><div><b>分配后可见银行</b><span>销售端只显示银行简称，不显示机构全称</span></div></div>
+          <div class="rule"><span class="n">3</span><div><b>签单确认才生成编号</b><span>编号规则 JK + 年月 + 3 位序号</span></div></div>
+          <div class="rule"><span class="n">4</span><div><b>资料不齐影响派单</b><span>身份证、户口本、婚姻证明优先补齐</span></div></div>
+        </div>
+
+        <div class="rsec">
+          <div class="rhead">我的本月 <span class="n">截至 12-05</span></div>
+          <div class="stat3">
+            <div class="stat"><span>报单</span><b>12</b><em>笔</em></div>
+            <div class="stat"><span>已签单</span><b>8</b><em>笔</em></div>
+            <div class="stat"><span>待派单</span><b>{{ myWaiting }}</b><em>笔</em></div>
+          </div>
+          <div class="rail-note">数据按报单归属统计，仅本人可见；签单与放款进度以跟单人登记为准。</div>
+        </div>
+
+        <div class="rsec">
+          <div class="rhead">需要帮助</div>
+          <div class="help">
+            <span class="avatar">唐</span>
+            <div><b>唐思远 · 跟单人</b><span>021-6288 3300 · 工作日 9:00–18:00</span></div>
+          </div>
+          <div class="rail-note">如客户资料涉及特殊情形，请先在备注说明，再联系跟单人确认可贷方案。</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+    {{ toast }}
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      signDate: '2026-12-05',
+      signTime: '14:30',
+      address: '浦东新区锦绣路 800 弄 12 号 1602',
+      store: '陆家嘴门店',
+      contact: '王*敏',
+      contactPhone: '021-6288 3300',
+      price: '620',
+      loan: '480',
+      loanType: '商贷',
+      count: '二套',
+      multi: '否',
+      intentBank: '招商银行',
+      name: '周*婷',
+      idNo: '310***********6420',
+      phone: '139****7712',
+      marriage: '已婚',
+      job: '上班族',
+      supervision: '暂不确定',
+      agency: '置业担保',
+      note: '',
+      docs: { idcard: true, hukou: true, marriage: true, income: false, deed: false },
+      stores: ['陆家嘴门店', '静安寺门店', '大宁门店'],
+      storeAddresses: {
+        '陆家嘴门店': '浦东新区世纪大道 8 号国金中心 2 期 15 层',
+        '静安寺门店': '静安区南京西路 1601 号越洋广场 18 层',
+        '大宁门店': '静安区共和新路 1898 号久光中心 9 层'
+      },
+      salespeople: [
+        { name: '沈嘉禾', label: '沈嘉禾 · 陆家嘴门店（本人）' },
+        { name: '周*婷', label: '周*婷 · 陆家嘴门店' },
+        { name: '顾*文', label: '顾*文 · 静安寺门店' },
+        { name: '许*宁', label: '许*宁 · 大宁门店' }
+      ],
+      sales: '沈嘉禾',
+      agents: {
+        '陆家嘴门店': [{ name: '王*敏', phone: '021-6288 3300' }, { name: '李*婷', phone: '021-6288 3312' }],
+        '静安寺门店': [{ name: '张*凯', phone: '021-6255 1180' }],
+        '大宁门店': [{ name: '陈*雯', phone: '021-6655 2201' }]
+      },
+      newStoreOpen: false,
+      newStoreName: '',
+      newStoreAddr: '',
+      newStoreError: '',
+      newAgentOpen: false,
+      newAgentName: '',
+      newAgentPhone: '',
+      newAgentError: '',
+      submitted: false,
+      errors: {},
+      toast: ''
+    };
+  }
+
+  flash(msg) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: msg });
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 2500);
+  }
+
+  renderVals() {
+    const st = this.state;
+    const priceN = Number(st.price) || 0;
+    const loanN = Number(st.loan) || 0;
+    const down = Math.max(priceN - loanN, 0);
+    const pct = priceN > 0 ? (down / priceN) * 100 : 0;
+    const docCount = Object.keys(st.docs).filter((k) => st.docs[k]).length;
+    const errors = st.errors || {};
+    const needsAgency = st.supervision === '纯监管' || st.supervision === '带押过户';
+    const supUnknownCls = st.supervision === '暂不确定' ? 'on' : '';
+    const supNoneCls = st.supervision === '不监管' ? 'on' : '';
+    const supPureCls = st.supervision === '纯监管' ? 'on' : '';
+    const supTransferCls = st.supervision === '带押过户' ? 'on' : '';
+    const supUnknownAria = st.supervision === '暂不确定' ? 'true' : 'false';
+    const supNoneAria = st.supervision === '不监管' ? 'true' : 'false';
+    const supPureAria = st.supervision === '纯监管' ? 'true' : 'false';
+    const supTransferAria = st.supervision === '带押过户' ? 'true' : 'false';
+    const statusCls = st.submitted ? 'green' : 'amber';
+    const statusText = st.submitted ? '已提交 · 待派单' : '预约单 · 未生成编号';
+    const firstStepCls = st.submitted ? 'done' : 'on';
+    const signDateCls = errors.signDate ? 'invalid' : '';
+    const addressCls = errors.address ? 'invalid' : '';
+    const priceCls = errors.price ? 'invalid' : '';
+    const loanCls = errors.loan ? 'invalid' : '';
+    const nameCls = errors.name ? 'invalid' : '';
+    const idNoCls = errors.idNo ? 'invalid' : '';
+    const phoneCls = errors.phone ? 'invalid' : '';
+    const isCommercial = st.loanType === '商贷';
+    const isCombo = st.loanType === '组合贷';
+    const isFund = st.loanType === '公积金';
+    const loanCommercialCls = isCommercial ? 'on' : '';
+    const loanComboCls = isCombo ? 'on' : '';
+    const loanFundCls = isFund ? 'on' : '';
+    const isFirst = st.count === '首套';
+    const isSecond = st.count === '二套';
+    const firstCls = isFirst ? 'on' : '';
+    const secondCls = isSecond ? 'on' : '';
+    const isMultiYes = st.multi === '是';
+    const isMultiNo = st.multi === '否';
+    const multiYesCls = isMultiYes ? 'on' : '';
+    const multiNoCls = isMultiNo ? 'on' : '';
+    const docIdCls = st.docs.idcard ? 'on' : '';
+    const docHukouCls = st.docs.hukou ? 'on' : '';
+    const docMarriageCls = st.docs.marriage ? 'on' : '';
+    const docIncomeCls = st.docs.income ? 'on' : '';
+    const docDeedCls = st.docs.deed ? 'on' : '';
+    const docIdText = st.docs.idcard ? '已上传' : '点击上传';
+    const docHukouText = st.docs.hukou ? '已上传' : '点击上传';
+    const docMarriageText = st.docs.marriage ? '已上传' : '点击上传';
+    const docIncomeText = st.docs.income ? '已上传' : '点击上传';
+    const docDeedText = st.docs.deed ? '已上传' : '点击上传';
+    const previewTag = st.submitted ? '已提交' : '实时';
+    const previewNoCls = st.submitted ? '' : 'warn';
+    const previewNo = st.submitted ? 'A-1099' : '提交后生成';
+    const previewName = st.name || '待填写';
+    const previewPrice = st.price || '—';
+    const previewLoan = st.loan || '—';
+    const previewStatusCls = st.submitted ? '' : 'warn';
+    const previewStatus = st.submitted ? '待派单' : '待提交';
+    const myWaiting = st.submitted ? 3 : 2;
+    const agentOptions = (st.agents && st.agents[st.store]) || [];
+
+    return {
+      submitted: st.submitted,
+      notSubmitted: !st.submitted,
+      reservationNo: 'A-1099',
+      signDate: st.signDate,
+      signTime: st.signTime,
+      address: st.address,
+      store: st.store,
+      contact: st.contact,
+      contactPhone: st.contactPhone,
+      sales: st.sales,
+      salespeople: st.salespeople,
+      stores: st.stores,
+      agentOptions,
+      newStoreOpen: st.newStoreOpen,
+      newStoreName: st.newStoreName,
+      newStoreAddr: st.newStoreAddr,
+      newStoreError: st.newStoreError,
+      newAgentOpen: st.newAgentOpen,
+      newAgentName: st.newAgentName,
+      newAgentPhone: st.newAgentPhone,
+      newAgentError: st.newAgentError,
+      price: st.price,
+      loan: st.loan,
+      loanType: st.loanType,
+      count: st.count,
+      multi: st.multi,
+      intentBank: st.intentBank,
+      name: st.name,
+      idNo: st.idNo,
+      phone: st.phone,
+      marriage: st.marriage,
+      job: st.job,
+      supervision: st.supervision,
+      agency: st.agency,
+      note: st.note,
+      docs: st.docs,
+      docCount,
+      docHint: docCount >= 4 ? '资料较完整' : (docCount >= 2 ? '建议补齐' : '需尽快补齐'),
+      needsAgency,
+      supUnknownCls,
+      supNoneCls,
+      supPureCls,
+      supTransferCls,
+      supUnknownAria,
+      supNoneAria,
+      supPureAria,
+      supTransferAria,
+      downText: down.toLocaleString('zh-CN'),
+      pctText: pct.toFixed(1) + '%',
+      errors,
+      toast: st.toast,
+      statusCls,
+      statusText,
+      firstStepCls,
+      signDateCls,
+      addressCls,
+      priceCls,
+      loanCls,
+      nameCls,
+      idNoCls,
+      phoneCls,
+      isCommercial,
+      isCombo,
+      isFund,
+      loanCommercialCls,
+      loanComboCls,
+      loanFundCls,
+      isFirst,
+      isSecond,
+      firstCls,
+      secondCls,
+      isMultiYes,
+      isMultiNo,
+      multiYesCls,
+      multiNoCls,
+      docIdCls,
+      docHukouCls,
+      docMarriageCls,
+      docIncomeCls,
+      docDeedCls,
+      docIdText,
+      docHukouText,
+      docMarriageText,
+      docIncomeText,
+      docDeedText,
+      previewTag,
+      previewNoCls,
+      previewNo,
+      previewName,
+      previewPrice,
+      previewLoan,
+      previewStatusCls,
+      previewStatus,
+      myWaiting,
+
+      onSignDate: (e) => this.setState({ signDate: e.target.value, errors: Object.assign({}, st.errors, { signDate: '' }), submitted: false }),
+      onSignTime: (e) => this.setState({ signTime: e.target.value }),
+      onAddress: (e) => this.setState({ address: e.target.value, errors: Object.assign({}, st.errors, { address: '' }) }),
+      onStore: (e) => {
+        const v = e.target.value;
+        if (v === '__new') {
+          this.setState({ newStoreOpen: true, newAgentOpen: false, newStoreError: '' });
+          return;
+        }
+        const list = (st.agents && st.agents[v]) || [];
+        const first = list[0];
+        const storeAddr = (st.storeAddresses && st.storeAddresses[v]) || '';
+        const nextAddress = (!st.address || !st.address.trim()) && storeAddr ? storeAddr : st.address;
+        this.setState({
+          store: v,
+          address: nextAddress,
+          contact: first ? first.name : '',
+          contactPhone: first ? first.phone : '',
+          newStoreOpen: false,
+          newAgentOpen: false,
+          submitted: false
+        });
+      },
+      onSales: (e) => this.setState({ sales: e.target.value, submitted: false }),
+      onContact: (e) => {
+        const v = e.target.value;
+        if (v === '__new') {
+          this.setState({ newAgentOpen: true, newAgentError: '' });
+          return;
+        }
+        const list = (st.agents && st.agents[st.store]) || [];
+        const found = list.filter((a) => a.name === v)[0];
+        this.setState({ contact: v, contactPhone: found ? found.phone : st.contactPhone, newAgentOpen: false, submitted: false });
+      },
+      onNewStoreName: (e) => this.setState({ newStoreName: e.target.value, newStoreError: '' }),
+      onNewStoreAddr: (e) => this.setState({ newStoreAddr: e.target.value }),
+      onCancelNewStore: () => this.setState({ newStoreOpen: false, newStoreName: '', newStoreAddr: '', newStoreError: '' }),
+      onSaveNewStore: () => {
+        const name = (st.newStoreName || '').trim();
+        if (!name) {
+          this.setState({ newStoreError: '请填写门店名称' });
+          return;
+        }
+        if (st.stores.indexOf(name) >= 0) {
+          this.setState({ newStoreError: '该门店已存在，请直接选择' });
+          return;
+        }
+        const agents = Object.assign({}, st.agents);
+        agents[name] = [];
+        const addresses = Object.assign({}, st.storeAddresses);
+        addresses[name] = (st.newStoreAddr || '').trim();
+        const nextAddress = !st.address.trim() && addresses[name] ? addresses[name] : st.address;
+        this.setState({
+          stores: st.stores.concat(name),
+          agents: agents,
+          storeAddresses: addresses,
+          store: name,
+          address: nextAddress,
+          contact: '',
+          contactPhone: '',
+          newStoreOpen: false,
+          newStoreName: '',
+          newStoreAddr: '',
+          newStoreError: '',
+          toast: '门店「' + name + '」已创建并选中'
+        });
+      },
+      onNewAgentName: (e) => this.setState({ newAgentName: e.target.value, newAgentError: '' }),
+      onNewAgentPhone: (e) => this.setState({ newAgentPhone: e.target.value, newAgentError: '' }),
+      onCancelNewAgent: () => this.setState({ newAgentOpen: false, newAgentName: '', newAgentPhone: '', newAgentError: '' }),
+      onSaveNewAgent: () => {
+        const name = (st.newAgentName || '').trim();
+        const phone = (st.newAgentPhone || '').trim();
+        if (!name) {
+          this.setState({ newAgentError: '请填写经纪人姓名' });
+          return;
+        }
+        if (!phone) {
+          this.setState({ newAgentError: '请填写经纪人手机号' });
+          return;
+        }
+        const list = (st.agents && st.agents[st.store]) || [];
+        if (list.filter((a) => a.name === name).length) {
+          this.setState({ newAgentError: '该经纪人已在门店中，请直接选择' });
+          return;
+        }
+        const agents = Object.assign({}, st.agents);
+        agents[st.store] = list.concat([{ name: name, phone: phone }]);
+        this.setState({
+          agents: agents,
+          contact: name,
+          contactPhone: phone,
+          newAgentOpen: false,
+          newAgentName: '',
+          newAgentPhone: '',
+          newAgentError: '',
+          toast: '经纪人「' + name + '」已新增并选中'
+        });
+      },
+      onContactPhone: (e) => this.setState({ contactPhone: e.target.value }),
+      onPrice: (e) => this.setState({ price: e.target.value, errors: Object.assign({}, st.errors, { price: '', loan: '' }) }),
+      onLoan: (e) => this.setState({ loan: e.target.value, errors: Object.assign({}, st.errors, { loan: '' }) }),
+      onLoanTypeCommercial: () => this.setState({ loanType: '商贷' }),
+      onLoanTypeCombo: () => this.setState({ loanType: '组合贷' }),
+      onLoanTypeFund: () => this.setState({ loanType: '公积金' }),
+      onFirst: () => this.setState({ count: '首套' }),
+      onSecond: () => this.setState({ count: '二套' }),
+      onMultiYes: () => this.setState({ multi: '是' }),
+      onMultiNo: () => this.setState({ multi: '否' }),
+      onIntentBank: (e) => this.setState({ intentBank: e.target.value }),
+      onName: (e) => this.setState({ name: e.target.value, errors: Object.assign({}, st.errors, { name: '' }) }),
+      onIdNo: (e) => this.setState({ idNo: e.target.value, errors: Object.assign({}, st.errors, { idNo: '' }) }),
+      onPhone: (e) => this.setState({ phone: e.target.value, errors: Object.assign({}, st.errors, { phone: '' }) }),
+      onMarriage: (e) => this.setState({ marriage: e.target.value }),
+      onJob: (e) => this.setState({ job: e.target.value }),
+      onSupUnknown: () => this.setState({ supervision: '暂不确定' }),
+      onSupNone: () => this.setState({ supervision: '不监管' }),
+      onSupPure: () => this.setState({ supervision: '纯监管' }),
+      onSupTransfer: () => this.setState({ supervision: '带押过户' }),
+      onAgency: (e) => this.setState({ agency: e.target.value }),
+      onNote: () => {},
+      onDocIdcard: () => this.toggleDoc('idcard'),
+      onDocHukou: () => this.toggleDoc('hukou'),
+      onDocMarriage: () => this.toggleDoc('marriage'),
+      onDocIncome: () => this.toggleDoc('income'),
+      onDocDeed: () => this.toggleDoc('deed'),
+      onBell: () => this.flash('2 条新通知：分配结果 1 · 业务确认 1'),
+      onSaveDraft: () => this.flash('报单草稿已保存'),
+      onReset: () => this.setState({
+        submitted: false,
+        sales: '沈嘉禾',
+        name: '',
+        idNo: '',
+        phone: '',
+        address: '',
+        price: '',
+        loan: '',
+        contact: '',
+        contactPhone: '',
+        newStoreOpen: false,
+        newStoreName: '',
+        newStoreAddr: '',
+        newStoreError: '',
+        newAgentOpen: false,
+        newAgentName: '',
+        newAgentPhone: '',
+        newAgentError: '',
+        note: '',
+        docs: { idcard: false, hukou: false, marriage: false, income: false, deed: false },
+        errors: {},
+        toast: ''
+      }),
+      onSubmit: () => {
+        const errs = {};
+        if (!st.signDate) errs.signDate = '请选择签单日期';
+        if (!st.address.trim()) errs.address = '请填写签单地址';
+        if (!st.price || Number(st.price) <= 0) errs.price = '请填写合同价';
+        if (!st.loan || Number(st.loan) <= 0) errs.loan = '请填写贷款金额';
+        else if (Number(st.loan) >= Number(st.price)) errs.loan = '贷款金额需小于合同价';
+        if (!st.name.trim()) errs.name = '请填写主贷人姓名';
+        if (!st.idNo.trim()) errs.idNo = '请填写证件号码';
+        if (!st.phone.trim()) errs.phone = '请填写联系手机';
+        if (Object.keys(errs).length) {
+          this.setState({ errors: errs });
+          this.flash('请检查必填项');
+          return;
+        }
+        this.setState({ submitted: true, errors: {}, toast: '报单已提交，等待跟单人派单' });
+      }
+    };
+  }
+
+  toggleDoc(key) {
+    const next = Object.assign({}, this.state.docs);
+    next[key] = !next[key];
+    this.setState({ docs: next, toast: next[key] ? '资料已上传（演示）' : '资料已移除（演示）' });
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 2200);
+  }
+}
+</script>
+</body>
+</html>

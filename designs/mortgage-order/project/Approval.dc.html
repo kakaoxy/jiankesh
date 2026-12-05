@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按揭订单 · 登记审批通过</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{
+  --bg:#fcfaf7;--ink:#423d38;--muted:#797067;--line:#e3e0dd;--red:#cc0000;--red-dark:#8f0000;
+  --red-text:#990000;--red-soft:#fff1f1;--red-soft2:#fff7f6;--red-border:#f5b5b5;--ok:#016630;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:hover{color:var(--red-text)}
+button{font:inherit;color:inherit}
+.page{display:flex;flex-wrap:wrap;min-height:100vh;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Noto Sans SC',sans-serif;font-size:12px;line-height:1.55}
+
+.aside{width:256px;flex:0 0 256px;background:rgba(23,18,16,.94);color:#f4efe9;padding:18px 14px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
+.brand img{width:32px;height:32px;border-radius:8px;background:#fff;object-fit:contain;flex:none}
+.brand b{display:block;font-size:13px;letter-spacing:.02em;line-height:1.3}
+.brand span{display:block;font-size:9px;color:rgba(244,239,233,.5);letter-spacing:.03em;margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:9px;letter-spacing:.16em;color:rgba(244,239,233,.34);padding:11px 10px 4px}
+.nav a{display:flex;align-items:center;gap:9px;min-height:34px;padding:0 10px;border-radius:7px;color:rgba(244,239,233,.72);text-decoration:none;font-size:12px;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:rgba(204,0,0,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,181,.16)}
+.nav .count{margin-left:auto;font-size:9px;color:rgba(255,255,255,.78);background:rgba(204,0,0,.5);padding:0 6px;border-radius:999px;line-height:16px}
+.ic{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.aside-foot{margin-top:auto;font-size:9px;color:rgba(244,239,233,.36);padding:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;line-height:1.5}
+.content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+
+.topbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 32px;background:rgba(252,250,247,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.crumb{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .sep{color:#c8c1b9}
+.topdate{font-size:10px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.topsearch{margin-left:auto;position:relative;width:300px;flex:none}
+.topsearch .ic{position:absolute;left:11px;top:10px;width:14px;height:14px;color:var(--muted)}
+.topsearch input{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 10px 0 32px;font-size:11px;color:var(--ink);outline:none}
+.topsearch input::placeholder{color:#a49b93}
+.topsearch input:focus{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative}
+.iconbtn:hover{color:var(--red);border-color:var(--red-border)}
+.iconbtn .dot{position:absolute;top:8px;right:8px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.who{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--line)}
+.who .avatar{width:30px;height:30px;border-radius:50%;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;font-size:11px;font-weight:650;border:1px solid var(--red-border);flex:none}
+.who b{display:block;font-size:11px;line-height:1.3}
+.who span{display:block;font-size:9px;color:var(--muted)}
+.main{width:100%;max-width:1400px;margin:0 auto;padding:20px 32px 40px;display:flex;flex-direction:column;gap:15px}
+
+.back{font-size:10px;color:var(--muted);text-decoration:none;display:inline-flex;gap:5px;align-items:center;margin-bottom:6px}
+.back:hover{color:var(--red-text)}
+.back .ic{width:12px;height:12px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--red);font-weight:600;margin-bottom:6px}
+h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lede{margin:7px 0 0;font-size:11px;color:var(--muted);max-width:760px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:10px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.meta .dot{color:#c8c1b9}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}
+.pill.green{background:#e7f8ec;color:var(--ok);border:1px solid #b8e6c9}
+.pill.amber{background:#fff8e6;color:#8a5a00;border:1px solid #f0d59a}
+.pill.violet{background:#f3ecff;color:#6b21a8;border:1px solid #e2d3fb}
+.pill.grey{background:#f4f2f0;color:#6f6860;border:1px solid #e1ddd9}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:11px;font-weight:550;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#cfc7bf;color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark);border-color:var(--red-dark);color:#fff}
+.btn.lg{height:38px;padding:0 18px;font-size:12px}
+.btn .ic{width:14px;height:14px}
+
+.steps{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;overflow-x:auto}
+.step{display:flex;align-items:center;gap:8px;flex:1 0 auto;min-width:150px;padding:2px 0}
+.step .num{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:9px;display:grid;place-items:center;color:var(--muted);background:#fff;flex:none;font-variant-numeric:tabular-nums}
+.step .t b{display:block;font-size:10px;font-weight:600;white-space:nowrap;line-height:1.4}
+.step .t span{display:block;font-size:8.5px;color:var(--muted);white-space:nowrap}
+.step.done .num{background:var(--red-soft);border-color:var(--red-border);color:var(--red-text)}
+.step.on .num{background:var(--red);border-color:var(--red);color:#fff}
+.step.on .t b{color:var(--red-text)}
+.step.todo{opacity:.72}
+.step:after{content:"";height:1px;background:var(--line);flex:1;margin:0 10px;min-width:12px}
+.step:last-child:after{display:none}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sec{padding:15px 18px;display:flex;flex-direction:column;gap:11px}
+.sec+.sec{border-top:1px solid #f1ede9}
+.sec-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;flex-wrap:wrap}
+.sec-h .n{font-size:9.5px;color:var(--muted);font-weight:500;margin-left:auto}
+.idx{width:18px;height:18px;border-radius:5px;background:var(--red-soft);color:var(--red-text);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:650;flex:none}
+.req{color:#c40000;font-size:10px;margin-left:2px}
+.hint{font-size:9.5px;color:var(--muted);line-height:1.55}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.label{font-size:10px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label .opt{color:var(--muted);font-weight:400;font-size:9px;margin-left:4px}
+.input,.select,.textarea{width:100%;border:1px solid #d9d3cc;border-radius:7px;background:#fff;color:var(--ink);font:inherit;font-size:11px;outline:none}
+.input,.select{height:36px;padding:0 10px}
+.textarea{min-height:78px;padding:8px 10px;resize:vertical;line-height:1.6}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.input::placeholder,.textarea::placeholder{color:#a49b93}
+.input.invalid,.select.invalid,.textarea.invalid{border-color:#e58a8a;background:#fffafa}
+.err{font-size:9px;color:#b30000;line-height:1.4;display:flex;gap:4px;align-items:center}
+.err .ic{width:10px;height:10px}
+.full{grid-column:1/-1}
+
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.choice:hover{border-color:#cfc7bf}
+.choice.sel{border-color:var(--red-border);background:var(--red-soft2);box-shadow:inset 0 0 0 1px var(--red-border)}
+.radio-dot{width:15px;height:15px;border-radius:50%;border:1.5px solid #c8c1b9;background:#fff;flex:none;margin-top:1px}
+.choice.sel .radio-dot{border-color:var(--red);background:var(--red);box-shadow:inset 0 0 0 3px #fff}
+.choice .txt{min-width:0}
+.choice b{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:650;line-height:1.4}
+.choice span{display:block;font-size:9px;color:var(--muted);line-height:1.5;margin-top:2px}
+.choice .fast{font-size:8px;font-weight:600;color:var(--red-text);background:var(--red-soft);border:1px solid var(--red-border);border-radius:4px;padding:0 4px;line-height:14px}
+
+.money-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.money-wrap{display:flex;align-items:center;border:1px solid #d9d3cc;border-radius:8px;background:#fff;padding:0 12px;height:48px;width:270px;max-width:100%}
+.money-wrap:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.money-wrap.invalid{border-color:#e58a8a;background:#fffafa}
+.money-wrap .cur{font-size:15px;color:var(--muted);flex:none}
+.money-wrap input{border:0;outline:0;font:inherit;font-size:22px;font-weight:650;letter-spacing:-.01em;width:100%;padding:0 7px;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
+.money-wrap .unit{font-size:10px;color:var(--muted);flex:none}
+.money-wrap.disabled{background:#f6f3f0;border-color:#e3ddd7}
+.money-wrap.disabled input{color:var(--muted)}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.qbtn{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:9.5px;color:#5f5851;cursor:pointer;font-variant-numeric:tabular-nums}
+.qbtn:hover{border-color:var(--red-border);color:var(--red-text)}
+.qbtn.on{border-color:var(--red-border);background:var(--red-soft);color:var(--red-text)}
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fbf9f7}
+.cmp{padding:8px 12px;min-width:0}
+.cmp+.cmp{border-left:1px solid var(--line)}
+.cmp span{font-size:9px;color:var(--muted);display:block}
+.cmp b{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.01em;display:block;margin-top:1px}
+.cmp b.neg{color:#b30000}
+.cmp b.pos{color:var(--ok)}
+.cmp em{font-style:normal;font-size:8.5px;color:var(--muted);display:block;margin-top:1px}
+
+.done-banner{display:flex;align-items:flex-start;gap:10px;border:1px solid #b8e6c9;background:#f0fbf4;border-radius:8px;padding:11px 13px;flex-wrap:wrap}
+.done-banner>.ic{color:#0d8a4e;width:17px;height:17px;margin-top:1px}
+.done-banner .txt{flex:1;min-width:220px}
+.done-banner b{font-size:11px;display:block;line-height:1.5}
+.done-banner span{font-size:9.5px;color:#3f6b51;display:block;line-height:1.55;margin-top:1px}
+.done-banner .actions{display:flex;gap:7px;flex-wrap:wrap;align-self:center}
+.done-banner .btn{height:30px;font-size:10px}
+
+.form-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #f1ede9;background:#fffdfb}
+.form-foot .note{font-size:9px;color:var(--muted);line-height:1.5}
+.form-foot .spacer{margin-left:auto}
+
+.rail{display:flex;flex-direction:column;gap:12px;position:sticky;top:84px}
+.rsec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:650;margin-bottom:8px}
+.rhead .n{font-size:9px;color:var(--muted);font-weight:500}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:10px;padding:4px 0;line-height:1.5}
+.kv span{color:var(--muted);flex:none}
+.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.kv b.mono{font-variant-numeric:tabular-nums}
+.kv b.warn{color:#a15c00}
+.rail-note{font-size:9px;color:var(--muted);line-height:1.6;padding-top:9px;margin-top:5px;border-top:1px dashed #eae5e0}
+.impact{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed #f0ebe6;font-size:9.5px;line-height:1.5}
+.impact:last-child{border-bottom:0;padding-bottom:0}
+.impact .ic{width:12px;height:12px;color:var(--red);flex:none;margin-top:2px}
+.impact b{display:block;font-size:10px;font-weight:600}
+.impact span{display:block;color:var(--muted);font-size:9px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#241e1a;color:#f7f2ec;border-radius:9px;padding:10px 16px;font-size:11px;box-shadow:0 12px 30px rgba(30,20,15,.24);display:flex;align-items:center;gap:8px;z-index:80;max-width:calc(100vw - 32px)}
+.toast .ic{width:14px;height:14px;color:#7ee3a5;flex:none}
+
+@media(max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 316px}
+  .topsearch{width:230px}
+  .topdate{display:none}
+}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rail .rsec:last-child{grid-column:1/-1}
+}
+@media(max-width:900px){
+  .aside{display:none}
+  .main{padding:18px}
+  .topbar{padding:0 18px}
+  .who .who-t{display:none}
+}
+@media(max-width:640px){
+  .main{padding:14px}
+  .topbar{height:auto;padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .topsearch{width:100%;order:3;margin-left:0}
+  .top-actions{margin-left:auto}
+  .form-grid,.choice-grid{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr}
+  .cmp+.cmp{border-left:0;border-top:1px solid var(--line)}
+  .rail{grid-template-columns:1fr}
+  .rail .rsec:last-child{grid-column:auto}
+  .head-actions{width:100%}
+  h1{font-size:21px}
+  .money-wrap{width:100%}
+  .form-foot .spacer{display:none}
+  .form-foot .btn{flex:1;justify-content:center}
+}
+</style>
+</helmet>
+<div class="page">
+  <aside class="aside">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div>
+        <b>间客权证</b>
+        <span>房屋交易按揭订单管理</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-label">工作台</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        数据总览
+      </a>
+      <div class="nav-label">业务管理</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5L4 9Z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>
+        商户管理
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9"/><path d="M3 20h18"/></svg>
+        银行与机构
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg>
+        产品与返点
+      </a>
+      <div class="nav-label">订单作业</div>
+      <a href="Main.dc.html" class="active" aria-current="page">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        按揭订单
+        <span class="count">18</span>
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+        预约与派单
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        合同审批
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h9"/><path d="M16 13h3"/></svg>
+        放款与回款
+      </a>
+      <div class="nav-label">财务与绩效</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg>
+        财务订单
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-2-2.2-3.5-5-3.5S7 5.5 7 7.5s2 2.8 5 3.5 5 1.5 5 3.5-2.2 3.5-5 3.5-5-1.5-5-3.5"/></svg>
+        绩效与佣金
+      </a>
+      <div class="nav-label">系统</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5"/></svg>
+        账号管理
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12c0-.4 0-.8-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3H9.8l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
+        系统设置
+      </a>
+    </nav>
+    <div class="aside-foot">
+      <span>版本 V0.2</span>
+      <span>数据口径 · 2026-12</span>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="crumb">
+        <span>订单管理</span><span class="sep">/</span><span>按揭订单</span><span class="sep">/</span><b>JK202612004 · 登记审批</b>
+      </div>
+      <div class="topdate">2026 年 12 月 5 日 · 周六</div>
+      <div class="topsearch">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input type="search" placeholder="搜索订单编号 / 主贷人 / 门店" aria-label="搜索订单">
+      </div>
+      <div class="top-actions">
+        <button type="button" class="iconbtn" aria-label="通知" onClick="{{ onBell }}">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="who">
+          <span class="avatar">唐</span>
+          <div class="who-t"><b>唐思远</b><span>跟单人 · 上海</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div>
+        <a class="back" href="OrderDetail.dc.html">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          返回订单 JK202612004
+        </a>
+        <div class="head">
+          <div>
+            <div class="eyebrow">APPROVAL · 贷款合同审批</div>
+            <h1>
+              登记审批通过
+              <span class="pill {{ statusCls }}">{{ statusLabel }}</span>
+              <span class="pill grey">JK202612004</span>
+            </h1>
+            <p class="lede">线下与银行确认审批结果后，登记实际审批金额与放款条件。提交后订单进入业务确认，由报单人复核金额、条件与成本。</p>
+            <div class="meta">
+              <span>主贷人 <b>赵*阳</b></span><span class="dot">·</span>
+              <span>签单机构 <b>中国银行浦东分行</b></span><span class="dot">·</span>
+              <span>跟单人 <b>唐思远</b></span><span class="dot">·</span>
+              <span>签单 <b>12-03</b></span>
+            </div>
+          </div>
+          <div class="head-actions">
+            <a class="btn" href="OrderDetail.dc.html">查看订单详情</a>
+            <a class="btn" href="SignConfirm.dc.html">签单信息</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="steps" aria-label="订单进度">
+        <div class="step done"><span class="num">1</span><div class="t"><b>报单</b><span>12-01 09:12</span></div></div>
+        <div class="step done"><span class="num">2</span><div class="t"><b>派单</b><span>12-02 15:20</span></div></div>
+        <div class="step done"><span class="num">3</span><div class="t"><b>签单确认</b><span>12-03 14:30</span></div></div>
+        <div class="step {{ step4Cls }}"><span class="num">4</span><div class="t"><b>贷款合同审批</b><span>{{ step4Sub }}</span></div></div>
+        <div class="step todo"><span class="num">5</span><div class="t"><b>放款</b><span>待登记</span></div></div>
+        <div class="step todo"><span class="num">6</span><div class="t"><b>完结归档</b><span>待处理</span></div></div>
+      </div>
+
+      <div class="layout">
+        <div class="col">
+          <section class="panel">
+            <div class="sec">
+              <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+                <div class="done-banner" role="status">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+                  <div class="txt">
+                    <b>审批结果已登记 · 等待报单人复核</b>
+                    <span>订单状态更新为「贷款合同审批通过」；已通知沈嘉禾复核实际金额、放款条件与成本。放款登记不受影响。</span>
+                  </div>
+                  <div class="actions">
+                    <a class="btn" href="OrderDetail.dc.html">查看订单</a>
+                    <a class="btn primary" href="Disbursement.dc.html">登记放款 →</a>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div class="sec-h"><span class="idx">1</span>审批结果 <span class="n">银行批复为准</span></div>
+              <div class="choice-grid" role="group" aria-label="审批结果">
+                <button type="button" class="choice {{ passCls }}" aria-pressed="{{ isPass }}" onClick="{{ onPass }}">
+                  <span class="radio-dot"></span>
+                  <span class="txt">
+                    <b>审批通过 <span class="fast">常规</span></b>
+                    <span>银行已出具批复，继续登记实际金额与放款条件</span>
+                  </span>
+                </button>
+                <button type="button" class="choice {{ failCls }}" aria-pressed="{{ isFail }}" onClick="{{ onFail }}">
+                  <span class="radio-dot"></span>
+                  <span class="txt">
+                    <b>审批未通过</b>
+                    <span>订单保留；实际金额按 0 登记，可补充原因或申请改派</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label class="label" for="approveDate">审批通过日期<span class="req">*</span></label>
+                  <input class="input {{ dateCls }}" id="approveDate" type="date" value="{{ date }}" onChange="{{ onDate }}">
+                  <sc-if value="{{ errors.date }}" hint-placeholder-val="{{ false }}">
+                    <span class="err">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                      {{ errors.date }}
+                    </span>
+                  </sc-if>
+                </div>
+                <div class="field">
+                  <label class="label" for="approveBank">再次确认审批通过银行<span class="req">*</span></label>
+                  <select class="select {{ bankCls }}" id="approveBank" value="{{ bank }}" onChange="{{ onBank }}">
+                    <option value="中国银行浦东分行">中国银行浦东分行</option>
+                    <option value="中国银行徐汇支行">中国银行徐汇支行</option>
+                    <option value="中信银行静安支行">中信银行静安支行</option>
+                    <option value="招商银行上海分行营业部">招商银行上海分行营业部</option>
+                  </select>
+                  <sc-if value="{{ errors.bank }}" hint-placeholder-val="{{ false }}">
+                    <span class="err">
+                      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                      {{ errors.bank }}
+                    </span>
+                  </sc-if>
+                </div>
+              </div>
+              <div class="hint">与银行再次核实后填写；该银行将作为放款前最终确认的签单机构，后续变更需走改派审批。</div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-h"><span class="idx">2</span>实际审批金额 <span class="n">决定返点测算与回款</span></div>
+              <sc-if value="{{ isPass }}" hint-placeholder-val="{{ true }}">
+                <div class="money-row">
+                  <div class="money-wrap {{ amountCls }}">
+                    <span class="cur">¥</span>
+                    <input type="text" inputmode="decimal" value="{{ amount }}" aria-label="实际审批金额（万元）" onChange="{{ onAmount }}">
+                    <span class="unit">万元</span>
+                  </div>
+                  <div class="quick" role="group" aria-label="快速填入">
+                    <button type="button" class="qbtn {{ q900Cls }}" onClick="{{ onQuick900 }}">900</button>
+                    <button type="button" class="qbtn {{ q950Cls }}" onClick="{{ onQuick950 }}">950</button>
+                    <button type="button" class="qbtn {{ q980Cls }}" onClick="{{ onQuick980 }}">980</button>
+                  </div>
+                </div>
+                <sc-if value="{{ errors.amount }}" hint-placeholder-val="{{ false }}">
+                  <span class="err">
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                    {{ errors.amount }}
+                  </span>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{ isFail }}" hint-placeholder-val="{{ false }}">
+                <div class="money-wrap disabled">
+                  <span class="cur">¥</span>
+                  <input type="text" value="0" readonly aria-label="实际审批金额（万元）">
+                  <span class="unit">万元</span>
+                </div>
+                <div class="hint">审批未通过时按 0 登记，不影响订单保留；如银行后续复议通过，可重新登记。</div>
+              </sc-if>
+              <div class="compare">
+                <div class="cmp"><span>申请金额</span><b>980 万</b><em>合同价 1,280 万 · 首付 23%</em></div>
+                <div class="cmp"><span>实际审批</span><b>{{ actualText }} 万</b><em>银行批复金额</em></div>
+                <div class="cmp"><span>差额</span><b class="{{ diffCls }}">{{ diffText }} 万</b><em>{{ diffPctText }} · 较申请金额</em></div>
+              </div>
+              <div class="hint">后续返点、回款与财务订单均以实际审批金额为基数；与申请金额不一致时，请在备注中说明原因。</div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-h"><span class="idx">3</span>放款条件 <span class="n">同步至销售端</span></div>
+              <div class="choice-grid" role="group" aria-label="放款条件">
+                <button type="button" class="choice {{ condReceiptCls }}" aria-pressed="{{ isReceipt }}" onClick="{{ onReceipt }}">
+                  <span class="radio-dot"></span>
+                  <span class="txt">
+                    <b>收件收据放款</b>
+                    <span>凭不动产登记收件收据放款，放款后补齐他项权证</span>
+                  </span>
+                </button>
+                <button type="button" class="choice {{ condCertCls }}" aria-pressed="{{ isCert }}" onClick="{{ onCert }}">
+                  <span class="radio-dot"></span>
+                  <span class="txt">
+                    <b>新产证放款</b>
+                    <span>新产证出证后放款，需在放款前核验证书编号</span>
+                  </span>
+                </button>
+              </div>
+              <div class="hint">放款条件将同步到销售端与财务订单；实际放款时需再次核对是否满足所选条件。</div>
+            </div>
+
+            <div class="sec">
+              <div class="sec-h"><span class="idx">4</span>备注 <span class="n">选填</span></div>
+              <label class="label" for="approveNote">审批补充说明</label>
+              <textarea class="textarea" id="approveNote" placeholder="如：实际审批 900 万，差额 80 万因客户收入流水不足；放款前需补收件收据编号。" onChange="{{ onNote }}"></textarea>
+              <div class="hint">备注仅后台与销售端可见，不会同步给银行；敏感信息请勿填写。</div>
+            </div>
+
+            <div class="form-foot">
+              <span class="note">提交后不可直接修改；如需更正，请在订单详情发起更正申请。</span>
+              <div class="spacer"></div>
+              <button type="button" class="btn" onClick="{{ onSave }}">保存草稿</button>
+              <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="btn primary lg" onClick="{{ onSubmit }}">提交审批结果</button>
+              </sc-if>
+              <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+                <button type="button" class="btn" onClick="{{ onEdit }}">更正登记</button>
+                <a class="btn primary" href="Disbursement.dc.html">去登记放款</a>
+              </sc-if>
+            </div>
+          </section>
+        </div>
+
+        <aside class="rail" aria-label="审批侧栏">
+          <div class="rsec">
+            <div class="rhead">订单摘要 <span class="n">已锁定</span></div>
+            <div class="kv"><span>订单编号</span><b class="mono">JK202612004</b></div>
+            <div class="kv"><span>主贷人</span><b>赵*阳 · 二套</b></div>
+            <div class="kv"><span>签单机构</span><b>中国银行浦东分行</b></div>
+            <div class="kv"><span>申请金额</span><b class="mono">980 万</b></div>
+            <div class="kv"><span>签单日期</span><b class="mono">12-03 14:30</b></div>
+            <div class="kv"><span>跟单人</span><b>唐思远</b></div>
+            <div class="kv"><span>业务确认</span><b class="{{ confirmKvCls }}">{{ confirmState }}</b></div>
+          </div>
+
+          <div class="rsec">
+            <div class="rhead">提交后影响</div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <div><b>订单状态</b><span>更新为「贷款合同审批通过」</span></div>
+            </div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+              <div><b>通知报单人</b><span>沈嘉禾复核金额、条件与成本</span></div>
+            </div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M16 13h3"/></svg>
+              <div><b>放款登记</b><span>不依赖业务确认，可继续办理</span></div>
+            </div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <div><b>归档与结算</b><span>业务确认完成后开放</span></div>
+            </div>
+          </div>
+
+          <div class="rsec">
+            <div class="rhead">政策与返点 <span class="n">快照</span></div>
+            <div class="kv"><span>政策版本</span><b>2026-12 · V3</b></div>
+            <div class="kv"><span>给销售政策</span><b class="mono">0.10%</b></div>
+            <div class="kv"><span>测算基数</span><b class="mono">{{ actualText }} 万</b></div>
+            <div class="kv"><span>预计返点</span><b class="mono">{{ feeText }} 元</b></div>
+            <div class="rail-note">返点按实际审批金额测算，最终以回款到账与结算单为准；政策版本在签单确认时已锁定，不随本次登记变化。</div>
+          </div>
+
+          <div class="rsec">
+            <div class="rhead">登记口径</div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+              <div><b>金额以批复为准</b><span>与申请金额的差额需在备注说明</span></div>
+            </div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+              <div><b>未通过不取消订单</b><span>可保留、改派或由销售发起取消</span></div>
+            </div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+              <div><b>金额单位</b><span>统一为万元，最多两位小数</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+    {{ toast }}
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      result: 'pass',
+      condition: 'receipt',
+      date: '2026-12-04',
+      bank: '中国银行浦东分行',
+      amount: '900',
+      submitted: false,
+      errors: {},
+      toast: ''
+    };
+  }
+
+  flash(msg) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: msg });
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 2500);
+  }
+
+  renderVals() {
+    const st = this.state;
+    const isPass = st.result === 'pass';
+    const isFail = !isPass;
+    const isReceipt = st.condition === 'receipt';
+    const isCert = !isReceipt;
+    const actual = isFail ? 0 : (Number(st.amount) || 0);
+    const diff = actual - 980;
+    const diffPct = (diff / 980) * 100;
+    const fee = actual * 10;
+    const errors = st.errors || {};
+    const dateCls = errors.date ? 'invalid' : '';
+    const bankCls = errors.bank ? 'invalid' : '';
+    const amountCls = errors.amount ? 'invalid' : '';
+    const q900Cls = st.amount === '900' ? 'on' : '';
+    const q950Cls = st.amount === '950' ? 'on' : '';
+    const q980Cls = st.amount === '980' ? 'on' : '';
+    const confirmKvCls = st.submitted ? 'warn' : '';
+
+    return {
+      isPass,
+      isFail,
+      isReceipt,
+      isCert,
+      submitted: st.submitted,
+      notSubmitted: !st.submitted,
+      confirmState: st.submitted ? '待确认 · 沈嘉禾' : '待提交',
+      statusCls: st.submitted ? 'green' : 'amber',
+      statusLabel: st.submitted ? '审批已登记 · 待业务确认' : '待登记审批',
+      step4Cls: st.submitted ? 'done' : 'on',
+      step4Sub: st.submitted ? '12-04 · 实际 ' + actual + ' 万' : '登记中',
+      passCls: isPass ? 'sel' : '',
+      failCls: isFail ? 'sel' : '',
+      condReceiptCls: isReceipt ? 'sel' : '',
+      condCertCls: isCert ? 'sel' : '',
+      date: st.date,
+      bank: st.bank,
+      amount: st.amount,
+      actualText: actual.toLocaleString('zh-CN'),
+      diffText: (diff > 0 ? '+' : '') + diff.toLocaleString('zh-CN'),
+      diffCls: diff < 0 ? 'neg' : (diff > 0 ? 'pos' : ''),
+      diffPctText: (diff > 0 ? '+' : '') + diffPct.toFixed(1) + '%',
+      feeText: fee.toLocaleString('zh-CN'),
+      errors,
+      toast: st.toast,
+      dateCls,
+      bankCls,
+      amountCls,
+      q900Cls,
+      q950Cls,
+      q980Cls,
+      confirmKvCls,
+
+      onPass: () => this.setState({
+        result: 'pass',
+        amount: st.amount === '0' ? '900' : st.amount,
+        errors: {},
+        submitted: false
+      }),
+      onFail: () => this.setState({ result: 'fail', amount: '0', errors: {}, submitted: false }),
+      onReceipt: () => this.setState({ condition: 'receipt' }),
+      onCert: () => this.setState({ condition: 'cert' }),
+      onDate: (e) => this.setState({ date: e.target.value, errors: Object.assign({}, st.errors, { date: '' }), submitted: false }),
+      onBank: (e) => this.setState({ bank: e.target.value, errors: Object.assign({}, st.errors, { bank: '' }), submitted: false }),
+      onAmount: (e) => this.setState({ amount: e.target.value, errors: Object.assign({}, st.errors, { amount: '' }), submitted: false }),
+      onNote: () => {},
+      onQuick900: () => this.setState({ amount: '900', errors: Object.assign({}, st.errors, { amount: '' }) }),
+      onQuick950: () => this.setState({ amount: '950', errors: Object.assign({}, st.errors, { amount: '' }) }),
+      onQuick980: () => this.setState({ amount: '980', errors: Object.assign({}, st.errors, { amount: '' }) }),
+      onBell: () => this.flash('3 条新通知：2 笔待业务确认 · 1 笔放款到账'),
+      onSave: () => this.flash('审批登记草稿已保存'),
+      onEdit: () => this.setState({ submitted: false, toast: '已解锁编辑，修改后需重新提交' }),
+      onSubmit: () => {
+        const errs = {};
+        if (!st.date) errs.date = '请选择审批通过日期';
+        if (!st.bank) errs.bank = '请选择再次确认的银行';
+        if (isPass) {
+          const n = Number(st.amount);
+          if (!st.amount || Number.isNaN(n)) errs.amount = '请填写实际审批金额';
+          else if (n <= 0) errs.amount = '审批通过时金额需大于 0';
+        }
+        if (Object.keys(errs).length) {
+          this.setState({ errors: errs });
+          this.flash('请检查必填项');
+          return;
+        }
+        this.setState({ submitted: true, errors: {}, toast: '审批结果已登记，已通知沈嘉禾复核' });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

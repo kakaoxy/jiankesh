@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按揭订单 · 签单确认</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{
+  --bg:#fcfaf7;--ink:#423d38;--muted:#797067;--line:#e3e0dd;--red:#cc0000;--red-dark:#8f0000;
+  --red-text:#990000;--red-soft:#fff1f1;--red-soft2:#fff7f6;--red-border:#f5b5b5;--ok:#016630;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:hover{color:var(--red-text)}
+button{font:inherit;color:inherit}
+.page{display:flex;flex-wrap:wrap;min-height:100vh;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Noto Sans SC',sans-serif;font-size:12px;line-height:1.55}
+
+.aside{width:256px;flex:0 0 256px;background:rgba(23,18,16,.94);color:#f4efe9;padding:18px 14px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
+.brand img{width:32px;height:32px;border-radius:8px;background:#fff;object-fit:contain;flex:none}
+.brand b{display:block;font-size:13px;letter-spacing:.02em;line-height:1.3}
+.brand span{display:block;font-size:9px;color:rgba(244,239,233,.5);letter-spacing:.03em;margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:9px;letter-spacing:.16em;color:rgba(244,239,233,.34);padding:11px 10px 4px}
+.nav a{display:flex;align-items:center;gap:9px;min-height:34px;padding:0 10px;border-radius:7px;color:rgba(244,239,233,.72);text-decoration:none;font-size:12px;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:rgba(204,0,0,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,181,.16)}
+.nav .count{margin-left:auto;font-size:9px;color:rgba(255,255,255,.78);background:rgba(204,0,0,.5);padding:0 6px;border-radius:999px;line-height:16px}
+.ic{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.aside-foot{margin-top:auto;font-size:9px;color:rgba(244,239,233,.36);padding:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;line-height:1.5}
+.content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+
+.topbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 32px;background:rgba(252,250,247,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.crumb{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .sep{color:#c8c1b9}
+.topdate{font-size:10px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.topsearch{margin-left:auto;position:relative;width:300px;flex:none}
+.topsearch .ic{position:absolute;left:11px;top:10px;width:14px;height:14px;color:var(--muted)}
+.topsearch input{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 10px 0 32px;font-size:11px;color:var(--ink);outline:none}
+.topsearch input::placeholder{color:#a49b93}
+.topsearch input:focus{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative}
+.iconbtn:hover{color:var(--red);border-color:var(--red-border)}
+.iconbtn .dot{position:absolute;top:8px;right:8px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.who{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--line)}
+.who .avatar{width:30px;height:30px;border-radius:50%;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;font-size:11px;font-weight:650;border:1px solid var(--red-border);flex:none}
+.who b{display:block;font-size:11px;line-height:1.3}
+.who span{display:block;font-size:9px;color:var(--muted)}
+.main{width:100%;max-width:1400px;margin:0 auto;padding:20px 32px 40px;display:flex;flex-direction:column;gap:15px}
+
+.back{font-size:10px;color:var(--muted);text-decoration:none;display:inline-flex;gap:5px;align-items:center;margin-bottom:6px}
+.back:hover{color:var(--red-text)}
+.back .ic{width:12px;height:12px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--red);font-weight:600;margin-bottom:6px}
+h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lede{margin:7px 0 0;font-size:11px;color:var(--muted);max-width:760px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:10px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.meta .dot{color:#c8c1b9}
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:10px;font-weight:600;white-space:nowrap}
+.pill::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor}
+.pill.blue{background:#eaf2ff;color:#1246a8;border:1px solid #cbdffb}
+.pill.green{background:#e7f8ec;color:var(--ok);border:1px solid #b8e6c9}
+
+.btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:11px;font-weight:550;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#cfc7bf;color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark);border-color:var(--red-dark);color:#fff}
+.btn.lg{height:36px;padding:0 15px}
+.btn .ic{width:14px;height:14px}
+
+.steps{display:flex;align-items:stretch;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;overflow-x:auto}
+.step{display:flex;align-items:center;gap:8px;flex:1 0 auto;min-width:150px;padding:2px 0}
+.step .num{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:9px;display:grid;place-items:center;color:var(--muted);background:#fff;flex:none;font-variant-numeric:tabular-nums}
+.step .t b{display:block;font-size:10px;font-weight:600;white-space:nowrap;line-height:1.4}
+.step .t span{display:block;font-size:8.5px;color:var(--muted);white-space:nowrap}
+.step.done .num{background:var(--red-soft);border-color:var(--red-border);color:var(--red-text)}
+.step.on .num{background:var(--red);border-color:var(--red);color:#fff}
+.step.on .t b{color:var(--red-text)}
+.step.todo{opacity:.72}
+.step:after{content:"";height:1px;background:var(--line);flex:1;margin:0 10px;min-width:12px}
+.step:last-child:after{display:none}
+
+.banner{display:flex;align-items:center;gap:10px;border-radius:10px;padding:11px 14px;font-size:11px;flex-wrap:wrap}
+.banner.ok{background:#edf9f1;border:1px solid #b8e6c9;color:#0b5130}
+.banner.ok>.ic{color:#0d8a4e;width:16px;height:16px}
+.banner b{font-weight:650}
+.banner .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.01em}
+.banner .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.banner .btn{height:30px;font-size:10px}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #f1ede9;flex-wrap:wrap}
+.panel-title{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.panel-title .n{font-size:9px;font-weight:500;color:var(--muted)}
+.sec{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.sec+.sec{border-top:1px solid #f1ede9}
+.sec-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;flex-wrap:wrap}
+.idx{width:18px;height:18px;border-radius:5px;background:var(--red-soft);color:var(--red-text);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:650;flex:none}
+.sec-h .n{font-size:9.5px;color:var(--muted);font-weight:500;margin-left:auto}
+.sec-h .hint{margin-left:auto;font-size:9px}
+
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.label{font-size:10px;color:#5c544c;font-weight:550;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.label .req{color:var(--red)}
+.label .opt{font-size:9px;color:var(--muted);font-weight:400}
+.hint{font-size:9.5px;color:var(--muted);line-height:1.55}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.input{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 10px;font-size:11px;color:var(--ink);outline:none}
+.input:focus{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.input[readonly]{background:#f8f5f2;color:#5f5851;border-color:#ece7e2}
+.input.err{border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.08)}
+.textarea{width:100%;min-height:54px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:8px 10px;font-size:11px;color:var(--ink);outline:none;resize:vertical;font-family:inherit;line-height:1.6}
+.textarea:focus{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.textarea.err{border-color:#d92d20}
+.selectwrap{position:relative;display:block}
+.selectwrap .ic{position:absolute;right:9px;top:9px;width:13px;height:13px;color:var(--muted);pointer-events:none}
+select.input{appearance:none;padding-right:28px;cursor:pointer}
+.req{color:var(--red)}
+.tag{font-size:8.5px;line-height:15px;padding:0 5px;border-radius:4px;font-weight:600;color:var(--red-text);background:var(--red-soft);border:1px solid var(--red-border);white-space:nowrap;flex:none}
+.errmsg{font-size:9px;color:#b30000;display:flex;align-items:center;gap:4px}
+.errmsg .ic{width:11px;height:11px}
+.counter{align-self:flex-end;font-size:9px;color:var(--muted)}
+
+.clientcard{background:#fbf9f7;border:1px solid #efeae6;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.client-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.client-top b{font-size:12px;font-weight:650}
+.client-top .right{margin-left:auto;font-size:9px;color:var(--ok);display:flex;align-items:center;gap:4px}
+.client-top .right .ic{width:12px;height:12px}
+.client-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px}
+.client-grid span{font-size:9px;color:var(--muted);display:block}
+.client-grid b{font-size:10px;font-weight:550;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clientcard .hint{border-top:1px dashed #e3ddd7;padding-top:7px}
+
+.bankcard{display:flex;align-items:flex-start;gap:11px;border:1px solid #efeae6;background:#fbf9f7;border-radius:8px;padding:12px 14px}
+.banklogo{width:34px;height:34px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--red-text);font-weight:650;font-size:11px;flex:none}
+.bankcard .grow{min-width:0;flex:1}
+.bankcard b{font-size:11.5px;font-weight:650;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.bankcard .full{font-size:9px;color:var(--muted);margin-top:2px}
+.bankcard .tag{font-size:8.5px;line-height:15px;padding:0 5px;border-radius:4px;font-weight:600;color:var(--red-text);background:var(--red-soft);border:1px solid var(--red-border)}
+.bankcard .linkbtn{align-self:center;margin-left:8px}
+
+.segs{display:flex;gap:6px;flex-wrap:wrap}
+.seg{height:32px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:10.5px;color:#5c544c;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg:hover{border-color:var(--red-border)}
+.seg.on{border-color:var(--red-border);background:var(--red-soft);color:var(--red-text);font-weight:600}
+.seg .ic{width:12px;height:12px}
+.seg .dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+
+.input-group{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:#fff;height:34px;padding-right:9px}
+.input-group:focus-within{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.input-group input{border:0;flex:1;height:32px;padding:0 10px;outline:none;font-size:11px;color:var(--ink);background:transparent;min-width:0}
+.input-group span{font-size:9.5px;color:var(--muted);flex:none}
+.input-group.err{border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.08)}
+.nocard{background:#f8f5f2;border:1px dashed #d8d1ca;border-radius:7px;padding:9px 11px;font-size:9.5px;color:var(--muted);line-height:1.6}
+
+.form-foot{display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid var(--line);background:#fffdfb;flex-wrap:wrap}
+.form-foot .hint{flex:1 1 260px;max-width:440px}
+.form-foot .actions{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;align-items:center}
+
+.rail{display:flex;flex-direction:column;gap:12px;position:sticky;top:84px}
+.rsec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.rhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:650;margin-bottom:9px}
+.rhead .n{font-size:9px;color:var(--muted);font-weight:500}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:10px;padding:4px 0;line-height:1.5}
+.kv span{color:var(--muted);flex:none}
+.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.kv b.mono{font-variant-numeric:tabular-nums}
+.rail-note{font-size:9px;color:var(--muted);line-height:1.6;padding-top:9px;margin-top:5px;border-top:1px dashed #eae5e0}
+.numcard{border:1px dashed var(--red-border);background:var(--red-soft2);border-radius:10px;padding:12px 14px}
+.numcard .lab{font-size:9px;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.numcard .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:650;letter-spacing:.01em;color:var(--red-text);margin:5px 0 2px}
+.numcard .hint{font-size:9px;color:var(--muted);line-height:1.55}
+.numcard.ok{background:#edf9f1;border:1px solid #9fd9b5}
+.numcard.ok .num{color:#0b6b3a}
+.check-row{display:flex;align-items:flex-start;gap:8px;font-size:10px;padding:5px 0}
+.check-row .tick{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;flex:none;background:#edf9f1;color:#0b6b3a;margin-top:1px}
+.check-row .tick .ic{width:10px;height:10px;stroke-width:2.2}
+.check-row.warn .tick{background:#fffbef;color:#a15c00}
+.check-row .t b{font-weight:600;display:block;font-size:10px;line-height:1.5}
+.check-row .t span{font-size:9px;color:var(--muted);display:block;line-height:1.5}
+.linkbtn{border:0;background:none;padding:0;font-size:9.5px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.linkbtn:hover{color:var(--red-text)}
+
+.overlay{position:fixed;inset:0;background:rgba(35,27,22,.46);backdrop-filter:blur(2px);z-index:70;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{width:470px;max-width:100%;background:#fff;border-radius:12px;border:1px solid #e8e2dc;box-shadow:0 24px 80px rgba(30,20,15,.32);overflow:hidden}
+.modal-head{padding:15px 18px;border-bottom:1px solid #f1ede9;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}
+.modal-head .ic{color:var(--red);width:16px;height:16px}
+.modal-body{padding:15px 18px;display:flex;flex-direction:column;gap:10px}
+.modal-body .rowline{display:flex;justify-content:space-between;gap:12px;font-size:10.5px;padding:3px 0}
+.modal-body .rowline span{color:var(--muted)}
+.modal-body .rowline b{font-weight:600;text-align:right}
+.modal-body .rowline b.num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--red-text)}
+.modal-warn{display:flex;gap:8px;align-items:flex-start;background:var(--red-soft);border:1px solid var(--red-border);border-radius:7px;padding:9px 10px;font-size:9.5px;color:#7a1d1d;line-height:1.6;margin-top:2px}
+.modal-warn .ic{width:13px;height:13px;color:var(--red);flex:none;margin-top:1px}
+.modal-foot{padding:11px 18px;border-top:1px solid #f1ede9;display:flex;justify-content:flex-end;gap:8px;background:#fffdfb}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#241e1a;color:#f7f2ec;border-radius:9px;padding:10px 16px;font-size:11px;box-shadow:0 12px 30px rgba(30,20,15,.24);display:flex;align-items:center;gap:8px;z-index:80;max-width:calc(100vw - 32px)}
+.toast .ic{width:14px;height:14px;color:#7ee3a5;flex:none}
+
+@media(max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr) 316px}
+  .client-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topsearch{width:230px}
+  .topdate{display:none}
+}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .rail{position:static;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+}
+@media(max-width:900px){
+  .aside{display:none}
+  .main{padding:18px}
+  .topbar{padding:0 18px}
+  .who .who-t{display:none}
+}
+@media(max-width:640px){
+  .main{padding:14px}
+  .topbar{height:auto;padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .topsearch{width:100%;order:3;margin-left:0}
+  .top-actions{margin-left:auto}
+  .grid3,.grid2{grid-template-columns:1fr}
+  .client-grid{grid-template-columns:1fr 1fr}
+  .rail{grid-template-columns:1fr}
+  .form-foot .actions{margin-left:0;width:100%}
+  .form-foot .actions .btn{flex:1;justify-content:center}
+  h1{font-size:22px}
+}
+</style>
+</helmet>
+<div class="page">
+  <aside class="aside">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div>
+        <b>间客权证</b>
+        <span>房屋交易按揭订单管理</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-label">工作台</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        数据总览
+      </a>
+      <div class="nav-label">业务管理</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5L4 9Z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>
+        商户管理
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9"/><path d="M3 20h18"/></svg>
+        银行与机构
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg>
+        产品与返点
+      </a>
+      <div class="nav-label">订单作业</div>
+      <a href="Main.dc.html" class="active" aria-current="page">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        按揭订单
+        <span class="count">18</span>
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+        预约与派单
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        合同审批
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h9"/><path d="M16 13h3"/></svg>
+        放款与回款
+      </a>
+      <div class="nav-label">财务与绩效</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg>
+        财务订单
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-2-2.2-3.5-5-3.5S7 5.5 7 7.5s2 2.8 5 3.5 5 1.5 5 3.5-2.2 3.5-5 3.5-5-1.5-5-3.5"/></svg>
+        绩效与佣金
+      </a>
+      <div class="nav-label">系统</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5"/></svg>
+        账号管理
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12c0-.4 0-.8-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3H9.8l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
+        系统设置
+      </a>
+    </nav>
+    <div class="aside-foot">
+      <span>版本 V0.2</span>
+      <span>数据口径 · 2026-12</span>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="crumb">
+        <span>订单管理</span><span class="sep">/</span><span>按揭订单</span><span class="sep">/</span><b>签单确认</b>
+      </div>
+      <div class="topdate">2026 年 12 月 5 日 · 周六</div>
+      <div class="topsearch">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input type="search" placeholder="搜索订单编号 / 主贷人 / 门店" aria-label="搜索订单">
+      </div>
+      <div class="top-actions">
+        <button type="button" class="iconbtn" aria-label="通知" onClick="{{ onBell }}">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="who">
+          <span class="avatar">陈</span>
+          <div class="who-t"><b>陈知行</b><span>跟单主管 · 上海</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div>
+        <a class="back" href="Main.dc.html">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          返回订单名册
+        </a>
+        <div class="head">
+          <div>
+            <div class="eyebrow">SIGNING · 签单确认</div>
+            <h1>签单确认 <span class="pill blue">待签单确认</span></h1>
+            <p class="lede">与银行线下确认签单后登记签单信息、监管情况与成本。提交即生成订单编号，并同步财务订单与政策快照。</p>
+            <div class="meta">
+              <span>预约单 <b>A-1046</b></span><span class="dot">·</span>
+              <span>报单人 <b>沈嘉禾</b>（大宁门店）</span><span class="dot">·</span>
+              <span>已分配 <b>中信银行静安支行</b></span><span class="dot">·</span>
+              <span>预约 <b>12-05 10:30</b></span>
+            </div>
+          </div>
+          <a class="btn" href="Dispatch.dc.html">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9"/><path d="M3 20h18"/></svg>
+            查看派单记录
+          </a>
+        </div>
+      </div>
+
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div class="banner ok">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          <span>签单确认已提交 · 订单编号 <b class="num">{{ orderNo }}</b>，订单已成立并进入「待登记审批」。财务订单与政策快照已生成。</span>
+          <div class="actions">
+            <a class="btn" href="Main.dc.html">返回名册</a>
+            <a class="btn primary" href="Approval.dc.html">下一步：登记审批通过 →</a>
+          </div>
+        </div>
+      </sc-if>
+
+      <div class="steps" aria-label="订单进度">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+          <div class="{{ s.cls }}">
+            <span class="num">{{ s.n }}</span>
+            <div class="t"><b>{{ s.title }}</b><span>{{ s.sub }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div class="layout">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">签单确认单 <span class="n">预约单 A-1046 · 吴*洁</span></div>
+            <span class="hint">带 <span class="req">*</span> 为必填 · 草稿已自动保存 11:32</span>
+          </div>
+
+          <section class="sec">
+            <div class="sec-h"><span class="idx">1</span>签单信息 <span class="hint">签单日期决定订单编号与政策版本</span></div>
+            <div class="grid3">
+              <div class="field">
+                <label class="label" for="signDate">签单日期 <span class="req">*</span></label>
+                <input class="input {{ dateCls }}" id="signDate" type="date" value="{{ signDate }}" onChange="{{ onSignDate }}">
+                <sc-if value="{{ errDate }}" hint-placeholder-val="{{ false }}"><span class="errmsg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>{{ errDate }}</span></sc-if>
+              </div>
+              <div class="field">
+                <label class="label" for="signTime">签单时间 <span class="req">*</span></label>
+                <input class="input {{ timeCls }}" id="signTime" type="time" value="{{ signTime }}" onChange="{{ onSignTime }}">
+              </div>
+              <div class="field">
+                <label class="label" for="merchant">商户 / 门店</label>
+                <input class="input" id="merchant" type="text" value="大宁门店" readonly>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="address">签单地址 <span class="req">*</span></label>
+              <input class="input {{ addressCls }}" id="address" type="text" value="{{ address }}" onChange="{{ onAddress }}" placeholder="填写实际签单地址">
+              <sc-if value="{{ errAddress }}" hint-placeholder-val="{{ false }}"><span class="errmsg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>{{ errAddress }}</span></sc-if>
+            </div>
+            <div class="grid3">
+              <div class="field"><span class="label">销售人</span><input class="input" type="text" value="沈嘉禾" readonly></div>
+              <div class="field"><span class="label">贷款方式</span><input class="input" type="text" value="组合贷" readonly></div>
+              <div class="field"><span class="label">套数</span><input class="input" type="text" value="首套" readonly></div>
+              <div class="field"><span class="label">合同价</span><input class="input" type="text" value="1,120 万" readonly></div>
+              <div class="field"><span class="label">申请金额</span><input class="input" type="text" value="860 万" readonly></div>
+              <div class="field"><span class="label">首付比例</span><input class="input" type="text" value="23%" readonly></div>
+            </div>
+            <span class="hint">以上报单信息来自预约单，签单确认环节不可修改；如需更正请退回报单人。</span>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h"><span class="idx">2</span>客户信息 <span class="hint">资料 5 / 5 已收 · 由报单人上传</span></div>
+            <div class="clientcard">
+              <div class="client-top">
+                <b>吴*洁</b><span class="tag">主贷人</span>
+                <span class="right"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>资料齐全</span>
+              </div>
+              <div class="client-grid">
+                <div><span>证件号码</span><b>310***********0628</b></div>
+                <div><span>婚姻状况</span><b>已婚</b></div>
+                <div><span>工作情况</span><b>企业主 · 自雇</b></div>
+                <div><span>联系手机</span><b>139****7712</b></div>
+              </div>
+              <div class="hint">含身份证、户口本、婚姻证明、收入证明、房产证复印件；缺失时无法提交签单确认。</div>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h"><span class="idx">3</span>签单机构 <span class="n">来自派单 · 机构全称仅后台可见</span></div>
+            <div class="bankcard">
+              <div class="banklogo">中信</div>
+              <div class="grow">
+                <b>中信银行 · 静安支行 <span class="tag">已分配</span></b>
+                <div class="full">中信银行股份有限公司上海静安支行</div>
+              </div>
+              <button type="button" class="linkbtn" onClick="{{ onReassign }}">改派</button>
+            </div>
+            <div class="grid3">
+              <div class="field"><span class="label">信贷员</span><input class="input" type="text" value="王敏" readonly></div>
+              <div class="field"><span class="label">信贷员电话</span><input class="input" type="text" value="021-6288 9901" readonly></div>
+              <div class="field"><span class="label">给销售政策</span><input class="input" type="text" value="标准政策 · 0.12%" readonly></div>
+              <div class="field"><span class="label">跟单人</span><input class="input" type="text" value="顾清和" readonly></div>
+              <div class="field"><span class="label">接待人</span><input class="input" type="text" value="顾清和" readonly></div>
+              <div class="field"><span class="label">派单时间</span><input class="input" type="text" value="12-02 15:20" readonly></div>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h"><span class="idx">4</span>监管情况 <span class="req" style="color:#cc0000;font-size:10px">*</span></div>
+            <div class="segs" role="radiogroup" aria-label="监管情况">
+              <sc-for list="{{ superviseOptions }}" as="s" hint-placeholder-count="3">
+                <button type="button" class="{{ s.cls }}" role="radio" aria-checked="{{ s.checked }}" onClick="{{ s.on }}">{{ s.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
+              <div class="grid2">
+                <div class="field">
+                  <label class="label" for="inst">监管机构 <span class="req">*</span></label>
+                  <div class="selectwrap">
+                    <select class="input {{ instCls }}" id="inst" value="{{ inst }}" onChange="{{ onInst }}" aria-label="监管机构">
+                      <option value="zhidi">置业担保</option>
+                      <option value="tongce">同策</option>
+                      <option value="other">其他机构</option>
+                    </select>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                  <sc-if value="{{ errInst }}" hint-placeholder-val="{{ false }}"><span class="errmsg">{{ errInst }}</span></sc-if>
+                </div>
+                <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+                  <div class="field">
+                    <label class="label" for="otherName">机构名称 <span class="req">*</span></label>
+                    <input class="input {{ otherCls }}" id="otherName" type="text" value="{{ otherName }}" onChange="{{ onOtherName }}" placeholder="填写监管机构全称">
+                  </div>
+                </sc-if>
+              </div>
+              <span class="hint">监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。</span>
+            </sc-if>
+            <sc-if value="{{ noSupervise }}" hint-placeholder-val="{{ false }}">
+              <span class="hint">不监管时合同不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。</span>
+            </sc-if>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h"><span class="idx">5</span>成本信息 <span class="n">计入财务订单「其他成本」</span></div>
+            <div class="segs" role="radiogroup" aria-label="是否有成本支出">
+              <sc-for list="{{ costOptions }}" as="c" hint-placeholder-count="2">
+                <button type="button" class="{{ c.cls }}" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.on }}">{{ c.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ hasCost }}" hint-placeholder-val="{{ true }}">
+              <div class="grid2">
+                <div class="field">
+                  <label class="label" for="costAmount">成本金额 <span class="req">*</span></label>
+                  <div class="input-group {{ costCls }}">
+                    <input id="costAmount" type="text" inputmode="numeric" value="{{ costAmount }}" onChange="{{ onCostAmount }}" placeholder="0">
+                    <span>元</span>
+                  </div>
+                  <sc-if value="{{ errCost }}" hint-placeholder-val="{{ false }}"><span class="errmsg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>{{ errCost }}</span></sc-if>
+                </div>
+                <div class="field">
+                  <span class="label">记账科目</span>
+                  <input class="input" type="text" value="其他成本 · 单笔归集" readonly>
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="costNote">成本备注 <span class="opt">说明构成，便于财务核对</span></label>
+                <textarea class="textarea" id="costNote" value="{{ costNote }}" onChange="{{ onCostNote }}" maxlength="120" placeholder="例如：评估费、抵押登记费、公证费等"></textarea>
+                <span class="counter">{{ costNoteLength }} / 120</span>
+              </div>
+              <span class="hint">成本金额会进入财务订单，不参与销售政策返点计算；提交后不可修改，需通过财务调整单变更。</span>
+            </sc-if>
+            <sc-if value="{{ noCost }}" hint-placeholder-val="{{ false }}">
+              <div class="nocard">无支出时成本金额记为 0 元。后续如发生评估、公证等支出，可在财务订单中补录并保留调整记录。</div>
+            </sc-if>
+          </section>
+
+          <div class="form-foot">
+            <span class="hint">提交后生成订单编号，并锁定签单日期、签单机构与成本金额。</span>
+            <div class="actions">
+              <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="btn" onClick="{{ onSaveDraft }}">保存草稿</button>
+                <button type="button" class="btn primary lg" onClick="{{ onSubmit }}">
+                  提交并生成编号
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </sc-if>
+              <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+                <span class="pill green">编号已生成</span>
+                <a class="btn" href="Main.dc.html">返回名册</a>
+                <a class="btn primary" href="Approval.dc.html">登记审批通过 →</a>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+
+        <aside class="rail" aria-label="签单确认参考">
+          <div class="rsec">
+            <div class="rhead">订单编号 <span class="n">{{ numberState }}</span></div>
+            <div class="numcard {{ numberCardCls }}">
+              <div class="lab"><span>{{ numberLabel }}</span><span>按月自增</span></div>
+              <div class="num">{{ orderNo }}</div>
+              <div class="hint">{{ numberHint }}</div>
+            </div>
+            <div class="rail-note">编号规则：JK + 签单日期年月 + 3 位自增序号。签单日期变更会重新匹配政策版本与编号段。</div>
+          </div>
+
+          <div class="rsec">
+            <div class="rhead">政策快照 <span class="n">2026-12 · V3</span></div>
+            <div class="kv"><span>匹配依据</span><b>签单日期 {{ signDateText }}</b></div>
+            <div class="kv"><span>给销售政策</span><b class="mono">标准 0.12%</b></div>
+            <div class="kv"><span>预计销售返点</span><b class="mono">{{ rebateText }} 元</b></div>
+            <div class="kv"><span>锁定状态</span><b>{{ policyState }}</b></div>
+            <div class="rail-note">政策按签单日期匹配，提交后生成快照并锁定；后续政策调整不影响本单。返点为测算值，以回款结算为准。</div>
+          </div>
+
+          <div class="rsec">
+            <div class="rhead">财务订单 <span class="n">{{ financeState }}</span></div>
+            <div class="kv"><span>订单编号</span><b class="mono">{{ orderNo }}</b></div>
+            <div class="kv"><span>财务单号</span><b class="mono">{{ financeNo }}</b></div>
+            <div class="kv"><span>贷款金额</span><b class="mono">860 万</b></div>
+            <div class="kv"><span>其他成本</span><b class="mono">{{ financeCostText }}</b></div>
+            <div class="kv"><span>成本备注</span><b>{{ financeNote }}</b></div>
+            <div class="rail-note">提交签单确认时同步生成财务订单；订单成立后计入跟单人签单绩效，回款后进入佣金结算。</div>
+          </div>
+
+          <div class="rsec">
+            <div class="rhead">提交前检查 <span class="n">{{ checkDone }} / 4</span></div>
+            <sc-for list="{{ checks }}" as="c" hint-placeholder-count="3">
+              <div class="{{ c.cls }}">
+                <span class="tick"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <div class="t"><b>{{ c.title }}</b><span>{{ c.detail }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="确认提交签单确认">
+      <div class="modal-head">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        确认提交签单确认？
+      </div>
+      <div class="modal-body">
+        <div class="rowline"><span>主贷人 / 机构</span><b>吴*洁 · 中信银行静安支行</b></div>
+        <div class="rowline"><span>签单时间</span><b>{{ signDateText }} {{ signTime }}</b></div>
+        <div class="rowline"><span>申请金额</span><b>860 万</b></div>
+        <div class="rowline"><span>其他成本</span><b>{{ financeCostText }}</b></div>
+        <div class="rowline"><span>将生成编号</span><b class="num">{{ orderNo }}</b></div>
+        <div class="modal-warn">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          提交后签单日期、签单机构与成本金额不可修改；订单将进入「待登记审批」，并同步生成财务订单与政策快照。
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onClick="{{ onCloseModal }}">取消</button>
+        <button type="button" class="btn primary" onClick="{{ onConfirm }}">确认提交并生成编号</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+    {{ toast }}
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+const fmt = n => Number(n).toLocaleString('en-US');
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      signDate: '2026-12-05',
+      signTime: '10:30',
+      address: '静安区大宁路 88 弄 12 号 1602',
+      supervise: 'pure',
+      inst: 'zhidi',
+      otherName: '',
+      hasCost: true,
+      costAmount: '12000',
+      costNote: '评估费 3,000 元 + 抵押登记及公证 9,000 元',
+      confirmOpen: false,
+      done: false,
+      toast: '',
+      errDate: '',
+      errAddress: '',
+      errCost: '',
+      errInst: ''
+    };
+  }
+
+  flash(msg) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: msg });
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 2600);
+  }
+
+  renderVals() {
+    const st = this.state;
+    const isSupervised = st.supervise !== 'none';
+    const isOther = st.inst === 'other';
+    const noCost = !st.hasCost;
+    const cost = st.hasCost ? (Number(String(st.costAmount).replace(/[^\d.]/g, '')) || 0) : 0;
+    const dateText = st.signDate || '未选择';
+    const month = st.signDate ? st.signDate.slice(0, 7).replace('-', '') : '------';
+    const orderNo = 'JK' + month + '005';
+    const financeNo = 'FD' + month + '005';
+    const rebate = 8600000 * 0.0012;
+
+    const steps = [
+      { n: '1', title: '报单', sub: '12-01 已提交', cls: 'step done' },
+      { n: '2', title: '派单', sub: '12-02 已分配', cls: 'step done' },
+      { n: '3', title: '签单确认', sub: st.done ? '12-05 已提交' : '进行中', cls: 'step ' + (st.done ? 'done' : 'on') },
+      { n: '4', title: '贷款合同审批', sub: st.done ? '待登记' : '待处理', cls: 'step ' + (st.done ? 'on' : 'todo') },
+      { n: '5', title: '放款', sub: '待处理', cls: 'step todo' },
+      { n: '6', title: '完结归档', sub: '待处理', cls: 'step todo' }
+    ];
+
+    const superviseOptions = [
+      { v: 'none', label: '不监管', on: () => this.setState({ supervise: 'none', errInst: '' }) },
+      { v: 'pure', label: '纯监管', on: () => this.setState({ supervise: 'pure' }) },
+      { v: 'mortgage', label: '带押过户', on: () => this.setState({ supervise: 'mortgage' }) }
+    ].map(o => ({
+      label: o.label,
+      on: o.on,
+      cls: 'seg' + (st.supervise === o.v ? ' on' : ''),
+      checked: st.supervise === o.v ? 'true' : 'false'
+    }));
+
+    const costOptions = [
+      { v: true, label: '有支出', on: () => this.setState({ hasCost: true, errCost: '' }) },
+      { v: false, label: '无支出', on: () => this.setState({ hasCost: false, errCost: '' }) }
+    ].map(o => ({
+      label: o.label,
+      on: o.on,
+      cls: 'seg' + (st.hasCost === o.v ? ' on' : ''),
+      checked: st.hasCost === o.v ? 'true' : 'false'
+    }));
+
+    const checks = [
+      {
+        cls: 'check-row' + (st.errDate || st.errAddress || !st.signDate || !st.signTime || !st.address.trim() ? ' warn' : ''),
+        title: '签单信息完整',
+        detail: st.signDate && st.signTime ? dateText + ' ' + st.signTime + ' · ' + (st.address.trim() ? '地址已填' : '地址未填') : '日期或时间未选择'
+      },
+      { cls: 'check-row', title: '客户资料齐全', detail: '5 / 5 已收 · 含婚姻证明与房产证' },
+      { cls: 'check-row' + (isSupervised && isOther && !st.otherName.trim() ? ' warn' : ''), title: '监管情况已确认', detail: st.supervise === 'none' ? '不监管' : (isOther && !st.otherName.trim() ? '待填写其他机构名称' : (st.inst === 'zhidi' ? '纯监管 · 置业担保' : (st.inst === 'tongce' ? '纯监管 · 同策' : '监管 · ' + (st.otherName || '其他机构')))) },
+      { cls: 'check-row' + (st.hasCost && !st.costNote.trim() ? ' warn' : ''), title: '成本金额已登记', detail: st.hasCost ? fmt(cost) + ' 元' + (st.costNote.trim() ? ' · 备注已填' : ' · 待填备注') : '无支出 · 记 0 元' }
+    ];
+    const checkDone = checks.filter(c => c.cls.indexOf('warn') < 0).length;
+
+    return {
+      done: st.done,
+      notDone: !st.done,
+      confirmOpen: st.confirmOpen,
+      toast: st.toast,
+      signDate: st.signDate,
+      signTime: st.signTime,
+      address: st.address,
+      signDateText: dateText,
+      steps: steps,
+      superviseOptions: superviseOptions,
+      costOptions: costOptions,
+      isSupervised: isSupervised,
+      noSupervise: !isSupervised,
+      isOther: isOther,
+      hasCost: st.hasCost,
+      noCost: noCost,
+      costNote: st.costNote,
+      costNoteLength: st.costNote.length,
+      costAmount: st.costAmount,
+      inst: st.inst,
+      otherName: st.otherName,
+      orderNo: orderNo,
+      financeNo: financeNo,
+      rebateText: fmt(rebate),
+      financeCostText: fmt(cost) + ' 元',
+      financeNote: st.hasCost ? (st.costNote || '—') : '无支出',
+      numberCardCls: st.done ? 'numcard ok' : 'numcard',
+      numberLabel: st.done ? '已生成 · 已写入订单' : '提交后生成 · 预览',
+      numberState: st.done ? '已生成' : '预览',
+      numberHint: st.done ? '编号已锁定，财务订单同步生成；不可再修改签单日期与机构。' : '预览编号按签单日期与当月序号生成，提交时以实际自增结果为准。',
+      policyState: st.done ? '已锁定' : '提交后锁定',
+      financeState: st.done ? '已生成' : '待生成',
+      checkDone: checkDone,
+      checks: checks,
+      dateCls: 'input' + (st.errDate ? ' err' : ''),
+      timeCls: 'input' + (st.errDate ? ' err' : ''),
+      addressCls: 'input' + (st.errAddress ? ' err' : ''),
+      instCls: 'input' + (st.errInst ? ' err' : ''),
+      otherCls: 'input' + (st.errInst ? ' err' : ''),
+      costCls: 'input-group' + (st.errCost ? ' err' : ''),
+      errDate: st.errDate,
+      errAddress: st.errAddress,
+      errCost: st.errCost,
+      errInst: st.errInst,
+      onSignDate: e => this.setState({ signDate: e.target.value, errDate: '' }),
+      onSignTime: e => this.setState({ signTime: e.target.value, errDate: '' }),
+      onAddress: e => this.setState({ address: e.target.value, errAddress: '' }),
+      onInst: e => this.setState({ inst: e.target.value, errInst: '' }),
+      onOtherName: e => this.setState({ otherName: e.target.value, errInst: '' }),
+      onCostAmount: e => this.setState({ costAmount: e.target.value.replace(/[^\d]/g, ''), errCost: '' }),
+      onCostNote: e => this.setState({ costNote: e.target.value }),
+      onSaveDraft: () => this.flash('草稿已保存 · 11:32'),
+      onReassign: () => this.flash('已签单订单改派需跟单主管审批'),
+      onBell: () => this.flash('3 条新通知：2 笔待业务确认 · 1 笔放款到账'),
+      onCloseModal: () => this.setState({ confirmOpen: false }),
+      onSubmit: () => {
+        const errDate = st.signDate && st.signTime ? '' : '请选择签单日期与时间';
+        const errAddress = st.address.trim() ? '' : '请填写签单地址';
+        const errCost = st.hasCost && cost <= 0 ? '有支出时必须填写成本金额' : '';
+        const errInst = isSupervised && isOther && !st.otherName.trim() ? '请填写监管机构名称' : '';
+        if (errDate || errAddress || errCost || errInst) {
+          this.setState({ errDate: errDate, errAddress: errAddress, errCost: errCost, errInst: errInst });
+          this.flash('请先完善必填项');
+          return;
+        }
+        this.setState({ confirmOpen: true, errDate: '', errAddress: '', errCost: '', errInst: '' });
+      },
+      onConfirm: () => {
+        this.setState({ done: true, confirmOpen: false });
+        this.flash('订单成立：' + orderNo + ' · 已进入待登记审批');
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

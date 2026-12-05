@@ -1,0 +1,37 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-05T03:11:00Z" },
+  "title": "按揭订单模块",
+  "launch": { "view": "canvas" },
+  "pages": [
+    { "id": "ops", "name": "跟单作业" },
+    { "id": "sales", "name": "报单与复核" }
+  ],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1080, "title": "订单作业台 · 跟单人", "page": "ops", "expand": "fill", "is_interactive": true },
+    "Dispatch.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1200, "title": "派单 · 分配签单机构", "page": "ops", "expand": "fill", "is_interactive": true },
+    "SignConfirm.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1400, "title": "签单确认 · 生成订单编号", "page": "ops", "expand": "fill", "is_interactive": true },
+    "OrderDetail.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 1440, "title": "订单详情 · 待业务确认", "page": "ops", "expand": "fill", "is_interactive": true },
+    "Approval.dc.html": { "x": 6080, "y": 0, "w": 1440, "h": 1120, "title": "登记审批通过 · 实际金额与放款条件", "page": "ops", "expand": "fill", "is_interactive": true },
+    "Disbursement.dc.html": { "x": 7600, "y": 0, "w": 1440, "h": 1060, "title": "登记放款 · 金额核对", "page": "ops", "expand": "fill", "is_interactive": true },
+    "NewOrder.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1420, "title": "报单 · 预约签单", "page": "sales", "expand": "fill", "is_interactive": true },
+    "SalesOrder.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1280, "title": "报单人复核 · 业务确认", "page": "sales", "expand": "fill", "is_interactive": true }
+  },
+  "order": [
+    "Main.dc.html",
+    "Dispatch.dc.html",
+    "SignConfirm.dc.html",
+    "OrderDetail.dc.html",
+    "Approval.dc.html",
+    "Disbursement.dc.html",
+    "NewOrder.dc.html",
+    "SalesOrder.dc.html"
+  ],
+  "notes": {
+    "ops-title": { "x": 0, "y": -320, "text": "01 · 跟单作业 · 派单 → 签单确认 → 审批通过 → 放款", "kind": "title1", "maxW": 9040, "page": "ops" },
+    "ops-hint": { "x": 0, "y": -190, "w": 620, "text": "可点击：状态筛选与搜索、派单与签单确认表单、订单详情、审批通过与放款登记。订单编号只在签单确认提交后生成。", "size": "s", "page": "ops" },
+    "sales-title": { "x": 0, "y": -320, "text": "02 · 报单与报单人复核（销售视角）", "kind": "title1", "maxW": 2960, "page": "sales" },
+    "sales-hint": { "x": 0, "y": -190, "w": 620, "text": "可点击：填写并提交报单、业务确认与驳回。销售端只显示银行简称、金额与状态，不显示机构全称与信贷员联系方式。", "size": "s", "page": "sales" }
+  },
+  "designSystems": []
+}

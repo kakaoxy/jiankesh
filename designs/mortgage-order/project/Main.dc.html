@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按揭订单 · 订单作业台</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{
+  --bg:#fcfaf7;--ink:#423d38;--muted:#797067;--line:#e3e0dd;--red:#cc0000;--red-dark:#8f0000;
+  --red-text:#990000;--red-soft:#fff1f1;--red-soft2:#fff7f6;--red-border:#f5b5b5;--card:#ffffff;
+  --amber:#8a5300;--ok:#016630;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+a:hover{color:var(--red-text)}
+button{font:inherit;color:inherit}
+.page{display:flex;flex-wrap:wrap;min-height:100vh;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,'PingFang SC','Noto Sans SC',sans-serif;font-size:12px;line-height:1.55}
+
+/* shell */
+.aside{width:256px;flex:0 0 256px;background:rgba(23,18,16,.94);color:#f4efe9;padding:18px 14px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
+.brand img{width:32px;height:32px;border-radius:8px;background:#fff;object-fit:contain;flex:none}
+.brand b{display:block;font-size:13px;letter-spacing:.02em;line-height:1.3}
+.brand span{display:block;font-size:9px;color:rgba(244,239,233,.5);letter-spacing:.03em;margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:9px;letter-spacing:.16em;color:rgba(244,239,233,.34);padding:11px 10px 4px}
+.nav a{display:flex;align-items:center;gap:9px;min-height:34px;padding:0 10px;border-radius:7px;color:rgba(244,239,233,.72);text-decoration:none;font-size:12px;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav a.active{background:rgba(204,0,0,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(245,181,181,.16)}
+.nav .count{margin-left:auto;font-size:9px;color:rgba(255,255,255,.78);background:rgba(204,0,0,.5);padding:0 6px;border-radius:999px;line-height:16px;font-variant-numeric:tabular-nums}
+.ic{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.aside-foot{margin-top:auto;font-size:9px;color:rgba(244,239,233,.36);padding:10px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;gap:8px;line-height:1.5}
+.content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+
+.topbar{height:64px;display:flex;align-items:center;gap:14px;padding:0 32px;background:rgba(252,250,247,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.crumb{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.crumb b{color:var(--ink);font-weight:600}
+.crumb .sep{color:#c8c1b9}
+.topdate{font-size:10px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.topsearch{margin-left:auto;position:relative;width:320px;flex:none}
+.topsearch .ic{position:absolute;left:11px;top:10px;width:14px;height:14px;color:var(--muted)}
+.topsearch input{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 10px 0 32px;font-size:11px;color:var(--ink);outline:none}
+.topsearch input::placeholder{color:#a49b93}
+.topsearch input:focus{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;position:relative}
+.iconbtn:hover{color:var(--red);border-color:var(--red-border)}
+.iconbtn .dot{position:absolute;top:8px;right:8px;width:5px;height:5px;border-radius:50%;background:var(--red)}
+.who{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--line)}
+.who .avatar{width:30px;height:30px;border-radius:50%;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;font-size:11px;font-weight:650;border:1px solid var(--red-border);flex:none}
+.who b{display:block;font-size:11px;line-height:1.3}
+.who span{display:block;font-size:9px;color:var(--muted)}
+.main{width:100%;max-width:1400px;margin:0 auto;padding:24px 32px 44px;display:flex;flex-direction:column;gap:18px}
+
+/* page head */
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--red);font-weight:600;margin-bottom:6px}
+h1{margin:0;font-size:28px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.lede{margin:8px 0 0;font-size:11px;color:var(--muted);max-width:780px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:11px;font-weight:550;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#cfc7bf;color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.primary:hover{background:var(--red-dark);border-color:var(--red-dark);color:#fff}
+.btn .ic{width:14px;height:14px}
+
+/* notice */
+.notice{display:flex;align-items:center;gap:10px;background:var(--red-soft);border:1px solid var(--red-border);border-radius:10px;padding:10px 14px;font-size:11px;color:#7a1d1d}
+.notice>.ic{color:var(--red);width:16px;height:16px}
+.notice b{font-weight:650;font-variant-numeric:tabular-nums}
+.notice .link{margin-left:auto;color:var(--red-text);font-weight:600;text-decoration:none;white-space:nowrap;background:none;border:0;padding:2px 0;cursor:pointer;font-size:11px}
+.notice .link:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-height:120px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat-label{font-size:10px;color:var(--muted)}
+.stat-ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--red-soft2);color:var(--muted);flex:none}
+.stat-ic .ic{width:14px;height:14px}
+.stat-num{font-size:23px;font-weight:650;letter-spacing:-.02em;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat-num small{font-size:10px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
+.stat-sub{font-size:10px;color:var(--muted);line-height:1.5}
+.stat-sub.warn{color:#a15c00}
+.stat-link{align-self:flex-start;margin-top:auto;border:0;background:none;padding:4px 0 0;color:var(--red-text);font-size:10px;font-weight:600;cursor:pointer}
+.stat-link:hover{text-decoration:underline;text-underline-offset:3px}
+.stat.hot{border-color:var(--red-border);background:#fffafa}
+.stat.hot .stat-ic{background:var(--red-soft);color:var(--red)}
+.stat.hot .stat-num{color:var(--red-text)}
+
+/* card + tabs */
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 0;flex-wrap:wrap}
+.card-title{font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card-title .n{font-size:10px;font-weight:500;color:var(--muted)}
+.card-tools{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.tabs{display:flex;gap:2px;padding:6px 16px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{height:38px;padding:0 11px;border:0;border-bottom:2px solid transparent;background:none;font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;flex:none}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--red-text);border-bottom-color:var(--red);font-weight:600}
+.tab .n{font-size:9px;line-height:15px;padding:0 5px;border-radius:999px;background:#f4f1ee;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.tab.on .n{background:var(--red-soft);color:var(--red-text)}
+.filters{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid #f1ede9}
+.selectwrap{position:relative;display:inline-flex}
+.selectwrap .ic{position:absolute;right:8px;top:9px;width:12px;height:12px;color:var(--muted);pointer-events:none}
+select{height:32px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:11px;color:var(--ink);padding:0 26px 0 10px;appearance:none;cursor:pointer;outline:none}
+select:focus{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
+.chip{height:32px;border:1px dashed #cfc7bf;border-radius:7px;background:#fff;padding:0 11px;font-size:11px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--red-border);color:var(--red-text)}
+.chip.on{border-style:solid;border-color:var(--red-border);background:var(--red-soft);color:var(--red-text);font-weight:550}
+.chip .n{font-size:9px;background:rgba(204,0,0,.08);padding:0 5px;border-radius:999px;line-height:15px}
+.filters .grow{flex:1 1 auto}
+.filter-note{font-size:10px;color:var(--muted)}
+.linkbtn{border:0;background:none;font-size:10px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px;padding:0}
+.linkbtn:hover{color:var(--red-text)}
+
+/* table */
+.tablewrap{overflow-x:auto;padding:0 16px}
+.table{min-width:1080px;padding:2px 0}
+.thead,.trow{display:grid;grid-template-columns:minmax(184px,1.35fr) minmax(92px,.8fr) minmax(150px,1fr) minmax(168px,1.15fr) 112px 68px 62px 104px;align-items:center;gap:12px}
+.thead{padding:9px 8px;font-size:9px;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)}
+.thead .r{text-align:right}
+.trow{padding:11px 8px;border-bottom:1px solid #f1ede9;font-size:11px}
+.trow:last-child{border-bottom:0}
+.trow:hover{background:#fffaf8}
+.order-main{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600;font-size:11.5px;line-height:1.3}
+.order-main .mono{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.order-main .pre{color:var(--muted);font-weight:500}
+.sub{font-size:9.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.tag{font-size:8.5px;line-height:15px;padding:0 5px;border-radius:4px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.tag.assigned{color:var(--red-text);background:var(--red-soft);border:1px solid var(--red-border)}
+.tag.unassigned{color:var(--muted);background:#faf8f6;border:1px dashed #d8d1ca}
+.badge{display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 7px;border-radius:999px;font-size:9px;line-height:19px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.b-amber{background:#fdf3df;color:var(--amber);border:1px solid #efd9a9}
+.b-blue{background:#eaf2ff;color:#1246a8;border:1px solid #cbdffb}
+.b-violet{background:#f3ecff;color:#6b21a8;border:1px solid #e2d3fb}
+.b-teal{background:#e6f7f5;color:#0f6b5f;border:1px solid #b7e4dd}
+.b-green{background:#e7f8ec;color:var(--ok);border:1px solid #b8e6c9}
+.b-grey{background:#f4f2f0;color:#6f6860;border:1px solid #e1ddd9}
+.b-red{background:var(--red-soft);color:var(--red-text);border:1px solid var(--red-border)}
+.confirm{font-size:9.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:4px;line-height:1.4}
+.confirm.warn{color:#a15c00}
+.confirm.danger{color:#b30000}
+.confirm.ok{color:var(--ok)}
+.bank b{font-weight:600;display:block;font-size:11px;line-height:1.4}
+.money{font-variant-numeric:tabular-nums;font-weight:600;font-size:11.5px;text-align:right;line-height:1.4}
+.money .sub{font-weight:500;text-align:right;margin-top:1px}
+.owner{font-size:10.5px;color:#4c463f;white-space:nowrap}
+.updated{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.actcell{display:flex;justify-content:flex-end}
+.act{font-size:10px;font-weight:600;color:#5c544c;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff;white-space:nowrap;line-height:1.4}
+.act:hover{border-color:var(--red-border);color:var(--red-text);background:var(--red-soft2)}
+.act.strong{color:var(--red-text);border-color:var(--red-border)}
+.act.strong:hover{background:var(--red-soft)}
+
+/* footer + empty */
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);flex-wrap:wrap}
+.tfoot b{color:var(--ink);font-weight:600}
+.pager{display:flex;align-items:center;gap:4px}
+.pg{min-width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;color:#5c544c;font-size:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 7px;font-variant-numeric:tabular-nums}
+.pg:hover{border-color:var(--red-border);color:var(--red-text)}
+.pg.on{background:var(--red);border-color:var(--red);color:#fff}
+.pg:disabled{opacity:.38;cursor:not-allowed}
+.pg:disabled:hover{border-color:var(--line);color:#5c544c}
+.empty{padding:52px 16px;text-align:center;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty .ic{width:28px;height:28px;color:#c8c1b9}
+.empty b{color:var(--ink);font-size:12px;font-weight:600}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#241e1a;color:#f7f2ec;border-radius:9px;padding:10px 16px;font-size:11px;box-shadow:0 12px 30px rgba(30,20,15,.24);display:flex;align-items:center;gap:8px;z-index:60;max-width:calc(100vw - 32px)}
+.toast .ic{width:14px;height:14px;color:#7ee3a5;flex:none}
+
+@media(max-width:1180px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topdate{display:none}
+  .topsearch{width:240px}
+  .thead,.trow{grid-template-columns:minmax(170px,1.3fr) minmax(88px,.8fr) minmax(145px,1fr) minmax(158px,1.1fr) 104px 64px 58px 98px}
+}
+@media(max-width:900px){
+  .aside{display:none}
+  .main{padding:18px 18px 32px}
+  .topbar{padding:0 18px}
+  .who .who-t{display:none}
+  .topsearch{width:200px}
+  .table{min-width:1020px}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:1fr 1fr}
+  .head-actions{width:100%}
+  .head-actions .btn{flex:1}
+  .notice{align-items:flex-start;flex-wrap:wrap}
+  .notice .link{margin-left:0;padding-top:2px}
+  .topbar{height:auto;padding:10px 14px;gap:8px;flex-wrap:wrap}
+  .topsearch{width:100%;order:3;margin-left:0}
+  .top-actions{margin-left:auto}
+  .main{padding:16px 14px 28px}
+  .stat-num{font-size:20px}
+  .thead,.trow{grid-template-columns:minmax(160px,1.3fr) minmax(82px,.8fr) minmax(140px,1fr) minmax(150px,1fr) 96px 62px 56px 94px}
+  .card-head{padding:12px 12px 0}
+  .tabs{padding:4px 12px 0}
+  .filters{padding:10px 12px}
+  .tablewrap{padding:0 12px}
+  .tfoot{padding:10px 12px}
+}
+</style>
+</helmet>
+<div class="page">
+  <aside class="aside">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div>
+        <b>间客权证</b>
+        <span>房屋交易按揭订单管理</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="主导航">
+      <div class="nav-label">工作台</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        数据总览
+      </a>
+      <div class="nav-label">业务管理</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1-5H5L4 9Z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg>
+        商户管理
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5"/><path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9"/><path d="M3 20h18"/></svg>
+        银行与机构
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.4"/><circle cx="17" cy="17" r="2.4"/></svg>
+        产品与返点
+      </a>
+      <div class="nav-label">订单作业</div>
+      <a href="Main.dc.html" class="active" aria-current="page">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+        按揭订单
+        <span class="count">18</span>
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+        预约与派单
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        合同审批
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h9"/><path d="M16 13h3"/></svg>
+        放款与回款
+      </a>
+      <div class="nav-label">财务与绩效</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg>
+        财务订单
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7.5c0-2-2.2-3.5-5-3.5S7 5.5 7 7.5s2 2.8 5 3.5 5 1.5 5 3.5-2.2 3.5-5 3.5-5-1.5-5-3.5"/></svg>
+        绩效与佣金
+      </a>
+      <div class="nav-label">系统</div>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5"/></svg>
+        账号管理
+      </a>
+      <a href="#">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12c0-.4 0-.8-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3H9.8l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg>
+        系统设置
+      </a>
+    </nav>
+    <div class="aside-foot">
+      <span>版本 V0.2</span>
+      <span>数据口径 · 2026-12</span>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div class="crumb">
+        <span>业务</span><span class="sep">/</span><span>订单管理</span><span class="sep">/</span><b>按揭订单</b>
+      </div>
+      <div class="topdate">2026 年 12 月 5 日 · 周六</div>
+      <div class="topsearch">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input type="search" value="{{ q }}" onChange="{{ onSearch }}" placeholder="搜索订单编号 / 主贷人 / 门店" aria-label="搜索订单">
+      </div>
+      <div class="top-actions">
+        <button type="button" class="iconbtn" aria-label="通知" onClick="{{ onBell }}">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="who">
+          <span class="avatar">陈</span>
+          <div class="who-t"><b>陈知行</b><span>跟单主管 · 上海</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="head">
+        <div>
+          <div class="eyebrow">MORTGAGE ORDERS · 订单作业</div>
+          <h1>按揭订单</h1>
+          <p class="lede">预约单与按揭订单统一管理：派单 → 签单确认（生成编号）→ 审批通过与业务确认 → 放款归档。销售仅可见本人订单，签单机构全称仅对内展示。</p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn" onClick="{{ onExport }}">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+            导出名册
+          </button>
+          <a class="btn primary" href="NewOrder.dc.html">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            新建报单
+          </a>
+        </div>
+      </section>
+
+      <div class="notice">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 17h.01"/></svg>
+        <span><b>{{ pendingConfirm }}</b> 笔订单等待报单人复核，其中 <b>{{ rejectedCount }}</b> 笔被驳回。未确认不阻塞放款，但会阻塞归档、财务结算与绩效锁定。</span>
+        <button type="button" class="link" onClick="{{ onViewConfirm }}">查看待确认 →</button>
+      </div>
+
+      <section class="stats" aria-label="订单概览">
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">待派单</span>
+            <span class="stat-ic">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+            </span>
+          </div>
+          <div class="stat-num">{{ counts.dispatch }}<small>笔</small></div>
+          <div class="stat-sub">最早预约 12-06 10:00</div>
+          <button type="button" class="stat-link" onClick="{{ onStatDispatch }}">去派单 →</button>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">待签单确认</span>
+            <span class="stat-ic">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>
+            </span>
+          </div>
+          <div class="stat-num">{{ counts.sign }}<small>笔</small></div>
+          <div class="stat-sub">已分配机构 · 待线下确认</div>
+          <button type="button" class="stat-link" onClick="{{ onStatSign }}">查看队列 →</button>
+        </div>
+        <div class="stat hot">
+          <div class="stat-top">
+            <span class="stat-label">待业务确认</span>
+            <span class="stat-ic">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 17h.01"/></svg>
+            </span>
+          </div>
+          <div class="stat-num">{{ pendingConfirm }}<small>笔</small></div>
+          <div class="stat-sub warn">含 {{ rejectedCount }} 笔驳回待重提</div>
+          <button type="button" class="stat-link" onClick="{{ onViewConfirm }}">去复核 →</button>
+        </div>
+        <div class="stat">
+          <div class="stat-top">
+            <span class="stat-label">近 30 天签单金额</span>
+            <span class="stat-ic">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M4 7V6a2 2 0 0 1 2-2h9"/><path d="M16 13h3"/></svg>
+            </span>
+          </div>
+          <div class="stat-num">{{ signedAmountText }}<small>万</small></div>
+          <div class="stat-sub">签单 {{ signedCount }} 笔 · 已放款 {{ counts.disbursed }} 笔</div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="订单名册">
+        <div class="card-head">
+          <div class="card-title">订单名册 <span class="n">{{ counts.all }} 笔 · 按最近更新排序</span></div>
+          <div class="card-tools">数据更新于 11:48</div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="订单状态筛选">
+          <button type="button" class="{{ tabAll }}" onClick="{{ onTabAll }}" role="tab">全部 <span class="n">{{ counts.all }}</span></button>
+          <button type="button" class="{{ tabDispatch }}" onClick="{{ onTabDispatch }}" role="tab">待派单 <span class="n">{{ counts.dispatch }}</span></button>
+          <button type="button" class="{{ tabSign }}" onClick="{{ onTabSign }}" role="tab">待签单确认 <span class="n">{{ counts.sign }}</span></button>
+          <button type="button" class="{{ tabApproval }}" onClick="{{ onTabApproval }}" role="tab">贷款合同审批通过 <span class="n">{{ counts.approval }}</span></button>
+          <button type="button" class="{{ tabDisbursed }}" onClick="{{ onTabDisbursed }}" role="tab">已放款 <span class="n">{{ counts.disbursed }}</span></button>
+          <button type="button" class="{{ tabDone }}" onClick="{{ onTabDone }}" role="tab">已完结 <span class="n">{{ counts.done }}</span></button>
+          <button type="button" class="{{ tabCancelled }}" onClick="{{ onTabCancelled }}" role="tab">已取消 <span class="n">{{ counts.cancelled }}</span></button>
+        </div>
+        <div class="filters">
+          <div class="selectwrap">
+            <select value="{{ bank }}" onChange="{{ onBank }}" aria-label="按签单银行筛选">
+              <option value="all">全部银行</option>
+              <option value="中信银行">中信银行</option>
+              <option value="招商银行">招商银行</option>
+              <option value="中国银行">中国银行</option>
+              <option value="建设银行">建设银行</option>
+              <option value="农业银行">农业银行</option>
+              <option value="工商银行">工商银行</option>
+            </select>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <div class="selectwrap">
+            <select value="{{ owner }}" onChange="{{ onOwner }}" aria-label="按跟单人筛选">
+              <option value="all">全部跟单人</option>
+              <option value="顾清和">顾清和</option>
+              <option value="唐思远">唐思远</option>
+            </select>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+          <button type="button" class="{{ assignedCls }}" onClick="{{ onAssigned }}" aria-pressed="{{ assignedPressed }}">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px"><path d="M20 6 9 17l-5-5"/></svg>
+            只看已分配
+          </button>
+          <span class="grow"></span>
+          <span class="filter-note">{{ filterNote }}</span>
+          <button type="button" class="linkbtn" onClick="{{ onReset }}">重置</button>
+        </div>
+
+        <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+          <div class="empty">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M4 9h5l2 3h6l2-3h1"/></svg>
+            <b>没有匹配的订单</b>
+            <span>调整搜索词或筛选条件后再试。</span>
+            <button type="button" class="btn" onClick="{{ onReset }}">清空筛选</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+          <div class="tablewrap">
+            <div class="table" role="table" aria-label="按揭订单列表">
+              <div class="thead" role="row">
+                <span role="columnheader">订单 / 门店</span>
+                <span role="columnheader">客户</span>
+                <span role="columnheader">状态</span>
+                <span role="columnheader">签单机构</span>
+                <span class="r" role="columnheader">金额（万元）</span>
+                <span role="columnheader">跟单人</span>
+                <span role="columnheader">更新</span>
+                <span class="r" role="columnheader">操作</span>
+              </div>
+              <sc-for list="{{ rows }}" as="o" hint-placeholder-count="3">
+                <div class="trow" role="row">
+                  <div>
+                    <div class="order-main">
+                      <span class="mono {{ o.noCls }}">{{ o.orderLabel }}</span>
+                      <sc-if value="{{ o.hasTag }}" hint-placeholder-val="{{ false }}">
+                        <span class="{{ o.tagCls }}">{{ o.tagText }}</span>
+                      </sc-if>
+                    </div>
+                    <div class="sub">{{ o.store }}</div>
+                  </div>
+                  <div>
+                    <div class="order-main"><span>{{ o.client }}</span></div>
+                    <div class="sub">{{ o.type }}</div>
+                  </div>
+                  <div>
+                    <span class="{{ o.badgeCls }}">{{ o.statusLabel }}</span>
+                    <div class="{{ o.subCls }}">{{ o.statusSub }}</div>
+                  </div>
+                  <div class="bank">
+                    <b>{{ o.bankMain }}</b>
+                    <div class="sub">{{ o.bankSub }}</div>
+                  </div>
+                  <div class="money">
+                    {{ o.amountMain }}
+                    <div class="sub">{{ o.amountSub }}</div>
+                  </div>
+                  <div class="owner">{{ o.owner }}</div>
+                  <div class="updated">{{ o.updated }}</div>
+                  <div class="actcell">
+                    <a class="{{ o.actCls }}" href="{{ o.actHref }}">{{ o.actLabel }}</a>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div class="tfoot">
+          <span>共 <b>{{ total }}</b> 笔{{ filterNoteSuffix }} · 显示 {{ rangeStart }}–{{ rangeEnd }} 笔</span>
+          <div class="pager">
+            <button type="button" class="pg" onClick="{{ onPrev }}" disabled="{{ canPrev }}" aria-label="上一页">上一页</button>
+            <sc-for list="{{ pager }}" as="p" hint-placeholder-count="3">
+              <button type="button" class="{{ p.cls }}" onClick="{{ p.on }}">{{ p.n }}</button>
+            </sc-for>
+            <button type="button" class="pg" onClick="{{ onNext }}" disabled="{{ canNext }}" aria-label="下一页">下一页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+    {{ toast }}
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+const fmt = n => Number(n).toLocaleString('en-US');
+
+const ROWS = [
+  { no:null, store:'静安寺门店', client:'陈*远', type:'首套 · 组合', stage:'dispatch', intention:'中信银行', bank:'', amount:620, approved:null, confirm:null, owner:'—', updated:'11:42', date:'12-07 14:00' },
+  { no:null, store:'徐家汇门店', client:'周*婷', type:'二套 · 商贷', stage:'dispatch', intention:'招商银行', bank:'', amount:480, approved:null, confirm:null, owner:'—', updated:'11:20', date:'12-06 10:00' },
+  { no:null, store:'七宝门店', client:'冯*轩', type:'首套 · 商贷', stage:'dispatch', intention:'中国银行', bank:'', amount:310, approved:null, confirm:null, owner:'—', updated:'10:48', date:'12-06 15:30' },
+  { no:null, store:'前滩门店', client:'许*宁', type:'二套 · 组合', stage:'dispatch', intention:'建设银行', bank:'', amount:1180, approved:null, confirm:null, owner:'—', updated:'09:52', date:'12-08 09:30' },
+  { no:null, store:'大宁门店', client:'吴*洁', type:'首套 · 组合', stage:'sign', intention:'中信银行', bank:'中信银行静安支行', amount:860, approved:null, confirm:null, owner:'顾清和', updated:'10:58', date:'12-06 14:00' },
+  { no:null, store:'中山公园门店', client:'孙*怡', type:'首套 · 商贷', stage:'sign', intention:'招商银行', bank:'招商银行上海分行营业部', amount:760, approved:null, confirm:null, owner:'顾清和', updated:'10:31', date:'12-06 16:00' },
+  { no:null, store:'金桥门店', client:'何*琳', type:'二套 · 组合', stage:'sign', intention:'农业银行', bank:'农业银行静安支行', amount:540, approved:null, confirm:null, owner:'唐思远', updated:'昨 18:20', date:'12-07 10:30' },
+  { no:'JK202612004', store:'陆家嘴门店', client:'赵*阳', type:'二套 · 商贷', stage:'approval', intention:'中国银行', bank:'中国银行浦东分行', amount:980, approved:900, confirm:'pending', owner:'唐思远', updated:'10:05', date:'12-03' },
+  { no:'JK202612003', store:'虹桥门店', client:'郑*凯', type:'首套 · 组合', stage:'approval', intention:'建设银行', bank:'建设银行徐汇支行', amount:760, approved:760, confirm:'pending', owner:'顾清和', updated:'昨 17:40', date:'12-02' },
+  { no:'JK202612002', store:'静安寺门店', client:'李*航', type:'首套 · 商贷', stage:'approval', intention:'中信银行', bank:'中信银行静安支行', amount:620, approved:600, confirm:'rejected', owner:'唐思远', updated:'昨 15:12', date:'12-02' },
+  { no:'JK202612001', store:'徐家汇门店', client:'林*薇', type:'首套 · 组合', stage:'approval', intention:'招商银行', bank:'招商银行上海分行营业部', amount:480, approved:480, confirm:'confirmed', owner:'顾清和', updated:'昨 11:00', date:'12-01' },
+  { no:'JK202611021', store:'莘庄门店', client:'沈*杰', type:'首套 · 商贷', stage:'disbursed', intention:'工商银行', bank:'工商银行黄浦支行', amount:680, approved:680, confirm:'confirmed', owner:'顾清和', updated:'12-04', date:'12-04' },
+  { no:'JK202611020', store:'五角场门店', client:'蒋*雯', type:'首套 · 组合', stage:'disbursed', intention:'中信银行', bank:'中信银行静安支行', amount:450, approved:450, confirm:'confirmed', owner:'唐思远', updated:'12-03', date:'12-03' },
+  { no:'JK202611019', store:'曹杨门店', client:'顾*涛', type:'二套 · 商贷', stage:'disbursed', intention:'农业银行', bank:'农业银行静安支行', amount:1020, approved:980, confirm:'confirmed', owner:'顾清和', updated:'12-02', date:'12-02' },
+  { no:'JK202611018', store:'金桥门店', client:'邵*清', type:'首套 · 商贷', stage:'done', intention:'中国银行', bank:'中国银行浦东分行', amount:550, approved:550, confirm:'confirmed', owner:'唐思远', updated:'12-01', date:'12-01' },
+  { no:'JK202611017', store:'前滩门店', client:'陆*峰', type:'二套 · 组合', stage:'done', intention:'招商银行', bank:'招商银行上海分行营业部', amount:1200, approved:1200, confirm:'confirmed', owner:'顾清和', updated:'11-30', date:'11-30' },
+  { no:'JK202611016', store:'七宝门店', client:'沈*彤', type:'首套 · 商贷', stage:'done', intention:'建设银行', bank:'建设银行徐汇支行', amount:390, approved:390, confirm:'confirmed', owner:'唐思远', updated:'11-29', date:'11-29' },
+  { no:null, store:'虹桥门店', client:'范*琪', type:'首套 · 商贷', stage:'cancelled', intention:'中信银行', bank:'', amount:620, approved:null, confirm:null, owner:'—', updated:'11-28', date:'11-28' }
+];
+
+const ACTIONS = {
+  dispatch: { label:'派单', href:'Dispatch.dc.html', cls:'act strong' },
+  sign: { label:'签单确认', href:'SignConfirm.dc.html', cls:'act strong' },
+  approval: { label:'查看', href:'OrderDetail.dc.html', cls:'act' },
+  disbursed: { label:'详情', href:'OrderDetail.dc.html', cls:'act' },
+  done: { label:'详情', href:'OrderDetail.dc.html', cls:'act' },
+  cancelled: { label:'详情', href:'OrderDetail.dc.html', cls:'act' }
+};
+
+const CONFIRM = {
+  pending: { text:'待确认', cls:'confirm warn' },
+  rejected: { text:'已驳回', cls:'confirm danger' },
+  confirmed: { text:'已确认', cls:'confirm ok' }
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { q:'', bank:'all', owner:'all', assigned:false, tab:'all', page:1, toast:'' };
+  }
+
+  flash(msg) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: msg });
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 2400);
+  }
+
+  renderVals() {
+    const st = this.state;
+    const q = st.q.trim().toLowerCase();
+
+    const counts = {
+      all: ROWS.length,
+      dispatch: ROWS.filter(o => o.stage === 'dispatch').length,
+      sign: ROWS.filter(o => o.stage === 'sign').length,
+      approval: ROWS.filter(o => o.stage === 'approval').length,
+      disbursed: ROWS.filter(o => o.stage === 'disbursed').length,
+      done: ROWS.filter(o => o.stage === 'done').length,
+      cancelled: ROWS.filter(o => o.stage === 'cancelled').length
+    };
+
+    const signed = ROWS.filter(o => o.stage === 'approval' || o.stage === 'disbursed' || o.stage === 'done');
+    const signedAmount = signed.reduce((s, o) => s + o.amount, 0);
+    const pendingConfirm = ROWS.filter(o => o.stage === 'approval' && o.confirm === 'pending').length;
+    const rejectedCount = ROWS.filter(o => o.stage === 'approval' && o.confirm === 'rejected').length;
+
+    const list = ROWS.filter(o => {
+      if (st.tab !== 'all' && o.stage !== st.tab) return false;
+      if (st.assigned && (o.stage === 'dispatch' || o.stage === 'cancelled')) return false;
+      if (st.bank !== 'all' && o.intention !== st.bank && (o.bank || '').indexOf(st.bank) < 0) return false;
+      if (st.owner !== 'all' && o.owner !== st.owner) return false;
+      if (q) {
+        const hay = (o.no || '') + ' ' + o.client + ' ' + o.store + ' ' + o.bank + ' ' + o.intention + ' ' + o.owner;
+        if (hay.toLowerCase().indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    const pageSize = 8;
+    const pageCount = Math.max(1, Math.ceil(list.length / pageSize));
+    const page = Math.min(st.page, pageCount);
+    const start = (page - 1) * pageSize;
+    const pageRows = list.slice(start, start + pageSize);
+    const activeFilters = (st.bank !== 'all' ? 1 : 0) + (st.owner !== 'all' ? 1 : 0) + (st.assigned ? 1 : 0) + (q ? 1 : 0);
+
+    const rows = pageRows.map(o => {
+      const act = ACTIONS[o.stage];
+      let statusLabel = '';
+      let badgeCls = '';
+      let statusSub = '';
+      let subCls = 'sub';
+
+      if (o.stage === 'dispatch') {
+        statusLabel = '待派单'; badgeCls = 'badge b-amber'; statusSub = '待分配签单机构';
+      } else if (o.stage === 'sign') {
+        statusLabel = '待签单确认'; badgeCls = 'badge b-blue'; statusSub = '已分配 · 待线下确认';
+      } else if (o.stage === 'approval') {
+        statusLabel = '贷款合同审批通过'; badgeCls = 'badge b-violet';
+        const c = CONFIRM[o.confirm];
+        statusSub = '业务确认 · ' + c.text; subCls = c.cls;
+      } else if (o.stage === 'disbursed') {
+        statusLabel = '已放款'; badgeCls = 'badge b-teal'; statusSub = '放款 ' + o.date;
+      } else if (o.stage === 'done') {
+        statusLabel = '已完结'; badgeCls = 'badge b-green'; statusSub = '归档完成';
+      } else {
+        statusLabel = '已取消'; badgeCls = 'badge b-grey'; statusSub = '客户改期 · 未签单';
+      }
+
+      const tag = o.stage === 'dispatch'
+        ? { has:true, cls:'tag unassigned', text:'未分配' }
+        : (o.stage === 'sign' ? { has:true, cls:'tag assigned', text:'已分配' } : { has:false, cls:'', text:'' });
+
+      let bankSub = '';
+      if (o.stage === 'dispatch') bankSub = '意向 · ' + o.intention;
+      else if (o.stage === 'sign') bankSub = '待签单确认';
+      else if (o.stage === 'approval') bankSub = '签单 ' + o.date;
+      else if (o.stage === 'disbursed') bankSub = '放款 ' + o.date;
+      else if (o.stage === 'done') bankSub = '已归档';
+      else bankSub = '未签单';
+
+      let amountSub = '申请金额';
+      if (o.stage === 'approval') amountSub = '审批 ' + fmt(o.approved) + ' 万';
+      else if (o.stage === 'disbursed' || o.stage === 'done') amountSub = '放款 ' + fmt(o.approved) + ' 万';
+
+      return {
+        orderLabel: o.no || '预约单',
+        noCls: o.no ? 'mono' : 'pre',
+        store: o.store,
+        client: o.client,
+        type: o.type,
+        hasTag: tag.has,
+        tagCls: tag.cls,
+        tagText: tag.text,
+        statusLabel: statusLabel,
+        badgeCls: badgeCls,
+        statusSub: statusSub,
+        subCls: subCls,
+        bankMain: o.stage === 'dispatch' || o.stage === 'cancelled' ? '—' : o.bank,
+        bankSub: bankSub,
+        amountMain: fmt(o.amount) + ' 万',
+        amountSub: amountSub,
+        owner: o.owner,
+        updated: o.updated,
+        actLabel: act.label,
+        actHref: act.href,
+        actCls: act.cls
+      };
+    });
+
+    const pager = [];
+    for (let n = 1; n <= pageCount; n++) {
+      pager.push({ n: n, cls: n === page ? 'pg on' : 'pg', on: () => this.setState({ page: n }) });
+    }
+
+    const tabCls = k => 'tab' + (st.tab === k ? ' on' : '');
+    const setTab = k => this.setState({ tab: k, page: 1 });
+
+    return {
+      q: st.q,
+      bank: st.bank,
+      owner: st.owner,
+      counts: counts,
+      signedAmountText: fmt(signedAmount),
+      signedCount: signed.length,
+      pendingConfirm: pendingConfirm,
+      rejectedCount: rejectedCount,
+      rows: rows,
+      hasRows: rows.length > 0,
+      isEmpty: rows.length === 0,
+      total: list.length,
+      filterNote: activeFilters ? '已筛选 ' + activeFilters + ' 项' : '全部在办订单',
+      filterNoteSuffix: activeFilters ? '（筛选后）' : '',
+      rangeStart: list.length ? start + 1 : 0,
+      rangeEnd: Math.min(start + pageSize, list.length),
+      pager: pager,
+      canPrev: page === 1,
+      canNext: page === pageCount,
+      assignedCls: 'chip' + (st.assigned ? ' on' : ''),
+      assignedPressed: st.assigned ? 'true' : 'false',
+      tabAll: tabCls('all'),
+      tabDispatch: tabCls('dispatch'),
+      tabSign: tabCls('sign'),
+      tabApproval: tabCls('approval'),
+      tabDisbursed: tabCls('disbursed'),
+      tabDone: tabCls('done'),
+      tabCancelled: tabCls('cancelled'),
+      toast: st.toast,
+      onSearch: e => this.setState({ q: e.target.value, page: 1 }),
+      onBank: e => this.setState({ bank: e.target.value, page: 1 }),
+      onOwner: e => this.setState({ owner: e.target.value, page: 1 }),
+      onAssigned: () => this.setState({ assigned: !st.assigned, page: 1 }),
+      onReset: () => this.setState({ q: '', bank: 'all', owner: 'all', assigned: false, page: 1 }),
+      onTabAll: () => setTab('all'),
+      onTabDispatch: () => setTab('dispatch'),
+      onTabSign: () => setTab('sign'),
+      onTabApproval: () => setTab('approval'),
+      onTabDisbursed: () => setTab('disbursed'),
+      onTabDone: () => setTab('done'),
+      onTabCancelled: () => setTab('cancelled'),
+      onStatDispatch: () => setTab('dispatch'),
+      onStatSign: () => setTab('sign'),
+      onViewConfirm: () => setTab('approval'),
+      onPrev: () => this.setState({ page: Math.max(1, page - 1) }),
+      onNext: () => this.setState({ page: Math.min(pageCount, page + 1) }),
+      onExport: () => this.flash('已导出当前筛选结果（演示）'),
+      onBell: () => this.flash('3 条新通知：2 笔待业务确认 · 1 笔放款到账'),
+    };
+  }
+}
+</script>
+</body>
+</html>

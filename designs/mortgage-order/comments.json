@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "c_89caab17b3",
+      "anchor": "#contact > dct:nth-of-type(107) > dce89ee9bfd090e74018576:nth-of-type(1)",
+      "label": "报单 · 预约签单 › element",
+      "detail": "NewOrder.dc.html: #106:1/1/2/0/0/0/0/1/5/1 other",
+      "location": {
+        "file": "project/NewOrder.dc.html",
+        "board": "NewOrder.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:09:12.311Z",
+      "updatedAt": "2026-12-05T04:11:46.264Z",
+      "messages": [
+        {
+          "id": "m_d91209421a",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "从门店经纪人中选择，没有经纪人时可以在这直接新建，选择门店也是没有找到相关门店则新可以在表单内直接新增门店",
+          "at": "2026-12-05T04:09:12.311Z"
+        },
+        {
+          "id": "m_d9e1ce252e",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已调整：门店改为下拉选择，末项「＋ 新增门店…」会在表单内就地展开名称和地址，创建后自动选中；对接人改为从当前门店的经纪人中选择，选中后自动带出电话，找不到时选「＋ 新增经纪人…」可直接填姓名和手机号，新增后自动加入该门店并选中。给门店电话补了空状态时的提示，新增的经纪人仅本次演示内存有效。",
+          "at": "2026-12-05T04:11:46.264Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:09:12.311Z",
+        "deliveredAt": "2026-12-05T04:09:12.316Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:11:46.264Z"
+      }
+    },
+    {
+      "id": "c_89e9dc1fcf",
+      "anchor": "#dc-root > div:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(1) > dct:nth-of-type(104) > dce89ee9bfd090e70395967:nth-of-type(1)",
+      "label": "报单 · 预约签单 › element",
+      "detail": "NewOrder.dc.html: #103:1/1/2/0/0/0/0/1/4/1 other",
+      "location": {
+        "file": "project/NewOrder.dc.html",
+        "board": "NewOrder.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:10:14.282Z",
+      "updatedAt": "2026-12-05T04:12:44.612Z",
+      "messages": [
+        {
+          "id": "m_3fe547c0f2",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "销售默认是本人，但支持选择公司所有有权限报单的人",
+          "at": "2026-12-05T04:10:14.282Z"
+        },
+        {
+          "id": "m_1aabfe0517",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "销售人已改为下拉选择：默认「沈嘉禾 · 陆家嘴门店（本人）」，可切换公司内有报单权限的其他销售（演示数据含陆家嘴、静安寺、大宁三位），右栏预约预览会同步显示所选销售人。",
+          "at": "2026-12-05T04:12:44.612Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:10:14.282Z",
+        "deliveredAt": "2026-12-05T04:11:53.706Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:12:44.612Z"
+      }
+    },
+    {
+      "id": "c_0da933fda1",
+      "anchor": "#address > dct:nth-of-type(89) > dce89ee9bfd090e43866675:nth-of-type(1)",
+      "label": "报单 · 预约签单 › element",
+      "detail": "NewOrder.dc.html: #88:1/1/2/0/0/0/0/1/2/1 other",
+      "location": {
+        "file": "project/NewOrder.dc.html",
+        "board": "NewOrder.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:11:20.868Z",
+      "updatedAt": "2026-12-05T04:12:47.933Z",
+      "messages": [
+        {
+          "id": "m_93e5eabaeb",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "当选择的门店有地址时，将门店地址回填到签单地址中，如果签单地址中有数据则不回填",
+          "at": "2026-12-05T04:11:20.868Z"
+        },
+        {
+          "id": "m_670fb3d847",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已实现门店地址回填：切换门店时，若签单地址为空则自动带出该门店地址；若签单地址已有内容则保持不动。新建门店时填写的地址也会保存，并在签单地址为空时同样回填。可先清空签单地址、再切换门店验证。",
+          "at": "2026-12-05T04:12:47.933Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:11:20.868Z",
+        "deliveredAt": "2026-12-05T04:11:53.706Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:12:47.933Z"
+      }
+    },
+    {
+      "id": "c_3dbcc84b76",
+      "anchor": "#supervision > dcfx15djf36:nth-of-type(1) > dct:nth-of-type(308) > dce89ee9bfd090e75857009:nth-of-type(1)",
+      "label": "报单 · 预约签单 › element \"暂不确定 不监管 纯监管 带押过户\"",
+      "detail": "NewOrder.dc.html: #307:1/1/2/0/0/0/3/1/0/1 other \"暂不确定 不监管 纯监管 带押过户\"",
+      "location": {
+        "file": "project/NewOrder.dc.html",
+        "board": "NewOrder.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:12:05.050Z",
+      "updatedAt": "2026-12-05T04:13:33.785Z",
+      "messages": [
+        {
+          "id": "m_07b3532bf4",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "应该也使用tabs来选择，避免用户需要点2下",
+          "at": "2026-12-05T04:12:05.050Z"
+        },
+        {
+          "id": "m_9cb13af7ba",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已把监管情况从下拉改为四段 tabs（暂不确定 / 不监管 / 纯监管 / 带押过户），单击即可切换，不再需要先展开再选择；选择纯监管或带押过户时，监管机构仍会即时出现在右侧。",
+          "at": "2026-12-05T04:13:33.785Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:12:05.050Z",
+        "deliveredAt": "2026-12-05T04:12:53.393Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:13:33.785Z"
+      }
+    },
+    {
+      "id": "c_4eab206bc7",
+      "anchor": "#job > dct:nth-of-type(268) > dce89ee9bfd090e44447585:nth-of-type(1)",
+      "label": "报单 · 预约签单 › element",
+      "detail": "NewOrder.dc.html: #267:1/1/2/0/0/0/2/1/4/1 other",
+      "location": {
+        "file": "project/NewOrder.dc.html",
+        "board": "NewOrder.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:12:59.637Z",
+      "updatedAt": "2026-12-05T04:13:54.681Z",
+      "messages": [
+        {
+          "id": "m_be33a2718e",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "工作情况在以下选项中选择：上班族/企业主/灵活就业/其他",
+          "at": "2026-12-05T04:12:59.637Z"
+        },
+        {
+          "id": "m_dfd099f68b",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "工作情况已改为下拉选择，仅保留四个选项：上班族 / 企业主 / 灵活就业 / 其他；默认选中「上班族」，可直接切换。",
+          "at": "2026-12-05T04:13:54.681Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:12:59.637Z",
+        "deliveredAt": "2026-12-05T04:13:37.577Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:13:54.681Z"
+      }
+    },
+    {
+      "id": "c_cc3c9105f1",
+      "anchor": "#receiver > dct:nth-of-type(251) > dce9d414f16a5a839578715:nth-of-type(1)",
+      "label": "派单 · 分配签单机构 › element",
+      "detail": "Dispatch.dc.html: #250:1/1/1/2/0/2/5/2/1 other",
+      "location": {
+        "file": "project/Dispatch.dc.html",
+        "board": "Dispatch.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:16:56.655Z",
+      "updatedAt": "2026-12-05T04:17:48.733Z",
+      "messages": [
+        {
+          "id": "m_8ed2d3a851",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "接待人从有报单角色的人里面选择，可以选择空",
+          "at": "2026-12-05T04:16:56.655Z"
+        },
+        {
+          "id": "m_aed52a02b4",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "接待人已改为下拉选择，候选为有报单角色的人（沈嘉禾 / 周*婷 / 顾*文 / 许*宁，带门店），默认「不指定」可为空；选填逻辑不变。",
+          "at": "2026-12-05T04:17:48.733Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:16:56.655Z",
+        "deliveredAt": "2026-12-05T04:16:56.657Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:17:48.733Z"
+      }
+    },
+    {
+      "id": "c_1434e18410",
+      "anchor": "#supervise > dcfx061t2nr:nth-of-type(1) > dct:nth-of-type(265) > dce9d414f16a5a855487187:nth-of-type(1)",
+      "label": "派单 · 分配签单机构 › element \"不监管 纯监管 带押过户\"",
+      "detail": "Dispatch.dc.html: #264:1/1/1/2/0/2/6/1/0 other \"不监管 纯监管 带押过户\"",
+      "location": {
+        "file": "project/Dispatch.dc.html",
+        "board": "Dispatch.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T04:18:48.007Z",
+      "updatedAt": "2026-12-05T04:19:38.280Z",
+      "messages": [
+        {
+          "id": "m_817b6c60c5",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "换成tabs选项",
+          "at": "2026-12-05T04:18:48.007Z"
+        },
+        {
+          "id": "m_bb11efeea9",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "监管情况已改为三段 tabs（不监管 / 纯监管 / 带押过户），单击直接切换，和报单页的交互保持一致。",
+          "at": "2026-12-05T04:19:38.280Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T04:18:48.007Z",
+        "deliveredAt": "2026-12-05T04:18:48.010Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T04:19:38.280Z"
+      }
+    }
+  ]
+}
