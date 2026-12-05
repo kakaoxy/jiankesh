@@ -3,11 +3,9 @@
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowLeftRight,
   BarChart3,
   Building2,
   ClipboardList,
-  Clock,
   CreditCard,
   FileText,
   LayoutGrid,
@@ -29,9 +27,7 @@ import { cn } from "@/lib/utils";
 const iconMap: Record<NavIcon, React.ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean | "true" }>> = {
   dashboard: LayoutGrid,
   appointments: ClipboardList,
-  dispatch: ArrowLeftRight,
   orders: FileText,
-  cases: Clock,
   banks: Building2,
   merchants: Store,
   finance: CreditCard,

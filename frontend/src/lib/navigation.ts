@@ -1,9 +1,7 @@
 export type NavIcon =
   | "dashboard"
   | "appointments"
-  | "dispatch"
   | "orders"
-  | "cases"
   | "banks"
   | "merchants"
   | "finance"
@@ -37,12 +35,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "业务",
     items: [
-      { label: "报单预约", href: "/appointments", icon: "appointments" },
-      { label: "派单大厅", href: "/dispatch", icon: "dispatch" },
       { label: "按揭订单", href: "/orders", icon: "orders" },
       { label: "销售报单", href: "/sales/new", icon: "appointments", permission: "order.appointment.create" },
       { label: "我的订单", href: "/sales/orders", icon: "orders", permission: "order.appointment.view" },
-      { label: "案件进度", href: "/cases", icon: "cases" },
     ],
   },
   {
