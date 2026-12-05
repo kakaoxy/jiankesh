@@ -1,0 +1,40 @@
+{
+  "agentPhone": "138****4021",
+  "appointmentNo": "A-1026",
+  "customer": "测试E2E-韩梅梅",
+  "regressionSameCard": {
+    "enabledPolicyButtons": 1,
+    "hint": "对公\n6.3‰\n对私\n未配置"
+  },
+  "policyType": "public",
+  "owner": "陈知行",
+  "officer": "5",
+  "bank": "中信 · 总行",
+  "dispatched": true,
+  "orderNo": "JK202612005",
+  "signed": true,
+  "zeroValidation": {
+    "stillOnPage": true,
+    "messages": [
+      "银行已出具批复，登记实际审批金额与放款条件。",
+      "金额记为 0，订单保留；成本与案件材料不自动清空。",
+      "实际审批金额",
+      "与申请金额对比 · 万元",
+      "审批通过时金额必须大于 0",
+      "申请金额"
+    ]
+  },
+  "approved": true,
+  "mismatch": {
+    "warning": true,
+    "thirdChecked": false
+  },
+  "disbursed": true,
+  "rejectEmptyBlocked": true,
+  "rejectEmptyShot": true,
+  "rejected": true,
+  "revoked": true,
+  "confirmed": true,
+  "completed": true,
+  "final": true
+}

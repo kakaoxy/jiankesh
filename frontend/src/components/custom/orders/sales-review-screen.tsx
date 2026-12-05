@@ -16,7 +16,7 @@ import {
 import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { bankName, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatWan } from "@/lib/orders/presentation";
+import { bankName, calculateRebate, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatWan, salesPolicyRateLabel } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
 import { OrderLoadState, Pill } from "@/components/custom/orders/order-ui";
@@ -72,7 +72,8 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const condition = order.approval.condition ?? "—";
   const cost = order.costAmount ?? 0;
   const financeNo = order.financeOrderNo ?? "—";
-  const rebate = Math.round(approved * 10000 * 0.001);
+  const rebate = calculateRebate(approved, order.salesPolicy);
+  const rebateRate = salesPolicyRateLabel(order.salesPolicy);
   const difference = order.amount - approved;
   const differenceLabel = difference === 0 ? "0" : difference > 0 ? `-${formatWan(difference)}` : `+${formatWan(-difference)}`;
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
@@ -292,7 +293,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 ) : (
                   <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-[#e7f8ec] px-2.5 text-[10px] font-semibold text-[#016630]">
                     <CheckCircle2 aria-hidden="true" className="size-3" />
-                    已确认 · {order.stage === "disbursed" ? "已放款" : "待放款"}
+                    已确认 · {order.stage === "done" ? "已完结" : order.stage === "disbursed" ? "已放款" : "待放款"}
                   </span>
                 )}
               </div>
@@ -377,7 +378,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 <p className="text-[8.5px] text-muted-foreground">预计返佣</p>
                 <p className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-primary-text">{formatWan(rebate)} <span className="text-[10px] font-medium">元</span></p>
                 <div className="mt-2 space-y-1 text-[9.5px] text-muted-foreground">
-                  <p className="flex justify-between"><span>测算口径</span><span className="text-foreground">实际审批 {formatWan(approved)} 万 × 0.10%</span></p>
+                  <p className="flex justify-between"><span>测算口径</span><span className="text-foreground">{rebateRate ? `实际审批 ${formatWan(approved)} 万 × ${rebateRate}` : "政策待补充"}</span></p>
                   <p className="flex justify-between"><span>结算节点</span><span className="text-foreground">放款后计入 · 归档后结算</span></p>
                   <p className="flex justify-between"><span>财务订单</span><span className="font-mono text-foreground">{financeNo}</span></p>
                 </div>
@@ -395,7 +396,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
             <div className="space-y-2.5">
               <StatusLine label="业务确认" value={CONFIRM_LABELS[status]} tone={CONFIRM_TONES[status]} />
               <StatusLine label="放款" value={disbursementLabel} tone={disbursementLabel === "已放款" ? "green" : "amber"} />
-              <StatusLine label="归档" value={status === "confirmed" ? "可归档" : "锁定"} tone={status === "confirmed" ? "green" : "grey"} />
+              <StatusLine label="归档" value={order.stage === "done" ? "已归档" : status === "confirmed" ? "可归档" : "锁定"} tone={status === "confirmed" ? "green" : "grey"} />
               <StatusLine label="财务结算" value={status === "confirmed" ? "可结算" : "锁定"} tone={status === "confirmed" ? "green" : "grey"} />
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-[7px] bg-secondary px-2.5 py-2 text-[9px] text-muted-foreground">
@@ -408,7 +409,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
           </Rail>
 
           <Rail title="订单动态">
-            <Timeline items={order.timeline.slice(0, 5)} />
+            <Timeline items={order.timeline} />
           </Rail>
 
           <Rail title="跟单人">

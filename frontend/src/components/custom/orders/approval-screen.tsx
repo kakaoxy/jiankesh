@@ -19,7 +19,7 @@ import {
 } from "@/components/custom/orders/order-ui";
 import { APPROVAL_CONDITIONS } from "@/lib/orders/options";
 import { approvalRequest, toYuan, type ApiOrderApproval } from "@/lib/orders/api";
-import { bankName, formatWan } from "@/lib/orders/presentation";
+import { bankName, calculateRebate, formatWan } from "@/lib/orders/presentation";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { ApprovalRail } from "@/components/custom/orders/approval-rail";
@@ -90,7 +90,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const diff = amountValue - order.amount;
   const diffPercent = order.amount > 0 ? (diff / order.amount) * 100 : 0;
   const approvedTotal = form.passed ? amountValue : 0;
-  const rebate = Math.round(approvedTotal * 10000 * 0.001);
+  const rebate = calculateRebate(approvedTotal, order.salesPolicy);
   const quickAmounts = [order.amount - 80, order.amount - 30, order.amount].filter(
     (amount) => amount > 0,
   );

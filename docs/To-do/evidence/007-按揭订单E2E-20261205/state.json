@@ -1,0 +1,14 @@
+{
+  "agentPhone": "138****4021",
+  "appointmentNo": "A-1025",
+  "customer": "测试E2E-李雷",
+  "createdDate": "2026-12-05",
+  "dispatched": true,
+  "bank": "兴业 · 静安",
+  "orderNo": "JK202612004",
+  "signed": true,
+  "approved": true,
+  "disbursed": true,
+  "confirmed": true,
+  "completed": true
+}

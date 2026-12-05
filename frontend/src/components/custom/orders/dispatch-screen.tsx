@@ -368,6 +368,7 @@ export function DispatchScreen({
   }
 
   function selectOrg(next: DispatchBranch) {
+    if (next.id === orgId) return;
     setOrgId(next.id);
     setOfficerId(next.officers[0]?.id ?? "");
     setPolicyState({ status: "loading" });

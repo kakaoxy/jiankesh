@@ -1,0 +1,48 @@
+{
+  "orders-done-1920": {
+    "url": "http://127.0.0.1:3000/orders?tab=done",
+    "overflowX": 0,
+    "title": "按揭订单 · 间客权证 | 间客权证"
+  },
+  "order-done-detail-1920": {
+    "url": "http://127.0.0.1:3000/orders/JK202612004",
+    "overflowX": 0,
+    "title": "订单详情 JK202612004 · 间客权证 | 间客权证"
+  },
+  "orders-pending-tab-1920": {
+    "url": "http://127.0.0.1:3000/orders?tab=sign",
+    "overflowX": 0,
+    "title": "按揭订单 · 间客权证 | 间客权证"
+  },
+  "orders-done-390": {
+    "url": "http://127.0.0.1:3000/orders?tab=done",
+    "overflowX": 0,
+    "title": "按揭订单 · 间客权证 | 间客权证"
+  },
+  "order-done-detail-390": {
+    "url": "http://127.0.0.1:3000/orders/JK202612004",
+    "overflowX": 0,
+    "title": "订单详情 JK202612004 · 间客权证 | 间客权证"
+  },
+  "dispatch-mobile-390": {
+    "url": "http://127.0.0.1:3000/dispatch/A-1024",
+    "overflowX": 0,
+    "title": "派单 A-1024 · 间客权证 | 间客权证"
+  },
+  "sales-review-1920": {
+    "url": "http://127.0.0.1:3000/sales/orders/JK202612004",
+    "overflowX": 0,
+    "title": "业务确认 JK202612004 | 间客权证 | 间客权证"
+  },
+  "sales-review-text": {
+    "hasDone": true,
+    "hasConfirmed": true,
+    "hasConfirmBtn": false
+  },
+  "sales-forbidden": "间客权证\nEVREGHEN · OPS\n\n总览\n\n工作台\n\n业务\n\n按揭订单\n销售报单\n我的订单\n\n商户门店\n\n门店名册\n经纪人名册\n\n财务与绩效\n\n财务订单\n回款导入\n绩效佣金\n总览\n/\n工作台\n⌘K\n沈\n无访问权限\n\n当前账号无权访问该页面，请联系系统管理员调整角色与权限。",
+  "sales-review-390": {
+    "url": "http://127.0.0.1:3000/sales/orders/JK202612004",
+    "overflowX": 0,
+    "title": "业务确认 JK202612004 | 间客权证 | 间客权证"
+  }
+}

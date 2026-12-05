@@ -18,7 +18,7 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { AGENCIES } from "@/lib/orders/options";
-import { bankBranchLabel, formatWan, todayISO } from "@/lib/orders/presentation";
+import { bankBranchLabel, calculateRebate, formatWan, todayISO } from "@/lib/orders/presentation";
 import { signConfirmRequest, toYuan, type ApiOrderSignConfirm } from "@/lib/orders/api";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
@@ -99,9 +99,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const orderNo = order.orderNo ?? "提交后生成";
   const financeNo = order.financeOrderNo ?? "签单后生成";
   const policy = order.salesPolicy ?? "待补充";
-  const rateMatch = policy.match(/(\d+(?:\.\d+)?)\s*(‰|%)/);
-  const policyRate = rateMatch ? (rateMatch[2] === "‰" ? Number(rateMatch[1]) / 1000 : Number(rateMatch[1]) / 100) : 0;
-  const rebate = Math.round(order.amount * 10000 * policyRate);
+  const rebate = calculateRebate(order.amount, order.salesPolicy);
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
