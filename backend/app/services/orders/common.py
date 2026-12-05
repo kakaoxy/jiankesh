@@ -150,9 +150,9 @@ def resolve_store(
 
 def resolve_agent(
     db: Session, agent_id: int | None, fallback_name: str | None, store_id: int | None
-) -> tuple[int | None, str]:
+) -> MerchantAgent | None:
     if agent_id is None:
-        return None, fallback_name or "未分配经纪人"
+        return None
     agent = db.get(MerchantAgent, agent_id)
     if agent is None:
         raise AppError("经纪人不存在", code=40426, status_code=404)
@@ -160,7 +160,7 @@ def resolve_agent(
         raise AppError("经纪人已停用", code=42230, status_code=422)
     if store_id is not None and agent.store_id != store_id:
         raise AppError("经纪人不在所选门店", code=42231, status_code=422)
-    return agent.id, agent.name
+    return agent
 
 
 def resolve_user_name(db: Session, user_id: int | None, label: str) -> tuple[int, str]:

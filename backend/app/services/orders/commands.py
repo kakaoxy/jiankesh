@@ -54,7 +54,9 @@ def create_order(
 ) -> OrderResponse:
     """新建预约单；销售人取登录人，预约单号在 flush 后按 id 生成。"""
     store_id, store_name = resolve_store(db, payload.store_id, payload.store_name)
-    agent_id, agent_name = resolve_agent(db, payload.agent_id, payload.agent_name, store_id)
+    agent = resolve_agent(db, payload.agent_id, payload.agent_name, store_id)
+    agent_id = agent.id if agent is not None else None
+    agent_name = agent.name if agent is not None else (payload.agent_name or "未分配经纪人")
     follow_up_name = None
     if payload.follow_up_id is not None:
         _, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人")
@@ -133,7 +135,8 @@ def create_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    # 复用已校验的经纪人对象，避免 serialize_order 再次按主键查询。
+    return serialize_order(db, order, agents={agent.id: agent} if agent is not None else {})
 
 
 def dispatch_order(
