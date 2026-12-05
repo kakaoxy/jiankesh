@@ -67,7 +67,7 @@
 - **CI 是执法者**：本地跑 `tsc --noEmit`、`ruff check .`、`ruff format --check .`、`pnpm lint`；CI 以仓库工作流配置为准。
 - **接口变更**：先改后端 Pydantic→执行 `./scripts/gen-api.sh`→只提交生成类型 `frontend/src/types/api.ts` 与 `miniapp/types/api.d.ts`；`backend/openapi.json` 是本地中间产物，不入库；表单 Zod 与 Pydantic 语义对齐。
 - **Demo 先行**：页面与字段先出可点击 Demo 确认，再开发后端接口。
-- **验证证据**：无证据不得声称完成；接线类修复必须验证消费方真实生效；证据需附命令与输出摘要/关键截图。
+- **验证证据**：无证据不得声称完成；接线类修复必须验证消费方真实生效；证据附命令与输出摘要，截图/录屏/trace 只存 `tmp/` 不入库。
 - **交接**：以用户视角走一遍，说清从哪打开、什么是假的、哪条目标压过哪条规则。
 
 ## 5. 测试与工具

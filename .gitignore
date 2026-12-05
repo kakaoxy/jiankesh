@@ -45,6 +45,16 @@ logs/
 # 临时脚本与验证产物
 tmp/
 
+# 测试证据：截图/录屏/trace 只留本地 tmp/，仓库只提交文本证据
+acceptance/screenshots/
+acceptance/recordings/
+**/evidence/**/*.png
+**/evidence/**/*.jpg
+**/evidence/**/*.jpeg
+**/evidence/**/*.gif
+**/evidence/**/*.webp
+**/evidence/**/traces/
+
 # API 生成中间产物（本地生成，不入库；CI 自行导出校验）
 backend/openapi.json
 

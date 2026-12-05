@@ -14,6 +14,7 @@ whenToUse: 用户说“验收一下这个功能”“按文档跑一遍给我看
 4. **发现问题就直接修。** 修复只允许触及验收失败直接相关的文件，不做顺手重构、不扩功能。每修一项，必须重新执行对应的验证命令或截图，用新证据覆盖旧证据。
 5. **阻塞项必须显式列出。** 环境缺失、账号权限不足、依赖不可达等无法自行解决的问题，写入报告“阻塞项”，不要静默跳过。
 6. **启动必须走 `./dev-start.sh`。** 不要自己拼 `docker compose up -d`、`uvicorn`、`next dev` 的组合；脚本已处理 PostgreSQL 端口读取、DATABASE_URL 构造、alembic 迁移、依赖检查、NO_PROXY。绕过脚本会让环境与开发同学的实际体验漂移。
+7. **测试产物不入库。** 截图/录屏/Playwright trace 统一写到 `tmp/acceptance-screenshots/`、`tmp/acceptance-recordings/`（已被 `.gitignore` 忽略）；仓库只允许提交文本证据（命令输出、JSON、日志）。提交前用 `git status` 确认没有图片或压缩包。
 
 ## 文档来源约定
 
@@ -132,7 +133,7 @@ done
 建议的截图命名（便于报告引用）：
 
 ```
-acceptance/screenshots/
+tmp/acceptance-screenshots/
   01-dashboard-desktop-1920.png
   02-dashboard-mobile-390.png
   03-create-form-success.png
@@ -152,7 +153,7 @@ wechatide -c CodeBuddy -t automation_viewport_action \
   --project ./miniprogram \
   --action screenshot \
   --wait-for-selector .submit-btn \
-  --path ./acceptance/screenshots/mp-submit-success.png
+  --path ./tmp/acceptance-screenshots/mp-submit-success.png
 ```
 
 小程序验收至少覆盖：
@@ -200,10 +201,10 @@ acceptance/
   findings.md
   dev-start.log
   dev-start.pid
-  screenshots/
-  recordings/
   test-output/
 ```
+
+截图/录屏放 `tmp/acceptance-screenshots/`、`tmp/acceptance-recordings/`，报告中按相对路径引用；禁止把图片、录屏、trace 提交到仓库。
 
 ### 4.2 文档归档
 
