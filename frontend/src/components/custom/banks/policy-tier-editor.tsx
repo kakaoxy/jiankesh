@@ -30,6 +30,10 @@ export function PolicyTierEditor({
   remove: UseFieldArrayRemove;
 }) {
   const errors = form.formState.errors;
+  // 解析器会把字段数组级的 issue 挂在 `rate_tiers.root`（zodResolver + useFieldArray），
+  // 只读 `rate_tiers.message` 会让「递增 / 最多 20 档」这类校验静默拦截提交。
+  const arrayError =
+    errors.rate_tiers?.root?.message ?? errors.rate_tiers?.message ?? null;
 
   function addTier() {
     const previous = form.getValues("rate_tiers");
@@ -126,9 +130,9 @@ export function PolicyTierEditor({
           最多 20 档；名册与详情显示各档最高返点，发布后随版本留档。
         </span>
       </div>
-      {errors.rate_tiers?.message ? (
+      {arrayError ? (
         <p role="alert" className="text-[10px] text-destructive">
-          {errors.rate_tiers.message}
+          {arrayError}
         </p>
       ) : null}
     </div>
