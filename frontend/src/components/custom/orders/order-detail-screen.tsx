@@ -693,6 +693,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         onOpenChange={setCancelOpen}
         title="取消该订单？"
         icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
+        submitting={cancelSubmission.submitting}
         footer={
           <>
             <ActionButton variant="secondary" onClick={() => setCancelOpen(false)} disabled={cancelSubmission.submitting}>
@@ -724,6 +725,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         onOpenChange={setCompleteOpen}
         title="完结该订单？"
         icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
+        submitting={completeSubmission.submitting}
         footer={
           <>
             <ActionButton variant="secondary" onClick={() => setCompleteOpen(false)} disabled={completeSubmission.submitting}>
