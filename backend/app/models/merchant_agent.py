@@ -14,11 +14,11 @@ from app.models.base import Base
 class MerchantAgent(Base):
     __tablename__ = "merchant_agents"
     __table_args__ = (
-        CheckConstraint("char_length(name) BETWEEN 2 AND 20", name="name_len"),
-        CheckConstraint("status IN ('active', 'disabled')", name="status"),
+        CheckConstraint("char_length(name) BETWEEN 2 AND 20", name="ck_merchant_agents_name_len"),
+        CheckConstraint("status IN ('active', 'disabled')", name="ck_merchant_agents_status"),
         CheckConstraint(
             "phone IS NULL OR phone ~ '^1[3-9][0-9]{9}$'",
-            name="phone_format",
+            name="ck_merchant_agents_phone_format",
         ),
         Index("ix_merchant_agents_store", "store_id"),
         Index("ix_merchant_agents_store_status", "store_id", "status"),

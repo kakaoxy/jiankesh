@@ -11,8 +11,10 @@ from app.models.merchant_store import MerchantStore
 from app.schemas.merchant import (
     DeleteStoreResponse,
     MerchantAgentCreate,
+    MerchantAgentResponse,
     MerchantAgentUpdate,
     MerchantStoreCreate,
+    MerchantStoreResponse,
     MerchantStoreUpdate,
 )
 from app.services.audit import record_audit
@@ -44,7 +46,7 @@ def _commit_or_422(db: Session) -> None:
 
 def create_store(
     db: Session, request: Request, current: CurrentUser, payload: MerchantStoreCreate
-) -> MerchantStore:
+) -> MerchantStoreResponse:
     ensure_owner_writable(current, payload.owner_id)
     ensure_sales_owner(db, payload.owner_id)
     store = MerchantStore(
@@ -89,8 +91,8 @@ def update_store(
     current: CurrentUser,
     store_id: int,
     payload: MerchantStoreUpdate,
-) -> MerchantStore:
-    store = store_or_404(db, current, store_id)
+) -> MerchantStoreResponse:
+    store = store_or_404(db, current, store_id, for_update=True)
     updates = payload.model_dump(exclude_unset=True)
     if "name" in updates and not updates["name"]:
         raise AppError(MSG_NAME_REQUIRED, code=42201, status_code=422)
@@ -137,10 +139,7 @@ def delete_store(
     db: Session, request: Request, current: CurrentUser, store_id: int
 ) -> DeleteStoreResponse:
     """设计稿明确的级联：同事务先删该门店经纪人，再删门店，写一条审计。"""
-    store_or_404(db, current, store_id)
-    store = db.execute(
-        select(MerchantStore).where(MerchantStore.id == store_id).with_for_update()
-    ).scalar_one()
+    store = store_or_404(db, current, store_id, for_update=True)
 
     agent_count = (
         db.scalar(select(func.count(MerchantAgent.id)).where(MerchantAgent.store_id == store_id))
@@ -158,7 +157,7 @@ def delete_store(
         object_name=store.name,
         detail_summary=f"删除门店「{store.name}」及 {agent_count} 名经纪人",
         before={**store_snapshot(store), "agent_count": agent_count},
-        after={"deleted": True},
+        after={"deleted": True, "deleted_agents": agent_count},
     )
     db.delete(store)
     _commit_or_422(db)
@@ -167,8 +166,11 @@ def delete_store(
 
 def create_agent(
     db: Session, request: Request, current: CurrentUser, payload: MerchantAgentCreate
-) -> MerchantAgent:
-    store = db.get(MerchantStore, payload.store_id)
+) -> MerchantAgentResponse:
+    # 锁门店行：与删店事务串行，避免门店删除后仍插入孤儿经纪人。
+    store = db.execute(
+        select(MerchantStore).where(MerchantStore.id == payload.store_id).with_for_update()
+    ).scalar_one_or_none()
     scoped = scoped_owner_id(current)
     if store is None or (scoped is not None and store.owner_id != scoped):
         raise AppError("所属门店不存在", code=42223, status_code=422)
@@ -210,8 +212,8 @@ def update_agent(
     current: CurrentUser,
     agent_id: int,
     payload: MerchantAgentUpdate,
-) -> MerchantAgent:
-    agent, store = agent_or_404(db, current, agent_id)
+) -> MerchantAgentResponse:
+    agent, store = agent_or_404(db, current, agent_id, for_update=True)
     previous_store_name = store.name
     updates = payload.model_dump(exclude_unset=True)
     if "name" in updates and not updates["name"]:
@@ -220,7 +222,7 @@ def update_agent(
         store_id = updates["store_id"]
         if store_id is None:
             raise AppError("请选择所属门店", code=42201, status_code=422)
-        store = store_or_404(db, current, store_id)
+        store = store_or_404(db, current, store_id, for_update=True)
     if "phone" in updates:
         updates["phone"] = ensure_phone(updates["phone"])
 
@@ -257,7 +259,7 @@ def update_agent(
 
 
 def delete_agent(db: Session, request: Request, current: CurrentUser, agent_id: int) -> None:
-    agent, store = agent_or_404(db, current, agent_id)
+    agent, store = agent_or_404(db, current, agent_id, for_update=True)
     record_audit(
         db,
         request,

@@ -14,8 +14,8 @@ from app.models.base import Base
 class MerchantStore(Base):
     __tablename__ = "merchant_stores"
     __table_args__ = (
-        CheckConstraint("char_length(name) BETWEEN 1 AND 30", name="name_len"),
-        CheckConstraint("status IN ('active', 'disabled')", name="status"),
+        CheckConstraint("char_length(name) BETWEEN 1 AND 30", name="ck_merchant_stores_name_len"),
+        CheckConstraint("status IN ('active', 'disabled')", name="ck_merchant_stores_status"),
         Index("ix_merchant_stores_owner", "owner_id"),
         Index("ix_merchant_stores_owner_status", "owner_id", "status"),
         Index("ix_merchant_stores_district", "district"),

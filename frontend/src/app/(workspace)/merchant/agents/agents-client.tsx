@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { MetricStrip } from "@/components/custom/banks/metric-strip";
 import { DataPagination } from "@/components/custom/data-pagination";
 import { ErrorState } from "@/components/custom/empty-state";
@@ -67,6 +68,7 @@ export function AgentsClient({
   const [editingAgent, setEditingAgent] = useState<MerchantAgentResponse | null>(initialAgent);
   const [deletingAgent, setDeletingAgent] = useState<MerchantAgentResponse | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [confirmingAgent, setConfirmingAgent] = useState<MerchantAgentResponse | null>(null);
 
   const canCreate = permissions.includes("merchant.agent.create");
   const canUpdate = permissions.includes("merchant.agent.update");
@@ -129,9 +131,16 @@ export function AgentsClient({
     startTransition(() => router.refresh());
   }
 
-  async function toggleStatus(agent: MerchantAgentResponse) {
+  function requestToggleStatus(agent: MerchantAgentResponse) {
+    if (agent.status === "active") {
+      setConfirmingAgent(agent);
+      return;
+    }
+    void applyStatus(agent, "active");
+  }
+
+  async function applyStatus(agent: MerchantAgentResponse, nextStatus: "active" | "disabled") {
     setBusyId(agent.id);
-    const nextStatus = agent.status === "active" ? "disabled" : "active";
     try {
       await updateAgent(agent.id, { status: nextStatus });
       toast({ title: nextStatus === "active" ? `「${agent.name}」已启用` : `「${agent.name}」已停用` });
@@ -308,7 +317,7 @@ export function AgentsClient({
                 canUpdate={canUpdate}
                 busyId={busyId}
                 onEdit={openEdit}
-                onToggle={toggleStatus}
+                onToggle={requestToggleStatus}
                 onClearFilters={clearFilters}
               />
             </div>
@@ -332,6 +341,20 @@ export function AgentsClient({
         }
         onClose={closeDrawer}
         onSaved={handleSaved}
+      />
+
+      <ConfirmDialog
+        open={confirmingAgent !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmingAgent(null);
+        }}
+        title="停用经纪人"
+        description={`停用后「${confirmingAgent?.name ?? ""}」不再出现在新报单可选的经纪人中，历史记录与名称快照保留。确认停用？`}
+        confirmText="停用"
+        destructive
+        onConfirm={() => {
+          if (confirmingAgent) void applyStatus(confirmingAgent, "disabled");
+        }}
       />
 
       {deletingAgent ? (

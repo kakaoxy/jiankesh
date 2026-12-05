@@ -10,6 +10,7 @@ import { MetricStrip } from "@/components/custom/banks/metric-strip";
 import { DataPagination } from "@/components/custom/data-pagination";
 import { ErrorState } from "@/components/custom/empty-state";
 import { SearchInput, Select } from "@/components/custom/form-controls";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { DeleteStoreDialog } from "@/components/custom/merchant/delete-dialogs";
 import { StoreTable } from "@/components/custom/merchant/store-table";
 import { StoreDrawer } from "@/components/custom/merchant/store-drawer";
@@ -68,6 +69,7 @@ export function StoresClient({
   const [editingStore, setEditingStore] = useState<MerchantStoreResponse | null>(initialStore);
   const [deletingStore, setDeletingStore] = useState<MerchantStoreResponse | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [confirmingStore, setConfirmingStore] = useState<MerchantStoreResponse | null>(null);
 
   const canCreate = permissions.includes("merchant.store.create");
   const canUpdate = permissions.includes("merchant.store.update");
@@ -131,9 +133,16 @@ export function StoresClient({
     startTransition(() => router.refresh());
   }
 
-  async function toggleStatus(store: MerchantStoreResponse) {
+  function requestToggleStatus(store: MerchantStoreResponse) {
+    if (store.status === "active") {
+      setConfirmingStore(store);
+      return;
+    }
+    void applyStatus(store, "active");
+  }
+
+  async function applyStatus(store: MerchantStoreResponse, nextStatus: "active" | "disabled") {
     setBusyId(store.id);
-    const nextStatus = store.status === "active" ? "disabled" : "active";
     try {
       await updateStore(store.id, { status: nextStatus });
       toast({ title: nextStatus === "active" ? `门店「${store.name}」已启用` : `门店「${store.name}」已停用` });
@@ -205,7 +214,7 @@ export function StoresClient({
           </p>
           <button
             type="button"
-            onClick={() => pushFilters({ missing_agents: true, status: "active" })}
+            onClick={() => pushFilters({ missing_agents: true, status: "all" })}
             className="font-semibold text-primary-text hover:underline"
           >
             查看待补门店 →
@@ -352,7 +361,7 @@ export function StoresClient({
                 canUpdate={canUpdate}
                 busyId={busyId}
                 onEdit={openEdit}
-                onToggle={toggleStatus}
+                onToggle={requestToggleStatus}
                 onClearFilters={clearFilters}
               />
             </div>
@@ -378,6 +387,20 @@ export function StoresClient({
         }
         onClose={closeDrawer}
         onSaved={handleSaved}
+      />
+
+      <ConfirmDialog
+        open={confirmingStore !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmingStore(null);
+        }}
+        title="停用门店"
+        description={`停用后「${confirmingStore?.name ?? ""}」不再出现在新报单的选择中，历史订单与名称快照保留；门店经纪人仍可维护。确认停用？`}
+        confirmText="停用"
+        destructive
+        onConfirm={() => {
+          if (confirmingStore) void applyStatus(confirmingStore, "disabled");
+        }}
       />
 
       {deletingStore ? (

@@ -377,7 +377,9 @@ def agent_stats(db: Session, current: CurrentUser) -> MerchantAgentStats:
             func.count(MerchantAgent.id),
             func.count().filter(MerchantAgent.status == "active"),
             func.count().filter(MerchantAgent.status == "disabled"),
-            func.count(func.distinct(MerchantAgent.store_id)),
+            func.count(func.distinct(MerchantAgent.store_id)).filter(
+                MerchantAgent.status == "active"
+            ),
         )
         .select_from(MerchantAgent)
         .join(MerchantStore, MerchantStore.id == MerchantAgent.store_id)

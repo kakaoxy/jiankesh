@@ -83,6 +83,10 @@ def test_store_crud_stats_cascade_and_audit(client: TestClient, merchant_env: Se
     assert client.get(AGENTS).json()["total"] == 0
     assert client.get(f"{STORES}/stats").json()["agent_total"] == 0
 
+    delete_log = db.scalar(select(AuditLog).where(AuditLog.action_code == "merchant.store.delete"))
+    assert delete_log is not None
+    assert delete_log.after_json == {"deleted": True, "deleted_agents": 3}
+
     codes = set(
         db.scalars(
             select(AuditLog.action_code).where(AuditLog.action_code.like("merchant.%"))
@@ -286,6 +290,21 @@ def test_agent_filters_and_stats(client: TestClient, merchant_env: Session) -> N
 
     empty_stats = client.get(f"{STORES}/stats").json()
     assert empty_stats["missing_agent_store_count"] == 0
+
+
+def test_covered_store_count_only_counts_active_agents(
+    client: TestClient, merchant_env: Session
+) -> None:
+    covered = _create_store(client, owner_id=4, name="甲门店")
+    disabled_only = _create_store(client, owner_id=5, name="乙门店")
+    _create_agent(client, covered["id"], "王骁")
+    _create_agent(client, disabled_only["id"], "赵倩", status="disabled")
+
+    stats = client.get(f"{AGENTS}/stats").json()
+    assert stats["store_total"] == 2
+    assert stats["agent_active"] == 1
+    assert stats["covered_store_count"] == 1
+    assert stats["missing_agent_store_count"] == 1
 
 
 def test_exports(client: TestClient, merchant_env: Session) -> None:

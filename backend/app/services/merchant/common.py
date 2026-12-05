@@ -49,21 +49,36 @@ def _visible(current: CurrentUser, owner_id: int) -> bool:
     return owner_scope is None or owner_scope == owner_id
 
 
-def store_or_404(db: Session, current: CurrentUser, store_id: int) -> MerchantStore:
+def store_or_404(
+    db: Session, current: CurrentUser, store_id: int, *, for_update: bool = False
+) -> MerchantStore:
     """越权与不存在统一 404，避免泄露他人门店是否存在。"""
-    store = db.get(MerchantStore, store_id)
+    stmt = select(MerchantStore).where(MerchantStore.id == store_id)
+    if for_update:
+        stmt = stmt.with_for_update()
+    store = db.scalar(stmt)
     if store is None or not _visible(current, store.owner_id):
         raise AppError(MSG_STORE_NOT_FOUND, code=40421, status_code=404)
     return store
 
 
 def agent_or_404(
-    db: Session, current: CurrentUser, agent_id: int
+    db: Session, current: CurrentUser, agent_id: int, *, for_update: bool = False
 ) -> tuple[MerchantAgent, MerchantStore]:
     agent = db.get(MerchantAgent, agent_id)
     if agent is None:
         raise AppError(MSG_AGENT_NOT_FOUND, code=40422, status_code=404)
-    store = store_or_404(db, current, agent.store_id)
+    store = store_or_404(db, current, agent.store_id, for_update=for_update)
+    if for_update:
+        # 锁序统一为“先门店后经纪人”，与删店级联一致，避免交叉等待。
+        agent = db.execute(
+            select(MerchantAgent)
+            .where(MerchantAgent.id == agent_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).scalar_one_or_none()
+        if agent is None:  # 等锁期间已被删除
+            raise AppError(MSG_AGENT_NOT_FOUND, code=40422, status_code=404)
     return agent, store
 
 
@@ -122,7 +137,7 @@ def agent_snapshot(agent: MerchantAgent) -> dict[str, Any]:
     return {
         "store_id": agent.store_id,
         "name": agent.name,
-        "phone": agent.phone,
+        "phone": mask_agent_phone(agent.phone),
         "status": agent.status,
         "status_label": STORE_STATUS_LABELS.get(agent.status, agent.status),
         "remark": agent.remark,

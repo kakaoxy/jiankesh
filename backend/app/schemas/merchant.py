@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import (
     BaseModel,
@@ -15,6 +16,7 @@ from pydantic_core import PydanticCustomError
 
 MerchantStatus = Literal["active", "disabled"]
 StatusFilter = Literal["all", "active", "disabled"]
+SHANGHAI = ZoneInfo("Asia/Shanghai")
 
 
 def _serialize_datetime(value: datetime | None) -> str | None:
@@ -22,7 +24,7 @@ def _serialize_datetime(value: datetime | None) -> str | None:
         return None
     if value.tzinfo is None:
         value = value.replace(tzinfo=UTC)
-    return value.astimezone().isoformat(timespec="seconds")
+    return value.astimezone(SHANGHAI).isoformat(timespec="seconds")
 
 
 def _trimmed(value: object, minimum: int, maximum: int) -> object:

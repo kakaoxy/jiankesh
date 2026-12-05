@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Plus } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
+import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { StatusBadge } from "@/components/custom/status-badge";
 import { MetricStrip } from "@/components/custom/banks/metric-strip";
 import { DataPagination } from "@/components/custom/data-pagination";
@@ -67,6 +68,8 @@ export function StoreDetailClient({
   const [deletingAgent, setDeletingAgent] = useState<MerchantAgentResponse | null>(null);
   const [deletingStore, setDeletingStore] = useState(false);
   const [busyAgentId, setBusyAgentId] = useState<number | null>(null);
+  const [confirmingStore, setConfirmingStore] = useState(false);
+  const [confirmingAgent, setConfirmingAgent] = useState<MerchantAgentResponse | null>(null);
 
   const canUpdateStore = permissions.includes("merchant.store.update");
   const canDeleteStore = permissions.includes("merchant.store.delete");
@@ -118,9 +121,17 @@ export function StoreDetailClient({
     startTransition(() => router.refresh());
   }
 
-  async function toggleStore() {
+  function requestToggleStore() {
     if (!store) return;
-    const nextStatus = store.status === "active" ? "disabled" : "active";
+    if (store.status === "active") {
+      setConfirmingStore(true);
+      return;
+    }
+    void applyStoreStatus("active");
+  }
+
+  async function applyStoreStatus(nextStatus: "active" | "disabled") {
+    if (!store) return;
     try {
       await updateStore(store.id, { status: nextStatus });
       toast({ title: nextStatus === "active" ? "门店已启用" : "门店已停用" });
@@ -134,9 +145,16 @@ export function StoreDetailClient({
     }
   }
 
-  async function toggleAgent(agent: MerchantAgentResponse) {
+  function requestToggleAgent(agent: MerchantAgentResponse) {
+    if (agent.status === "active") {
+      setConfirmingAgent(agent);
+      return;
+    }
+    void applyAgentStatus(agent, "active");
+  }
+
+  async function applyAgentStatus(agent: MerchantAgentResponse, nextStatus: "active" | "disabled") {
     setBusyAgentId(agent.id);
-    const nextStatus = agent.status === "active" ? "disabled" : "active";
     try {
       await updateAgent(agent.id, { status: nextStatus });
       toast({ title: nextStatus === "active" ? `「${agent.name}」已启用` : `「${agent.name}」已停用` });
@@ -191,7 +209,7 @@ export function StoreDetailClient({
               </ActionButton>
             ) : null}
             {canUpdateStore ? (
-              <ActionButton variant="secondary" onClick={toggleStore}>
+              <ActionButton variant="secondary" onClick={requestToggleStore}>
                 {store.status === "active" ? "停用门店" : "启用门店"}
               </ActionButton>
             ) : null}
@@ -278,7 +296,7 @@ export function StoreDetailClient({
                 busyId={busyAgentId}
                 compact
                 onEdit={openAgentEdit}
-                onToggle={toggleAgent}
+                onToggle={requestToggleAgent}
                 onClearFilters={() => router.refresh()}
               />
             </div>
@@ -321,6 +339,30 @@ export function StoreDetailClient({
         }
         onClose={closeDrawer}
         onSaved={handleSaved}
+      />
+
+      <ConfirmDialog
+        open={confirmingStore}
+        onOpenChange={setConfirmingStore}
+        title="停用门店"
+        description={`停用后「${store.name}」不再出现在新报单的选择中，历史订单与名称快照保留；门店经纪人仍可维护。确认停用？`}
+        confirmText="停用"
+        destructive
+        onConfirm={() => void applyStoreStatus("disabled")}
+      />
+
+      <ConfirmDialog
+        open={confirmingAgent !== null}
+        onOpenChange={(open) => {
+          if (!open) setConfirmingAgent(null);
+        }}
+        title="停用经纪人"
+        description={`停用后「${confirmingAgent?.name ?? ""}」不再出现在新报单可选的经纪人中，历史记录与名称快照保留。确认停用？`}
+        confirmText="停用"
+        destructive
+        onConfirm={() => {
+          if (confirmingAgent) void applyAgentStatus(confirmingAgent, "disabled");
+        }}
       />
 
       {deletingAgent ? (
