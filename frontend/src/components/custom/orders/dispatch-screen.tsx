@@ -18,8 +18,7 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
-import { ORGANIZATIONS, OWNERS, RECEIVERS, SALES_POLICIES } from "@/lib/orders/options";
-import type { Organization } from "@/lib/orders/options";
+import { OWNERS, RECEIVERS, SALES_POLICIES } from "@/lib/orders/options";
 import { bankName, formatWan } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import type { SalesPolicy, Supervision } from "@/lib/orders/types";
@@ -28,14 +27,41 @@ type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner", string
 
 const SUPERVISION_TABS: Supervision[] = ["不监管", "纯监管", "带押过户"];
 
-export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
+export type DispatchBranch = {
+  id: string;
+  shortName: string;
+  branch: string;
+  fullName: string;
+  region: string;
+  pubRate: string | null;
+  priRate: string | null;
+  officers: { id: string; name: string; phone: string }[];
+};
+
+export type DispatchUnassignedBank = {
+  id: number;
+  name: string;
+  shortName: string;
+};
+
+export function DispatchScreen({
+  appointmentId,
+  branches,
+  unassignedBanks = [],
+  officersError = false,
+}: {
+  appointmentId: string;
+  branches: DispatchBranch[];
+  unassignedBanks?: DispatchUnassignedBank[];
+  officersError?: boolean;
+}) {
   const { getOrder, dispatchOrder } = useOrderStore();
   const order = getOrder(appointmentId);
   const { toast } = useToast();
 
   const [orgQuery, setOrgQuery] = useState("");
-  const [orgId, setOrgId] = useState("citic-jingan");
-  const [officerId, setOfficerId] = useState("wang-min");
+  const [orgId, setOrgId] = useState(branches[0]?.id ?? "");
+  const [officerId, setOfficerId] = useState(branches[0]?.officers[0]?.id ?? "");
   const [policy, setPolicy] = useState<SalesPolicy>("标准 0.12%");
   const [owner, setOwner] = useState("顾清和");
   const [receiver, setReceiver] = useState("沈嘉禾");
@@ -44,11 +70,13 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dispatched, setDispatched] = useState(false);
 
-  const org = useMemo(() => ORGANIZATIONS.find((item) => item.id === orgId) ?? ORGANIZATIONS[0], [orgId]);
-  const officer = org.officers.find((item) => item.id === officerId) ?? org.officers[0];
-  const filteredOrgs = ORGANIZATIONS.filter((item) =>
-    `${item.shortName}${item.branch}${item.fullName}`.includes(orgQuery.trim()),
-  );
+  const org = useMemo(() => branches.find((item) => item.id === orgId) ?? branches[0], [branches, orgId]);
+  const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
+  const filteredOrgs = branches.filter((item) => {
+    const keyword = orgQuery.trim().toLowerCase();
+    if (!keyword) return true;
+    return `${item.shortName} ${item.branch} ${item.fullName} ${item.region}`.toLowerCase().includes(keyword);
+  });
 
   if (!order) {
     return (
@@ -76,10 +104,24 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
     );
   }
 
+  if (!org) {
+    return (
+      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+        <p className="text-sm font-semibold text-foreground">暂无可用签单机构</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          合作银行名册为空或加载失败；请确认已新增合作机构，并检查当前账号的银行查看权限。
+        </p>
+        <Link href="/banks" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
+          去合作银行配置
+        </Link>
+      </div>
+    );
+  }
+
   const orderKey = order.key;
   const orderAgency = order.agency;
 
-  function selectOrg(next: Organization) {
+  function selectOrg(next: DispatchBranch) {
     setOrgId(next.id);
     setOfficerId(next.officers[0]?.id ?? "");
     setErrors((current) => ({ ...current, org: undefined, officer: undefined }));
@@ -88,7 +130,7 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
   function submit() {
     const next: FieldErrors = {};
     if (!org) next.org = "请选择签单机构";
-    if (!officer) next.officer = "请选择信贷员";
+    if (!officer) next.officer = org.officers.length > 0 ? "请选择信贷员" : "该机构暂无在册信贷员，请先在信贷员名册新增";
     if (!policy) next.policy = "请选择给销售政策";
     if (!owner) next.owner = "请选择跟单人";
     setErrors(next);
@@ -142,7 +184,7 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
           description={
             <>
               销售已可见，预约单状态更新为<strong className="font-semibold">待签单确认</strong>；订单编号将在签单确认时生成。
-              跟单人 {owner}，信贷员 {officer.name}（{officer.phone}）。
+              跟单人 {owner}，信贷员 {officer?.name ?? "—"}（{officer?.phone ?? "—"}）。
             </>
           }
         >
@@ -213,7 +255,7 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
                       )}
                     >
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-border bg-card text-[9px] font-semibold text-primary-text">
-                        {item.mark}
+                        {item.shortName.slice(0, 2)}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
@@ -224,9 +266,11 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
                         </span>
                         <span className="mt-0.5 block truncate text-[9px] text-muted-foreground">{item.fullName}</span>
                         <span className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-muted-foreground">
-                          <span>本月 {item.monthCount} 笔</span>
-                          <span>可结算 {item.settleAmount}</span>
-                          <span className="text-primary-text">政策 {item.policy}</span>
+                          <span>在册 {item.officers.length} 人</span>
+                          <span>{item.region}</span>
+                          <span className="text-primary-text">
+                            对公 {item.pubRate ? `${item.pubRate}‰` : "—"}
+                          </span>
                         </span>
                       </span>
                     </button>
@@ -239,6 +283,21 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
                 </p>
               ) : null}
 
+              {officersError ? (
+                <div className="rounded-[8px] border border-[#f0d9a8] bg-[#fdf8ec] px-3.5 py-2.5 text-[9.5px] leading-[1.6] text-[#8a5300]">
+                  信贷员名册加载失败或当前账号无查看权限，暂不能选择信贷员；请检查权限或稍后重试。
+                </div>
+              ) : null}
+
+              {unassignedBanks.length > 0 ? (
+                <div className="rounded-[8px] border border-[#f0d9a8] bg-[#fdf8ec] px-3.5 py-2.5 text-[9.5px] leading-[1.6] text-[#8a5300]">
+                  以下合作银行尚未配置机构，暂不能作为签单机构：{unassignedBanks.map((item) => item.name).join("、")}。
+                  <Link href="/banks" className="ml-1 font-semibold underline">
+                    去配置机构
+                  </Link>
+                </div>
+              ) : null}
+
               {errors.org ? <p className="text-[11px] text-destructive">{errors.org}</p> : null}
 
               <div className="rounded-[8px] border border-primary-border bg-[#fffafa] px-3.5 py-2.5 text-[9.5px] text-muted-foreground">
@@ -247,9 +306,9 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
                 </p>
                 <p className="mt-1 grid gap-x-4 gap-y-1 sm:grid-cols-2">
                   <span>全称：{org.fullName}</span>
-                  <span>地址：{org.address}</span>
-                  <span>本月签单：{org.monthCount} 笔</span>
-                  <span>平均放款周期：{org.cycle}</span>
+                  <span>区域：{org.region}</span>
+                  <span>在册信贷员：{org.officers.length} 人</span>
+                  <span>对公 / 对私：{org.pubRate ? `${org.pubRate}‰` : "—"} / {org.priRate ? `${org.priRate}‰` : "—"}</span>
                 </p>
               </div>
 
@@ -258,16 +317,18 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
                   <Select
                     id="dispatch-officer"
                     controlSize="form"
-                    value={officer.id}
+                    value={officer?.id ?? ""}
                     onChange={(event) => {
                       setOfficerId(event.target.value);
                       setErrors((current) => ({ ...current, officer: undefined }));
                     }}
                     aria-invalid={Boolean(errors.officer)}
+                    disabled={org.officers.length === 0}
                   >
+                    {org.officers.length === 0 ? <option value="">暂未配置在册信贷员</option> : null}
                     {org.officers.map((item) => (
                       <option key={item.id} value={item.id}>
-                        {item.name} · {item.title}
+                        {item.name}
                       </option>
                     ))}
                   </Select>
@@ -275,10 +336,20 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
                 <Field label="信贷员电话" htmlFor="dispatch-officer-phone" description="档案带出 · 只读">
                   <div className="relative">
                     <Phone aria-hidden="true" className="absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                    <Input id="dispatch-officer-phone" value={officer.phone} readOnly className="pl-8" />
+                    <Input id="dispatch-officer-phone" value={officer?.phone ?? ""} readOnly placeholder="—" className="pl-8" />
                   </div>
                 </Field>
               </div>
+
+              {org.officers.length === 0 && !officersError ? (
+                <p className="text-[9.5px] leading-[1.5] text-[#8a5300]">
+                  该机构暂无在册信贷员，请先到
+                  <Link href={`/officers?branch_id=${org.id}`} className="mx-1 font-semibold underline">
+                    信贷员名册
+                  </Link>
+                  新增后再派单。
+                </p>
+              ) : null}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Field label="给销售政策" htmlFor="dispatch-policy" required error={errors.policy}>
@@ -393,14 +464,14 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-3.5">
-          <RailCard title="机构实时数据" action={<span className="text-[9px] text-muted-foreground">更新于 11:48</span>}>
+          <RailCard title="机构实时数据" action={<span className="text-[9px] text-muted-foreground">合作银行名册</span>}>
             <div className="grid grid-cols-2 gap-2 text-[10px]">
-              <MiniStat label="本月签单" value={`${org.monthCount} 笔`} />
-              <MiniStat label="可结算" value={org.settleAmount} />
-              <MiniStat label="平均放款周期" value={org.cycle} />
-              <MiniStat label="当前政策" value={org.policy} accent />
+              <MiniStat label="在册信贷员" value={`${org.officers.length} 人`} />
+              <MiniStat label="对公返点" value={org.pubRate ? `${org.pubRate}‰` : "—"} />
+              <MiniStat label="对私返点" value={org.priRate ? `${org.priRate}‰` : "—"} />
+              <MiniStat label="所在区域" value={org.region} accent />
             </div>
-            <p className="mt-2.5 border-t border-divider-users pt-2 text-[9px] leading-[1.5] text-muted-foreground">{org.address}</p>
+            <p className="mt-2.5 border-t border-divider-users pt-2 text-[9px] leading-[1.5] text-muted-foreground">{org.fullName}</p>
           </RailCard>
 
           <RailCard title="派单检查">
@@ -464,7 +535,7 @@ export function DispatchScreen({ appointmentId }: { appointmentId: string }) {
           </RailCard>
 
           <WarningBanner>
-            调休/节假日可能影响银行放款周期；当周政策以机构最新发布版本为准。本页为 T# 演示数据。
+            合作银行、机构与信贷员来自银行名册实时数据；订单与流程状态为 T# 演示数据，调休/节假日可能影响放款周期。
           </WarningBanner>
         </aside>
       </div>
