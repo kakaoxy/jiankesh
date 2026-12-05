@@ -84,7 +84,9 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const diffPercent = order.amount > 0 ? (diff / order.amount) * 100 : 0;
   const approvedTotal = passed ? amountValue : 0;
   const rebate = Math.round(approvedTotal * 10000 * 0.001);
-  const quickAmounts = [order.amount - 80, order.amount - 30, order.amount];
+  const quickAmounts = [order.amount - 80, order.amount - 30, order.amount].filter(
+    (amount) => amount > 0,
+  );
   const submitOrderKey = order.key;
   const contractAmount = order.contractAmount;
   const salesName = order.sales;

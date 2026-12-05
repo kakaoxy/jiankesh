@@ -19,12 +19,12 @@ import {
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
 import { AGENCIES } from "@/lib/orders/options";
-import { formatWan } from "@/lib/orders/presentation";
+import { formatWan, todayISO } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import type { Supervision } from "@/lib/orders/types";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
 
-type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner", string>>;
+type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner" | "agency", string>>;
 
 const SUPERVISION_TABS: Supervision[] = ["暂不确定", "不监管", "纯监管", "带押过户"];
 
@@ -51,7 +51,6 @@ export function DispatchScreen({
   unassignedBanks = [],
   officersError = false,
   currentUserName = "",
-  currentUserId,
   owners = [],
   receivers = [],
 }: {
@@ -60,7 +59,6 @@ export function DispatchScreen({
   unassignedBanks?: DispatchUnassignedBank[];
   officersError?: boolean;
   currentUserName?: string;
-  currentUserId?: number;
   owners?: { id: number; name: string }[];
   receivers?: { id: number; name: string }[];
 }) {
@@ -75,7 +73,11 @@ export function DispatchScreen({
   const [policyState, setPolicyState] = useState<
     { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
   >({ status: "loading" });
-  const [owner, setOwner] = useState(order?.owner || currentUserName || owners[0]?.name || "");
+  const [owner, setOwner] = useState(() => {
+    if (order?.owner && owners.some((item) => item.name === order.owner)) return order.owner;
+    if (owners.some((item) => item.name === currentUserName)) return currentUserName;
+    return owners[0]?.name ?? "";
+  });
   const [receiverId, setReceiverId] = useState<number | null>(order?.receiverId ?? null);
   const [supervision, setSupervision] = useState<Supervision>(order?.supervision ?? "暂不确定");
   const [agency, setAgency] = useState(order?.agency ?? "");
@@ -85,11 +87,7 @@ export function DispatchScreen({
 
   const org = useMemo(() => branches.find((item) => item.id === orgId) ?? branches[0], [branches, orgId]);
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
-  const ownerOptions = owners.length > 0
-    ? owners
-    : currentUserName
-      ? [{ id: currentUserId ?? 0, name: currentUserName }]
-      : [];
+  const ownerOptions = owners;
   const policySignDate = order?.signDate || todayISO();
 
   useEffect(() => {
@@ -196,6 +194,11 @@ export function DispatchScreen({
     if (!officer) next.officer = org.officers.length > 0 ? "请选择信贷员" : "该机构暂无在册信贷员，请先在信贷员名册新增";
     if (!policyReady) next.policy = policyHint || "请选择有效的给销售政策";
     if (!owner) next.owner = "请选择跟单人";
+    else if (!ownerOptions.some((item) => item.name === owner)) {
+      next.owner = "跟单人不在可选名册中，请刷新名册后重试";
+    }
+    if (needsAgency && !agency) next.agency = "请选择监管机构";
+    if (needsAgency && agency === "其他" && !agencyName.trim()) next.agency = "请填写监管机构名称";
     setErrors(next);
     if (Object.keys(next).length > 0 || !org || !officer || !selectedRate) return;
 
@@ -213,7 +216,7 @@ export function DispatchScreen({
         salesPolicy: `${policySide === "pub" ? "对公" : "对私"} ${selectedRate}‰`,
         owner,
         supervision,
-        agency: needsAgency ? (agency === "其他" ? agencyName || "其他" : agency || undefined) : undefined,
+        agency: needsAgency ? (agency === "其他" ? agencyName.trim() : agency || undefined) : undefined,
       });
       setDispatched(true);
       toast({ title: `派单完成：${org.shortName} · ${org.branch}`, description: "已同步销售端，状态更新为待签单确认。" });
@@ -532,16 +535,22 @@ export function DispatchScreen({
                 </div>
                 {needsAgency ? (
                   <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                    <Field label="监管机构" htmlFor="dispatch-agency" required>
-                      <Select id="dispatch-agency" controlSize="form" value={agency} onChange={(event) => setAgency(event.target.value)}>
+                    <Field label="监管机构" htmlFor="dispatch-agency" required error={errors.agency}>
+                      <Select id="dispatch-agency" controlSize="form" value={agency} onChange={(event) => {
+                        setAgency(event.target.value);
+                        setErrors((current) => ({ ...current, agency: undefined }));
+                      }} aria-invalid={Boolean(errors.agency)}>
                         <option value="">请选择</option>
                         {AGENCIES.map((item) => <option key={item} value={item}>{item}</option>)}
                         <option value="其他">其他</option>
                       </Select>
                     </Field>
                     {agency === "其他" ? (
-                      <Field label="机构名称" htmlFor="dispatch-agency-name" required>
-                        <Input id="dispatch-agency-name" value={agencyName} onChange={(event) => setAgencyName(event.target.value)} placeholder="填写监管机构名称" />
+                      <Field label="机构名称" htmlFor="dispatch-agency-name" required error={errors.agency}>
+                        <Input id="dispatch-agency-name" value={agencyName} onChange={(event) => {
+                          setAgencyName(event.target.value);
+                          setErrors((current) => ({ ...current, agency: undefined }));
+                        }} placeholder="填写监管机构名称" aria-invalid={Boolean(errors.agency)} />
                       </Field>
                     ) : null}
                   </div>
@@ -681,11 +690,4 @@ function CheckRow({ ok, label, hint }: { ok: boolean; label: string; hint: strin
       </div>
     </li>
   );
-}
-
-
-function todayISO(): string {
-  const date = new Date();
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
 }

@@ -49,10 +49,13 @@ MSG_STAGE_CONFLICT = "当前状态不允许该操作"
 MSG_PENDING_REASSIGNMENT = "该订单已有待审批的改派申请"
 
 
-def order_or_404(db: Session, order_id: int) -> MortgageOrder:
+def order_or_404(db: Session, order_id: int, *, for_update: bool = False) -> MortgageOrder:
+    """读取订单；写操作传 for_update=True，串行化同一订单的状态迁移。"""
     order = db.get(MortgageOrder, order_id)
     if order is None:
         raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
+    if for_update:
+        db.refresh(order, with_for_update=True)
     return order
 
 

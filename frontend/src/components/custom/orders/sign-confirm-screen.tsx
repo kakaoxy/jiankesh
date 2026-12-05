@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileCheck2 } from "lucide-react";
 
@@ -16,7 +16,7 @@ import {
   SectionTitle,
 } from "@/components/custom/orders/order-ui";
 import { AGENCIES } from "@/lib/orders/options";
-import { bankBranchLabel, formatWan } from "@/lib/orders/presentation";
+import { bankBranchLabel, formatWan, todayISO } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
@@ -45,6 +45,25 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
+  useEffect(() => {
+    if (!order) return;
+    setSignDate(order.signDate ?? "");
+    setSignTime(order.signTime ?? "");
+    setAddress(order.address ?? "");
+    setSupervision(order.supervision ?? "暂不确定");
+    const savedAgency = order.agency ?? "";
+    const known = (AGENCIES as readonly string[]).includes(savedAgency);
+    setAgency(known || !savedAgency ? savedAgency : "其他机构");
+    setOtherAgency(known ? "" : savedAgency);
+    setCostIncurred(order.costIncurred ?? false);
+    setCostAmount(order.costAmount ? String(order.costAmount) : "");
+    setCostNote(order.costNote ?? "");
+    // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, order?.stage]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
   if (!order) {
     return (
       <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
@@ -70,7 +89,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!signDate) next.date = "请选择签单日期";
-    else if (signDate > new Date().toISOString().slice(0, 10)) next.date = "签单日期不得晚于今天";
+    else if (signDate > todayISO()) next.date = "签单日期不得晚于今天";
     if (!signTime) next.time = "请选择签单时间";
     if (!address.trim()) next.address = "请填写签单地址";
     if (costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";
@@ -178,7 +197,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                     id="sign-date"
                     type="date"
                     value={signDate}
-                    max={new Date().toISOString().slice(0, 10)}
+                    max={todayISO()}
                     onChange={(event) => {
                       setSignDate(event.target.value);
                       setErrors((current) => ({ ...current, date: undefined }));

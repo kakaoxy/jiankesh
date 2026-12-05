@@ -67,7 +67,6 @@ export default async function DispatchDetailPage({ params }: { params: Promise<{
       unassignedBanks={unassignedBanks}
       officersError={!officersResult.ok}
       currentUserName={session?.user.name ?? ""}
-      currentUserId={session?.user.id}
       owners={owners}
       receivers={owners}
     />

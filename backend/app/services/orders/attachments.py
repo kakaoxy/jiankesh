@@ -157,9 +157,8 @@ def delete_attachment(
     attachment: OrderAttachment,
     request: Request,
 ) -> None:
-    """删除附件行与磁盘文件。"""
+    """删除附件行与磁盘文件；先提交数据库再删文件，避免提交失败后文件已丢失。"""
     path = attachment_path(attachment)
-    path.unlink(missing_ok=True)
     db.delete(attachment)
     add_event(
         db,
@@ -179,6 +178,7 @@ def delete_attachment(
         before={"attachment_id": attachment.id, "original_name": attachment.original_name},
     )
     db.commit()
+    path.unlink(missing_ok=True)
 
 
 def remove_attachment(

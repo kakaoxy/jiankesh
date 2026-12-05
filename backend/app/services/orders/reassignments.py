@@ -36,7 +36,7 @@ def request_reassignment(
     request: Request,
 ) -> OrderReassignmentResponse:
     """提交改派申请；同一订单只允许一条待审批申请。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     if order.stage in ("dispatch", "sign") or order.order_no is None:
         raise AppError("仅已签单订单可申请改派", code=40930, status_code=409)
     if order.stage in ("cancelled", "done"):
@@ -103,7 +103,7 @@ def review_reassignment(
     approve: bool,
 ) -> OrderResponse:
     """审批改派：通过则更新机构/信贷员并重置政策快照与确认/财务锁。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     item = db.scalar(
         select(OrderReassignmentRequest).where(
             OrderReassignmentRequest.id == reassignment_id,
@@ -153,8 +153,13 @@ def review_reassignment(
         order.disbursed_at = None
         order.business_confirm = "pending"
         order.business_confirm_reason = None
+        order.business_confirmed_by = None
+        order.business_confirmed_by_name = None
+        order.business_confirmed_at = None
         finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
         if finance is not None:
+            finance.status = "pending"
+            finance.disbursed_at = None
             finance.archive_ready = False
             finance.commission_locked = True
         title = "改派通过"

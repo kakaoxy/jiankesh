@@ -509,3 +509,91 @@ def test_invalid_transitions_and_validation(client, order_env):
         ORDERS, json=_order_payload(loan_amount="4000000.00"), headers=ORIGIN
     )
     assert invalid_payload.status_code == 422
+
+
+def test_business_confirm_requires_owner_and_valid_transition(client, order_env):
+    order = _signed_order(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+
+    # 非报单销售且无 case.update 权限：禁止确认/驳回他人订单。
+    _login(client, "viewer", "Viewer@12345")
+    forbidden = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "rejected", "reason": "越权尝试"},
+        headers=ORIGIN,
+    )
+    assert forbidden.status_code == 403
+    assert forbidden.json()["code"] == 40301
+
+    _login(client)
+    rejected = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "rejected", "reason": "资料不齐"},
+        headers=ORIGIN,
+    )
+    assert rejected.status_code == 200, rejected.text
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+
+    # 已确认后不允许重复确认，也不允许回退为待确认或驳回。
+    assert (
+        client.post(
+            f"{ORDERS}/{order['id']}/business-confirm",
+            json={"result": "confirmed"},
+            headers=ORIGIN,
+        ).status_code
+        == 409
+    )
+    assert (
+        client.post(
+            f"{ORDERS}/{order['id']}/business-confirm",
+            json={"result": "pending"},
+            headers=ORIGIN,
+        ).status_code
+        == 409
+    )
+    assert (
+        client.post(
+            f"{ORDERS}/{order['id']}/business-confirm",
+            json={"result": "rejected", "reason": "重复驳回"},
+            headers=ORIGIN,
+        ).status_code
+        == 409
+    )
+
+
+def test_disbursement_date_must_be_between_approval_and_today(client, order_env):
+    order = _signed_order(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+
+    before_approval = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": (TODAY - timedelta(days=1)).isoformat(),
+            "disbursement_amount": "2000000.00",
+        },
+        headers=ORIGIN,
+    )
+    assert before_approval.status_code == 422
+    assert before_approval.json()["code"] == 42238
+
+    future = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": (TODAY + timedelta(days=1)).isoformat(),
+            "disbursement_amount": "2000000.00",
+        },
+        headers=ORIGIN,
+    )
+    assert future.status_code == 422
+    assert future.json()["code"] == 42231

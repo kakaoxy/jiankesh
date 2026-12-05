@@ -49,6 +49,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
   const [assignedOnly, setAssignedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [noticeVisible, setNoticeVisible] = useState(true);
+  const [confirmOnly, setConfirmOnly] = useState(false);
 
   const counts = useMemo(() => {
     const byStage = (stage: OrderStage) => orders.filter((order) => order.stage === stage).length;
@@ -64,10 +65,14 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
   }, [orders]);
 
   const pendingConfirm = orders.filter(
-    (order) => order.stage === "approval" && order.businessConfirm === "pending",
+    (order) =>
+      (order.stage === "approval" || order.stage === "disbursed") &&
+      order.businessConfirm === "pending",
   ).length;
   const rejectedCount = orders.filter(
-    (order) => order.stage === "approval" && order.businessConfirm === "rejected",
+    (order) =>
+      (order.stage === "approval" || order.stage === "disbursed") &&
+      order.businessConfirm === "rejected",
   ).length;
   const signedTotal = totalApproved(orders);
   const earliestDispatch = orders
@@ -89,7 +94,12 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
   const filtered = useMemo(() => {
     const normalized = keyword.trim().toLowerCase();
     return orders.filter((order) => {
-      if (tab !== "all" && order.stage !== tab) return false;
+      if (confirmOnly) {
+        const needsReview =
+          (order.stage === "approval" || order.stage === "disbursed") &&
+          order.businessConfirm !== "confirmed";
+        if (!needsReview) return false;
+      } else if (tab !== "all" && order.stage !== tab) return false;
       if (assignedOnly && (order.stage === "dispatch" || order.stage === "cancelled")) return false;
       if (bank !== "all" && order.bankShort !== bank) return false;
       if (owner !== "all" && order.owner !== owner) return false;
@@ -109,7 +119,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
         .toLowerCase();
       return haystack.includes(normalized);
     });
-  }, [orders, tab, assignedOnly, bank, owner, keyword]);
+  }, [orders, tab, assignedOnly, bank, owner, keyword, confirmOnly]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -150,7 +160,8 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
             type="button"
             className="shrink-0 font-semibold underline decoration-[#d99a9a] underline-offset-2 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus"
             onClick={() => {
-              setTab("approval");
+              setConfirmOnly(true);
+              setTab("all");
               setPage(1);
             }}
           >
@@ -174,6 +185,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
           unit="笔"
           hint={earliestDispatch ? `最早预约 ${earliestDispatch.appointmentDate} ${earliestDispatch.appointmentTime ?? ""}` : "暂无待派单"}
           onClick={() => {
+            setConfirmOnly(false);
             setTab("dispatch");
             setPage(1);
           }}
@@ -184,6 +196,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
           unit="笔"
           hint="已分配机构 · 待线下确认"
           onClick={() => {
+            setConfirmOnly(false);
             setTab("sign");
             setPage(1);
           }}
@@ -192,10 +205,11 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
           label="待业务确认"
           value={pendingConfirm}
           unit="笔"
-          hint={`${rejectedCount} 笔被驳回待修正`}
+          hint={`${rejectedCount} 笔驳回待修正 · 含已放款订单`}
           hot
           onClick={() => {
-            setTab("approval");
+            setConfirmOnly(true);
+            setTab("all");
             setPage(1);
           }}
         />
@@ -214,7 +228,17 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
               订单名册 <span className="text-[10px] font-normal text-muted-foreground">{counts.all} 笔 · 按最近更新排序</span>
             </h2>
           </div>
-          <span className="text-[9.5px] text-muted-foreground">数据来自订单服务</span>
+          {confirmOnly ? (
+            <button
+              type="button"
+              onClick={() => setConfirmOnly(false)}
+              className="rounded-full border border-[#f5d0d0] bg-primary-soft px-2 py-0.5 text-[9px] font-semibold text-[#7f1d1d] hover:border-primary-border"
+            >
+              仅看待确认 / 驳回 · 清除筛选
+            </button>
+          ) : (
+            <span className="text-[9.5px] text-muted-foreground">数据来自订单服务</span>
+          )}
         </div>
 
         <div role="tablist" aria-label="订单状态筛选" className="mt-2 flex overflow-x-auto border-b border-border px-2">
@@ -225,6 +249,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
               role="tab"
               aria-selected={tab === item.key}
               onClick={() => {
+                setConfirmOnly(false);
                 setTab(item.key);
                 setPage(1);
               }}

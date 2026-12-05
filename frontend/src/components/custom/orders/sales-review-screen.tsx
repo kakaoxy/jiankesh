@@ -246,10 +246,13 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   <button
                     type="button"
                     onClick={() => {
-                      void setBusinessConfirm(orderKeyValue, "pending").catch((cause) => {
-                        toast({ title: "撤销失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
-                      });
-                      toast({ title: "已撤销驳回", description: "业务确认回到待复核状态。" });
+                      void setBusinessConfirm(orderKeyValue, "pending")
+                        .then(() => {
+                          toast({ title: "已撤销驳回", description: "业务确认回到待复核状态。" });
+                        })
+                        .catch((cause) => {
+                          toast({ title: "撤销失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+                        });
                     }}
                     className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                   >
@@ -258,7 +261,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 ) : (
                   <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-[#e7f8ec] px-2.5 text-[10px] font-semibold text-[#016630]">
                     <CheckCircle2 aria-hidden="true" className="size-3" />
-                    已确认 · 待放款
+                    已确认 · {order.stage === "disbursed" ? "已放款" : "待放款"}
                   </span>
                 )}
               </div>

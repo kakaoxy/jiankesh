@@ -80,3 +80,10 @@ export function totalApproved(orders: { stage: OrderStage; amount: number }[]): 
     .filter((order) => order.stage === "approval" || order.stage === "disbursed" || order.stage === "done")
     .reduce((total, order) => total + order.amount, 0);
 }
+
+/** 浏览器本地时区的今天（yyyy-mm-dd），避免 toISOString 的 UTC 跨日偏差。 */
+export function todayISO(): string {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { apiFetch } from "@/lib/api-client";
+import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
 import type { Order, OrderStage, TimelineItem } from "./types";
 
@@ -187,6 +187,9 @@ export async function uploadAttachmentRequest(orderId: number, file: File): Prom
     credentials: "same-origin",
   });
   if (!response.ok) {
+    if (response.status === 401) {
+      redirectToLogin();
+    }
     let message = "附件上传失败";
     try {
       const payload = (await response.json()) as { message?: string };

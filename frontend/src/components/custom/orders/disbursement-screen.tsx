@@ -19,7 +19,7 @@ import {
   SuccessBanner,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan } from "@/lib/orders/presentation";
+import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan, todayISO } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +41,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
   useEffect(() => {
     if (!order) return;
-    setDate(order.disbursement?.date ?? new Date().toISOString().slice(0, 10));
+    setDate(order.disbursement?.date ?? todayISO());
     setAmount(String(order.disbursement?.amount ?? order.approvedAmount ?? order.approval?.amount ?? 0));
     setNote(order.disbursement?.note ?? "");
     setChecklist(order.disbursement?.checklist ?? [false, false, false]);
@@ -82,12 +82,15 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const confirm = order.businessConfirm ?? "pending";
   const confirmInfo = CONFIRM_LABELS[confirm];
   const condition = order.approval.condition;
+  const approvalDate = order.approval.date;
   const financeNo = order.financeOrderNo ?? "—";
   const orderKeyValue = order.key;
 
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!date) next.date = "请选择放款日期";
+    else if (date > todayISO()) next.date = "放款日期不得晚于今天";
+    else if (approvalDate && date < approvalDate) next.date = "放款日期不得早于审批通过日期";
     if (!amount || amountValue <= 0) next.amount = "放款金额必须大于 0";
     if (!mismatch && !checklist.every(Boolean)) next.checklist = "请完成全部核对项后再提交";
     if (mismatch && !note.trim()) next.note = "放款金额与审批金额不一致时，备注必填";
@@ -176,6 +179,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                     id="disbursement-date"
                     type="date"
                     value={date}
+                    max={todayISO()}
+                    min={approvalDate ?? undefined}
                     onChange={(event) => {
                       setDate(event.target.value);
                       setErrors((current) => ({ ...current, date: undefined }));

@@ -6,6 +6,7 @@
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from uuid import uuid4
 
 from fastapi import Request
 from sqlalchemy import select
@@ -63,7 +64,8 @@ def create_order(
         intention_bank_short = bank.short_name
 
     order = MortgageOrder(
-        appointment_no="pending",
+        # 先写唯一临时值，flush 拿到自增 id 后再改成 A-{1000+id}，避免并发创建撞唯一约束。
+        appointment_no=f"P-{uuid4().hex[:12]}",
         stage="dispatch",
         business_confirm="pending",
         appointment_date=payload.appointment_date,
@@ -130,7 +132,7 @@ def dispatch_order(
     request: Request,
 ) -> OrderResponse:
     """派单：机构/信贷员/跟单人/接待人/监管写入，状态推进到待签单。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     assert_stage(order, ("dispatch", "sign"), "当前状态不允许派单")
     if order.order_no is not None:
         raise AppError("已签单订单请走改派申请", code=40930, status_code=409)
@@ -205,7 +207,7 @@ def sign_confirm_order(
     request: Request,
 ) -> OrderResponse:
     """签单确认：校验日期/政策，生成编号与政策快照，同一事务创建财务订单。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     assert_stage(order, ("sign",), "仅已派单订单可签单确认")
     existing_order_no = order.order_no
     if payload.sign_date > date.today():
@@ -329,7 +331,7 @@ def register_approval(
     request: Request,
 ) -> OrderResponse:
     """登记审批结果；审批通过后等待销售业务确认。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     assert_stage(order, ("approval",), "当前状态不允许登记审批")
     if order.approval_result == "approved":
         raise AppError("审批已登记通过，请勿重复提交", code=40930, status_code=409)
@@ -350,6 +352,9 @@ def register_approval(
     order.approval_note = payload.approval_note
     order.business_confirm = "pending"
     order.business_confirm_reason = None
+    order.business_confirmed_by = None
+    order.business_confirmed_by_name = None
+    order.business_confirmed_at = None
     order.updated_by = current.id
     order.updated_by_name = current.name
 
@@ -385,10 +390,18 @@ def business_confirm_order(
     request: Request,
 ) -> OrderResponse:
     """销售确认/驳回：确认解锁归档与佣金，驳回保持锁定并记录原因。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
+    if order.sales_id != current.id and "order.case.update" not in current.permissions:
+        raise AppError("仅报单销售本人可进行业务确认", code=40301, status_code=403)
     assert_stage(order, ("approval", "disbursed"), "当前状态不允许业务确认")
     if order.approval_result != "approved":
         raise AppError("审批未通过，不能进行业务确认", code=40930, status_code=409)
+    if payload.result == "confirmed" and order.business_confirm == "confirmed":
+        raise AppError("业务确认已确认，请勿重复提交", code=40930, status_code=409)
+    if payload.result == "rejected" and order.business_confirm != "pending":
+        raise AppError("仅待确认订单可驳回", code=40930, status_code=409)
+    if payload.result == "pending" and order.business_confirm != "rejected":
+        raise AppError("仅已驳回订单可撤销驳回", code=40930, status_code=409)
     finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
     if finance is None:
         raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
@@ -400,9 +413,14 @@ def business_confirm_order(
     }
     order.business_confirm = payload.result
     order.business_confirm_reason = payload.reason
-    order.business_confirmed_by = current.id
-    order.business_confirmed_by_name = current.name
-    order.business_confirmed_at = datetime.now(UTC)
+    if payload.result == "pending":
+        order.business_confirmed_by = None
+        order.business_confirmed_by_name = None
+        order.business_confirmed_at = None
+    else:
+        order.business_confirmed_by = current.id
+        order.business_confirmed_by_name = current.name
+        order.business_confirmed_at = datetime.now(UTC)
     if payload.result == "confirmed":
         finance.archive_ready = True
         finance.commission_locked = False
@@ -453,13 +471,17 @@ def register_disbursement(
     request: Request,
 ) -> OrderResponse:
     """放款登记：推进订单与财务状态；只有已确认订单才允许归档。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     assert_stage(order, ("approval",), "仅审批通过订单可登记放款")
     if order.approval_result != "approved":
         raise AppError("审批未通过，不能登记放款", code=40930, status_code=409)
     finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
     if finance is None:
         raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
+    if payload.disbursement_date > date.today():
+        raise AppError("放款日期不能晚于今天", code=42231, status_code=422)
+    if order.approval_date is not None and payload.disbursement_date < order.approval_date:
+        raise AppError("放款日期不能早于审批通过日期", code=42238, status_code=422)
 
     now = datetime.now(UTC)
     before = {"stage": order.stage, "finance_status": finance.status}

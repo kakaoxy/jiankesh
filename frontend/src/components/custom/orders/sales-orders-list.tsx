@@ -28,12 +28,16 @@ export function SalesOrdersList() {
   const [tab, setTab] = useState<Tab>("全部");
   const [query, setQuery] = useState("");
 
-  const pendingCount = orders.filter((item) => item.businessConfirm === "pending" && item.stage === "approval").length;
+  const pendingCount = orders.filter(
+    (item) =>
+      item.businessConfirm === "pending" &&
+      (item.stage === "approval" || item.stage === "disbursed"),
+  ).length;
 
   const rows = useMemo(() => {
     return orders
       .filter((order) => {
-        if (tab === "待我确认") return order.businessConfirm === "pending" && order.stage === "approval" && Boolean(order.orderNo);
+        if (tab === "待我确认") return order.businessConfirm === "pending" && (order.stage === "approval" || order.stage === "disbursed") && Boolean(order.orderNo);
         if (tab === "已放款") return order.stage === "disbursed" || order.stage === "done";
         if (tab === "待派单") return order.stage === "dispatch";
         return true;
