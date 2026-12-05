@@ -151,8 +151,7 @@ export function AccountMenu({
   );
 }
 
-export function Sidebar({ user, permissions, userCount, roleCount }: {
-  user: ShellUser;
+export function Sidebar({ permissions, userCount, roleCount }: {
   permissions: string[];
   userCount?: number | null;
   roleCount?: number | null;
@@ -207,31 +206,6 @@ export function Sidebar({ user, permissions, userCount, roleCount }: {
           );
         })}
       </nav>
-
-      <div className="app-account mt-auto flex items-center gap-[10px] border-t border-white/10 pt-[14px]">
-        <AccountMenu
-          user={user}
-          trigger={
-            <span className="flex w-full items-center gap-[10px] px-0 py-0">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-warm text-xs font-bold text-foreground">
-                {user.name.slice(0, 1)}
-              </span>
-              <span className="flex min-w-0 flex-col gap-[2px]">
-                <span className="text-[11.5px] font-semibold text-white">{user.name}</span>
-                <span className="text-[10px] text-white/48">
-                  {user.roleLabel} · {user.dataScopeLabel}
-                </span>
-              </span>
-              <span className="ml-auto text-white/45">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-label="账号菜单">
-                  <path d="m8 9 4-4 4 4" />
-                  <path d="m8 15 4 4 4-4" />
-                </svg>
-              </span>
-            </span>
-          }
-        />
-      </div>
     </aside>
   );
 }

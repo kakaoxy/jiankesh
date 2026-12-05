@@ -20,7 +20,7 @@ export function AppShell({
 }) {
   return (
     <div className="app-shell">
-      <Sidebar user={user} permissions={permissions} userCount={userCount} roleCount={roleCount} />
+      <Sidebar permissions={permissions} userCount={userCount} roleCount={roleCount} />
       <div className="app-column">
         <AppHeader user={user} />
         <main className="app-main">{children}</main>

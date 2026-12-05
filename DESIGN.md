@@ -296,6 +296,7 @@ The system is built on a familiar 4px Tailwind rhythm, but the page composition 
 
 - **Container max width:** `1400px` centered with `32px` horizontal padding.
 - **Shell proportions:** The top bar is `64px` tall. The sidebar is `256px` expanded and `64px` collapsed.
+- **Shell scrolling:** The sidebar and top bar stay pinned while only the content document scrolls. On short viewports, the sidebar scrolls its own navigation.
 - **Content rhythm:** Most page sections use `24px` vertical spacing. Metric cards and multi-column blocks use `16px` gaps.
 - **Card padding:** Standard content cards use `24px` internal padding.
 - **Table density:** Tables are relatively compact. Headers are `48px` tall, and cells rely on small body text and narrow padding.

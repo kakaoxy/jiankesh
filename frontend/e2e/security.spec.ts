@@ -131,8 +131,8 @@ test.describe("安全边界", () => {
     await page.goto("/system/users");
     await expect(userRows(page)).toHaveCount(9);
 
-    // 侧栏与顶栏各有一个账号菜单按钮，取第一个（侧栏）。
-    await page.getByRole("button", { name: /账号菜单/ }).first().click();
+    // 账号菜单只在顶栏（侧栏底部用户信息入口已移除），strict mode 同时守护唯一性。
+    await page.getByRole("button", { name: /账号菜单/ }).click();
     await page.getByRole("menuitem", { name: "退出登录" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "退出登录" }).click();
     await page.waitForURL("**/login", { timeout: 30_000 });
