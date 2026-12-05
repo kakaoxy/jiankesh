@@ -19,6 +19,14 @@ export type ApprovalCondition = "收件收据放款" | "新产证放款";
 
 export type SalesPolicy = string;
 
+export type OrderAttachment = {
+  id: number;
+  category: string;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+};
+
 export type TimelineItem = {
   title: string;
   description: string;
@@ -43,6 +51,11 @@ export type DisbursementInfo = {
 };
 
 export type Order = {
+  id?: number;
+  bankBranchId?: number;
+  officerId?: number;
+  followUpId?: number;
+  receiverId?: number;
   key: string;
   orderNo?: string;
   appointmentNo?: string;
@@ -78,6 +91,16 @@ export type Order = {
   supervision: Supervision;
   agency?: string;
   docs: number;
+  attachments?: OrderAttachment[];
+  reassignments?: {
+    id: number;
+    status: string;
+    fromBranchName: string;
+    toBranchName: string;
+    toOfficerName: string;
+    reason: string;
+    requestedByName: string;
+  }[];
   updatedAt: string;
   createdAt: string;
   cancelReason?: string;
@@ -87,6 +110,10 @@ export type Order = {
 };
 
 export type DispatchResult = {
+  bankBranchId?: number;
+  officerId?: number;
+  ownerId?: number;
+  receiverId?: number;
   bankShort: string;
   branch: string;
   bankFull: string;
@@ -129,6 +156,20 @@ export type NewAppointmentInput = {
   supervision: Supervision;
   agency?: string;
   address: string;
+  appointmentDate: string;
+  appointmentTime: string;
+  contactName: string;
+  contactPhone: string;
   docs: number;
+  attachments?: OrderAttachment[];
+  reassignments?: {
+    id: number;
+    status: string;
+    fromBranchName: string;
+    toBranchName: string;
+    toOfficerName: string;
+    reason: string;
+    requestedByName: string;
+  }[];
   remark: string;
 };

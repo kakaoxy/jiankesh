@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     audit_export_poll_seconds: int = 2
     audit_stats_timezone: str = "Asia/Shanghai"
 
+    # 按揭订单附件（T#OSS：开发环境本地存储，生产替换为对象存储）
+    order_attachment_dir: str = "var/order-attachments"
+    order_attachment_max_bytes: int = 10 * 1024 * 1024
+
     # 监控指标（阶段 6）：Token 为空时 /metrics 返回 404，不默认暴露内部计数。
     metrics_token: str = ""
 

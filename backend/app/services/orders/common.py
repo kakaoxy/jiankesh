@@ -1,0 +1,301 @@
+"""按揭订单服务公共件：读取、状态机、人员/机构解析、政策快照、序列化与审计。"""
+
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+
+from fastapi import Request
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
+from app.api.deps import ensure_permission
+from app.core.errors import AppError
+from app.models import (
+    Bank,
+    BankBranch,
+    LoanOfficer,
+    MerchantAgent,
+    MerchantStore,
+    MortgageOrder,
+    OrderAttachment,
+    OrderEvent,
+    OrderReassignmentRequest,
+    User,
+)
+from app.schemas.bank import PolicyResolveResponse
+from app.schemas.order import (
+    AttachmentResponse,
+    OrderEventResponse,
+    OrderReassignmentResponse,
+    OrderResponse,
+)
+from app.services.audit import record_audit
+from app.services.auth import CurrentUser
+from app.services.banks import resolve_policy
+
+STAGE_DISPATCH = "dispatch"
+STAGE_SIGN = "sign"
+STAGE_APPROVAL = "approval"
+STAGE_DISBURSED = "disbursed"
+STAGE_DONE = "done"
+STAGE_CANCELLED = "cancelled"
+
+MSG_ORDER_NOT_FOUND = "订单不存在"
+MSG_ATTACHMENT_NOT_FOUND = "附件不存在"
+MSG_REASSIGNMENT_NOT_FOUND = "改派申请不存在"
+MSG_STAGE_CONFLICT = "当前状态不允许该操作"
+MSG_PENDING_REASSIGNMENT = "该订单已有待审批的改派申请"
+
+
+def order_or_404(db: Session, order_id: int) -> MortgageOrder:
+    order = db.get(MortgageOrder, order_id)
+    if order is None:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
+    return order
+
+
+def order_by_key(db: Session, key: str) -> MortgageOrder:
+    """按订单编号 / 预约单号 / 数字 id 查单。"""
+    key = key.strip()
+    if not key:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
+    conditions = [MortgageOrder.order_no == key, MortgageOrder.appointment_no == key]
+    if key.isdigit():
+        conditions.append(MortgageOrder.id == int(key))
+    order = db.scalars(select(MortgageOrder).where(or_(*conditions)).limit(1)).first()
+    if order is None:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
+    return order
+
+
+def assert_stage(
+    order: MortgageOrder,
+    allowed: tuple[str, ...],
+    message: str = MSG_STAGE_CONFLICT,
+) -> None:
+    if order.stage not in allowed:
+        raise AppError(message, code=40930, status_code=409)
+
+
+def add_event(
+    db: Session,
+    order: MortgageOrder,
+    event_type: str,
+    title: str,
+    *,
+    description: str | None = None,
+    actor: CurrentUser | None = None,
+) -> OrderEvent:
+    """追加时间线；调用方负责提交。"""
+    event = OrderEvent(
+        order_id=order.id,
+        event_type=event_type,
+        title=title,
+        description=description,
+        actor_id=actor.id if actor else None,
+        actor_name=actor.name if actor else None,
+    )
+    db.add(event)
+    return event
+
+
+def record_order_audit(
+    db: Session,
+    request: Request,
+    current: CurrentUser,
+    action_code: str,
+    order: MortgageOrder,
+    summary: str,
+    *,
+    before: dict[str, Any] | None = None,
+    after: dict[str, Any] | None = None,
+) -> None:
+    record_audit(
+        db,
+        request,
+        action_code=action_code,
+        result="success",
+        actor=current,
+        object_type="mortgage_order",
+        object_id=str(order.id),
+        object_name=order.order_no or order.appointment_no,
+        detail_summary=summary,
+        before=before,
+        after=after,
+    )
+
+
+def resolve_store(
+    db: Session, store_id: int | None, fallback_name: str | None
+) -> tuple[int | None, str]:
+    if store_id is None:
+        return None, fallback_name or "未分配门店"
+    store = db.get(MerchantStore, store_id)
+    if store is None:
+        raise AppError("门店不存在", code=40425, status_code=404)
+    if store.status != "active":
+        raise AppError("门店已停用", code=42230, status_code=422)
+    return store.id, store.name
+
+
+def resolve_agent(
+    db: Session, agent_id: int | None, fallback_name: str | None, store_id: int | None
+) -> tuple[int | None, str]:
+    if agent_id is None:
+        return None, fallback_name or "未分配经纪人"
+    agent = db.get(MerchantAgent, agent_id)
+    if agent is None:
+        raise AppError("经纪人不存在", code=40426, status_code=404)
+    if agent.status != "active":
+        raise AppError("经纪人已停用", code=42230, status_code=422)
+    if store_id is not None and agent.store_id != store_id:
+        raise AppError("经纪人不在所选门店", code=42231, status_code=422)
+    return agent.id, agent.name
+
+
+def resolve_user_name(db: Session, user_id: int | None, label: str) -> tuple[int, str]:
+    if user_id is None:
+        raise AppError(f"{label}必填", code=42230, status_code=422)
+    user = db.get(User, user_id)
+    if user is None or user.status != "active":
+        raise AppError(f"{label}不存在或已停用", code=42230, status_code=422)
+    return user.id, user.name
+
+
+def resolve_branch_officer(
+    db: Session, branch_id: int | None, officer_id: int | None
+) -> tuple[BankBranch, Bank, LoanOfficer]:
+    """解析机构、所属银行与在册信贷员，并校验归属关系。"""
+    if branch_id is None:
+        raise AppError("签单机构必填", code=42230, status_code=422)
+    branch = db.get(BankBranch, branch_id)
+    if branch is None:
+        raise AppError("银行机构不存在", code=40423, status_code=404)
+    bank = db.get(Bank, branch.bank_id)
+    if bank is None:
+        raise AppError("合作银行不存在", code=40423, status_code=404)
+    if branch.status != "active" or bank.status != "active":
+        raise AppError("银行机构已停用", code=42234, status_code=422)
+    if officer_id is None:
+        raise AppError("信贷员必填", code=42230, status_code=422)
+    officer = db.get(LoanOfficer, officer_id)
+    if officer is None or officer.branch_id != branch.id:
+        raise AppError("信贷员不属于该机构", code=40424, status_code=404)
+    if officer.status != "active":
+        raise AppError("信贷员已离职", code=42235, status_code=422)
+    return branch, bank, officer
+
+
+def resolve_policy_snapshot(
+    db: Session, order: MortgageOrder, branch_id: int, sign_date: date, loan_amount: Decimal
+) -> dict[str, Any]:
+    """签单时解析政策并转成可落 JSONB 的快照；无匹配政策直接拦截。"""
+    result = resolve_policy(db, branch_id, sign_date, loan_amount)
+    if result.matched is None:
+        raise AppError(f"未匹配到银行政策：{result.message}", code=42233, status_code=422)
+    return policy_snapshot_of(result)
+
+
+def policy_snapshot_of(result: PolicyResolveResponse) -> dict[str, Any]:
+    summary = result.matched
+    if summary is None:  # pragma: no cover - 调用前已校验
+        raise AppError("未匹配到银行政策", code=42233, status_code=422)
+    snapshot: dict[str, Any] = {
+        "version_no": summary.version_no,
+        "pub_rate": _decimal_text(summary.pub_rate),
+        "pri_rate": _decimal_text(summary.pri_rate),
+        "sub_rate": _decimal_text(summary.sub_rate),
+        "effective_from": summary.effective_from.isoformat(),
+    }
+    tier = result.matched_tier
+    if tier is not None:
+        snapshot["matched_tier"] = {
+            "min_amount": str(tier.min_amount),
+            "pub_rate": _decimal_text(tier.pub_rate),
+            "pri_rate": _decimal_text(tier.pri_rate),
+            "sub_rate": _decimal_text(tier.sub_rate),
+        }
+    return snapshot
+
+
+def serialize_order(
+    db: Session,
+    order: MortgageOrder,
+    *,
+    with_relations: bool = False,
+    sales_view: bool = False,
+) -> OrderResponse:
+    response = OrderResponse.model_validate(order)
+    if sales_view:
+        response = response.model_copy(
+            update={
+                "bank_full_name": None,
+                "officer_phone": None,
+                "cost_amount": None,
+                "cost_note": None,
+            }
+        )
+    if not with_relations:
+        return response
+
+    events = db.scalars(
+        select(OrderEvent)
+        .where(OrderEvent.order_id == order.id)
+        .order_by(OrderEvent.created_at, OrderEvent.id)
+    ).all()
+    attachments = db.scalars(
+        select(OrderAttachment)
+        .where(OrderAttachment.order_id == order.id)
+        .order_by(OrderAttachment.uploaded_at, OrderAttachment.id)
+    ).all()
+    reassignments = db.scalars(
+        select(OrderReassignmentRequest)
+        .where(OrderReassignmentRequest.order_id == order.id)
+        .order_by(OrderReassignmentRequest.requested_at, OrderReassignmentRequest.id)
+    ).all()
+    return response.model_copy(
+        update={
+            "events": [OrderEventResponse.model_validate(item) for item in events],
+            "attachments": [serialize_attachment(item) for item in attachments],
+            "reassignments": [
+                OrderReassignmentResponse.model_validate(item) for item in reassignments
+            ],
+        }
+    )
+
+
+def serialize_attachment(attachment: OrderAttachment) -> AttachmentResponse:
+    response = AttachmentResponse.model_validate(attachment)
+    return response.model_copy(
+        update={
+            "download_url": (f"/api/v1/orders/{attachment.order_id}/attachments/{attachment.id}")
+        }
+    )
+
+
+def can_view_full(current: CurrentUser) -> bool:
+    return "order.case.view" in current.permissions
+
+
+def ensure_view_permission(current: CurrentUser, *, sales_view: bool) -> None:
+    """销售视图用报单查看权限，其余用订单查看权限。"""
+    ensure_permission(current, "order.appointment.view" if sales_view else "order.case.view")
+
+
+def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
+    """返回是否按销售视图裁剪；无任何查看权限时 403，销售仅能看本人订单。"""
+    if can_view_full(current):
+        return False
+    if "order.appointment.view" in current.permissions and order.sales_id == current.id:
+        return True
+    raise AppError("无访问权限", code=40301, status_code=403)
+
+
+def iso_or_none(value: datetime | None) -> str | None:
+    return value.isoformat() if value else None
+
+
+def _decimal_text(value: Decimal | None) -> str | None:
+    return str(value) if value is not None else None

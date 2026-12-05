@@ -18,7 +18,7 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
-import { OWNERS, RECEIVERS } from "@/lib/orders/options";
+import { RECEIVERS } from "@/lib/orders/options";
 import { bankName, formatWan } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import type { Supervision } from "@/lib/orders/types";
@@ -51,12 +51,16 @@ export function DispatchScreen({
   unassignedBanks = [],
   officersError = false,
   currentUserName = "",
+  currentUserId,
+  owners = [],
 }: {
   appointmentId: string;
   branches: DispatchBranch[];
   unassignedBanks?: DispatchUnassignedBank[];
   officersError?: boolean;
   currentUserName?: string;
+  currentUserId?: number;
+  owners?: { id: number; name: string }[];
 }) {
   const { getOrder, dispatchOrder } = useOrderStore();
   const order = getOrder(appointmentId);
@@ -69,7 +73,7 @@ export function DispatchScreen({
   const [policyState, setPolicyState] = useState<
     { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
   >({ status: "loading" });
-  const [owner, setOwner] = useState(currentUserName || OWNERS[0] || "");
+  const [owner, setOwner] = useState(currentUserName || owners[0]?.name || "");
   const [receiver, setReceiver] = useState("不指定");
   const [supervision, setSupervision] = useState<Supervision>("纯监管");
   const [note, setNote] = useState("");
@@ -78,7 +82,11 @@ export function DispatchScreen({
 
   const org = useMemo(() => branches.find((item) => item.id === orgId) ?? branches[0], [branches, orgId]);
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
-  const ownerOptions = currentUserName && !OWNERS.includes(currentUserName) ? [currentUserName, ...OWNERS] : OWNERS;
+  const ownerOptions = owners.length > 0
+    ? owners
+    : currentUserName
+      ? [{ id: currentUserId ?? 0, name: currentUserName }]
+      : [];
   const policySignDate = order?.signDate || todayISO();
 
   useEffect(() => {
@@ -178,7 +186,7 @@ export function DispatchScreen({
     setErrors((current) => ({ ...current, org: undefined, officer: undefined, policy: undefined }));
   }
 
-  function submit() {
+  async function submit() {
     const next: FieldErrors = {};
     if (!org) next.org = "请选择签单机构";
     if (!officer) next.officer = org.officers.length > 0 ? "请选择信贷员" : "该机构暂无在册信贷员，请先在信贷员名册新增";
@@ -187,8 +195,13 @@ export function DispatchScreen({
     setErrors(next);
     if (Object.keys(next).length > 0 || !org || !officer || !selectedRate) return;
 
-    dispatchOrder(orderKey, {
-      bankShort: org.shortName,
+    try {
+      await dispatchOrder(orderKey, {
+        bankBranchId: Number(org.id),
+        officerId: Number(officer.id),
+        ownerId: ownerOptions.find((item) => item.name === owner)?.id,
+        receiverId: undefined,
+        bankShort: org.shortName,
       branch: org.branch,
       bankFull: org.fullName,
       officer: officer.name,
@@ -197,11 +210,18 @@ export function DispatchScreen({
       owner,
       receiver,
       supervision,
-      agency: supervision === "纯监管" || supervision === "带押过户" ? orderAgency ?? "置业担保" : undefined,
-      note,
-    });
-    setDispatched(true);
-    toast({ title: `派单完成：${org.shortName} · ${org.branch}`, description: "已同步销售端，状态更新为待签单确认。" });
+        agency: supervision === "纯监管" || supervision === "带押过户" ? orderAgency ?? "置业担保" : undefined,
+        note,
+      });
+      setDispatched(true);
+      toast({ title: `派单完成：${org.shortName} · ${org.branch}`, description: "已同步销售端，状态更新为待签单确认。" });
+    } catch (cause) {
+      toast({
+        title: "派单失败",
+        description: cause instanceof Error ? cause.message : "请稍后重试。",
+        variant: "error",
+      });
+    }
   }
 
   return (
@@ -464,8 +484,8 @@ export function DispatchScreen({
                     }}
                   >
                     {ownerOptions.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
+                      <option key={item.id} value={item.name}>
+                        {item.name}
                       </option>
                     ))}
                   </Select>
@@ -622,7 +642,7 @@ export function DispatchScreen({
           </RailCard>
 
           <WarningBanner>
-            合作银行、机构与信贷员来自银行名册实时数据；订单与流程状态为 T# 演示数据，调休/节假日可能影响放款周期。
+            合作银行、机构、信贷员与政策来自银行名册实时数据；派单结果写入订单服务。
           </WarningBanner>
         </aside>
       </div>

@@ -1,0 +1,505 @@
+"""订单写服务：创建、派单、签单确认、审批、业务确认、放款。
+
+状态机：dispatch → sign → approval → disbursed → done，旁路 cancelled。
+每个写操作自行提交事务，并统一写时间线与审计。
+"""
+
+from datetime import UTC, date, datetime
+from decimal import Decimal
+
+from fastapi import Request
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.errors import AppError
+from app.models import Bank, FinanceOrder, MortgageOrder
+from app.schemas.order import (
+    OrderApproval,
+    OrderBusinessConfirm,
+    OrderCreate,
+    OrderDisbursement,
+    OrderDispatch,
+    OrderResponse,
+    OrderSignConfirm,
+)
+from app.services.auth import CurrentUser
+from app.services.orders.common import (
+    MSG_STAGE_CONFLICT,
+    add_event,
+    assert_stage,
+    order_or_404,
+    record_order_audit,
+    resolve_agent,
+    resolve_branch_officer,
+    resolve_policy_snapshot,
+    resolve_store,
+    resolve_user_name,
+    serialize_order,
+)
+from app.services.orders.order_no import next_order_no
+
+
+def create_order(
+    db: Session, current: CurrentUser, payload: OrderCreate, request: Request
+) -> OrderResponse:
+    """新建预约单；销售人取登录人，预约单号在 flush 后按 id 生成。"""
+    store_id, store_name = resolve_store(db, payload.store_id, payload.store_name)
+    agent_id, agent_name = resolve_agent(db, payload.agent_id, payload.agent_name, store_id)
+    follow_up_name = None
+    if payload.follow_up_id is not None:
+        _, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人")
+    receiver_name = None
+    if payload.receiver_id is not None:
+        _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人")
+
+    intention_bank_name = payload.intention_bank_name
+    intention_bank_short = payload.intention_bank_short
+    if payload.intention_bank_id is not None:
+        bank = db.get(Bank, payload.intention_bank_id)
+        if bank is None:
+            raise AppError("意向银行不存在", code=40423, status_code=404)
+        intention_bank_name = bank.name
+        intention_bank_short = bank.short_name
+
+    order = MortgageOrder(
+        appointment_no="pending",
+        stage="dispatch",
+        business_confirm="pending",
+        appointment_date=payload.appointment_date,
+        appointment_time=payload.appointment_time,
+        appointment_address=payload.appointment_address,
+        customer_name=payload.customer_name,
+        customer_phone=payload.customer_phone,
+        customer_id_card=payload.customer_id_card,
+        marriage=payload.marriage,
+        work_type=payload.work_type,
+        special_note=payload.special_note,
+        store_id=store_id,
+        store_name=store_name,
+        agent_id=agent_id,
+        agent_name=agent_name,
+        sales_id=current.id,
+        sales_name=current.name,
+        follow_up_id=payload.follow_up_id,
+        follow_up_name=follow_up_name,
+        receiver_id=payload.receiver_id,
+        receiver_name=receiver_name,
+        contact_name=payload.contact_name,
+        contact_phone=payload.contact_phone,
+        contract_amount=payload.contract_amount,
+        loan_method=payload.loan_method,
+        loan_amount=payload.loan_amount,
+        loan_count=payload.loan_count,
+        multi_child=payload.multi_child,
+        intention_bank_id=payload.intention_bank_id,
+        intention_bank_name=intention_bank_name,
+        intention_bank_short=intention_bank_short,
+        merchant_policy=payload.merchant_policy,
+        has_cost=False,
+        cost_amount=Decimal("0"),
+        created_by=current.id,
+        created_by_name=current.name,
+        updated_by=current.id,
+        updated_by_name=current.name,
+    )
+    db.add(order)
+    db.flush()
+    order.appointment_no = f"A-{1000 + order.id}"
+    add_event(
+        db,
+        order,
+        "created",
+        "创建预约单",
+        description=f"预约日期 {payload.appointment_date.isoformat()}",
+        actor=current,
+    )
+    record_order_audit(
+        db, request, current, "order.create", order, f"创建预约单 {order.appointment_no}"
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def dispatch_order(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    payload: OrderDispatch,
+    request: Request,
+) -> OrderResponse:
+    """派单：机构/信贷员/跟单人/接待人/监管写入，状态推进到待签单。"""
+    order = order_or_404(db, order_id)
+    assert_stage(order, ("dispatch", "sign"), "当前状态不允许派单")
+    if order.order_no is not None:
+        raise AppError("已签单订单请走改派申请", code=40930, status_code=409)
+    branch, bank, officer = resolve_branch_officer(db, payload.bank_branch_id, payload.officer_id)
+    follow_up_id, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人")
+    receiver_name = order.receiver_name
+    if payload.receiver_id is not None:
+        _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人")
+
+    before = {
+        "stage": order.stage,
+        "bank_branch_id": order.bank_branch_id,
+        "officer_id": order.officer_id,
+        "follow_up_id": order.follow_up_id,
+    }
+    order.bank_branch_id = branch.id
+    order.bank_branch_name = branch.name
+    order.bank_full_name = branch.full_name
+    order.bank_short_name = bank.short_name
+    order.bank_id = bank.id
+    order.officer_id = officer.id
+    order.officer_name = officer.name
+    order.officer_phone = officer.phone
+    order.sales_policy = payload.sales_policy
+    order.follow_up_id = follow_up_id
+    order.follow_up_name = follow_up_name
+    order.receiver_id = payload.receiver_id
+    order.receiver_name = receiver_name
+    if payload.supervision is not None:
+        order.supervision = payload.supervision
+        order.supervision_agency = payload.supervision_agency
+        order.supervision_agency_name = payload.supervision_agency_name
+    if payload.appointment_time is not None:
+        order.appointment_time = payload.appointment_time
+    order.stage = "sign"
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+
+    add_event(
+        db,
+        order,
+        "dispatched",
+        "派单",
+        description=f"分配至 {bank.short_name}·{branch.name}，信贷员 {officer.name}",
+        actor=current,
+    )
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.dispatch",
+        order,
+        f"派单至 {bank.short_name}·{branch.name}",
+        before=before,
+        after={
+            "stage": order.stage,
+            "bank_branch_id": order.bank_branch_id,
+            "officer_id": order.officer_id,
+            "follow_up_id": order.follow_up_id,
+        },
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def sign_confirm_order(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    payload: OrderSignConfirm,
+    request: Request,
+) -> OrderResponse:
+    """签单确认：校验日期/政策，生成编号与政策快照，同一事务创建财务订单。"""
+    order = order_or_404(db, order_id)
+    assert_stage(order, ("sign",), "仅已派单订单可签单确认")
+    existing_order_no = order.order_no
+    if payload.sign_date > date.today():
+        raise AppError("签单日期不能晚于今天", code=42231, status_code=422)
+    if (
+        order.contract_amount is not None
+        and order.contract_amount > 0
+        and payload.loan_amount > order.contract_amount
+    ):
+        raise AppError("按揭金额不能大于合同价", code=42232, status_code=422)
+
+    branch_id = payload.bank_branch_id or order.bank_branch_id
+    officer_id = payload.officer_id or order.officer_id
+    branch, bank, officer = resolve_branch_officer(db, branch_id, officer_id)
+    follow_up_id = payload.follow_up_id or order.follow_up_id
+    if follow_up_id is None:
+        raise AppError("跟单人必填", code=42230, status_code=422)
+    _, follow_up_name = resolve_user_name(db, follow_up_id, "跟单人")
+    receiver_id = payload.receiver_id or order.receiver_id
+    receiver_name = order.receiver_name
+    if receiver_id is not None and receiver_id != order.receiver_id:
+        _, receiver_name = resolve_user_name(db, receiver_id, "接待人")
+
+    snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, payload.loan_amount)
+    year_month = payload.sign_date.strftime("%Y%m")
+    order_no = existing_order_no or next_order_no(db, year_month)
+    cost_amount = payload.cost_amount or Decimal("0")
+
+    order.order_no = order_no
+    order.finance_order_no = order.finance_order_no or f"FD-{order_no}"
+    order.stage = "approval"
+    order.business_confirm = "pending"
+    order.business_confirm_reason = None
+    order.sign_date = payload.sign_date
+    order.sign_time = payload.sign_time
+    order.sign_address = payload.sign_address
+    order.loan_method = payload.loan_method
+    order.loan_amount = payload.loan_amount
+    order.loan_count = payload.loan_count
+    order.customer_name = payload.customer_name
+    if payload.multi_child is not None:
+        order.multi_child = payload.multi_child
+    order.bank_branch_id = branch.id
+    order.bank_branch_name = branch.name
+    order.bank_full_name = branch.full_name
+    order.bank_short_name = bank.short_name
+    order.bank_id = bank.id
+    order.officer_id = officer.id
+    order.officer_name = officer.name
+    order.officer_phone = officer.phone
+    order.follow_up_id = follow_up_id
+    order.follow_up_name = follow_up_name
+    order.receiver_id = receiver_id
+    order.receiver_name = receiver_name
+    if payload.sales_policy is not None:
+        order.sales_policy = payload.sales_policy
+    order.supervision = payload.supervision
+    order.supervision_agency = payload.supervision_agency
+    order.supervision_agency_name = payload.supervision_agency_name
+    order.has_cost = payload.has_cost
+    order.cost_amount = cost_amount
+    order.cost_note = payload.cost_note
+    order.policy_snapshot = snapshot
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+
+    finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
+    if finance is None:
+        finance = FinanceOrder(
+            order_id=order.id,
+            order_no=order.finance_order_no,
+            status="pending",
+            other_cost=cost_amount,
+            archive_ready=False,
+            commission_locked=True,
+        )
+        db.add(finance)
+    else:
+        finance.order_no = order.finance_order_no
+        finance.status = "pending"
+        finance.other_cost = cost_amount
+        finance.archive_ready = False
+        finance.commission_locked = True
+        finance.disbursed_at = None
+    add_event(
+        db,
+        order,
+        "signed",
+        "签单确认",
+        description=f"确认订单号 {order_no}，财务订单 {order.finance_order_no}",
+        actor=current,
+    )
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.sign_confirm",
+        order,
+        f"签单确认，订单号 {order_no}",
+        after={
+            "order_no": order_no,
+            "bank_branch_id": branch.id,
+            "officer_id": officer.id,
+            "cost_amount": str(cost_amount),
+        },
+    )
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise AppError("订单编号冲突，请重试", code=40931, status_code=409) from exc
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def register_approval(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    payload: OrderApproval,
+    request: Request,
+) -> OrderResponse:
+    """登记审批结果；审批通过后等待销售业务确认。"""
+    order = order_or_404(db, order_id)
+    assert_stage(order, ("approval",), "当前状态不允许登记审批")
+    if order.approval_result == "approved":
+        raise AppError("审批已登记通过，请勿重复提交", code=40930, status_code=409)
+    if payload.approval_date > date.today():
+        raise AppError("审批日期不能晚于今天", code=42231, status_code=422)
+
+    before = {
+        "approval_result": order.approval_result,
+        "business_confirm": order.business_confirm,
+    }
+    order.approval_date = payload.approval_date
+    order.approval_result = payload.approval_result
+    order.approval_bank_branch_id = payload.approval_bank_branch_id
+    order.approval_bank_name = payload.approval_bank_name
+    order.approval_bank_short = payload.approval_bank_short
+    order.approval_amount = payload.approval_amount
+    order.disbursement_condition = payload.disbursement_condition
+    order.approval_note = payload.approval_note
+    order.business_confirm = "pending"
+    order.business_confirm_reason = None
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+
+    title = "审批通过" if payload.approval_result == "approved" else "审批驳回"
+    add_event(
+        db,
+        order,
+        "approval",
+        title,
+        description=payload.approval_note,
+        actor=current,
+    )
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.approval",
+        order,
+        title,
+        before=before,
+        after={"approval_result": order.approval_result, "business_confirm": "pending"},
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def business_confirm_order(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    payload: OrderBusinessConfirm,
+    request: Request,
+) -> OrderResponse:
+    """销售确认/驳回：确认解锁归档与佣金，驳回保持锁定并记录原因。"""
+    order = order_or_404(db, order_id)
+    assert_stage(order, ("approval", "disbursed"), "当前状态不允许业务确认")
+    if order.approval_result != "approved":
+        raise AppError("审批未通过，不能进行业务确认", code=40930, status_code=409)
+    finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
+    if finance is None:
+        raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
+
+    before = {
+        "business_confirm": order.business_confirm,
+        "archive_ready": finance.archive_ready,
+        "commission_locked": finance.commission_locked,
+    }
+    order.business_confirm = payload.result
+    order.business_confirm_reason = payload.reason
+    order.business_confirmed_by = current.id
+    order.business_confirmed_by_name = current.name
+    order.business_confirmed_at = datetime.now(UTC)
+    if payload.result == "confirmed":
+        finance.archive_ready = True
+        finance.commission_locked = False
+        title = "销售确认"
+    elif payload.result == "rejected":
+        finance.archive_ready = False
+        finance.commission_locked = True
+        title = "销售驳回"
+    else:
+        finance.archive_ready = False
+        finance.commission_locked = True
+        title = "销售撤销驳回"
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+
+    add_event(
+        db,
+        order,
+        "business_confirm",
+        title,
+        description=payload.reason,
+        actor=current,
+    )
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.business_confirm",
+        order,
+        title,
+        before=before,
+        after={
+            "business_confirm": order.business_confirm,
+            "archive_ready": finance.archive_ready,
+            "commission_locked": finance.commission_locked,
+        },
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def register_disbursement(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    payload: OrderDisbursement,
+    request: Request,
+) -> OrderResponse:
+    """放款登记：推进订单与财务状态；只有已确认订单才允许归档。"""
+    order = order_or_404(db, order_id)
+    assert_stage(order, ("approval",), "仅审批通过订单可登记放款")
+    if order.approval_result != "approved":
+        raise AppError("审批未通过，不能登记放款", code=40930, status_code=409)
+    finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
+    if finance is None:
+        raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
+
+    now = datetime.now(UTC)
+    before = {"stage": order.stage, "finance_status": finance.status}
+    order.stage = "disbursed"
+    order.disbursement_date = payload.disbursement_date
+    order.disbursement_amount = payload.disbursement_amount
+    order.disbursement_note = payload.disbursement_note
+    order.disbursed_at = now
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+    finance.status = "disbursed"
+    finance.disbursed_at = now
+    finance.archive_ready = order.business_confirm == "confirmed"
+
+    add_event(
+        db,
+        order,
+        "disbursed",
+        "放款登记",
+        description=f"放款金额 {payload.disbursement_amount} 元",
+        actor=current,
+    )
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.disbursement",
+        order,
+        "放款登记",
+        before=before,
+        after={
+            "stage": order.stage,
+            "finance_status": finance.status,
+            "disbursement_amount": str(payload.disbursement_amount),
+        },
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def _stage_conflict() -> AppError:  # pragma: no cover - 保留统一文案入口
+    return AppError(MSG_STAGE_CONFLICT, code=40930, status_code=409)

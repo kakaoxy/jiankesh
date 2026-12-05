@@ -62,3 +62,6 @@ docker-compose.override.yml
 .local/
 .pnpm/
 .cache/
+
+# 本地订单附件（开发环境运行时数据）
+backend/var/

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { OrdersBoard } from "@/components/custom/orders/orders-board";
+import { getCurrentUser } from "@/lib/session";
 
 export const instant = false;
 
@@ -17,6 +19,8 @@ function first(params: SearchParams, key: string): string {
 }
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const session = await getCurrentUser();
+  if (!session?.user.permissions.includes("order.case.view")) return <ForbiddenState />;
   const params = await searchParams;
   return <OrdersBoard initialTab={first(params, "tab")} />;
 }

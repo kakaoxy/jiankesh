@@ -156,7 +156,7 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
     }));
   }
 
-  function submit() {
+  async function submit() {
     const next: FieldErrors = {};
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.address.trim()) next.address = "请填写签单地址";
@@ -174,7 +174,7 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
     }
 
     const store = stores.find((item) => item.name === form.store);
-    const created = addAppointment({
+    const created = await addAppointment({
       clientName: form.clientName,
       clientPhone: form.clientPhone,
       clientIdCard: form.clientIdCard,
@@ -191,6 +191,10 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
       supervision: form.supervision,
       agency: form.supervision === "纯监管" || form.supervision === "带押过户" ? form.agency : undefined,
       address: form.address,
+      appointmentDate: form.signDate,
+      appointmentTime: form.signTime,
+      contactName: form.agent || form.sales,
+      contactPhone: form.contactPhone,
       docs: form.docs.length,
       remark: form.remark,
     });

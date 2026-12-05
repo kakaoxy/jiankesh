@@ -26,7 +26,7 @@ import type { BusinessConfirmStatus } from "@/lib/orders/types";
 
 
 export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
-  const { getOrder, setBusinessConfirm } = useOrderStore();
+  const { getOrder, setBusinessConfirm } = useOrderStore("sales");
   const order = getOrder(orderKey);
   const { toast } = useToast();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -66,21 +66,29 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const orderKeyValue = order.key;
   const disbursementLabel = order.stage === "disbursed" || order.stage === "done" ? "已放款" : "放款待登记";
 
-  function confirm() {
-    setBusinessConfirm(orderKeyValue, "confirmed");
-    setConfirmOpen(false);
-    toast({ title: "业务确认已确认", description: "归档、结算与绩效已解锁；订单状态保持已放款/审批通过。" });
+  async function confirm() {
+    try {
+      await setBusinessConfirm(orderKeyValue, "confirmed");
+      setConfirmOpen(false);
+      toast({ title: "业务确认已确认", description: "归档、结算与绩效已解锁；订单状态保持已放款/审批通过。" });
+    } catch (cause) {
+      toast({ title: "确认失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+    }
   }
 
-  function reject() {
+  async function reject() {
     if (!rejectReason.trim()) {
       setRejectError("请填写驳回原因");
       return;
     }
-    setBusinessConfirm(orderKeyValue, "rejected");
-    setRejectOpen(false);
-    setRejectError("");
-    toast({ title: "业务确认已驳回", description: "订单不会取消，放款登记不受影响；已通知跟单人修正。" });
+    try {
+      await setBusinessConfirm(orderKeyValue, "rejected", rejectReason.trim());
+      setRejectOpen(false);
+      setRejectError("");
+      toast({ title: "业务确认已驳回", description: "订单不会取消，放款登记不受影响；已通知跟单人修正。" });
+    } catch (cause) {
+      toast({ title: "驳回失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+    }
   }
 
   return (
@@ -249,7 +257,9 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                     <button
                       type="button"
                       onClick={() => {
-                        setBusinessConfirm(orderKeyValue, "pending");
+                        void setBusinessConfirm(orderKeyValue, "pending").catch((cause) => {
+                          toast({ title: "撤销失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+                        });
                         toast({ title: "已撤销驳回", description: "业务确认回到待复核状态。" });
                       }}
                       className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
@@ -423,7 +433,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
           </Rail>
 
           <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-            T# 演示：业务确认状态保存在本机浏览器，不会调用订单接口或通知真实跟单人。
+            业务确认会实时写入订单；确认后解锁归档与绩效，驳回将通知跟单人。
           </div>
         </aside>
       </div>

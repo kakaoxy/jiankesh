@@ -1,0 +1,452 @@
+"""按揭订单域 Pydantic 契约（spec 007 §12.3）。
+
+请求 `extra="forbid"`；金额 Decimal、日期 Date、月份枚举用 Literal；
+响应统一 snake_case，金额/日期/时间按前端现有格式序列化。
+"""
+
+import re
+from datetime import date, datetime, time
+from decimal import Decimal
+from typing import Any, Literal
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
+
+Stage = Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"]
+BusinessConfirm = Literal["pending", "confirmed", "rejected"]
+ApprovalResult = Literal["pending", "approved", "rejected"]
+LoanMethod = Literal["组合贷", "商贷", "公积金"]
+LoanCount = Literal["首套", "二套"]
+Marriage = Literal["已婚", "未婚", "离异"]
+WorkType = Literal["上班族", "企业主", "灵活就业", "其他"]
+Supervision = Literal["暂不确定", "不监管", "纯监管", "带押过户"]
+SupervisionAgency = Literal["置业担保", "同策", "其他"]
+DisbursementCondition = Literal["收件收据放款", "新产证放款"]
+AttachmentCategory = Literal["id_card", "property", "credit", "other"]
+
+# T# 演示数据：允许 139****7712 这类脱敏号；生产真实号仍走严格分支。
+_PHONE_RE = re.compile(r"^(?:1[3-9]\d{9}|0\d{2,3}\d{7,8}|1[3-9]\d\*{4}\d{4})$")
+_ID_CARD_RE = re.compile(r"^(?:\d{15}|\d{17}[\dXx]|\d{3}\*{6,}\d{4})$")
+
+
+def _clean_phone(value: str | None) -> str | None:
+    if value is None:
+        return None
+    phone = re.sub(r"[\s-]", "", value)
+    if phone and not _PHONE_RE.fullmatch(phone):
+        raise ValueError("手机号或座机号格式不正确")
+    return phone or None
+
+
+class OrderRequest(BaseModel):
+    """订单写请求基类：拒绝未知字段，自动去首尾空格。"""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class OrderCreate(OrderRequest):
+    """新建预约单（报单）。销售人取当前登录人，门店/经纪人按 id 解析名称。"""
+
+    appointment_date: date
+    appointment_time: time
+    appointment_address: str | None = Field(None, max_length=200)
+    customer_name: str = Field(min_length=2, max_length=50)
+    customer_phone: str = Field(max_length=20)
+    customer_id_card: str = Field(max_length=32)
+    marriage: Marriage
+    work_type: WorkType
+    special_note: str | None = Field(None, max_length=500)
+    store_id: int | None = Field(None, ge=1)
+    store_name: str | None = Field(None, max_length=30)
+    agent_id: int | None = Field(None, ge=1)
+    agent_name: str | None = Field(None, max_length=20)
+    contact_name: str = Field(min_length=2, max_length=20)
+    contact_phone: str = Field(max_length=20)
+    contract_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
+    loan_method: LoanMethod
+    loan_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount
+    multi_child: bool = False
+    intention_bank_id: int | None = Field(None, ge=1)
+    intention_bank_name: str | None = Field(None, max_length=100)
+    intention_bank_short: str | None = Field(None, max_length=20)
+    merchant_policy: str | None = Field(None, max_length=200)
+    follow_up_id: int | None = Field(None, ge=1)
+    receiver_id: int | None = Field(None, ge=1)
+
+    _phone = field_validator("customer_phone", "contact_phone")(_clean_phone)
+
+    @field_validator("customer_id_card")
+    @classmethod
+    def _validate_id_card(cls, value: str) -> str:
+        value = value.upper()
+        if not _ID_CARD_RE.fullmatch(value):
+            raise ValueError("证件号码格式不正确")
+        return value
+
+    @model_validator(mode="after")
+    def _validate_amounts(self) -> "OrderCreate":
+        if self.contract_amount > 0 and self.loan_amount > self.contract_amount:
+            raise ValueError("按揭金额不能大于合同价")
+        return self
+
+
+class OrderDispatch(OrderRequest):
+    """派单（配单）：机构、信贷员、跟单人必填；纯监管必须选择监管机构。"""
+
+    bank_branch_id: int = Field(ge=1)
+    officer_id: int = Field(ge=1)
+    sales_policy: str | None = Field(None, max_length=200)
+    follow_up_id: int = Field(ge=1)
+    receiver_id: int | None = Field(None, ge=1)
+    supervision: Supervision | None = None
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    appointment_time: time | None = None
+
+    @model_validator(mode="after")
+    def _validate_supervision(self) -> "OrderDispatch":
+        _validate_supervision_fields(
+            self.supervision, self.supervision_agency, self.supervision_agency_name
+        )
+        return self
+
+
+class OrderSignConfirm(OrderRequest):
+    """签单确认：校验必填、生成编号、写政策快照并同步创建财务订单。"""
+
+    sign_date: date
+    sign_time: time
+    sign_address: str = Field(min_length=2, max_length=200)
+    loan_method: LoanMethod
+    loan_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount
+    customer_name: str = Field(min_length=2, max_length=50)
+    bank_branch_id: int | None = Field(None, ge=1)
+    officer_id: int | None = Field(None, ge=1)
+    follow_up_id: int | None = Field(None, ge=1)
+    receiver_id: int | None = Field(None, ge=1)
+    sales_policy: str | None = Field(None, max_length=200)
+    supervision: Supervision
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    has_cost: bool
+    cost_amount: Decimal | None = Field(None, ge=0, max_digits=12, decimal_places=2)
+    cost_note: str | None = Field(None, max_length=200)
+    multi_child: bool | None = None
+
+    @model_validator(mode="after")
+    def _validate_sign(self) -> "OrderSignConfirm":
+        _validate_supervision_fields(
+            self.supervision, self.supervision_agency, self.supervision_agency_name
+        )
+        if self.has_cost:
+            if self.cost_amount is None or self.cost_amount <= 0:
+                raise ValueError("有支出时成本金额必须大于 0")
+        elif self.cost_amount not in (None, Decimal("0")):
+            raise ValueError("无支出时成本金额必须为 0")
+        return self
+
+
+class OrderApproval(OrderRequest):
+    """审批登记：通过时审批银行、金额与放款条件必填；金额可为 0。"""
+
+    approval_date: date
+    approval_result: Literal["approved", "rejected"]
+    approval_bank_branch_id: int | None = Field(None, ge=1)
+    approval_bank_name: str | None = Field(None, max_length=50)
+    approval_bank_short: str | None = Field(None, max_length=20)
+    approval_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    disbursement_condition: DisbursementCondition | None = None
+    approval_note: str | None = Field(None, max_length=500)
+
+    @model_validator(mode="after")
+    def _validate_approval(self) -> "OrderApproval":
+        if self.approval_result == "approved":
+            if not self.approval_bank_name:
+                raise ValueError("审批通过时审批银行必填")
+            if self.approval_amount is None:
+                raise ValueError("审批通过时审批金额必填")
+            if self.disbursement_condition is None:
+                raise ValueError("审批通过时放款条件必填")
+        return self
+
+
+class OrderBusinessConfirm(OrderRequest):
+    """销售业务确认：驳回必须填写原因。"""
+
+    result: Literal["confirmed", "rejected", "pending"]
+    reason: str | None = Field(None, max_length=500)
+
+    @model_validator(mode="after")
+    def _validate_reason(self) -> "OrderBusinessConfirm":
+        if self.result == "rejected" and not self.reason:
+            raise ValueError("驳回时必须填写原因")
+        return self
+
+
+class OrderDisbursement(OrderRequest):
+    """放款登记：金额必须大于 0。"""
+
+    disbursement_date: date
+    disbursement_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    disbursement_note: str | None = Field(None, max_length=500)
+
+
+class OrderReassignmentCreate(OrderRequest):
+    """已签单订单改派申请。"""
+
+    to_branch_id: int = Field(ge=1)
+    to_officer_id: int = Field(ge=1)
+    reason: str = Field(min_length=2, max_length=500)
+
+
+class OrderReassignmentReview(OrderRequest):
+    """改派审批：通过或驳回，备注选填。"""
+
+    note: str | None = Field(None, max_length=500)
+
+
+class AttachmentResponse(BaseModel):
+    """附件元数据；磁盘路径不下发，只用受权限保护的下载地址。"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    category: AttachmentCategory
+    original_name: str
+    content_type: str
+    size_bytes: int
+    uploaded_by: int | None
+    uploaded_by_name: str | None
+    uploaded_at: datetime
+    download_url: str = ""
+
+    @field_serializer("uploaded_at", when_used="json")
+    def _serialize_uploaded_at(self, value: datetime) -> str:
+        return _iso_cn(value)
+
+
+class OrderEventResponse(BaseModel):
+    """时间线条目。"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_type: str
+    title: str
+    description: str | None
+    actor_id: int | None
+    actor_name: str | None
+    created_at: datetime
+
+    @field_serializer("created_at", when_used="json")
+    def _serialize_created_at(self, value: datetime) -> str:
+        return _iso_cn(value)
+
+
+class OrderReassignmentResponse(BaseModel):
+    """改派申请记录。"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    from_branch_id: int | None
+    from_branch_name: str | None
+    from_officer_id: int | None
+    from_officer_name: str | None
+    to_branch_id: int
+    to_branch_name: str
+    to_officer_id: int
+    to_officer_name: str
+    reason: str
+    status: Literal["pending", "approved", "rejected"]
+    requested_by: int | None
+    requested_by_name: str | None
+    requested_at: datetime
+    reviewed_by: int | None
+    reviewed_by_name: str | None
+    reviewed_at: datetime | None
+    review_note: str | None
+
+    @field_serializer("requested_at", "reviewed_at", when_used="json")
+    def _serialize_times(self, value: datetime | None) -> str | None:
+        return _iso_cn(value) if value else None
+
+
+class OrderResponse(BaseModel):
+    """订单详情/列表项；销售视图由服务端把敏感字段置空。"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    appointment_no: str
+    order_no: str | None
+    stage: Stage
+    business_confirm: BusinessConfirm
+    appointment_date: date
+    appointment_time: time | None
+    appointment_address: str | None
+    customer_name: str | None
+    customer_phone: str | None
+    customer_id_card: str | None
+    marriage: Marriage | None
+    work_type: WorkType | None
+    special_note: str | None
+    store_id: int | None
+    store_name: str | None
+    agent_id: int | None
+    agent_name: str | None
+    sales_id: int | None
+    sales_name: str | None
+    follow_up_id: int | None
+    follow_up_name: str | None
+    receiver_id: int | None
+    receiver_name: str | None
+    contact_name: str | None
+    contact_phone: str | None
+    contract_amount: Decimal | None
+    loan_method: LoanMethod | None
+    loan_amount: Decimal | None
+    loan_count: LoanCount | None
+    multi_child: bool
+    intention_bank_id: int | None
+    intention_bank_name: str | None
+    intention_bank_short: str | None
+    merchant_policy: str | None
+    bank_branch_id: int | None
+    bank_branch_name: str | None
+    bank_full_name: str | None
+    bank_short_name: str | None
+    bank_id: int | None
+    officer_id: int | None
+    officer_name: str | None
+    officer_phone: str | None
+    sales_policy: str | None
+    policy_snapshot: dict[str, Any] | None
+    supervision: Supervision | None
+    supervision_agency: SupervisionAgency | None
+    supervision_agency_name: str | None
+    has_cost: bool
+    cost_amount: Decimal | None
+    cost_note: str | None
+    sign_date: date | None
+    sign_time: time | None
+    sign_address: str | None
+    approval_date: date | None
+    approval_result: ApprovalResult
+    approval_bank_branch_id: int | None
+    approval_bank_name: str | None
+    approval_bank_short: str | None
+    approval_amount: Decimal | None
+    disbursement_condition: DisbursementCondition | None
+    approval_note: str | None
+    business_confirm_reason: str | None
+    business_confirmed_by_name: str | None
+    business_confirmed_at: datetime | None
+    disbursement_date: date | None
+    disbursement_amount: Decimal | None
+    disbursement_note: str | None
+    disbursed_at: datetime | None
+    finance_order_no: str | None
+    cancelled_at: datetime | None
+    cancel_reason: str | None
+    created_by_name: str | None
+    created_at: datetime
+    updated_at: datetime
+    events: list[OrderEventResponse] = []
+    attachments: list[AttachmentResponse] = []
+    reassignments: list[OrderReassignmentResponse] = []
+
+    @field_serializer("appointment_time", "sign_time", when_used="json")
+    def _serialize_time(self, value: time | None) -> str | None:
+        return value.strftime("%H:%M") if value else None
+
+    @field_serializer(
+        "contract_amount",
+        "loan_amount",
+        "cost_amount",
+        "approval_amount",
+        "disbursement_amount",
+        when_used="json",
+    )
+    def _serialize_money(self, value: Decimal | None) -> str | None:
+        return str(value) if value is not None else None
+
+    @field_serializer(
+        "appointment_date", "sign_date", "approval_date", "disbursement_date", when_used="json"
+    )
+    def _serialize_date(self, value: date | None) -> str | None:
+        return value.isoformat() if value else None
+
+    @field_serializer(
+        "business_confirmed_at",
+        "disbursed_at",
+        "cancelled_at",
+        "created_at",
+        "updated_at",
+        when_used="json",
+    )
+    def _serialize_datetime(self, value: datetime | None) -> str | None:
+        return _iso_cn(value) if value else None
+
+
+class OrderListResponse(BaseModel):
+    """分页列表。"""
+
+    items: list[OrderResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class OrderFilter(BaseModel):
+    """列表筛选条件；`scope=sales` 时服务端强制仅本人并裁剪敏感字段。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    stage: Stage | None = None
+    tab: Literal["pending", "signed", "approval", "disbursed"] | None = None
+    keyword: str | None = Field(None, max_length=64)
+    bank_branch_id: int | None = Field(None, ge=1)
+    follow_up_id: int | None = Field(None, ge=1)
+    only_assigned: bool = False
+    scope: Literal["all", "sales"] | None = None
+    page: int = Field(1, ge=1)
+    page_size: int = Field(10, ge=1, le=100)
+
+
+TAB_STAGE: dict[str, str] = {
+    "pending": "dispatch",
+    "signed": "sign",
+    "approval": "approval",
+    "disbursed": "disbursed",
+}
+
+
+def _validate_supervision_fields(
+    supervision: str | None,
+    agency: str | None,
+    agency_name: str | None,
+) -> None:
+    if supervision == "纯监管" and agency is None:
+        raise ValueError("监管情况为纯监管时必须选择监管机构")
+    if agency == "其他" and not agency_name:
+        raise ValueError("监管机构为其他时必须填写机构名称")
+    if agency is not None and supervision not in (None, "纯监管"):
+        raise ValueError("监管机构仅在监管情况为纯监管时填写")
+
+
+def _iso_cn(value: datetime) -> str:
+    from zoneinfo import ZoneInfo
+
+    localized = value.replace(tzinfo=ZoneInfo("UTC")) if value.tzinfo is None else value
+    return localized.astimezone(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")

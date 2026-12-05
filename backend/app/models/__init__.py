@@ -9,6 +9,14 @@ from app.models.loan_officer import LoanOfficer
 from app.models.login_attempt import AuthLoginAttempt
 from app.models.merchant_agent import MerchantAgent
 from app.models.merchant_store import MerchantStore
+from app.models.order import (
+    FinanceOrder,
+    MortgageOrder,
+    OrderAttachment,
+    OrderEvent,
+    OrderNumberSequence,
+    OrderReassignmentRequest,
+)
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
 from app.models.user import User
@@ -24,9 +32,15 @@ __all__ = [
     "BankPolicyVersion",
     "Base",
     "Department",
+    "FinanceOrder",
     "LoanOfficer",
     "MerchantAgent",
     "MerchantStore",
+    "MortgageOrder",
+    "OrderAttachment",
+    "OrderEvent",
+    "OrderNumberSequence",
+    "OrderReassignmentRequest",
     "Role",
     "RolePermission",
     "User",

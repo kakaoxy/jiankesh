@@ -1,0 +1,42 @@
+"""按揭订单服务包：Router 只调用这里的函数。"""
+
+from app.services.orders.attachments import (
+    attachment_path,
+    create_attachment,
+    delete_attachment,
+    find_attachment,
+    remove_attachment,
+)
+from app.services.orders.commands import (
+    business_confirm_order,
+    create_order,
+    dispatch_order,
+    register_approval,
+    register_disbursement,
+    sign_confirm_order,
+)
+from app.services.orders.queries import (
+    get_attachment_for_download,
+    get_order_detail,
+    list_orders,
+)
+from app.services.orders.reassignments import request_reassignment, review_reassignment
+
+__all__ = [
+    "attachment_path",
+    "business_confirm_order",
+    "create_attachment",
+    "create_order",
+    "delete_attachment",
+    "dispatch_order",
+    "find_attachment",
+    "get_attachment_for_download",
+    "get_order_detail",
+    "list_orders",
+    "register_approval",
+    "register_disbursement",
+    "remove_attachment",
+    "request_reassignment",
+    "review_reassignment",
+    "sign_confirm_order",
+]

@@ -58,8 +58,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   }
 
   const signed = Boolean(order.orderNo) && order.stage !== "sign";
-  const orderNo = order.orderNo ?? "JK202612005";
-  const financeNo = financialOrderNo(orderNo);
+  const orderNo = order.orderNo ?? "提交后生成";
+  const financeNo = order.orderNo ? financialOrderNo(order.orderNo) : "签单后生成";
   const policy = order.salesPolicy ?? "待补充";
   const rateMatch = policy.match(/(\d+(?:\.\d+)?)\s*(‰|%)/);
   const policyRate = rateMatch ? (rateMatch[2] === "‰" ? Number(rateMatch[1]) / 1000 : Number(rateMatch[1]) / 100) : 0;
@@ -90,22 +90,27 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     if (validate()) setConfirmOpen(true);
   }
 
-  function confirmSign() {
+  async function confirmSign() {
     setSubmitting(true);
-    signOrder(submitOrderKey, {
-      signDate,
-      signTime,
-      address: address.trim(),
-      loanMethod: orderLoanMethod,
-      supervision,
-      agency: supervision === "不监管" ? undefined : agency === "其他机构" ? otherAgency.trim() : agency,
-      costIncurred,
-      costAmount: costIncurred ? costValue : 0,
-      costNote: costIncurred ? costNote : undefined,
-    });
-    setSubmitting(false);
-    setConfirmOpen(false);
-    toast({ title: `签单确认已提交 · 订单编号 ${orderNo}`, description: "订单已成立，财务订单与政策快照已生成。" });
+    try {
+      const result = await signOrder(submitOrderKey, {
+        signDate,
+        signTime,
+        address: address.trim(),
+        loanMethod: orderLoanMethod,
+        supervision,
+        agency: supervision === "不监管" ? undefined : agency === "其他机构" ? otherAgency.trim() : agency,
+        costIncurred,
+        costAmount: costIncurred ? costValue : 0,
+        costNote: costIncurred ? costNote : undefined,
+      });
+      setConfirmOpen(false);
+      toast({ title: `签单确认已提交 · 订单编号 ${result.orderNo ?? orderNo}`, description: "订单已成立，财务订单与政策快照已生成。" });
+    } catch (cause) {
+      toast({ title: "签单确认失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (signed) {

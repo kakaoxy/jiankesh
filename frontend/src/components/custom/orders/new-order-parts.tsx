@@ -133,7 +133,7 @@ export function NewOrderAside({
           </section>
 
           <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-            T# 演示：门店/经纪人新增、资料上传与报单提交仅保存在本机浏览器，未写入后端。
+            报单提交会写入订单服务；门店/经纪人主数据来自后台，资料上传当前仍为演示。
           </div>
         </aside>
   );

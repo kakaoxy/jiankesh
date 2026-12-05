@@ -28,6 +28,22 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "role.member.remove": AuditActionMeta(label="移除成员", sensitive=True, module="角色权限"),
     "audit.export": AuditActionMeta(label="导出日志", sensitive=False, module="系统管理"),
     "order.progress.update": AuditActionMeta(label="更新进度", sensitive=False, module="按揭订单"),
+    "order.create": AuditActionMeta(label="创建预约单", sensitive=False, module="按揭订单"),
+    "order.dispatch": AuditActionMeta(label="派单", sensitive=False, module="按揭订单"),
+    "order.sign_confirm": AuditActionMeta(label="签单确认", sensitive=True, module="按揭订单"),
+    "order.approval": AuditActionMeta(label="登记审批", sensitive=False, module="按揭订单"),
+    "order.business_confirm": AuditActionMeta(
+        label="销售业务确认", sensitive=False, module="按揭订单"
+    ),
+    "order.disbursement": AuditActionMeta(label="放款登记", sensitive=False, module="按揭订单"),
+    "order.reassign.request": AuditActionMeta(label="提请改派", sensitive=True, module="按揭订单"),
+    "order.reassign.review": AuditActionMeta(label="审批改派", sensitive=True, module="按揭订单"),
+    "order.attachment.upload": AuditActionMeta(
+        label="上传附件", sensitive=False, module="按揭订单"
+    ),
+    "order.attachment.delete": AuditActionMeta(
+        label="删除附件", sensitive=False, module="按揭订单"
+    ),
     "finance.payment.import": AuditActionMeta(label="导入回款", sensitive=False, module="财务订单"),
     "finance.statement.export": AuditActionMeta(
         label="导出对账单", sensitive=False, module="财务订单"

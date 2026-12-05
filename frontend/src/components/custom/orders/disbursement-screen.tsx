@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, CircleAlert, FileImage, FileText, Paperclip, ShieldCheck, Upload } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -37,6 +37,18 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const [checklist, setChecklist] = useState<[boolean, boolean, boolean]>(order?.disbursement?.checklist ?? [true, true, true]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+
+  /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
+  useEffect(() => {
+    if (!order) return;
+    setDate(order.disbursement?.date ?? new Date().toISOString().slice(0, 10));
+    setAmount(String(order.disbursement?.amount ?? order.approvedAmount ?? order.approval?.amount ?? 0));
+    setNote(order.disbursement?.note ?? "");
+    setChecklist(order.disbursement?.checklist ?? [true, true, true]);
+    // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, order?.stage]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (!order) {
     return (
@@ -83,11 +95,15 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     return Object.keys(next).length === 0;
   }
 
-  function submit() {
+  async function submit() {
     if (!validate()) return;
-    recordDisbursement(orderKeyValue, amountValue, note, date, [checklist[0], checklist[1], mismatch ? false : checklist[2]]);
-    setSubmitted(true);
-    toast({ title: "放款已登记", description: "销售端与财务已同步，订单进入已放款状态。" });
+    try {
+      await recordDisbursement(orderKeyValue, amountValue, note, date);
+      setSubmitted(true);
+      toast({ title: "放款已登记", description: "销售端与财务已同步，订单进入已放款状态。" });
+    } catch (cause) {
+      toast({ title: "登记失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+    }
   }
 
   return (
@@ -411,7 +427,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           </RailCard>
 
           <WarningBanner>
-            本页为 T# 演示：放款登记仅保存在本机浏览器，未写入财务系统，也未调用真实银行数据。
+            放款登记会写入订单与财务订单，并同步销售端；银行回单与收件收据附件当前仍为演示上传。
           </WarningBanner>
         </aside>
       </div>

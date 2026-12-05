@@ -1,10 +1,28 @@
 "use client";
 
-// T# 订单客户端状态：后端订单 API 未实现。演示数据与写入均保存在 localStorage，
-// 不请求任何订单接口；接入后端后应整体替换为服务端查询与 mutation。
 import { useCallback, useEffect, useState } from "react";
 
-import { MOCK_ORDERS } from "./mock-data";
+import type {
+  ApiOrder,
+  ApiOrderApproval,
+  ApiOrderBusinessConfirm,
+  ApiOrderCreate,
+  ApiOrderDisbursement,
+  ApiOrderDispatch,
+  ApiOrderSignConfirm,
+} from "./api";
+import {
+  approvalRequest,
+  businessConfirmRequest,
+  createOrder,
+  disbursementRequest,
+  dispatchOrderRequest,
+  fetchOrder,
+  fetchOrders,
+  mapApiOrder,
+  signConfirmRequest,
+  toYuan,
+} from "./api";
 import type {
   ApprovalCondition,
   DispatchResult,
@@ -13,41 +31,36 @@ import type {
   SignConfirmInput,
 } from "./types";
 
-const STORAGE_KEY = "jk-orders-demo-v1";
-const SIGNED_ORDER_NO = "JK202612005";
-
-function readStoredOrders(): Order[] | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) return null;
-    return parsed as Order[];
-  } catch {
-    return null;
-  }
+function replaceOrder(orders: Order[], api: ApiOrder): Order[] {
+  const mapped = mapApiOrder(api);
+  const index = orders.findIndex((item) => item.key === mapped.key || item.id === mapped.id);
+  if (index < 0) return [mapped, ...orders];
+  const next = [...orders];
+  next[index] = mapped;
+  return next;
 }
 
-function writeStoredOrders(orders: Order[]): void {
-  if (typeof window === "undefined") return;
+function resolveOrder(orders: Order[], key: string): Order {
+  let decoded = key;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    decoded = decodeURIComponent(key);
   } catch {
-    // 演示环境存储不可用时保持内存状态，不阻断交互。
+    decoded = key;
   }
-}
-
-function nowLabel(): string {
-  return "刚刚";
+  const order = orders.find(
+    (item) => item.key === decoded || item.orderNo === decoded || item.appointmentNo === decoded,
+  );
+  if (!order?.id) throw new Error("订单不存在或尚未同步，请刷新后重试。");
+  return order;
 }
 
 export type OrderStore = {
   orders: Order[];
   hydrated: boolean;
+  error: string | null;
   getOrder: (raw: string) => Order | undefined;
-  dispatchOrder: (key: string, input: DispatchResult) => void;
-  signOrder: (key: string, input: SignConfirmInput) => void;
+  dispatchOrder: (key: string, input: DispatchResult) => Promise<Order>;
+  signOrder: (key: string, input: SignConfirmInput) => Promise<Order>;
   recordApproval: (
     key: string,
     amount: number,
@@ -55,36 +68,46 @@ export type OrderStore = {
     note: string,
     bank: string,
     date: string,
-  ) => void;
-  recordDisbursement: (key: string, amount: number, note: string, date: string, checklist: [boolean, boolean, boolean]) => void;
-  setBusinessConfirm: (key: string, status: "confirmed" | "rejected" | "pending") => void;
-  addAppointment: (input: NewAppointmentInput) => Order;
+  ) => Promise<Order>;
+  recordDisbursement: (key: string, amount: number, note: string, date: string) => Promise<Order>;
+  setBusinessConfirm: (key: string, status: "confirmed" | "rejected" | "pending", reason?: string) => Promise<Order>;
+  addAppointment: (input: NewAppointmentInput) => Promise<Order>;
+  refresh: () => Promise<void>;
+  refreshOrder: (key: string) => Promise<Order>;
   resetStore: () => void;
 };
 
-export function useOrderStore(): OrderStore {
-  const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
+export function useOrderStore(scope?: "sales"): OrderStore {
+  const [orders, setOrders] = useState<Order[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await fetchOrders({ page_size: 100, scope });
+      setOrders(data.items.map(mapApiOrder));
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "订单加载失败，请稍后重试。");
+    } finally {
+      setHydrated(true);
+    }
+  }, [scope]);
 
   useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-      const stored = readStoredOrders();
-      if (stored) setOrders(stored);
-      setHydrated(true);
-    });
-    return () => {
-      cancelled = true;
-    };
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 挂载时拉取订单，setState 发生在异步回调中
+    void refresh();
+  }, [refresh]);
+
+  const refreshOrder = useCallback(async (key: string) => {
+    const api = await fetchOrder(key);
+    setOrders((prev) => replaceOrder(prev, api));
+    return mapApiOrder(api);
   }, []);
 
-  const commit = useCallback((updater: (prev: Order[]) => Order[]) => {
-    setOrders((prev) => {
-      const next = updater(prev);
-      writeStoredOrders(next);
-      return next;
-    });
+  const apply = useCallback((api: ApiOrder) => {
+    setOrders((prev) => replaceOrder(prev, api));
+    return mapApiOrder(api);
   }, []);
 
   const getOrder = useCallback(
@@ -102,210 +125,126 @@ export function useOrderStore(): OrderStore {
     [orders],
   );
 
-  const dispatchOrder = useCallback(
-    (key: string, input: DispatchResult) => {
-      commit((prev) =>
-        prev.map((order) =>
-          order.key === key
-            ? {
-                ...order,
-                stage: "sign",
-                owner: input.owner,
-                bankShort: input.bankShort,
-                branch: input.branch,
-                bankFull: input.bankFull,
-                officer: input.officer,
-                officerPhone: input.officerPhone,
-                salesPolicy: input.salesPolicy,
-                receiver: input.receiver,
-                supervision: input.supervision,
-                agency: input.agency,
-                updatedAt: nowLabel(),
-                timeline: [
-                  {
-                    title: "完成派单",
-                    description: `分配${input.bankShort}·${input.branch} · ${input.officer}`,
-                    at: nowLabel(),
-                  },
-                  ...order.timeline,
-                ],
-              }
-            : order,
-        ),
-      );
+  const dispatchOrder = useCallback<OrderStore["dispatchOrder"]>(
+    async (key, input) => {
+      const order = resolveOrder(orders, key);
+      if (!input.bankBranchId || !input.officerId || !input.ownerId) {
+        throw new Error("派单信息不完整，请重新选择机构、信贷员和跟单人。");
+      }
+      const payload: ApiOrderDispatch = {
+        bank_branch_id: input.bankBranchId,
+        officer_id: input.officerId,
+        follow_up_id: input.ownerId,
+        receiver_id: input.receiverId ?? null,
+        sales_policy: input.salesPolicy,
+        supervision: input.supervision,
+        supervision_agency: input.agency === "置业担保" || input.agency === "同策" ? input.agency : input.agency ? "其他" : null,
+        supervision_agency_name: input.agency && input.agency !== "置业担保" && input.agency !== "同策" ? input.agency : null,
+      };
+      return apply(await dispatchOrderRequest(order.id!, payload));
     },
-    [commit],
+    [orders, apply],
   );
 
-  const signOrder = useCallback(
-    (key: string, input: SignConfirmInput) => {
-      commit((prev) =>
-        prev.map((order) =>
-          order.key === key
-            ? {
-                ...order,
-                orderNo: SIGNED_ORDER_NO,
-                stage: "approval",
-                businessConfirm: undefined,
-                signDate: input.signDate,
-                signTime: input.signTime,
-                address: input.address,
-                loanMethod: input.loanMethod,
-                supervision: input.supervision,
-                agency: input.agency,
-                costIncurred: input.costIncurred,
-                costAmount: input.costIncurred ? input.costAmount : 0,
-                costNote: input.costIncurred ? input.costNote : "",
-                updatedAt: nowLabel(),
-                timeline: [
-                  {
-                    title: "订单成立",
-                    description: `生成编号 ${SIGNED_ORDER_NO} · 财务订单同步`,
-                    at: nowLabel(),
-                  },
-                  ...order.timeline,
-                ],
-              }
-            : order,
-        ),
-      );
+  const signOrder = useCallback<OrderStore["signOrder"]>(
+    async (key, input) => {
+      const order = resolveOrder(orders, key);
+      const payload: ApiOrderSignConfirm = {
+        sign_date: input.signDate,
+        sign_time: input.signTime || "10:00",
+        sign_address: input.address,
+        loan_method: input.loanMethod,
+        loan_amount: toYuan(order.amount),
+        loan_count: order.loanCount,
+        customer_name: order.clientName,
+        bank_branch_id: order.bankBranchId ?? null,
+        officer_id: order.officerId ?? null,
+        sales_policy: order.salesPolicy ?? null,
+        supervision: input.supervision,
+        supervision_agency: input.agency === "置业担保" || input.agency === "同策" ? input.agency : input.agency ? "其他" : null,
+        supervision_agency_name: input.agency && input.agency !== "置业担保" && input.agency !== "同策" ? input.agency : null,
+        has_cost: input.costIncurred,
+        cost_amount: input.costIncurred ? String(input.costAmount ?? 0) : "0",
+        cost_note: input.costIncurred ? input.costNote ?? null : null,
+      };
+      return apply(await signConfirmRequest(order.id!, payload));
     },
-    [commit],
+    [orders, apply],
   );
 
   const recordApproval = useCallback<OrderStore["recordApproval"]>(
-    (key, amount, condition, note, bank, date) => {
-      commit((prev) =>
-        prev.map((order) =>
-          order.key === key
-            ? {
-                ...order,
-                approvedAmount: amount,
-                stage: "approval",
-                businessConfirm: "pending",
-                updatedAt: nowLabel(),
-                approval: { date, bank, amount, condition, note, passed: true },
-                timeline: [
-                  { title: "登记审批通过", description: `${bank} · ${amount} 万`, at: nowLabel() },
-                  ...order.timeline,
-                ],
-              }
-            : order,
-        ),
-      );
+    async (key, amount, condition, note, bank, date) => {
+      const order = resolveOrder(orders, key);
+      const payload: ApiOrderApproval = {
+        approval_date: date,
+        approval_result: "approved",
+        approval_bank_name: bank,
+        approval_bank_short: order.bankShort ?? bank,
+        approval_amount: toYuan(amount),
+        disbursement_condition: condition,
+        approval_note: note || null,
+      };
+      return apply(await approvalRequest(order.id!, payload));
     },
-    [commit],
+    [orders, apply],
   );
 
   const recordDisbursement = useCallback<OrderStore["recordDisbursement"]>(
-    (key, amount, note, date, checklist) => {
-      commit((prev) =>
-        prev.map((order) =>
-          order.key === key
-            ? {
-                ...order,
-                stage: "disbursed",
-                updatedAt: nowLabel(),
-                disbursement: {
-                  date,
-                  amount,
-                  note,
-                  receiptNo: order.disbursement?.receiptNo ?? "SL20261205031",
-                  checklist,
-                },
-                timeline: [
-                  { title: "登记放款", description: `${order.bankShort ?? "银行"} · ${amount} 万`, at: nowLabel() },
-                  ...order.timeline,
-                ],
-              }
-            : order,
-        ),
-      );
+    async (key, amount, note, date) => {
+      const order = resolveOrder(orders, key);
+      const payload: ApiOrderDisbursement = {
+        disbursement_date: date,
+        disbursement_amount: toYuan(amount),
+        disbursement_note: note || null,
+      };
+      return apply(await disbursementRequest(order.id!, payload));
     },
-    [commit],
+    [orders, apply],
   );
 
   const setBusinessConfirm = useCallback<OrderStore["setBusinessConfirm"]>(
-    (key, status) => {
-      commit((prev) =>
-        prev.map((order) =>
-          order.key === key
-            ? {
-                ...order,
-                businessConfirm: status,
-                updatedAt: nowLabel(),
-                timeline: [
-                  {
-                    title:
-                      status === "confirmed" ? "销售确认业务确认" : status === "rejected" ? "销售驳回业务确认" : "撤销驳回",
-                    description:
-                      status === "confirmed"
-                        ? "实际审批金额、放款条件、成本金额已锁定"
-                        : status === "rejected"
-                          ? "等待跟单人修正后重新提交"
-                          : "业务确认回到待确认",
-                    at: nowLabel(),
-                  },
-                  ...order.timeline,
-                ],
-              }
-            : order,
-        ),
-      );
+    async (key, status, reason) => {
+      const order = resolveOrder(orders, key);
+      const payload: ApiOrderBusinessConfirm = { result: status, reason: reason ?? null };
+      return apply(await businessConfirmRequest(order.id!, payload));
     },
-    [commit],
+    [orders, apply],
   );
 
   const addAppointment = useCallback<OrderStore["addAppointment"]>(
-    (input) => {
-      const created: Order = {
-        key: "A-1099",
-        appointmentNo: "A-1099",
-        clientName: input.clientName,
-        clientPhone: input.clientPhone,
-        clientIdCard: input.clientIdCard,
-        clientMarriage: input.clientMarriage,
-        clientWork: input.clientWork,
-        store: input.store,
-        district: input.district,
-        sales: input.sales,
-        owner: "",
-        stage: "dispatch",
-        loanMethod: input.loanMethod,
-        loanCount: input.loanCount,
-        contractAmount: input.contractAmount,
-        amount: input.amount,
-        costIncurred: false,
-        costAmount: 0,
-        bankShort: input.intentBank,
-        supervision: input.supervision,
-        agency: input.agency,
-        docs: input.docs,
-        address: input.address,
-        updatedAt: nowLabel(),
-        createdAt: nowLabel(),
-        timeline: [
-          {
-            title: `${input.sales} 提交报单`,
-            description: `${input.store} · 申请 ${input.amount} 万 · 意向${input.intentBank}`,
-            at: nowLabel(),
-          },
-        ],
+    async (input) => {
+      const payload: ApiOrderCreate = {
+        appointment_date: input.appointmentDate,
+        appointment_time: input.appointmentTime,
+        appointment_address: input.address,
+        customer_name: input.clientName,
+        customer_phone: input.clientPhone,
+        customer_id_card: input.clientIdCard,
+        marriage: input.clientMarriage,
+        work_type: input.clientWork,
+        special_note: input.remark || null,
+        store_name: input.store || null,
+        agent_name: input.contactName || null,
+        contact_name: input.contactName || input.sales,
+        contact_phone: input.contactPhone,
+        contract_amount: toYuan(input.contractAmount),
+        loan_method: input.loanMethod,
+        loan_amount: toYuan(input.amount),
+        loan_count: input.loanCount,
+        multi_child: false,
+        intention_bank_name: input.intentBank || null,
+        intention_bank_short: input.intentBank || null,
+        merchant_policy: null,
       };
-      commit((prev) => [created, ...prev]);
-      return created;
+      return apply(await createOrder(payload));
     },
-    [commit],
+    [apply],
   );
-
-  const resetStore = useCallback(() => {
-    if (typeof window !== "undefined") window.localStorage.removeItem(STORAGE_KEY);
-    setOrders(MOCK_ORDERS);
-  }, []);
 
   return {
     orders,
     hydrated,
+    error,
     getOrder,
     dispatchOrder,
     signOrder,
@@ -313,6 +252,10 @@ export function useOrderStore(): OrderStore {
     recordDisbursement,
     setBusinessConfirm,
     addAppointment,
-    resetStore,
+    refresh,
+    refreshOrder,
+    resetStore: () => {
+      void refresh();
+    },
   };
 }

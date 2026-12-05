@@ -356,7 +356,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
             通知
           </button>
           <button type="button" onClick={resetStore} className="hover:text-foreground">
-            重置演示数据
+            刷新数据
           </button>
         </div>
       </div>

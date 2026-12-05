@@ -24,7 +24,7 @@ const TONE_CLASS: Record<string, string> = {
 };
 
 export function SalesOrdersList() {
-  const { orders, hydrated } = useOrderStore();
+  const { orders, hydrated } = useOrderStore("sales");
   const [tab, setTab] = useState<Tab>("全部");
   const [query, setQuery] = useState("");
 
@@ -177,7 +177,7 @@ export function SalesOrdersList() {
       </section>
 
       <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-        T# 演示：订单与业务确认状态保存在本机浏览器，未接入后端订单 API；确认/驳回不会通知真实跟单人。
+        订单来自订单服务；确认/驳回会实时更新并通知跟单人。
       </div>
     </div>
   );

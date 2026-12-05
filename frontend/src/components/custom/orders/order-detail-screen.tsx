@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowUpRight, Copy, Lock } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -19,16 +19,102 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { bankBranchLabel, bankName, financialOrderNo, formatWan, STAGE_LABELS } from "@/lib/orders/presentation";
+import { requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
+import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
+import { fetchLoanOfficers, type LoanOfficerResponse } from "@/lib/api/loan-officers";
 import { useOrderStore } from "@/lib/orders/store";
 import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 import type { StepperStep } from "@/components/custom/orders/order-ui";
 
-export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
-  const { getOrder } = useOrderStore();
+export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: string; canUpdate?: boolean }) {
+  const { getOrder, refreshOrder } = useOrderStore();
   const order = getOrder(orderKey);
   const { toast } = useToast();
   const [reassignOpen, setReassignOpen] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [branches, setBranches] = useState<BankRosterItem[]>([]);
+  const [officers, setOfficers] = useState<LoanOfficerResponse[]>([]);
+  const [targetBranch, setTargetBranch] = useState("");
+  const [targetOfficer, setTargetOfficer] = useState("");
+  const [reason, setReason] = useState("");
+  const [reassigning, setReassigning] = useState(false);
+
+  async function openReassign() {
+    setReassignOpen(true);
+    try {
+      const [roster, list] = await Promise.all([
+        fetchRoster(),
+        fetchLoanOfficers({ status: "active", page_size: 100 }),
+      ]);
+      setBranches(roster.items.filter((item) => item.status === "active"));
+      setOfficers(list.items);
+    } catch {
+      toast({ title: "机构或信贷员加载失败", variant: "error" });
+    }
+  }
+
+  async function reviewReassign(id: number, approve: boolean) {
+    const current = order;
+    if (!current || current.id === undefined) return;
+    try {
+      await reviewReassignmentRequest(current.id, id, approve, approve ? "同意改派" : "不同意改派");
+      await refreshOrder(current.key);
+      toast({ title: approve ? "改派已通过，请重新签单确认" : "改派已驳回" });
+    } catch (cause) {
+      toast({ title: cause instanceof Error ? cause.message : "改派审批失败", variant: "error" });
+    }
+  }
+
+  async function submitReassign() {
+    const current = order;
+    if (!current || current.id === undefined || !targetBranch || !targetOfficer || !reason.trim()) {
+      toast({ title: "请选择新机构、新信贷员并填写原因", variant: "error" });
+      return;
+    }
+    setReassigning(true);
+    try {
+      await requestReassignmentRequest(current.id, {
+        to_branch_id: Number(targetBranch),
+        to_officer_id: Number(targetOfficer),
+        reason: reason.trim(),
+      });
+      await refreshOrder(current.key);
+      setReassignOpen(false);
+      setTargetBranch("");
+      setTargetOfficer("");
+      setReason("");
+      toast({ title: "改派申请已提交，等待跟单主管审批" });
+    } catch (cause) {
+      toast({ title: cause instanceof Error ? cause.message : "改派申请提交失败", variant: "error" });
+    } finally {
+      setReassigning(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!order) return;
+    // 列表响应不含附件明细，进入详情后补拉一次完整订单。
+    void refreshOrder(order.key).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id]);
+
+  async function handleFile(file: File | undefined) {
+    const orderId = order?.id;
+    if (!file || !orderId) return;
+    setUploading(true);
+    try {
+      await uploadAttachmentRequest(orderId, file);
+      await refreshOrder(order.key);
+      toast({ title: "附件已上传" });
+    } catch (cause) {
+      toast({ title: cause instanceof Error ? cause.message : "附件上传失败", variant: "error" });
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   if (!order) {
     return (
@@ -104,11 +190,11 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
         actions={
           <>
             {canReassign ? (
-              <ActionButton variant="secondary" size="sm" onClick={() => setReassignOpen(true)}>
+              <ActionButton variant="secondary" size="sm" onClick={() => void openReassign()}>
                 申请改派
               </ActionButton>
             ) : null}
-            {order.approval ? (
+            {order.approval && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/approval`}
                 className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
@@ -116,7 +202,7 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
                 审批记录
               </Link>
             ) : null}
-            {order.stage === "approval" ? (
+            {order.stage === "approval" && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/disbursement`}
                 className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
@@ -203,7 +289,7 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
                 {canReassign ? (
                   <button
                     type="button"
-                    onClick={() => setReassignOpen(true)}
+                    onClick={() => void openReassign()}
                     className="inline-flex h-8 items-center rounded-[6px] border border-border-strong px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                   >
                     申请改派
@@ -221,6 +307,22 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
                   { label: "派单时间", value: order.key === "JK202612004" ? "12-02 15:20" : order.updatedAt },
                 ]}
               />
+              {(order.reassignments ?? []).filter((item) => item.status === "pending").map((item) => (
+                <div key={item.id} className="rounded-[8px] border border-primary-border bg-primary-soft p-3">
+                  <p className="text-[10px] font-semibold text-primary-text">
+                    待审批改派：{item.fromBranchName} → {item.toBranchName} · {item.toOfficerName}
+                  </p>
+                  <p className="mt-1 text-[9px] leading-[1.5] text-muted-foreground">
+                    申请人 {item.requestedByName}；原因：{item.reason}
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    <ActionButton onClick={() => void reviewReassign(item.id, true)}>通过改派</ActionButton>
+                    <ActionButton variant="secondary" onClick={() => void reviewReassign(item.id, false)}>
+                      驳回
+                    </ActionButton>
+                  </div>
+                </div>
+              ))}
             </div>
           </OrderPanel>
 
@@ -279,6 +381,34 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
                   </span>
                 ))}
               </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  className="hidden"
+                  onChange={(event) => void handleFile(event.target.files?.[0])}
+                />
+                <ActionButton variant="secondary" onClick={() => fileRef.current?.click()} disabled={uploading}>
+                  {uploading ? "上传中…" : "上传附件"}
+                </ActionButton>
+                <span className="text-[9px] text-text-faint">支持 JPG/PNG/WebP/PDF，单文件 ≤10MB</span>
+              </div>
+              {(order.attachments?.length ?? 0) > 0 && (
+                <ul className="mt-2 divide-y divide-border rounded-[8px] border border-border bg-card">
+                  {(order.attachments ?? []).map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-2 px-3 py-2 text-[10px]">
+                      <span className="min-w-0 truncate text-foreground">{item.fileName}</span>
+                      <a
+                        href={`/api/v1/orders/${order.id}/attachments/${item.id}`}
+                        className="shrink-0 font-semibold text-primary-text hover:underline"
+                      >
+                        下载
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </OrderPanel>
         </div>
@@ -303,7 +433,7 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
               <KV label="归档">{order.stage === "done" ? "已归档" : confirmStatus === "confirmed" ? "待放款" : "未归档"}</KV>
               <KV label="财务结算">{confirmStatus === "confirmed" ? "已解锁" : "锁定中"}</KV>
             </div>
-            {order.stage === "approval" ? (
+            {order.stage === "approval" && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/disbursement`}
                 className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-[6px] bg-primary text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
@@ -345,7 +475,7 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
             </ol>
           </RailCard>
 
-          <WarningBanner>本页数据为 T# 本地演示；订单 API 未实现，刷新后以浏览器缓存为准。</WarningBanner>
+          <WarningBanner>订单、审批、放款与附件均来自订单服务；财务与绩效状态以服务端为准。</WarningBanner>
         </aside>
       </div>
 
@@ -359,20 +489,60 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
             <ActionButton variant="secondary" onClick={() => setReassignOpen(false)}>
               取消
             </ActionButton>
-            <ActionButton
-              onClick={() => {
-                setReassignOpen(false);
-                toast({ title: "改派申请已提交，等待跟单主管审批" });
-              }}
-            >
-              提交改派申请
+            <ActionButton onClick={() => void submitReassign()} disabled={reassigning}>
+              {reassigning ? "提交中…" : "提交改派申请"}
             </ActionButton>
           </>
         }
       >
-        <div className="space-y-0 text-[11px]">
+        <div className="space-y-3 text-[11px]">
+          <div className="space-y-1">
+            <p className="text-[9px] text-muted-foreground">新签单机构 *</p>
+            <select
+              className="h-9 w-full rounded-[7px] border border-border bg-card px-2 text-[10px]"
+              value={targetBranch}
+              onChange={(event) => {
+                setTargetBranch(event.target.value);
+                setTargetOfficer("");
+              }}
+            >
+              <option value="">请选择新机构</option>
+              {branches.map((item) => (
+                <option key={item.branch_id} value={item.branch_id}>
+                  {item.bank_name} · {item.branch_name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <p className="text-[9px] text-muted-foreground">新信贷员 *</p>
+            <select
+              className="h-9 w-full rounded-[7px] border border-border bg-card px-2 text-[10px]"
+              value={targetOfficer}
+              onChange={(event) => setTargetOfficer(event.target.value)}
+            >
+              <option value="">请选择新信贷员</option>
+              {officers
+                .filter((item) => String(item.branch_id) === targetBranch)
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} · {item.phone}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div className="space-y-1">
+            <p className="text-[9px] text-muted-foreground">改派原因 *</p>
+            <textarea
+              className="min-h-20 w-full rounded-[7px] border border-border bg-card px-2 py-2 text-[10px]"
+              value={reason}
+              maxLength={500}
+              onChange={(event) => setReason(event.target.value)}
+              placeholder="说明改派原因，提交后由跟单主管审批。"
+            />
+          </div>
           <KV label="订单编号">{orderNo}</KV>
-          <KV label="当前机构">{order.bankFull ?? "中国银行股份有限公司上海市浦东分行"}</KV>
+          <KV label="当前机构">{order.bankFull ?? "—"}</KV>
           <KV label="当前状态">{STAGE_LABELS[order.stage]}</KV>
         </div>
         <div className="mt-3 flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10px] leading-[1.6] text-[#7a4b00]">

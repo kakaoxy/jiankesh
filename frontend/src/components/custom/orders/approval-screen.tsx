@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Calculator, CheckCircle2, CircleAlert } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -37,11 +37,12 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const order = getOrder(orderKey);
   const { toast } = useToast();
 
-  const defaultBank = order ? `${bankName(order.bankShort)}${order.branch ?? "浦东分行"}` : "中国银行浦东分行";
-  const defaultAmount = order?.approvedAmount ?? order?.approval?.amount ?? 900;
+  const defaultBank = order ? order.bankFull ?? `${bankName(order.bankShort)}${order.branch ?? ""}` : "中国银行浦东分行";
+  const defaultAmount = order?.approvedAmount ?? order?.approval?.amount ?? order?.amount ?? 0;
 
   const [passed, setPassed] = useState(true);
   const [date, setDate] = useState(order?.approval?.date ?? "2026-12-04");
+  const bankOptions = Array.from(new Set([defaultBank, ...REVIEW_BANKS]));
   const [bank, setBank] = useState(defaultBank);
   const [amount, setAmount] = useState(String(defaultAmount));
   const [condition, setCondition] = useState<ApprovalCondition>(order?.approval?.condition ?? "收件收据放款");
@@ -50,6 +51,18 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   );
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+
+  /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
+  useEffect(() => {
+    if (!order) return;
+    setAmount(String(order.approvedAmount ?? order.approval?.amount ?? order.amount));
+    setBank(order.bankFull ?? `${bankName(order.bankShort)}${order.branch ?? ""}`);
+    setDate(order.approval?.date ?? "2026-12-04");
+    setCondition(order.approval?.condition ?? "收件收据放款");
+    // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, order?.stage]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (!order) {
     return (
@@ -101,14 +114,18 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
     return true;
   }
 
-  function submit() {
+  async function submit() {
     if (!validate()) return;
-    recordApproval(submitOrderKey, amountValue, condition, note, bank, date);
-    setSubmitted(true);
-    toast({
-      title: "审批结果已登记",
-      description: `已通知 ${salesName} 复核业务确认；订单状态更新为贷款合同审批通过。`,
-    });
+    try {
+      await recordApproval(submitOrderKey, amountValue, condition, note, bank, date);
+      setSubmitted(true);
+      toast({
+        title: "审批结果已登记",
+        description: `已通知 ${salesName} 复核业务确认；订单状态更新为贷款合同审批通过。`,
+      });
+    } catch (cause) {
+      toast({ title: "登记失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+    }
   }
 
   return (
@@ -224,7 +241,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                     }}
                     aria-invalid={Boolean(errors.bank)}
                   >
-                    {REVIEW_BANKS.map((item) => (
+                    {bankOptions.map((item) => (
                       <option key={item} value={item}>
                         {item}
                       </option>

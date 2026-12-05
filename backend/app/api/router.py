@@ -8,6 +8,7 @@ from app.api.routes import (
     loan_officers,
     merchant,
     metrics,
+    orders,
     roles,
     users,
 )
@@ -21,5 +22,6 @@ api_router.include_router(audit.router)
 api_router.include_router(banks.router)
 api_router.include_router(loan_officers.router)
 api_router.include_router(merchant.router)
+api_router.include_router(orders.router)
 # /metrics 挂在根路径（不属于 /api/v1 业务契约），此处单独导出给 main.py 挂载。
 metrics_router = metrics.router

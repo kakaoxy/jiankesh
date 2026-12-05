@@ -1,0 +1,214 @@
+"use client";
+
+import { apiFetch } from "@/lib/api-client";
+import type { components, operations } from "@/types/api";
+import type { Order, OrderStage, TimelineItem } from "./types";
+
+export type ApiOrder = components["schemas"]["OrderResponse"];
+export type ApiOrderList = components["schemas"]["OrderListResponse"];
+export type ApiOrderCreate = components["schemas"]["OrderCreate"];
+export type ApiOrderDispatch = components["schemas"]["OrderDispatch"];
+export type ApiOrderSignConfirm = components["schemas"]["OrderSignConfirm"];
+export type ApiOrderApproval = components["schemas"]["OrderApproval"];
+export type ApiOrderDisbursement = components["schemas"]["OrderDisbursement"];
+export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfirm"];
+export type OrderListQuery = NonNullable<
+  operations["list_orders_api_v1_orders_get"]["parameters"]["query"]
+>;
+
+function toWan(value: string | number | null | undefined): number {
+  if (value === null || value === undefined || value === "") return 0;
+  return Number(value) / 10000;
+}
+
+function toYuan(value: number): string {
+  return String(Math.round(value * 10000));
+}
+
+function shortTime(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mi = String(date.getMinutes()).padStart(2, "0");
+  return `${mm}-${dd} ${hh}:${mi}`;
+}
+
+function hhmm(value: string | null | undefined): string {
+  if (!value) return "";
+  const [hour = "", minute = ""] = value.split(":");
+  return `${hour}:${minute}`;
+}
+
+export function mapApiOrder(api: ApiOrder): Order {
+  const timeline: TimelineItem[] = (api.events ?? []).map((event) => ({
+    title: event.title,
+    description: event.description ?? "",
+    at: shortTime(event.created_at),
+  }));
+  const stage = api.stage as OrderStage;
+  return {
+    id: api.id,
+    bankBranchId: api.bank_branch_id ?? undefined,
+    officerId: api.officer_id ?? undefined,
+    followUpId: api.follow_up_id ?? undefined,
+    receiverId: api.receiver_id ?? undefined,
+    key: api.order_no ?? api.appointment_no,
+    orderNo: api.order_no ?? undefined,
+    appointmentNo: api.appointment_no,
+    clientName: api.customer_name ?? "未填写",
+    clientPhone: api.customer_phone ?? "",
+    clientIdCard: api.customer_id_card ?? "",
+    clientMarriage: api.marriage ?? "已婚",
+    clientWork: api.work_type ?? "上班族",
+    store: api.store_name ?? "未分配门店",
+    district: "",
+    sales: api.sales_name ?? "",
+    owner: api.follow_up_name ?? "",
+    stage,
+    businessConfirm: api.business_confirm,
+    loanMethod: api.loan_method ?? "商贷",
+    loanCount: api.loan_count ?? "首套",
+    contractAmount: toWan(api.contract_amount),
+    amount: toWan(api.loan_amount),
+    approvedAmount: api.approval_amount ? toWan(api.approval_amount) : undefined,
+    costAmount: api.cost_amount ? Number(api.cost_amount) : 0,
+    costIncurred: api.has_cost,
+    costNote: api.cost_note ?? undefined,
+    signDate: api.sign_date ?? undefined,
+    signTime: hhmm(api.sign_time) || undefined,
+    address: api.appointment_address ?? api.sign_address ?? undefined,
+    bankShort: api.bank_short_name ?? undefined,
+    branch: api.bank_branch_name ?? undefined,
+    bankFull: api.bank_full_name ?? undefined,
+    officer: api.officer_name ?? undefined,
+    officerPhone: api.officer_phone ?? undefined,
+    salesPolicy: api.sales_policy ?? undefined,
+    receiver: api.receiver_name ?? undefined,
+    supervision: api.supervision ?? "暂不确定",
+    agency: api.supervision_agency_name ?? api.supervision_agency ?? undefined,
+    docs: api.attachments?.length ?? 0,
+    attachments: (api.attachments ?? []).map((item) => ({
+      id: item.id,
+      category: item.category,
+      fileName: item.original_name,
+      contentType: item.content_type,
+      sizeBytes: item.size_bytes,
+    })),
+    updatedAt: shortTime(api.updated_at) || "—",
+    createdAt: shortTime(api.created_at) || "—",
+    cancelReason: api.cancel_reason ?? undefined,
+    approval: api.approval_date || api.approval_result !== "pending" ? {
+      date: api.approval_date ?? "",
+      bank: api.approval_bank_name ?? "",
+      amount: toWan(api.approval_amount),
+      condition: api.disbursement_condition ?? "收件收据放款",
+      note: api.approval_note ?? "",
+      passed: api.approval_result === "approved",
+    } : undefined,
+    disbursement: api.disbursement_date || api.disbursement_amount ? {
+      date: api.disbursement_date ?? "",
+      amount: toWan(api.disbursement_amount),
+      note: api.disbursement_note ?? "",
+      receiptNo: api.finance_order_no ?? "",
+      checklist: [true, true, true],
+    } : undefined,
+    timeline,
+    reassignments: (api.reassignments ?? []).map((item) => ({
+      id: item.id,
+      status: item.status,
+      fromBranchName: item.from_branch_name ?? "—",
+      toBranchName: item.to_branch_name,
+      toOfficerName: item.to_officer_name,
+      reason: item.reason,
+      requestedByName: item.requested_by_name ?? "—",
+    })),
+  };
+}
+
+function query(params: OrderListQuery = {}): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === null || value === undefined || value === "") continue;
+    search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+export async function fetchOrders(params: OrderListQuery = {}): Promise<ApiOrderList> {
+  return apiFetch<ApiOrderList>(`/orders${query(params)}`);
+}
+
+export async function fetchOrder(key: string): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${encodeURIComponent(key)}`);
+}
+
+export function createOrder(payload: ApiOrderCreate): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>("/orders", { method: "POST", body: payload });
+}
+
+export function dispatchOrderRequest(id: number, payload: ApiOrderDispatch): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/dispatch`, { method: "PATCH", body: payload });
+}
+
+export function signConfirmRequest(id: number, payload: ApiOrderSignConfirm): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/sign-confirm`, { method: "POST", body: payload });
+}
+
+export function approvalRequest(id: number, payload: ApiOrderApproval): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/approval`, { method: "POST", body: payload });
+}
+
+export function disbursementRequest(id: number, payload: ApiOrderDisbursement): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/disbursement`, { method: "POST", body: payload });
+}
+
+export function businessConfirmRequest(id: number, payload: ApiOrderBusinessConfirm): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/business-confirm`, { method: "POST", body: payload });
+}
+
+export { toWan, toYuan };
+
+
+export async function uploadAttachmentRequest(orderId: number, file: File): Promise<void> {
+  const form = new FormData();
+  form.set("file", file);
+  form.set("category", "other");
+  const response = await fetch(`/api/v1/orders/${orderId}/attachments`, {
+    method: "POST",
+    body: form,
+    credentials: "same-origin",
+  });
+  if (!response.ok) {
+    let message = "附件上传失败";
+    try {
+      const payload = (await response.json()) as { message?: string };
+      message = payload.message ?? message;
+    } catch {
+      // keep fallback
+    }
+    throw new Error(message);
+  }
+}
+
+export async function requestReassignmentRequest(
+  orderId: number,
+  payload: { to_branch_id: number; to_officer_id: number; reason: string },
+): Promise<void> {
+  await apiFetch(`/orders/${orderId}/reassignments`, { method: "POST", body: payload });
+}
+
+export async function reviewReassignmentRequest(
+  orderId: number,
+  reassignmentId: number,
+  approve: boolean,
+  note?: string,
+): Promise<void> {
+  await apiFetch(`/orders/${orderId}/reassignments/${reassignmentId}/${approve ? "approve" : "reject"}`, {
+    method: "POST",
+    body: { note: note || null },
+  });
+}

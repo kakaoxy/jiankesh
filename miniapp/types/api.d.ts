@@ -836,6 +836,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Orders */
+        get: operations["list_orders_api_v1_orders_get"];
+        put?: never;
+        /** Create Order */
+        post: operations["create_order_api_v1_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Order */
+        get: operations["get_order_api_v1_orders__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Dispatch Order */
+        patch: operations["dispatch_order_api_v1_orders__order_id__dispatch_patch"];
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/sign-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign Confirm Order */
+        post: operations["sign_confirm_order_api_v1_orders__order_id__sign_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register Approval */
+        post: operations["register_approval_api_v1_orders__order_id__approval_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/business-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Business Confirm Order */
+        post: operations["business_confirm_order_api_v1_orders__order_id__business_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/disbursement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register Disbursement */
+        post: operations["register_disbursement_api_v1_orders__order_id__disbursement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/reassignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Reassignment */
+        post: operations["request_reassignment_api_v1_orders__order_id__reassignments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/reassignments/{reassignment_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Reassignment */
+        post: operations["approve_reassignment_api_v1_orders__order_id__reassignments__reassignment_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/reassignments/{reassignment_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Reassignment */
+        post: operations["reject_reassignment_api_v1_orders__order_id__reassignments__reassignment_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/attachments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Attachment */
+        post: operations["upload_attachment_api_v1_orders__order_id__attachments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/attachments/{attachment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Attachment */
+        get: operations["download_attachment_api_v1_orders__order_id__attachments__attachment_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Attachment */
+        delete: operations["delete_attachment_api_v1_orders__order_id__attachments__attachment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -852,6 +1058,38 @@ export interface components {
             description: string | null;
             /** Data Scope */
             data_scope: string;
+        };
+        /**
+         * AttachmentResponse
+         * @description 附件元数据；磁盘路径不下发，只用受权限保护的下载地址。
+         */
+        AttachmentResponse: {
+            /** Id */
+            id: number;
+            /** Order Id */
+            order_id: number;
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "id_card" | "property" | "credit" | "other";
+            /** Original Name */
+            original_name: string;
+            /** Content Type */
+            content_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Uploaded By */
+            uploaded_by: number | null;
+            /** Uploaded By Name */
+            uploaded_by_name: string | null;
+            /** Uploaded At */
+            uploaded_at: string;
+            /**
+             * Download Url
+             * @default
+             */
+            download_url: string;
         };
         /**
          * AuditActionOption
@@ -1195,6 +1433,17 @@ export interface components {
             status?: ("active" | "disabled") | null;
             /** Remark */
             remark?: string | null;
+        };
+        /** Body_upload_attachment_api_v1_orders__order_id__attachments_post */
+        Body_upload_attachment_api_v1_orders__order_id__attachments_post: {
+            /** File */
+            file: string;
+            /**
+             * Category
+             * @default other
+             * @enum {string}
+             */
+            category: "id_card" | "property" | "credit" | "other";
         };
         /** BranchCreate */
         BranchCreate: {
@@ -1777,6 +2026,507 @@ export interface components {
             left: number;
             /** Total */
             total: number;
+        };
+        /**
+         * OrderApproval
+         * @description 审批登记：通过时审批银行、金额与放款条件必填；金额可为 0。
+         */
+        OrderApproval: {
+            /**
+             * Approval Date
+             * Format: date
+             */
+            approval_date: string;
+            /**
+             * Approval Result
+             * @enum {string}
+             */
+            approval_result: "approved" | "rejected";
+            /** Approval Bank Branch Id */
+            approval_bank_branch_id?: number | null;
+            /** Approval Bank Name */
+            approval_bank_name?: string | null;
+            /** Approval Bank Short */
+            approval_bank_short?: string | null;
+            /** Approval Amount */
+            approval_amount?: number | string | null;
+            /** Disbursement Condition */
+            disbursement_condition?: ("收件收据放款" | "新产证放款") | null;
+            /** Approval Note */
+            approval_note?: string | null;
+        };
+        /**
+         * OrderBusinessConfirm
+         * @description 销售业务确认：驳回必须填写原因。
+         */
+        OrderBusinessConfirm: {
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "confirmed" | "rejected";
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * OrderCreate
+         * @description 新建预约单（报单）。销售人取当前登录人，门店/经纪人按 id 解析名称。
+         */
+        OrderCreate: {
+            /**
+             * Appointment Date
+             * Format: date
+             */
+            appointment_date: string;
+            /**
+             * Appointment Time
+             * Format: time
+             */
+            appointment_time: string;
+            /** Appointment Address */
+            appointment_address?: string | null;
+            /** Customer Name */
+            customer_name: string;
+            /** Customer Phone */
+            customer_phone: string;
+            /** Customer Id Card */
+            customer_id_card: string;
+            /**
+             * Marriage
+             * @enum {string}
+             */
+            marriage: "已婚" | "未婚" | "离异";
+            /**
+             * Work Type
+             * @enum {string}
+             */
+            work_type: "上班族" | "企业主" | "灵活就业" | "其他";
+            /** Special Note */
+            special_note?: string | null;
+            /** Store Id */
+            store_id?: number | null;
+            /** Store Name */
+            store_name?: string | null;
+            /** Agent Id */
+            agent_id?: number | null;
+            /** Agent Name */
+            agent_name?: string | null;
+            /** Contact Name */
+            contact_name: string;
+            /** Contact Phone */
+            contact_phone: string;
+            /** Contract Amount */
+            contract_amount: number | string;
+            /**
+             * Loan Method
+             * @enum {string}
+             */
+            loan_method: "组合贷" | "商贷" | "公积金";
+            /** Loan Amount */
+            loan_amount: number | string;
+            /**
+             * Loan Count
+             * @enum {string}
+             */
+            loan_count: "首套" | "二套";
+            /**
+             * Multi Child
+             * @default false
+             */
+            multi_child: boolean;
+            /** Intention Bank Id */
+            intention_bank_id?: number | null;
+            /** Intention Bank Name */
+            intention_bank_name?: string | null;
+            /** Intention Bank Short */
+            intention_bank_short?: string | null;
+            /** Merchant Policy */
+            merchant_policy?: string | null;
+            /** Follow Up Id */
+            follow_up_id?: number | null;
+            /** Receiver Id */
+            receiver_id?: number | null;
+        };
+        /**
+         * OrderDisbursement
+         * @description 放款登记：金额必须大于 0。
+         */
+        OrderDisbursement: {
+            /**
+             * Disbursement Date
+             * Format: date
+             */
+            disbursement_date: string;
+            /** Disbursement Amount */
+            disbursement_amount: number | string;
+            /** Disbursement Note */
+            disbursement_note?: string | null;
+        };
+        /**
+         * OrderDispatch
+         * @description 派单（配单）：机构、信贷员、跟单人必填；纯监管必须选择监管机构。
+         */
+        OrderDispatch: {
+            /** Bank Branch Id */
+            bank_branch_id: number;
+            /** Officer Id */
+            officer_id: number;
+            /** Sales Policy */
+            sales_policy?: string | null;
+            /** Follow Up Id */
+            follow_up_id: number;
+            /** Receiver Id */
+            receiver_id?: number | null;
+            /** Supervision */
+            supervision?: ("暂不确定" | "不监管" | "纯监管" | "带押过户") | null;
+            /** Supervision Agency */
+            supervision_agency?: ("置业担保" | "同策" | "其他") | null;
+            /** Supervision Agency Name */
+            supervision_agency_name?: string | null;
+            /** Appointment Time */
+            appointment_time?: string | null;
+        };
+        /**
+         * OrderEventResponse
+         * @description 时间线条目。
+         */
+        OrderEventResponse: {
+            /** Id */
+            id: number;
+            /** Event Type */
+            event_type: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Actor Id */
+            actor_id: number | null;
+            /** Actor Name */
+            actor_name: string | null;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * OrderListResponse
+         * @description 分页列表。
+         */
+        OrderListResponse: {
+            /** Items */
+            items: components["schemas"]["OrderResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+        };
+        /**
+         * OrderReassignmentCreate
+         * @description 已签单订单改派申请。
+         */
+        OrderReassignmentCreate: {
+            /** To Branch Id */
+            to_branch_id: number;
+            /** To Officer Id */
+            to_officer_id: number;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * OrderReassignmentResponse
+         * @description 改派申请记录。
+         */
+        OrderReassignmentResponse: {
+            /** Id */
+            id: number;
+            /** Order Id */
+            order_id: number;
+            /** From Branch Id */
+            from_branch_id: number | null;
+            /** From Branch Name */
+            from_branch_name: string | null;
+            /** From Officer Id */
+            from_officer_id: number | null;
+            /** From Officer Name */
+            from_officer_name: string | null;
+            /** To Branch Id */
+            to_branch_id: number;
+            /** To Branch Name */
+            to_branch_name: string;
+            /** To Officer Id */
+            to_officer_id: number;
+            /** To Officer Name */
+            to_officer_name: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** Requested By */
+            requested_by: number | null;
+            /** Requested By Name */
+            requested_by_name: string | null;
+            /** Requested At */
+            requested_at: string | null;
+            /** Reviewed By */
+            reviewed_by: number | null;
+            /** Reviewed By Name */
+            reviewed_by_name: string | null;
+            /** Reviewed At */
+            reviewed_at: string | null;
+            /** Review Note */
+            review_note: string | null;
+        };
+        /**
+         * OrderReassignmentReview
+         * @description 改派审批：通过或驳回，备注选填。
+         */
+        OrderReassignmentReview: {
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * OrderResponse
+         * @description 订单详情/列表项；销售视图由服务端把敏感字段置空。
+         */
+        OrderResponse: {
+            /** Id */
+            id: number;
+            /** Appointment No */
+            appointment_no: string;
+            /** Order No */
+            order_no: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled";
+            /**
+             * Business Confirm
+             * @enum {string}
+             */
+            business_confirm: "pending" | "confirmed" | "rejected";
+            /** Appointment Date */
+            appointment_date: string | null;
+            /** Appointment Time */
+            appointment_time: string | null;
+            /** Appointment Address */
+            appointment_address: string | null;
+            /** Customer Name */
+            customer_name: string | null;
+            /** Customer Phone */
+            customer_phone: string | null;
+            /** Customer Id Card */
+            customer_id_card: string | null;
+            /** Marriage */
+            marriage: ("已婚" | "未婚" | "离异") | null;
+            /** Work Type */
+            work_type: ("上班族" | "企业主" | "灵活就业" | "其他") | null;
+            /** Special Note */
+            special_note: string | null;
+            /** Store Id */
+            store_id: number | null;
+            /** Store Name */
+            store_name: string | null;
+            /** Agent Id */
+            agent_id: number | null;
+            /** Agent Name */
+            agent_name: string | null;
+            /** Sales Id */
+            sales_id: number | null;
+            /** Sales Name */
+            sales_name: string | null;
+            /** Follow Up Id */
+            follow_up_id: number | null;
+            /** Follow Up Name */
+            follow_up_name: string | null;
+            /** Receiver Id */
+            receiver_id: number | null;
+            /** Receiver Name */
+            receiver_name: string | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Contact Phone */
+            contact_phone: string | null;
+            /** Contract Amount */
+            contract_amount: string | null;
+            /** Loan Method */
+            loan_method: ("组合贷" | "商贷" | "公积金") | null;
+            /** Loan Amount */
+            loan_amount: string | null;
+            /** Loan Count */
+            loan_count: ("首套" | "二套") | null;
+            /** Multi Child */
+            multi_child: boolean;
+            /** Intention Bank Id */
+            intention_bank_id: number | null;
+            /** Intention Bank Name */
+            intention_bank_name: string | null;
+            /** Intention Bank Short */
+            intention_bank_short: string | null;
+            /** Merchant Policy */
+            merchant_policy: string | null;
+            /** Bank Branch Id */
+            bank_branch_id: number | null;
+            /** Bank Branch Name */
+            bank_branch_name: string | null;
+            /** Bank Full Name */
+            bank_full_name: string | null;
+            /** Bank Short Name */
+            bank_short_name: string | null;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Officer Id */
+            officer_id: number | null;
+            /** Officer Name */
+            officer_name: string | null;
+            /** Officer Phone */
+            officer_phone: string | null;
+            /** Sales Policy */
+            sales_policy: string | null;
+            /** Policy Snapshot */
+            policy_snapshot: {
+                [key: string]: unknown;
+            } | null;
+            /** Supervision */
+            supervision: ("暂不确定" | "不监管" | "纯监管" | "带押过户") | null;
+            /** Supervision Agency */
+            supervision_agency: ("置业担保" | "同策" | "其他") | null;
+            /** Supervision Agency Name */
+            supervision_agency_name: string | null;
+            /** Has Cost */
+            has_cost: boolean;
+            /** Cost Amount */
+            cost_amount: string | null;
+            /** Cost Note */
+            cost_note: string | null;
+            /** Sign Date */
+            sign_date: string | null;
+            /** Sign Time */
+            sign_time: string | null;
+            /** Sign Address */
+            sign_address: string | null;
+            /** Approval Date */
+            approval_date: string | null;
+            /**
+             * Approval Result
+             * @enum {string}
+             */
+            approval_result: "pending" | "approved" | "rejected";
+            /** Approval Bank Branch Id */
+            approval_bank_branch_id: number | null;
+            /** Approval Bank Name */
+            approval_bank_name: string | null;
+            /** Approval Bank Short */
+            approval_bank_short: string | null;
+            /** Approval Amount */
+            approval_amount: string | null;
+            /** Disbursement Condition */
+            disbursement_condition: ("收件收据放款" | "新产证放款") | null;
+            /** Approval Note */
+            approval_note: string | null;
+            /** Business Confirm Reason */
+            business_confirm_reason: string | null;
+            /** Business Confirmed By Name */
+            business_confirmed_by_name: string | null;
+            /** Business Confirmed At */
+            business_confirmed_at: string | null;
+            /** Disbursement Date */
+            disbursement_date: string | null;
+            /** Disbursement Amount */
+            disbursement_amount: string | null;
+            /** Disbursement Note */
+            disbursement_note: string | null;
+            /** Disbursed At */
+            disbursed_at: string | null;
+            /** Finance Order No */
+            finance_order_no: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
+            /** Created At */
+            created_at: string | null;
+            /** Updated At */
+            updated_at: string | null;
+            /**
+             * Events
+             * @default []
+             */
+            events: components["schemas"]["OrderEventResponse"][];
+            /**
+             * Attachments
+             * @default []
+             */
+            attachments: components["schemas"]["AttachmentResponse"][];
+            /**
+             * Reassignments
+             * @default []
+             */
+            reassignments: components["schemas"]["OrderReassignmentResponse"][];
+        };
+        /**
+         * OrderSignConfirm
+         * @description 签单确认：校验必填、生成编号、写政策快照并同步创建财务订单。
+         */
+        OrderSignConfirm: {
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            /**
+             * Sign Time
+             * Format: time
+             */
+            sign_time: string;
+            /** Sign Address */
+            sign_address: string;
+            /**
+             * Loan Method
+             * @enum {string}
+             */
+            loan_method: "组合贷" | "商贷" | "公积金";
+            /** Loan Amount */
+            loan_amount: number | string;
+            /**
+             * Loan Count
+             * @enum {string}
+             */
+            loan_count: "首套" | "二套";
+            /** Customer Name */
+            customer_name: string;
+            /** Bank Branch Id */
+            bank_branch_id?: number | null;
+            /** Officer Id */
+            officer_id?: number | null;
+            /** Follow Up Id */
+            follow_up_id?: number | null;
+            /** Receiver Id */
+            receiver_id?: number | null;
+            /** Sales Policy */
+            sales_policy?: string | null;
+            /**
+             * Supervision
+             * @enum {string}
+             */
+            supervision: "暂不确定" | "不监管" | "纯监管" | "带押过户";
+            /** Supervision Agency */
+            supervision_agency?: ("置业担保" | "同策" | "其他") | null;
+            /** Supervision Agency Name */
+            supervision_agency_name?: string | null;
+            /** Has Cost */
+            has_cost: boolean;
+            /** Cost Amount */
+            cost_amount?: number | string | null;
+            /** Cost Note */
+            cost_note?: string | null;
+            /** Multi Child */
+            multi_child?: boolean | null;
         };
         /** PaginatedLoanOfficers */
         PaginatedLoanOfficers: {
@@ -4286,6 +5036,488 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MerchantOwnerOption"][];
+                };
+            };
+        };
+    };
+    list_orders_api_v1_orders_get: {
+        parameters: {
+            query?: {
+                stage?: ("dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled") | null;
+                tab?: ("pending" | "signed" | "approval" | "disbursed") | null;
+                keyword?: string | null;
+                bank_branch_id?: number | null;
+                follow_up_id?: number | null;
+                only_assigned?: boolean;
+                scope?: ("all" | "sales") | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_order_api_v1_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_order_api_v1_orders__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dispatch_order_api_v1_orders__order_id__dispatch_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderDispatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_confirm_order_api_v1_orders__order_id__sign_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderSignConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_approval_api_v1_orders__order_id__approval_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderApproval"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    business_confirm_order_api_v1_orders__order_id__business_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderBusinessConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_disbursement_api_v1_orders__order_id__disbursement_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderDisbursement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_reassignment_api_v1_orders__order_id__reassignments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReassignmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderReassignmentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_reassignment_api_v1_orders__order_id__reassignments__reassignment_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+                reassignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReassignmentReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_reassignment_api_v1_orders__order_id__reassignments__reassignment_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+                reassignment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReassignmentReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_attachment_api_v1_orders__order_id__attachments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_attachment_api_v1_orders__order_id__attachments_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_attachment_api_v1_orders__order_id__attachments__attachment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+                attachment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_attachment_api_v1_orders__order_id__attachments__attachment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+                attachment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -74,7 +74,7 @@ export function ApprovalRail({
             </ul>
           </RailCard>
 
-          <WarningBanner>T# 演示：审批结果仅保存在本机浏览器，不会调用后端接口或生成真实财务数据。</WarningBanner>
+          <WarningBanner>审批结果会写入订单与财务流程，并通知销售复核业务确认。</WarningBanner>
         </aside>
   );
 }
