@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, ChevronLeft, TriangleAlert } from "lucide-react";
+import { CheckCircle2, ChevronLeft, SearchX, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
+import { ActionButton } from "@/components/custom/action-button";
 import { cn } from "@/lib/utils";
 import type { PillTone } from "@/lib/orders/presentation";
 
@@ -244,6 +245,89 @@ export function OrderStepper({ steps, className }: { steps: StepperStep[]; class
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+export type OrderLoadStatus = "loading" | "not_found" | "error";
+
+/**
+ * 操作页统一取单三态：首帧骨架、404 未找到、加载失败可重试。
+ * 页面不再各自渲染“未找到”，避免 loading 首帧误报。
+ */
+export function OrderLoadState({
+  status,
+  error,
+  onRetry,
+  backHref,
+  backLabel = "返回订单名册",
+  notFoundTitle = "未找到该订单",
+  notFoundDescription = "订单可能已被取消，或链接中的订单编号不正确。",
+  loadingLabel = "正在加载订单信息…",
+  className,
+}: {
+  status: OrderLoadStatus;
+  error?: string | null;
+  onRetry?: () => void;
+  backHref?: string;
+  backLabel?: string;
+  notFoundTitle?: string;
+  notFoundDescription?: string;
+  loadingLabel?: string;
+  className?: string;
+}) {
+  if (status === "loading") {
+    return (
+      <div
+        aria-busy="true"
+        aria-live="polite"
+        className={cn("rounded-[10px] border border-border bg-card p-[18px]", className)}
+      >
+        <span className="sr-only">{loadingLabel}</span>
+        <div aria-hidden="true">
+          <div className="h-[10px] w-[132px] animate-pulse rounded bg-secondary" />
+          <div className="mt-2.5 h-[26px] w-[220px] max-w-full animate-pulse rounded bg-secondary" />
+          <div className="mt-4 grid gap-2.5">
+            <div className="h-[46px] animate-pulse rounded-[8px] bg-secondary" />
+            <div className="h-[46px] animate-pulse rounded-[8px] bg-secondary" />
+            <div className="h-[46px] animate-pulse rounded-[8px] bg-secondary" />
+          </div>
+        </div>
+        <p className="mt-3 text-[10px] text-muted-foreground">{loadingLabel}</p>
+      </div>
+    );
+  }
+
+  const failed = status === "error";
+  return (
+    <div className={cn("rounded-[10px] border border-border bg-card", className)}>
+      <div className="flex min-h-[280px] flex-col items-center justify-center px-6 py-10 text-center">
+        <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary-text">
+          {failed ? (
+            <TriangleAlert aria-hidden="true" className="size-[22px]" strokeWidth={1.5} />
+          ) : (
+            <SearchX aria-hidden="true" className="size-[22px]" strokeWidth={1.5} />
+          )}
+        </span>
+        <p className="m-0 text-[13px] font-bold text-foreground">
+          {failed ? "订单加载失败" : notFoundTitle}
+        </p>
+        <p className="mt-[6px] mb-0 max-w-[360px] text-[11.5px] leading-[1.6] text-muted-foreground">
+          {failed ? error || "服务暂时不可用，请稍后重试。" : notFoundDescription}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          {failed && onRetry ? (
+            <ActionButton variant="secondary" size="sm" onClick={onRetry}>
+              重试
+            </ActionButton>
+          ) : null}
+          {backHref ? (
+            <Link href={backHref} className="inline-flex text-[11px] font-semibold text-primary-text underline">
+              {backLabel}
+            </Link>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }

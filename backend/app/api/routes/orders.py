@@ -18,6 +18,7 @@ from app.schemas.order import (
     AttachmentResponse,
     OrderApproval,
     OrderBusinessConfirm,
+    OrderCancelRequest,
     OrderCreate,
     OrderDisbursement,
     OrderDispatch,
@@ -28,6 +29,7 @@ from app.schemas.order import (
     OrderReassignmentReview,
     OrderResponse,
     OrderSignConfirm,
+    OrderStatsResponse,
 )
 from app.services import orders as order_service
 
@@ -59,6 +61,8 @@ def list_orders(
     bank_branch_id: Annotated[int | None, Query(ge=1)] = None,
     follow_up_id: Annotated[int | None, Query(ge=1)] = None,
     only_assigned: bool = False,
+    business_confirm: Literal["pending", "confirmed", "rejected"] | None = None,
+    needs_confirm: bool = False,
     scope: Literal["all", "sales"] | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 10,
@@ -70,11 +74,42 @@ def list_orders(
         bank_branch_id=bank_branch_id,
         follow_up_id=follow_up_id,
         only_assigned=only_assigned,
+        business_confirm=business_confirm,
+        needs_confirm=needs_confirm,
         scope=scope,
         page=page,
         page_size=page_size,
     )
     return order_service.list_orders(db, current, filters)
+
+
+@router.get("/stats", response_model=OrderStatsResponse)
+def order_stats(
+    db: DbDep,
+    current: CurrentUserDep,
+    stage: Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"] | None = None,
+    tab: Literal["pending", "signed", "approval", "disbursed"] | None = None,
+    keyword: Annotated[str | None, Query(max_length=64)] = None,
+    bank_branch_id: Annotated[int | None, Query(ge=1)] = None,
+    follow_up_id: Annotated[int | None, Query(ge=1)] = None,
+    only_assigned: bool = False,
+    business_confirm: Literal["pending", "confirmed", "rejected"] | None = None,
+    needs_confirm: bool = False,
+    scope: Literal["all", "sales"] | None = None,
+) -> OrderStatsResponse:
+    """看板统计；必须注册在 `/{key}` 之前，否则会被详情路由吞掉。"""
+    filters = OrderFilter(
+        stage=stage,
+        tab=tab,
+        keyword=keyword,
+        bank_branch_id=bank_branch_id,
+        follow_up_id=follow_up_id,
+        only_assigned=only_assigned,
+        business_confirm=business_confirm,
+        needs_confirm=needs_confirm,
+        scope=scope,
+    )
+    return order_service.order_stats(db, current, filters)
 
 
 @router.get("/{key}", response_model=OrderResponse)
@@ -154,6 +189,27 @@ def register_disbursement(
     payload: OrderDisbursement,
 ) -> OrderResponse:
     return order_service.register_disbursement(db, current, order_id, payload, request)
+
+
+@router.post("/{order_id}/cancel", response_model=OrderResponse, dependencies=APPOINTMENT_UPDATE)
+def cancel_order(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+    payload: OrderCancelRequest,
+) -> OrderResponse:
+    return order_service.cancel_order(db, current, order_id, payload, request)
+
+
+@router.post("/{order_id}/complete", response_model=OrderResponse, dependencies=CASE_UPDATE)
+def complete_order(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+) -> OrderResponse:
+    return order_service.complete_order(db, current, order_id, request)
 
 
 @router.post(

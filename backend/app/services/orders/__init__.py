@@ -9,6 +9,8 @@ from app.services.orders.attachments import (
 )
 from app.services.orders.commands import (
     business_confirm_order,
+    cancel_order,
+    complete_order,
     create_order,
     dispatch_order,
     register_approval,
@@ -19,12 +21,15 @@ from app.services.orders.queries import (
     get_attachment_for_download,
     get_order_detail,
     list_orders,
+    order_stats,
 )
 from app.services.orders.reassignments import request_reassignment, review_reassignment
 
 __all__ = [
     "attachment_path",
     "business_confirm_order",
+    "cancel_order",
+    "complete_order",
     "create_attachment",
     "create_order",
     "delete_attachment",
@@ -33,6 +38,7 @@ __all__ = [
     "get_attachment_for_download",
     "get_order_detail",
     "list_orders",
+    "order_stats",
     "register_approval",
     "register_disbursement",
     "remove_attachment",

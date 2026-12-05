@@ -10,7 +10,8 @@ import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
 import { LOAN_METHODS, WORK_TYPES } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
-import { useOrderStore } from "@/lib/orders/store";
+import { createOrder, mapApiOrder, toYuan, type ApiOrderCreate } from "@/lib/orders/api";
+import { useSubmission } from "@/lib/orders/use-submission";
 import { FormSection, NewOrderAside, NewOrderSuccess, Segment } from "@/components/custom/orders/new-order-parts";
 import type { LoanCount, LoanMethod, Marriage, Order, WorkType } from "@/lib/orders/types";
 
@@ -84,12 +85,11 @@ export function NewOrderScreen({
   agents: AgentOption[];
   lookupFailed?: boolean;
 }) {
-  const { addAppointment } = useOrderStore();
   const { toast } = useToast();
+  const { submitting, error: submitError, run } = useSubmission();
   const [form, setForm] = useState<FormState>({ ...INITIAL_FORM });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const storeAgents = form.storeId === null ? [] : agents.filter((item) => item.store_id === form.storeId);
   const store = stores.find((item) => item.id === form.storeId);
@@ -124,22 +124,30 @@ export function NewOrderScreen({
 
   async function submit() {
     const next: FieldErrors = {};
+    const contractAmount = Number(form.contractAmount);
+    const loanAmount = Number(form.amount);
     if (!form.storeId) next.storeId = "请选择报单门店";
     if (!form.agentId) next.agentId = "请选择对接经纪人";
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
     if (!form.contactPhone.trim()) next.contactPhone = "请填写对接人电话";
-    if (!form.contractAmount) next.contractAmount = "请填写合同价";
-    if (!form.amount) next.amount = "请填写贷款金额";
+    if (!form.contractAmount.trim()) next.contractAmount = "请填写合同价";
+    else if (!Number.isFinite(contractAmount) || contractAmount <= 0) next.contractAmount = "合同价必须大于 0";
+    if (!form.amount.trim()) next.amount = "请填写贷款金额";
+    else if (!Number.isFinite(loanAmount) || loanAmount <= 0) next.amount = "贷款金额必须大于 0";
     if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
     if (!form.loanCount) next.loanCount = "请选择贷款套数";
     if (!form.clientName.trim()) next.clientName = "请填写主贷人姓名";
     if (!form.clientIdCard.trim()) next.clientIdCard = "请填写证件号码";
-    if (!/^1\d{10}$/.test(form.clientPhone)) next.clientPhone = "请填写 11 位手机号";
+    else if (!/^\d{17}[\dXx]$/.test(form.clientIdCard.trim())) next.clientIdCard = "请填写 18 位身份证号（末位可为 X）";
+    if (!form.clientPhone.trim()) next.clientPhone = "请填写手机号";
+    else if (!/^1\d{10}$/.test(form.clientPhone.trim())) next.clientPhone = "请填写 11 位手机号";
     if (!form.marriage) next.marriage = "请选择婚姻状况";
     if (!form.work) next.work = "请选择工作性质";
-    if (Number(form.amount) > Number(form.contractAmount)) next.amount = "贷款金额不能超过合同价";
+    if (!next.contractAmount && !next.amount && loanAmount > contractAmount) {
+      next.amount = "贷款金额不能超过合同价";
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) {
       toast({ title: "还有必填项未完成", description: "请按表单提示补充后再提交。", variant: "error" });
@@ -147,39 +155,57 @@ export function NewOrderScreen({
     }
 
     const agent = agents.find((item) => item.id === form.agentId);
-    setSubmitting(true);
-    try {
-      const created = await addAppointment({
-        storeId: form.storeId ?? undefined,
-        agentId: form.agentId ?? undefined,
-        agentName: agent?.name,
-        clientName: form.clientName,
-        clientPhone: form.clientPhone,
-        clientIdCard: form.clientIdCard,
-        clientMarriage: form.marriage as Marriage,
-        clientWork: form.work as WorkType,
-        store: store?.name ?? "",
-        sales: salesName,
-        loanMethod: form.loanMethod as LoanMethod,
-        loanCount: form.loanCount as LoanCount,
-        contractAmount: Number(form.contractAmount),
-        amount: Number(form.amount),
-        intentBank: form.intentBank,
-        address: form.address,
-        appointmentDate: form.signDate,
-        appointmentTime: form.signTime,
-        contactName: agent?.name || salesName,
-        contactPhone: form.contactPhone,
-        multiChild: form.multiChild,
-        remark: form.remark,
-      });
-      setSubmitted(created);
-      toast({ title: "报单已提交", description: `预约单 ${created.appointmentNo ?? created.key} 已生成，等待派单。` });
-    } catch (error) {
-      toast({ title: "报单提交失败", description: error instanceof Error ? error.message : "请稍后重试。", variant: "error" });
-    } finally {
-      setSubmitting(false);
+    const payload: ApiOrderCreate = {
+      appointment_date: form.signDate,
+      appointment_time: form.signTime,
+      appointment_address: form.address.trim(),
+      customer_name: form.clientName.trim(),
+      customer_phone: form.clientPhone.trim(),
+      customer_id_card: form.clientIdCard.trim().toUpperCase(),
+      marriage: form.marriage as Marriage,
+      work_type: form.work as WorkType,
+      special_note: form.remark.trim() || null,
+      store_id: form.storeId,
+      store_name: store?.name ?? null,
+      agent_id: form.agentId,
+      agent_name: agent?.name ?? null,
+      contact_name: agent?.name || salesName,
+      contact_phone: form.contactPhone.trim(),
+      contract_amount: toYuan(contractAmount),
+      loan_method: form.loanMethod as LoanMethod,
+      loan_amount: toYuan(loanAmount),
+      loan_count: form.loanCount as LoanCount,
+      multi_child: form.multiChild,
+      intention_bank_name: form.intentBank.trim() || null,
+      intention_bank_short: form.intentBank.trim() || null,
+      merchant_policy: null,
+    };
+    const result = await run(async () => mapApiOrder(await createOrder(payload)));
+    if (result.ok) {
+      setSubmitted(result.value);
+      toast({ title: "报单已提交", description: `预约单 ${result.value.appointmentNo ?? result.value.key} 已生成，等待派单。` });
+      return;
     }
+    if (result.reason === "busy") return;
+    const mapped: FieldErrors = {};
+    for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
+      if (field === "customer_name") mapped.clientName = message;
+      else if (field === "customer_phone") mapped.clientPhone = message;
+      else if (field === "customer_id_card") mapped.clientIdCard = message;
+      else if (field === "contract_amount") mapped.contractAmount = message;
+      else if (field === "loan_amount") mapped.amount = message;
+      else if (field === "appointment_date") mapped.signDate = message;
+      else if (field === "appointment_time") mapped.signTime = message;
+      else if (field === "appointment_address") mapped.address = message;
+      else if (field === "store_id") mapped.storeId = message;
+      else if (field === "agent_id") mapped.agentId = message;
+      else if (field === "contact_phone") mapped.contactPhone = message;
+      else if (field === "marriage") mapped.marriage = message;
+      else if (field === "work_type") mapped.work = message;
+      else if (field === "loan_method") mapped.loanMethod = message;
+      else if (field === "loan_count") mapped.loanCount = message;
+    }
+    setErrors(mapped);
   }
 
   function reset() {
@@ -229,6 +255,11 @@ export function NewOrderScreen({
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-3.5">
+          {submitError ? (
+            <p className="rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[10px] leading-[1.55] text-[#990000]">
+              {submitError}
+            </p>
+          ) : null}
           <FormSection index={1} title="签单基础" hint="预约信息与销售归属">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="预计签单日期" htmlFor="new-sign-date" required error={errors.signDate}>

@@ -1,137 +1,123 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  AlertCircle,
-  Info,
-  RotateCcw,
-  SlidersHorizontal,
-} from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AlertCircle, Info, Loader2, RotateCcw, SlidersHorizontal } from "lucide-react";
 
 import { SearchInput, Select } from "@/components/custom/form-controls";
 import { OrderScreenHeader } from "@/components/custom/orders/order-ui";
-import { OrdersTable, PAGE_SIZE } from "@/components/custom/orders/orders-table";
+import { OrdersTable } from "@/components/custom/orders/orders-table";
 import { cn } from "@/lib/utils";
-import { totalApproved } from "@/lib/orders/presentation";
-import { useOrderStore } from "@/lib/orders/store";
-import type { OrderStage } from "@/lib/orders/types";
+import {
+  DEFAULT_ORDER_LIST_STATE,
+  ORDER_PAGE_SIZE,
+  orderListStateToSearch,
+  parseOrderListState,
+  type OrderListState,
+  type OrderTab,
+} from "@/lib/orders/list-query";
+import { useOrderList, useOrderStats } from "@/lib/orders/use-order-list";
 
-type TabKey = "all" | OrderStage;
-type TabDef = { key: TabKey; label: string };
+type TabDef = { key: OrderTab; label: string };
 
 const TABS: TabDef[] = [
   { key: "all", label: "全部" },
   { key: "dispatch", label: "待派单" },
   { key: "sign", label: "待签单确认" },
-  { key: "approval", label: "贷款合同审批通过" },
+  { key: "approval", label: "审批 / 确认" },
   { key: "disbursed", label: "已放款" },
   { key: "done", label: "已完结" },
   { key: "cancelled", label: "已取消" },
 ];
 
-function normalizeTab(raw: string | undefined): TabKey {
-  if (raw === "pending") return "dispatch";
-  return TABS.some((tab) => tab.key === raw) ? (raw as TabKey) : "all";
-}
-
-
-
-
-
-
-export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
-  const { orders, refresh } = useOrderStore();
-  const [tab, setTab] = useState<TabKey>(normalizeTab(initialTab));
-  const [keyword, setKeyword] = useState("");
-  const [bank, setBank] = useState("all");
-  const [owner, setOwner] = useState("all");
-  const [assignedOnly, setAssignedOnly] = useState(false);
-  const [page, setPage] = useState(1);
-  const [noticeVisible, setNoticeVisible] = useState(true);
-  const [confirmOnly, setConfirmOnly] = useState(false);
-
-  const counts = useMemo(() => {
-    const byStage = (stage: OrderStage) => orders.filter((order) => order.stage === stage).length;
-    return {
-      all: orders.length,
-      dispatch: byStage("dispatch"),
-      sign: byStage("sign"),
-      approval: byStage("approval"),
-      disbursed: byStage("disbursed"),
-      done: byStage("done"),
-      cancelled: byStage("cancelled"),
-    } satisfies Record<TabKey, number>;
-  }, [orders]);
-
-  const pendingConfirm = orders.filter(
-    (order) =>
-      (order.stage === "approval" || order.stage === "disbursed") &&
-      order.businessConfirm === "pending",
-  ).length;
-  const rejectedCount = orders.filter(
-    (order) =>
-      (order.stage === "approval" || order.stage === "disbursed") &&
-      order.businessConfirm === "rejected",
-  ).length;
-  const signedTotal = totalApproved(orders);
-  const earliestDispatch = orders
-    .filter((order) => order.stage === "dispatch" && order.appointmentDate)
-    .sort((a, b) => `${a.appointmentDate} ${a.appointmentTime ?? ""}`.localeCompare(`${b.appointmentDate} ${b.appointmentTime ?? ""}`))[0];
-  const signedCount = orders.filter(
-    (order) => order.stage === "approval" || order.stage === "disbursed" || order.stage === "done",
-  ).length;
-
-  const banks = useMemo(
-    () => Array.from(new Set(orders.map((order) => order.bankShort).filter((item): item is string => Boolean(item)))),
-    [orders],
-  );
-  const owners = useMemo(
-    () => Array.from(new Set(orders.map((order) => order.owner).filter((item): item is string => Boolean(item)))),
-    [orders],
+export function OrdersBoard() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const paramsString = searchParams.toString();
+  const state = useMemo(
+    () => parseOrderListState(new URLSearchParams(paramsString)),
+    [paramsString],
   );
 
-  const filtered = useMemo(() => {
-    const normalized = keyword.trim().toLowerCase();
-    return orders.filter((order) => {
-      if (confirmOnly) {
-        const needsReview =
-          (order.stage === "approval" || order.stage === "disbursed") &&
-          order.businessConfirm !== "confirmed";
-        if (!needsReview) return false;
-      } else if (tab !== "all" && order.stage !== tab) return false;
-      if (assignedOnly && (order.stage === "dispatch" || order.stage === "cancelled")) return false;
-      if (bank !== "all" && order.bankShort !== bank) return false;
-      if (owner !== "all" && order.owner !== owner) return false;
-      if (!normalized) return true;
-      const haystack = [
-        order.orderNo,
-        order.appointmentNo,
-        order.clientName,
-        order.store,
-        order.bankShort,
-        order.branch,
-        order.owner,
-        order.sales,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(normalized);
-    });
-  }, [orders, tab, assignedOnly, bank, owner, keyword, confirmOnly]);
+  const list = useOrderList(state);
+  const statsState = useOrderStats();
+  const { stats } = statsState;
+  const [keywordDraft, setKeywordDraft] = useState(state.keyword);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  // URL 是查询状态唯一来源：外部导航（前进/后退/点 tab）时把输入框拉回 URL 值。
+  // 这是“同步外部系统 -> 本地输入草稿”，不是渲染派生，故保留 effect。
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 同步 URL 查询值到输入框
+    setKeywordDraft(state.keyword);
+  }, [state.keyword]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const update = useCallback(
+    (patch: Partial<OrderListState>) => {
+      const query = orderListStateToSearch({ ...state, ...patch });
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, state],
+  );
+
+  // 关键词输入防抖：URL 是唯一查询状态源，刷新/返回都能还原。
+  useEffect(() => {
+    if (keywordDraft === state.keyword) return;
+    const timer = window.setTimeout(() => {
+      update({ keyword: keywordDraft.trim(), page: 1 });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [keywordDraft, state.keyword, update]);
+
+  const totalPages = Math.max(1, Math.ceil(list.total / ORDER_PAGE_SIZE));
+  useEffect(() => {
+    if (list.status === "ready" && list.total > 0 && state.page > totalPages) {
+      update({ page: totalPages });
+    }
+  }, [list.status, list.total, state.page, totalPages, update]);
+
+  async function refreshAll() {
+    setRefreshing(true);
+    try {
+      await Promise.all([list.refresh(), statsState.refresh()]);
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   function resetFilters() {
-    setBank("all");
-    setOwner("all");
-    setAssignedOnly(false);
-    setKeyword("");
-    setPage(1);
+    update({ ...DEFAULT_ORDER_LIST_STATE, tab: state.tab });
   }
+
+  function tabCount(tab: OrderTab): number | null {
+    if (!stats) return null;
+    switch (tab) {
+      case "all":
+        return stats.total;
+      case "dispatch":
+        return stats.dispatch;
+      case "sign":
+        return stats.sign;
+      case "approval":
+        return stats.approval;
+      case "disbursed":
+        return stats.disbursed;
+      case "done":
+        return stats.done;
+      case "cancelled":
+        return stats.cancelled;
+    }
+  }
+
+  const pendingConfirm = stats?.pending_confirm ?? 0;
+  const rejectedConfirm = stats?.rejected_confirm ?? 0;
+  const signedCount = stats ? stats.approval + stats.disbursed + stats.done : 0;
+  const signedAmount = stats
+    ? (Number(stats.total_approved) / 10000).toLocaleString("zh-CN", { maximumFractionDigits: 1 })
+    : "—";
+  const busy = refreshing || list.refreshing || statsState.refreshing;
 
   return (
     <div className="flex flex-col gap-[18px]">
@@ -140,30 +126,55 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
         title="按揭订单"
         description="从报单预约到放款归档的唯一作业台。派单、签单与案件进度在同一处推进，所有变更实时同步销售端。"
         actions={
-          <Link
-            href="/sales/new"
-            className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
-          >
-            新建报单
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refreshAll()}
+              disabled={busy}
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-border-strong px-3 text-[12px] font-medium text-foreground hover:border-primary-border hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {busy ? (
+                <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+              ) : (
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+              )}
+              刷新
+            </button>
+            <Link
+              href="/sales/new"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+            >
+              新建报单
+            </Link>
+          </div>
         }
       />
 
-      {noticeVisible && pendingConfirm + rejectedCount > 0 ? (
+      {statsState.status === "error" ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-[#efd9a9] bg-[#fdf3df] px-[14px] py-[10px] text-[10.5px] text-[#8a5300]">
+          <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="min-w-0 flex-1">统计加载失败：{statsState.error ?? "请稍后重试。"}</span>
+          <button
+            type="button"
+            onClick={() => void statsState.refresh()}
+            className="shrink-0 font-semibold underline underline-offset-2"
+          >
+            重试
+          </button>
+        </div>
+      ) : null}
+
+      {!noticeDismissed && pendingConfirm > 0 ? (
         <div className="flex items-start gap-2.5 rounded-[10px] border border-[#f5d0d0] bg-primary-soft px-[14px] py-[10px] text-[10.5px] leading-[1.6] text-[#7f1d1d]">
           <AlertCircle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <p className="min-w-0 flex-1">
-            <strong className="font-semibold">{pendingConfirm + rejectedCount} 笔订单等待报单人复核</strong>
-            ，其中 {rejectedCount} 笔被驳回。未确认会阻塞归档、结算与绩效，但不影响放款登记。
+            <strong className="font-semibold">{pendingConfirm} 笔订单等待报单人复核</strong>
+            {rejectedConfirm > 0 ? `，其中 ${rejectedConfirm} 笔被驳回` : ""}。未确认会阻塞归档、结算与绩效，但不影响放款登记。
           </p>
           <button
             type="button"
             className="shrink-0 font-semibold underline decoration-[#d99a9a] underline-offset-2 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus"
-            onClick={() => {
-              setConfirmOnly(true);
-              setTab("all");
-              setPage(1);
-            }}
+            onClick={() => update({ tab: "all", needsConfirm: true, page: 1 })}
           >
             查看待确认 →
           </button>
@@ -171,7 +182,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
             type="button"
             aria-label="关闭提示"
             className="shrink-0 text-[#a46a6a] hover:text-primary-text"
-            onClick={() => setNoticeVisible(false)}
+            onClick={() => setNoticeDismissed(true)}
           >
             ×
           </button>
@@ -181,57 +192,46 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatBlock
           label="待派单"
-          value={counts.dispatch}
+          value={stats ? stats.dispatch : "—"}
           unit="笔"
-          hint={earliestDispatch ? `最早预约 ${earliestDispatch.appointmentDate} ${earliestDispatch.appointmentTime ?? ""}` : "暂无待派单"}
-          onClick={() => {
-            setConfirmOnly(false);
-            setTab("dispatch");
-            setPage(1);
-          }}
+          hint={stats?.earliest_dispatch_at ? `最早预约 ${stats.earliest_dispatch_at}` : "暂无待派单"}
+          onClick={() => update({ tab: "dispatch", needsConfirm: false, page: 1 })}
         />
         <StatBlock
           label="待签单确认"
-          value={counts.sign}
+          value={stats ? stats.sign : "—"}
           unit="笔"
           hint="已分配机构 · 待线下确认"
-          onClick={() => {
-            setConfirmOnly(false);
-            setTab("sign");
-            setPage(1);
-          }}
+          onClick={() => update({ tab: "sign", needsConfirm: false, page: 1 })}
         />
         <StatBlock
           label="待业务确认"
-          value={pendingConfirm}
+          value={stats ? stats.pending_confirm : "—"}
           unit="笔"
-          hint={`${rejectedCount} 笔驳回待修正 · 含已放款订单`}
+          hint={`${rejectedConfirm} 笔驳回待修正 · 含已放款订单`}
           hot
-          onClick={() => {
-            setConfirmOnly(true);
-            setTab("all");
-            setPage(1);
-          }}
+          onClick={() => update({ tab: "all", needsConfirm: true, page: 1 })}
         />
         <StatBlock
           label="签单金额"
-          value={signedTotal}
+          value={signedAmount}
           unit="万"
-          hint={`签单 ${signedCount} 笔 · 已放款 ${counts.disbursed} 笔`}
+          hint={`签单 ${signedCount} 笔 · 已放款 ${stats?.disbursed ?? 0} 笔`}
         />
       </div>
 
       <section className="overflow-hidden rounded-[10px] border border-border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-[14px]">
-          <div>
-            <h2 className="text-[13px] font-semibold text-foreground">
-              订单名册 <span className="text-[10px] font-normal text-muted-foreground">{counts.all} 笔 · 按最近更新排序</span>
-            </h2>
-          </div>
-          {confirmOnly ? (
+          <h2 className="text-[13px] font-semibold text-foreground">
+            订单名册{" "}
+            <span className="text-[10px] font-normal text-muted-foreground">
+              {list.status === "loading" ? "加载中…" : `${list.total} 笔 · 按最近更新排序`}
+            </span>
+          </h2>
+          {state.needsConfirm ? (
             <button
               type="button"
-              onClick={() => setConfirmOnly(false)}
+              onClick={() => update({ needsConfirm: false, page: 1 })}
               className="rounded-full border border-[#f5d0d0] bg-primary-soft px-2 py-0.5 text-[9px] font-semibold text-[#7f1d1d] hover:border-primary-border"
             >
               仅看待确认 / 驳回 · 清除筛选
@@ -242,89 +242,83 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
         </div>
 
         <div role="tablist" aria-label="订单状态筛选" className="mt-2 flex overflow-x-auto border-b border-border px-2">
-          {TABS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.key}
-              onClick={() => {
-                setConfirmOnly(false);
-                setTab(item.key);
-                setPage(1);
-              }}
-              className={cn(
-                "relative flex h-[38px] shrink-0 items-center gap-1.5 px-3 text-[11px] whitespace-nowrap",
-                tab === item.key
-                  ? "font-semibold text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-primary"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {item.label}
-              <span className="rounded-full bg-[#f4f2f0] px-1.5 py-px text-[9px] text-muted-foreground">
-                {counts[item.key]}
-              </span>
-            </button>
-          ))}
+          {TABS.map((item) => {
+            const count = tabCount(item.key);
+            const active = !state.needsConfirm && state.tab === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => update({ tab: item.key, needsConfirm: false, page: 1 })}
+                className={cn(
+                  "relative flex h-[38px] shrink-0 items-center gap-1.5 px-3 text-[11px] whitespace-nowrap",
+                  active
+                    ? "font-semibold text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-primary"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {item.label}
+                <span className="rounded-full bg-[#f4f2f0] px-1.5 py-px text-[9px] text-muted-foreground">
+                  {count ?? "—"}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-[10px]">
           <SearchInput
             label="搜索订单"
-            value={keyword}
-            onChange={(event) => {
-              setKeyword(event.target.value);
-              setPage(1);
-            }}
+            value={keywordDraft}
+            onChange={(event) => setKeywordDraft(event.target.value)}
             onClear={() => {
-              setKeyword("");
-              setPage(1);
+              setKeywordDraft("");
+              update({ keyword: "", page: 1 });
             }}
             placeholder="搜索订单编号、客户、门店或机构"
             className="w-full sm:w-[240px]"
           />
           <Select
             aria-label="全部银行"
-            value={bank}
+            value={state.bankBranchId ? String(state.bankBranchId) : "all"}
             onChange={(event) => {
-              setBank(event.target.value);
-              setPage(1);
+              const value = event.target.value;
+              update({ bankBranchId: value === "all" ? undefined : Number(value), page: 1 });
             }}
-            className="w-[120px]"
+            className="w-[140px]"
           >
             <option value="all">全部银行</option>
-            {banks.map((item) => (
-              <option key={item} value={item}>
-                {item}
+            {(stats?.banks ?? []).map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
               </option>
             ))}
           </Select>
           <Select
             aria-label="全部跟单人"
-            value={owner}
+            value={state.followUpId ? String(state.followUpId) : "all"}
             onChange={(event) => {
-              setOwner(event.target.value);
-              setPage(1);
+              const value = event.target.value;
+              update({ followUpId: value === "all" ? undefined : Number(value), page: 1 });
             }}
-            className="w-[120px]"
+            className="w-[140px]"
           >
             <option value="all">全部跟单人</option>
-            {owners.map((item) => (
-              <option key={item} value={item}>
-                {item}
+            {(stats?.owners ?? []).map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
               </option>
             ))}
           </Select>
           <button
             type="button"
-            aria-pressed={assignedOnly}
-            onClick={() => {
-              setAssignedOnly((current) => !current);
-              setPage(1);
-            }}
+            aria-pressed={state.assignedOnly}
+            onClick={() => update({ assignedOnly: !state.assignedOnly, page: 1 })}
             className={cn(
               "inline-flex h-[34px] items-center gap-1.5 rounded-[7px] border border-dashed px-2.5 text-[10px] whitespace-nowrap",
-              assignedOnly
+              state.assignedOnly
                 ? "border-primary-border bg-primary-soft font-semibold text-primary-text"
                 : "border-border-strong text-muted-foreground hover:border-border-hover hover:text-foreground",
             )}
@@ -344,13 +338,17 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
             </button>
           </div>
         </div>
+
         <OrdersTable
-          visible={visible}
-          filteredCount={filtered.length}
-          page={currentPage}
-          totalPages={totalPages}
-          onPageChange={setPage}
+          orders={list.orders}
+          total={list.total}
+          page={state.page}
+          status={list.status}
+          error={list.error}
+          refreshing={list.refreshing}
+          onPageChange={(page) => update({ page })}
           onResetFilters={resetFilters}
+          onRetry={() => void list.refresh()}
         />
       </section>
 
@@ -359,7 +357,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
           <Info aria-hidden="true" className="size-3" />
           数据来自订单服务，变更实时同步；刷新可获取最新状态。
         </p>
-        <button type="button" onClick={() => void refresh()} className="hover:text-foreground">
+        <button type="button" onClick={() => void refreshAll()} disabled={busy} className="hover:text-foreground">
           刷新数据
         </button>
       </div>
@@ -376,7 +374,7 @@ function StatBlock({
   onClick,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   unit?: string;
   hint: string;
   hot?: boolean;
@@ -386,7 +384,7 @@ function StatBlock({
     <>
       <p className="text-[10.5px] font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 text-[23px] leading-none font-semibold tracking-[-0.02em] text-foreground">
-        {value.toLocaleString("zh-CN")}
+        {typeof value === "number" ? value.toLocaleString("zh-CN") : value}
         {unit ? <span className="ml-1 text-[10px] font-normal text-muted-foreground">{unit}</span> : null}
       </p>
       <p className="mt-auto pt-3 text-[9px] text-muted-foreground">{hint}</p>
@@ -395,7 +393,8 @@ function StatBlock({
   const classes = cn(
     "flex min-h-[120px] flex-col rounded-[10px] border bg-card px-4 py-3.5 text-left",
     hot ? "border-primary-border bg-[#fffafa]" : "border-border",
-    onClick && "transition-colors hover:border-primary-border hover:bg-[#fffaf8] focus-visible:outline-2 focus-visible:outline-primary-focus",
+    onClick &&
+      "transition-colors hover:border-primary-border hover:bg-[#fffaf8] focus-visible:outline-2 focus-visible:outline-primary-focus",
   );
   if (onClick) {
     return (

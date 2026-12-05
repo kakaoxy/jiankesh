@@ -16,7 +16,8 @@ from app.core.config import settings
 from app.core.errors import AppError
 from app.models import MortgageOrder, OrderAttachment
 from app.services.auth import CurrentUser
-from app.services.orders.common import add_event, order_or_404, record_order_audit
+from app.services.orders.common import add_event, order_or_404, order_snapshot, record_order_audit
+from app.services.orders.lifecycle import OrderAction, assert_action
 
 # 开发期落盘根目录锚定 backend/，避免受启动进程 cwd 影响。
 BACKEND_ROOT = Path(__file__).resolve().parents[3]
@@ -77,8 +78,7 @@ def create_attachment(
 ) -> OrderAttachment:
     """写入附件：先校验再落盘，最后写库；失败清理半成品文件。"""
     order = order_or_404(db, order_id)
-    if order.stage == "cancelled":
-        raise AppError("已取消订单不能上传附件", code=40930, status_code=409)
+    assert_action(db, order, OrderAction.UPLOAD_ATTACHMENT)
     original_name = sanitize_filename(upload.filename or "")
     extension = Path(original_name).suffix.lstrip(".").lower()
     if extension not in ALLOWED_TYPES:
@@ -124,6 +124,7 @@ def create_attachment(
             uploaded_at=datetime.now(UTC),
         )
         db.add(attachment)
+        db.flush()  # 先拿到自增 id，审计里的 attachment_id 才是真实值
         add_event(
             db,
             order,
@@ -139,7 +140,12 @@ def create_attachment(
             "order.attachment.upload",
             order,
             f"上传附件 {original_name}",
-            after={"attachment_id": attachment.id, "size_bytes": len(data)},
+            after={
+                **order_snapshot(order),
+                "attachment_id": attachment.id,
+                "original_name": original_name,
+                "size_bytes": len(data),
+            },
         )
         db.commit()
         db.refresh(attachment)
@@ -158,14 +164,18 @@ def delete_attachment(
     request: Request,
 ) -> None:
     """删除附件行与磁盘文件；先提交数据库再删文件，避免提交失败后文件已丢失。"""
+    attachment_id = attachment.id
+    original_name = attachment.original_name
     path = attachment_path(attachment)
+    assert_action(db, order, OrderAction.DELETE_ATTACHMENT)
     db.delete(attachment)
+    db.flush()
     add_event(
         db,
         order,
         "attachment_deleted",
         "删除附件",
-        description=attachment.original_name,
+        description=original_name,
         actor=current,
     )
     record_order_audit(
@@ -174,8 +184,8 @@ def delete_attachment(
         current,
         "order.attachment.delete",
         order,
-        f"删除附件 {attachment.original_name}",
-        before={"attachment_id": attachment.id, "original_name": attachment.original_name},
+        f"删除附件 {original_name}",
+        before={"attachment_id": attachment_id, "original_name": original_name},
     )
     db.commit()
     path.unlink(missing_ok=True)

@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from fastapi import Request
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -18,9 +19,16 @@ from app.services.auth import CurrentUser
 from app.services.orders.common import (
     add_event,
     order_or_404,
+    order_snapshot,
     record_order_audit,
     resolve_branch_officer,
     serialize_order,
+)
+from app.services.orders.lifecycle import (
+    MSG_PENDING_REASSIGNMENT,
+    OrderAction,
+    assert_action,
+    has_pending_reassignment,
 )
 
 
@@ -37,21 +45,12 @@ def request_reassignment(
 ) -> OrderReassignmentResponse:
     """提交改派申请；同一订单只允许一条待审批申请。"""
     order = order_or_404(db, order_id, for_update=True)
-    if order.stage in ("dispatch", "sign") or order.order_no is None:
-        raise AppError("仅已签单订单可申请改派", code=40930, status_code=409)
-    if order.stage in ("cancelled", "done"):
-        raise AppError("当前状态不允许改派", code=40930, status_code=409)
+    assert_action(db, order, OrderAction.REQUEST_REASSIGN)
     branch, bank, officer = resolve_branch_officer(db, payload.to_branch_id, payload.to_officer_id)
     if branch.id == order.bank_branch_id and officer.id == order.officer_id:
         raise AppError("改派目标与当前机构/信贷员一致", code=42237, status_code=422)
-    exists = db.scalar(
-        select(OrderReassignmentRequest.id).where(
-            OrderReassignmentRequest.order_id == order.id,
-            OrderReassignmentRequest.status == "pending",
-        )
-    )
-    if exists is not None:
-        raise AppError("该订单已有待审批的改派申请", code=40932, status_code=409)
+    if has_pending_reassignment(db, order.id):
+        raise AppError(MSG_PENDING_REASSIGNMENT, code=40932, status_code=409)
 
     item = OrderReassignmentRequest(
         order_id=order.id,
@@ -85,9 +84,15 @@ def request_reassignment(
         "order.reassign.request",
         order,
         f"提改派申请至 {bank.short_name}·{branch.name}",
-        after={"to_branch_id": branch.id, "to_officer_id": officer.id},
+        before=order_snapshot(order),
+        after={**order_snapshot(order), "to_branch_id": branch.id, "to_officer_id": officer.id},
     )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        # 并发重复申请：部分唯一索引兜底，统一按“已有待审批改派”返回。
+        db.rollback()
+        raise AppError(MSG_PENDING_REASSIGNMENT, code=40932, status_code=409) from exc
     db.refresh(item)
     return _response(item)
 
@@ -114,6 +119,7 @@ def review_reassignment(
         raise AppError("改派申请不存在", code=40422, status_code=404)
     if item.status != "pending":
         raise AppError("改派申请已处理", code=40930, status_code=409)
+    assert_action(db, order, OrderAction.REVIEW_REASSIGN)
 
     item.status = "approved" if approve else "rejected"
     item.review_note = payload.note
@@ -122,9 +128,9 @@ def review_reassignment(
     item.reviewed_at = datetime.now(UTC)
 
     before = {
+        **order_snapshot(order),
         "bank_branch_id": order.bank_branch_id,
         "officer_id": order.officer_id,
-        "business_confirm": order.business_confirm,
     }
     if approve:
         branch, bank, officer = resolve_branch_officer(db, item.to_branch_id, item.to_officer_id)
@@ -178,9 +184,9 @@ def review_reassignment(
         title,
         before=before,
         after={
+            **order_snapshot(order),
             "bank_branch_id": order.bank_branch_id,
             "officer_id": order.officer_id,
-            "business_confirm": order.business_confirm,
         },
     )
     db.commit()

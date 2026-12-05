@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { getCurrentUser } from "@/lib/session";
@@ -14,5 +15,16 @@ export const metadata: Metadata = {
 export default async function SalesOrdersPage() {
   const session = await getCurrentUser();
   if (!session?.user.permissions.includes("order.appointment.view")) return <ForbiddenState />;
-  return <SalesOrdersList />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex flex-col gap-4">
+          <div className="h-[68px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+          <div className="h-[420px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+        </div>
+      }
+    >
+      <SalesOrdersList />
+    </Suspense>
+  );
 }

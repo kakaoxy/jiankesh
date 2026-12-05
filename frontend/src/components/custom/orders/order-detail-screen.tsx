@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AlertTriangle, ArrowUpRight, Copy, Lock } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -10,6 +10,7 @@ import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
   KV,
+  OrderLoadState,
   OrderPanel,
   OrderScreenHeader,
   OrderStepper,
@@ -18,18 +19,18 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, bankName, formatWan, STAGE_LABELS } from "@/lib/orders/presentation";
-import { requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
+import { bankBranchLabel, bankName, formatWan } from "@/lib/orders/presentation";
+import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
 import { fetchLoanOfficers, type LoanOfficerResponse } from "@/lib/api/loan-officers";
-import { useOrderStore } from "@/lib/orders/store";
+import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 import type { StepperStep } from "@/components/custom/orders/order-ui";
 
 export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: string; canUpdate?: boolean }) {
-  const { getOrder, refreshOrder } = useOrderStore();
-  const order = getOrder(orderKey);
+  const { status, order, error, refreshing, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
   const [reassignOpen, setReassignOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -40,6 +41,47 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   const [targetOfficer, setTargetOfficer] = useState("");
   const [reason, setReason] = useState("");
   const [reassigning, setReassigning] = useState(false);
+  const [reviewingId, setReviewingId] = useState<number | null>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [completeOpen, setCompleteOpen] = useState(false);
+  const [completing, setCompleting] = useState(false);
+
+  if (status !== "ready" || !order) {
+    return (
+      <OrderLoadState
+        status={status === "ready" ? "not_found" : status}
+        error={error}
+        onRetry={() => void refresh()}
+        backHref="/orders"
+      />
+    );
+  }
+
+  const currentOrderId = order.id;
+  const orderNo = order.orderNo ?? order.key;
+  const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
+  const financeNo = order.financeOrderNo ?? "—";
+  const canUploadAttachments = canPerform(order, "upload_attachment");
+  const confirmStatus = order.businessConfirm ?? "pending";
+  const approvalPassed = order.approvalResult === "approved";
+  const approvalRejected = order.approvalResult === "rejected";
+  const approvalSummary = approvalPassed
+    ? `审批 ${formatWan(approved)} 万`
+    : approvalRejected
+      ? "审批驳回"
+      : "审批待登记";
+  const reassignmentPending = hasPendingReassignment(order);
+  const canSign = canPerform(order, "sign");
+  const canRegisterApproval = canPerform(order, "register_approval");
+  const canDisburse = canPerform(order, "disburse");
+  const canRequestReassign = canPerform(order, "request_reassignment");
+  const canReviewReassign = canPerform(order, "review_reassignment");
+  const canBusinessConfirm = canPerform(order, "business_confirm");
+  const canCancel = canPerform(order, "cancel");
+  const canComplete = canPerform(order, "complete");
+  const approvalActionLabel = approvalRejected ? "重新登记审批" : "登记审批";
 
   async function openReassign() {
     setReassignOpen(true);
@@ -56,31 +98,32 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   }
 
   async function reviewReassign(id: number, approve: boolean) {
-    const current = order;
-    if (!current || current.id === undefined) return;
+    if (currentOrderId === undefined) return;
+    setReviewingId(id);
     try {
-      await reviewReassignmentRequest(current.id, id, approve, approve ? "同意改派" : "不同意改派");
-      await refreshOrder(current.key);
+      await reviewReassignmentRequest(currentOrderId, id, approve, approve ? "同意改派" : "不同意改派");
+      await refresh();
       toast({ title: approve ? "改派已通过，请重新签单确认" : "改派已驳回" });
     } catch (cause) {
       toast({ title: cause instanceof Error ? cause.message : "改派审批失败", variant: "error" });
+    } finally {
+      setReviewingId(null);
     }
   }
 
   async function submitReassign() {
-    const current = order;
-    if (!current || current.id === undefined || !targetBranch || !targetOfficer || !reason.trim()) {
+    if (currentOrderId === undefined || !targetBranch || !targetOfficer || !reason.trim()) {
       toast({ title: "请选择新机构、新信贷员并填写原因", variant: "error" });
       return;
     }
     setReassigning(true);
     try {
-      await requestReassignmentRequest(current.id, {
+      await requestReassignmentRequest(currentOrderId, {
         to_branch_id: Number(targetBranch),
         to_officer_id: Number(targetOfficer),
         reason: reason.trim(),
       });
-      await refreshOrder(current.key);
+      await refresh();
       setReassignOpen(false);
       setTargetBranch("");
       setTargetOfficer("");
@@ -93,20 +136,48 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
     }
   }
 
-  useEffect(() => {
-    if (!order) return;
-    // 列表响应不含附件明细，进入详情后补拉一次完整订单。
-    void refreshOrder(order.key).catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id]);
+  async function submitCancel() {
+    if (currentOrderId === undefined) return;
+    const trimmed = cancelReason.trim();
+    if (trimmed.length < 2) {
+      toast({ title: "请填写至少 2 个字的取消原因", variant: "error" });
+      return;
+    }
+    setCancelling(true);
+    try {
+      await cancelOrder(currentOrderId, trimmed);
+      await refresh();
+      setCancelOpen(false);
+      setCancelReason("");
+      toast({ title: "订单已取消" });
+    } catch (cause) {
+      toast({ title: cause instanceof Error ? cause.message : "取消失败", variant: "error" });
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  async function submitComplete() {
+    if (currentOrderId === undefined) return;
+    setCompleting(true);
+    try {
+      await completeOrder(currentOrderId);
+      await refresh();
+      setCompleteOpen(false);
+      toast({ title: "订单已完结" });
+    } catch (cause) {
+      toast({ title: cause instanceof Error ? cause.message : "完结失败", variant: "error" });
+    } finally {
+      setCompleting(false);
+    }
+  }
 
   async function handleFile(file: File | undefined) {
-    const orderId = order?.id;
-    if (!file || !orderId) return;
+    if (!file || currentOrderId === undefined) return;
     setUploading(true);
     try {
-      await uploadAttachmentRequest(orderId, file);
-      await refreshOrder(order.key);
+      await uploadAttachmentRequest(currentOrderId, file);
+      await refresh();
       toast({ title: "附件已上传" });
     } catch (cause) {
       toast({ title: cause instanceof Error ? cause.message : "附件上传失败", variant: "error" });
@@ -115,24 +186,6 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
       if (fileRef.current) fileRef.current.value = "";
     }
   }
-
-  if (!order) {
-    return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
-        <p className="text-sm font-semibold text-foreground">未找到该订单</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">订单可能已被取消，或尚未同步完成，请返回名册刷新重试。</p>
-        <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
-          返回订单名册
-        </Link>
-      </div>
-    );
-  }
-
-  const orderNo = order.orderNo ?? order.key;
-  const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
-  const financeNo = order.financeOrderNo ?? "—";
-  const confirmStatus = order.businessConfirm;
-  const canReassign = Boolean(order.orderNo) && order.stage !== "done" && order.stage !== "cancelled";
 
   async function copyOrderNo() {
     try {
@@ -162,18 +215,15 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         }
         badges={
           <>
-            <Pill tone={order.stage === "disbursed" ? "teal" : order.stage === "done" ? "green" : "violet"}>
-              {STAGE_LABELS[order.stage]}
-            </Pill>
-            {confirmStatus === "pending" ? <Pill tone="red">业务确认待确认</Pill> : null}
-            {confirmStatus === "rejected" ? <Pill tone="red">业务确认已驳回</Pill> : null}
+            <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
             {confirmStatus === "confirmed" ? <Pill tone="green">业务确认已确认</Pill> : null}
+            {refreshing ? <Pill tone="grey">同步中…</Pill> : null}
           </>
         }
         description={
           <>
-            {order.clientName} · {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请 {formatWan(order.amount)} 万 /
-            审批 {formatWan(approved)} 万
+            {phaseHint(order)} · {order.clientName} · {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请{" "}
+            {formatWan(order.amount)} 万 · {approvalSummary}
           </>
         }
         meta={
@@ -189,20 +239,34 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         }
         actions={
           <>
-            {canReassign ? (
+            {canSign ? (
+              <Link
+                href={`/orders/${order.key}/sign-confirm`}
+                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              >
+                签单确认
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            ) : null}
+            {canCancel && canUpdate ? (
+              <ActionButton variant="secondary" size="sm" onClick={() => setCancelOpen(true)}>
+                取消订单
+              </ActionButton>
+            ) : null}
+            {canRequestReassign ? (
               <ActionButton variant="secondary" size="sm" onClick={() => void openReassign()}>
                 申请改派
               </ActionButton>
             ) : null}
-            {order.approval && canUpdate ? (
+            {canRegisterApproval && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/approval`}
                 className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
               >
-                审批记录
+                {approvalActionLabel}
               </Link>
             ) : null}
-            {order.stage === "approval" && canUpdate ? (
+            {canDisburse && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/disbursement`}
                 className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
@@ -216,27 +280,52 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         back={{ href: "/orders", label: "返回名册" }}
       />
 
+      {order.stage === "cancelled" ? (
+        <div className="mb-4 rounded-[9px] border border-border bg-secondary px-[14px] py-3">
+          <p className="text-[11.5px] font-semibold text-foreground">订单已取消</p>
+          <p className="mt-1 text-[10px] leading-[1.6] text-muted-foreground">
+            取消原因：{order.cancelReason || "未填写"} · 取消时间：{order.cancelledAt || "未记录"}
+          </p>
+        </div>
+      ) : null}
+
       <OrderStepper steps={detailSteps(order)} />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {confirmStatus ? <BusinessConfirmCard order={order} approved={approved} /> : null}
+          {approvalPassed ? (
+            <BusinessConfirmCard order={order} approved={approved} canBusinessConfirm={canBusinessConfirm} />
+          ) : null}
 
           <OrderPanel>
             <div className="flex flex-col gap-3">
               <SectionTitle index={1} title="案件进度" hint="贷款合同审批与放款" />
               {order.approval ? (
-                <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-                  <KV label="审批通过日期">{order.approval.date}</KV>
-                  <KV label="再次确认银行">{order.approval.bank}</KV>
-                  <KV label="实际审批金额">{formatWan(order.approval.amount)} 万</KV>
-                  <KV label="放款条件">{order.approval.condition ?? "—"}</KV>
-                  {order.disbursement ? <KV label="放款日期">{order.disbursement.date}</KV> : null}
-                  {order.disbursement ? <KV label="放款金额">{formatWan(order.disbursement.amount)} 万</KV> : null}
-                  <div className="sm:col-span-2">
-                    <KV label="备注">{order.approval.note || "—"}</KV>
-                  </div>
-                </dl>
+                <div className="flex flex-col gap-2.5">
+                  {approvalRejected ? (
+                    <WarningBanner>
+                      审批未通过；补充材料后可重新登记审批，驳回不会自动取消订单，也不阻塞后续纠错。
+                    </WarningBanner>
+                  ) : null}
+                  <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                    <KV label={approvalPassed ? "审批通过日期" : "审批未通过日期"}>{order.approval.date}</KV>
+                    <KV label="审批结果">
+                      {approvalPassed ? (
+                        <span className="text-[#016630]">通过</span>
+                      ) : (
+                        <span className="text-[#990000]">未通过</span>
+                      )}
+                    </KV>
+                    <KV label="再次确认银行">{order.approval.bank || "—"}</KV>
+                    <KV label="实际审批金额">{approvalPassed ? `${formatWan(order.approval.amount)} 万` : "—"}</KV>
+                    <KV label="放款条件">{approvalPassed ? (order.approval.condition ?? "—") : "—"}</KV>
+                    {order.disbursement ? <KV label="放款日期">{order.disbursement.date}</KV> : null}
+                    {order.disbursement ? <KV label="放款金额">{formatWan(order.disbursement.amount)} 万</KV> : null}
+                    <div className="sm:col-span-2">
+                      <KV label="备注">{order.approval.note || "—"}</KV>
+                    </div>
+                  </dl>
+                </div>
               ) : (
                 <p className="rounded-[8px] border border-dashed border-border py-6 text-center text-[10px] text-muted-foreground">
                   尚未登记审批结果；签单确认后由跟单人登记。
@@ -270,7 +359,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="签单机构" hint="派单结果 · 已签单" />
+              <SectionTitle index={3} title="签单机构" hint={order.orderNo ? "派单结果 · 已签单" : "派单结果"} />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
@@ -279,14 +368,14 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   <div>
                     <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
                       {bankBranchLabel(order.bankShort, order.branch)}
-                      <Pill tone="green">已分配</Pill>
+                      {order.bankFull ? <Pill tone="green">已分配</Pill> : <Pill tone="grey">未分配</Pill>}
                     </p>
                     <p className="mt-0.5 text-[9px] text-muted-foreground">
-                      {order.bankFull || "机构信息待补充"}
+                      {order.bankFull || (order.stage === "cancelled" ? "尚未派单" : "机构信息待补充")}
                     </p>
                   </div>
                 </div>
-                {canReassign ? (
+                {canRequestReassign ? (
                   <button
                     type="button"
                     onClick={() => void openReassign()}
@@ -307,22 +396,42 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   { label: "派单时间", value: order.updatedAt },
                 ]}
               />
-              {(order.reassignments ?? []).filter((item) => item.status === "pending").map((item) => (
-                <div key={item.id} className="rounded-[8px] border border-primary-border bg-primary-soft p-3">
-                  <p className="text-[10px] font-semibold text-primary-text">
-                    待审批改派：{item.fromBranchName} → {item.toBranchName} · {item.toOfficerName}
+              {reassignmentPending ? (
+                <div className="flex flex-col gap-2">
+                  {(order.reassignments ?? [])
+                    .filter((item) => item.status === "pending")
+                    .map((item) => (
+                      <div key={item.id} className="rounded-[8px] border border-primary-border bg-primary-soft p-3">
+                        <p className="text-[10px] font-semibold text-primary-text">
+                          待审批改派：{item.fromBranchName} → {item.toBranchName} · {item.toOfficerName}
+                        </p>
+                        <p className="mt-1 text-[9px] leading-[1.5] text-muted-foreground">
+                          申请人 {item.requestedByName}；原因：{item.reason}
+                        </p>
+                        {canReviewReassign ? (
+                          <div className="mt-2 flex gap-2">
+                            <ActionButton
+                              disabled={reviewingId !== null}
+                              onClick={() => void reviewReassign(item.id, true)}
+                            >
+                              通过改派
+                            </ActionButton>
+                            <ActionButton
+                              variant="secondary"
+                              disabled={reviewingId !== null}
+                              onClick={() => void reviewReassign(item.id, false)}
+                            >
+                              驳回
+                            </ActionButton>
+                          </div>
+                        ) : null}
+                      </div>
+                    ))}
+                  <p className="text-[9.5px] leading-[1.55] text-muted-foreground">
+                    改派审批中：放款登记与再次申请改派暂不可用，审批通过后需按新机构重新签单确认。
                   </p>
-                  <p className="mt-1 text-[9px] leading-[1.5] text-muted-foreground">
-                    申请人 {item.requestedByName}；原因：{item.reason}
-                  </p>
-                  <div className="mt-2 flex gap-2">
-                    <ActionButton onClick={() => void reviewReassign(item.id, true)}>通过改派</ActionButton>
-                    <ActionButton variant="secondary" onClick={() => void reviewReassign(item.id, false)}>
-                      驳回
-                    </ActionButton>
-                  </div>
                 </div>
-              ))}
+              ) : null}
             </div>
           </OrderPanel>
 
@@ -334,7 +443,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                 items={[
                   { label: "是否有支出", value: order.costIncurred === false ? "无支出" : "有支出" },
                   { label: "成本金额", value: `${formatWan(order.costAmount ?? 0)} 元` },
-                  { label: "成本归属", value: "其他成本 · 已归集" },
+                  { label: "成本归属", value: financeNo === "—" ? "未生成财务订单" : "其他成本 · 已归集" },
                   { label: "财务订单", value: <span className="font-mono">{financeNo}</span>, full: true },
                   { label: "成本备注", value: order.costNote ?? "—", full: true },
                 ]}
@@ -374,29 +483,31 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                     </span>
                   ))
                 ) : (
-                  <span className="text-[9px] text-muted-foreground">暂无附件，可在下方上传</span>
+                  <span className="text-[9px] text-muted-foreground">{canUploadAttachments ? "暂无附件，可在下方上传" : "暂无附件"}</span>
                 )}
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <input
-                  ref={fileRef}
+              {canUploadAttachments ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <input
+                    ref={fileRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp,application/pdf"
-                  className="hidden"
-                  onChange={(event) => void handleFile(event.target.files?.[0])}
-                />
-                <ActionButton variant="secondary" onClick={() => fileRef.current?.click()} disabled={uploading}>
-                  {uploading ? "上传中…" : "上传附件"}
-                </ActionButton>
-                <span className="text-[9px] text-text-faint">支持 JPG/PNG/WebP/PDF，单文件 ≤10MB</span>
-              </div>
+                    className="hidden"
+                    onChange={(event) => void handleFile(event.target.files?.[0])}
+                  />
+                  <ActionButton variant="secondary" onClick={() => fileRef.current?.click()} disabled={uploading}>
+                    {uploading ? "上传中…" : "上传附件"}
+                  </ActionButton>
+                  <span className="text-[9px] text-text-faint">支持 JPG/PNG/WebP/PDF，单文件 ≤10MB</span>
+                </div>
+              ) : null}
               {(order.attachments?.length ?? 0) > 0 && (
                 <ul className="mt-2 divide-y divide-border rounded-[8px] border border-border bg-card">
                   {(order.attachments ?? []).map((item) => (
                     <li key={item.id} className="flex items-center justify-between gap-2 px-3 py-2 text-[10px]">
                       <span className="min-w-0 truncate text-foreground">{item.fileName}</span>
                       <a
-                        href={`/api/v1/orders/${order.id}/attachments/${item.id}`}
+                        href={`/api/v1/orders/${currentOrderId}/attachments/${item.id}`}
                         className="shrink-0 font-semibold text-primary-text hover:underline"
                       >
                         下载
@@ -417,25 +528,48 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   <span className="text-[#016630]">已确认</span>
                 ) : confirmStatus === "rejected" ? (
                   <span className="text-[#990000]">已驳回 · 待修正</span>
-                ) : (
+                ) : approvalPassed ? (
                   <span className="text-[#8a5300]">待确认 · {order.sales}</span>
+                ) : (
+                  "未开始"
                 )}
               </KV>
               <KV label="放款">
                 {order.stage === "disbursed" || order.stage === "done"
                   ? `已放款 · ${order.disbursement?.date ?? "—"}`
-                  : "未登记"}
+                  : reassignmentPending
+                    ? "改派审批中"
+                    : approvalPassed
+                      ? "待登记"
+                      : "未开始"}
               </KV>
-              <KV label="归档">{order.stage === "done" ? "已归档" : confirmStatus === "confirmed" ? "待放款" : "未归档"}</KV>
-              <KV label="财务结算">{confirmStatus === "confirmed" ? "已解锁" : "锁定中"}</KV>
+              <KV label="归档">
+                {order.stage === "done"
+                  ? "已归档"
+                  : order.stage === "disbursed" && confirmStatus === "confirmed"
+                    ? "可完结"
+                    : order.stage === "disbursed"
+                      ? "待业务确认"
+                      : order.stage === "cancelled"
+                        ? "订单已取消"
+                        : "未归档"}
+              </KV>
+              <KV label="财务结算">
+                {financeNo === "—" ? "未生成" : confirmStatus === "confirmed" ? "已解锁" : "锁定中"}
+              </KV>
             </div>
-            {order.stage === "approval" && canUpdate ? (
+            {canDisburse && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/disbursement`}
                 className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-[6px] bg-primary text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               >
                 登记放款
               </Link>
+            ) : null}
+            {canComplete && canUpdate ? (
+              <ActionButton className="mt-3 w-full" onClick={() => setCompleteOpen(true)}>
+                完结订单
+              </ActionButton>
             ) : null}
             <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">登记放款不依赖业务确认，业务确认仅阻塞归档、结算与绩效。</p>
           </RailCard>
@@ -445,10 +579,20 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
               <KV label="财务订单">
                 <span className="font-mono">{financeNo}</span>
               </KV>
-              <KV label="财务状态">已生成 · 待回款</KV>
-              <KV label="政策快照">2026-12 · V3</KV>
+              <KV label="财务状态">
+                {financeNo === "—"
+                  ? "未生成"
+                  : order.stage === "disbursed" || order.stage === "done"
+                    ? "已放款 · 待回款"
+                    : "已生成 · 待回款"}
+              </KV>
+              <KV label="政策快照">{order.policySnapshot ?? "未生成"}</KV>
               <KV label="给销售政策">{order.salesPolicy ?? "待补充"}</KV>
-              <KV label="测算返点">{formatWan(Math.round(approved * 10))} 元</KV>
+              <KV label="测算返点">
+                {order.approval?.passed
+                  ? `${formatWan(Math.round((order.approvedAmount ?? order.approval.amount ?? 0) * 10))} 元`
+                  : "—"}
+              </KV>
             </div>
             <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">按实际审批金额测算，最终以回款与归档结果结算。</p>
           </RailCard>
@@ -539,7 +683,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
           </div>
           <KV label="订单编号">{orderNo}</KV>
           <KV label="当前机构">{order.bankFull ?? "—"}</KV>
-          <KV label="当前状态">{STAGE_LABELS[order.stage]}</KV>
+          <KV label="当前状态">{phaseLabel(order)}</KV>
         </div>
         <div className="mt-3 flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10px] leading-[1.6] text-[#7a4b00]">
           <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
@@ -548,32 +692,135 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
           </span>
         </div>
       </OverlayPanel>
+
+      <OverlayPanel
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        title="取消该订单？"
+        icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
+        footer={
+          <>
+            <ActionButton variant="secondary" onClick={() => setCancelOpen(false)} disabled={cancelling}>
+              返回
+            </ActionButton>
+            <ActionButton onClick={() => void submitCancel()} disabled={cancelling}>
+              {cancelling ? "取消中…" : "确认取消订单"}
+            </ActionButton>
+          </>
+        }
+      >
+        <p className="text-[11px] leading-[1.7] text-muted-foreground">
+          仅未签单确认的订单可取消；取消后订单进入终态，不能再派单、签单或登记审批。取消原因会展示在订单详情并写入事件与审计。
+        </p>
+        <div className="mt-3 space-y-1">
+          <p className="text-[9px] text-muted-foreground">取消原因 *（2-200 字）</p>
+          <textarea
+            className="min-h-20 w-full rounded-[7px] border border-border bg-card px-2 py-2 text-[10px]"
+            value={cancelReason}
+            maxLength={200}
+            onChange={(event) => setCancelReason(event.target.value)}
+            placeholder="例如：客户取消办理、预约信息有误。"
+          />
+        </div>
+      </OverlayPanel>
+
+      <OverlayPanel
+        open={completeOpen}
+        onOpenChange={setCompleteOpen}
+        title="完结该订单？"
+        icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
+        footer={
+          <>
+            <ActionButton variant="secondary" onClick={() => setCompleteOpen(false)} disabled={completing}>
+              返回
+            </ActionButton>
+            <ActionButton onClick={() => void submitComplete()} disabled={completing}>
+              {completing ? "完结中…" : "确认完结"}
+            </ActionButton>
+          </>
+        }
+      >
+        <p className="text-[11px] leading-[1.7] text-muted-foreground">
+          仅已放款且业务确认通过的订单可完结。完结后订单进入终态，不能再修改审批、放款、业务确认或附件。
+        </p>
+      </OverlayPanel>
     </div>
   );
 }
 
 function detailSteps(order: Order): StepperStep[] {
-  const disbursed = order.stage === "disbursed" || order.stage === "done";
-  const done = order.stage === "done";
+  const phase = orderPhase(order);
+  const pendingReassignment = hasPendingReassignment(order);
+  const confirm = order.businessConfirm ?? "pending";
+  const early = phase === "dispatch" || phase === "sign" || phase === "cancelled";
+  const afterApproval =
+    phase === "approved_pending_confirm" ||
+    phase === "approved_confirmed" ||
+    phase === "approved_rejected" ||
+    phase === "disbursed" ||
+    phase === "done";
+  const disbursed = phase === "disbursed" || phase === "done";
+  const cancelled = phase === "cancelled";
+  const dispatched = Boolean(order.bankFull || order.branch);
+
+  let approvalHint = "待登记";
+  if (phase === "approval_pending") approvalHint = "待登记结果";
+  else if (phase === "approval_rejected") approvalHint = "审批驳回 · 待重新登记";
+  else if (phase === "approved_pending_confirm") approvalHint = "已通过 · 待业务确认";
+  else if (phase === "approved_confirmed") approvalHint = "已通过 · 业务已确认";
+  else if (phase === "approved_rejected") approvalHint = "已通过 · 业务确认驳回";
+  else if (disbursed) approvalHint = "已通过";
+
+  let loanHint = "待审批";
+  if (disbursed) loanHint = "已放款";
+  else if (afterApproval) loanHint = pendingReassignment ? "改派审批中" : "待登记放款";
+
+  let archiveHint = "待处理";
+  if (phase === "done") archiveHint = "已归档";
+  else if (phase === "disbursed") archiveHint = confirm === "confirmed" ? "可完结" : "待业务确认";
+  else if (phase === "cancelled") archiveHint = "订单已取消";
+
   return [
     { label: "报单", hint: "预约已提交", state: "done" },
-    { label: "派单", hint: "机构已分配", state: order.stage === "dispatch" ? "on" : "done" },
-    { label: "签单确认", hint: "订单已成立", state: order.stage === "sign" ? "on" : order.stage === "dispatch" ? "todo" : "done" },
     {
-      label: "贷款合同审批",
-      hint: order.approval ? "已通过 · 待业务确认" : "待登记",
-      state: order.stage === "approval" ? "done" : order.stage === "dispatch" || order.stage === "sign" ? "todo" : "done",
+      label: "派单",
+      hint: cancelled
+        ? dispatched
+          ? "机构已分配"
+          : "未派单 · 已取消"
+        : phase === "dispatch"
+          ? "待分配机构"
+          : "机构已分配",
+      state: cancelled ? (dispatched ? "done" : "on") : phase === "dispatch" ? "on" : "done",
     },
     {
-      label: "放款",
-      hint: disbursed ? "已放款" : "待登记",
-      state: disbursed ? "done" : order.stage === "approval" ? "on" : "todo",
+      label: "签单确认",
+      hint: cancelled
+        ? dispatched
+          ? "已取消"
+          : "未开始"
+        : phase === "sign"
+          ? "待线下确认"
+          : phase === "dispatch"
+            ? "待派单"
+            : "订单已成立",
+      state: cancelled ? (dispatched ? "on" : "todo") : phase === "sign" ? "on" : early ? "todo" : "done",
     },
-    { label: "完结归档", hint: done ? "已归档" : "待处理", state: done ? "done" : "todo" },
+    { label: "贷款合同审批", hint: approvalHint, state: early ? "todo" : afterApproval ? "done" : "on" },
+    { label: "放款", hint: loanHint, state: disbursed ? "done" : early ? "todo" : "on" },
+    { label: "完结归档", hint: archiveHint, state: phase === "done" ? "done" : "todo" },
   ];
 }
 
-function BusinessConfirmCard({ order, approved }: { order: Order; approved: number }) {
+function BusinessConfirmCard({
+  order,
+  approved,
+  canBusinessConfirm,
+}: {
+  order: Order;
+  approved: number;
+  canBusinessConfirm: boolean;
+}) {
   const status = order.businessConfirm;
   const diff = approved - order.amount;
   const rejected = status === "rejected";
@@ -623,12 +870,21 @@ function BusinessConfirmCard({ order, approved }: { order: Order; approved: numb
           <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
         </div>
         <div className="flex gap-2">
-          <Link
-            href={`/sales/orders/${order.key}`}
-            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[11px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-          >
-            销售端预览
-          </Link>
+          {canBusinessConfirm ? (
+            <Link
+              href={`/sales/orders/${order.key}`}
+              className="inline-flex h-[34px] items-center rounded-[6px] bg-primary px-3 text-[11px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+            >
+              去业务确认
+            </Link>
+          ) : (
+            <Link
+              href={`/sales/orders/${order.key}`}
+              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[11px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+            >
+              销售端预览
+            </Link>
+          )}
         </div>
       </div>
     </section>

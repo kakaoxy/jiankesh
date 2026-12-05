@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { FileCheck2 } from "lucide-react";
 
@@ -9,66 +9,115 @@ import { Field, Input, Select, Textarea } from "@/components/custom/form-control
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
+  OrderLoadState,
   OrderPanel,
   OrderScreenHeader,
   OrderStepper,
   Pill,
   SectionTitle,
+  WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { AGENCIES } from "@/lib/orders/options";
 import { bankBranchLabel, formatWan, todayISO } from "@/lib/orders/presentation";
-import { useOrderStore } from "@/lib/orders/store";
+import { signConfirmRequest, toYuan, type ApiOrderSignConfirm } from "@/lib/orders/api";
+import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { useOrderDetail } from "@/lib/orders/use-order-detail";
+import { useSubmission } from "@/lib/orders/use-submission";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
-import type { Supervision } from "@/lib/orders/types";
+import type { Order, Supervision } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 const SUPERVISION_TABS: Supervision[] = ["暂不确定", "不监管", "纯监管", "带押过户"];
 
 type FieldErrors = Partial<Record<"date" | "time" | "address" | "cost" | "agency", string>>;
 
-export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
-  const { getOrder, signOrder } = useOrderStore();
-  const order = getOrder(orderKey);
-  const { toast } = useToast();
+type FormState = {
+  signDate: string;
+  signTime: string;
+  address: string;
+  supervision: Supervision;
+  agency: string;
+  otherAgency: string;
+  costIncurred: boolean;
+  costAmount: string;
+  costNote: string;
+};
 
-  const [signDate, setSignDate] = useState(order?.signDate ?? "");
-  const [signTime, setSignTime] = useState(order?.signTime ?? "");
-  const [address, setAddress] = useState(order?.address ?? "");
-  const [supervision, setSupervision] = useState<Supervision>(order?.supervision ?? "暂不确定");
-  const [agency, setAgency] = useState(order?.agency ?? "");
-  const [otherAgency, setOtherAgency] = useState("");
-  const [costIncurred, setCostIncurred] = useState(order?.costIncurred ?? false);
-  const [costAmount, setCostAmount] = useState(order?.costAmount ? String(order.costAmount) : "");
-  const [costNote, setCostNote] = useState(order?.costNote ?? "");
+const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
+  sign_date: "date",
+  sign_time: "time",
+  sign_address: "address",
+  cost_amount: "cost",
+  supervision: "agency",
+  supervision_agency: "agency",
+  supervision_agency_name: "agency",
+};
+
+function initialForm(order: Order): FormState {
+  const savedAgency = order.agency ?? "";
+  const known = (AGENCIES as readonly string[]).includes(savedAgency);
+  return {
+    signDate: order.signDate ?? "",
+    signTime: order.signTime ?? "",
+    address: order.address ?? "",
+    supervision: order.supervision ?? "暂不确定",
+    agency: known || !savedAgency ? savedAgency : "其他机构",
+    otherAgency: known ? "" : savedAgency,
+    costIncurred: order.costIncurred ?? false,
+    costAmount: order.costAmount ? String(order.costAmount) : "",
+    costNote: order.costNote ?? "",
+  };
+}
+
+export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
+  const { status, order, error, refresh } = useOrderDetail(orderKey);
+  const { toast } = useToast();
+  const { submitting, error: submitError, run } = useSubmission();
+  const [draft, setDraft] = useState<{ key: string; form: FormState } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
 
-  /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
-  useEffect(() => {
-    if (!order) return;
-    setSignDate(order.signDate ?? "");
-    setSignTime(order.signTime ?? "");
-    setAddress(order.address ?? "");
-    setSupervision(order.supervision ?? "暂不确定");
-    const savedAgency = order.agency ?? "";
-    const known = (AGENCIES as readonly string[]).includes(savedAgency);
-    setAgency(known || !savedAgency ? savedAgency : "其他机构");
-    setOtherAgency(known ? "" : savedAgency);
-    setCostIncurred(order.costIncurred ?? false);
-    setCostAmount(order.costAmount ? String(order.costAmount) : "");
-    setCostNote(order.costNote ?? "");
-    // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id, order?.stage]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  if (status !== "ready" || !order) {
+    return (
+      <OrderLoadState
+        status={status === "ready" ? "not_found" : status}
+        error={error}
+        onRetry={() => void refresh()}
+        backHref="/orders"
+      />
+    );
+  }
 
-  if (!order) {
+  const form = draft && draft.key === order.key ? draft.form : initialForm(order);
+  const patch = (next: Partial<FormState>) =>
+    setDraft({ key: order.key, form: { ...form, ...next } });
+
+  const phase = orderPhase(order);
+  const signed = Boolean(order.orderNo) && phase !== "sign" && phase !== "cancelled";
+  const canSign = canPerform(order, "sign");
+  const orderNo = order.orderNo ?? "提交后生成";
+  const financeNo = order.financeOrderNo ?? "签单后生成";
+  const policy = order.salesPolicy ?? "待补充";
+  const rateMatch = policy.match(/(\d+(?:\.\d+)?)\s*(‰|%)/);
+  const policyRate = rateMatch ? (rateMatch[2] === "‰" ? Number(rateMatch[1]) / 1000 : Number(rateMatch[1]) / 100) : 0;
+  const rebate = Math.round(order.amount * 10000 * policyRate);
+  const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
+  const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
+  const orderId = order.id;
+  const orderAmount = order.amount;
+  const clientName = order.clientName;
+  const bankBranchId = order.bankBranchId ?? null;
+  const officerId = order.officerId ?? null;
+  const salesPolicy = order.salesPolicy ?? null;
+
+  if (phase === "cancelled") {
     return (
       <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
-        <p className="text-sm font-semibold text-foreground">未找到该订单</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">订单可能已被取消，或尚未同步完成，请返回名册刷新重试。</p>
+        <p className="text-sm font-semibold text-foreground">订单已取消</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {order.cancelReason ? `取消原因：${order.cancelReason}` : "该订单已取消，不能再进行签单确认。"}
+        </p>
         <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
           返回订单名册
         </Link>
@@ -76,35 +125,69 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     );
   }
 
-  const signed = Boolean(order.orderNo) && order.stage !== "sign";
-  const orderNo = order.orderNo ?? "提交后生成";
-  const financeNo = order.financeOrderNo ?? "签单后生成";
-  const policy = order.salesPolicy ?? "待补充";
-  const rateMatch = policy.match(/(\d+(?:\.\d+)?)\s*(‰|%)/);
-  const policyRate = rateMatch ? (rateMatch[2] === "‰" ? Number(rateMatch[1]) / 1000 : Number(rateMatch[1]) / 100) : 0;
-  const rebate = Math.round(order.amount * 10000 * policyRate);
-  const costValue = costIncurred ? Number(costAmount) || 0 : 0;
-  const needsAgency = supervision === "纯监管" || supervision === "带押过户";
+  if (signed) {
+    return (
+      <SignSuccess
+        order={order}
+        orderNo={order.orderNo ?? orderNo}
+        financeNo={financeNo}
+        signDate={order.signDate ?? form.signDate}
+        signTime={order.signTime ?? form.signTime}
+        costIncurred={order.costIncurred ?? form.costIncurred}
+        costValue={order.costAmount ?? costValue}
+        address={order.address ?? form.address}
+        supervision={order.supervision ?? form.supervision}
+        agency={order.agency ?? form.agency}
+        otherAgency={form.otherAgency}
+        nextHref={canPerform(order, "register_approval") ? `/orders/${order.key}/approval` : `/orders/${order.key}`}
+        nextLabel={canPerform(order, "register_approval") ? "下一步：登记审批" : "查看订单详情"}
+      />
+    );
+  }
+
+  if (phase !== "sign" || !canSign) {
+    return (
+      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+        <p className="text-sm font-semibold text-foreground">尚未进入签单确认</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          当前订单处于「{phaseLabel(order)}」，请先完成派单或前往订单详情查看进度。
+        </p>
+        <Link
+          href={`/orders/${order.key}`}
+          className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline"
+        >
+          查看订单详情
+        </Link>
+      </div>
+    );
+  }
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!signDate) next.date = "请选择签单日期";
-    else if (signDate > todayISO()) next.date = "签单日期不得晚于今天";
-    if (!signTime) next.time = "请选择签单时间";
-    if (!address.trim()) next.address = "请填写签单地址";
-    if (costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";
-    if (needsAgency && !agency) next.agency = "请选择监管机构";
-    if (needsAgency && agency === "其他机构" && !otherAgency.trim()) next.agency = "请填写监管机构名称";
+    if (!form.signDate) next.date = "请选择签单日期";
+    else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
+    if (!form.signTime) next.time = "请选择签单时间";
+    if (!form.address.trim()) next.address = "请填写签单地址";
+    if (form.costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";
+    if (needsAgency && !form.agency) next.agency = "请选择监管机构";
+    if (needsAgency && form.agency === "其他机构" && !form.otherAgency.trim()) next.agency = "请填写监管机构名称";
     setErrors(next);
     if (Object.keys(next).length > 0) {
-      const focusId = next.date ? "sign-date" : next.time ? "sign-time" : next.address ? "sign-address" : next.cost ? "sign-cost" : "sign-other-agency";
+      const focusId = next.date
+        ? "sign-date"
+        : next.time
+          ? "sign-time"
+          : next.address
+            ? "sign-address"
+            : next.cost
+              ? "sign-cost"
+              : "sign-other-agency";
       window.setTimeout(() => document.getElementById(focusId)?.focus(), 0);
       return false;
     }
     return true;
   }
 
-  const submitOrderKey = order.key;
   const orderLoanMethod = order.loanMethod;
   const orderLoanCount = order.loanCount;
 
@@ -121,45 +204,49 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       toast({ title: "订单缺少贷款方式或套数", description: "请先在订单详情补充后再签单。", variant: "error" });
       return;
     }
-    setSubmitting(true);
-    try {
-      const result = await signOrder(submitOrderKey, {
-        signDate,
-        signTime,
-        address: address.trim(),
-        loanMethod: orderLoanMethod,
-        supervision,
-        agency: needsAgency ? (agency === "其他机构" ? otherAgency.trim() : agency) : undefined,
-        costIncurred,
-        costAmount: costIncurred ? costValue : 0,
-        costNote: costIncurred ? costNote : undefined,
-      });
+    const payload: ApiOrderSignConfirm = {
+      sign_date: form.signDate,
+      sign_time: form.signTime,
+      sign_address: form.address.trim(),
+      loan_method: orderLoanMethod,
+      loan_amount: toYuan(orderAmount),
+      loan_count: orderLoanCount,
+      customer_name: clientName,
+      bank_branch_id: bankBranchId,
+      officer_id: officerId,
+      sales_policy: salesPolicy,
+      supervision: form.supervision,
+      supervision_agency: needsAgency ? (form.agency === "其他机构" ? "其他" : (form.agency as "置业担保" | "同策")) : null,
+      supervision_agency_name:
+        needsAgency && form.agency === "其他机构" ? form.otherAgency.trim() : null,
+      has_cost: form.costIncurred,
+      cost_amount: form.costIncurred ? String(Math.round(costValue)) : "0",
+      cost_note: form.costIncurred ? form.costNote || null : null,
+    };
+    const result = await run(() =>
+      orderId ? signConfirmRequest(orderId, payload) : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
+    );
+    if (result.ok) {
       setConfirmOpen(false);
-      toast({ title: `签单确认已提交 · 订单编号 ${result.orderNo ?? orderNo}`, description: "订单已成立，财务订单与政策快照已生成。" });
-    } catch (cause) {
-      toast({ title: "签单确认失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
-    } finally {
-      setSubmitting(false);
+      await refresh();
+      toast({
+        title: `签单确认已提交 · 订单编号 ${result.value.order_no ?? orderNo}`,
+        description: "订单已成立，财务订单与政策快照已生成。",
+      });
+      return;
+    }
+    if (result.reason === "busy") return;
+    setConfirmOpen(false);
+    if (result.fieldErrors) {
+      const mapped: FieldErrors = {};
+      for (const [field, message] of Object.entries(result.fieldErrors)) {
+        const local = SERVER_FIELDS[field];
+        if (local) mapped[local] = message;
+      }
+      setErrors(mapped);
     }
   }
 
-  if (signed) {
-    return (
-      <SignSuccess
-        order={order}
-        orderNo={orderNo}
-        financeNo={financeNo}
-        signDate={signDate}
-        signTime={signTime}
-        costIncurred={costIncurred}
-        costValue={costValue}
-        address={address}
-        supervision={supervision}
-        agency={agency}
-        otherAgency={otherAgency}
-      />
-    );
-  }
   return (
     <div className="flex flex-col gap-4">
       <OrderScreenHeader
@@ -167,7 +254,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         title="签单确认"
         badges={
           <>
-            <Pill tone="blue">待签单确认</Pill>
+            <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
             <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
           </>
         }
@@ -188,6 +275,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
+          {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
+
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={1} title="签单信息" hint="带 * 为必填 · 日期不得晚于今天" />
@@ -196,10 +285,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   <Input
                     id="sign-date"
                     type="date"
-                    value={signDate}
+                    value={form.signDate}
                     max={todayISO()}
                     onChange={(event) => {
-                      setSignDate(event.target.value);
+                      patch({ signDate: event.target.value });
                       setErrors((current) => ({ ...current, date: undefined }));
                     }}
                     aria-invalid={Boolean(errors.date)}
@@ -209,9 +298,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   <Input
                     id="sign-time"
                     type="time"
-                    value={signTime}
+                    value={form.signTime}
                     onChange={(event) => {
-                      setSignTime(event.target.value);
+                      patch({ signTime: event.target.value });
                       setErrors((current) => ({ ...current, time: undefined }));
                     }}
                     aria-invalid={Boolean(errors.time)}
@@ -224,9 +313,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
               <Field label="签单地址" htmlFor="sign-address" required error={errors.address}>
                 <Input
                   id="sign-address"
-                  value={address}
+                  value={form.address}
                   onChange={(event) => {
-                    setAddress(event.target.value);
+                    patch({ address: event.target.value });
                     setErrors((current) => ({ ...current, address: undefined }));
                   }}
                   placeholder="填写本次签约的详细地址"
@@ -239,8 +328,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   columns={3}
                   items={[
                     { label: "销售人", value: order.sales },
-                    { label: "贷款方式", value: order.loanMethod ?? "—" },
-                    { label: "贷款套数", value: order.loanCount ?? "—" },
+                    { label: "贷款方式", value: orderLoanMethod ?? "—" },
+                    { label: "贷款套数", value: orderLoanCount ?? "—" },
                     { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                     { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                     {
@@ -311,13 +400,12 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                     <p className="mt-0.5 text-[9px] text-muted-foreground">{order.bankFull || "机构信息待补充"}</p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => toast({ title: "已签单订单改派需跟单主管审批", description: "请前往订单详情提交改派申请。" })}
+                <Link
+                  href={`/orders/${order.key}`}
                   className="inline-flex h-8 items-center rounded-[6px] border border-border-strong px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                 >
                   申请改派
-                </button>
+                </Link>
               </div>
               <InfoGrid
                 columns={3}
@@ -351,11 +439,11 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                         key={item}
                         type="button"
                         role="tab"
-                        aria-selected={supervision === item}
-                        onClick={() => setSupervision(item)}
+                        aria-selected={form.supervision === item}
+                        onClick={() => patch({ supervision: item })}
                         className={cn(
                           "h-8 flex-1 rounded-[5px] px-2 text-[10px] whitespace-nowrap",
-                          supervision === item
+                          form.supervision === item
                             ? "border border-primary-border bg-card font-semibold text-primary-text"
                             : "text-muted-foreground hover:text-foreground",
                         )}
@@ -367,7 +455,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                 </div>
                 {needsAgency ? (
                   <Field label="监管机构" htmlFor="sign-agency" required error={errors.agency}>
-                    <Select id="sign-agency" controlSize="form" value={agency} onChange={(event) => setAgency(event.target.value)}>
+                    <Select id="sign-agency" controlSize="form" value={form.agency} onChange={(event) => patch({ agency: event.target.value })}>
                       <option value="">请选择</option>
                       {AGENCIES.map((item) => (
                         <option key={item} value={item}>
@@ -381,13 +469,13 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
               </div>
               {needsAgency ? (
                 <div className="flex flex-col gap-3">
-                  {agency === "其他机构" ? (
+                  {form.agency === "其他机构" ? (
                     <Field label="机构名称" htmlFor="sign-other-agency" required error={errors.agency}>
                       <Input
                         id="sign-other-agency"
-                        value={otherAgency}
+                        value={form.otherAgency}
                         onChange={(event) => {
-                          setOtherAgency(event.target.value);
+                          patch({ otherAgency: event.target.value });
                           setErrors((current) => ({ ...current, agency: undefined }));
                         }}
                         placeholder="填写监管机构全称"
@@ -419,14 +507,14 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                     key={item.label}
                     type="button"
                     role="tab"
-                    aria-selected={costIncurred === item.value}
+                    aria-selected={form.costIncurred === item.value}
                     onClick={() => {
-                      setCostIncurred(item.value);
+                      patch({ costIncurred: item.value });
                       setErrors((current) => ({ ...current, cost: undefined }));
                     }}
                     className={cn(
                       "h-8 flex-1 rounded-[6px] text-[10px]",
-                      costIncurred === item.value
+                      form.costIncurred === item.value
                         ? "border border-primary-border bg-card font-semibold text-primary-text"
                         : "text-muted-foreground hover:text-foreground",
                     )}
@@ -435,7 +523,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   </button>
                 ))}
               </div>
-              {costIncurred ? (
+              {form.costIncurred ? (
                 <>
                   <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
                     <Field label="成本金额" htmlFor="sign-cost" required error={errors.cost}>
@@ -445,9 +533,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                           type="number"
                           min={0}
                           step={100}
-                          value={costAmount}
+                          value={form.costAmount}
                           onChange={(event) => {
-                            setCostAmount(event.target.value);
+                            patch({ costAmount: event.target.value });
                             setErrors((current) => ({ ...current, cost: undefined }));
                           }}
                           className="rounded-r-none"
@@ -462,13 +550,13 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                       成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；金额必须大于 0。
                     </div>
                   </div>
-                  <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 120 字 · ${costNote.length}/120`}>
+                  <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 120 字 · ${form.costNote.length}/120`}>
                     <Textarea
                       id="sign-cost-note"
                       maxLength={120}
                       rows={2}
-                      value={costNote}
-                      onChange={(event) => setCostNote(event.target.value)}
+                      value={form.costNote}
+                      onChange={(event) => patch({ costNote: event.target.value })}
                       placeholder="列明成本构成，便于财务核对"
                     />
                   </Field>
@@ -487,7 +575,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             </p>
             <div className="flex gap-2">
               <ActionButton onClick={openConfirm} disabled={submitting}>
-                提交并生成编号
+                {submitting ? "提交中…" : "提交并生成编号"}
               </ActionButton>
             </div>
           </div>
@@ -499,12 +587,12 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           financeNo={financeNo}
           policy={policy}
           rebate={rebate}
-          signDate={signDate}
-          costIncurred={costIncurred}
+          signDate={form.signDate}
+          costIncurred={form.costIncurred}
           costValue={costValue}
-          address={address}
-          supervision={supervision}
-          agency={needsAgency ? (agency === "其他机构" ? otherAgency : agency) : supervision}
+          address={form.address}
+          supervision={form.supervision}
+          agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : form.supervision}
         />
       </div>
 
@@ -513,11 +601,12 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         onOpenChange={setConfirmOpen}
         order={order}
         orderNo={orderNo}
-        signDate={signDate}
-        signTime={signTime}
-        costIncurred={costIncurred}
+        signDate={form.signDate}
+        signTime={form.signTime}
+        costIncurred={form.costIncurred}
         costValue={costValue}
         onConfirm={confirmSign}
+        submitting={submitting}
       />
     </div>
   );

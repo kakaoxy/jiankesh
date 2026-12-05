@@ -1,6 +1,7 @@
-"""订单写服务：创建、派单、签单确认、审批、业务确认、放款。
+"""订单写服务：创建、派单、签单确认、审批、业务确认、放款、取消、完结。
 
-状态机：dispatch → sign → approval → disbursed → done，旁路 cancelled。
+状态机：dispatch → sign → approval → disbursed → done，旁路 cancelled；
+转换合法性统一由 lifecycle.assert_action 判定。
 每个写操作自行提交事务，并统一写时间线与审计。
 """
 
@@ -18,6 +19,7 @@ from app.models import Bank, FinanceOrder, MortgageOrder
 from app.schemas.order import (
     OrderApproval,
     OrderBusinessConfirm,
+    OrderCancelRequest,
     OrderCreate,
     OrderDisbursement,
     OrderDispatch,
@@ -26,10 +28,10 @@ from app.schemas.order import (
 )
 from app.services.auth import CurrentUser
 from app.services.orders.common import (
-    MSG_STAGE_CONFLICT,
     add_event,
-    assert_stage,
+    can_view_full,
     order_or_404,
+    order_snapshot,
     record_order_audit,
     resolve_agent,
     resolve_branch_officer,
@@ -38,7 +40,13 @@ from app.services.orders.common import (
     resolve_user_name,
     serialize_order,
 )
+from app.services.orders.lifecycle import OrderAction, assert_action
 from app.services.orders.order_no import next_order_no
+
+
+def _local_date(value: datetime) -> date:
+    """订单时间戳转本地日期，与 date.today() 的判定口径保持一致。"""
+    return value.astimezone().date()
 
 
 def create_order(
@@ -117,7 +125,13 @@ def create_order(
         actor=current,
     )
     record_order_audit(
-        db, request, current, "order.create", order, f"创建预约单 {order.appointment_no}"
+        db,
+        request,
+        current,
+        "order.create",
+        order,
+        f"创建预约单 {order.appointment_no}",
+        after=order_snapshot(order),
     )
     db.commit()
     db.refresh(order)
@@ -133,9 +147,7 @@ def dispatch_order(
 ) -> OrderResponse:
     """派单：机构/信贷员/跟单人/接待人/监管写入，状态推进到待签单。"""
     order = order_or_404(db, order_id, for_update=True)
-    assert_stage(order, ("dispatch", "sign"), "当前状态不允许派单")
-    if order.order_no is not None:
-        raise AppError("已签单订单请走改派申请", code=40930, status_code=409)
+    assert_action(db, order, OrderAction.DISPATCH)
     branch, bank, officer = resolve_branch_officer(db, payload.bank_branch_id, payload.officer_id)
     follow_up_id, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人")
     receiver_name = order.receiver_name
@@ -143,7 +155,7 @@ def dispatch_order(
         _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人")
 
     before = {
-        "stage": order.stage,
+        **order_snapshot(order),
         "bank_branch_id": order.bank_branch_id,
         "officer_id": order.officer_id,
         "follow_up_id": order.follow_up_id,
@@ -188,7 +200,7 @@ def dispatch_order(
         f"派单至 {bank.short_name}·{branch.name}",
         before=before,
         after={
-            "stage": order.stage,
+            **order_snapshot(order),
             "bank_branch_id": order.bank_branch_id,
             "officer_id": order.officer_id,
             "follow_up_id": order.follow_up_id,
@@ -208,10 +220,12 @@ def sign_confirm_order(
 ) -> OrderResponse:
     """签单确认：校验日期/政策，生成编号与政策快照，同一事务创建财务订单。"""
     order = order_or_404(db, order_id, for_update=True)
-    assert_stage(order, ("sign",), "仅已派单订单可签单确认")
+    assert_action(db, order, OrderAction.SIGN_CONFIRM)
     existing_order_no = order.order_no
     if payload.sign_date > date.today():
         raise AppError("签单日期不能晚于今天", code=42231, status_code=422)
+    if payload.sign_date < _local_date(order.created_at):
+        raise AppError("签单日期不能早于订单创建日期", code=42239, status_code=422)
     if (
         order.contract_amount is not None
         and order.contract_amount > 0
@@ -308,7 +322,7 @@ def sign_confirm_order(
         order,
         f"签单确认，订单号 {order_no}",
         after={
-            "order_no": order_no,
+            **order_snapshot(order),
             "bank_branch_id": branch.id,
             "officer_id": officer.id,
             "cost_amount": str(cost_amount),
@@ -332,16 +346,15 @@ def register_approval(
 ) -> OrderResponse:
     """登记审批结果；审批通过后等待销售业务确认。"""
     order = order_or_404(db, order_id, for_update=True)
-    assert_stage(order, ("approval",), "当前状态不允许登记审批")
+    assert_action(db, order, OrderAction.REGISTER_APPROVAL)
     if order.approval_result == "approved":
         raise AppError("审批已登记通过，请勿重复提交", code=40930, status_code=409)
     if payload.approval_date > date.today():
         raise AppError("审批日期不能晚于今天", code=42231, status_code=422)
+    if order.sign_date is not None and payload.approval_date < order.sign_date:
+        raise AppError("审批日期不能早于签单日期", code=42240, status_code=422)
 
-    before = {
-        "approval_result": order.approval_result,
-        "business_confirm": order.business_confirm,
-    }
+    before = order_snapshot(order)
     order.approval_date = payload.approval_date
     order.approval_result = payload.approval_result
     order.approval_bank_branch_id = payload.approval_bank_branch_id
@@ -375,7 +388,7 @@ def register_approval(
         order,
         title,
         before=before,
-        after={"approval_result": order.approval_result, "business_confirm": "pending"},
+        after=order_snapshot(order),
     )
     db.commit()
     db.refresh(order)
@@ -393,7 +406,7 @@ def business_confirm_order(
     order = order_or_404(db, order_id, for_update=True)
     if order.sales_id != current.id and "order.case.update" not in current.permissions:
         raise AppError("仅报单销售本人可进行业务确认", code=40301, status_code=403)
-    assert_stage(order, ("approval", "disbursed"), "当前状态不允许业务确认")
+    assert_action(db, order, OrderAction.BUSINESS_CONFIRM)
     if order.approval_result != "approved":
         raise AppError("审批未通过，不能进行业务确认", code=40930, status_code=409)
     if payload.result == "confirmed" and order.business_confirm == "confirmed":
@@ -407,7 +420,7 @@ def business_confirm_order(
         raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
 
     before = {
-        "business_confirm": order.business_confirm,
+        **order_snapshot(order),
         "archive_ready": finance.archive_ready,
         "commission_locked": finance.commission_locked,
     }
@@ -453,7 +466,7 @@ def business_confirm_order(
         title,
         before=before,
         after={
-            "business_confirm": order.business_confirm,
+            **order_snapshot(order),
             "archive_ready": finance.archive_ready,
             "commission_locked": finance.commission_locked,
         },
@@ -472,7 +485,7 @@ def register_disbursement(
 ) -> OrderResponse:
     """放款登记：推进订单与财务状态；只有已确认订单才允许归档。"""
     order = order_or_404(db, order_id, for_update=True)
-    assert_stage(order, ("approval",), "仅审批通过订单可登记放款")
+    assert_action(db, order, OrderAction.DISBURSE)
     if order.approval_result != "approved":
         raise AppError("审批未通过，不能登记放款", code=40930, status_code=409)
     finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
@@ -484,7 +497,7 @@ def register_disbursement(
         raise AppError("放款日期不能早于审批通过日期", code=42238, status_code=422)
 
     now = datetime.now(UTC)
-    before = {"stage": order.stage, "finance_status": finance.status}
+    before = {**order_snapshot(order), "finance_status": finance.status}
     order.stage = "disbursed"
     order.disbursement_date = payload.disbursement_date
     order.disbursement_amount = payload.disbursement_amount
@@ -513,7 +526,7 @@ def register_disbursement(
         "放款登记",
         before=before,
         after={
-            "stage": order.stage,
+            **order_snapshot(order),
             "finance_status": finance.status,
             "disbursement_amount": str(payload.disbursement_amount),
         },
@@ -523,5 +536,73 @@ def register_disbursement(
     return serialize_order(db, order)
 
 
-def _stage_conflict() -> AppError:  # pragma: no cover - 保留统一文案入口
-    return AppError(MSG_STAGE_CONFLICT, code=40930, status_code=409)
+def cancel_order(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    payload: OrderCancelRequest,
+    request: Request,
+) -> OrderResponse:
+    """取消订单：仅待签单/已派单可取消；审批通过后不允许再取消。"""
+    order = order_or_404(db, order_id, for_update=True)
+    if not can_view_full(current) and order.sales_id != current.id:
+        raise AppError("无访问权限", code=40301, status_code=403)
+    assert_action(db, order, OrderAction.CANCEL)
+    if order.approval_result == "approved":
+        raise AppError("审批已通过，不能取消订单", code=40930, status_code=409)
+
+    before = order_snapshot(order)
+    order.stage = "cancelled"
+    order.cancelled_at = datetime.now(UTC)
+    order.cancel_reason = payload.reason
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+
+    add_event(db, order, "cancelled", "取消订单", description=payload.reason, actor=current)
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.cancel",
+        order,
+        f"取消订单：{payload.reason}",
+        before=before,
+        after=order_snapshot(order),
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)
+
+
+def complete_order(
+    db: Session,
+    current: CurrentUser,
+    order_id: int,
+    request: Request,
+) -> OrderResponse:
+    """完结订单：必须已放款且业务确认通过。"""
+    order = order_or_404(db, order_id, for_update=True)
+    assert_action(db, order, OrderAction.COMPLETE)
+    if order.business_confirm != "confirmed":
+        raise AppError("业务未确认，不能完结订单", code=40930, status_code=409)
+
+    before = order_snapshot(order)
+    order.stage = "done"
+    order.completed_at = datetime.now(UTC)
+    order.updated_by = current.id
+    order.updated_by_name = current.name
+
+    add_event(db, order, "completed", "订单完结", actor=current)
+    record_order_audit(
+        db,
+        request,
+        current,
+        "order.complete",
+        order,
+        "订单完结",
+        before=before,
+        after=order_snapshot(order),
+    )
+    db.commit()
+    db.refresh(order)
+    return serialize_order(db, order)

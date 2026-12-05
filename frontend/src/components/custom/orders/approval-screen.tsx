@@ -1,105 +1,121 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Calculator, CheckCircle2, CircleAlert } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
+  OrderLoadState,
   OrderPanel,
   OrderScreenHeader,
   OrderStepper,
   Pill,
   SectionTitle,
   SuccessBanner,
+  WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { APPROVAL_CONDITIONS } from "@/lib/orders/options";
+import { approvalRequest, toYuan, type ApiOrderApproval } from "@/lib/orders/api";
 import { bankName, formatWan } from "@/lib/orders/presentation";
-import { useOrderStore } from "@/lib/orders/store";
+import { useOrderDetail } from "@/lib/orders/use-order-detail";
+import { useSubmission } from "@/lib/orders/use-submission";
 import { ApprovalRail } from "@/components/custom/orders/approval-rail";
-import type { ApprovalCondition } from "@/lib/orders/types";
+import { canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import type { ApprovalCondition, Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<Record<"date" | "bank" | "amount", string>>;
 
+type FormState = {
+  passed: boolean;
+  date: string;
+  bank: string;
+  amount: string;
+  condition: ApprovalCondition;
+  note: string;
+};
+
+/** 后端 422 的字段名 → 表单字段。未映射的错误统一在顶部展示 message。 */
+const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
+  approval_date: "date",
+  approval_amount: "amount",
+  approval_bank_name: "bank",
+  approval_bank_branch_id: "bank",
+};
+
+function initialForm(order: Order): FormState {
+  return {
+    passed: order.approvalResult !== "rejected",
+    date: order.approval?.date ?? "",
+    bank:
+      order.approval?.bank ||
+      order.bankFull ||
+      `${bankName(order.bankShort)}${order.branch ?? ""}`,
+    amount: String(order.approvedAmount ?? order.approval?.amount ?? order.amount),
+    condition: order.approval?.condition ?? "收件收据放款",
+    note: order.approval?.note ?? "",
+  };
+}
+
 export function ApprovalScreen({ orderKey }: { orderKey: string }) {
-  const { getOrder, recordApproval } = useOrderStore();
-  const order = getOrder(orderKey);
+  const { status, order, error, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
-
-  const defaultBank = order?.bankFull ?? "";
-  const defaultAmount = order?.approvedAmount ?? order?.approval?.amount ?? order?.amount ?? 0;
-
-  const [passed, setPassed] = useState(true);
-  const [date, setDate] = useState(order?.approval?.date ?? "");
-  const [bank, setBank] = useState(defaultBank);
-  const [amount, setAmount] = useState(String(defaultAmount));
-  const [condition, setCondition] = useState<ApprovalCondition>(order?.approval?.condition ?? "收件收据放款");
-  const [note, setNote] = useState(order?.approval?.note ?? "");
+  const { submitting, error: submitError, run } = useSubmission();
+  const [draft, setDraft] = useState<{ key: string; form: FormState } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitted, setSubmitted] = useState(false);
 
-  /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
-  useEffect(() => {
-    if (!order) return;
-    setAmount(String(order.approvedAmount ?? order.approval?.amount ?? order.amount));
-    setBank(order.bankFull ?? `${bankName(order.bankShort)}${order.branch ?? ""}`);
-    setDate(order.approval?.date ?? "");
-    setCondition(order.approval?.condition ?? "收件收据放款");
-    // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id, order?.stage]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  if (!order) {
+  if (status !== "ready" || !order) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
-        <p className="text-sm font-semibold text-foreground">未找到该订单</p>
-        <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
-          返回订单名册
-        </Link>
-      </div>
+      <OrderLoadState
+        status={status === "ready" ? "not_found" : status}
+        error={error}
+        onRetry={() => void refresh()}
+        backHref="/orders"
+      />
     );
   }
 
-  if (!order.orderNo) {
-    return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
-        <p className="text-sm font-semibold text-foreground">订单尚未签单确认</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">签单确认生成订单编号后，才能登记贷款合同审批结果。</p>
-        <Link
-          href={`/orders/${order.key}/sign-confirm`}
-          className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline"
-        >
-          前往签单确认
-        </Link>
-      </div>
-    );
-  }
+  const form = draft && draft.key === order.key ? draft.form : initialForm(order);
+  const patch = (next: Partial<FormState>) =>
+    setDraft({ key: order.key, form: { ...form, ...next } });
 
-  const amountValue = passed ? Number(amount) : 0;
+  const phase = orderPhase(order);
+  const registered = order.approvalResult === "approved";
+  const rejectedBefore = order.approvalResult === "rejected";
+  const canRegister = canPerform(order, "register_approval") && !registered;
+  const amountValue = form.passed ? Number(form.amount) : 0;
   const diff = amountValue - order.amount;
   const diffPercent = order.amount > 0 ? (diff / order.amount) * 100 : 0;
-  const approvedTotal = passed ? amountValue : 0;
+  const approvedTotal = form.passed ? amountValue : 0;
   const rebate = Math.round(approvedTotal * 10000 * 0.001);
   const quickAmounts = [order.amount - 80, order.amount - 30, order.amount].filter(
     (amount) => amount > 0,
   );
-  const submitOrderKey = order.key;
+
+  const orderId = order.id;
+  const orderBankShort = order.bankShort;
   const contractAmount = order.contractAmount;
   const salesName = order.sales;
+  const bankDefault = order.bankFull ?? "";
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!date) next.date = "请选择审批通过日期";
-    if (passed && !bank) next.bank = "请填写再次确认银行";
-    if (passed && (!amount || Number(amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
-    if (passed && Number(amount) > contractAmount) next.amount = "审批金额不得超过合同价";
+    if (!form.date) next.date = "请选择审批通过日期";
+    if (form.passed && !form.bank) next.bank = "请填写再次确认银行";
+    if (form.passed && (!form.amount || Number(form.amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
+    if (form.passed && Number(form.amount) > contractAmount) next.amount = "审批金额不得超过合同价";
     setErrors(next);
     if (Object.keys(next).length > 0) {
-      window.setTimeout(() => document.getElementById(next.amount ? "approval-amount" : next.date ? "approval-date" : "approval-bank")?.focus(), 0);
+      window.setTimeout(
+        () =>
+          document
+            .getElementById(next.amount ? "approval-amount" : next.date ? "approval-date" : "approval-bank")
+            ?.focus(),
+        0,
+      );
       return false;
     }
     return true;
@@ -107,32 +123,56 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
   async function submit() {
     if (!validate()) return;
-    try {
-      await recordApproval(submitOrderKey, amountValue, condition, note, bank, date, passed);
-      setSubmitted(true);
+    const payload: ApiOrderApproval = {
+      approval_date: form.date,
+      approval_result: form.passed ? "approved" : "rejected",
+      approval_bank_name: form.passed ? form.bank : null,
+      approval_bank_short: form.passed ? (orderBankShort ?? form.bank) : null,
+      approval_amount: form.passed ? toYuan(amountValue) : null,
+      disbursement_condition: form.passed ? form.condition : null,
+      approval_note: form.note || null,
+    };
+    const result = await run(() =>
+      orderId ? approvalRequest(orderId, payload) : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
+    );
+    if (result.ok) {
+      await refresh();
       toast({
-        title: passed ? "审批通过已登记" : "审批未通过已登记",
-        description: passed
+        title: form.passed ? "审批通过已登记" : "审批未通过已登记",
+        description: form.passed
           ? `订单状态更新为贷款合同审批通过，请 ${salesName} 复核业务确认。`
           : "订单保留，实际审批金额按 0 登记，可继续补充材料或走取消流程。",
       });
-    } catch (cause) {
-      toast({ title: "登记失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+      return;
+    }
+    if (result.reason === "busy") return;
+    const fieldErrors = result.fieldErrors;
+    if (fieldErrors) {
+      const mapped: FieldErrors = {};
+      for (const [field, message] of Object.entries(fieldErrors)) {
+        const local = SERVER_FIELDS[field];
+        if (local) mapped[local] = message;
+      }
+      setErrors(mapped);
     }
   }
+
+  let readonlyNotice: string | null = null;
+  if (registered) readonlyNotice = "审批通过结果已登记；如需更正，请由有权限的跟单在新流程中处理。";
+  else if (!canRegister) readonlyNotice = `当前订单处于「${phaseLabel(order)}」，审批结果不可再登记。`;
 
   return (
     <div className="flex flex-col gap-4">
       <OrderScreenHeader
         eyebrow="APPROVAL · 登记审批"
-        title="登记审批通过"
+        title={rejectedBefore && canRegister ? "重新登记审批结果" : "登记审批通过"}
         badges={
           <>
-            <Pill tone={submitted ? "green" : "amber"}>{submitted ? "审批已登记 · 待业务确认" : "未提交 · 待登记审批"}</Pill>
+            <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
             <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
-        description={`${order.clientName} · ${order.bankFull || order.bankShort || "银行未登记"} · 跟单 ${order.owner || "未分配"} · 签单 ${order.signDate ?? "未登记"}`}
+        description={`${order.clientName} · ${order.bankFull || order.bankShort || "银行未登记"} · 跟单 ${order.owner || "未分配"} · 签单 ${order.signDate ?? "未登记"} · ${phaseHint(order)}`}
         actions={
           <Link
             href={`/orders/${order.key}`}
@@ -149,32 +189,37 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
           { label: "报单", hint: "预约已提交", state: "done" },
           { label: "派单", hint: "机构已分配", state: "done" },
           { label: "签单确认", hint: "订单已成立", state: "done" },
-          { label: "贷款合同审批", hint: submitted ? (passed ? "已登记 · 待业务确认" : "已登记 · 未通过") : "登记中", state: submitted ? "done" : "on" },
-          { label: "放款", hint: submitted && passed ? "待登记" : "待审批", state: "todo" },
-          { label: "完结归档", hint: "待处理", state: "todo" },
+          {
+            label: "贷款合同审批",
+            hint: registered
+              ? "已通过 · 待业务确认"
+              : rejectedBefore
+                ? "已驳回 · 待重新登记"
+                : "登记中",
+            state: registered ? "done" : "on",
+          },
+          {
+            label: "放款",
+            hint: phase === "disbursed" || phase === "done" ? "已放款" : registered ? "待登记" : "待审批",
+            state: phase === "disbursed" || phase === "done" ? "done" : registered ? "on" : "todo",
+          },
+          { label: "完结归档", hint: phase === "done" ? "已归档" : "待处理", state: phase === "done" ? "done" : "todo" },
         ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {submitted ? (
+          {registered ? (
             <SuccessBanner
-              title={passed ? "审批通过已登记 · 等待报单人复核" : "审批未通过已登记"}
+              title="审批通过已登记 · 等待报单人复核"
               description={
-                passed ? (
-                  <>
-                    状态已更新为<strong className="font-semibold">贷款合同审批通过</strong>；请 {order.sales} 复核业务确认。
-                    业务确认不阻塞放款，但会阻塞归档、结算与绩效。
-                  </>
-                ) : (
-                  <>订单保留，实际审批金额按 0 登记；可补充材料后重新登记，或走独立取消流程。</>
-                )
+                <>
+                  状态已更新为<strong className="font-semibold">贷款合同审批通过</strong>；请 {order.sales} 复核业务确认。
+                  业务确认不阻塞放款，但会阻塞归档、结算与绩效。
+                </>
               }
             >
-              <ActionButton variant="secondary" size="sm" onClick={() => setSubmitted(false)}>
-                更正登记
-              </ActionButton>
-              {passed ? (
+              {canPerform(order, "disburse") ? (
                 <Link
                   href={`/orders/${order.key}/disbursement`}
                   className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
@@ -184,16 +229,30 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                 </Link>
               ) : null}
             </SuccessBanner>
+          ) : rejectedBefore && canRegister ? (
+            <SuccessBanner
+              title="审批未通过已登记"
+              description="订单保留、实际审批金额按 0 登记。补充材料后可在这里重新登记为审批通过。"
+            />
           ) : null}
+
+          {readonlyNotice ? (
+            <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.55] text-muted-foreground">
+              {readonlyNotice}
+            </div>
+          ) : null}
+
+          {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={1} title="审批结果" hint="审批通过 / 未通过均保留订单" />
               <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="审批结果">
                 <ChoiceCard
-                  checked={passed}
+                  checked={form.passed}
+                  disabled={!canRegister}
                   onClick={() => {
-                    setPassed(true);
+                    patch({ passed: true });
                     setErrors({});
                   }}
                   title="审批通过"
@@ -201,9 +260,10 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                   icon={<CheckCircle2 aria-hidden="true" className="size-4" />}
                 />
                 <ChoiceCard
-                  checked={!passed}
+                  checked={!form.passed}
+                  disabled={!canRegister}
                   onClick={() => {
-                    setPassed(false);
+                    patch({ passed: false });
                     setErrors({});
                   }}
                   title="审批未通过"
@@ -212,24 +272,31 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={passed ? "审批通过日期" : "审批未通过日期"} htmlFor="approval-date" required error={errors.date}>
+                <Field
+                  label={form.passed ? "审批通过日期" : "审批未通过日期"}
+                  htmlFor="approval-date"
+                  required
+                  error={errors.date}
+                >
                   <Input
                     id="approval-date"
                     type="date"
-                    value={date}
+                    value={form.date}
+                    disabled={!canRegister}
                     onChange={(event) => {
-                      setDate(event.target.value);
+                      patch({ date: event.target.value });
                       setErrors((current) => ({ ...current, date: undefined }));
                     }}
                     aria-invalid={Boolean(errors.date)}
                   />
                 </Field>
-                <Field label="再次确认银行" htmlFor="approval-bank" required={passed} error={errors.bank}>
+                <Field label="再次确认银行" htmlFor="approval-bank" required={form.passed} error={errors.bank}>
                   <Input
                     id="approval-bank"
-                    value={bank}
+                    value={form.bank}
+                    disabled={!canRegister}
                     onChange={(event) => {
-                      setBank(event.target.value);
+                      patch({ bank: event.target.value });
                       setErrors((current) => ({ ...current, bank: undefined }));
                     }}
                     placeholder="填写银行及支行"
@@ -237,7 +304,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                   />
                 </Field>
               </div>
-              {!passed ? (
+              {!form.passed ? (
                 <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.55] text-muted-foreground">
                   审批未通过时实际审批金额按 0 登记，订单不取消；如需终止订单，请走独立取消流程并填写原因。
                 </div>
@@ -248,7 +315,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={2} title="实际审批金额" hint="与申请金额对比 · 万元" />
-              <div className={cn("grid gap-4", passed ? "sm:grid-cols-[minmax(0,1fr)_280px]" : "")}>
+              <div className={cn("grid gap-4", form.passed ? "sm:grid-cols-[minmax(0,1fr)_280px]" : "")}>
                 <div>
                   <div className="flex items-stretch">
                     <Input
@@ -256,10 +323,10 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                       type="number"
                       min={0}
                       step={1}
-                      value={passed ? amount : "0"}
-                      disabled={!passed}
+                      value={form.passed ? form.amount : "0"}
+                      disabled={!canRegister || !form.passed}
                       onChange={(event) => {
-                        setAmount(event.target.value);
+                        patch({ amount: event.target.value });
                         setErrors((current) => ({ ...current, amount: undefined }));
                       }}
                       aria-label="实际审批金额（万元）"
@@ -277,11 +344,11 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                       <button
                         key={item}
                         type="button"
-                        disabled={!passed}
-                        onClick={() => setAmount(String(item))}
+                        disabled={!canRegister || !form.passed}
+                        onClick={() => patch({ amount: String(item) })}
                         className={cn(
                           "h-7 rounded-[5px] border px-2 text-[10px] font-medium disabled:opacity-40",
-                          Number(amount) === item
+                          Number(form.amount) === item
                             ? "border-primary-border bg-primary-soft text-primary-text"
                             : "border-border bg-card text-muted-foreground hover:border-border-hover",
                         )}
@@ -293,12 +360,12 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                 </div>
                 <div className="grid grid-cols-3 gap-2 rounded-[8px] bg-[#fbf9f7] p-3">
                   <Compare label="申请金额" value={formatWan(order.amount)} tone="muted" />
-                  <Compare label="实际审批" value={passed ? formatWan(amountValue) : "0"} tone="strong" />
+                  <Compare label="实际审批" value={form.passed ? formatWan(amountValue) : "0"} tone="strong" />
                   <Compare
                     label="差额"
                     value={`${diff > 0 ? "+" : ""}${formatWan(diff)}`}
                     tone={diff < 0 ? "negative" : diff > 0 ? "positive" : "muted"}
-                    hint={passed ? `${diffPercent > 0 ? "+" : ""}${diffPercent.toFixed(1)}%` : "未通过"}
+                    hint={form.passed ? `${diffPercent > 0 ? "+" : ""}${diffPercent.toFixed(1)}%` : "未通过"}
                   />
                 </div>
               </div>
@@ -318,21 +385,22 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                     key={item}
                     type="button"
                     role="radio"
-                    aria-checked={condition === item}
-                    onClick={() => setCondition(item)}
+                    aria-checked={form.condition === item}
+                    disabled={!canRegister}
+                    onClick={() => patch({ condition: item })}
                     className={cn(
-                      "rounded-[8px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-primary-focus",
-                      condition === item ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover",
+                      "rounded-[8px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-primary-focus disabled:opacity-60",
+                      form.condition === item ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover",
                     )}
                   >
                     <span className="flex items-center gap-2 text-[11px] font-semibold text-foreground">
                       <span
                         className={cn(
                           "flex size-3.5 items-center justify-center rounded-full border",
-                          condition === item ? "border-primary" : "border-border-strong",
+                          form.condition === item ? "border-primary" : "border-border-strong",
                         )}
                       >
-                        {condition === item ? <span className="size-1.5 rounded-full bg-primary" /> : null}
+                        {form.condition === item ? <span className="size-1.5 rounded-full bg-primary" /> : null}
                       </span>
                       {item}
                     </span>
@@ -350,13 +418,14 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={4} title="备注" hint="选填 · 销售与财务可见" />
-              <Field label="审批备注" htmlFor="approval-note" description={`最多 200 字 · ${note.length}/200`}>
+              <Field label="审批备注" htmlFor="approval-note" description={`最多 200 字 · ${form.note.length}/200`}>
                 <Textarea
                   id="approval-note"
                   maxLength={200}
                   rows={3}
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
+                  value={form.note}
+                  disabled={!canRegister}
+                  onChange={(event) => patch({ note: event.target.value })}
                   placeholder="记录银行批复要点、放款前需补的材料或与销售的沟通结论。"
                 />
               </Field>
@@ -365,26 +434,22 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
             <p className="text-[10px] text-muted-foreground">
-              {passed ? "提交后订单状态变为贷款合同审批通过，等待销售复核业务确认。" : "提交后按审批未通过登记，订单保留。"}
+              {!canRegister
+                ? "当前订单不处于可登记审批的阶段，结果只读。"
+                : form.passed
+                  ? "提交后订单状态变为贷款合同审批通过，等待销售复核业务确认。"
+                  : "提交后按审批未通过登记，订单保留。"}
             </p>
             <div className="flex gap-2">
-              {submitted ? (
-                <>
-                  <ActionButton variant="secondary" onClick={() => setSubmitted(false)}>
-                    更正登记
-                  </ActionButton>
-                  <Link
-                    href={`/orders/${order.key}/disbursement`}
-                    className="inline-flex h-9 items-center rounded-[6px] bg-primary px-3.5 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
-                  >
-                    去登记放款
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <ActionButton onClick={submit}>提交审批结果</ActionButton>
-                </>
-              )}
+              <Link
+                href={`/orders/${order.key}`}
+                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              >
+                返回详情
+              </Link>
+              <ActionButton onClick={submit} disabled={!canRegister || submitting}>
+                {submitting ? "提交中…" : registered ? "已登记" : rejectedBefore ? "重新登记审批结果" : "提交审批结果"}
+              </ActionButton>
             </div>
           </div>
         </div>
@@ -392,21 +457,22 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
           order={order}
           approvedTotal={approvedTotal}
           rebate={rebate}
-          defaultBank={defaultBank}
+          defaultBank={bankDefault}
         />
       </div>
     </div>
   );
 }
-
 function ChoiceCard({
   checked,
+  disabled,
   onClick,
   title,
   description,
   icon,
 }: {
   checked: boolean;
+  disabled?: boolean;
   onClick: () => void;
   title: string;
   description: string;
@@ -417,9 +483,10 @@ function ChoiceCard({
       type="button"
       role="radio"
       aria-checked={checked}
+      disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex items-start gap-2.5 rounded-[8px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-primary-focus",
+        "flex items-start gap-2.5 rounded-[8px] border p-3 text-left focus-visible:outline-2 focus-visible:outline-primary-focus disabled:opacity-60",
         checked ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover",
       )}
     >

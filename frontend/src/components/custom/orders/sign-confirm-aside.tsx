@@ -116,6 +116,7 @@ export function SignConfirmDialog({
   costIncurred,
   costValue,
   onConfirm,
+  submitting = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -126,19 +127,23 @@ export function SignConfirmDialog({
   costIncurred: boolean;
   costValue: number;
   onConfirm: () => void;
+  submitting?: boolean;
 }) {
   return (
       <OverlayPanel
         open={open}
         onOpenChange={onOpenChange}
         title="提交签单确认并生成订单编号？"
+        submitting={submitting}
         icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
         footer={
           <>
-            <ActionButton variant="secondary" onClick={() => onOpenChange(false)}>
+            <ActionButton variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
               返回检查
             </ActionButton>
-            <ActionButton onClick={onConfirm}>确认提交</ActionButton>
+            <ActionButton onClick={onConfirm} disabled={submitting}>
+              {submitting ? "提交中…" : "确认提交"}
+            </ActionButton>
           </>
         }
       >

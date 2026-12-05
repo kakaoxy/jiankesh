@@ -37,7 +37,7 @@ export function ApprovalRail({
             <ol className="space-y-2.5 text-[9.5px] leading-[1.5] text-muted-foreground">
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
-                订单状态更新为“贷款合同审批通过”，销售端即时可见。
+                按审批结果更新订单状态（通过 → 贷款合同审批通过；未通过 → 订单保留、金额记 0），销售端即时可见。
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
@@ -68,7 +68,7 @@ export function ApprovalRail({
             <ul className="space-y-1.5 text-[9px] leading-[1.5] text-muted-foreground">
               <li>· 再次确认银行以批复主体为准，不一定是原签单支行。</li>
               <li>· 审批未通过金额记 0，订单保留，成本不清空。</li>
-              <li>· 更正登记会覆盖最近一次审批记录，并保留操作日志。</li>
+              <li>· 重新登记会覆盖最近一次审批记录，并保留操作日志。</li>
             </ul>
           </RailCard>
 

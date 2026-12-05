@@ -28,6 +28,8 @@ export function SignSuccess({
   supervision,
   agency,
   otherAgency,
+  nextHref,
+  nextLabel = "下一步：登记审批",
 }: {
   order: Order;
   orderNo: string;
@@ -40,6 +42,8 @@ export function SignSuccess({
   supervision: string;
   agency: string;
   otherAgency: string;
+  nextHref?: string;
+  nextLabel?: string;
 }) {
   return (
       <div className="flex flex-col gap-4">
@@ -68,10 +72,10 @@ export function SignSuccess({
             返回名册
           </Link>
           <Link
-            href={`/orders/${order.key}/approval`}
+            href={nextHref ?? `/orders/${order.key}/approval`}
             className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
           >
-            下一步：登记审批
+            {nextLabel}
             <ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
         </SuccessBanner>

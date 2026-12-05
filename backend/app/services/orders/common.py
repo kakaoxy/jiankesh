@@ -45,7 +45,6 @@ STAGE_CANCELLED = "cancelled"
 MSG_ORDER_NOT_FOUND = "订单不存在"
 MSG_ATTACHMENT_NOT_FOUND = "附件不存在"
 MSG_REASSIGNMENT_NOT_FOUND = "改派申请不存在"
-MSG_STAGE_CONFLICT = "当前状态不允许该操作"
 MSG_PENDING_REASSIGNMENT = "该订单已有待审批的改派申请"
 
 
@@ -73,13 +72,18 @@ def order_by_key(db: Session, key: str) -> MortgageOrder:
     return order
 
 
-def assert_stage(
-    order: MortgageOrder,
-    allowed: tuple[str, ...],
-    message: str = MSG_STAGE_CONFLICT,
-) -> None:
-    if order.stage not in allowed:
-        raise AppError(message, code=40930, status_code=409)
+def order_snapshot(order: MortgageOrder) -> dict[str, Any]:
+    """审计用订单关键字段快照；Decimal/date 转字符串保证 JSONB 可写。"""
+    return {
+        "stage": order.stage,
+        "business_confirm": order.business_confirm,
+        "approval_result": order.approval_result,
+        "order_no": order.order_no,
+        "approval_amount": _decimal_text(order.approval_amount),
+        "disbursement_date": (
+            order.disbursement_date.isoformat() if order.disbursement_date else None
+        ),
+    }
 
 
 def add_event(
@@ -236,8 +240,6 @@ def serialize_order(
             update={
                 "bank_full_name": None,
                 "officer_phone": None,
-                "cost_amount": None,
-                "cost_note": None,
             }
         )
     if not with_relations:

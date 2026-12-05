@@ -13,12 +13,14 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models import (
+    AuditLog,
     Bank,
     BankBranch,
     BankPolicyVersion,
     FinanceOrder,
     LoanOfficer,
     OrderNumberSequence,
+    OrderReassignmentRequest,
     RolePermission,
     User,
 )
@@ -310,7 +312,8 @@ def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     assert item["id"] == own["id"]
     assert item["bank_full_name"] is None
     assert item["officer_phone"] is None
-    assert item["cost_amount"] is None
+    # 成本对销售可见（需求 7）；未签单订单成本为 0，机构全称与信贷员电话仍脱敏。
+    assert Decimal(item["cost_amount"]) == Decimal("0")
     assert item["cost_note"] is None
 
     detail = client.get(f"{ORDERS}/{own['id']}", headers=ORIGIN)
@@ -597,3 +600,488 @@ def test_disbursement_date_must_be_between_approval_and_today(client, order_env)
     )
     assert future.status_code == 422
     assert future.json()["code"] == 42231
+
+
+def _approved_order(client, env: dict) -> dict:
+    order = _signed_order(client, env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _disbursed_order(client, env: dict, *, confirm: bool = True) -> dict:
+    order = _approved_order(client, env)
+    if confirm:
+        confirmed = client.post(
+            f"{ORDERS}/{order['id']}/business-confirm",
+            json={"result": "confirmed"},
+            headers=ORIGIN,
+        )
+        assert confirmed.status_code == 200, confirmed.text
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={"disbursement_date": TODAY.isoformat(), "disbursement_amount": "2000000.00"},
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    return disbursed.json()
+
+
+def _second_branch_officer(db: Session, env: dict) -> tuple[int, int]:
+    branch = BankBranch(
+        bank_id=db.get(BankBranch, env["branch_id"]).bank_id,
+        name="测试第二支行",
+        full_name="测试按揭银行测试第二支行",
+        level="branch",
+        city="上海",
+        district="徐汇区",
+        phone="021-11111111",
+        status="active",
+    )
+    db.add(branch)
+    db.flush()
+    officer = LoanOfficer(
+        branch_id=branch.id,
+        name="测试信贷员乙",
+        phone="13800008888",
+        status="active",
+    )
+    db.add(officer)
+    db.commit()
+    return branch.id, officer.id
+
+
+def _audit_logs(db: Session, action_code: str) -> list[AuditLog]:
+    db.expire_all()
+    return list(
+        db.scalars(
+            select(AuditLog).where(AuditLog.action_code == action_code).order_by(AuditLog.id)
+        )
+    )
+
+
+def test_cancel_order_lifecycle_and_audit(client, order_env):
+    db: Session = order_env["db"]
+    order = _create_order(client)
+    cancelled = client.post(
+        f"{ORDERS}/{order['id']}/cancel",
+        json={"reason": "客户临时取消看房"},
+        headers=ORIGIN,
+    )
+    assert cancelled.status_code == 200, cancelled.text
+    body = cancelled.json()
+    assert body["stage"] == "cancelled"
+    assert body["cancelled_at"] is not None
+    assert body["cancel_reason"] == "客户临时取消看房"
+
+    detail = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN)
+    titles = [event["title"] for event in detail.json()["events"]]
+    assert "取消订单" in titles
+
+    logs = _audit_logs(db, "order.cancel")
+    assert logs
+    assert logs[-1].object_id == str(order["id"])
+    assert logs[-1].before_json["stage"] == "dispatch"
+    assert logs[-1].after_json["stage"] == "cancelled"
+
+    repeat = client.post(
+        f"{ORDERS}/{order['id']}/cancel", json={"reason": "重复取消"}, headers=ORIGIN
+    )
+    assert repeat.status_code == 409
+    assert repeat.json()["code"] == 40930
+
+    too_short = client.post(f"{ORDERS}/{order['id']}/cancel", json={"reason": "短"}, headers=ORIGIN)
+    assert too_short.status_code == 422
+
+    # 其他销售不能取消不属于自己的订单。
+    _login(client, "viewer", "Viewer@12345")
+    other_sales = client.post(
+        f"{ORDERS}/{order['id']}/cancel", json={"reason": "越权取消"}, headers=ORIGIN
+    )
+    assert other_sales.status_code == 403
+    _login(client)
+
+    # 已派单（stage=sign）仍允许取消。
+    dispatched = _create_order(client)
+    _dispatch(client, dispatched["id"], order_env)
+    sign_cancelled = client.post(
+        f"{ORDERS}/{dispatched['id']}/cancel",
+        json={"reason": "银行额度不足取消"},
+        headers=ORIGIN,
+    )
+    assert sign_cancelled.status_code == 200, sign_cancelled.text
+    assert sign_cancelled.json()["stage"] == "cancelled"
+
+    # 审批通过后不允许取消。
+    approved = _approved_order(client, order_env)
+    after_approval = client.post(
+        f"{ORDERS}/{approved['id']}/cancel", json={"reason": "审批后取消"}, headers=ORIGIN
+    )
+    assert after_approval.status_code == 409
+    assert after_approval.json()["code"] == 40930
+
+
+def test_complete_order_requires_confirmed_and_disbursed(client, order_env):
+    unconfirmed = _disbursed_order(client, order_env, confirm=False)
+    assert unconfirmed["stage"] == "disbursed"
+    assert unconfirmed["business_confirm"] == "pending"
+    blocked = client.post(f"{ORDERS}/{unconfirmed['id']}/complete", headers=ORIGIN)
+    assert blocked.status_code == 409
+    assert blocked.json()["code"] == 40930
+
+    confirmed = client.post(
+        f"{ORDERS}/{unconfirmed['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    done = client.post(f"{ORDERS}/{unconfirmed['id']}/complete", headers=ORIGIN)
+    assert done.status_code == 200, done.text
+    body = done.json()
+    assert body["stage"] == "done"
+    assert body["completed_at"] is not None
+
+    detail = client.get(f"{ORDERS}/{unconfirmed['id']}", headers=ORIGIN)
+    titles = [event["title"] for event in detail.json()["events"]]
+    assert "订单完结" in titles
+    logs = _audit_logs(order_env["db"], "order.complete")
+    assert logs
+    assert logs[-1].after_json["stage"] == "done"
+
+    assert client.post(f"{ORDERS}/{unconfirmed['id']}/complete", headers=ORIGIN).status_code == 409
+
+    # 未放款（审批阶段）不允许完结。
+    approval_stage = _approved_order(client, order_env)
+    early = client.post(f"{ORDERS}/{approval_stage['id']}/complete", headers=ORIGIN)
+    assert early.status_code == 409
+
+
+def test_reassignment_guards_and_pending_blocks_disbursement(client, order_env):
+    db: Session = order_env["db"]
+    second_branch, second_officer = _second_branch_officer(db, order_env)
+    payload = {
+        "to_branch_id": second_branch,
+        "to_officer_id": second_officer,
+        "reason": "客户指定支行",
+    }
+
+    # 仅审批阶段（已签单）可申请改派。
+    dispatched = _create_order(client)
+    _dispatch(client, dispatched["id"], order_env)
+    too_early = client.post(
+        f"{ORDERS}/{dispatched['id']}/reassignments", json=payload, headers=ORIGIN
+    )
+    assert too_early.status_code == 409
+    assert too_early.json()["code"] == 40930
+
+    # 已放款订单不允许再申请改派。
+    disbursed = _disbursed_order(client, order_env)
+    assert disbursed["stage"] == "disbursed"
+    disbursed_request = client.post(
+        f"{ORDERS}/{disbursed['id']}/reassignments", json=payload, headers=ORIGIN
+    )
+    assert disbursed_request.status_code == 409
+
+    # 待审批改派阻止放款；驳回后可继续放款。
+    approval_stage = _approved_order(client, order_env)
+    requested = client.post(
+        f"{ORDERS}/{approval_stage['id']}/reassignments", json=payload, headers=ORIGIN
+    )
+    assert requested.status_code == 201, requested.text
+    disbursement_payload = {
+        "disbursement_date": TODAY.isoformat(),
+        "disbursement_amount": "2000000.00",
+    }
+    blocked = client.post(
+        f"{ORDERS}/{approval_stage['id']}/disbursement",
+        json=disbursement_payload,
+        headers=ORIGIN,
+    )
+    assert blocked.status_code == 409
+    assert blocked.json()["code"] == 40932
+
+    rejected = client.post(
+        f"{ORDERS}/{approval_stage['id']}/reassignments/{requested.json()['id']}/reject",
+        json={"note": "不同意改派"},
+        headers=ORIGIN,
+    )
+    assert rejected.status_code == 200, rejected.text
+    assert rejected.json()["stage"] == "approval"
+    # 已处理的改派不可再次审批。
+    review_again = client.post(
+        f"{ORDERS}/{approval_stage['id']}/reassignments/{requested.json()['id']}/approve",
+        json={"note": "重复审批"},
+        headers=ORIGIN,
+    )
+    assert review_again.status_code == 409
+    resumed = client.post(
+        f"{ORDERS}/{approval_stage['id']}/disbursement",
+        json=disbursement_payload,
+        headers=ORIGIN,
+    )
+    assert resumed.status_code == 200, resumed.text
+    assert resumed.json()["stage"] == "disbursed"
+
+    # 已放款订单上注入历史 pending 改派：审批必须 409，且订单保持已放款不回退。
+    injected = OrderReassignmentRequest(
+        order_id=disbursed["id"],
+        from_branch_id=order_env["branch_id"],
+        to_branch_id=second_branch,
+        to_branch_name="测试第二支行",
+        to_officer_id=second_officer,
+        to_officer_name="测试信贷员乙",
+        reason="历史遗留待审批",
+        status="pending",
+    )
+    db.add(injected)
+    db.commit()
+    db.refresh(injected)
+    stale_review = client.post(
+        f"{ORDERS}/{disbursed['id']}/reassignments/{injected.id}/approve",
+        json={"note": "同意"},
+        headers=ORIGIN,
+    )
+    assert stale_review.status_code == 409
+    db.expire_all()
+    declined = client.get(f"{ORDERS}/{disbursed['id']}", headers=ORIGIN)
+    assert declined.json()["stage"] == "disbursed"
+    assert declined.json()["disbursement_date"] == TODAY.isoformat()
+
+
+def test_dispatch_only_from_dispatch_stage(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+
+    repeat = client.patch(
+        f"{ORDERS}/{order['id']}/dispatch",
+        json=_dispatch_payload(order_env),
+        headers=ORIGIN,
+    )
+    assert repeat.status_code == 409
+    assert repeat.json()["code"] == 40930
+
+
+def test_supervision_requires_agency_matrix(client, order_env):
+    first = _create_order(client)
+    transfer = _dispatch(
+        client,
+        first["id"],
+        order_env,
+        supervision="带押过户",
+        supervision_agency="置业担保",
+    )
+    assert transfer["supervision"] == "带押过户"
+    assert transfer["supervision_agency"] == "置业担保"
+
+    second = _create_order(client)
+    pure = _dispatch(
+        client, second["id"], order_env, supervision="纯监管", supervision_agency="同策"
+    )
+    assert pure["supervision"] == "纯监管"
+    assert pure["supervision_agency"] == "同策"
+
+    third = _create_order(client)
+    forbidden = client.patch(
+        f"{ORDERS}/{third['id']}/dispatch",
+        json=_dispatch_payload(order_env, supervision="不监管", supervision_agency="同策"),
+        headers=ORIGIN,
+    )
+    assert forbidden.status_code == 422
+    assert "仅纯监管" not in forbidden.json()["message"]
+
+    fourth = _create_order(client)
+    missing_agency = client.patch(
+        f"{ORDERS}/{fourth['id']}/dispatch",
+        json=_dispatch_payload(order_env, supervision="带押过户"),
+        headers=ORIGIN,
+    )
+    assert missing_agency.status_code == 422
+
+    # 签单确认同样要求监管机构与监管情况匹配。
+    fifth = _create_order(client)
+    _dispatch(
+        client,
+        fifth["id"],
+        order_env,
+        supervision="带押过户",
+        supervision_agency="置业担保",
+    )
+    signed = client.post(
+        f"{ORDERS}/{fifth['id']}/sign-confirm",
+        json=_sign_payload(supervision="带押过户", supervision_agency="置业担保"),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+    invalid_sign = client.post(
+        f"{ORDERS}/{fifth['id']}/sign-confirm",
+        json=_sign_payload(supervision="不监管", supervision_agency="同策"),
+        headers=ORIGIN,
+    )
+    assert invalid_sign.status_code == 422
+    assert "仅纯监管" not in invalid_sign.json()["message"]
+
+
+def test_sales_view_includes_cost(client, order_env):
+    _login(client, "viewer", "Viewer@12345")
+    own = _create_order(client)
+    _login(client)
+    _dispatch(client, own["id"], order_env)
+    signed = client.post(f"{ORDERS}/{own['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN)
+    assert signed.status_code == 200, signed.text
+
+    _login(client, "viewer", "Viewer@12345")
+    listing = client.get(f"{ORDERS}?scope=sales", headers=ORIGIN)
+    assert listing.status_code == 200, listing.text
+    item = listing.json()["items"][0]
+    assert Decimal(item["cost_amount"]) == Decimal("5000.00")
+    assert item["cost_note"] == "测试成本"
+    assert item["bank_full_name"] is None
+    assert item["officer_phone"] is None
+
+
+def test_order_stats_and_business_confirm_filter(client, order_env):
+    _create_order(client)  # A：dispatch
+
+    signed = _create_order(client)  # B：sign
+    _dispatch(client, signed["id"], order_env)
+
+    _approved_order(client, order_env)  # C：approval，待确认
+    _disbursed_order(client, order_env, confirm=False)  # D：disbursed，待确认
+    completed_source = _disbursed_order(client, order_env)  # E：disbursed→done
+    completed = client.post(f"{ORDERS}/{completed_source['id']}/complete", headers=ORIGIN)
+    assert completed.status_code == 200, completed.text
+
+    cancelled = _create_order(client)  # F：cancelled
+    cancel_response = client.post(
+        f"{ORDERS}/{cancelled['id']}/cancel",
+        json={"reason": "统计用取消"},
+        headers=ORIGIN,
+    )
+    assert cancel_response.status_code == 200, cancel_response.text
+
+    stats = client.get(f"{ORDERS}/stats", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["total"] == 6
+    assert body["dispatch"] == 1
+    assert body["sign"] == 1
+    assert body["approval"] == 1
+    assert body["disbursed"] == 1
+    assert body["done"] == 1
+    assert body["cancelled"] == 1
+    assert body["pending_confirm"] == 2
+    assert body["pending_confirm_only"] == 2
+    assert body["rejected_confirm"] == 0
+    assert Decimal(body["total_approved"]) == Decimal("6000000.00")
+    assert body["banks"] == [{"id": order_env["branch_id"], "name": "测试支行"}]
+    assert body["owners"] == [{"id": 1, "name": "陈知行"}]
+    assert body["earliest_dispatch_at"] == f"{TODAY:%Y-%m-%d} 14:30"
+
+    filtered = client.get(f"{ORDERS}/stats?stage=dispatch", headers=ORIGIN)
+    assert filtered.status_code == 200, filtered.text
+    assert filtered.json()["total"] == 1
+
+    needs_confirm = client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN)
+    assert needs_confirm.status_code == 200, needs_confirm.text
+    assert needs_confirm.json()["total"] == 2
+
+    confirmed_list = client.get(f"{ORDERS}?business_confirm=confirmed", headers=ORIGIN)
+    assert confirmed_list.status_code == 200, confirmed_list.text
+    assert confirmed_list.json()["total"] == 1
+
+
+def test_date_ordering_and_loan_amount_validation(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+
+    early_sign = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(sign_date=(TODAY - timedelta(days=1)).isoformat()),
+        headers=ORIGIN,
+    )
+    assert early_sign.status_code == 422
+    assert early_sign.json()["code"] == 42239
+
+    zero_loan = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(loan_amount="0"),
+        headers=ORIGIN,
+    )
+    assert zero_loan.status_code == 422
+
+    over_contract = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(loan_amount="4000000.00"),
+        headers=ORIGIN,
+    )
+    assert over_contract.status_code == 422
+    assert over_contract.json()["code"] == 42232
+
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN
+    )
+    assert signed.status_code == 200, signed.text
+
+    early_approval = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(approval_date=(TODAY - timedelta(days=1)).isoformat()),
+        headers=ORIGIN,
+    )
+    assert early_approval.status_code == 422
+    assert early_approval.json()["code"] == 42240
+
+
+def test_attachment_delete_stage_guard_and_upload_audit(client, order_env, tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
+    png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
+
+    def _upload(order_id: int) -> dict:
+        response = client.post(
+            f"{ORDERS}/{order_id}/attachments",
+            files={"file": ("阶段凭证.png", png, "image/png")},
+            data={"category": "property"},
+            headers=ORIGIN,
+        )
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    # 签单阶段允许上传/删除；上传审计拿到真实附件 id（flush 修复）。
+    sign_order = _create_order(client)
+    _dispatch(client, sign_order["id"], order_env)
+    sign_attachment = _upload(sign_order["id"])
+    logs = _audit_logs(order_env["db"], "order.attachment.upload")
+    assert logs
+    assert logs[-1].after_json["attachment_id"] == sign_attachment["id"]
+    assert client.delete(sign_attachment["download_url"], headers=ORIGIN).status_code == 204
+
+    # 已取消订单：上传与删除都 409。
+    cancelled = _create_order(client)
+    cancelled_attachment = _upload(cancelled["id"])
+    cancel_response = client.post(
+        f"{ORDERS}/{cancelled['id']}/cancel",
+        json={"reason": "附件阶段取消"},
+        headers=ORIGIN,
+    )
+    assert cancel_response.status_code == 200, cancel_response.text
+    assert client.delete(cancelled_attachment["download_url"], headers=ORIGIN).status_code == 409
+    blocked_upload = client.post(
+        f"{ORDERS}/{cancelled['id']}/attachments",
+        files={"file": ("取消后.png", png, "image/png")},
+        data={"category": "other"},
+        headers=ORIGIN,
+    )
+    assert blocked_upload.status_code == 409
+
+    # 已放款订单：删除附件 409。
+    disbursed = _disbursed_order(client, order_env)
+    disbursed_attachment = _upload(disbursed["id"])
+    assert client.delete(disbursed_attachment["download_url"], headers=ORIGIN).status_code == 409
+
+    # 已完结订单：删除附件 409。
+    done_order = _disbursed_order(client, order_env)
+    done_attachment = _upload(done_order["id"])
+    completed = client.post(f"{ORDERS}/{done_order['id']}/complete", headers=ORIGIN)
+    assert completed.status_code == 200, completed.text
+    assert client.delete(done_attachment["download_url"], headers=ORIGIN).status_code == 409

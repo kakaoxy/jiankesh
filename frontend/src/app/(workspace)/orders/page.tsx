@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { OrdersBoard } from "@/components/custom/orders/orders-board";
@@ -10,17 +11,26 @@ export const metadata: Metadata = {
   title: "按揭订单 · 间客权证",
 };
 
-type SearchParams = Record<string, string | string[] | undefined>;
-
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
+function BoardFallback() {
+  return (
+    <div className="flex flex-col gap-[18px]">
+      <div className="h-[68px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="h-[120px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+        ))}
+      </div>
+      <div className="h-[420px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+    </div>
+  );
 }
 
-export default async function OrdersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function OrdersPage() {
   const session = await getCurrentUser();
   if (!session?.user.permissions.includes("order.case.view")) return <ForbiddenState />;
-  const params = await searchParams;
-  return <OrdersBoard initialTab={first(params, "tab")} />;
+  return (
+    <Suspense fallback={<BoardFallback />}>
+      <OrdersBoard />
+    </Suspense>
+  );
 }

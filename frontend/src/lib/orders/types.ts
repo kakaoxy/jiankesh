@@ -5,6 +5,8 @@ export type OrderStage = "dispatch" | "sign" | "approval" | "disbursed" | "done"
 
 export type BusinessConfirmStatus = "pending" | "confirmed" | "rejected";
 
+export type ApprovalResult = "pending" | "approved" | "rejected";
+
 export type LoanMethod = "组合贷" | "商贷" | "公积金";
 
 export type LoanCount = "首套" | "二套";
@@ -40,6 +42,7 @@ export type ApprovalInfo = {
   condition?: ApprovalCondition;
   note: string;
   passed: boolean;
+  result: ApprovalResult;
 };
 
 export type DisbursementInfo = {
@@ -69,6 +72,7 @@ export type Order = {
   owner: string;
   stage: OrderStage;
   businessConfirm?: BusinessConfirmStatus;
+  approvalResult: ApprovalResult;
   loanMethod?: LoanMethod;
   loanCount?: LoanCount;
   contractAmount: number;
@@ -88,6 +92,7 @@ export type Order = {
   officer?: string;
   officerPhone?: string;
   salesPolicy?: SalesPolicy;
+  policySnapshot?: string;
   receiver?: string;
   supervision: Supervision;
   agency?: string;
@@ -98,7 +103,7 @@ export type Order = {
   attachments?: OrderAttachment[];
   reassignments?: {
     id: number;
-    status: string;
+    status: "pending" | "approved" | "rejected";
     fromBranchName: string;
     toBranchName: string;
     toOfficerName: string;
@@ -107,6 +112,8 @@ export type Order = {
   }[];
   updatedAt: string;
   createdAt: string;
+  completedAt?: string;
+  cancelledAt?: string;
   cancelReason?: string;
   approval?: ApprovalInfo;
   disbursement?: DisbursementInfo;

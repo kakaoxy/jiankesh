@@ -1,16 +1,16 @@
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, CircleAlert, FileCheck2 } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, CalendarDays, CircleAlert, FileCheck2, Loader2, RefreshCw } from "lucide-react";
 
 import { SearchInput } from "@/components/custom/form-controls";
 import { cn } from "@/lib/utils";
-import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan, orderRouteKey, STAGE_LABELS, STAGE_TONES } from "@/lib/orders/presentation";
-import { useOrderStore } from "@/lib/orders/store";
-
-const TABS = ["全部", "待我确认", "已放款", "待派单"] as const;
-type Tab = (typeof TABS)[number];
+import { phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { orderListStateToSearch, parseOrderListState, type OrderListState } from "@/lib/orders/list-query";
+import { CONFIRM_LABELS, CONFIRM_TONES, formatWan, orderRouteKey } from "@/lib/orders/presentation";
+import { useOrderList, useOrderStats } from "@/lib/orders/use-order-list";
 
 const TONE_CLASS: Record<string, string> = {
   amber: "bg-[#fdf3df] text-[#8a5300]",
@@ -23,31 +23,68 @@ const TONE_CLASS: Record<string, string> = {
   primary: "bg-primary-soft text-primary-text",
 };
 
+const TABS = [
+  { key: "all", label: "全部" },
+  { key: "confirm", label: "待我确认" },
+  { key: "disbursed", label: "已放款" },
+  { key: "done", label: "已完成" },
+  { key: "dispatch", label: "待派单" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+function tabOf(state: OrderListState): TabKey {
+  if (state.needsConfirm) return "confirm";
+  if (state.tab === "disbursed" || state.tab === "done" || state.tab === "dispatch") return state.tab;
+  return "all";
+}
+
 export function SalesOrdersList() {
-  const { orders, hydrated } = useOrderStore("sales");
-  const [tab, setTab] = useState<Tab>("全部");
-  const [query, setQuery] = useState("");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const paramsString = searchParams.toString();
+  const state = useMemo(
+    () => parseOrderListState(new URLSearchParams(paramsString)),
+    [paramsString],
+  );
+  const list = useOrderList(state, "sales");
+  const statsState = useOrderStats("sales");
+  const tab = tabOf(state);
+  const [keywordDraft, setKeywordDraft] = useState(state.keyword);
+  // URL 是查询状态唯一来源：外部导航（前进/后退/点 tab）时把输入框拉回 URL 值。
+  // 这是“同步外部系统 -> 本地输入草稿”，不是渲染派生，故保留 effect。
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 同步 URL 查询值到输入框
+    setKeywordDraft(state.keyword);
+  }, [state.keyword]);
 
-  const pendingCount = orders.filter(
-    (item) =>
-      item.businessConfirm === "pending" &&
-      (item.stage === "approval" || item.stage === "disbursed"),
-  ).length;
+  const update = useCallback(
+    (patch: Partial<OrderListState>) => {
+      const query = orderListStateToSearch({ ...state, ...patch });
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, state],
+  );
 
-  const rows = useMemo(() => {
-    return orders
-      .filter((order) => {
-        if (tab === "待我确认") return order.businessConfirm === "pending" && (order.stage === "approval" || order.stage === "disbursed") && Boolean(order.orderNo);
-        if (tab === "已放款") return order.stage === "disbursed" || order.stage === "done";
-        if (tab === "待派单") return order.stage === "dispatch";
-        return true;
-      })
-      .filter((order) => {
-        const keyword = query.trim();
-        if (!keyword) return true;
-        return `${order.orderNo ?? ""}${order.appointmentNo ?? ""}${order.clientName}${order.store}${order.sales}${order.bankShort ?? ""}`.includes(keyword);
-      });
-  }, [orders, query, tab]);
+  useEffect(() => {
+    if (keywordDraft === state.keyword) return;
+    const timer = window.setTimeout(() => {
+      update({ keyword: keywordDraft.trim(), page: 1 });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [keywordDraft, state.keyword, update]);
+
+  function selectTab(next: TabKey) {
+    if (next === "confirm") {
+      update({ tab: "all", needsConfirm: true, page: 1 });
+    } else {
+      update({ tab: next === "all" ? "all" : next, needsConfirm: false, page: 1 });
+    }
+  }
+
+  const totalPages = Math.max(1, Math.ceil(list.total / 8));
+  const pendingCount = statsState.stats?.pending_confirm ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -56,7 +93,9 @@ export function SalesOrdersList() {
           <p className="text-[9px] font-semibold tracking-[0.18em] text-primary-text uppercase">MY ORDERS · 我的订单</p>
           <div className="mt-2 flex items-center gap-2.5">
             <h1 className="text-[25px] leading-none font-semibold tracking-[-0.02em] text-foreground">我的订单</h1>
-            <span className="inline-flex h-[21px] items-center rounded-full bg-secondary px-2 text-[9px] font-medium text-muted-foreground">{orders.length} 笔</span>
+            <span className="inline-flex h-[21px] items-center rounded-full bg-secondary px-2 text-[9px] font-medium text-muted-foreground">
+              {statsState.stats?.total ?? list.total} 笔
+            </span>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">查看报单进度、业务确认与放款结果；待确认订单请及时处理，避免影响归档与结算。</p>
         </div>
@@ -74,7 +113,7 @@ export function SalesOrdersList() {
           <CircleAlert aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="font-semibold">{pendingCount} 笔业务确认等待您复核</span>
           <span className="text-muted-foreground">未确认会阻塞归档、结算与绩效，但不阻塞放款。</span>
-          <button type="button" onClick={() => setTab("待我确认")} className="ml-auto font-semibold underline-offset-2 hover:underline">
+          <button type="button" onClick={() => selectTab("confirm")} className="ml-auto font-semibold underline-offset-2 hover:underline">
             查看待确认 →
           </button>
         </div>
@@ -85,23 +124,35 @@ export function SalesOrdersList() {
           <div className="flex flex-wrap gap-1" role="tablist" aria-label="订单筛选">
             {TABS.map((item) => (
               <button
-                key={item}
+                key={item.key}
                 type="button"
                 role="tab"
-                aria-selected={tab === item}
-                onClick={() => setTab(item)}
+                aria-selected={tab === item.key}
+                onClick={() => selectTab(item.key)}
                 className={cn(
                   "relative h-8 rounded-[6px] px-2.5 text-[10.5px] focus-visible:outline-2 focus-visible:outline-primary-focus",
-                  tab === item ? "font-semibold text-primary-text" : "text-muted-foreground hover:text-foreground",
+                  tab === item.key ? "font-semibold text-primary-text" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {item}
-                {item === "待我确认" && pendingCount > 0 ? <span className="ml-1 text-[8.5px] text-primary">{pendingCount}</span> : null}
-                {tab === item ? <span className="absolute inset-x-2 -bottom-[9px] h-0.5 rounded-full bg-primary" /> : null}
+                {item.label}
+                {item.key === "confirm" && pendingCount > 0 ? (
+                  <span className="ml-1 text-[8.5px] text-primary">{pendingCount}</span>
+                ) : null}
+                {tab === item.key ? <span className="absolute inset-x-2 -bottom-[9px] h-0.5 rounded-full bg-primary" /> : null}
               </button>
             ))}
           </div>
-          <SearchInput label="搜索我的订单" value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery("")} placeholder="搜索编号、客户、门店" className="w-full sm:w-[240px]" />
+          <SearchInput
+            label="搜索我的订单"
+            value={keywordDraft}
+            onChange={(event) => setKeywordDraft(event.target.value)}
+            onClear={() => {
+              setKeywordDraft("");
+              update({ keyword: "", page: 1 });
+            }}
+            placeholder="搜索编号、客户、门店"
+            className="w-full sm:w-[240px]"
+          />
         </div>
 
         <div className="overflow-x-auto">
@@ -118,55 +169,89 @@ export function SalesOrdersList() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((order) => (
-                <tr key={order.key} className="h-[54px] border-b border-divider-users text-[10.5px] last:border-b-0 hover:bg-[#fffaf8]">
-                  <td className="px-4">
-                    <div className="flex flex-col gap-0.5">
-                      <span className={cn("truncate font-mono font-medium", order.orderNo ? "text-foreground" : "text-muted-foreground")}>
-                        {order.orderNo ?? "预约单"}
-                      </span>
-                      <span className="truncate text-[9px] text-muted-foreground">{order.appointmentNo} · {order.store}</span>
-                    </div>
-                  </td>
-                  <td className="px-2 font-medium text-foreground">{order.clientName}</td>
-                  <td className="px-2">
-                    <span className={cn("inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[8.5px] font-medium", TONE_CLASS[STAGE_TONES[order.stage]])}>
-                      <span className="size-1 rounded-full bg-current" />
-                      {STAGE_LABELS[order.stage]}
-                    </span>
-                  </td>
-                  <td className="px-2 text-muted-foreground">{order.bankShort ? bankBranchLabel(order.bankShort, order.branch) : "未分配"}</td>
-                  <td className="px-2 text-right">
-                    <span className="font-semibold text-foreground">{formatWan(order.approvedAmount ?? order.amount)}</span>
-                    <span className="ml-1 text-[8.5px] text-muted-foreground">{order.approvedAmount ? "审批" : "申请"}</span>
-                  </td>
-                  <td className="px-2">
-                    {order.businessConfirm ? (
-                      <span className={cn("inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[8.5px] font-medium", TONE_CLASS[CONFIRM_TONES[order.businessConfirm]])}>
-                        <span className="size-1 rounded-full bg-current" />
-                        {CONFIRM_LABELS[order.businessConfirm]}
-                      </span>
-                    ) : (
-                      <span className="text-[9px] text-muted-foreground">—</span>
-                    )}
-                  </td>
-                  <td className="px-3">
-                    {order.orderNo && (order.stage === "approval" || order.stage === "disbursed" || order.stage === "done") ? (
-                      <Link href={`/sales/orders/${orderRouteKey(order)}`} className="inline-flex h-7 items-center gap-0.5 rounded-[5px] border border-border-strong bg-card px-2 text-[9px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">
-                        {order.businessConfirm === "pending" ? "复核" : "查看"}
-                        <ArrowRight aria-hidden="true" className="size-2.5" />
-                      </Link>
-                    ) : (
-                      <span className="text-[9px] text-muted-foreground">{order.stage === "cancelled" ? "已取消" : "待更新"}</span>
-                    )}
+              {list.status === "loading"
+                ? Array.from({ length: 5 }, (_, index) => (
+                    <tr key={index} className="h-[54px] border-b border-divider-users last:border-b-0">
+                      <td colSpan={7} className="px-4">
+                        <div className="h-7 animate-pulse rounded bg-[#f4f2f0]" />
+                      </td>
+                    </tr>
+                  ))
+                : null}
+              {list.status === "ready"
+                ? list.orders.map((order) => (
+                    <tr key={order.key} className="h-[54px] border-b border-divider-users text-[10.5px] last:border-b-0 hover:bg-[#fffaf8]">
+                      <td className="px-4">
+                        <div className="flex flex-col gap-0.5">
+                          <span className={cn("truncate font-mono font-medium", order.orderNo ? "text-foreground" : "text-muted-foreground")}>
+                            {order.orderNo ?? "预约单"}
+                          </span>
+                          <span className="truncate text-[9px] text-muted-foreground">
+                            {order.appointmentNo} · {order.store}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-2 font-medium text-foreground">{order.clientName}</td>
+                      <td className="px-2">
+                        <span className={cn("inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[8.5px] font-medium", TONE_CLASS[phaseTone(order)])}>
+                          <span className="size-1 rounded-full bg-current" />
+                          {phaseLabel(order)}
+                        </span>
+                      </td>
+                      <td className="px-2 text-muted-foreground">
+                        {order.bankShort ? `${order.bankShort}${order.branch ?? ""}` : "未分配"}
+                      </td>
+                      <td className="px-2 text-right">
+                        <span className="font-semibold text-foreground">{formatWan(order.approvedAmount ?? order.amount)}</span>
+                        <span className="ml-1 text-[8.5px] text-muted-foreground">{order.approvedAmount ? "审批" : "申请"}</span>
+                      </td>
+                      <td className="px-2">
+                        {order.businessConfirm ? (
+                          <span className={cn("inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[8.5px] font-medium", TONE_CLASS[CONFIRM_TONES[order.businessConfirm]])}>
+                            <span className="size-1 rounded-full bg-current" />
+                            {CONFIRM_LABELS[order.businessConfirm]}
+                          </span>
+                        ) : (
+                          <span className="text-[9px] text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="px-3">
+                        {order.orderNo && (order.stage === "approval" || order.stage === "disbursed" || order.stage === "done") ? (
+                          <Link
+                            href={`/sales/orders/${orderRouteKey(order)}`}
+                            className="inline-flex h-7 items-center gap-0.5 rounded-[5px] border border-border-strong bg-card px-2 text-[9px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                          >
+                            {order.businessConfirm === "pending" ? "复核" : "查看"}
+                            <ArrowRight aria-hidden="true" className="size-2.5" />
+                          </Link>
+                        ) : (
+                          <span className="text-[9px] text-muted-foreground">{order.stage === "cancelled" ? "已取消" : "待更新"}</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                : null}
+              {list.status === "error" ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-12 text-center">
+                    <p className="text-[11px] font-medium text-foreground">订单加载失败</p>
+                    <p className="mt-0.5 text-[9px] text-muted-foreground">{list.error ?? "请稍后重试。"}</p>
+                    <button
+                      type="button"
+                      onClick={() => void list.refresh()}
+                      className="mt-2 inline-flex h-7 items-center gap-1 rounded-[5px] border border-border-strong px-2.5 text-[9px] font-semibold text-foreground"
+                    >
+                      <RefreshCw aria-hidden="true" className="size-3" />
+                      重试
+                    </button>
                   </td>
                 </tr>
-              ))}
-              {rows.length === 0 ? (
+              ) : null}
+              {list.status === "ready" && list.orders.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-14 text-center">
                     <CalendarDays aria-hidden="true" className="mx-auto size-5 text-text-faint" />
-                    <p className="mt-2 text-[11px] font-medium text-foreground">{hydrated ? "没有符合条件的订单" : "正在加载订单…"}</p>
+                    <p className="mt-2 text-[11px] font-medium text-foreground">没有符合条件的订单</p>
                     <p className="mt-0.5 text-[9px] text-muted-foreground">调整筛选条件或搜索关键词后再试。</p>
                   </td>
                 </tr>
@@ -174,9 +259,32 @@ export function SalesOrdersList() {
             </tbody>
           </table>
         </div>
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[9px] text-muted-foreground">
-          <span>共 {rows.length} 笔</span>
-          <span>按最近更新排序</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-[9px] text-muted-foreground">
+          <span className="flex items-center gap-1">
+            {list.refreshing ? <Loader2 aria-hidden="true" className="size-3 animate-spin" /> : null}
+            共 {list.total} 笔
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={state.page <= 1}
+              onClick={() => update({ page: state.page - 1 })}
+              className="h-[26px] rounded-[6px] border border-border px-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              上一页
+            </button>
+            <span className="px-1">
+              {state.page}/{totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={state.page >= totalPages}
+              onClick={() => update({ page: state.page + 1 })}
+              className="h-[26px] rounded-[6px] border border-border px-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              下一页
+            </button>
+          </div>
         </div>
       </section>
 

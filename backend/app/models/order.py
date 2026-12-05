@@ -19,6 +19,7 @@ from sqlalchemy import (
     String,
     Time,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -199,8 +200,9 @@ class MortgageOrder(Base):
     disbursed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finance_order_no: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
-    # 取消与审计
+    # 取消/完结与审计
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     cancel_reason: Mapped[str | None] = mapped_column(String(200), nullable=True)
     created_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_by_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
@@ -276,6 +278,13 @@ class OrderReassignmentRequest(Base):
         CheckConstraint("status IN ('pending', 'approved', 'rejected')", name="status"),
         Index("ix_order_reassignment_requests_order", "order_id"),
         Index("ix_order_reassignment_requests_status", "status"),
+        # 同一订单最多一条待审批申请（与迁移中的部分唯一索引保持一致）。
+        Index(
+            "uq_order_reassignment_requests_pending",
+            "order_id",
+            unique=True,
+            postgresql_where=text("status = 'pending'"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

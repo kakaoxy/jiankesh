@@ -854,6 +854,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order Stats
+         * @description 看板统计；必须注册在 `/{key}` 之前，否则会被详情路由吞掉。
+         */
+        get: operations["order_stats_api_v1_orders_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{key}": {
         parameters: {
             query?: never;
@@ -950,6 +970,40 @@ export interface paths {
         put?: never;
         /** Register Disbursement */
         post: operations["register_disbursement_api_v1_orders__order_id__disbursement_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Order */
+        post: operations["cancel_order_api_v1_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Order */
+        post: operations["complete_order_api_v1_orders__order_id__complete_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2069,6 +2123,14 @@ export interface components {
             reason?: string | null;
         };
         /**
+         * OrderCancelRequest
+         * @description 取消/作废订单：原因必填，长度与模型 cancel_reason 对齐。
+         */
+        OrderCancelRequest: {
+            /** Reason */
+            reason: string;
+        };
+        /**
          * OrderCreate
          * @description 新建预约单（报单）。销售人取当前登录人，门店/经纪人按 id 解析名称。
          */
@@ -2219,6 +2281,16 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /**
+         * OrderOption
+         * @description 看板筛选项：id 与名称配对，id 与列表筛选参数一致。
+         */
+        OrderOption: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
         };
         /**
          * OrderReassignmentCreate
@@ -2447,6 +2519,8 @@ export interface components {
             cancelled_at: string | null;
             /** Cancel Reason */
             cancel_reason: string | null;
+            /** Completed At */
+            completed_at: string | null;
             /** Created By Name */
             created_by_name: string | null;
             /** Created At */
@@ -2527,6 +2601,40 @@ export interface components {
             cost_note?: string | null;
             /** Multi Child */
             multi_child?: boolean | null;
+        };
+        /**
+         * OrderStatsResponse
+         * @description 当前筛选范围内的订单看板统计。
+         */
+        OrderStatsResponse: {
+            /** Total */
+            total: number;
+            /** Dispatch */
+            dispatch: number;
+            /** Sign */
+            sign: number;
+            /** Approval */
+            approval: number;
+            /** Disbursed */
+            disbursed: number;
+            /** Done */
+            done: number;
+            /** Cancelled */
+            cancelled: number;
+            /** Pending Confirm */
+            pending_confirm: number;
+            /** Pending Confirm Only */
+            pending_confirm_only: number;
+            /** Rejected Confirm */
+            rejected_confirm: number;
+            /** Total Approved */
+            total_approved: string;
+            /** Banks */
+            banks: components["schemas"]["OrderOption"][];
+            /** Owners */
+            owners: components["schemas"]["OrderOption"][];
+            /** Earliest Dispatch At */
+            earliest_dispatch_at?: string | null;
         };
         /** PaginatedLoanOfficers */
         PaginatedLoanOfficers: {
@@ -5049,6 +5157,8 @@ export interface operations {
                 bank_branch_id?: number | null;
                 follow_up_id?: number | null;
                 only_assigned?: boolean;
+                business_confirm?: ("pending" | "confirmed" | "rejected") | null;
+                needs_confirm?: boolean;
                 scope?: ("all" | "sales") | null;
                 page?: number;
                 page_size?: number;
@@ -5099,6 +5209,45 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    order_stats_api_v1_orders_stats_get: {
+        parameters: {
+            query?: {
+                stage?: ("dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled") | null;
+                tab?: ("pending" | "signed" | "approval" | "disbursed") | null;
+                keyword?: string | null;
+                bank_branch_id?: number | null;
+                follow_up_id?: number | null;
+                only_assigned?: boolean;
+                business_confirm?: ("pending" | "confirmed" | "rejected") | null;
+                needs_confirm?: boolean;
+                scope?: ("all" | "sales") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderStatsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -5297,6 +5446,72 @@ export interface operations {
                 "application/json": components["schemas"]["OrderDisbursement"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_order_api_v1_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_order_api_v1_orders__order_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

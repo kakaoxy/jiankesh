@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "gen:api": "openapi-typescript ../backend/openapi.json -o src/types/api.ts",
-    "test": "node --experimental-strip-types --test \"src/lib/*.test.ts\"",
+    "test": "node --experimental-strip-types --test \"src/lib/*.test.ts\" \"src/lib/orders/*.test.ts\"",
     "test:e2e": "playwright test",
     "fault-proxy": "node e2e/fault-proxy.mjs"
   },

@@ -125,7 +125,7 @@ class OrderSignConfirm(OrderRequest):
     sign_time: time
     sign_address: str = Field(min_length=2, max_length=200)
     loan_method: LoanMethod
-    loan_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
+    loan_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
     loan_count: LoanCount
     customer_name: str = Field(min_length=2, max_length=50)
     bank_branch_id: int | None = Field(None, ge=1)
@@ -152,6 +152,12 @@ class OrderSignConfirm(OrderRequest):
         elif self.cost_amount not in (None, Decimal("0")):
             raise ValueError("无支出时成本金额必须为 0")
         return self
+
+
+class OrderCancelRequest(OrderRequest):
+    """取消/作废订单：原因必填，长度与模型 cancel_reason 对齐。"""
+
+    reason: str = Field(min_length=2, max_length=200)
 
 
 class OrderApproval(OrderRequest):
@@ -359,6 +365,7 @@ class OrderResponse(BaseModel):
     finance_order_no: str | None
     cancelled_at: datetime | None
     cancel_reason: str | None
+    completed_at: datetime | None
     created_by_name: str | None
     created_at: datetime
     updated_at: datetime
@@ -391,6 +398,7 @@ class OrderResponse(BaseModel):
         "business_confirmed_at",
         "disbursed_at",
         "cancelled_at",
+        "completed_at",
         "created_at",
         "updated_at",
         when_used="json",
@@ -408,6 +416,36 @@ class OrderListResponse(BaseModel):
     page_size: int
 
 
+class OrderOption(BaseModel):
+    """看板筛选项：id 与名称配对，id 与列表筛选参数一致。"""
+
+    id: int
+    name: str
+
+
+class OrderStatsResponse(BaseModel):
+    """当前筛选范围内的订单看板统计。"""
+
+    total: int
+    dispatch: int
+    sign: int
+    approval: int
+    disbursed: int
+    done: int
+    cancelled: int
+    pending_confirm: int
+    pending_confirm_only: int
+    rejected_confirm: int
+    total_approved: Decimal
+    banks: list[OrderOption]
+    owners: list[OrderOption]
+    earliest_dispatch_at: str | None = None
+
+    @field_serializer("total_approved", when_used="json")
+    def _serialize_total_approved(self, value: Decimal) -> str:
+        return str(value)
+
+
 class OrderFilter(BaseModel):
     """列表筛选条件；`scope=sales` 时服务端强制仅本人并裁剪敏感字段。"""
 
@@ -419,6 +457,8 @@ class OrderFilter(BaseModel):
     bank_branch_id: int | None = Field(None, ge=1)
     follow_up_id: int | None = Field(None, ge=1)
     only_assigned: bool = False
+    business_confirm: BusinessConfirm | None = None
+    needs_confirm: bool = False
     scope: Literal["all", "sales"] | None = None
     page: int = Field(1, ge=1)
     page_size: int = Field(10, ge=1, le=100)
@@ -437,12 +477,13 @@ def _validate_supervision_fields(
     agency: str | None,
     agency_name: str | None,
 ) -> None:
-    if supervision == "纯监管" and agency is None:
-        raise ValueError("监管情况为纯监管时必须选择监管机构")
+    requires_agency = supervision in ("纯监管", "带押过户")
+    if requires_agency and agency is None:
+        raise ValueError(f"监管情况为{supervision}时必须选择监管机构")
+    if agency is not None and not requires_agency:
+        raise ValueError("监管机构仅在监管情况为纯监管或带押过户时填写")
     if agency == "其他" and not agency_name:
         raise ValueError("监管机构为其他时必须填写机构名称")
-    if agency is not None and supervision not in (None, "纯监管"):
-        raise ValueError("监管机构仅在监管情况为纯监管时填写")
 
 
 def _iso_cn(value: datetime) -> str:

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, CircleAlert, ShieldCheck } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -10,6 +10,7 @@ import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
   KV,
+  OrderLoadState,
   OrderPanel,
   OrderScreenHeader,
   OrderStepper,
@@ -19,53 +20,78 @@ import {
   SuccessBanner,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
+import { disbursementRequest, toYuan, type ApiOrderDisbursement } from "@/lib/orders/api";
 import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan, todayISO } from "@/lib/orders/presentation";
-import { useOrderStore } from "@/lib/orders/store";
+import { canPerform, hasPendingReassignment, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { useOrderDetail } from "@/lib/orders/use-order-detail";
+import { useSubmission } from "@/lib/orders/use-submission";
+import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<Record<"date" | "amount" | "checklist" | "note", string>>;
 
+type FormState = {
+  date: string;
+  amount: string;
+  note: string;
+  checklist: [boolean, boolean, boolean];
+};
+
+const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
+  disbursement_date: "date",
+  disbursement_amount: "amount",
+  disbursement_note: "note",
+};
+
+function initialForm(order: Order): FormState {
+  const approved = order.approvedAmount ?? order.approval?.amount ?? 0;
+  return {
+    date: order.disbursement?.date ?? todayISO(),
+    amount: String(order.disbursement?.amount ?? approved),
+    note: order.disbursement?.note ?? "",
+    checklist: order.disbursement?.checklist ?? [false, false, false],
+  };
+}
+
 export function DisbursementScreen({ orderKey }: { orderKey: string }) {
-  const { getOrder, recordDisbursement } = useOrderStore();
-  const order = getOrder(orderKey);
+  const { status, order, error, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
-
-  const approved = order?.approvedAmount ?? order?.approval?.amount ?? 0;
-  const [date, setDate] = useState(order?.disbursement?.date ?? "");
-  const [amount, setAmount] = useState(String(order?.disbursement?.amount ?? approved));
-  const [note, setNote] = useState(order?.disbursement?.note ?? "");
-  const [checklist, setChecklist] = useState<[boolean, boolean, boolean]>(order?.disbursement?.checklist ?? [false, false, false]);
+  const { submitting, error: submitError, run } = useSubmission();
+  const [draft, setDraft] = useState<{ key: string; form: FormState } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitted, setSubmitted] = useState(false);
 
-  /* eslint-disable react-hooks/set-state-in-effect -- 订单异步加载后回填表单，属于外部数据同步 */
-  useEffect(() => {
-    if (!order) return;
-    setDate(order.disbursement?.date ?? todayISO());
-    setAmount(String(order.disbursement?.amount ?? order.approvedAmount ?? order.approval?.amount ?? 0));
-    setNote(order.disbursement?.note ?? "");
-    setChecklist(order.disbursement?.checklist ?? [false, false, false]);
-    // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id, order?.stage]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  if (!order) {
+  if (status !== "ready" || !order) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
-        <p className="text-sm font-semibold text-foreground">未找到该订单</p>
-        <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
-          返回订单名册
-        </Link>
-      </div>
+      <OrderLoadState
+        status={status === "ready" ? "not_found" : status}
+        error={error}
+        onRetry={() => void refresh()}
+        backHref="/orders"
+      />
     );
   }
 
-  if (!order.orderNo || !order.approval) {
+  const approved = order.approvedAmount ?? order.approval?.amount ?? 0;
+  const canDisburse = canPerform(order, "disburse");
+  const approvedResult = order.approvalResult === "approved";
+  const pendingReassignment = hasPendingReassignment(order);
+  const disbursed = order.stage === "disbursed" || order.stage === "done";
+  const condition = order.approval?.condition;
+  const approvalDate = order.approval?.date ?? "";
+  const financeNo = order.financeOrderNo ?? "—";
+  const orderId = order.id;
+  const confirm = order.businessConfirm ?? "pending";
+  const confirmInfo = CONFIRM_LABELS[confirm];
+
+  if (!order.orderNo || !approvedResult) {
     return (
       <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">尚无审批通过记录</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">请先登记贷款合同审批通过结果，再登记银行放款。</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {order.approvalResult === "rejected"
+            ? "当前审批结果为未通过；请先重新登记为审批通过，再登记银行放款。"
+            : "请先登记贷款合同审批通过结果，再登记银行放款。"}
+        </p>
         <Link
           href={order.orderNo ? `/orders/${order.key}/approval` : `/orders/${order.key}/sign-confirm`}
           className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline"
@@ -76,38 +102,60 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     );
   }
 
-  const amountValue = Number(amount) || 0;
+  const form = draft && draft.key === order.key ? draft.form : initialForm(order);
+  const patch = (next: Partial<FormState>) =>
+    setDraft({ key: order.key, form: { ...form, ...next } });
+
+  const amountValue = Number(form.amount) || 0;
   const diff = amountValue - approved;
   const mismatch = amountValue > 0 && Math.abs(diff) > 0.009;
-  const confirm = order.businessConfirm ?? "pending";
-  const confirmInfo = CONFIRM_LABELS[confirm];
-  const condition = order.approval.condition;
-  const approvalDate = order.approval.date;
-  const financeNo = order.financeOrderNo ?? "—";
-  const orderKeyValue = order.key;
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!date) next.date = "请选择放款日期";
-    else if (date > todayISO()) next.date = "放款日期不得晚于今天";
-    else if (approvalDate && date < approvalDate) next.date = "放款日期不得早于审批通过日期";
-    if (!amount || amountValue <= 0) next.amount = "放款金额必须大于 0";
-    if (!mismatch && !checklist.every(Boolean)) next.checklist = "请完成全部核对项后再提交";
-    if (mismatch && !note.trim()) next.note = "放款金额与审批金额不一致时，备注必填";
+    if (!form.date) next.date = "请选择放款日期";
+    else if (form.date > todayISO()) next.date = "放款日期不得晚于今天";
+    else if (approvalDate && form.date < approvalDate) next.date = "放款日期不得早于审批通过日期";
+    if (!form.amount || amountValue <= 0) next.amount = "放款金额必须大于 0";
+    if (!mismatch && !form.checklist.every(Boolean)) next.checklist = "请完成全部核对项后再提交";
+    if (mismatch && !form.note.trim()) next.note = "放款金额与审批金额不一致时，备注必填";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
   async function submit() {
     if (!validate()) return;
-    try {
-      await recordDisbursement(orderKeyValue, amountValue, note, date);
-      setSubmitted(true);
+    const payload: ApiOrderDisbursement = {
+      disbursement_date: form.date,
+      disbursement_amount: toYuan(amountValue),
+      disbursement_note: form.note || null,
+    };
+    const result = await run(() =>
+      orderId ? disbursementRequest(orderId, payload) : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
+    );
+    if (result.ok) {
+      await refresh();
       toast({ title: "放款已登记", description: "销售端与财务已同步，订单进入已放款状态。" });
-    } catch (cause) {
-      toast({ title: "登记失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+      return;
+    }
+    if (result.reason === "busy") return;
+    if (result.fieldErrors) {
+      const mapped: FieldErrors = {};
+      for (const [field, message] of Object.entries(result.fieldErrors)) {
+        const local = SERVER_FIELDS[field];
+        if (local) mapped[local] = message;
+      }
+      setErrors(mapped);
     }
   }
+
+  const locked = !canDisburse && !disbursed;
+  const readonlyNotice = disbursed
+    ? "放款结果已登记，本页只读；如需核对凭证请回到订单详情查看附件。"
+    : pendingReassignment
+      ? "存在待审批的改派申请：改派结果确认前不能登记放款。"
+      : orderPhase(order) === "cancelled"
+        ? "订单已取消，不能登记放款。"
+        : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -116,8 +164,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
         title="登记放款"
         badges={
           <>
-            <Pill tone="violet">贷款合同审批通过</Pill>
-            <Pill tone={submitted ? "green" : "amber"}>{submitted ? "已放款 · 待归档" : "待登记放款"}</Pill>
+            <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
+            <Pill tone={disbursed ? "green" : "amber"}>{disbursed ? "已放款 · 待归档" : "待登记放款"}</Pill>
             <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
@@ -138,28 +186,33 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           { label: "报单", hint: "预约已提交", state: "done" },
           { label: "派单", hint: "机构已分配", state: "done" },
           { label: "签单确认", hint: "订单已成立", state: "done" },
-          { label: "贷款合同审批", hint: "审批已登记", state: "done" },
-          { label: "放款", hint: submitted ? "已登记" : "登记中", state: submitted ? "done" : "on" },
-          { label: "完结归档", hint: confirm === "confirmed" ? "待归档" : "待业务确认", state: "todo" },
+          { label: "贷款合同审批", hint: "审批已通过", state: "done" },
+          {
+            label: "放款",
+            hint: disbursed ? "已放款" : pendingReassignment ? "改派审批中" : "登记中",
+            state: disbursed ? "done" : canDisburse ? "on" : "todo",
+          },
+          {
+            label: "完结归档",
+            hint: order.stage === "done" ? "已归档" : confirm === "confirmed" ? "可完结" : "待业务确认",
+            state: order.stage === "done" ? "done" : "todo",
+          },
         ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          {submitted ? (
+          {disbursed ? (
             <SuccessBanner
               title="放款已登记 · 订单进入已放款"
               description={
                 <>
-                  ¥{formatWan(amountValue)} 万已于 {date} 登记；销售端与财务已同步。
+                  ¥{formatWan(order.disbursement?.amount ?? amountValue)} 万已于 {order.disbursement?.date ?? form.date} 登记；销售端与财务已同步。
                   业务确认仍为<strong className="font-semibold">{confirmInfo}</strong>
                   {confirm === "pending" ? "，不阻塞放款，但会锁定归档、结算与绩效。" : "。"}
                 </>
               }
             >
-              <ActionButton variant="secondary" size="sm" onClick={() => setSubmitted(false)}>
-                更正登记
-              </ActionButton>
               <Link
                 href={`/sales/orders/${order.key}`}
                 className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
@@ -170,6 +223,14 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             </SuccessBanner>
           ) : null}
 
+          {readonlyNotice ? (
+            <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.55] text-muted-foreground">
+              {readonlyNotice}
+            </div>
+          ) : null}
+
+          {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
+
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={1} title="放款信息" hint="以银行回单为准" />
@@ -178,11 +239,12 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   <Input
                     id="disbursement-date"
                     type="date"
-                    value={date}
+                    value={form.date}
                     max={todayISO()}
-                    min={approvalDate ?? undefined}
+                    min={approvalDate || undefined}
+                    disabled={locked}
                     onChange={(event) => {
-                      setDate(event.target.value);
+                      patch({ date: event.target.value });
                       setErrors((current) => ({ ...current, date: undefined }));
                     }}
                     aria-invalid={Boolean(errors.date)}
@@ -208,9 +270,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                     type="number"
                     min={0}
                     step={1}
-                    value={amount}
+                    value={form.amount}
+                    disabled={locked}
                     onChange={(event) => {
-                      setAmount(event.target.value);
+                      patch({ amount: event.target.value });
                       setErrors((current) => ({ ...current, amount: undefined, note: undefined }));
                     }}
                     aria-label="实际放款金额（万元）"
@@ -251,21 +314,23 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               <SectionTitle index={2} title="放款核对" hint="逐项确认后才能提交" />
               <div className="space-y-2">
                 <CheckRow
-                  checked={checklist[0]}
-                  onChange={(checked) => setChecklist([checked, checklist[1], checklist[2]])}
+                  checked={form.checklist[0]}
+                  disabled={locked}
+                  onChange={(checked) => patch({ checklist: [checked, form.checklist[1], form.checklist[2]] })}
                   label="已收到银行放款回单"
                   hint="回单金额、日期与本次登记一致"
                 />
                 <CheckRow
-                  checked={checklist[1]}
-                  onChange={(checked) => setChecklist([checklist[0], checked, checklist[2]])}
+                  checked={form.checklist[1]}
+                  disabled={locked}
+                  onChange={(checked) => patch({ checklist: [form.checklist[0], checked, form.checklist[2]] })}
                   label="收件收据编号已核验"
                   hint="与放款条件对应的材料"
                 />
                 <CheckRow
-                  checked={mismatch ? false : checklist[2]}
-                  disabled={mismatch}
-                  onChange={(checked) => setChecklist([checklist[0], checklist[1], checked])}
+                  checked={mismatch ? false : form.checklist[2]}
+                  disabled={mismatch || locked}
+                  onChange={(checked) => patch({ checklist: [form.checklist[0], form.checklist[1], checked] })}
                   label="放款金额已与审批金额核对"
                   hint={mismatch ? "不一致 · 待人工复核，本次提交将记录异常" : "金额一致"}
                   tone={mismatch ? "error" : "default"}
@@ -283,15 +348,16 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 htmlFor="disbursement-note"
                 required={mismatch}
                 error={errors.note}
-                description={`最多 200 字 · ${note.length}/200`}
+                description={`最多 200 字 · ${form.note.length}/200`}
               >
                 <Textarea
                   id="disbursement-note"
                   maxLength={200}
                   rows={3}
-                  value={note}
+                  value={form.note}
+                  disabled={locked}
                   onChange={(event) => {
-                    setNote(event.target.value);
+                    patch({ note: event.target.value });
                     setErrors((current) => ({ ...current, note: undefined }));
                   }}
                   placeholder={mismatch ? "必填：请说明放款金额与审批金额不一致的原因。" : "记录放款到账情况、凭证编号或与销售的沟通结论。"}
@@ -303,26 +369,28 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
             <p className="text-[10px] text-muted-foreground">
-              提交后订单进入<strong className="font-semibold text-foreground">已放款</strong>，并同步销售端与财务。
-            </p>
-            <div className="flex gap-2">
-              {submitted ? (
-                <>
-                  <ActionButton variant="secondary" onClick={() => setSubmitted(false)}>
-                    更正登记
-                  </ActionButton>
-                  <Link
-                    href={`/sales/orders/${order.key}`}
-                    className="inline-flex h-9 items-center rounded-[6px] bg-primary px-3.5 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
-                  >
-                    查看业务确认
-                  </Link>
-                </>
+              {disbursed ? (
+                "放款已登记，页面内容只读。"
+              ) : pendingReassignment ? (
+                "改派审批中：结果确认前不能登记放款。"
+              ) : locked ? (
+                "当前订单不可登记放款。"
               ) : (
                 <>
-                  <ActionButton onClick={submit}>提交放款登记</ActionButton>
+                  提交后订单进入<strong className="font-semibold text-foreground">已放款</strong>，并同步销售端与财务。
                 </>
               )}
+            </p>
+            <div className="flex gap-2">
+              <Link
+                href={`/orders/${order.key}`}
+                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              >
+                返回详情
+              </Link>
+              <ActionButton onClick={submit} disabled={locked || submitting}>
+                {submitting ? "提交中…" : disbursed ? "已登记" : "提交放款登记"}
+              </ActionButton>
             </div>
           </div>
         </div>
@@ -341,7 +409,11 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 <span className="font-mono">{financeNo}</span>
               </KV>
               <KV label="放款状态">
-                {submitted ? <span className="text-[#016630]">已登记 · {date}</span> : <span className="text-[#8a5300]">未登记</span>}
+                {disbursed ? (
+                  <span className="text-[#016630]">已登记 · {order.disbursement?.date ?? "—"}</span>
+                ) : (
+                  <span className="text-[#8a5300]">{pendingReassignment ? "改派审批中" : "未登记"}</span>
+                )}
               </KV>
             </div>
           </RailCard>
@@ -359,7 +431,6 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 ? "销售已确认，归档、结算与绩效已解锁。"
                 : "未确认不阻塞放款，但会锁定归档、结算与绩效；可提醒销售复核。"}
             </p>
-
           </RailCard>
 
           <RailCard title="提交后影响">
@@ -388,6 +459,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               <li>· 放款日期不得晚于今天，不得早于审批通过日期。</li>
               <li>· 金额以银行回单为准，精确到元，页面以万元展示。</li>
               <li>· 收件收据放款必须在放款前核验收件编号。</li>
+              <li>· 待审批的改派申请会阻塞放款登记；改派通过后需重新签单确认。</li>
             </ul>
           </RailCard>
 

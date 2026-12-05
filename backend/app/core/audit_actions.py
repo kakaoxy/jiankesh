@@ -36,6 +36,8 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
         label="销售业务确认", sensitive=False, module="按揭订单"
     ),
     "order.disbursement": AuditActionMeta(label="放款登记", sensitive=False, module="按揭订单"),
+    "order.cancel": AuditActionMeta(label="取消订单", sensitive=False, module="按揭订单"),
+    "order.complete": AuditActionMeta(label="完结订单", sensitive=False, module="按揭订单"),
     "order.reassign.request": AuditActionMeta(label="提请改派", sensitive=True, module="按揭订单"),
     "order.reassign.review": AuditActionMeta(label="审批改派", sensitive=True, module="按揭订单"),
     "order.attachment.upload": AuditActionMeta(

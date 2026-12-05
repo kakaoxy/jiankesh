@@ -2,11 +2,14 @@
 
 import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
-import type { Order, OrderStage, TimelineItem } from "./types";
+import type { ApprovalResult, Order, OrderStage, TimelineItem } from "./types";
+import type { OrderListQueryInput } from "./list-query";
 
 export type ApiOrder = components["schemas"]["OrderResponse"];
 export type ApiOrderList = components["schemas"]["OrderListResponse"];
+export type ApiOrderStats = components["schemas"]["OrderStatsResponse"];
 export type ApiOrderCreate = components["schemas"]["OrderCreate"];
+export type ApiOrderCancel = components["schemas"]["OrderCancelRequest"];
 export type ApiOrderDispatch = components["schemas"]["OrderDispatch"];
 export type ApiOrderSignConfirm = components["schemas"]["OrderSignConfirm"];
 export type ApiOrderApproval = components["schemas"]["OrderApproval"];
@@ -15,6 +18,17 @@ export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfir
 export type OrderListQuery = NonNullable<
   operations["list_orders_api_v1_orders_get"]["parameters"]["query"]
 >;
+
+function policySnapshotLabel(
+  value: Record<string, unknown> | null | undefined,
+): string | undefined {
+  if (!value) return undefined;
+  const version = value.version_no;
+  if (typeof version !== "number" && typeof version !== "string") return undefined;
+  const from = value.effective_from;
+  const month = typeof from === "string" ? from.slice(0, 7) : "";
+  return month ? `${month} · V${version}` : `V${version}`;
+}
 
 function toWan(value: string | number | null | undefined): number {
   if (value === null || value === undefined || value === "") return 0;
@@ -49,6 +63,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     at: shortTime(event.created_at),
   }));
   const stage = api.stage as OrderStage;
+  const approvalResult = (api.approval_result ?? "pending") as ApprovalResult;
   return {
     id: api.id,
     bankBranchId: api.bank_branch_id ?? undefined,
@@ -68,6 +83,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     owner: api.follow_up_name ?? "",
     stage,
     businessConfirm: api.business_confirm,
+    approvalResult,
     loanMethod: api.loan_method ?? undefined,
     loanCount: api.loan_count ?? undefined,
     contractAmount: toWan(api.contract_amount),
@@ -87,6 +103,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     officer: api.officer_name ?? undefined,
     officerPhone: api.officer_phone ?? undefined,
     salesPolicy: api.sales_policy ?? undefined,
+    policySnapshot: policySnapshotLabel(api.policy_snapshot),
     receiver: api.receiver_name ?? undefined,
     supervision: api.supervision ?? "暂不确定",
     agency: api.supervision_agency_name ?? api.supervision_agency ?? undefined,
@@ -103,14 +120,17 @@ export function mapApiOrder(api: ApiOrder): Order {
     })),
     updatedAt: shortTime(api.updated_at) || "—",
     createdAt: shortTime(api.created_at) || "—",
+    completedAt: shortTime(api.completed_at) || undefined,
+    cancelledAt: shortTime(api.cancelled_at) || undefined,
     cancelReason: api.cancel_reason ?? undefined,
-    approval: api.approval_date || api.approval_result !== "pending" ? {
+    approval: api.approval_date || approvalResult !== "pending" ? {
       date: api.approval_date ?? "",
       bank: api.approval_bank_name ?? "",
       amount: toWan(api.approval_amount),
       condition: api.disbursement_condition ?? undefined,
       note: api.approval_note ?? "",
-      passed: api.approval_result === "approved",
+      passed: approvalResult === "approved",
+      result: approvalResult,
     } : undefined,
     disbursement: api.disbursement_date || api.disbursement_amount ? {
       date: api.disbursement_date ?? "",
@@ -132,7 +152,7 @@ export function mapApiOrder(api: ApiOrder): Order {
   };
 }
 
-function query(params: OrderListQuery = {}): string {
+function query(params: OrderListQueryInput = {}): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (value === null || value === undefined || value === "") continue;
@@ -142,8 +162,20 @@ function query(params: OrderListQuery = {}): string {
   return text ? `?${text}` : "";
 }
 
-export async function fetchOrders(params: OrderListQuery = {}): Promise<ApiOrderList> {
+export async function fetchOrders(params: OrderListQueryInput = {}): Promise<ApiOrderList> {
   return apiFetch<ApiOrderList>(`/orders${query(params)}`);
+}
+
+export async function fetchOrderStats(scope?: "sales"): Promise<ApiOrderStats> {
+  return apiFetch<ApiOrderStats>(`/orders/stats${query(scope ? { scope } : {})}`);
+}
+
+export function cancelOrder(id: number, reason: string): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/cancel`, { method: "POST", body: { reason } });
+}
+
+export function completeOrder(id: number): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${id}/complete`, { method: "POST" });
 }
 
 export async function fetchOrder(key: string): Promise<ApiOrder> {

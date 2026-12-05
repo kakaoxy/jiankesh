@@ -19,35 +19,45 @@ import { cn } from "@/lib/utils";
 import { bankName, CONFIRM_LABELS, CONFIRM_TONES, formatWan } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
-import { useOrderStore } from "@/lib/orders/store";
+import { OrderLoadState, Pill } from "@/components/custom/orders/order-ui";
+import { businessConfirmRequest } from "@/lib/orders/api";
+import { canPerform, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { useOrderDetail } from "@/lib/orders/use-order-detail";
+import { useSubmission } from "@/lib/orders/use-submission";
 import type { BusinessConfirmStatus } from "@/lib/orders/types";
 
 
 export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
-  const { getOrder, setBusinessConfirm } = useOrderStore("sales");
-  const order = getOrder(orderKey);
+  const { status: loadStatus, order, error, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
+  const { submitting, error: submitError, run } = useSubmission();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState("");
 
-  if (!order) {
+  if (loadStatus !== "ready" || !order) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
-        <p className="text-sm font-semibold text-foreground">未找到该订单</p>
-        <Link href="/sales/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
-          返回我的订单
-        </Link>
-      </div>
+      <OrderLoadState
+        status={loadStatus === "ready" ? "not_found" : loadStatus}
+        error={error}
+        onRetry={() => void refresh()}
+        backHref="/sales/orders"
+        backLabel="返回我的订单"
+        loadingLabel="正在加载业务确认信息…"
+      />
     );
   }
 
-  if (!order.orderNo || !order.approval) {
+  if (!order.orderNo || order.approvalResult !== "approved" || !order.approval) {
     return (
       <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">暂无待复核的业务确认</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">贷款合同审批通过后，这里会显示银行批复金额、放款条件与成本，供您确认。</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {order.approvalResult === "rejected"
+            ? "当前审批结果为未通过，需跟单人重新登记为审批通过后才能复核业务确认。"
+            : "贷款合同审批通过后，这里会显示银行批复金额、放款条件与成本，供您确认。"}
+        </p>
         <Link href="/sales/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
           返回我的订单
         </Link>
@@ -56,22 +66,28 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   }
 
   const status: BusinessConfirmStatus = order.businessConfirm ?? "pending";
+  const orderId = order.id;
+  const canConfirm = canPerform(order, "business_confirm");
   const approved = order.approvedAmount ?? order.approval.amount;
   const condition = order.approval.condition ?? "—";
   const cost = order.costAmount ?? 0;
   const financeNo = order.financeOrderNo ?? "—";
   const rebate = Math.round(approved * 10000 * 0.001);
-  const orderKeyValue = order.key;
   const disbursementLabel = order.stage === "disbursed" || order.stage === "done" ? "已放款" : "放款待登记";
 
   async function confirm() {
-    try {
-      await setBusinessConfirm(orderKeyValue, "confirmed");
+    const result = await run(() =>
+      orderId
+        ? businessConfirmRequest(orderId, { result: "confirmed" })
+        : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
+    );
+    if (result.ok) {
       setConfirmOpen(false);
+      await refresh();
       toast({ title: "业务确认已确认", description: "归档、结算与绩效已解锁；订单状态保持已放款/审批通过。" });
-    } catch (cause) {
-      toast({ title: "确认失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+      return;
     }
+    if (result.reason === "busy") return;
   }
 
   async function reject() {
@@ -79,13 +95,32 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
       setRejectError("请填写驳回原因");
       return;
     }
-    try {
-      await setBusinessConfirm(orderKeyValue, "rejected", rejectReason.trim());
+    const result = await run(() =>
+      orderId
+        ? businessConfirmRequest(orderId, { result: "rejected", reason: rejectReason.trim() })
+        : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
+    );
+    if (result.ok) {
       setRejectOpen(false);
       setRejectError("");
+      await refresh();
       toast({ title: "业务确认已驳回", description: "订单不会取消，放款登记不受影响；请跟单人修正后重新提交。" });
-    } catch (cause) {
-      toast({ title: "驳回失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
+      return;
+    }
+    if (result.reason === "busy") return;
+    const reasonError = result.fieldErrors?.reason;
+    if (reasonError) setRejectError(reasonError);
+  }
+
+  async function revoke() {
+    const result = await run(() =>
+      orderId
+        ? businessConfirmRequest(orderId, { result: "pending" })
+        : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
+    );
+    if (result.ok) {
+      await refresh();
+      toast({ title: "已撤销驳回", description: "业务确认回到待复核状态。" });
     }
   }
 
@@ -104,7 +139,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
             <p className="text-[9px] font-semibold tracking-[0.18em] text-primary-text uppercase">BUSINESS CONFIRM · 业务确认</p>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
               <h1 className="font-mono text-[25px] leading-none font-semibold tracking-[-0.02em] text-foreground">{order.orderNo}</h1>
-              <span className="inline-flex h-[21px] items-center rounded-full bg-[#f3ecff] px-2 text-[9px] font-medium text-[#6b21a8]">贷款合同审批通过</span>
+              <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
               <span
                 className={cn(
                   "inline-flex h-[21px] items-center gap-1 rounded-full px-2 text-[9px] font-medium",
@@ -134,7 +169,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            {status === "pending" ? (
+            {status === "pending" && canConfirm ? (
               <ActionButton onClick={() => setConfirmOpen(true)}>确认无误</ActionButton>
             ) : null}
           </div>
@@ -225,7 +260,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 <span>成本 {formatWan(cost)} 元</span>
               </p>
               <div className="flex gap-2">
-                {status === "pending" ? (
+                {status === "pending" && canConfirm ? (
                   <>
                     <button
                       type="button"
@@ -245,18 +280,11 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 ) : status === "rejected" ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      void setBusinessConfirm(orderKeyValue, "pending")
-                        .then(() => {
-                          toast({ title: "已撤销驳回", description: "业务确认回到待复核状态。" });
-                        })
-                        .catch((cause) => {
-                          toast({ title: "撤销失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
-                        });
-                    }}
-                    className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                    onClick={() => void revoke()}
+                    disabled={submitting}
+                    className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    撤销驳回
+                    {submitting ? "撤销中…" : "撤销驳回"}
                   </button>
                 ) : (
                   <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-[#e7f8ec] px-2.5 text-[10px] font-semibold text-[#016630]">
@@ -284,7 +312,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                   { label: "首付", value: `${formatWan(order.contractAmount - order.amount)} 万 · ${(((order.contractAmount - order.amount) / order.contractAmount) * 100).toFixed(1)}%` },
-                  { label: "当前状态", value: status === "rejected" ? "业务确认已驳回" : status === "confirmed" ? "业务确认已确认" : "贷款合同审批通过" },
+                  { label: "当前状态", value: phaseLabel(order) },
                   { label: "物业地址", value: order.address ?? "未提供", full: true },
                 ]}
               />
@@ -411,6 +439,8 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
         setRejectReason={setRejectReason}
         rejectError={rejectError}
         setRejectError={setRejectError}
+        submitting={submitting}
+        submitError={submitError}
       />
     </div>
   );
