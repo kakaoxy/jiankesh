@@ -238,6 +238,11 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
   .form-foot .actions .btn{flex:1;justify-content:center}
   h1{font-size:22px}
 }
+/* 监管情况 · 全流程统一分段控件（报单 / 派单 / 签单确认共用） */
+.suptabs{display:flex;width:100%;max-width:400px;height:36px;border:1px solid #d9d3cc;border-radius:7px;padding:2px;background:#f7f4f1;gap:2px}
+.suptab{flex:1;border:0;background:transparent;border-radius:5px;font:inherit;font-size:10px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 4px}
+.suptab:hover{color:var(--ink)}
+.suptab.on{background:#fff;color:var(--red-text);font-weight:650;box-shadow:0 0 0 1px var(--red-border)}
 </style>
 </helmet>
 <div class="page">
@@ -456,14 +461,17 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           </section>
 
           <section class="sec">
-            <div class="sec-h"><span class="idx">4</span>监管情况 <span class="req" style="color:#cc0000;font-size:10px">*</span></div>
-            <div class="segs" role="radiogroup" aria-label="监管情况">
-              <sc-for list="{{ superviseOptions }}" as="s" hint-placeholder-count="3">
-                <button type="button" class="{{ s.cls }}" role="radio" aria-checked="{{ s.checked }}" onClick="{{ s.on }}">{{ s.label }}</button>
-              </sc-for>
-            </div>
-            <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
-              <div class="grid2">
+            <div class="sec-h"><span class="idx">4</span>监管信息</div>
+            <div class="grid2">
+              <div class="field">
+                <span class="label">监管情况 <span class="req">*</span></span>
+                <div class="suptabs" role="radiogroup" aria-label="监管情况">
+                  <sc-for list="{{ superviseOptions }}" as="s" hint-placeholder-count="3">
+                    <button type="button" class="{{ s.cls }}" role="radio" aria-checked="{{ s.checked }}" onClick="{{ s.on }}">{{ s.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
                 <div class="field">
                   <label class="label" for="inst">监管机构 <span class="req">*</span></label>
                   <div class="selectwrap">
@@ -476,13 +484,15 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
                   </div>
                   <sc-if value="{{ errInst }}" hint-placeholder-val="{{ false }}"><span class="errmsg">{{ errInst }}</span></sc-if>
                 </div>
-                <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
-                  <div class="field">
-                    <label class="label" for="otherName">机构名称 <span class="req">*</span></label>
-                    <input class="input {{ otherCls }}" id="otherName" type="text" value="{{ otherName }}" onChange="{{ onOtherName }}" placeholder="填写监管机构全称">
-                  </div>
-                </sc-if>
-              </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
+              <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+                <div class="field">
+                  <label class="label" for="otherName">机构名称 <span class="req">*</span></label>
+                  <input class="input {{ otherCls }}" id="otherName" type="text" value="{{ otherName }}" onChange="{{ onOtherName }}" placeholder="填写监管机构全称">
+                </div>
+              </sc-if>
               <span class="hint">监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。</span>
             </sc-if>
             <sc-if value="{{ noSupervise }}" hint-placeholder-val="{{ false }}">
@@ -681,7 +691,7 @@ class Component extends DCLogic {
     ].map(o => ({
       label: o.label,
       on: o.on,
-      cls: 'seg' + (st.supervise === o.v ? ' on' : ''),
+      cls: 'suptab' + (st.supervise === o.v ? ' on' : ''),
       checked: st.supervise === o.v ? 'true' : 'false'
     }));
 

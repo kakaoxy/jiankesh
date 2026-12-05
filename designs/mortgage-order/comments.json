@@ -280,6 +280,206 @@
         "via": "wait",
         "repliedAt": "2026-12-05T04:19:38.280Z"
       }
+    },
+    {
+      "id": "c_0907f4d636",
+      "anchor": "#dc-root > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > section:nth-of-type(1) > dct:nth-of-type(195) > dce223de3232c1a32023751:nth-of-type(1)",
+      "label": "登记放款 · 金额核对 › shape \"900 890 880\"",
+      "detail": "Disbursement.dc.html: #194:1/1/1/2/0/0/0/4/1 shape \"900 890 880\"",
+      "location": {
+        "file": "project/Disbursement.dc.html",
+        "board": "Disbursement.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T05:01:44.618Z",
+      "updatedAt": "2026-12-05T05:03:20.003Z",
+      "messages": [
+        {
+          "id": "m_74d3d4652e",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "不需要这些备选项",
+          "at": "2026-12-05T05:01:44.618Z"
+        },
+        {
+          "id": "m_c5564c7f39",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已移除 900 / 890 / 880 的快捷金额按钮，放款金额只保留手工输入；金额差异提示与备注校验保持原逻辑。",
+          "at": "2026-12-05T05:03:20.003Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T05:01:44.618Z",
+        "deliveredAt": "2026-12-05T05:01:44.621Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T05:03:20.003Z"
+      }
+    },
+    {
+      "id": "c_9ff915a36a",
+      "anchor": "#dc-root > div:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(4) > dct:nth-of-type(309) > dce89ee9bfd090e17191547:nth-of-type(1)",
+      "label": "报单 · 预约签单 › shape \"4监管与备注 选填 监管情况 暂不确定 不监管 纯监管 带押过…\"",
+      "detail": "NewOrder.dc.html: #308:1/1/2/0/0/0/3 shape \"4监管与备注 选填 监管情况 暂不确定 不监管 纯监管 带押过户 监管机构 置…\"",
+      "location": {
+        "file": "project/NewOrder.dc.html",
+        "board": "NewOrder.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T05:07:29.454Z",
+      "updatedAt": "2026-12-05T05:09:14.051Z",
+      "messages": [
+        {
+          "id": "m_8f0c0ea53f",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "各个阶段都有监管情况的信息，应该使用统一样式的组件，避免重复开发",
+          "at": "2026-12-05T05:07:29.454Z"
+        },
+        {
+          "id": "m_db56d69e26",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "监管情况已抽成统一组件 project/styles/suptabs.css（.suptabs / .suptab），报单、派单、签单确认三处共用同一结构、尺寸与选中态；差异只在选项：报单保留「暂不确定」，派单和签单确认必须三选一。后续新增阶段直接复用该类即可，不再各写一套。",
+          "at": "2026-12-05T05:09:14.051Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T05:07:29.454Z",
+        "deliveredAt": "2026-12-05T05:07:29.456Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T05:09:14.051Z"
+      }
+    },
+    {
+      "id": "c_ff288b9f2a",
+      "anchor": "#dc-root > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > section:nth-of-type(2) > dct:nth-of-type(261) > dce9d414f16a5a856532517:nth-of-type(1)",
+      "label": "派单 · 分配签单机构 › shape \"监管情况 * 不监管 纯监管 带押过户 签单确认时仍需再次确认…\"",
+      "detail": "Dispatch.dc.html: #260:1/1/1/2/0/2/6 shape \"监管情况 * 不监管 纯监管 带押过户 签单确认时仍需再次确认；如选监管，将在…\"",
+      "location": {
+        "file": "project/Dispatch.dc.html",
+        "board": "Dispatch.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T05:10:18.922Z",
+      "updatedAt": "2026-12-05T05:12:58.391Z",
+      "messages": [
+        {
+          "id": "m_4f512c4dc7",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "应该跟报单里面的监管情况使用同一个组件",
+          "at": "2026-12-05T05:10:18.922Z"
+        },
+        {
+          "id": "m_7bdbc23758",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已统一：派单的监管情况与报单使用同一个 suptabs 分段组件——同高 36、同圆角 7、同底色与选中态（红字 + 白底 + 红边），宽度都收敛到 400px，不再拉满。派单保留 3 个必选项（不监管/纯监管/带押过户），报单多一个「暂不确定」，是因为报单阶段允许先留空、到签单确认再定；组件结构与样式完全一致。",
+          "at": "2026-12-05T05:12:58.391Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T05:10:18.922Z",
+        "deliveredAt": "2026-12-05T05:10:18.925Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T05:12:58.391Z"
+      }
+    },
+    {
+      "id": "c_ec25e9ac06",
+      "anchor": "#dc-root > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(1) > section:nth-of-type(2) > dct:nth-of-type(264) > dce9d414f16a5a868880199:nth-of-type(1)",
+      "label": "派单 · 分配签单机构 › shape \"不监管 纯监管 带押过户\"",
+      "detail": "Dispatch.dc.html: #263:1/1/1/2/0/2/6/1 shape \"不监管 纯监管 带押过户\"",
+      "location": {
+        "file": "project/Dispatch.dc.html",
+        "board": "Dispatch.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T05:19:30.967Z",
+      "updatedAt": "2026-12-05T05:20:40.603Z",
+      "messages": [
+        {
+          "id": "m_92bdba87d7",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "报单的时候如果填了监管机构，这里就应该显示而不是需要等待签约环节再填写",
+          "at": "2026-12-05T05:19:30.967Z"
+        },
+        {
+          "id": "m_961c2d987a",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已调整：派单页现在直接显示报单已填的监管机构（置业担保），带「报单已填」标识且只读，不需要等到签约环节再补；把监管情况切到「不监管」时该行隐藏。右侧报单摘要也同步显示「纯监管 · 置业担保」。监管情况仍可在这里确认或调整，监管机构如与实际不符需退回报单人修改。",
+          "at": "2026-12-05T05:20:40.603Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T05:19:30.967Z",
+        "deliveredAt": "2026-12-05T05:19:30.970Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T05:20:40.603Z"
+      }
+    },
+    {
+      "id": "c_18ac49f5f8",
+      "anchor": "#dc-root > div:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(3) > div:nth-of-type(1) > section:nth-of-type(4) > dct:nth-of-type(261) > dce4770acf1173e42049536:nth-of-type(1)",
+      "label": "签单确认 · 生成订单编号 › shape \"{{ s.label }}\"",
+      "detail": "SignConfirm.dc.html: #260:1/1/1/3/0/4/1 shape \"{{ s.label }}\"",
+      "location": {
+        "file": "project/SignConfirm.dc.html",
+        "board": "SignConfirm.dc.html"
+      },
+      "status": "open",
+      "createdAt": "2026-12-05T05:21:21.875Z",
+      "updatedAt": "2026-12-05T05:22:00.854Z",
+      "messages": [
+        {
+          "id": "m_de4bb4fe54",
+          "author": {
+            "kind": "user",
+            "name": "bugco"
+          },
+          "text": "像报单页面的样式保持一致，监管机构与监管情况在同一行",
+          "at": "2026-12-05T05:21:21.875Z"
+        },
+        {
+          "id": "m_311e20373e",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已改成和报单页一致的布局：监管情况与监管机构并排在同一行（两列等宽），使用同一个 suptabs 组件；只有选择「其他机构」时，机构名称输入才在下方单独出现。区块标题同步改为「监管信息」，避免和字段标签重复。",
+          "at": "2026-12-05T05:22:00.854Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-05T05:21:21.875Z",
+        "deliveredAt": "2026-12-05T05:21:21.879Z",
+        "via": "wait",
+        "repliedAt": "2026-12-05T05:22:00.854Z"
+      }
     }
   ]
 }

@@ -125,10 +125,6 @@ h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em
 .money-wrap .cur{font-size:15px;color:var(--muted);flex:none}
 .money-wrap input{border:0;outline:0;font:inherit;font-size:22px;font-weight:650;letter-spacing:-.01em;width:100%;padding:0 7px;background:transparent;color:var(--ink);font-variant-numeric:tabular-nums}
 .money-wrap .unit{font-size:10px;color:var(--muted);flex:none}
-.quick{display:flex;gap:6px;flex-wrap:wrap}
-.qbtn{height:26px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:9.5px;color:#5f5851;cursor:pointer;font-variant-numeric:tabular-nums}
-.qbtn:hover{border-color:var(--red-border);color:var(--red-text)}
-.qbtn.on{border-color:var(--red-border);background:var(--red-soft);color:var(--red-text)}
 
 .compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fbf9f7}
 .cmp{padding:8px 12px;min-width:0}
@@ -412,11 +408,6 @@ h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em
                   <input id="payAmount" type="text" inputmode="decimal" value="{{ amount }}" aria-label="实际放款金额（万元）" onChange="{{ onAmount }}">
                   <span class="unit">万元</span>
                 </div>
-                <div class="quick" role="group" aria-label="快速填入">
-                  <button type="button" class="qbtn {{ q900Cls }}" onClick="{{ onQuick900 }}">900</button>
-                  <button type="button" class="qbtn {{ q890Cls }}" onClick="{{ onQuick890 }}">890</button>
-                  <button type="button" class="qbtn {{ q880Cls }}" onClick="{{ onQuick880 }}">880</button>
-                </div>
               </div>
               <sc-if value="{{ errors.amount }}" hint-placeholder-val="{{ false }}">
                 <span class="err">
@@ -626,9 +617,6 @@ class Component extends DCLogic {
     const dateCls = errors.date ? 'invalid' : '';
     const amountCls = errors.amount ? 'invalid' : '';
     const noteCls = errors.note ? 'invalid' : '';
-    const q900Cls = st.amount === '900' ? 'on' : '';
-    const q890Cls = st.amount === '890' ? 'on' : '';
-    const q880Cls = st.amount === '880' ? 'on' : '';
     const slipCls = st.slip ? 'on' : '';
     const slipState = st.slip ? 'ok' : 'bad';
     const slipText = st.slip ? '已确认' : '待确认';
@@ -665,9 +653,6 @@ class Component extends DCLogic {
       dateCls,
       amountCls,
       noteCls,
-      q900Cls,
-      q890Cls,
-      q880Cls,
       slipCls,
       slipState,
       slipText,
@@ -699,9 +684,6 @@ class Component extends DCLogic {
         });
       },
       onNote: (e) => this.setState({ note: e.target.value, errors: Object.assign({}, st.errors, { note: '' }) }),
-      onQuick900: () => this.setState({ amount: '900', errors: Object.assign({}, st.errors, { amount: '', note: '' }) }),
-      onQuick890: () => this.setState({ amount: '890', amountCheck: false, errors: Object.assign({}, st.errors, { amount: '', note: '' }) }),
-      onQuick880: () => this.setState({ amount: '880', amountCheck: false, errors: Object.assign({}, st.errors, { amount: '', note: '' }) }),
       onSlip: () => this.setState({ slip: !st.slip, errors: Object.assign({}, st.errors, { slip: '' }) }),
       onReceiptCheck: () => this.setState({ receipt: !st.receipt, errors: Object.assign({}, st.errors, { receipt: '' }) }),
       onAmountCheck: () => {

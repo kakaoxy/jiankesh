@@ -207,6 +207,11 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em
   .form-foot .spacer{display:none}
   .form-foot .btn{flex:1;justify-content:center}
 }
+/* 监管情况 · 全流程统一分段控件（报单 / 派单 / 签单确认共用） */
+.suptabs{display:flex;width:100%;max-width:400px;height:36px;border:1px solid #d9d3cc;border-radius:7px;padding:2px;background:#f7f4f1;gap:2px}
+.suptab{flex:1;border:0;background:transparent;border-radius:5px;font:inherit;font-size:10px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 4px}
+.suptab:hover{color:var(--ink)}
+.suptab.on{background:#fff;color:var(--red-text);font-weight:650;box-shadow:0 0 0 1px var(--red-border)}
 </style>
 </helmet>
 <div class="sales">
@@ -530,11 +535,11 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em
               <div class="form-grid">
                 <div class="field">
                   <span class="label">监管情况</span>
-                  <div class="seg" role="radiogroup" aria-label="监管情况">
-                    <button type="button" role="radio" aria-checked="{{ supUnknownAria }}" class="{{ supUnknownCls }}" onClick="{{ onSupUnknown }}">暂不确定</button>
-                    <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="{{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
-                    <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="{{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
-                    <button type="button" role="radio" aria-checked="{{ supTransferAria }}" class="{{ supTransferCls }}" onClick="{{ onSupTransfer }}">带押过户</button>
+                  <div class="suptabs" role="radiogroup" aria-label="监管情况">
+                    <button type="button" role="radio" aria-checked="{{ supUnknownAria }}" class="suptab {{ supUnknownCls }}" onClick="{{ onSupUnknown }}">暂不确定</button>
+                    <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="suptab {{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
+                    <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="suptab {{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
+                    <button type="button" role="radio" aria-checked="{{ supTransferAria }}" class="suptab {{ supTransferCls }}" onClick="{{ onSupTransfer }}">带押过户</button>
                   </div>
                 </div>
                 <sc-if value="{{ needsAgency }}" hint-placeholder-val="{{ false }}">

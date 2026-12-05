@@ -103,6 +103,10 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em
 .label .req{color:var(--red)}
 .label .opt{font-size:9px;color:var(--muted);font-weight:400}
 .hint{font-size:9.5px;color:var(--muted);line-height:1.5}
+.agency-locked{display:flex;align-items:center;gap:8px;margin-top:2px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#faf8f5;font-size:10px;max-width:400px}
+.agency-locked .al-label{color:var(--muted)}
+.agency-locked b{color:var(--ink);font-weight:600}
+.agency-locked .al-src{margin-left:auto;font-size:9px;color:#016630;background:#e9f8ef;border-radius:999px;padding:2px 6px;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .input{width:100%;height:34px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0 10px;font-size:11px;color:var(--ink);outline:none}
@@ -113,10 +117,6 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em
 .counter{align-self:flex-end;font-size:9px;color:var(--muted)}
 .selectwrap{position:relative;display:block}
 .selectwrap .ic{position:absolute;right:9px;top:9px;width:13px;height:13px;color:var(--muted);pointer-events:none}
-.seg{display:flex;gap:3px;background:#fff;border:1px solid #ddd7d0;border-radius:8px;padding:3px}
-.seg button{flex:1;height:28px;border:0;background:transparent;border-radius:6px;font:inherit;font-size:10.5px;font-weight:500;color:#6f6860;cursor:pointer;padding:0 8px;white-space:nowrap}
-.seg button:hover{background:#f7f2ec;color:var(--ink)}
-.seg button.on{background:var(--red);color:#fff;font-weight:650;box-shadow:0 1px 3px rgba(143,0,0,.22)}
 select.input{appearance:none;padding-right:28px;cursor:pointer}
 .field-row{display:grid;grid-template-columns:1fr 180px;gap:12px}
 
@@ -215,6 +215,11 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
   .form-foot .actions .btn{flex:1;justify-content:center}
   h1{font-size:22px}
 }
+/* 监管情况 · 全流程统一分段控件（报单 / 派单 / 签单确认共用） */
+.suptabs{display:flex;width:100%;max-width:400px;height:36px;border:1px solid #d9d3cc;border-radius:7px;padding:2px;background:#f7f4f1;gap:2px}
+.suptab{flex:1;border:0;background:transparent;border-radius:5px;font:inherit;font-size:10px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 4px}
+.suptab:hover{color:var(--ink)}
+.suptab.on{background:#fff;color:var(--red-text);font-weight:650;box-shadow:0 0 0 1px var(--red-border)}
 </style>
 </helmet>
 <div class="page">
@@ -365,7 +370,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
               <div class="sum-item"><span>预约签单</span><b>12-07 14:00</b></div>
               <div class="sum-item"><span>合同价</span><b>860 万</b></div>
               <div class="sum-item"><span>签单地址</span><b>静安区愚园路 68 弄</b></div>
-              <div class="sum-item"><span>监管情况</span><b>待确认 <span class="soft">（签单确认时必填）</span></b></div>
+              <div class="sum-item"><span>监管情况</span><b>{{ superviseSummary }}</b></div>
               <div class="summary-note">
                 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
                 报单基础信息不可在派单环节修改；如需更正，请退回报单人调整后重新提交。
@@ -466,12 +471,19 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
 
             <div class="field">
               <span class="label">监管情况 <span class="req">*</span></span>
-              <div class="seg" role="radiogroup" aria-label="监管情况">
-                <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="{{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
-                <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="{{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
-                <button type="button" role="radio" aria-checked="{{ supMortgageAria }}" class="{{ supMortgageCls }}" onClick="{{ onSupMortgage }}">带押过户</button>
+              <div class="suptabs" role="radiogroup" aria-label="监管情况">
+                <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="suptab {{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
+                <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="suptab {{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
+                <button type="button" role="radio" aria-checked="{{ supMortgageAria }}" class="suptab {{ supMortgageCls }}" onClick="{{ onSupMortgage }}">带押过户</button>
               </div>
-              <span class="hint">签单确认时仍需再次确认；如选监管，将在签约环节补充监管机构。</span>
+              <sc-if value="{{ hasAgency }}" hint-placeholder-val="{{ true }}">
+                <div class="agency-locked">
+                  <span class="al-label">监管机构</span>
+                  <b>{{ agency }}</b>
+                  <span class="al-src">报单已填</span>
+                </div>
+              </sc-if>
+              <span class="hint">监管机构来自报单信息，派单时无需重复填写；如需变更请与报单人确认，签单确认时仍需再次确认。</span>
             </div>
           </section>
 
@@ -629,7 +641,7 @@ class Component extends DCLogic {
     super(props);
     this.state = {
       org: 'citic', officer: 'wang', policy: 'std', owner: '顾清和',
-      supervise: 'none', receiver: '', note: '', orgQ: '', done: false, toast: ''
+      supervise: 'pure', agency: '置业担保', receiver: '', note: '', orgQ: '', done: false, toast: ''
     };
   }
 
@@ -697,6 +709,9 @@ class Component extends DCLogic {
       owner: st.owner,
       supervise: st.supervise,
       superviseText: SUPERVISE[st.supervise],
+      superviseSummary: SUPERVISE[st.supervise] + (st.supervise !== 'none' ? ' · ' + st.agency : ''),
+      agency: st.agency,
+      hasAgency: st.supervise !== 'none',
       supNoneCls,
       supPureCls,
       supMortgageCls,
