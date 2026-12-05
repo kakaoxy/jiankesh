@@ -215,9 +215,9 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
                 items={[
                   { label: "信贷员", value: order.officer ?? "周宁" },
                   { label: "信贷员电话", value: order.officerPhone ?? "021-5032 1188" },
-                  { label: "给销售政策", value: order.salesPolicy ?? "标准 0.10%" },
+                  { label: "给销售政策", value: order.salesPolicy ?? "待补充" },
                   { label: "跟单人", value: order.owner || "唐思远" },
-                  { label: "接待人", value: order.owner || "唐思远" },
+                  { label: "接待人", value: order.receiver || "不指定" },
                   { label: "派单时间", value: order.key === "JK202612004" ? "12-02 15:20" : order.updatedAt },
                 ]}
               />
@@ -321,7 +321,7 @@ export function OrderDetailScreen({ orderKey }: { orderKey: string }) {
               </KV>
               <KV label="财务状态">已生成 · 待回款</KV>
               <KV label="政策快照">2026-12 · V3</KV>
-              <KV label="给销售政策">{order.salesPolicy ?? "标准 0.10%"}</KV>
+              <KV label="给销售政策">{order.salesPolicy ?? "待补充"}</KV>
               <KV label="测算返点">{formatWan(Math.round(approved * 10))} 元</KV>
             </div>
             <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">按实际审批金额测算，最终以回款与归档结果结算。</p>

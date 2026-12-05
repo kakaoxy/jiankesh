@@ -332,7 +332,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
             </div>
             <div className="grid grid-cols-1 gap-3 border-t border-divider px-4 py-3 sm:grid-cols-3">
               <SalesInfo label="跟单人" value={order.owner} />
-              <SalesInfo label="接待人" value={order.owner} />
+              <SalesInfo label="接待人" value={order.receiver || "不指定"} />
               <SalesInfo label="分配状态" value="已分配 · 已签单" />
             </div>
             <p className="border-t border-divider px-4 py-2 text-[9px] text-muted-foreground">

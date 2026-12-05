@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2, CircleAlert , Phone, UserRound } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, CircleAlert, Phone, UserRound } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, SearchInput, Select, Textarea } from "@/components/custom/form-controls";
@@ -18,10 +18,11 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
-import { OWNERS, RECEIVERS, SALES_POLICIES } from "@/lib/orders/options";
+import { OWNERS, RECEIVERS } from "@/lib/orders/options";
 import { bankName, formatWan } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
-import type { SalesPolicy, Supervision } from "@/lib/orders/types";
+import type { Supervision } from "@/lib/orders/types";
+import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
 
 type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner", string>>;
 
@@ -49,11 +50,13 @@ export function DispatchScreen({
   branches,
   unassignedBanks = [],
   officersError = false,
+  currentUserName = "",
 }: {
   appointmentId: string;
   branches: DispatchBranch[];
   unassignedBanks?: DispatchUnassignedBank[];
   officersError?: boolean;
+  currentUserName?: string;
 }) {
   const { getOrder, dispatchOrder } = useOrderStore();
   const order = getOrder(appointmentId);
@@ -62,9 +65,12 @@ export function DispatchScreen({
   const [orgQuery, setOrgQuery] = useState("");
   const [orgId, setOrgId] = useState(branches[0]?.id ?? "");
   const [officerId, setOfficerId] = useState(branches[0]?.officers[0]?.id ?? "");
-  const [policy, setPolicy] = useState<SalesPolicy>("标准 0.12%");
-  const [owner, setOwner] = useState("顾清和");
-  const [receiver, setReceiver] = useState("沈嘉禾");
+  const [policySide, setPolicySide] = useState<"pub" | "pri">("pub");
+  const [policyState, setPolicyState] = useState<
+    { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
+  >({ status: "loading" });
+  const [owner, setOwner] = useState(currentUserName || OWNERS[0] || "");
+  const [receiver, setReceiver] = useState("不指定");
   const [supervision, setSupervision] = useState<Supervision>("纯监管");
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -72,6 +78,28 @@ export function DispatchScreen({
 
   const org = useMemo(() => branches.find((item) => item.id === orgId) ?? branches[0], [branches, orgId]);
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
+  const ownerOptions = currentUserName && !OWNERS.includes(currentUserName) ? [currentUserName, ...OWNERS] : OWNERS;
+  const policySignDate = order?.signDate || todayISO();
+
+  useEffect(() => {
+    if (!org || !order) return;
+    let cancelled = false;
+    resolvePolicy(Number(org.id), policySignDate, String(Math.round(order.amount * 10000)))
+      .then((data) => {
+        if (!cancelled) setPolicyState({ status: "ready", data });
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setPolicyState({
+            status: "error",
+            message: error instanceof Error ? error.message : "银行政策读取失败，请稍后重试。",
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [org, order, policySignDate]);
   const filteredOrgs = branches.filter((item) => {
     const keyword = orgQuery.trim().toLowerCase();
     if (!keyword) return true;
@@ -121,20 +149,43 @@ export function DispatchScreen({
   const orderKey = order.key;
   const orderAgency = order.agency;
 
+  const resolved = policyState.status === "ready" ? policyState.data : null;
+  const matched = resolved?.matched ?? null;
+  const matchedTier = resolved?.matched_tier ?? null;
+  const pubRate = matchedTier ? matchedTier.pub_rate : matched?.pub_rate ?? null;
+  const priRate = matchedTier ? matchedTier.pri_rate : matched?.pri_rate ?? null;
+  const selectedRate = policySide === "pub" ? pubRate : priRate;
+
+  let policyHint = "";
+  if (policyState.status === "loading") {
+    policyHint = "正在读取该机构在签单日期的基础政策…";
+  } else if (policyState.status === "error") {
+    policyHint = policyState.message;
+  } else if (!matched) {
+    policyHint = resolved?.message ?? "该机构在签单日期暂无可用的给销售政策。";
+  } else if (!pubRate && !priRate) {
+    policyHint = "该机构政策未配置对公/对私返点，暂不能派单。";
+  } else {
+    const tierText = matchedTier ? ` · 命中 ≥${formatWan(Number(matchedTier.min_amount) / 10000)} 万档` : " · 不分档";
+    policyHint = `V${matched.version_no} · 贷款 ${formatWan(order.amount)} 万${tierText}`;
+  }
+  const policyReady = policyState.status === "ready" && Boolean(matched) && Boolean(selectedRate);
+
   function selectOrg(next: DispatchBranch) {
     setOrgId(next.id);
     setOfficerId(next.officers[0]?.id ?? "");
-    setErrors((current) => ({ ...current, org: undefined, officer: undefined }));
+    setPolicyState({ status: "loading" });
+    setErrors((current) => ({ ...current, org: undefined, officer: undefined, policy: undefined }));
   }
 
   function submit() {
     const next: FieldErrors = {};
     if (!org) next.org = "请选择签单机构";
     if (!officer) next.officer = org.officers.length > 0 ? "请选择信贷员" : "该机构暂无在册信贷员，请先在信贷员名册新增";
-    if (!policy) next.policy = "请选择给销售政策";
+    if (!policyReady) next.policy = policyHint || "请选择有效的给销售政策";
     if (!owner) next.owner = "请选择跟单人";
     setErrors(next);
-    if (Object.keys(next).length > 0 || !org || !officer) return;
+    if (Object.keys(next).length > 0 || !org || !officer || !selectedRate) return;
 
     dispatchOrder(orderKey, {
       bankShort: org.shortName,
@@ -142,7 +193,7 @@ export function DispatchScreen({
       bankFull: org.fullName,
       officer: officer.name,
       officerPhone: officer.phone,
-      salesPolicy: policy,
+      salesPolicy: `${policySide === "pub" ? "对公" : "对私"} ${selectedRate}‰`,
       owner,
       receiver,
       supervision,
@@ -269,7 +320,7 @@ export function DispatchScreen({
                           <span>在册 {item.officers.length} 人</span>
                           <span>{item.region}</span>
                           <span className="text-primary-text">
-                            对公 {item.pubRate ? `${item.pubRate}‰` : "—"}
+                            对公 {item.pubRate ? `${item.pubRate}‰` : "—"} · 对私 {item.priRate ? `${item.priRate}‰` : "—"}
                           </span>
                         </span>
                       </span>
@@ -353,18 +404,54 @@ export function DispatchScreen({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Field label="给销售政策" htmlFor="dispatch-policy" required error={errors.policy}>
-                  <Select
+                  <div
                     id="dispatch-policy"
-                    controlSize="form"
-                    value={policy}
-                    onChange={(event) => setPolicy(event.target.value as SalesPolicy)}
+                    role="radiogroup"
+                    aria-label="给销售政策"
+                    className="grid grid-cols-2 gap-2"
                   >
-                    {SALES_POLICIES.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </Select>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={policySide === "pub"}
+                      disabled={!pubRate || policyState.status !== "ready"}
+                      onClick={() => {
+                        setPolicySide("pub");
+                        setErrors((current) => ({ ...current, policy: undefined }));
+                      }}
+                      className={cn(
+                        "flex h-[38px] items-center justify-between rounded-[7px] border px-3 text-[11px] transition-colors",
+                        policySide === "pub"
+                          ? "border-primary-border bg-[#fffafa] font-semibold text-primary-text"
+                          : "border-border-strong bg-card text-foreground hover:border-primary-border",
+                        (!pubRate || policyState.status !== "ready") && "cursor-not-allowed opacity-45",
+                      )}
+                    >
+                      <span>对公</span>
+                      <span className="font-mono text-[12px]">{pubRate ? `${pubRate}‰` : "未配置"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={policySide === "pri"}
+                      disabled={!priRate || policyState.status !== "ready"}
+                      onClick={() => {
+                        setPolicySide("pri");
+                        setErrors((current) => ({ ...current, policy: undefined }));
+                      }}
+                      className={cn(
+                        "flex h-[38px] items-center justify-between rounded-[7px] border px-3 text-[11px] transition-colors",
+                        policySide === "pri"
+                          ? "border-primary-border bg-[#fffafa] font-semibold text-primary-text"
+                          : "border-border-strong bg-card text-foreground hover:border-primary-border",
+                        (!priRate || policyState.status !== "ready") && "cursor-not-allowed opacity-45",
+                      )}
+                    >
+                      <span>对私</span>
+                      <span className="font-mono text-[12px]">{priRate ? `${priRate}‰` : "未配置"}</span>
+                    </button>
+                  </div>
+                  <p className={cn("text-[9.5px] leading-[1.5]", policyReady ? "text-muted-foreground" : "text-[#a15c00]")}>{policyHint}</p>
                 </Field>
                 <Field label="跟单人" htmlFor="dispatch-owner" required error={errors.owner}>
                   <Select
@@ -376,14 +463,14 @@ export function DispatchScreen({
                       setErrors((current) => ({ ...current, owner: undefined }));
                     }}
                   >
-                    {OWNERS.map((item) => (
+                    {ownerOptions.map((item) => (
                       <option key={item} value={item}>
                         {item}
                       </option>
                     ))}
                   </Select>
                 </Field>
-                <Field label="接待人" htmlFor="dispatch-receiver" description="选填 · 默认同跟单人">
+                <Field label="接待人" htmlFor="dispatch-receiver" description="选填 · 默认不指定">
                   <Select id="dispatch-receiver" controlSize="form" value={receiver} onChange={(event) => setReceiver(event.target.value)}>
                     {RECEIVERS.map((item) => (
                       <option key={item} value={item}>
@@ -566,4 +653,11 @@ function CheckRow({ ok, label, hint }: { ok: boolean; label: string; hint: strin
       </div>
     </li>
   );
+}
+
+
+function todayISO(): string {
+  const date = new Date();
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 10);
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { ApprovalScreen } from "@/components/custom/orders/approval-screen";
+import { getCurrentUser } from "@/lib/session";
 
 export const instant = false;
 
@@ -10,6 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ orderKey:
 }
 
 export default async function ApprovalPage({ params }: { params: Promise<{ orderKey: string }> }) {
+  const session = await getCurrentUser();
+  if (!session?.user.permissions.includes("order.case.update")) return <ForbiddenState />;
   const { orderKey } = await params;
   return <ApprovalScreen orderKey={orderKey} />;
 }

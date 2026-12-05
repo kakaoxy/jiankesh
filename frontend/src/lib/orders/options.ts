@@ -1,5 +1,5 @@
 // T# 演示选项：后端订单 API 未实现，机构/门店/经纪人/信贷员均为本地假数据。
-import type { ApprovalCondition, LoanMethod, SalesPolicy, Supervision, WorkType } from "./types";
+import type { ApprovalCondition, LoanMethod, Supervision, WorkType } from "./types";
 
 export type OrganizationOfficer = {
   id: string;
@@ -88,8 +88,6 @@ export const ORGANIZATIONS: Organization[] = [
     ],
   },
 ];
-
-export const SALES_POLICIES: SalesPolicy[] = ["标准 0.12%", "专项 0.15%", "一单一议"];
 
 export const OWNERS = ["顾清和", "唐思远", "陈知行"];
 

@@ -17,7 +17,7 @@ export type Supervision = "暂不确定" | "不监管" | "纯监管" | "带押�
 
 export type ApprovalCondition = "收件收据放款" | "新产证放款";
 
-export type SalesPolicy = "标准 0.12%" | "标准 0.10%" | "专项 0.15%" | "一单一议";
+export type SalesPolicy = string;
 
 export type TimelineItem = {
   title: string;
@@ -74,6 +74,7 @@ export type Order = {
   officer?: string;
   officerPhone?: string;
   salesPolicy?: SalesPolicy;
+  receiver?: string;
   supervision: Supervision;
   agency?: string;
   docs: number;

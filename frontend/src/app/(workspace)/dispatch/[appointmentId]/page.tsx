@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
+import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { DispatchScreen, type DispatchBranch, type DispatchUnassignedBank } from "@/components/custom/orders/dispatch-screen";
 import type { BankRosterResponse } from "@/lib/api/banks";
 import type { PaginatedLoanOfficers } from "@/lib/api/loan-officers";
+import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
 
 export const instant = false;
@@ -14,10 +16,13 @@ export async function generateMetadata({ params }: { params: Promise<{ appointme
 
 export default async function DispatchDetailPage({ params }: { params: Promise<{ appointmentId: string }> }) {
   const { appointmentId } = await params;
-  const [rosterResult, officersResult] = await Promise.all([
+  const [rosterResult, officersResult, session] = await Promise.all([
     serverGet<BankRosterResponse>("/banks/roster"),
     serverGet<PaginatedLoanOfficers>("/loan-officers?status=active&page_size=100"),
+    getCurrentUser(),
   ]);
+
+  if (!session?.user.permissions.includes("order.dispatch.update")) return <ForbiddenState />;
 
   const officers = officersResult.ok ? officersResult.data.items.filter((item) => item.status === "active") : [];
 
@@ -50,6 +55,7 @@ export default async function DispatchDetailPage({ params }: { params: Promise<{
       branches={branches}
       unassignedBanks={unassignedBanks}
       officersError={!officersResult.ok}
+      currentUserName={session?.user.name ?? ""}
     />
   );
 }

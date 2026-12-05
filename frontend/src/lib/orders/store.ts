@@ -117,6 +117,7 @@ export function useOrderStore(): OrderStore {
                 officer: input.officer,
                 officerPhone: input.officerPhone,
                 salesPolicy: input.salesPolicy,
+                receiver: input.receiver,
                 supervision: input.supervision,
                 agency: input.agency,
                 updatedAt: nowLabel(),

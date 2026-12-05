@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
+import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { SalesReviewScreen } from "@/components/custom/orders/sales-review-screen";
+import { getCurrentUser } from "@/lib/session";
 
 export const instant = false;
 
@@ -10,6 +12,8 @@ export async function generateMetadata({ params }: { params: Promise<{ orderKey:
 }
 
 export default async function SalesReviewPage({ params }: { params: Promise<{ orderKey: string }> }) {
+  const session = await getCurrentUser();
+  if (!session?.user.permissions.includes("order.appointment.view")) return <ForbiddenState />;
   const { orderKey } = await params;
   return <SalesReviewScreen orderKey={decodeURIComponent(orderKey)} />;
 }

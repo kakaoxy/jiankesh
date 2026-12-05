@@ -60,8 +60,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const signed = Boolean(order.orderNo) && order.stage !== "sign";
   const orderNo = order.orderNo ?? "JK202612005";
   const financeNo = financialOrderNo(orderNo);
-  const policy = order.salesPolicy ?? "标准 0.12%";
-  const policyRate = policy.includes("0.15") ? 0.0015 : policy.includes("0.12") ? 0.0012 : 0.001;
+  const policy = order.salesPolicy ?? "待补充";
+  const rateMatch = policy.match(/(\d+(?:\.\d+)?)\s*(‰|%)/);
+  const policyRate = rateMatch ? (rateMatch[2] === "‰" ? Number(rateMatch[1]) / 1000 : Number(rateMatch[1]) / 100) : 0;
   const rebate = Math.round(order.amount * 10000 * policyRate);
   const costValue = costIncurred ? Number(costAmount) || 0 : 0;
 
@@ -300,7 +301,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   { label: "信贷员电话", value: order.officerPhone ?? "021-6288 9901" },
                   { label: "给销售政策", value: policy },
                   { label: "跟单人", value: order.owner || "顾清和" },
-                  { label: "接待人", value: order.owner || "顾清和" },
+                  { label: "接待人", value: order.receiver || "不指定" },
                   { label: "派单时间", value: order.key === "A-1046" ? "12-02 15:20" : order.updatedAt },
                 ]}
               />
