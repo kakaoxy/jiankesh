@@ -69,16 +69,10 @@ export function orderRouteKey(order: { orderNo?: string; key: string }): string 
   return order.orderNo ?? order.key;
 }
 
-export function diffRate(amount: number, approved: number | undefined): string {
-  if (!approved || approved === 0) return "—";
-  const rate = ((approved - amount) / amount) * 100;
-  return `${rate > 0 ? "+" : ""}${rate.toFixed(1)}%`;
-}
-
-export function totalApproved(orders: { stage: OrderStage; amount: number }[]): number {
-  return orders
-    .filter((order) => order.stage === "approval" || order.stage === "disbursed" || order.stage === "done")
-    .reduce((total, order) => total + order.amount, 0);
+/** 首付比例：合同价缺失或为 0 时返回 null，由页面显示“—”。 */
+export function downPaymentPercent(contractAmount: number, loanAmount: number): number | null {
+  if (!Number.isFinite(contractAmount) || contractAmount <= 0) return null;
+  return ((contractAmount - loanAmount) / contractAmount) * 100;
 }
 
 /** 浏览器本地时区的今天（yyyy-mm-dd），避免 toISOString 的 UTC 跨日偏差。 */

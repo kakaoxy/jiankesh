@@ -19,12 +19,13 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, bankName, formatWan } from "@/lib/orders/presentation";
+import { bankBranchLabel, bankName, downPaymentPercent, formatWan } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
 import { fetchLoanOfficers, type LoanOfficerResponse } from "@/lib/api/loan-officers";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
+import { useSubmission } from "@/lib/orders/use-submission";
 import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 import type { StepperStep } from "@/components/custom/orders/order-ui";
@@ -44,11 +45,11 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   const [reviewingId, setReviewingId] = useState<number | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
-  const [cancelling, setCancelling] = useState(false);
   const [completeOpen, setCompleteOpen] = useState(false);
-  const [completing, setCompleting] = useState(false);
+  const cancelSubmission = useSubmission();
+  const completeSubmission = useSubmission();
 
-  if (status !== "ready" || !order) {
+  if (status !== "ready" || !order || order.id === undefined) {
     return (
       <OrderLoadState
         status={status === "ready" ? "not_found" : status}
@@ -62,6 +63,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   const currentOrderId = order.id;
   const orderNo = order.orderNo ?? order.key;
   const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
+  const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const financeNo = order.financeOrderNo ?? "—";
   const canUploadAttachments = canPerform(order, "upload_attachment");
   const confirmStatus = order.businessConfirm ?? "pending";
@@ -98,7 +100,6 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   }
 
   async function reviewReassign(id: number, approve: boolean) {
-    if (currentOrderId === undefined) return;
     setReviewingId(id);
     try {
       await reviewReassignmentRequest(currentOrderId, id, approve, approve ? "同意改派" : "不同意改派");
@@ -112,7 +113,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   }
 
   async function submitReassign() {
-    if (currentOrderId === undefined || !targetBranch || !targetOfficer || !reason.trim()) {
+    if (!targetBranch || !targetOfficer || !reason.trim()) {
       toast({ title: "请选择新机构、新信贷员并填写原因", variant: "error" });
       return;
     }
@@ -137,43 +138,37 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
   }
 
   async function submitCancel() {
-    if (currentOrderId === undefined) return;
     const trimmed = cancelReason.trim();
     if (trimmed.length < 2) {
       toast({ title: "请填写至少 2 个字的取消原因", variant: "error" });
       return;
     }
-    setCancelling(true);
-    try {
-      await cancelOrder(currentOrderId, trimmed);
-      await refresh();
-      setCancelOpen(false);
-      setCancelReason("");
-      toast({ title: "订单已取消" });
-    } catch (cause) {
-      toast({ title: cause instanceof Error ? cause.message : "取消失败", variant: "error" });
-    } finally {
-      setCancelling(false);
+    const result = await cancelSubmission.run(() => cancelOrder(currentOrderId, trimmed));
+    if (!result.ok) {
+      if (result.reason === "busy") return;
+      toast({ title: result.message, variant: "error" });
+      return;
     }
+    await refresh();
+    setCancelOpen(false);
+    setCancelReason("");
+    toast({ title: "订单已取消" });
   }
 
   async function submitComplete() {
-    if (currentOrderId === undefined) return;
-    setCompleting(true);
-    try {
-      await completeOrder(currentOrderId);
-      await refresh();
-      setCompleteOpen(false);
-      toast({ title: "订单已完结" });
-    } catch (cause) {
-      toast({ title: cause instanceof Error ? cause.message : "完结失败", variant: "error" });
-    } finally {
-      setCompleting(false);
+    const result = await completeSubmission.run(() => completeOrder(currentOrderId));
+    if (!result.ok) {
+      if (result.reason === "busy") return;
+      toast({ title: result.message, variant: "error" });
+      return;
     }
+    await refresh();
+    setCompleteOpen(false);
+    toast({ title: "订单已完结" });
   }
 
   async function handleFile(file: File | undefined) {
-    if (!file || currentOrderId === undefined) return;
+    if (!file) return;
     setUploading(true);
     try {
       await uploadAttachmentRequest(currentOrderId, file);
@@ -349,7 +344,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                   {
                     label: "首付比例",
-                    value: `${Math.round(((order.contractAmount - order.amount) / order.contractAmount) * 100)}%`,
+                    value: downPayment === null ? "—" : `${Math.round(downPayment)}%`,
                   },
                   { label: "订单编号", value: <span className="font-mono">{orderNo}</span> },
                 ]}
@@ -700,11 +695,11 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
         footer={
           <>
-            <ActionButton variant="secondary" onClick={() => setCancelOpen(false)} disabled={cancelling}>
+            <ActionButton variant="secondary" onClick={() => setCancelOpen(false)} disabled={cancelSubmission.submitting}>
               返回
             </ActionButton>
-            <ActionButton onClick={() => void submitCancel()} disabled={cancelling}>
-              {cancelling ? "取消中…" : "确认取消订单"}
+            <ActionButton onClick={() => void submitCancel()} disabled={cancelSubmission.submitting}>
+              {cancelSubmission.submitting ? "取消中…" : "确认取消订单"}
             </ActionButton>
           </>
         }
@@ -731,17 +726,17 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         icon={<AlertTriangle aria-hidden="true" className="size-[18px]" />}
         footer={
           <>
-            <ActionButton variant="secondary" onClick={() => setCompleteOpen(false)} disabled={completing}>
+            <ActionButton variant="secondary" onClick={() => setCompleteOpen(false)} disabled={completeSubmission.submitting}>
               返回
             </ActionButton>
-            <ActionButton onClick={() => void submitComplete()} disabled={completing}>
-              {completing ? "完结中…" : "确认完结"}
+            <ActionButton onClick={() => void submitComplete()} disabled={completeSubmission.submitting}>
+              {completeSubmission.submitting ? "完结中…" : "确认完结"}
             </ActionButton>
           </>
         }
       >
         <p className="text-[11px] leading-[1.7] text-muted-foreground">
-          仅已放款且业务确认通过的订单可完结。完结后订单进入终态，不能再修改审批、放款、业务确认或附件。
+          仅已放款且业务确认通过的订单可完结。完结后订单进入终态，不能再修改审批、放款或业务确认；如需补充材料，仍可在附件区上传。
         </p>
       </OverlayPanel>
     </div>

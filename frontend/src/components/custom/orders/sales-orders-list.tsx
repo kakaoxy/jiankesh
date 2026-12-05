@@ -221,7 +221,7 @@ export function SalesOrdersList() {
                             href={`/sales/orders/${orderRouteKey(order)}`}
                             className="inline-flex h-7 items-center gap-0.5 rounded-[5px] border border-border-strong bg-card px-2 text-[9px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                           >
-                            {order.businessConfirm === "pending" ? "复核" : "查看"}
+                            {order.approvalResult === "approved" && order.businessConfirm === "pending" ? "复核" : "查看"}
                             <ArrowRight aria-hidden="true" className="size-2.5" />
                           </Link>
                         ) : (

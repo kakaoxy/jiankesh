@@ -2629,6 +2629,10 @@ export interface components {
             rejected_confirm: number;
             /** Total Approved */
             total_approved: string;
+            /** Signed Amount 30D */
+            signed_amount_30d: string;
+            /** Signed Count 30D */
+            signed_count_30d: number;
             /** Banks */
             banks: components["schemas"]["OrderOption"][];
             /** Owners */

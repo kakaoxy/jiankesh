@@ -723,6 +723,21 @@ def test_cancel_order_lifecycle_and_audit(client, order_env):
     assert after_approval.json()["code"] == 40930
 
 
+def test_cancel_reason_is_trimmed(client, order_env):
+    """取消原因去首尾空格后校验，纯空格不得绕过 2 字下限。"""
+    order = _create_order(client)
+    blank = client.post(f"{ORDERS}/{order['id']}/cancel", json={"reason": "   "}, headers=ORIGIN)
+    assert blank.status_code == 422
+
+    padded = client.post(
+        f"{ORDERS}/{order['id']}/cancel",
+        json={"reason": "  客户临时取消  "},
+        headers=ORIGIN,
+    )
+    assert padded.status_code == 200, padded.text
+    assert padded.json()["cancel_reason"] == "客户临时取消"
+
+
 def test_complete_order_requires_confirmed_and_disbursed(client, order_env):
     unconfirmed = _disbursed_order(client, order_env, confirm=False)
     assert unconfirmed["stage"] == "disbursed"
@@ -975,6 +990,8 @@ def test_order_stats_and_business_confirm_filter(client, order_env):
     assert body["pending_confirm_only"] == 2
     assert body["rejected_confirm"] == 0
     assert Decimal(body["total_approved"]) == Decimal("6000000.00")
+    assert Decimal(body["signed_amount_30d"]) == Decimal("6000000.00")
+    assert body["signed_count_30d"] == 3
     assert body["banks"] == [{"id": order_env["branch_id"], "name": "测试支行"}]
     assert body["owners"] == [{"id": 1, "name": "陈知行"}]
     assert body["earliest_dispatch_at"] == f"{TODAY:%Y-%m-%d} 14:30"
@@ -990,6 +1007,41 @@ def test_order_stats_and_business_confirm_filter(client, order_env):
     confirmed_list = client.get(f"{ORDERS}?business_confirm=confirmed", headers=ORIGIN)
     assert confirmed_list.status_code == 200, confirmed_list.text
     assert confirmed_list.json()["total"] == 1
+
+
+def test_pending_confirm_requires_approval(client, order_env):
+    """未审批或审批驳回的订单不得进入“待业务确认”口径。"""
+    signed = _signed_order(client, order_env)
+    assert signed["stage"] == "approval"
+    assert signed["approval_result"] == "pending"
+
+    stats = client.get(f"{ORDERS}/stats", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["pending_confirm"] == 0
+    assert body["pending_confirm_only"] == 0
+    assert body["rejected_confirm"] == 0
+    assert body["signed_count_30d"] == 1
+    assert Decimal(body["signed_amount_30d"]) == Decimal("2000000.00")
+
+    needs_confirm = client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN)
+    assert needs_confirm.status_code == 200, needs_confirm.text
+    assert needs_confirm.json()["total"] == 0
+
+    rejected = client.post(
+        f"{ORDERS}/{signed['id']}/approval",
+        json=_approval_payload(approval_result="rejected", approval_amount="0"),
+        headers=ORIGIN,
+    )
+    assert rejected.status_code == 200, rejected.text
+
+    stats = client.get(f"{ORDERS}/stats", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    assert stats.json()["pending_confirm"] == 0
+
+    needs_confirm = client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN)
+    assert needs_confirm.status_code == 200, needs_confirm.text
+    assert needs_confirm.json()["total"] == 0
 
 
 def test_date_ordering_and_loan_amount_validation(client, order_env):

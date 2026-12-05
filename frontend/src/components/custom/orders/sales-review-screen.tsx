@@ -16,7 +16,7 @@ import {
 import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { bankName, CONFIRM_LABELS, CONFIRM_TONES, formatWan } from "@/lib/orders/presentation";
+import { bankName, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatWan } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
 import { OrderLoadState, Pill } from "@/components/custom/orders/order-ui";
@@ -73,6 +73,9 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const cost = order.costAmount ?? 0;
   const financeNo = order.financeOrderNo ?? "—";
   const rebate = Math.round(approved * 10000 * 0.001);
+  const difference = order.amount - approved;
+  const differenceLabel = difference === 0 ? "0" : difference > 0 ? `-${formatWan(difference)}` : `+${formatWan(-difference)}`;
+  const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const disbursementLabel = order.stage === "disbursed" || order.stage === "done" ? "已放款" : "放款待登记";
 
   async function confirm() {
@@ -233,7 +236,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
 
             <div className="px-4 py-4">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <ReviewItem label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`申请 ${formatWan(order.amount)} 万 · 差额 -${formatWan(order.amount - approved)} 万`} />
+                <ReviewItem label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`申请 ${formatWan(order.amount)} 万 · 差额 ${differenceLabel} 万`} />
                 <ReviewItem label="放款条件" value={condition} hint={condition === "收件收据放款" ? "放款前需补齐收件收据" : "放款前需取得新产证"} />
                 <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
               </div>
@@ -311,7 +314,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   { label: "贷款方式", value: order.loanMethod ? `${order.loanMethod} · ${order.loanCount ?? "—"}` : "—" },
                   { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
-                  { label: "首付", value: `${formatWan(order.contractAmount - order.amount)} 万 · ${(((order.contractAmount - order.amount) / order.contractAmount) * 100).toFixed(1)}%` },
+                  { label: "首付", value: `${formatWan(order.contractAmount - order.amount)} 万 · ${downPayment === null ? "—" : `${downPayment.toFixed(1)}%`}` },
                   { label: "当前状态", value: phaseLabel(order) },
                   { label: "物业地址", value: order.address ?? "未提供", full: true },
                 ]}

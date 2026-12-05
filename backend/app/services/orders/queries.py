@@ -1,5 +1,6 @@
 """订单查询服务：列表裁剪、看板统计、详情、附件读取。Router 不直接查库。"""
 
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, or_, select
@@ -27,6 +28,9 @@ from app.services.orders.common import (
 
 # 待业务确认的展示范围：审批通过后到放款后都算销售待确认窗口。
 _CONFIRM_STAGES = ("approval", "disbursed")
+# 近 30 天签单金额：仅统计已签单且仍有效的订单，金额取签单时的贷款金额。
+_SIGNED_STAGES = ("approval", "disbursed", "done")
+_SIGNED_WINDOW_DAYS = 30
 
 
 def _conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: bool) -> list:
@@ -55,6 +59,7 @@ def _conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: bool)
         conditions.append(MortgageOrder.business_confirm == filters.business_confirm)
     if filters.needs_confirm:
         conditions.append(MortgageOrder.stage.in_(_CONFIRM_STAGES))
+        conditions.append(MortgageOrder.approval_result == "approved")
         conditions.append(MortgageOrder.business_confirm.in_(("pending", "rejected")))
     if sales_view:
         conditions.append(MortgageOrder.sales_id == current.id)
@@ -91,6 +96,7 @@ def _confirm_count(db: Session, conditions: list, state: str) -> int:
             .where(
                 *conditions,
                 MortgageOrder.stage.in_(_CONFIRM_STAGES),
+                MortgageOrder.approval_result == "approved",
                 MortgageOrder.business_confirm == state,
             )
         )
@@ -113,6 +119,19 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         select(func.coalesce(func.sum(MortgageOrder.approval_amount), 0)).where(
             *conditions, MortgageOrder.approval_result == "approved"
         )
+    )
+
+    signed_conditions = [
+        *conditions,
+        MortgageOrder.stage.in_(_SIGNED_STAGES),
+        MortgageOrder.sign_date.is_not(None),
+        MortgageOrder.sign_date >= date.today() - timedelta(days=_SIGNED_WINDOW_DAYS - 1),
+    ]
+    signed_sum = db.scalar(
+        select(func.coalesce(func.sum(MortgageOrder.loan_amount), 0)).where(*signed_conditions)
+    )
+    signed_count = (
+        db.scalar(select(func.count()).select_from(MortgageOrder).where(*signed_conditions)) or 0
     )
 
     bank_rows = db.execute(
@@ -156,6 +175,8 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         pending_confirm_only=_confirm_count(db, conditions, "pending"),
         rejected_confirm=_confirm_count(db, conditions, "rejected"),
         total_approved=Decimal(str(approved_sum or 0)),
+        signed_amount_30d=Decimal(str(signed_sum or 0)),
+        signed_count_30d=signed_count,
         banks=[OrderOption(id=row[0], name=row[1] or "") for row in bank_rows],
         owners=[OrderOption(id=row[0], name=row[1] or "") for row in owners_rows],
         earliest_dispatch_at=earliest_dispatch_at,

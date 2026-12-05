@@ -113,9 +113,9 @@ export function OrdersBoard() {
 
   const pendingConfirm = stats?.pending_confirm ?? 0;
   const rejectedConfirm = stats?.rejected_confirm ?? 0;
-  const signedCount = stats ? stats.approval + stats.disbursed + stats.done : 0;
+  const signedCount = stats?.signed_count_30d ?? 0;
   const signedAmount = stats
-    ? (Number(stats.total_approved) / 10000).toLocaleString("zh-CN", { maximumFractionDigits: 1 })
+    ? (Number(stats.signed_amount_30d) / 10000).toLocaleString("zh-CN", { maximumFractionDigits: 1 })
     : "—";
   const busy = refreshing || list.refreshing || statsState.refreshing;
 
@@ -213,10 +213,10 @@ export function OrdersBoard() {
           onClick={() => update({ tab: "all", needsConfirm: true, page: 1 })}
         />
         <StatBlock
-          label="签单金额"
+          label="近 30 天签单金额"
           value={signedAmount}
           unit="万"
-          hint={`签单 ${signedCount} 笔 · 已放款 ${stats?.disbursed ?? 0} 笔`}
+          hint={`近 30 天签单 ${signedCount} 笔`}
         />
       </div>
 

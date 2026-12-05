@@ -249,6 +249,7 @@ def sign_confirm_order(
     year_month = payload.sign_date.strftime("%Y%m")
     order_no = existing_order_no or next_order_no(db, year_month)
     cost_amount = payload.cost_amount or Decimal("0")
+    before = order_snapshot(order)
 
     order.order_no = order_no
     order.finance_order_no = order.finance_order_no or f"FD-{order_no}"
@@ -321,6 +322,7 @@ def sign_confirm_order(
         "order.sign_confirm",
         order,
         f"签单确认，订单号 {order_no}",
+        before=before,
         after={
             **order_snapshot(order),
             "bank_branch_id": branch.id,

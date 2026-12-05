@@ -159,6 +159,12 @@ class OrderCancelRequest(OrderRequest):
 
     reason: str = Field(min_length=2, max_length=200)
 
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value: Any) -> Any:
+        """去首尾空格后再走长度约束，避免纯空格绕过服务端校验。"""
+        return value.strip() if isinstance(value, str) else value
+
 
 class OrderApproval(OrderRequest):
     """审批登记：通过时审批银行、金额与放款条件必填；金额可为 0。"""
@@ -437,12 +443,14 @@ class OrderStatsResponse(BaseModel):
     pending_confirm_only: int
     rejected_confirm: int
     total_approved: Decimal
+    signed_amount_30d: Decimal
+    signed_count_30d: int
     banks: list[OrderOption]
     owners: list[OrderOption]
     earliest_dispatch_at: str | None = None
 
-    @field_serializer("total_approved", when_used="json")
-    def _serialize_total_approved(self, value: Decimal) -> str:
+    @field_serializer("total_approved", "signed_amount_30d", when_used="json")
+    def _serialize_amounts(self, value: Decimal) -> str:
         return str(value)
 
 

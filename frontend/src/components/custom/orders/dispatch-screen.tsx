@@ -188,6 +188,10 @@ export function DispatchScreen({
   }
   const policyReady = policyState.status === "ready" && Boolean(matched) && Boolean(selectedRate);
   const editable = dispatchable && !dispatched;
+  const lockedHint =
+    order.stage === "cancelled"
+      ? "该预约单已取消，派单信息只读。"
+      : "该预约单已完成派单，派单信息已锁定；如需调整请在订单详情提交改派申请，或联系跟单主管。";
 
   if (!editable) {
     return (
@@ -201,7 +205,7 @@ export function DispatchScreen({
               <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
             </>
           }
-          description="该预约单已完成派单，派单信息已锁定；如需调整请在订单详情提交改派申请，或联系跟单主管。"
+          description={lockedHint}
           meta={
             <>
               <span>{order.sales}</span>
@@ -339,7 +343,9 @@ export function DispatchScreen({
               </div>
             </RailCard>
             <WarningBanner>
-              该预约单已完成派单，本页不再允许修改派单信息；如需调整机构、信贷员或政策，请在订单详情提交改派申请。
+              {order.stage === "cancelled"
+                ? "该预约单已取消，本页不再允许修改派单信息。"
+                : "该预约单已完成派单，本页不再允许修改派单信息；如需调整机构、信贷员或政策，请在订单详情提交改派申请。"}
             </WarningBanner>
           </aside>
         </div>
