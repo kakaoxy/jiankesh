@@ -32,8 +32,6 @@ type Props = {
   departments: DepartmentItem[];
   currentUserId: number;
   canResetPassword: boolean;
-  /** demo 模式只读：可打开抽屉查看，但禁止提交与重置密码（03-用户管理 §4）。 */
-  readOnly?: boolean;
   onClose: () => void;
   onSaved: (message: string) => void;
   onResetPassword: (user: UserResponse) => void;
@@ -46,7 +44,6 @@ export function UserDrawer({
   departments,
   currentUserId,
   canResetPassword,
-  readOnly = false,
   onClose,
   onSaved,
   onResetPassword,
@@ -77,8 +74,7 @@ export function UserDrawer({
           mode={mode}
           formId="user-drawer-form"
           submitting={submitting}
-          blocked={!hasRole || readOnly}
-          readOnly={readOnly}
+          blocked={!hasRole}
           onCancel={requestClose}
         />
       )}
@@ -104,7 +100,7 @@ export function UserDrawer({
           roles={roles}
           departments={departments}
           editingSelf={editingSelf}
-          canResetPassword={canResetPassword && !readOnly}
+          canResetPassword={canResetPassword}
           onSaved={onSaved}
           onResetPassword={onResetPassword}
           onServerError={setServerError}
@@ -125,7 +121,6 @@ function DrawerFooter({
   formId,
   submitting,
   blocked,
-  readOnly,
   onCancel,
 }: {
   mode: UserDrawerMode;
@@ -133,16 +128,11 @@ function DrawerFooter({
   submitting: boolean;
   /** 未选角色等前置条件不满足时禁用提交（§4.2-B 至少选择 1 个角色）。 */
   blocked: boolean;
-  readOnly: boolean;
   onCancel: () => void;
 }) {
   return (
     <div className="flex w-full items-center justify-between gap-4">
-      {readOnly ? (
-        <p className="m-0 max-w-[260px] text-[9.5px] leading-[1.5] text-text-faint">
-          演示模式只读：示例数据不会被修改。
-        </p>
-      ) : mode === "create" ? (
+      {mode === "create" ? (
         <p className="m-0 max-w-[260px] text-[9.5px] leading-[1.5] text-text-faint">
           创建成功后请管理员线下告知初始密码。
         </p>
@@ -159,7 +149,7 @@ function DrawerFooter({
           className="max-[960px]:flex-1"
           disabled={submitting || blocked}
         >
-          {readOnly ? "演示模式只读" : submitting ? "提交中…" : mode === "create" ? "创建用户" : "保存修改"}
+          {submitting ? "提交中…" : mode === "create" ? "创建用户" : "保存修改"}
         </ActionButton>
       </div>
     </div>

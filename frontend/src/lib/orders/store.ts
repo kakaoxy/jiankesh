@@ -68,13 +68,13 @@ export type OrderStore = {
     note: string,
     bank: string,
     date: string,
+    passed: boolean,
   ) => Promise<Order>;
   recordDisbursement: (key: string, amount: number, note: string, date: string) => Promise<Order>;
   setBusinessConfirm: (key: string, status: "confirmed" | "rejected" | "pending", reason?: string) => Promise<Order>;
   addAppointment: (input: NewAppointmentInput) => Promise<Order>;
   refresh: () => Promise<void>;
   refreshOrder: (key: string) => Promise<Order>;
-  resetStore: () => void;
 };
 
 export function useOrderStore(scope?: "sales"): OrderStore {
@@ -140,6 +140,7 @@ export function useOrderStore(scope?: "sales"): OrderStore {
         supervision: input.supervision,
         supervision_agency: input.agency === "置业担保" || input.agency === "同策" ? input.agency : input.agency ? "其他" : null,
         supervision_agency_name: input.agency && input.agency !== "置业担保" && input.agency !== "同策" ? input.agency : null,
+        appointment_time: order.appointmentTime ?? null,
       };
       return apply(await dispatchOrderRequest(order.id!, payload));
     },
@@ -149,9 +150,12 @@ export function useOrderStore(scope?: "sales"): OrderStore {
   const signOrder = useCallback<OrderStore["signOrder"]>(
     async (key, input) => {
       const order = resolveOrder(orders, key);
+      if (!order.loanMethod || !order.loanCount) {
+        throw new Error("订单缺少贷款方式或套数，请先补充订单信息。");
+      }
       const payload: ApiOrderSignConfirm = {
         sign_date: input.signDate,
-        sign_time: input.signTime || "10:00",
+        sign_time: input.signTime,
         sign_address: input.address,
         loan_method: input.loanMethod,
         loan_amount: toYuan(order.amount),
@@ -173,15 +177,15 @@ export function useOrderStore(scope?: "sales"): OrderStore {
   );
 
   const recordApproval = useCallback<OrderStore["recordApproval"]>(
-    async (key, amount, condition, note, bank, date) => {
+    async (key, amount, condition, note, bank, date, passed) => {
       const order = resolveOrder(orders, key);
       const payload: ApiOrderApproval = {
         approval_date: date,
-        approval_result: "approved",
-        approval_bank_name: bank,
-        approval_bank_short: order.bankShort ?? bank,
-        approval_amount: toYuan(amount),
-        disbursement_condition: condition,
+        approval_result: passed ? "approved" : "rejected",
+        approval_bank_name: passed ? bank : null,
+        approval_bank_short: passed ? (order.bankShort ?? bank) : null,
+        approval_amount: passed ? toYuan(amount) : null,
+        disbursement_condition: passed ? condition : null,
         approval_note: note || null,
       };
       return apply(await approvalRequest(order.id!, payload));
@@ -223,15 +227,17 @@ export function useOrderStore(scope?: "sales"): OrderStore {
         marriage: input.clientMarriage,
         work_type: input.clientWork,
         special_note: input.remark || null,
+        store_id: input.storeId ?? null,
         store_name: input.store || null,
-        agent_name: input.contactName || null,
+        agent_id: input.agentId ?? null,
+        agent_name: input.agentName ?? input.contactName ?? null,
         contact_name: input.contactName || input.sales,
         contact_phone: input.contactPhone,
         contract_amount: toYuan(input.contractAmount),
         loan_method: input.loanMethod,
         loan_amount: toYuan(input.amount),
         loan_count: input.loanCount,
-        multi_child: false,
+        multi_child: input.multiChild,
         intention_bank_name: input.intentBank || null,
         intention_bank_short: input.intentBank || null,
         merchant_policy: null,
@@ -254,8 +260,5 @@ export function useOrderStore(scope?: "sales"): OrderStore {
     addAppointment,
     refresh,
     refreshOrder,
-    resetStore: () => {
-      void refresh();
-    },
   };
 }

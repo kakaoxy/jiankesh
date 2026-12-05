@@ -8,7 +8,6 @@ import { buildAuditQuery, parseAuditFilters } from "@/lib/audit-query";
 import type { AuditLogList, AuditOptions, AuditStats } from "@/lib/api/audit";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
-import { MOCK_AUDIT_LIST, MOCK_AUDIT_OPTIONS, MOCK_AUDIT_STATS } from "@/mocks/audit";
 
 // 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
 export const instant = false;
@@ -19,12 +18,6 @@ export const metadata: Metadata = {
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
 export default async function AuditPage({
   searchParams,
 }: {
@@ -33,7 +26,6 @@ export default async function AuditPage({
   const params = await searchParams;
   // 默认时间范围依赖「今天」，属于动态数据；先声明 I/O 边界，避免预渲染时读到会变化的日期。
   await io();
-  const demo = first(params, "demo") === "1" && process.env.NODE_ENV !== "production";
 
   const parsed = parseAuditFilters(params);
   const todayISO = shanghaiDate();
@@ -60,17 +52,11 @@ export default async function AuditPage({
   const query = buildAuditQuery(filters, page, pageSize);
 
   // 列表、统计、字典互不依赖，并行取数（FE-01）。
-  const [logsResult, statsResult, optionsResult] = demo
-    ? [
-        { ok: true as const, data: { ...MOCK_AUDIT_LIST, page } },
-        { ok: true as const, data: MOCK_AUDIT_STATS },
-        { ok: true as const, data: MOCK_AUDIT_OPTIONS },
-      ]
-    : await Promise.all([
-        serverGet<AuditLogList>(`/audit-logs${query ? `?${query}` : ""}`),
-        serverGet<AuditStats>("/audit-logs/stats?range=today"),
-        serverGet<AuditOptions>("/audit-logs/options"),
-      ]);
+  const [logsResult, statsResult, optionsResult] = await Promise.all([
+    serverGet<AuditLogList>(`/audit-logs${query ? `?${query}` : ""}`),
+    serverGet<AuditStats>("/audit-logs/stats?range=today"),
+    serverGet<AuditOptions>("/audit-logs/options"),
+  ]);
 
   return (
     <AuditClient
@@ -82,7 +68,6 @@ export default async function AuditPage({
       page={page}
       pageSize={pageSize}
       canExport={permissions.has("system.audit.export")}
-      demo={demo}
     />
   );
 }

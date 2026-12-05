@@ -171,7 +171,7 @@ export function SalesOrdersList() {
           </table>
         </div>
         <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[9px] text-muted-foreground">
-          <span>共 {rows.length} 笔 · 演示数据</span>
+          <span>共 {rows.length} 笔</span>
           <span>按最近更新排序</span>
         </div>
       </section>

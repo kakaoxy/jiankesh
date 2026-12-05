@@ -37,7 +37,6 @@ export function RoleList({
   canCreate,
   onSelect,
   onCreate,
-  demo,
 }: {
   roles: RoleSummary[];
   roleCount: number;
@@ -46,7 +45,6 @@ export function RoleList({
   canCreate: boolean;
   onSelect: (role: RoleSummary) => void;
   onCreate: () => void;
-  demo: boolean;
 }) {
   const selectedRef = React.useRef<HTMLButtonElement>(null);
 
@@ -63,7 +61,6 @@ export function RoleList({
             <h2 className="m-0 text-[13px] font-bold text-foreground">角色</h2>
             <p className="mt-[3px] mb-0 text-[10.5px] text-text-faint">
               {roleCount} 个角色 · {memberTotal} 名成员
-              {demo ? <span className="ml-1 text-text-faint">（演示）</span> : null}
             </p>
           </div>
           {canCreate ? (

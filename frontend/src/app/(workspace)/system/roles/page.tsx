@@ -11,12 +11,6 @@ import type {
 } from "@/lib/api/roles";
 import { serverGet } from "@/lib/server-api";
 import { getCurrentUser } from "@/lib/session";
-import {
-  MOCK_PERMISSION_CATALOG,
-  MOCK_ROLE_LIST,
-  MOCK_ROLE_MEMBERS,
-  mockRoleDetail,
-} from "@/mocks/roles";
 
 // 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
 export const instant = false;
@@ -47,7 +41,6 @@ export default async function RolesPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const demo = first(params, "demo") === "1" && process.env.NODE_ENV !== "production";
   const tabParam = first(params, "tab") as RoleTabKey;
   const tab: RoleTabKey = TABS.includes(tabParam) ? tabParam : "permissions";
   const page = parsePositive(first(params, "page"), 1);
@@ -57,12 +50,10 @@ export default async function RolesPage({
   if (!session) redirect("/login?returnTo=%2Fsystem%2Froles");
 
   // 角色列表与权限字典互不依赖，第一段并行取数（FE-01）。
-  const [rolesResult, catalogResult] = demo
-    ? [
-        { ok: true as const, data: MOCK_ROLE_LIST },
-        { ok: true as const, data: MOCK_PERMISSION_CATALOG },
-      ]
-    : await Promise.all([serverGet<RoleListResponse>("/roles"), serverGet<PermissionCatalog>("/permissions")]);
+  const [rolesResult, catalogResult] = await Promise.all([
+    serverGet<RoleListResponse>("/roles"),
+    serverGet<PermissionCatalog>("/permissions"),
+  ]);
 
   const rolesError = !rolesResult.ok;
   const roles = rolesResult.ok ? rolesResult.data : { items: [], role_count: 0, member_total: 0 };
@@ -73,19 +64,14 @@ export default async function RolesPage({
     !rolesError && Number.isFinite(roleIdParam) && !roles.items.some((role) => role.id === roleIdParam);
 
   // 详情与成员都依赖已选角色，第二段并行取数（FE-01）。
-  const [detailResult, membersResult] = demo
-    ? [
-        { ok: true as const, data: selected ? mockRoleDetail(selected) : null },
-        { ok: true as const, data: selected ? MOCK_ROLE_MEMBERS : null },
-      ]
-    : await Promise.all([
-        selected
-          ? serverGet<RoleDetail>(`/roles/${selected.id}`)
-          : Promise.resolve({ ok: false as const, status: 404 }),
-        tab === "members" && selected
-          ? serverGet<RoleMemberList>(`/roles/${selected.id}/members?page=${page}&page_size=${PAGE_SIZE}`)
-          : Promise.resolve({ ok: true as const, data: null }),
-      ]);
+  const [detailResult, membersResult] = await Promise.all([
+    selected
+      ? serverGet<RoleDetail>(`/roles/${selected.id}`)
+      : Promise.resolve({ ok: false as const, status: 404 }),
+    tab === "members" && selected
+      ? serverGet<RoleMemberList>(`/roles/${selected.id}/members?page=${page}&page_size=${PAGE_SIZE}`)
+      : Promise.resolve({ ok: true as const, data: null }),
+  ]);
 
   const permissions = new Set(session.user.permissions);
 
@@ -97,7 +83,6 @@ export default async function RolesPage({
       detail={detailResult.ok ? detailResult.data : null}
       members={membersResult.ok ? membersResult.data : null}
       tab={tab}
-      demo={demo}
       roleMissing={roleMissing}
       currentUserId={session.user.id}
       permissions={{

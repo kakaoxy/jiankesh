@@ -69,6 +69,7 @@ export default async function DispatchDetailPage({ params }: { params: Promise<{
       currentUserName={session?.user.name ?? ""}
       currentUserId={session?.user.id}
       owners={owners}
+      receivers={owners}
     />
   );
 }

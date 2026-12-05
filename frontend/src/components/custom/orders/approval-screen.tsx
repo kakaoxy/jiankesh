@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Calculator, CheckCircle2, CircleAlert } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
+import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   OrderPanel,
@@ -22,14 +22,6 @@ import { ApprovalRail } from "@/components/custom/orders/approval-rail";
 import type { ApprovalCondition } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
-const REVIEW_BANKS = [
-  "中国银行浦东分行",
-  "中国银行徐汇支行",
-  "中信银行静安支行",
-  "招商银行上海分行营业部",
-  "建设银行徐汇支行",
-];
-
 type FieldErrors = Partial<Record<"date" | "bank" | "amount", string>>;
 
 export function ApprovalScreen({ orderKey }: { orderKey: string }) {
@@ -37,18 +29,15 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const order = getOrder(orderKey);
   const { toast } = useToast();
 
-  const defaultBank = order ? order.bankFull ?? `${bankName(order.bankShort)}${order.branch ?? ""}` : "中国银行浦东分行";
+  const defaultBank = order?.bankFull ?? "";
   const defaultAmount = order?.approvedAmount ?? order?.approval?.amount ?? order?.amount ?? 0;
 
   const [passed, setPassed] = useState(true);
-  const [date, setDate] = useState(order?.approval?.date ?? "2026-12-04");
-  const bankOptions = Array.from(new Set([defaultBank, ...REVIEW_BANKS]));
+  const [date, setDate] = useState(order?.approval?.date ?? "");
   const [bank, setBank] = useState(defaultBank);
   const [amount, setAmount] = useState(String(defaultAmount));
   const [condition, setCondition] = useState<ApprovalCondition>(order?.approval?.condition ?? "收件收据放款");
-  const [note, setNote] = useState(
-    order?.approval?.note ?? "客户同意先放款后补收件收据；放款前由跟单人核对收件收据编号。",
-  );
+  const [note, setNote] = useState(order?.approval?.note ?? "");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -57,7 +46,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
     if (!order) return;
     setAmount(String(order.approvedAmount ?? order.approval?.amount ?? order.amount));
     setBank(order.bankFull ?? `${bankName(order.bankShort)}${order.branch ?? ""}`);
-    setDate(order.approval?.date ?? "2026-12-04");
+    setDate(order.approval?.date ?? "");
     setCondition(order.approval?.condition ?? "收件收据放款");
     // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -103,7 +92,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!date) next.date = "请选择审批通过日期";
-    if (!bank) next.bank = "请选择再次确认银行";
+    if (passed && !bank) next.bank = "请填写再次确认银行";
     if (passed && (!amount || Number(amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
     if (passed && Number(amount) > contractAmount) next.amount = "审批金额不得超过合同价";
     setErrors(next);
@@ -117,11 +106,13 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   async function submit() {
     if (!validate()) return;
     try {
-      await recordApproval(submitOrderKey, amountValue, condition, note, bank, date);
+      await recordApproval(submitOrderKey, amountValue, condition, note, bank, date, passed);
       setSubmitted(true);
       toast({
-        title: "审批结果已登记",
-        description: `已通知 ${salesName} 复核业务确认；订单状态更新为贷款合同审批通过。`,
+        title: passed ? "审批通过已登记" : "审批未通过已登记",
+        description: passed
+          ? `订单状态更新为贷款合同审批通过，请 ${salesName} 复核业务确认。`
+          : "订单保留，实际审批金额按 0 登记，可继续补充材料或走取消流程。",
       });
     } catch (cause) {
       toast({ title: "登记失败", description: cause instanceof Error ? cause.message : "请稍后重试。", variant: "error" });
@@ -139,19 +130,14 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
             <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
-        description={`${order.clientName} · ${bankName(order.bankShort)}${order.branch ?? "浦东分行"} · 跟单 ${order.owner || "唐思远"} · 签单 ${order.signDate ?? "2026-12-03"}`}
+        description={`${order.clientName} · ${order.bankFull || order.bankShort || "银行未登记"} · 跟单 ${order.owner || "未分配"} · 签单 ${order.signDate ?? "未登记"}`}
         actions={
-          <>
-            <Link
-              href={`/orders/${order.key}`}
-              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-            >
-              查看订单详情
-            </Link>
-            <ActionButton variant="secondary" size="sm" onClick={() => toast({ title: "已打开签单信息（演示）" })}>
-              签单信息
-            </ActionButton>
-          </>
+          <Link
+            href={`/orders/${order.key}`}
+            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+          >
+            查看订单详情
+          </Link>
         }
         back={{ href: `/orders/${order.key}`, label: "返回订单详情" }}
       />
@@ -161,8 +147,8 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
           { label: "报单", hint: "预约已提交", state: "done" },
           { label: "派单", hint: "机构已分配", state: "done" },
           { label: "签单确认", hint: "订单已成立", state: "done" },
-          { label: "贷款合同审批", hint: submitted ? "已登记 · 待业务确认" : "登记中", state: submitted ? "done" : "on" },
-          { label: "放款", hint: submitted ? "待登记" : "待审批", state: "todo" },
+          { label: "贷款合同审批", hint: submitted ? (passed ? "已登记 · 待业务确认" : "已登记 · 未通过") : "登记中", state: submitted ? "done" : "on" },
+          { label: "放款", hint: submitted && passed ? "待登记" : "待审批", state: "todo" },
           { label: "完结归档", hint: "待处理", state: "todo" },
         ]}
       />
@@ -171,24 +157,30 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
         <div className="flex min-w-0 flex-col gap-4">
           {submitted ? (
             <SuccessBanner
-              title="审批结果已登记 · 等待报单人复核"
+              title={passed ? "审批通过已登记 · 等待报单人复核" : "审批未通过已登记"}
               description={
-                <>
-                  状态已更新为<strong className="font-semibold">贷款合同审批通过</strong>；已通知 {order.sales} 复核业务确认。
-                  业务确认不阻塞放款，但会阻塞归档、结算与绩效。
-                </>
+                passed ? (
+                  <>
+                    状态已更新为<strong className="font-semibold">贷款合同审批通过</strong>；请 {order.sales} 复核业务确认。
+                    业务确认不阻塞放款，但会阻塞归档、结算与绩效。
+                  </>
+                ) : (
+                  <>订单保留，实际审批金额按 0 登记；可补充材料后重新登记，或走独立取消流程。</>
+                )
               }
             >
               <ActionButton variant="secondary" size="sm" onClick={() => setSubmitted(false)}>
                 更正登记
               </ActionButton>
-              <Link
-                href={`/orders/${order.key}/disbursement`}
-                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
-              >
-                去登记放款
-                <ArrowRight aria-hidden="true" className="size-3.5" />
-              </Link>
+              {passed ? (
+                <Link
+                  href={`/orders/${order.key}/disbursement`}
+                  className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                >
+                  去登记放款
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </Link>
+              ) : null}
             </SuccessBanner>
           ) : null}
 
@@ -218,7 +210,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="审批通过日期" htmlFor="approval-date" required error={errors.date}>
+                <Field label={passed ? "审批通过日期" : "审批未通过日期"} htmlFor="approval-date" required error={errors.date}>
                   <Input
                     id="approval-date"
                     type="date"
@@ -230,23 +222,17 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                     aria-invalid={Boolean(errors.date)}
                   />
                 </Field>
-                <Field label="再次确认银行" htmlFor="approval-bank" required error={errors.bank}>
-                  <Select
+                <Field label="再次确认银行" htmlFor="approval-bank" required={passed} error={errors.bank}>
+                  <Input
                     id="approval-bank"
-                    controlSize="form"
                     value={bank}
                     onChange={(event) => {
                       setBank(event.target.value);
                       setErrors((current) => ({ ...current, bank: undefined }));
                     }}
+                    placeholder="填写银行及支行"
                     aria-invalid={Boolean(errors.bank)}
-                  >
-                    {bankOptions.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </Select>
+                  />
                 </Field>
               </div>
               {!passed ? (
@@ -377,7 +363,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
             <p className="text-[10px] text-muted-foreground">
-              提交后订单状态变为<strong className="font-semibold text-foreground">贷款合同审批通过</strong>，并通知销售复核。
+              {passed ? "提交后订单状态变为贷款合同审批通过，等待销售复核业务确认。" : "提交后按审批未通过登记，订单保留。"}
             </p>
             <div className="flex gap-2">
               {submitted ? (
@@ -394,9 +380,6 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                 </>
               ) : (
                 <>
-                  <ActionButton variant="secondary" onClick={() => toast({ title: "审批草稿已保存（演示）" })}>
-                    保存草稿
-                  </ActionButton>
                   <ActionButton onClick={submit}>提交审批结果</ActionButton>
                 </>
               )}
@@ -405,7 +388,6 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
         </div>
         <ApprovalRail
           order={order}
-          submitted={submitted}
           approvedTotal={approvedTotal}
           rebate={rebate}
           defaultBank={defaultBank}

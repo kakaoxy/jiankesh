@@ -4,16 +4,12 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  Bell,
-  Download,
   Info,
   RotateCcw,
   SlidersHorizontal,
 } from "lucide-react";
 
-import { ActionButton } from "@/components/custom/action-button";
 import { SearchInput, Select } from "@/components/custom/form-controls";
-import { useToast } from "@/components/custom/toast";
 import { OrderScreenHeader } from "@/components/custom/orders/order-ui";
 import { OrdersTable, PAGE_SIZE } from "@/components/custom/orders/orders-table";
 import { cn } from "@/lib/utils";
@@ -45,8 +41,7 @@ function normalizeTab(raw: string | undefined): TabKey {
 
 
 export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
-  const { orders, resetStore } = useOrderStore();
-  const { toast } = useToast();
+  const { orders, refresh } = useOrderStore();
   const [tab, setTab] = useState<TabKey>(normalizeTab(initialTab));
   const [keyword, setKeyword] = useState("");
   const [bank, setBank] = useState("all");
@@ -75,6 +70,9 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
     (order) => order.stage === "approval" && order.businessConfirm === "rejected",
   ).length;
   const signedTotal = totalApproved(orders);
+  const earliestDispatch = orders
+    .filter((order) => order.stage === "dispatch" && order.appointmentDate)
+    .sort((a, b) => `${a.appointmentDate} ${a.appointmentTime ?? ""}`.localeCompare(`${b.appointmentDate} ${b.appointmentTime ?? ""}`))[0];
   const signedCount = orders.filter(
     (order) => order.stage === "approval" || order.stage === "disbursed" || order.stage === "done",
   ).length;
@@ -132,22 +130,12 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
         title="按揭订单"
         description="从报单预约到放款归档的唯一作业台。派单、签单与案件进度在同一处推进，所有变更实时同步销售端。"
         actions={
-          <>
-            <ActionButton
-              variant="secondary"
-              size="sm"
-              onClick={() => toast({ title: "已生成订单名册导出任务", description: "演示环境不生成真实文件。" })}
-            >
-              <Download aria-hidden="true" />
-              导出名册
-            </ActionButton>
-            <Link
-              href="/sales/new"
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
-            >
-              新建报单
-            </Link>
-          </>
+          <Link
+            href="/sales/new"
+            className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+          >
+            新建报单
+          </Link>
         }
       />
 
@@ -184,7 +172,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
           label="待派单"
           value={counts.dispatch}
           unit="笔"
-          hint="最早预约 12-06 10:00"
+          hint={earliestDispatch ? `最早预约 ${earliestDispatch.appointmentDate} ${earliestDispatch.appointmentTime ?? ""}` : "暂无待派单"}
           onClick={() => {
             setTab("dispatch");
             setPage(1);
@@ -212,7 +200,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
           }}
         />
         <StatBlock
-          label="近 30 天签单金额"
+          label="签单金额"
           value={signedTotal}
           unit="万"
           hint={`签单 ${signedCount} 笔 · 已放款 ${counts.disbursed} 笔`}
@@ -226,7 +214,7 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
               订单名册 <span className="text-[10px] font-normal text-muted-foreground">{counts.all} 笔 · 按最近更新排序</span>
             </h2>
           </div>
-          <span className="text-[9.5px] text-muted-foreground">数据更新于 11:48</span>
+          <span className="text-[9.5px] text-muted-foreground">数据来自订单服务</span>
         </div>
 
         <div role="tablist" aria-label="订单状态筛选" className="mt-2 flex overflow-x-auto border-b border-border px-2">
@@ -344,21 +332,11 @@ export function OrdersBoard({ initialTab = "all" }: { initialTab?: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] text-text-faint">
         <p className="flex items-center gap-1.5">
           <Info aria-hidden="true" className="size-3" />
-          T# 前端演示数据：后端订单 API 未实现，所有变更仅保存在本机浏览器。
+          数据来自订单服务，变更实时同步；刷新可获取最新状态。
         </p>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => toast({ title: "有 3 条新通知", description: "2 笔待业务确认 · 1 笔放款到账" })}
-            className="inline-flex items-center gap-1 hover:text-foreground"
-          >
-            <Bell aria-hidden="true" className="size-3" />
-            通知
-          </button>
-          <button type="button" onClick={resetStore} className="hover:text-foreground">
-            刷新数据
-          </button>
-        </div>
+        <button type="button" onClick={() => void refresh()} className="hover:text-foreground">
+          刷新数据
+        </button>
       </div>
     </div>
   );

@@ -1,22 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronLeft, Plus, X } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { bankName, formatWan } from "@/lib/orders/presentation";
+import { formatWan } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export type NewOrderPreviewForm = {
   clientName: string;
-  store: string;
-  sales: string;
   contractAmount: string;
   amount: string;
   loanMethod: string;
   loanCount: string;
   intentBank: string;
-  supervision: string;
 };
 
 export function NewOrderSuccess({
@@ -56,11 +53,11 @@ export function NewOrderSuccess({
           <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-x-6 gap-y-2.5 text-left">
             <Summary label="主贷人" value={submitted.clientName} />
             <Summary label="合同价 / 贷款" value={`${formatWan(submitted.contractAmount)} / ${formatWan(submitted.amount)} 万`} />
-            <Summary label="意向银行" value={intentBank === "暂不确定" ? "暂不确定" : bankName(intentBank)} />
+            <Summary label="意向银行" value={intentBank || "—"} />
             <Summary label="当前状态" value="待派单" />
           </div>
           <p className="mx-auto mt-4 max-w-[440px] text-[9px] leading-[1.6] text-muted-foreground">
-            预约单不生成正式订单编号；签单确认后才会生成 JK 编号并锁定政策快照。演示数据未写入后端。
+            预约单不生成正式订单编号；签单确认后才会生成 JK 编号并锁定政策快照。
           </p>
           <div className="mt-6 flex justify-center gap-2">
             <button type="button" onClick={onReset} className="inline-flex h-9 items-center rounded-[6px] border border-border-strong bg-card px-4 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">
@@ -77,10 +74,12 @@ export function NewOrderSuccess({
 
 export function NewOrderAside({
   form,
-  submitted,
+  storeName,
+  salesName,
 }: {
   form: NewOrderPreviewForm;
-  submitted: boolean;
+  storeName: string;
+  salesName: string;
 }) {
   return (
         <aside className="flex min-w-0 flex-col gap-3.5">
@@ -93,14 +92,13 @@ export function NewOrderAside({
               <div className="space-y-0">
                 <PreviewRow label="编号" value="提交后生成" muted />
                 <PreviewRow label="主贷人" value={form.clientName || "—"} />
-                <PreviewRow label="门店" value={form.store} />
-                <PreviewRow label="销售" value={form.sales} />
+                <PreviewRow label="门店" value={storeName || "—"} />
+                <PreviewRow label="销售" value={salesName || "—"} />
                 <PreviewRow label="合同价" value={`${formatWan(Number(form.contractAmount))} 万`} />
                 <PreviewRow label="贷款" value={`${formatWan(Number(form.amount))} 万`} />
                 <PreviewRow label="首付" value={`${formatWan(Math.max(0, Number(form.contractAmount) - Number(form.amount)))} 万`} />
-                <PreviewRow label="贷款方式" value={`${form.loanMethod} · ${form.loanCount}`} />
-                <PreviewRow label="意向银行" value={form.intentBank === "暂不确定" ? "暂不确定" : bankName(form.intentBank)} />
-                <PreviewRow label="监管" value={form.supervision} />
+                <PreviewRow label="贷款方式" value={form.loanMethod ? `${form.loanMethod} · ${form.loanCount || "—"}` : "—"} />
+                <PreviewRow label="意向银行" value={form.intentBank || "—"} />
                 <PreviewRow label="状态" value="待提交" badge />
               </div>
             </div>
@@ -111,29 +109,13 @@ export function NewOrderAside({
             <ul className="mt-2 space-y-1.5 text-[9px] leading-[1.55] text-muted-foreground">
               <li>· 预约单不锁定银行政策与成本，派单后由跟单人确认。</li>
               <li>· 需在预计签单时间前完成线下确认，逾期需重新预约。</li>
-              <li>· 资料可后补，缺失婚姻证明/房产证可能影响签单。</li>
-              <li>· 客户信息仅用于本次按揭服务，演示数据已脱敏。</li>
+              <li>· 资料可在派单后补充，缺失婚姻证明/房产证可能影响签单。</li>
+              <li>· 客户信息仅用于本次按揭服务，请按证件如实填写。</li>
             </ul>
           </section>
 
-          <section className="rounded-[9px] border border-border bg-card px-3.5 py-3.5">
-            <h2 className="text-[11px] font-semibold text-foreground">我的本月</h2>
-            <div className="mt-2 grid grid-cols-3 gap-1.5">
-              <MiniMetric label="报单" value="12" />
-              <MiniMetric label="已签单" value="8" />
-              <MiniMetric label="待派单" value={submitted ? "3" : "2"} />
-            </div>
-          </section>
-
-          <section className="rounded-[9px] border border-border bg-card px-3.5 py-3.5">
-            <h2 className="text-[11px] font-semibold text-foreground">需要帮助？</h2>
-            <p className="mt-1.5 text-[9px] text-muted-foreground">联系跟单人唐思远</p>
-            <p className="mt-1 text-[11px] font-semibold text-foreground">021-6288 3300</p>
-            <p className="text-[8.5px] text-muted-foreground">工作日 9:00–18:00</p>
-          </section>
-
           <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-            报单提交会写入订单服务；门店/经纪人主数据来自后台，资料上传当前仍为演示。
+            报单提交会写入订单服务；门店/经纪人来自商户模块，报单阶段暂不支持附件上传，可在订单详情补充。
           </div>
         </aside>
   );
@@ -174,41 +156,6 @@ export function Segment({ options, value, onChange }: { options: readonly string
   );
 }
 
-export function InlineAdd({
-  title,
-  fields,
-  error,
-  onCancel,
-  onConfirm,
-  confirmText,
-}: {
-  title: string;
-  fields: React.ReactNode;
-  error: string;
-  onCancel: () => void;
-  onConfirm: () => void;
-  confirmText: string;
-}) {
-  return (
-    <div className="rounded-[7px] border border-primary-border bg-[#fffafa] p-2.5">
-      <div className="mb-2 flex items-center justify-between">
-        <p className="text-[10px] font-semibold text-foreground">{title}</p>
-        <button type="button" onClick={onCancel} aria-label={`取消${title}`} className="text-muted-foreground hover:text-foreground">
-          <X aria-hidden="true" className="size-3.5" />
-        </button>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-        {fields}
-        <button type="button" onClick={onConfirm} className="inline-flex h-[34px] items-center justify-center gap-1 rounded-[6px] bg-primary px-3 text-[10px] font-semibold whitespace-nowrap text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus">
-          <Plus aria-hidden="true" className="size-3" />
-          {confirmText}
-        </button>
-      </div>
-      {error ? <p className="mt-1 text-[10px] text-destructive">{error}</p> : null}
-    </div>
-  );
-}
-
 function PreviewRow({ label, value, muted = false, badge = false }: { label: string; value: string; muted?: boolean; badge?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-divider-users/70 py-[6px] text-[9.5px] last:border-b-0">
@@ -218,15 +165,6 @@ function PreviewRow({ label, value, muted = false, badge = false }: { label: str
       ) : (
         <span className={cn("text-right font-medium", muted ? "text-muted-foreground" : "text-foreground")}>{value}</span>
       )}
-    </div>
-  );
-}
-
-function MiniMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-[6px] bg-[#fbf9f7] px-2 py-1.5 text-center">
-      <p className="text-[14px] font-semibold text-foreground">{value}</p>
-      <p className="text-[8px] text-muted-foreground">{label}</p>
     </div>
   );
 }

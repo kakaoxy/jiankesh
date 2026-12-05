@@ -13,12 +13,6 @@ import type {
 } from "@/lib/api/users";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
-import {
-  MOCK_ASSIGNABLE_ROLES,
-  MOCK_DEPARTMENTS,
-  MOCK_USERS,
-  MOCK_USER_STATS,
-} from "@/mocks/users";
 
 // 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
 export const instant = false;
@@ -64,7 +58,6 @@ export default async function UsersPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const demo = first(params, "demo") === "1" && process.env.NODE_ENV !== "production";
 
   const filters: UserFilters = {
     q: first(params, "q"),
@@ -94,34 +87,15 @@ export default async function UsersPage({
   query.set("page_size", String(pageSize));
 
   // 四个接口互不依赖，并行取数以消除瀑布（FE-01）。
-  const [usersResult, statsResult, departmentsResult, rolesResult, editUserResult] = demo
-    ? [
-        {
-          ok: true as const,
-          data: {
-            items: MOCK_USERS,
-            total: MOCK_USERS.length,
-            page: 1,
-            page_size: MOCK_USERS.length,
-          },
-        },
-        { ok: true as const, data: MOCK_USER_STATS },
-        { ok: true as const, data: MOCK_DEPARTMENTS },
-        { ok: true as const, data: MOCK_ASSIGNABLE_ROLES },
-        {
-          ok: true as const,
-          data: MOCK_USERS.find((user) => user.id === drawerId) ?? null,
-        },
-      ]
-    : await Promise.all([
-        serverGet<PaginatedUsers>(`/users?${query.toString()}`),
-        serverGet<UserStats>("/users/stats"),
-        serverGet<DepartmentItem[]>("/departments"),
-        serverGet<AssignableRole[]>("/roles?scope=assignable"),
-        drawerParam === "edit" && Number.isFinite(drawerId)
-          ? serverGet<UserResponse>(`/users/${drawerId}`)
-          : Promise.resolve(null),
-      ]);
+  const [usersResult, statsResult, departmentsResult, rolesResult, editUserResult] = await Promise.all([
+    serverGet<PaginatedUsers>(`/users?${query.toString()}`),
+    serverGet<UserStats>("/users/stats"),
+    serverGet<DepartmentItem[]>("/departments"),
+    serverGet<AssignableRole[]>("/roles?scope=assignable"),
+    drawerParam === "edit" && Number.isFinite(drawerId)
+      ? serverGet<UserResponse>(`/users/${drawerId}`)
+      : Promise.resolve(null),
+  ]);
 
   const users = usersResult.ok ? usersResult.data.items : [];
   const total = usersResult.ok ? usersResult.data.total : 0;
@@ -145,7 +119,6 @@ export default async function UsersPage({
         resetPassword: permissions.has("system.user.reset_password"),
         export: permissions.has("system.user.export"),
       }}
-      demo={demo}
       initialDrawerUser={editUserResult?.ok ? editUserResult.data : null}
       lookupsFailed={!departmentsResult.ok || !rolesResult.ok}
       initialDrawer={

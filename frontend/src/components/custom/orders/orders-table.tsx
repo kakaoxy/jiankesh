@@ -122,7 +122,7 @@ export function OrdersTable({
                     <td className="px-3 py-2">
                       <p className="truncate text-[11px] font-medium text-foreground">{order.clientName}</p>
                       <p className="mt-0.5 truncate text-[9.5px] text-muted-foreground">
-                        {order.loanCount} · {order.loanMethod.replace("贷", "")}
+                        {order.loanCount ?? "—"} · {order.loanMethod?.replace("贷", "") ?? "—"}
                       </p>
                     </td>
                     <td className="px-3 py-2">

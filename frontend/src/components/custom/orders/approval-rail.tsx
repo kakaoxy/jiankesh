@@ -6,13 +6,11 @@ import type { Order } from "@/lib/orders/types";
 
 export function ApprovalRail({
   order,
-  submitted,
   approvedTotal,
   rebate,
   defaultBank,
 }: {
   order: Order;
-  submitted: boolean;
   approvedTotal: number;
   rebate: number;
   defaultBank: string;
@@ -24,13 +22,13 @@ export function ApprovalRail({
               <KV label="订单编号">
                 <span className="font-mono">{order.orderNo}</span>
               </KV>
-              <KV label="主贷人">{order.clientName} · {order.loanCount}</KV>
-              <KV label="签单机构">{defaultBank}</KV>
+              <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
+              <KV label="签单机构">{defaultBank || "未登记"}</KV>
               <KV label="申请金额">{formatWan(order.amount)} 万</KV>
-              <KV label="签单时间">{order.signDate ?? "2026-12-03"} {order.signTime ?? "14:30"}</KV>
-              <KV label="跟单人">{order.owner || "唐思远"}</KV>
+              <KV label="签单时间">{order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记"}</KV>
+              <KV label="跟单人">{order.owner || "未分配"}</KV>
               <KV label="业务确认">
-                {submitted ? <span className="text-[#8a5300]">待提交 / 待复核</span> : <span className="text-muted-foreground">未提交</span>}
+                {order.businessConfirm === "confirmed" ? <span className="text-[#016630]">已确认</span> : order.businessConfirm === "rejected" ? <span className="text-[#990000]">已驳回</span> : <span className="text-[#8a5300]">待确认</span>}
               </KV>
             </div>
           </RailCard>
@@ -43,7 +41,7 @@ export function ApprovalRail({
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
-                通知销售沈嘉禾复核实际审批金额、放款条件与成本。
+                销售端可复核实际审批金额、放款条件与成本。
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
@@ -58,7 +56,7 @@ export function ApprovalRail({
 
           <RailCard title="政策与返点">
             <div className="space-y-0">
-              <KV label="政策快照">2026-12 · V3</KV>
+              <KV label="政策快照">{order.salesPolicy ? "签单时已锁定" : "未锁定"}</KV>
               <KV label="给销售政策">{order.salesPolicy ?? "待补充"}</KV>
               <KV label="测算基数">{formatWan(approvedTotal)} 万</KV>
               <KV label="预计返点">{formatWan(rebate)} 元</KV>
@@ -74,7 +72,7 @@ export function ApprovalRail({
             </ul>
           </RailCard>
 
-          <WarningBanner>审批结果会写入订单与财务流程，并通知销售复核业务确认。</WarningBanner>
+          <WarningBanner>审批结果会写入订单流程，销售端可复核业务确认；系统不发送外部通知。</WarningBanner>
         </aside>
   );
 }

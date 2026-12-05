@@ -1,4 +1,4 @@
-// T# 订单演示展示口径：状态文案/颜色映射与编号展示，后端订单 API 未实现。
+// 订单展示口径：状态文案/颜色映射与编号展示。
 import type { BusinessConfirmStatus, OrderStage, Supervision } from "./types";
 
 export type PillTone = "amber" | "blue" | "violet" | "teal" | "green" | "grey" | "red" | "primary";
@@ -50,7 +50,8 @@ export const SUPERVISION_LABELS: Record<Supervision, string> = {
 };
 
 export function bankName(short?: string): string {
-  const base = (short ?? "中国").trim();
+  const base = (short ?? "").trim();
+  if (!base) return "未登记";
   return base.endsWith("银行") ? base : `${base}银行`;
 }
 
@@ -66,10 +67,6 @@ export function formatWan(value: number | undefined): string {
 
 export function orderRouteKey(order: { orderNo?: string; key: string }): string {
   return order.orderNo ?? order.key;
-}
-
-export function financialOrderNo(orderNo: string): string {
-  return `FD${orderNo.replace(/^JK/, "")}`;
 }
 
 export function diffRate(amount: number, approved: number | undefined): string {

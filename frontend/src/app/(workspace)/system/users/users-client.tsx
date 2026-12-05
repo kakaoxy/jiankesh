@@ -37,7 +37,6 @@ export type UsersPageData = {
     resetPassword: boolean;
     export: boolean;
   };
-  demo: boolean;
   /** 刷新后按地址栏还原抽屉（§4.1 `?drawer=create` / `?drawer=edit&id=`）。 */
   initialDrawer: "create" | { mode: "edit"; id: number } | null;
   /** 深链编辑的用户可能不在当前分页，由服务端单独取回。 */
@@ -52,24 +51,6 @@ export function UsersClient(props: UsersPageData) {
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = React.useTransition();
-  // demo 模式只读：页面数据来自 MOCK，任何写操作都不得触达真实 API（03-用户管理 §4）。
-  // update 保留为 true 仅用于打开抽屉查看 mock 用户，抽屉内的保存/重置密码会被禁用。
-  const readOnly = props.demo;
-  const effectivePermissions = readOnly
-    ? {
-        create: false,
-        update: props.permissions.update,
-        disable: false,
-        resetPassword: false,
-        export: false,
-      }
-    : props.permissions;
-
-  function rejectWriteInDemo(): boolean {
-    if (!readOnly) return false;
-    toast({ title: "演示模式只读，操作不会生效", variant: "error" });
-    return true;
-  }
   const [drawer, setDrawer] = React.useState<DrawerState>(() => {
     const initial = props.initialDrawer;
     if (initial === "create") return { mode: "create" };
@@ -153,7 +134,6 @@ export function UsersClient(props: UsersPageData) {
   }
 
   async function toggleEnabled(user: UserResponse) {
-    if (rejectWriteInDemo()) return;
     const enabled = user.status !== "active";
     try {
       await setUserEnabled(user.id, enabled);
@@ -174,7 +154,6 @@ export function UsersClient(props: UsersPageData) {
   }
 
   async function handleExport() {
-    if (rejectWriteInDemo()) return;
     setExporting(true);
     try {
       const filter = {
@@ -204,19 +183,13 @@ export function UsersClient(props: UsersPageData) {
 
   return (
     <>
-      {props.demo ? (
-        <span className="fixed top-3 right-4 z-50 rounded-full bg-status-mock px-3 py-1 text-[10px] font-bold tracking-[0.08em] text-status-mock-foreground">
-          MOCK
-        </span>
-      ) : null}
-
       <PageHeader
         eyebrow="SYSTEM / ACCESS CONTROL"
         title="用户管理"
         description="管理账号、角色与数据范围。一人可多角色，权限按“功能权限 + 数据范围”计算。"
         actions={
           <>
-            {effectivePermissions.export ? (
+            {props.permissions.export ? (
               <ActionButton variant="secondary" onClick={handleExport} disabled={exporting}>
                 {exporting ? (
                   <Loader2 aria-hidden="true" className="animate-spin" />
@@ -226,7 +199,7 @@ export function UsersClient(props: UsersPageData) {
                 {exporting ? "导出中…" : "导出名单"}
               </ActionButton>
             ) : null}
-            {effectivePermissions.create ? (
+            {props.permissions.create ? (
               <ActionButton onClick={openCreate} disabled={props.lookupsFailed}>
                 <Plus aria-hidden="true" />
                 新建用户
@@ -277,10 +250,9 @@ export function UsersClient(props: UsersPageData) {
           <UserTable
             users={props.users}
             currentUserId={props.currentUserId}
-            permissions={effectivePermissions}
+            permissions={props.permissions}
             onEdit={openEdit}
             onAction={(action, user) => {
-              if (rejectWriteInDemo()) return;
               if (action === "reset-password") setResetTarget(user);
               else if (action === "disable") setPendingDisable(user);
               else void toggleEnabled(user);
@@ -288,7 +260,7 @@ export function UsersClient(props: UsersPageData) {
             empty={
               <UserTableEmpty
                 hasFilters={hasFilters}
-                canCreate={effectivePermissions.create}
+                canCreate={props.permissions.create}
                 onCreate={openCreate}
                 onClearFilters={resetFilters}
               />
@@ -313,8 +285,7 @@ export function UsersClient(props: UsersPageData) {
           roles={props.roles}
           departments={props.departments}
           currentUserId={props.currentUserId}
-          canResetPassword={effectivePermissions.resetPassword}
-          readOnly={readOnly}
+          canResetPassword={props.permissions.resetPassword}
           onClose={closeDrawer}
           onSaved={(message) => {
             closeDrawer();

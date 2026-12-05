@@ -10,25 +10,21 @@ import { cn } from "@/lib/utils";
 import { formatAuditTime } from "@/lib/format";
 import { fetchAuditLog, fetchAuditLogs, type AuditLogDetail, type AuditLogItem } from "@/lib/api/audit";
 import { ApiError } from "@/lib/api-client";
-import { MOCK_AUDIT_LIST, mockAuditDetail } from "@/mocks/audit";
 
 const LIST_PAGE_SIZE = 20;
 
 /**
  * 角色页「变更记录」入口（阶段 5 §3.10）：复用审计只读能力，
  * 只查 `模块=角色权限` 最近 20 条，不新起第二套日志 UI。
- * `demo` 时只读本地假数据，绝不请求真实审计接口。
  */
 export function AuditListDrawer({
   open,
   onClose,
   module,
-  demo = false,
 }: {
   open: boolean;
   onClose: () => void;
   module: string;
-  demo?: boolean;
 }) {
   const [items, setItems] = React.useState<AuditLogItem[]>([]);
   // 用「已加载的模块」推导 loading，避免在 effect 体内同步 setState（react-hooks/set-state-in-effect）。
@@ -36,7 +32,7 @@ export function AuditListDrawer({
   // 失败不记为已加载，保证重新打开/点击重试会真正重新请求。
   const [failedModule, setFailedModule] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const loading = open && !demo && loadedModule !== module && failedModule !== module;
+  const loading = open && loadedModule !== module && failedModule !== module;
   const [detailId, setDetailId] = React.useState<number | null>(null);
   const [detail, setDetail] = React.useState<AuditLogDetail | null>(null);
   const [detailLoading, setDetailLoading] = React.useState(false);
@@ -45,7 +41,7 @@ export function AuditListDrawer({
   const detailSeq = React.useRef(0);
 
   React.useEffect(() => {
-    if (!open || demo || loadedModule === module || failedModule === module) return;
+    if (!open || loadedModule === module || failedModule === module) return;
     let cancelled = false;
     fetchAuditLogs({ module, page: 1, page_size: LIST_PAGE_SIZE })
       .then((data) => {
@@ -62,23 +58,16 @@ export function AuditListDrawer({
     return () => {
       cancelled = true;
     };
-  }, [open, module, demo, loadedModule, failedModule]);
+  }, [open, module, loadedModule, failedModule]);
 
-  const visibleItems = demo ? MOCK_AUDIT_LIST.items.filter((item) => item.module === module) : items;
+  const visibleItems = items;
 
   const openDetail = async (id: number) => {
     const seq = ++detailSeq.current;
     setDetailId(id);
     setDetail(null);
     setDetailError(null);
-    setDetailLoading(!demo);
-    if (demo) {
-      const mock = mockAuditDetail(id);
-      if (seq !== detailSeq.current) return;
-      if (mock) setDetail(mock);
-      else setDetailError("日志不存在或已过保留期");
-      return;
-    }
+    setDetailLoading(true);
     try {
       const data = await fetchAuditLog(id);
       if (seq !== detailSeq.current) return;
@@ -110,7 +99,7 @@ export function AuditListDrawer({
         variant="drawer"
         widthClassName="w-[480px]"
         title="变更记录"
-        description={demo ? "演示数据：角色与权限的最近记录，只读。" : "角色与权限的最近 20 条操作，只读。"}
+        description="角色与权限的最近 20 条操作，只读。"
         footer={
           <ActionButton variant="secondary" onClick={onClose}>
             关闭

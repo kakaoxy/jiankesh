@@ -59,8 +59,8 @@ export function SignSuccess({
           title={`签单确认已提交 · 订单编号 ${orderNo}`}
           description={
             <>
-              订单已成立，状态更新为<strong className="font-semibold">贷款合同审批通过（待登记审批）</strong>；
-              财务订单 {financeNo} 与 2026-12 政策快照已生成并锁定。跟单人 {order.owner || "顾清和"} 将跟进银行审批。
+              订单已成立，状态更新为<strong className="font-semibold">待登记贷款合同审批</strong>；
+              财务订单 {financeNo} 与政策快照已生成并锁定。跟单人 {order.owner || "未分配"} 将跟进银行审批。
             </>
           }
         >
@@ -83,9 +83,9 @@ export function SignSuccess({
                 columns={3}
                 items={[
                   { label: "订单编号", value: <span className="font-mono">{orderNo}</span> },
-                  { label: "签单日期 / 时间", value: `${signDate} ${signTime}` },
+                  { label: "签单日期 / 时间", value: signDate ? `${signDate}${signTime ? ` ${signTime}` : ""}` : "未登记" },
                   { label: "主贷人", value: order.clientName },
-                  { label: "签单机构", value: `${order.bankShort ?? "中信"} · ${order.branch ?? "静安"}` },
+                  { label: "签单机构", value: `${order.bankShort || "未登记"}${order.branch ? ` · ${order.branch}` : ""}` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                   { label: "成本金额", value: costIncurred ? `${formatWan(costValue)} 元` : "无支出" },
                 ]}
@@ -94,7 +94,7 @@ export function SignSuccess({
                 签单地址：{address}
                 <br />
                 监管：{supervision}
-                {supervision !== "不监管" ? ` · ${agency === "其他机构" ? otherAgency : agency}` : ""}
+                {supervision === "纯监管" || supervision === "带押过户" ? ` · ${agency === "其他机构" ? otherAgency : agency}` : ""}
               </div>
             </div>
           </OrderPanel>
@@ -107,7 +107,7 @@ export function SignSuccess({
                 </p>
                 <p className="flex justify-between gap-2">
                   <span className="text-muted-foreground">政策快照</span>
-                  <span className="font-semibold text-foreground">2026-12 · V3</span>
+                  <span className="font-semibold text-foreground">签单时已锁定</span>
                 </p>
                 <p className="flex justify-between gap-2">
                   <span className="text-muted-foreground">锁定状态</span>

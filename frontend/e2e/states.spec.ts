@@ -139,11 +139,11 @@ test("未保存关闭用户抽屉会二次确认，继续编辑保留内容", as
 
 test("角色页有未保存权限变更时切换角色会二次确认", async ({ page }) => {
   await page.goto("/system/roles?roleId=2");
-  await expect(page.getByText(/已授予 24 \/ 50 项功能权限/)).toBeVisible();
+  await expect(page.getByText(/已授予 26 \/ 50 项功能权限/)).toBeVisible();
 
   const matrix = page.locator('table[aria-label="功能权限矩阵"]');
   await matrix.getByRole("checkbox", { name: "派单配单 删除" }).check();
-  await expect(page.getByText(/已授予 25 \/ 50 项功能权限/)).toBeVisible();
+  await expect(page.getByText(/已授予 27 \/ 50 项功能权限/)).toBeVisible();
 
   await page.getByRole("button", { name: /财务/ }).first().click();
 
@@ -163,7 +163,7 @@ test("角色页有未保存权限变更时切换角色会二次确认", async ({
   await expect(page).toHaveURL(/roleId=3/);
   await expect(page.getByText("放弃未保存的变更？")).toHaveCount(0);
 
-  // 复原：切回跟单人确认仍是 24 项，避免污染后续用例。
+  // 复原：切回跟单人确认仍是 26 项，避免污染后续用例。
   await page.goto("/system/roles?roleId=2");
-  await expect(page.getByText(/已授予 24 \/ 50 项功能权限/)).toBeVisible();
+  await expect(page.getByText(/已授予 26 \/ 50 项功能权限/)).toBeVisible();
 });

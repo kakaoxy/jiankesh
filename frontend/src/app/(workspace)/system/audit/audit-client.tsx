@@ -22,7 +22,6 @@ import {
 } from "@/lib/api/audit";
 import { buildAuditQuery } from "@/lib/audit-query";
 import { ApiError } from "@/lib/api-client";
-import { mockAuditDetail } from "@/mocks/audit";
 
 export type AuditPageData = {
   logs: AuditLogList | null;
@@ -33,7 +32,6 @@ export type AuditPageData = {
   page: number;
   pageSize: number;
   canExport: boolean;
-  demo: boolean;
 };
 
 /**
@@ -56,14 +54,12 @@ export function AuditClient(props: AuditPageData) {
   const navigate = React.useCallback(
     (next: { filters: AuditFilterValues; page: number }) => {
       const params = new URLSearchParams(buildAuditQuery(next.filters, next.page, props.pageSize));
-      // 演示标记必须随筛选/翻页保留，否则一操作就回到真实数据（§6.3）。
-      if (props.demo) params.set("demo", "1");
       const search = params.toString();
       startTransition(() => {
         router.push(search ? `/system/audit?${search}` : "/system/audit", { scroll: false });
       });
     },
-    [props.demo, props.pageSize, router],
+    [props.pageSize, router],
   );
 
   const openDetail = async (id: number) => {
@@ -71,15 +67,7 @@ export function AuditClient(props: AuditPageData) {
     setDetailId(id);
     setDetail(null);
     setDetailError(null);
-    setDetailLoading(!props.demo);
-    if (props.demo) {
-      // 演示态的行来自本地 mock，详情也必须取 mock，否则会读到同 id 的真实日志（§6.3）。
-      const mock = mockAuditDetail(id);
-      if (seq !== detailSeq.current) return;
-      if (mock) setDetail(mock);
-      else setDetailError("日志不存在或已过保留期");
-      return;
-    }
+    setDetailLoading(true);
     try {
       const data = await fetchAuditLog(id);
       if (seq !== detailSeq.current) return;
@@ -114,11 +102,6 @@ export function AuditClient(props: AuditPageData) {
 
   return (
     <div className="pb-8">
-      {props.demo ? (
-        <span className="fixed top-3 right-4 z-50 rounded-full bg-status-mock px-3 py-1 text-[10px] font-bold tracking-[0.08em] text-status-mock-foreground">
-          MOCK
-        </span>
-      ) : null}
       <div className="flex items-start justify-between gap-4">
         <PageHeader
           eyebrow="SYSTEM / AUDIT TRAIL"
@@ -126,7 +109,7 @@ export function AuditClient(props: AuditPageData) {
           description="账号、权限与关键业务操作全程留痕；日志只读，保留 180 天。"
         />
         <div className="flex shrink-0 items-center gap-2 pt-1">
-          {props.canExport && !props.demo ? (
+          {props.canExport ? (
             <AuditExportButton query={{ ...props.filters }} disabled={pending || tableFailed} />
           ) : null}
           <span className="inline-flex h-9 items-center gap-[8px] rounded-[6px] border border-border bg-surface-raised px-[11px] text-[10.5px] font-normal text-muted-foreground">

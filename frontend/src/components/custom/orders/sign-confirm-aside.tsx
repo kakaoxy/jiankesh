@@ -52,8 +52,8 @@ export function SignConfirmAside({
           <RailCard title="政策快照">
             <div className="space-y-2 text-[10px]">
               <p className="flex justify-between gap-2">
-                <span className="text-muted-foreground">适用版本</span>
-                <span className="font-semibold text-foreground">2026-12 · V3</span>
+                <span className="text-muted-foreground">锁定状态</span>
+                <span className="font-semibold text-foreground">签单后锁定</span>
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">给销售政策</span>
@@ -65,7 +65,7 @@ export function SignConfirmAside({
               </p>
               <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
                 <CheckCircle2 aria-hidden="true" className="size-3" />
-                按签单日期 {signDate} 匹配
+                按签单日期 {signDate || "（待填写）"} 匹配
               </p>
             </div>
           </RailCard>
@@ -93,8 +93,8 @@ export function SignConfirmAside({
           <RailCard title="提交前检查">
             <ul className="space-y-2">
               <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期、时间与签约地址" />
-              <CheckLine ok={order.docs >= 4} label={`资料 ${order.docs}/5`} hint={order.docs >= 4 ? "关键资料已收" : "还缺关键资料"} />
-              <CheckLine ok={supervision === "不监管" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" ? "不监管" : `${supervision} · ${agency}`} />
+              <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`附件 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在订单详情查看" : "暂无附件，可后补"} />
+              <CheckLine ok={supervision === "不监管" || supervision === "暂不确定" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" || supervision === "暂不确定" ? supervision : `${supervision} · ${agency}`} />
               <CheckLine ok={!costIncurred || costValue > 0} label="成本金额有效" hint={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
             </ul>
           </RailCard>
@@ -143,7 +143,7 @@ export function SignConfirmDialog({
         }
       >
         <div className="space-y-2 text-[12px]">
-          <Row label="主贷人 / 机构" value={`${order.clientName} · ${order.bankShort ?? "中信"} ${order.branch ?? "静安"}`} />
+          <Row label="主贷人 / 机构" value={`${order.clientName} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
           <Row label="签单时间" value={`${signDate} ${signTime}`} />
           <Row label="申请金额" value={`${formatWan(order.amount)} 万`} />
           <Row label="成本金额" value={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />

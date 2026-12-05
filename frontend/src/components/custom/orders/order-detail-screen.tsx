@@ -18,7 +18,7 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, bankName, financialOrderNo, formatWan, STAGE_LABELS } from "@/lib/orders/presentation";
+import { bankBranchLabel, bankName, formatWan, STAGE_LABELS } from "@/lib/orders/presentation";
 import { requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
 import { fetchLoanOfficers, type LoanOfficerResponse } from "@/lib/api/loan-officers";
@@ -120,7 +120,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
     return (
       <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">未找到该订单</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">订单可能已被取消，或演示数据已被重置。</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">订单可能已被取消，或尚未同步完成，请返回名册刷新重试。</p>
         <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
           返回订单名册
         </Link>
@@ -130,7 +130,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
 
   const orderNo = order.orderNo ?? order.key;
   const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
-  const financeNo = financialOrderNo(orderNo);
+  const financeNo = order.financeOrderNo ?? "—";
   const confirmStatus = order.businessConfirm;
   const canReassign = Boolean(order.orderNo) && order.stage !== "done" && order.stage !== "cancelled";
 
@@ -172,17 +172,17 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         }
         description={
           <>
-            {order.clientName} · {bankName(order.bankShort)}{order.branch ?? "浦东分行"} · 申请 {formatWan(order.amount)} 万 /
+            {order.clientName} · {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请 {formatWan(order.amount)} 万 /
             审批 {formatWan(approved)} 万
           </>
         }
         meta={
           <>
-            <span>跟单 {order.owner || "唐思远"}</span>
+            <span>跟单 {order.owner || "未分配"}</span>
             <span aria-hidden="true">·</span>
-            <span>签单 {order.signDate ?? "2026-12-03"} {order.signTime ?? "14:30"}</span>
+            <span>签单 {order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记"}</span>
             <span aria-hidden="true">·</span>
-            <span>放款条件 {order.approval?.condition ?? "收件收据放款"}</span>
+            <span>放款条件 {order.approval?.condition ?? "—"}</span>
             <span aria-hidden="true">·</span>
             <span>财务单 {financeNo}</span>
           </>
@@ -230,7 +230,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   <KV label="审批通过日期">{order.approval.date}</KV>
                   <KV label="再次确认银行">{order.approval.bank}</KV>
                   <KV label="实际审批金额">{formatWan(order.approval.amount)} 万</KV>
-                  <KV label="放款条件">{order.approval.condition}</KV>
+                  <KV label="放款条件">{order.approval.condition ?? "—"}</KV>
                   {order.disbursement ? <KV label="放款日期">{order.disbursement.date}</KV> : null}
                   {order.disbursement ? <KV label="放款金额">{formatWan(order.disbursement.amount)} 万</KV> : null}
                   <div className="sm:col-span-2">
@@ -251,11 +251,11 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
               <InfoGrid
                 columns={3}
                 items={[
-                  { label: "签单日期 / 时间", value: `${order.signDate ?? "2026-12-03"} ${order.signTime ?? "14:30"}` },
+                  { label: "签单日期 / 时间", value: order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记" },
                   { label: "签单地址", value: order.address ?? "—" },
-                  { label: "报单门店", value: order.store },
+                  { label: "报单门店", value: order.store || "—" },
                   { label: "销售人", value: order.sales },
-                  { label: "贷款方式 · 套数", value: `${order.loanMethod} · ${order.loanCount}` },
+                  { label: "贷款方式 · 套数", value: order.loanMethod ? `${order.loanMethod} · ${order.loanCount ?? "—"}` : "—" },
                   { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                   {
@@ -274,15 +274,15 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
-                    {order.bankShort ?? "中国"}
+                    {order.bankShort || "—"}
                   </span>
                   <div>
                     <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
-                      {bankBranchLabel(order.bankShort, order.branch ?? "浦东分行")}
+                      {bankBranchLabel(order.bankShort, order.branch)}
                       <Pill tone="green">已分配</Pill>
                     </p>
                     <p className="mt-0.5 text-[9px] text-muted-foreground">
-                      {order.bankFull ?? "中国银行股份有限公司上海市浦东分行"}
+                      {order.bankFull || "机构信息待补充"}
                     </p>
                   </div>
                 </div>
@@ -299,12 +299,12 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
               <InfoGrid
                 columns={3}
                 items={[
-                  { label: "信贷员", value: order.officer ?? "周宁" },
-                  { label: "信贷员电话", value: order.officerPhone ?? "021-5032 1188" },
+                  { label: "信贷员", value: order.officer ?? "未分配" },
+                  { label: "信贷员电话", value: order.officerPhone ?? "—" },
                   { label: "给销售政策", value: order.salesPolicy ?? "待补充" },
-                  { label: "跟单人", value: order.owner || "唐思远" },
+                  { label: "跟单人", value: order.owner || "未分配" },
                   { label: "接待人", value: order.receiver || "不指定" },
-                  { label: "派单时间", value: order.key === "JK202612004" ? "12-02 15:20" : order.updatedAt },
+                  { label: "派单时间", value: order.updatedAt },
                 ]}
               />
               {(order.reassignments ?? []).filter((item) => item.status === "pending").map((item) => (
@@ -366,20 +366,16 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[9px] text-muted-foreground">资料 {order.docs}/5：</span>
-                {["身份证", "户口本", "婚姻证明", "收入证明", "房产证"].map((item, index) => (
-                  <span
-                    key={item}
-                    className={cn(
-                      "inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[8.5px]",
-                      index < order.docs
-                        ? "border-[#b8e6c9] bg-[#e7f8ec] text-[#016630]"
-                        : "border-border bg-secondary text-muted-foreground",
-                    )}
-                  >
-                    {index < order.docs ? "✓" : "○"} {item}
-                  </span>
-                ))}
+                <span className="mr-1 text-[9px] text-muted-foreground">附件 {order.attachments?.length ?? 0} 份：</span>
+                {(order.attachments ?? []).length > 0 ? (
+                  (order.attachments ?? []).map((item) => (
+                    <span key={item.id} className="inline-flex items-center gap-1 rounded-[4px] border border-[#b8e6c9] bg-[#e7f8ec] px-1.5 py-0.5 text-[8.5px] text-[#016630]">
+                      {item.fileName}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-[9px] text-muted-foreground">暂无附件，可在下方上传</span>
+                )}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input
@@ -422,12 +418,12 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                 ) : confirmStatus === "rejected" ? (
                   <span className="text-[#990000]">已驳回 · 待修正</span>
                 ) : (
-                  <span className="text-[#8a5300]">待确认 · 沈嘉禾</span>
+                  <span className="text-[#8a5300]">待确认 · {order.sales}</span>
                 )}
               </KV>
               <KV label="放款">
                 {order.stage === "disbursed" || order.stage === "done"
-                  ? `已放款 · ${order.disbursement?.date ?? "12-05"}`
+                  ? `已放款 · ${order.disbursement?.date ?? "—"}`
                   : "未登记"}
               </KV>
               <KV label="归档">{order.stage === "done" ? "已归档" : confirmStatus === "confirmed" ? "待放款" : "未归档"}</KV>
@@ -603,15 +599,15 @@ function BusinessConfirmCard({ order, approved }: { order: Order; approved: numb
               ? "销售已确认实际审批金额、放款条件与成本金额。"
               : rejected
                 ? "销售已驳回，等待跟单人修正后重新提交。"
-                : `提交于 2026-12-04 17:20 · 已等待 26 小时 · 复核人沈嘉禾`}
+                : `待 ${order.sales} 复核实际审批金额、放款条件与成本`}
           </p>
         </div>
         <Pill tone={confirmed ? "green" : rejected ? "red" : "red"}>{confirmed ? "已确认" : rejected ? "已驳回" : "待确认"}</Pill>
       </div>
       <div className="grid gap-2 px-[15px] py-3 sm:grid-cols-3">
         <ReviewCell label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`申请 ${formatWan(order.amount)} · 差额 ${diff > 0 ? "+" : ""}${formatWan(diff)}`} negative={diff < 0} />
-        <ReviewCell label="放款条件" value={order.approval?.condition ?? "收件收据放款"} hint="放款前需补齐收件收据" />
-        <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint="评估费 3,000 + 登记公证 9,000" />
+        <ReviewCell label="放款条件" value={order.approval?.condition ?? "—"} hint="以银行批复为准" />
+        <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>
       <div className="mx-[15px] rounded-[7px] bg-[#fff7f7] px-3 py-2 text-[9.5px] leading-[1.55] text-[#7a4b00]">
         {confirmed
@@ -627,9 +623,6 @@ function BusinessConfirmCard({ order, approved }: { order: Order; approved: numb
           <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
         </div>
         <div className="flex gap-2">
-          <ActionButton variant="secondary" size="sm" onClick={() => window.alert("已提醒沈嘉禾复核业务确认（演示）")}>
-            提醒复核
-          </ActionButton>
           <Link
             href={`/sales/orders/${order.key}`}
             className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[11px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"

@@ -71,7 +71,7 @@ test.describe("主链路：登录 → 用户 → 角色 → 日志", () => {
     await expect(userRows(page).first()).toContainText("停用");
   });
 
-  test("角色页保存权限后刷新仍保持 25 / 50", async ({ page }) => {
+  test("角色页保存权限后刷新仍保持 27 / 50", async ({ page }) => {
     await loginAsAdmin(page);
     await page.goto("/system/roles?roleId=2");
     await expect(page.getByRole("heading", { name: "角色与权限", level: 1 })).toBeVisible();
@@ -86,21 +86,21 @@ test.describe("主链路：登录 → 用户 → 角色 → 日志", () => {
     }
 
     try {
-      await expect(page.getByText("已授予 24 / 50 项功能权限")).toBeVisible();
+      await expect(page.getByText("已授予 26 / 50 项功能权限")).toBeVisible();
       await expect(target).not.toBeChecked();
       await target.check();
-      await expect(page.getByText("已授予 25 / 50 项功能权限")).toBeVisible();
+      await expect(page.getByText("已授予 27 / 50 项功能权限")).toBeVisible();
 
       await savePermissions();
 
       await page.reload();
-      await expect(page.getByText("已授予 25 / 50 项功能权限")).toBeVisible();
+      await expect(page.getByText("已授予 27 / 50 项功能权限")).toBeVisible();
     } finally {
       // 无论断言是否失败都复原，避免数据库内置角色权限漂移污染后续用例与人工验收。
       await page.reload();
       await target.uncheck();
       await savePermissions();
-      await expect(page.getByText("已授予 24 / 50 项功能权限")).toBeVisible();
+      await expect(page.getByText("已授予 26 / 50 项功能权限")).toBeVisible();
     }
   });
 

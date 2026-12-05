@@ -2,215 +2,190 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ChevronLeft, Info, Upload } from "lucide-react";
+import { ChevronLeft, Info } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { AGENTS, INTENT_BANKS, LOAN_METHODS, SALES_PEOPLE, SIGN_TIMES, STORES, SUPERVISIONS, WORK_TYPES } from "@/lib/orders/options";
-import { bankName, formatWan } from "@/lib/orders/presentation";
+import { LOAN_METHODS, WORK_TYPES } from "@/lib/orders/options";
+import { formatWan } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
-import { FormSection, InlineAdd, NewOrderAside, NewOrderSuccess, Segment } from "@/components/custom/orders/new-order-parts";
-import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
+import { FormSection, NewOrderAside, NewOrderSuccess, Segment } from "@/components/custom/orders/new-order-parts";
+import type { LoanCount, LoanMethod, Marriage, Order, WorkType } from "@/lib/orders/types";
 
-const DOCS = ["身份证", "户口本", "婚姻证明", "收入证明", "房产证"];
 const MARRIAGES: Marriage[] = ["已婚", "未婚", "离异"];
+
+type StoreOption = {
+  id: number;
+  name: string;
+  district: string | null;
+};
+
+type AgentOption = {
+  id: number;
+  store_id: number;
+  name: string;
+  phone: string;
+};
 
 type FormState = {
   signDate: string;
   signTime: string;
   address: string;
-  store: string;
-  sales: string;
-  agent: string;
+  storeId: number | null;
+  agentId: number | null;
   contactPhone: string;
   contractAmount: string;
   amount: string;
-  loanMethod: LoanMethod;
-  loanCount: LoanCount;
+  loanMethod: LoanMethod | "";
+  loanCount: LoanCount | "";
   multiChild: boolean;
   intentBank: string;
   clientName: string;
   clientIdCard: string;
   clientPhone: string;
-  marriage: Marriage;
-  work: WorkType;
-  docs: string[];
-  supervision: Supervision;
-  agency: string;
+  marriage: Marriage | "";
+  work: WorkType | "";
   remark: string;
 };
 
 const INITIAL_FORM: FormState = {
-  signDate: "2026-12-05",
-  signTime: "14:30",
-  address: "浦东新区锦绣路 800 弄 12 号 1602",
-  store: "陆家嘴门店",
-  sales: "沈嘉禾",
-  agent: "王*敏",
-  contactPhone: "021-6288 3300",
-  contractAmount: "620",
-  amount: "480",
-  loanMethod: "商贷",
-  loanCount: "二套",
+  signDate: "",
+  signTime: "",
+  address: "",
+  storeId: null,
+  agentId: null,
+  contactPhone: "",
+  contractAmount: "",
+  amount: "",
+  loanMethod: "",
+  loanCount: "",
   multiChild: false,
-  intentBank: "招商",
-  clientName: "周*婷",
-  clientIdCard: "310***********6420",
-  clientPhone: "139****7712",
-  marriage: "已婚",
-  work: "上班族",
-  docs: ["身份证", "户口本", "婚姻证明"],
-  supervision: "暂不确定",
-  agency: "置业担保",
+  intentBank: "",
+  clientName: "",
+  clientIdCard: "",
+  clientPhone: "",
+  marriage: "",
+  work: "",
   remark: "",
 };
 
-type FieldErrors = Partial<Record<keyof FormState | "loan", string>>;
+type FieldErrors = Partial<Record<keyof FormState, string>>;
 
-export function NewOrderScreen({ salesName, storeName }: { salesName: string; storeName: string }) {
+export function NewOrderScreen({
+  salesName,
+  stores,
+  agents,
+  lookupFailed = false,
+}: {
+  salesName: string;
+  stores: StoreOption[];
+  agents: AgentOption[];
+  lookupFailed?: boolean;
+}) {
   const { addAppointment } = useOrderStore();
   const { toast } = useToast();
-  const [form, setForm] = useState<FormState>({ ...INITIAL_FORM, sales: salesName });
-  const [stores, setStores] = useState(STORES);
-  const [agents, setAgents] = useState(AGENTS);
+  const [form, setForm] = useState<FormState>({ ...INITIAL_FORM });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [storeAdding, setStoreAdding] = useState(false);
-  const [newStoreName, setNewStoreName] = useState("");
-  const [newStoreAddress, setNewStoreAddress] = useState("");
-  const [storeError, setStoreError] = useState("");
-
-  const [agentAdding, setAgentAdding] = useState(false);
-  const [newAgentName, setNewAgentName] = useState("");
-  const [newAgentPhone, setNewAgentPhone] = useState("");
-  const [agentError, setAgentError] = useState("");
+  const storeAgents = form.storeId === null ? [] : agents.filter((item) => item.store_id === form.storeId);
+  const store = stores.find((item) => item.id === form.storeId);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   }
 
-  function changeStore(name: string) {
-    const store = stores.find((item) => item.name === name);
-    const firstAgent = agents[name]?.[0];
+  function changeStore(value: string) {
+    const storeId = Number(value) || null;
+    const firstAgent = agents.find((item) => item.store_id === storeId);
     setForm((current) => ({
       ...current,
-      store: name,
-      agent: firstAgent?.name ?? "",
+      storeId,
+      agentId: firstAgent?.id ?? null,
       contactPhone: firstAgent?.phone ?? "",
     }));
-    setErrors((current) => ({ ...current, store: undefined }));
-    void store;
+    setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined, contactPhone: undefined }));
   }
 
-  function changeAgent(name: string) {
-    const agent = agents[form.store]?.find((item) => item.name === name);
-    setForm((current) => ({ ...current, agent: name, contactPhone: agent?.phone ?? current.contactPhone }));
-  }
-
-  function createStore() {
-    if (!newStoreName.trim()) {
-      setStoreError("请输入门店名称");
-      return;
-    }
-    if (stores.some((item) => item.name === newStoreName.trim())) {
-      setStoreError("门店已存在");
-      return;
-    }
-    const name = newStoreName.trim();
-    setStores((current) => [...current, { name, district: "浦东新区" }]);
-    setAgents((current) => ({ ...current, [name]: [] }));
-    setForm((current) => ({ ...current, store: name, agent: "", contactPhone: "" }));
-    setStoreAdding(false);
-    setNewStoreName("");
-    setNewStoreAddress("");
-    setStoreError("");
-    toast({ title: "门店已新增并选中", description: `${name} · 仅保存在本机演示数据` });
-  }
-
-  function createAgent() {
-    if (!newAgentName.trim() || !newAgentPhone.trim()) {
-      setAgentError("姓名与手机号必填");
-      return;
-    }
-    const name = newAgentName.trim();
-    setAgents((current) => ({
-      ...current,
-      [form.store]: [...(current[form.store] ?? []), { name, phone: newAgentPhone.trim() }],
-    }));
-    setForm((current) => ({ ...current, agent: name, contactPhone: newAgentPhone.trim() }));
-    setAgentAdding(false);
-    setNewAgentName("");
-    setNewAgentPhone("");
-    setAgentError("");
-    toast({ title: "经纪人已新增并选中", description: "仅保存在本机演示数据，未写入商户模块。" });
-  }
-
-  function toggleDoc(doc: string) {
+  function changeAgent(value: string) {
+    const agentId = Number(value) || null;
+    const agent = agents.find((item) => item.id === agentId);
     setForm((current) => ({
       ...current,
-      docs: current.docs.includes(doc) ? current.docs.filter((item) => item !== doc) : [...current.docs, doc],
+      agentId,
+      contactPhone: agent?.phone ?? current.contactPhone,
     }));
+    setErrors((current) => ({ ...current, agentId: undefined, contactPhone: undefined }));
   }
 
   async function submit() {
     const next: FieldErrors = {};
+    if (!form.storeId) next.storeId = "请选择报单门店";
+    if (!form.agentId) next.agentId = "请选择对接经纪人";
     if (!form.signDate) next.signDate = "请填写签单日期";
+    if (!form.signTime) next.signTime = "请填写签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
+    if (!form.contactPhone.trim()) next.contactPhone = "请填写对接人电话";
     if (!form.contractAmount) next.contractAmount = "请填写合同价";
     if (!form.amount) next.amount = "请填写贷款金额";
+    if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
+    if (!form.loanCount) next.loanCount = "请选择贷款套数";
     if (!form.clientName.trim()) next.clientName = "请填写主贷人姓名";
     if (!form.clientIdCard.trim()) next.clientIdCard = "请填写证件号码";
-    if (!form.clientPhone.trim()) next.clientPhone = "请填写 11 位手机号";
+    if (!/^1\d{10}$/.test(form.clientPhone)) next.clientPhone = "请填写 11 位手机号";
+    if (!form.marriage) next.marriage = "请选择婚姻状况";
+    if (!form.work) next.work = "请选择工作性质";
     if (Number(form.amount) > Number(form.contractAmount)) next.amount = "贷款金额不能超过合同价";
-    if (!/^1\d{10}$/.test(form.clientPhone) && form.clientPhone.includes("*") === false) next.clientPhone = "请填写 11 位手机号";
     setErrors(next);
     if (Object.keys(next).length > 0) {
       toast({ title: "还有必填项未完成", description: "请按表单提示补充后再提交。", variant: "error" });
       return;
     }
 
-    const store = stores.find((item) => item.name === form.store);
-    const created = await addAppointment({
-      clientName: form.clientName,
-      clientPhone: form.clientPhone,
-      clientIdCard: form.clientIdCard,
-      clientMarriage: form.marriage,
-      clientWork: form.work,
-      store: form.store,
-      district: store?.district ?? "浦东新区",
-      sales: form.sales,
-      loanMethod: form.loanMethod,
-      loanCount: form.loanCount,
-      contractAmount: Number(form.contractAmount),
-      amount: Number(form.amount),
-      intentBank: form.intentBank,
-      supervision: form.supervision,
-      agency: form.supervision === "纯监管" || form.supervision === "带押过户" ? form.agency : undefined,
-      address: form.address,
-      appointmentDate: form.signDate,
-      appointmentTime: form.signTime,
-      contactName: form.agent || form.sales,
-      contactPhone: form.contactPhone,
-      docs: form.docs.length,
-      remark: form.remark,
-    });
-    setSubmitted(created);
-    toast({ title: "报单已提交", description: `预约单 ${created.appointmentNo ?? created.key} 已生成，等待派单。` });
+    const agent = agents.find((item) => item.id === form.agentId);
+    setSubmitting(true);
+    try {
+      const created = await addAppointment({
+        storeId: form.storeId ?? undefined,
+        agentId: form.agentId ?? undefined,
+        agentName: agent?.name,
+        clientName: form.clientName,
+        clientPhone: form.clientPhone,
+        clientIdCard: form.clientIdCard,
+        clientMarriage: form.marriage as Marriage,
+        clientWork: form.work as WorkType,
+        store: store?.name ?? "",
+        sales: salesName,
+        loanMethod: form.loanMethod as LoanMethod,
+        loanCount: form.loanCount as LoanCount,
+        contractAmount: Number(form.contractAmount),
+        amount: Number(form.amount),
+        intentBank: form.intentBank,
+        address: form.address,
+        appointmentDate: form.signDate,
+        appointmentTime: form.signTime,
+        contactName: agent?.name || salesName,
+        contactPhone: form.contactPhone,
+        multiChild: form.multiChild,
+        remark: form.remark,
+      });
+      setSubmitted(created);
+      toast({ title: "报单已提交", description: `预约单 ${created.appointmentNo ?? created.key} 已生成，等待派单。` });
+    } catch (error) {
+      toast({ title: "报单提交失败", description: error instanceof Error ? error.message : "请稍后重试。", variant: "error" });
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function reset() {
-    setForm({ ...INITIAL_FORM, sales: salesName, store: form.store, agent: agents[form.store]?.[0]?.name ?? "", contactPhone: agents[form.store]?.[0]?.phone ?? "" });
+    setForm({ ...INITIAL_FORM });
     setErrors({});
     setSubmitted(null);
-    setDocsReset();
-  }
-
-  function setDocsReset() {
-    setForm((current) => ({ ...current, docs: ["身份证", "户口本", "婚姻证明"] }));
   }
 
   if (submitted) {
@@ -231,7 +206,7 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
           </span>
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground">
-          {salesName} · {storeName} · 提交后 2 小时内联系客户 · 资料齐全可加快派单
+          {salesName} · {store?.name ?? "门店待选择"} · 提交后 2 小时内联系客户
         </p>
       </div>
 
@@ -259,90 +234,41 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
               <Field label="预计签单日期" htmlFor="new-sign-date" required error={errors.signDate}>
                 <Input id="new-sign-date" type="date" value={form.signDate} onChange={(event) => update("signDate", event.target.value)} aria-invalid={Boolean(errors.signDate)} />
               </Field>
-              <Field label="预计签单时间" htmlFor="new-sign-time" required>
-                <Select id="new-sign-time" controlSize="form" value={form.signTime} onChange={(event) => update("signTime", event.target.value)}>
-                  {SIGN_TIMES.map((item) => <option key={item} value={item}>{item}</option>)}
-                </Select>
+              <Field label="预计签单时间" htmlFor="new-sign-time" required error={errors.signTime}>
+                <Input id="new-sign-time" type="time" value={form.signTime} onChange={(event) => update("signTime", event.target.value)} aria-invalid={Boolean(errors.signTime)} />
               </Field>
             </div>
             <Field label="签单地址" htmlFor="new-address" required error={errors.address}>
               <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} placeholder="填写物业地址或签约地址" aria-invalid={Boolean(errors.address)} />
             </Field>
+            {lookupFailed ? (
+              <p className="rounded-[7px] border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-[10px] text-status-danger">
+                商户门店/经纪人数据加载失败，暂不能提交报单，请刷新后重试。
+              </p>
+            ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="报单门店" htmlFor="new-store" required>
-                <Select
-                  id="new-store"
-                  controlSize="form"
-                  value={form.store}
-                  onChange={(event) => {
-                    if (event.target.value === "__add__") setStoreAdding(true);
-                    else changeStore(event.target.value);
-                  }}
-                >
-                  {stores.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-                  <option value="__add__">＋ 新增门店…</option>
+              <Field label="报单门店" htmlFor="new-store" required error={errors.storeId}>
+                <Select id="new-store" controlSize="form" value={form.storeId ?? ""} onChange={(event) => changeStore(event.target.value)} aria-invalid={Boolean(errors.storeId)}>
+                  <option value="">请选择门店</option>
+                  {stores.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </Select>
               </Field>
-              <Field label="销售人" htmlFor="new-sales" required>
-                <Select id="new-sales" controlSize="form" value={form.sales} onChange={(event) => update("sales", event.target.value)}>
-                  {[salesName, ...SALES_PEOPLE.filter((item) => item !== salesName)].map((item) => (
-                    <option key={item} value={item}>{item === salesName ? `${item}（本人）` : item}</option>
-                  ))}
-                </Select>
+              <Field label="销售人" htmlFor="new-sales" required description="取当前登录人">
+                <Input id="new-sales" value={salesName} readOnly />
               </Field>
             </div>
 
-            {storeAdding ? (
-              <InlineAdd
-                title="新增门店"
-                fields={
-                  <>
-                    <Input aria-label="门店名称" value={newStoreName} onChange={(event) => { setNewStoreName(event.target.value); setStoreError(""); }} placeholder="门店名称 *" />
-                    <Input aria-label="门店地址" value={newStoreAddress} onChange={(event) => setNewStoreAddress(event.target.value)} placeholder="门店地址（选填）" />
-                  </>
-                }
-                error={storeError}
-                onCancel={() => { setStoreAdding(false); setNewStoreName(""); setNewStoreAddress(""); setStoreError(""); }}
-                onConfirm={createStore}
-                confirmText="创建并选中"
-              />
-            ) : null}
-
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="对接经纪人" htmlFor="new-agent" description="按门店联动">
-                <Select
-                  id="new-agent"
-                  controlSize="form"
-                  value={form.agent}
-                  onChange={(event) => {
-                    if (event.target.value === "__add__") setAgentAdding(true);
-                    else changeAgent(event.target.value);
-                  }}
-                >
-                  {(agents[form.store] ?? []).map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-                  <option value="__add__">＋ 新增经纪人…</option>
+              <Field label="对接经纪人" htmlFor="new-agent" description="按门店联动" required error={errors.agentId}>
+                <Select id="new-agent" controlSize="form" value={form.agentId ?? ""} onChange={(event) => changeAgent(event.target.value)} aria-invalid={Boolean(errors.agentId)}>
+                  <option value="">{form.storeId === null ? "请先选择门店" : "请选择经纪人"}</option>
+                  {storeAgents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </Select>
               </Field>
-              <Field label="对接人电话" htmlFor="new-agent-phone" description="自动带出 · 可修改">
-                <Input id="new-agent-phone" value={form.contactPhone} onChange={(event) => update("contactPhone", event.target.value)} />
+              <Field label="对接人电话" htmlFor="new-agent-phone" description="自动带出 · 可修改" required error={errors.contactPhone}>
+                <Input id="new-agent-phone" value={form.contactPhone} onChange={(event) => update("contactPhone", event.target.value)} aria-invalid={Boolean(errors.contactPhone)} />
               </Field>
             </div>
-
-            {agentAdding ? (
-              <InlineAdd
-                title="新增经纪人"
-                fields={
-                  <>
-                    <Input aria-label="经纪人姓名" value={newAgentName} onChange={(event) => { setNewAgentName(event.target.value); setAgentError(""); }} placeholder="姓名 *" />
-                    <Input aria-label="经纪人手机号" value={newAgentPhone} onChange={(event) => { setNewAgentPhone(event.target.value); setAgentError(""); }} placeholder="手机号 *" />
-                  </>
-                }
-                error={agentError}
-                onCancel={() => { setAgentAdding(false); setNewAgentName(""); setNewAgentPhone(""); setAgentError(""); }}
-                onConfirm={createAgent}
-                confirmText="创建并选中"
-              />
-            ) : null}
           </FormSection>
 
           <FormSection index={2} title="按揭需求" hint="金额为万元">
@@ -376,10 +302,12 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
               <div>
                 <p className="mb-1.5 text-[11px] font-medium text-foreground">贷款方式</p>
                 <Segment options={LOAN_METHODS} value={form.loanMethod} onChange={(value) => update("loanMethod", value as LoanMethod)} />
+                {errors.loanMethod ? <p className="mt-1 text-[9px] text-status-danger">{errors.loanMethod}</p> : null}
               </div>
               <div>
                 <p className="mb-1.5 text-[11px] font-medium text-foreground">贷款套数</p>
                 <Segment options={["首套", "二套"]} value={form.loanCount} onChange={(value) => update("loanCount", value as LoanCount)} />
+                {errors.loanCount ? <p className="mt-1 text-[9px] text-status-danger">{errors.loanCount}</p> : null}
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -387,15 +315,13 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
                 <p className="mb-1.5 text-[11px] font-medium text-foreground">多孩家庭</p>
                 <Segment options={["是", "否"]} value={form.multiChild ? "是" : "否"} onChange={(value) => update("multiChild", value === "是")} />
               </div>
-              <Field label="意向银行" htmlFor="new-intent" description="仅简称 · 最终以派单为准">
-                <Select id="new-intent" controlSize="form" value={form.intentBank} onChange={(event) => update("intentBank", event.target.value)}>
-                  {INTENT_BANKS.map((item) => <option key={item} value={item}>{item === "暂不确定" ? "暂不确定" : bankName(item)}</option>)}
-                </Select>
+              <Field label="意向银行" htmlFor="new-intent" description="选填 · 最终以派单为准">
+                <Input id="new-intent" value={form.intentBank} onChange={(event) => update("intentBank", event.target.value)} placeholder="例如：招商银行" />
               </Field>
             </div>
           </FormSection>
 
-          <FormSection index={3} title="客户信息" hint="演示数据已脱敏">
+          <FormSection index={3} title="客户信息" hint="按证件信息填写">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="主贷人姓名" htmlFor="new-client" required error={errors.clientName}>
                 <Input id="new-client" value={form.clientName} onChange={(event) => update("clientName", event.target.value)} aria-invalid={Boolean(errors.clientName)} />
@@ -409,66 +335,23 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
                 <Input id="new-phone" value={form.clientPhone} onChange={(event) => update("clientPhone", event.target.value)} placeholder="139****0000" aria-invalid={Boolean(errors.clientPhone)} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="婚姻状况" htmlFor="new-marriage">
-                  <Select id="new-marriage" controlSize="form" value={form.marriage} onChange={(event) => update("marriage", event.target.value as Marriage)}>
+                <Field label="婚姻状况" htmlFor="new-marriage" required error={errors.marriage}>
+                  <Select id="new-marriage" controlSize="form" value={form.marriage} onChange={(event) => update("marriage", event.target.value as Marriage)} aria-invalid={Boolean(errors.marriage)}>
+                    <option value="">请选择</option>
                     {MARRIAGES.map((item) => <option key={item} value={item}>{item}</option>)}
                   </Select>
                 </Field>
-                <Field label="工作性质" htmlFor="new-work">
-                  <Select id="new-work" controlSize="form" value={form.work} onChange={(event) => update("work", event.target.value as WorkType)}>
+                <Field label="工作性质" htmlFor="new-work" required error={errors.work}>
+                  <Select id="new-work" controlSize="form" value={form.work} onChange={(event) => update("work", event.target.value as WorkType)} aria-invalid={Boolean(errors.work)}>
+                    <option value="">请选择</option>
                     {WORK_TYPES.map((item) => <option key={item} value={item}>{item}</option>)}
                   </Select>
                 </Field>
               </div>
             </div>
-
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-[11px] font-medium text-foreground">资料上传</p>
-                <span className="text-[9px] text-muted-foreground">已上传 {form.docs.length}/5 · 选填</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                {DOCS.map((doc) => {
-                  const uploaded = form.docs.includes(doc);
-                  return (
-                    <button
-                      key={doc}
-                      type="button"
-                      onClick={() => toggleDoc(doc)}
-                      aria-pressed={uploaded}
-                      className={cn(
-                        "flex min-h-[72px] flex-col items-center justify-center gap-1.5 rounded-[7px] border border-dashed px-2 py-2 text-[9px] focus-visible:outline-2 focus-visible:outline-primary-focus",
-                        uploaded ? "border-[#b8e6c9] bg-[#f7fdf9] text-[#016630]" : "border-border-strong bg-card text-muted-foreground hover:border-primary-border hover:text-primary-text",
-                      )}
-                    >
-                      <span className={cn("flex size-6 items-center justify-center rounded-full", uploaded ? "bg-[#e7f8ec]" : "bg-secondary")}>
-                        {uploaded ? <Check aria-hidden="true" className="size-3.5" /> : <Upload aria-hidden="true" className="size-3" />}
-                      </span>
-                      <span>{doc}</span>
-                      <span className="text-[8px]">{uploaded ? "已上传" : "点击上传"}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-1.5 text-[8.5px] text-muted-foreground">演示环境仅切换状态，不上传真实文件；正式环境资料走对象存储。</p>
-            </div>
           </FormSection>
 
-          <FormSection index={4} title="监管与备注" hint="选填">
-            <div>
-              <p className="mb-1.5 text-[11px] font-medium text-foreground">监管情况</p>
-              <Segment options={SUPERVISIONS} value={form.supervision} onChange={(value) => update("supervision", value as Supervision)} />
-              {form.supervision === "纯监管" || form.supervision === "带押过户" ? (
-                <div className="mt-2.5 max-w-[240px]">
-                  <Field label="监管机构" htmlFor="new-agency">
-                    <Select id="new-agency" controlSize="form" value={form.agency} onChange={(event) => update("agency", event.target.value)}>
-                      <option value="置业担保">置业担保</option>
-                      <option value="同策">同策</option>
-                    </Select>
-                  </Field>
-                </div>
-              ) : null}
-            </div>
+          <FormSection index={4} title="备注" hint="选填">
             <Field label="特殊情况备注" htmlFor="new-remark" description={`选填 · ${form.remark.length}/200`}>
               <Textarea id="new-remark" maxLength={200} rows={3} value={form.remark} onChange={(event) => update("remark", event.target.value)} placeholder="例如：客户希望周末签约，或需要提前准备特定材料。" />
             </Field>
@@ -476,16 +359,13 @@ export function NewOrderScreen({ salesName, storeName }: { salesName: string; st
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
             <p className="text-[10px] text-muted-foreground">提交后生成预约单，不生成正式订单编号；签单确认后才生成。</p>
-            <div className="flex gap-2">
-              <ActionButton variant="secondary" onClick={() => toast({ title: "草稿已保存（演示）", description: "草稿仅保存在本机浏览器。" })}>
-                保存草稿
-              </ActionButton>
-              <ActionButton onClick={submit}>提交报单</ActionButton>
-            </div>
+            <ActionButton onClick={submit} disabled={submitting || lookupFailed}>
+              {submitting ? "提交中…" : "提交报单"}
+            </ActionButton>
           </div>
         </div>
 
-        <NewOrderAside form={form} submitted={Boolean(submitted)} />
+        <NewOrderAside form={form} storeName={store?.name ?? ""} salesName={salesName} />
       </div>
     </div>
   );

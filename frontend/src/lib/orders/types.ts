@@ -1,5 +1,5 @@
-// T# 订单演示类型：后端订单 API 未实现，本文件仅服务于前端本地假数据与客户端状态。
-// 接入真实订单接口后，应由 OpenAPI 生成类型替换本文件，禁止把演示类型当作契约。
+// 订单视图模型：字段由 `frontend/src/lib/orders/api.ts` 从后端 OrderResponse 映射。
+// 刻意与 OpenAPI 生成类型分离，组件只依赖本文件的展示结构。
 
 export type OrderStage = "dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled";
 
@@ -37,7 +37,7 @@ export type ApprovalInfo = {
   date: string;
   bank: string;
   amount: number;
-  condition: ApprovalCondition;
+  condition?: ApprovalCondition;
   note: string;
   passed: boolean;
 };
@@ -62,22 +62,23 @@ export type Order = {
   clientName: string;
   clientPhone: string;
   clientIdCard: string;
-  clientMarriage: Marriage;
-  clientWork: WorkType;
+  clientMarriage?: Marriage;
+  clientWork?: WorkType;
   store: string;
-  district: string;
   sales: string;
   owner: string;
   stage: OrderStage;
   businessConfirm?: BusinessConfirmStatus;
-  loanMethod: LoanMethod;
-  loanCount: LoanCount;
+  loanMethod?: LoanMethod;
+  loanCount?: LoanCount;
   contractAmount: number;
   amount: number;
   approvedAmount?: number;
   costAmount?: number;
   costIncurred?: boolean;
   costNote?: string;
+  appointmentDate?: string;
+  appointmentTime?: string;
   signDate?: string;
   signTime?: string;
   address?: string;
@@ -90,7 +91,10 @@ export type Order = {
   receiver?: string;
   supervision: Supervision;
   agency?: string;
-  docs: number;
+  intentBank?: string;
+  financeOrderNo?: string;
+  businessConfirmedAt?: string;
+  businessConfirmedByName?: string;
   attachments?: OrderAttachment[];
   reassignments?: {
     id: number;
@@ -121,10 +125,8 @@ export type DispatchResult = {
   officerPhone: string;
   salesPolicy: SalesPolicy;
   owner: string;
-  receiver: string;
   supervision: Supervision;
   agency?: string;
-  note: string;
 };
 
 export type SignConfirmInput = {
@@ -140,36 +142,26 @@ export type SignConfirmInput = {
 };
 
 export type NewAppointmentInput = {
+  storeId?: number;
+  agentId?: number;
+  agentName?: string;
   clientName: string;
   clientPhone: string;
   clientIdCard: string;
   clientMarriage: Marriage;
   clientWork: WorkType;
   store: string;
-  district: string;
   sales: string;
   loanMethod: LoanMethod;
   loanCount: LoanCount;
   contractAmount: number;
   amount: number;
   intentBank: string;
-  supervision: Supervision;
-  agency?: string;
   address: string;
   appointmentDate: string;
   appointmentTime: string;
   contactName: string;
   contactPhone: string;
-  docs: number;
-  attachments?: OrderAttachment[];
-  reassignments?: {
-    id: number;
-    status: string;
-    fromBranchName: string;
-    toBranchName: string;
-    toOfficerName: string;
-    reason: string;
-    requestedByName: string;
-  }[];
+  multiChild: boolean;
   remark: string;
 };

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, CircleAlert, FileImage, FileText, Paperclip, ShieldCheck, Upload } from "lucide-react";
+import { ArrowRight, CircleAlert, ShieldCheck } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Checkbox, Field, Input, Textarea } from "@/components/custom/form-controls";
@@ -19,7 +19,7 @@ import {
   SuccessBanner,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, financialOrderNo, formatWan } from "@/lib/orders/presentation";
+import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import { cn } from "@/lib/utils";
 
@@ -31,10 +31,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const { toast } = useToast();
 
   const approved = order?.approvedAmount ?? order?.approval?.amount ?? 0;
-  const [date, setDate] = useState(order?.disbursement?.date ?? "2026-12-05");
+  const [date, setDate] = useState(order?.disbursement?.date ?? "");
   const [amount, setAmount] = useState(String(order?.disbursement?.amount ?? approved));
   const [note, setNote] = useState(order?.disbursement?.note ?? "");
-  const [checklist, setChecklist] = useState<[boolean, boolean, boolean]>(order?.disbursement?.checklist ?? [true, true, true]);
+  const [checklist, setChecklist] = useState<[boolean, boolean, boolean]>(order?.disbursement?.checklist ?? [false, false, false]);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -44,7 +44,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     setDate(order.disbursement?.date ?? new Date().toISOString().slice(0, 10));
     setAmount(String(order.disbursement?.amount ?? order.approvedAmount ?? order.approval?.amount ?? 0));
     setNote(order.disbursement?.note ?? "");
-    setChecklist(order.disbursement?.checklist ?? [true, true, true]);
+    setChecklist(order.disbursement?.checklist ?? [false, false, false]);
     // 仅在订单首次加载/阶段变化时回填，避免覆盖用户正在编辑的内容。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order?.id, order?.stage]);
@@ -82,7 +82,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const confirm = order.businessConfirm ?? "pending";
   const confirmInfo = CONFIRM_LABELS[confirm];
   const condition = order.approval.condition;
-  const financeNo = financialOrderNo(order.orderNo);
+  const financeNo = order.financeOrderNo ?? "—";
   const orderKeyValue = order.key;
 
   function validate(): boolean {
@@ -118,23 +118,14 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
-        description={`${order.clientName} · 实际审批 ${formatWan(approved)} 万 · 放款条件 ${condition} · 跟单 ${order.owner || "唐思远"}`}
+        description={`${order.clientName} · 实际审批 ${formatWan(approved)} 万 · 放款条件 ${condition ?? "—"} · 跟单 ${order.owner || "未分配"}`}
         actions={
-          <>
-            <Link
-              href={`/orders/${order.key}`}
-              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-            >
-              查看订单详情
-            </Link>
-            <ActionButton
-              variant="secondary"
-              size="sm"
-              onClick={() => toast({ title: "已打开审批记录（演示）", description: "2026-12-04 · 中国银行浦东分行 · 900 万" })}
-            >
-              审批记录
-            </ActionButton>
-          </>
+          <Link
+            href={`/orders/${order.key}`}
+            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+          >
+            查看订单详情
+          </Link>
         }
         back={{ href: `/orders/${order.key}`, label: "返回订单详情" }}
       />
@@ -197,7 +188,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                     id="disbursement-condition"
                     className="flex h-[38px] items-center rounded-[6px] border border-border bg-secondary px-3 text-xs text-foreground"
                   >
-                    {condition} · {condition === "收件收据放款" ? "需核验收件收据编号" : "需取得新产证并完成抵押登记"}
+                    {condition ?? "未登记"} · {condition === "收件收据放款" ? "需核验收件收据编号" : condition === "新产证放款" ? "需取得新产证并完成抵押登记" : "以审批登记为准"}
                   </div>
                 </Field>
               </div>
@@ -264,7 +255,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   checked={checklist[1]}
                   onChange={(checked) => setChecklist([checklist[0], checked, checklist[2]])}
                   label="收件收据编号已核验"
-                  hint="SL20261205031 · 与放款条件对应的材料"
+                  hint="与放款条件对应的材料"
                 />
                 <CheckRow
                   checked={mismatch ? false : checklist[2]}
@@ -276,26 +267,6 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 />
               </div>
               {errors.checklist ? <p className="text-[11px] text-destructive">{errors.checklist}</p> : null}
-
-              <div className="border-t border-divider-users pt-3">
-                <p className="mb-2 flex items-center gap-1.5 text-[10px] font-medium text-foreground">
-                  <Paperclip aria-hidden="true" className="size-3.5 text-muted-foreground" />
-                  放款凭证
-                  <span className="text-[9px] font-normal text-muted-foreground">选填 · T# 本地占位，不上传真实文件</span>
-                </p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <Attachment icon="pdf" name="放款回单.pdf" meta="1.2 MB · 待上传" />
-                  <Attachment icon="image" name="收件收据.jpg" meta="860 KB · 待上传" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => toast({ title: "演示环境：文件上传未接入对象存储", description: "正式环境将使用对象存储并保留审计记录。" })}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-[7px] border border-dashed border-border-strong py-2.5 text-[10px] text-muted-foreground hover:border-primary-border hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus"
-                >
-                  <Upload aria-hidden="true" className="size-3.5" />
-                  上传其他凭证
-                </button>
-              </div>
             </div>
           </OrderPanel>
 
@@ -344,9 +315,6 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 </>
               ) : (
                 <>
-                  <ActionButton variant="secondary" onClick={() => toast({ title: "放款草稿已保存（演示）" })}>
-                    暂存草稿
-                  </ActionButton>
                   <ActionButton onClick={submit}>提交放款登记</ActionButton>
                 </>
               )}
@@ -360,10 +328,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               <KV label="订单编号">
                 <span className="font-mono">{order.orderNo}</span>
               </KV>
-              <KV label="主贷人">{order.clientName} · {order.loanCount}</KV>
-              <KV label="签单机构">{bankBranchLabel(order.bankShort, order.branch ?? "浦东分行")}</KV>
+              <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
+              <KV label="签单机构">{bankBranchLabel(order.bankShort, order.branch) || "未登记"}</KV>
               <KV label="申请 / 审批">{formatWan(order.amount)} / {formatWan(approved)} 万</KV>
-              <KV label="放款条件">{condition}</KV>
+              <KV label="放款条件">{condition ?? "—"}</KV>
               <KV label="财务订单">
                 <span className="font-mono">{financeNo}</span>
               </KV>
@@ -386,15 +354,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 ? "销售已确认，归档、结算与绩效已解锁。"
                 : "未确认不阻塞放款，但会锁定归档、结算与绩效；可提醒销售复核。"}
             </p>
-            {confirm === "pending" ? (
-              <button
-                type="button"
-                onClick={() => toast({ title: `已提醒 ${order.sales} 复核业务确认` })}
-                className="mt-2 inline-flex text-[9px] font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
-              >
-                提醒销售复核
-              </button>
-            ) : null}
+
           </RailCard>
 
           <RailCard title="提交后影响">
@@ -427,7 +387,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           </RailCard>
 
           <WarningBanner>
-            放款登记会写入订单与财务订单，并同步销售端；银行回单与收件收据附件当前仍为演示上传。
+            放款登记会写入订单与财务订单，并同步销售端；银行回单等附件请在订单详情上传。
           </WarningBanner>
         </aside>
       </div>
@@ -465,21 +425,5 @@ function CheckRow({
       </span>
       {checked ? <ShieldCheck aria-hidden="true" className="ml-auto mt-0.5 size-3.5 shrink-0 text-[#059669]" /> : null}
     </label>
-  );
-}
-
-function Attachment({ icon, name, meta }: { icon: "pdf" | "image"; name: string; meta: string }) {
-  return (
-    <div className="flex items-center gap-2 rounded-[7px] border border-border bg-secondary px-2.5 py-2">
-      {icon === "pdf" ? (
-        <FileText aria-hidden="true" className="size-4 shrink-0 text-[#990000]" />
-      ) : (
-        <FileImage aria-hidden="true" className="size-4 shrink-0 text-[#1246a8]" />
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[9.5px] font-medium text-foreground">{name}</p>
-        <p className="text-[8.5px] text-muted-foreground">{meta}</p>
-      </div>
-    </div>
   );
 }

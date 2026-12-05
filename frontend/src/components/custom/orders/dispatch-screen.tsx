@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, CheckCircle2, CircleAlert, Phone, UserRound } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleAlert, Phone } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, SearchInput, Select, Textarea } from "@/components/custom/form-controls";
+import { Field, Input, SearchInput, Select } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -18,15 +18,15 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
-import { RECEIVERS } from "@/lib/orders/options";
-import { bankName, formatWan } from "@/lib/orders/presentation";
+import { AGENCIES } from "@/lib/orders/options";
+import { formatWan } from "@/lib/orders/presentation";
 import { useOrderStore } from "@/lib/orders/store";
 import type { Supervision } from "@/lib/orders/types";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
 
 type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner", string>>;
 
-const SUPERVISION_TABS: Supervision[] = ["不监管", "纯监管", "带押过户"];
+const SUPERVISION_TABS: Supervision[] = ["暂不确定", "不监管", "纯监管", "带押过户"];
 
 export type DispatchBranch = {
   id: string;
@@ -53,6 +53,7 @@ export function DispatchScreen({
   currentUserName = "",
   currentUserId,
   owners = [],
+  receivers = [],
 }: {
   appointmentId: string;
   branches: DispatchBranch[];
@@ -61,6 +62,7 @@ export function DispatchScreen({
   currentUserName?: string;
   currentUserId?: number;
   owners?: { id: number; name: string }[];
+  receivers?: { id: number; name: string }[];
 }) {
   const { getOrder, dispatchOrder } = useOrderStore();
   const order = getOrder(appointmentId);
@@ -73,10 +75,11 @@ export function DispatchScreen({
   const [policyState, setPolicyState] = useState<
     { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
   >({ status: "loading" });
-  const [owner, setOwner] = useState(currentUserName || owners[0]?.name || "");
-  const [receiver, setReceiver] = useState("不指定");
-  const [supervision, setSupervision] = useState<Supervision>("纯监管");
-  const [note, setNote] = useState("");
+  const [owner, setOwner] = useState(order?.owner || currentUserName || owners[0]?.name || "");
+  const [receiverId, setReceiverId] = useState<number | null>(order?.receiverId ?? null);
+  const [supervision, setSupervision] = useState<Supervision>(order?.supervision ?? "暂不确定");
+  const [agency, setAgency] = useState(order?.agency ?? "");
+  const [agencyName, setAgencyName] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dispatched, setDispatched] = useState(false);
 
@@ -155,7 +158,8 @@ export function DispatchScreen({
   }
 
   const orderKey = order.key;
-  const orderAgency = order.agency;
+  const receiver = receivers.find((item) => item.id === receiverId)?.name ?? "不指定";
+  const needsAgency = supervision === "纯监管" || supervision === "带押过户";
 
   const resolved = policyState.status === "ready" ? policyState.data : null;
   const matched = resolved?.matched ?? null;
@@ -200,18 +204,16 @@ export function DispatchScreen({
         bankBranchId: Number(org.id),
         officerId: Number(officer.id),
         ownerId: ownerOptions.find((item) => item.name === owner)?.id,
-        receiverId: undefined,
+        receiverId: receiverId ?? undefined,
         bankShort: org.shortName,
-      branch: org.branch,
-      bankFull: org.fullName,
-      officer: officer.name,
-      officerPhone: officer.phone,
-      salesPolicy: `${policySide === "pub" ? "对公" : "对私"} ${selectedRate}‰`,
-      owner,
-      receiver,
-      supervision,
-        agency: supervision === "纯监管" || supervision === "带押过户" ? orderAgency ?? "置业担保" : undefined,
-        note,
+        branch: org.branch,
+        bankFull: org.fullName,
+        officer: officer.name,
+        officerPhone: officer.phone,
+        salesPolicy: `${policySide === "pub" ? "对公" : "对私"} ${selectedRate}‰`,
+        owner,
+        supervision,
+        agency: needsAgency ? (agency === "其他" ? agencyName || "其他" : agency || undefined) : undefined,
       });
       setDispatched(true);
       toast({ title: `派单完成：${org.shortName} · ${org.branch}`, description: "已同步销售端，状态更新为待签单确认。" });
@@ -245,7 +247,7 @@ export function DispatchScreen({
             <span>{order.createdAt}</span>
           </>
         }
-        actions={<ActionButton variant="secondary" size="sm" onClick={() => toast({ title: "已打开报单原始资料（演示）" })}>查看原始报单</ActionButton>}
+        actions={<Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>}
         back={{ href: "/orders", label: "返回名册" }}
       />
 
@@ -255,7 +257,7 @@ export function DispatchScreen({
           description={
             <>
               销售已可见，预约单状态更新为<strong className="font-semibold">待签单确认</strong>；订单编号将在签单确认时生成。
-              跟单人 {owner}，信贷员 {officer?.name ?? "—"}（{officer?.phone ?? "—"}）。
+              跟单人 {owner}，接待人 {receiver}，信贷员 {officer?.name ?? "—"}（{officer?.phone ?? "—"}）。
             </>
           }
         >
@@ -281,12 +283,12 @@ export function DispatchScreen({
                 <InfoGrid
                   columns={3}
                   items={[
-                    { label: "主贷人", value: `${order.clientName}（${order.loanCount}·${order.loanMethod}）` },
-                    { label: "报单门店", value: order.store },
+                    { label: "主贷人", value: `${order.clientName}${order.loanCount ? `（${order.loanCount}·${order.loanMethod ?? "—"}）` : ""}` },
+                    { label: "报单门店", value: order.store || "—" },
                     { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
-                    { label: "意向银行", value: order.bankShort ? bankName(order.bankShort) : "待定" },
+                    { label: "意向银行", value: order.intentBank || "待定" },
                     { label: "申请金额", value: `${formatWan(order.amount)} 万` },
-                    { label: "预约签单", value: order.key === "A-1042" ? "12-07 14:00" : order.updatedAt },
+                    { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
                     { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                     { label: "物业地址", value: order.address ?? "未提供" },
                     { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
@@ -490,11 +492,17 @@ export function DispatchScreen({
                     ))}
                   </Select>
                 </Field>
-                <Field label="接待人" htmlFor="dispatch-receiver" description="选填 · 默认不指定">
-                  <Select id="dispatch-receiver" controlSize="form" value={receiver} onChange={(event) => setReceiver(event.target.value)}>
-                    {RECEIVERS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
+                <Field label="接待人" htmlFor="dispatch-receiver" description="选填 · 来自用户列表">
+                  <Select
+                    id="dispatch-receiver"
+                    controlSize="form"
+                    value={receiverId ?? ""}
+                    onChange={(event) => setReceiverId(event.target.value ? Number(event.target.value) : null)}
+                  >
+                    <option value="">不指定</option>
+                    {receivers.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name}
                       </option>
                     ))}
                   </Select>
@@ -522,35 +530,29 @@ export function DispatchScreen({
                     </button>
                   ))}
                 </div>
-                {supervision !== "不监管" ? (
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-[7px] border border-border bg-secondary px-3 py-2 text-[10px] text-muted-foreground">
-                    <span>监管机构：</span>
-                    <span className="font-semibold text-foreground">{order.agency ?? "置业担保"}</span>
-                    <span className="text-[9px]">来自报单 · 只读</span>
+                {needsAgency ? (
+                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    <Field label="监管机构" htmlFor="dispatch-agency" required>
+                      <Select id="dispatch-agency" controlSize="form" value={agency} onChange={(event) => setAgency(event.target.value)}>
+                        <option value="">请选择</option>
+                        {AGENCIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                        <option value="其他">其他</option>
+                      </Select>
+                    </Field>
+                    {agency === "其他" ? (
+                      <Field label="机构名称" htmlFor="dispatch-agency-name" required>
+                        <Input id="dispatch-agency-name" value={agencyName} onChange={(event) => setAgencyName(event.target.value)} placeholder="填写监管机构名称" />
+                      </Field>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
-
-              <Field
-                label="分配说明"
-                htmlFor="dispatch-note"
-                description={`最多 200 字 · 销售端可见 · ${note.length}/200`}
-              >
-                <Textarea
-                  id="dispatch-note"
-                  maxLength={200}
-                  rows={3}
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  placeholder="例如：客户希望周三下午签约，资料已齐全，请协助安排。"
-                />
-              </Field>
             </div>
           </OrderPanel>
 
           {dispatched ? (
             <div className="rounded-[9px] border border-border bg-card px-4 py-3 text-[10px] text-muted-foreground">
-              分配结果与操作记录已写入 T# 本地演示状态；销售端可见银行简称、预约时间与跟单人，不展示机构全称与信贷员电话。
+              分配结果已写入订单服务；销售端可见银行简称、预约时间与跟单人，不展示机构全称与信贷员电话。
             </div>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
@@ -583,9 +585,16 @@ export function DispatchScreen({
 
           <RailCard title="派单检查">
             <ul className="space-y-2">
-              <CheckRow ok label="预约仍在有效期内" hint="12-07 14:00 · 未过期" />
-              <CheckRow ok={order.docs >= 3} label={`资料完整度 ${order.docs}/5`} hint={order.docs >= 4 ? "关键资料已齐全" : "缺婚姻证明、房产证"} />
-              <CheckRow ok label="未发现重复报单" hint="同门店同客户近 30 天无重复" />
+              <CheckRow
+                ok={Boolean(order.appointmentDate)}
+                label={order.appointmentDate ? "已登记预约时间" : "尚未登记预约时间"}
+                hint={order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "请先与客户确认"}
+              />
+              <CheckRow
+                ok={(order.attachments?.length ?? 0) > 0}
+                label={`已上传附件 ${order.attachments?.length ?? 0} 份`}
+                hint={(order.attachments?.length ?? 0) > 0 ? "可在订单详情查看" : "报单阶段未上传附件"}
+              />
             </ul>
           </RailCard>
 
@@ -609,7 +618,7 @@ export function DispatchScreen({
                 </p>
                 <p className="flex justify-between gap-2">
                   <span>预约时间</span>
-                  <span className="font-medium text-foreground">{order.key === "A-1042" ? "12-07 14:00" : "待确认"}</span>
+                  <span className="font-medium text-foreground">{order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "待确认"}</span>
                 </p>
                 <p className="flex justify-between gap-2">
                   <span>跟单人</span>
@@ -624,20 +633,19 @@ export function DispatchScreen({
 
           <RailCard title="操作记录">
             <ol className="space-y-2.5">
-              {[
-                { name: order.sales, action: "提交报单", time: order.createdAt, icon: UserRound },
-                { name: "陈知行", action: "打开派单页", time: "今天 09:20", icon: CalendarDays },
-              ].map((item) => (
-                <li key={item.action} className="flex items-start gap-2">
-                  <item.icon aria-hidden="true" className="mt-0.5 size-3 text-text-faint" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[9.5px] text-foreground">
-                      <strong className="font-semibold">{item.name}</strong> {item.action}
-                    </p>
-                    <p className="text-[8.5px] text-muted-foreground">{item.time}</p>
-                  </div>
-                </li>
-              ))}
+              {order.timeline.length > 0 ? (
+                order.timeline.slice(-4).map((item, index) => (
+                  <li key={`${item.at}-${index}`} className="flex items-start gap-2">
+                    <span aria-hidden="true" className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[9.5px] text-foreground">{item.title}</p>
+                      <p className="text-[8.5px] text-muted-foreground">{item.description || item.at}</p>
+                    </div>
+                  </li>
+                ))
+              ) : (
+                <li className="text-[9.5px] text-muted-foreground">暂无操作记录</li>
+              )}
             </ol>
           </RailCard>
 
