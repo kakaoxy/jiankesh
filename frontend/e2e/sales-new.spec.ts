@@ -1,12 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { ACCOUNTS, login } from "./helpers";
+
+async function selectStore(page: Page, name: string) {
+  const input = page.locator("#new-store");
+  await input.click();
+  await input.fill(name);
+  const listbox = page.locator("#new-store-listbox");
+  await expect(listbox).toBeVisible();
+  await listbox.getByRole("option").filter({ hasText: name }).first().click();
+}
 
 /**
  * 012 回归：监管归入按揭需求；意向银行取银行库；销售人可选有报单权限员工；
  * 门店地址仅在签单地址为空时回填。
  */
-test("报单页按揭需求含监管、银行库选意向银行、销售人可选、门店地址回填", async ({ page }) => {
+test("报单页门店输入匹配、按揭需求含监管、银行库选意向银行、门店地址回填", async ({ page }) => {
   await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
   await page.goto("/sales/new");
 
@@ -29,15 +38,20 @@ test("报单页按揭需求含监管、银行库选意向银行、销售人可�
   await expect(intent.locator('option[value="2"]')).toHaveText("中信");
 
   await page.locator("#new-address").fill("");
-  await page.locator("#new-store").selectOption("9");
+  await page.locator("#new-store").click();
+  await page.locator("#new-store").fill("金桥");
+  const storeListbox = page.locator("#new-store-listbox");
+  await expect(storeListbox.getByRole("option")).toHaveCount(1);
+  await page.locator("#new-store").press("Enter");
+  await expect(page.locator("#new-store")).toHaveValue("金桥门店");
   await expect(page.locator("#new-address")).toHaveValue("金桥路1388号4F");
   await page.locator("#new-address").fill("自定义签单地址");
-  await page.locator("#new-store").selectOption("5");
+  await selectStore(page, "中山公园门店");
   await expect(page.locator("#new-address")).toHaveValue("自定义签单地址");
 
   await page.locator("#new-sign-date").fill("2026-12-20");
   await page.locator("#new-sign-time").fill("10:00");
-  await page.locator("#new-store").selectOption("9");
+  await selectStore(page, "金桥门店");
   await sales.selectOption("2");
   await page.locator("#new-contract").fill("500");
   await page.locator("#new-amount").fill("300");
@@ -87,8 +101,8 @@ test("报单页可快速新建门店与经纪人，客户信息留空可提交",
   await expect(page.getByRole("heading", { name: "新建门店" })).toBeHidden({ timeout: 15_000 });
 
   const store = page.locator("#new-store");
-  await expect(store.locator("option", { hasText: storeName })).toHaveCount(1);
-  const storeValue = await store.inputValue();
+  await expect(store).toHaveValue(storeName);
+  const storeValue = await store.getAttribute("data-value");
   expect(storeValue).not.toBe("");
 
   await page.getByRole("button", { name: "快速添加经纪人" }).click();
@@ -147,15 +161,23 @@ test("非销售账号报单页可快速新建门店并选择归属销售", async
   await expect(page.getByRole("heading", { name: "新建门店" })).toBeVisible();
   await expect(page.locator("#store-owner")).toBeVisible();
   await expect(page.locator("#store-owner")).not.toHaveValue("");
+  await expect(page.locator("#store-owner option", { hasText: "（停用）" })).toHaveCount(0);
   await page.locator("#store-name").fill(`管理员测试门店${stamp}`);
   await page.getByRole("button", { name: "创建门店" }).click();
   await expect(page.getByRole("heading", { name: "新建门店" })).toBeHidden({ timeout: 15_000 });
   await expect(page.locator("#new-store")).not.toHaveValue("");
 
+  const storeValue = await page.locator("#new-store").getAttribute("data-value");
+  let agentPayload: Record<string, unknown> | null = null;
+  await page.route("**/api/v1/merchant/agents", async (route) => {
+    if (route.request().method() === "POST") agentPayload = route.request().postDataJSON();
+    await route.continue();
+  });
   await page.getByRole("button", { name: "快速添加经纪人" }).click();
   await expect(page.getByRole("heading", { name: "新增经纪人" })).toBeVisible();
   await page.locator("#agent-name").fill(`管理员测试经纪人${stamp}`);
   await page.getByRole("button", { name: "添加经纪人" }).click();
   await expect(page.getByRole("heading", { name: "新增经纪人" })).toBeHidden({ timeout: 15_000 });
   await expect(page.locator("#new-agent")).not.toHaveValue("");
+  expect(agentPayload).toMatchObject({ store_id: Number(storeValue) });
 });

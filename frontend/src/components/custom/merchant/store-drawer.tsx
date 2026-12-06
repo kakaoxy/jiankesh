@@ -64,7 +64,13 @@ export function StoreDrawer({
   onSaved,
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
-  const resolvedDefaultOwnerId = lockOwner ? currentUserId : (defaultOwnerId ?? 0);
+  // 新建门店过滤停用销售；编辑时保留完整列表，避免停用归属显示为空。
+  const ownerOptions = mode === "create" ? owners.filter((owner) => owner.status !== "disabled") : owners;
+  const resolvedDefaultOwnerId = lockOwner
+    ? currentUserId
+    : defaultOwnerId && ownerOptions.some((owner) => owner.id === defaultOwnerId)
+      ? defaultOwnerId
+      : (ownerOptions[0]?.id ?? 0);
   const {
     register,
     handleSubmit,
@@ -161,7 +167,7 @@ export function StoreDrawer({
                   {...register("owner_id", { valueAsNumber: true })}
                 >
                   <option value="">请选择销售</option>
-                  {owners.map((owner) => (
+                  {ownerOptions.map((owner) => (
                     <option key={owner.id} value={owner.id}>
                       {owner.name}
                       {owner.status === "disabled" ? "（停用）" : ""}

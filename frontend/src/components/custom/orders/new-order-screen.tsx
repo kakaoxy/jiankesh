@@ -26,6 +26,7 @@ import {
   type CustomerInfoValues,
 } from "@/components/custom/orders/new-order-parts";
 import { QuickCreateAgentButton, QuickCreateStoreButton } from "@/components/custom/orders/new-order-quick-create";
+import { StoreCombobox } from "@/components/custom/orders/new-order-store-combobox";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
 import type { MerchantOwnerOption } from "@/lib/api/merchant";
@@ -152,10 +153,6 @@ export function NewOrderScreen({
       address: current.address.trim() === "" ? (nextStore?.address ?? "") : current.address,
     }));
     setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined }));
-  }
-
-  function changeStore(value: string) {
-    selectStore(Number(value) || null);
   }
 
   function changeAgent(value: string) {
@@ -306,10 +303,13 @@ export function NewOrderScreen({
               <Field label="报单门店" htmlFor="new-store" required error={errors.storeId}>
                 <div className="flex items-stretch gap-2">
                   <div className="min-w-0 flex-1">
-                    <Select id="new-store" controlSize="form" value={form.storeId ?? ""} onChange={(event) => changeStore(event.target.value)} aria-invalid={Boolean(errors.storeId)}>
-                      <option value="">请选择门店</option>
-                      {storeOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                    </Select>
+                    <StoreCombobox
+                      id="new-store"
+                      stores={storeOptions}
+                      value={form.storeId}
+                      onChange={selectStore}
+                      invalid={Boolean(errors.storeId)}
+                    />
                   </div>
                   {canCreateStore ? (
                     <QuickCreateStoreButton

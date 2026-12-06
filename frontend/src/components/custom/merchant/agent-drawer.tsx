@@ -140,7 +140,7 @@ export function AgentDrawer({
               <>
                 <Input id="agent-store" value={selectedStore?.name ?? "—"} readOnly aria-readonly="true" />
                 <input type="hidden" {...register("store_id", { valueAsNumber: true })} />
-                <p className="mt-1 text-[9.5px] text-text-faint">销售账号固定选择本人门店。</p>
+                <p className="mt-1 text-[9.5px] text-text-faint">按当前所选门店关联，创建后归属不可更改。</p>
               </>
             ) : (
               <select
