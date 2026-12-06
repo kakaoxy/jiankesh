@@ -1,10 +1,9 @@
-import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { loginAsAdmin } from "./helpers";
+import { loginAsAdmin, resetBankDemo } from "./helpers";
 
 /**
  * 合作银行模块验收（docs/To-do/002-合作银行模块.md §9）。
@@ -22,18 +21,7 @@ function rows(page: Page, label: string) {
   return page.getByRole("table", { name: label }).locator("tbody tr");
 }
 
-test.afterAll(() => {
-  if (process.env.CI || process.env.BANK_E2E_RESET === "0") return;
-  try {
-    const backendDir = join(process.cwd(), "../backend");
-    execFileSync(join(backendDir, ".venv/bin/python"), [
-      join(backendDir, "scripts/seed_bank_demo.py"),
-      "--reset",
-    ], { cwd: backendDir, stdio: "ignore" });
-  } catch {
-    // 本地没有后端或脚本时忽略，避免只读验收因清理失败而报红。
-  }
-});
+test.afterAll(resetBankDemo);
 
 test("合作银行名册 9 行、KPI 与机构详情三个 tab", async ({ page }) => {
   await loginAsAdmin(page);
@@ -153,9 +141,9 @@ test("信贷员名册统计、状态筛选与座机搜索", async ({ page }) => 
 
   await page.goto("/officers");
   const search = page.getByLabel("搜索信贷员");
-  await search.fill("021-6258");
+  await search.fill("021-0000");
   await search.press("Enter");
-  await expect(page).toHaveURL(/q=021-6258/);
+  await expect(page).toHaveURL(/q=021-0000/);
   await expect(rows(page, "信贷员名册")).toHaveCount(1);
   await expect(page.getByText("顾一帆")).toBeVisible();
 });

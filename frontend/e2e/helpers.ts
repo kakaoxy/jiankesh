@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+
 import { expect, type Page } from "@playwright/test";
 
 /** 演示种子账号（backend/scripts/seed_demo_users.py），密码统一 Demo@12345。 */
@@ -37,4 +40,18 @@ export async function openRowAction(page: Page, rowIndex: number, label: string)
 /** 等待 Toast 文案出现（ToastProvider 用 role=status）。 */
 export async function expectToast(page: Page, text: string) {
   await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+}
+
+/** 演示库复位：本地写操作用例跑完后清回 9 银行 / 9 机构 / 14 版本 / 31 信贷员。 */
+export function resetBankDemo() {
+  if (process.env.CI || process.env.BANK_E2E_RESET === "0") return;
+  const backendDir = join(process.cwd(), "../backend");
+  try {
+    execFileSync(join(backendDir, ".venv/bin/python"), [
+      join(backendDir, "scripts/seed_bank_demo.py"),
+      "--reset",
+    ], { cwd: backendDir, stdio: "ignore" });
+  } catch {
+    // 本地没有后端或脚本时忽略，避免只读验收因清理失败而报红。
+  }
 }

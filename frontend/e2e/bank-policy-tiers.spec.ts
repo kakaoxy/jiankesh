@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { loginAsAdmin } from "./helpers";
+import { loginAsAdmin, resetBankDemo } from "./helpers";
 
 /**
  * 回归：字段数组级校验错误必须可见。
@@ -46,4 +46,36 @@ test("档位金额倒序时给出可见提示且不发布", async ({ page }) => 
 
   // 关闭抽屉，避免留下脏表单状态。
   await page.reload();
+});
+
+test.afterAll(resetBankDemo);
+
+test("开启按揭金额分档并发布后名册显示档位摘要", async ({ page }) => {
+  await loginAsAdmin(page);
+  await page.goto("/banks/2");
+  await page.getByRole("button", { name: "更新政策" }).first().click();
+
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByRole("heading", { name: "更新银行政策" })).toBeVisible();
+
+  const toggle = drawer.getByRole("switch");
+  if ((await toggle.getAttribute("aria-checked")) === "true") await toggle.click();
+  await toggle.click();
+  await drawer.getByRole("button", { name: "添加档位" }).click();
+
+  await drawer.locator("#tier-min-0").fill("0");
+  await drawer.locator("#tier-pub-0").fill("5");
+  await drawer.locator("#tier-pri-0").fill("6");
+  await drawer.locator("#tier-sub-0").fill("1");
+  await drawer.locator("#tier-min-1").fill("100");
+  await drawer.locator("#tier-pub-1").fill("6");
+  await drawer.locator("#tier-pri-1").fill("7");
+  await drawer.locator("#tier-sub-1").fill("1");
+
+  await drawer.getByRole("button", { name: "发布更新" }).click();
+  await expect(page.getByText(/政策 V\d+ 已发布/)).toBeVisible({ timeout: 15_000 });
+
+  await page.goto("/banks");
+  const row = page.getByRole("table", { name: "机构名册" }).getByRole("row").filter({ hasText: "中信银行" });
+  await expect(row).toContainText("分 2 档");
 });
