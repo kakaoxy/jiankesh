@@ -11,6 +11,7 @@ import type {
 } from "@/lib/api/banks";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam, parsePositiveId } from "@/lib/route-params";
 
 export const instant = false;
 
@@ -19,17 +20,6 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
-function parseId(raw: string): number | null {
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
 
 function parseDate(raw: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
@@ -52,10 +42,10 @@ export default async function PoliciesPage({
   }
 
   const params = await searchParams;
-  const signDate = parseDate(first(params, "sign_date")) ?? todayInShanghai();
+  const signDate = parseDate(firstParam(params, "sign_date")) ?? todayInShanghai();
   const roster = await serverGet<BankRosterResponse>("/banks/roster");
   const items = roster.ok ? roster.data.items : [];
-  const requestedBranchId = parseId(first(params, "branch_id"));
+  const requestedBranchId = parsePositiveId(firstParam(params, "branch_id"));
   const branchId =
     requestedBranchId && items.some((item) => item.branch_id === requestedBranchId)
       ? requestedBranchId

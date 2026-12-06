@@ -12,21 +12,11 @@ import type {
 import type { LoanOfficerResponse, PaginatedLoanOfficers } from "@/lib/api/loan-officers";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam, parsePositiveId } from "@/lib/route-params";
 
 export const instant = false;
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
-function parseId(raw: string): number | null {
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
 
 const DRAWERS = new Set<BranchDrawerKind>(["branch", "policy", "officer"]);
 
@@ -56,13 +46,13 @@ export default async function BranchDetailPage({
   }
 
   const { branchId: rawBranchId } = await params;
-  const branchId = parseId(rawBranchId);
+  const branchId = parsePositiveId(rawBranchId);
   if (!branchId) notFound();
 
   const query = await searchParams;
-  const drawerParam = first(query, "drawer") as BranchDrawerKind;
+  const drawerParam = firstParam(query, "drawer") as BranchDrawerKind;
   const drawer = DRAWERS.has(drawerParam) ? drawerParam : null;
-  const drawerId = parseId(first(query, "id"));
+  const drawerId = parsePositiveId(firstParam(query, "id"));
 
   // 详情页四块数据互不依赖，一次并行拉取（FE-01）；编辑信贷员时追加该记录。
   const [branch, policies, officers, roster, editOfficer] = await Promise.all([

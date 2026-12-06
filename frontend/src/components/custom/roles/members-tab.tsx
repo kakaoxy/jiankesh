@@ -12,6 +12,7 @@ import { UserAvatar } from "@/components/custom/user-avatar";
 import { ApiError } from "@/lib/api-client";
 import { removeRoleMember, type RoleMember } from "@/lib/api/roles";
 import { formatLastLogin } from "@/lib/format";
+import { useDismiss } from "@/lib/use-dismiss";
 import { cn } from "@/lib/utils";
 
 export function MembersTab({
@@ -168,24 +169,7 @@ function RowMenu({ onRemove, name }: { onRemove: () => void; name: string }) {
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(rootRef, open, setOpen, { stopEscapePropagation: true });
 
   return (
     <div ref={rootRef} className="relative ml-auto inline-flex">

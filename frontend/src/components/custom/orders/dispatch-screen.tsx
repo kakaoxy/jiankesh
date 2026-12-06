@@ -20,6 +20,7 @@ import {
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
 import { AGENCIES } from "@/lib/orders/options";
+import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import { bankBranchLabel, formatWan, todayISO } from "@/lib/orders/presentation";
 import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
@@ -29,8 +30,6 @@ import type { Order, Supervision } from "@/lib/orders/types";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
 
 type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner" | "agency", string>>;
-
-const SUPERVISION_TABS: Supervision[] = ["暂不确定", "不监管", "纯监管", "带押过户"];
 
 export type DispatchBranch = {
   id: string;
@@ -695,50 +694,20 @@ export function DispatchScreen({
                 </Field>
               </div>
 
-              <div>
-                <p className="mb-2 text-xs font-semibold text-foreground">监管情况</p>
-                <div className="inline-flex max-w-full flex-wrap rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="监管情况">
-                  {SUPERVISION_TABS.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      role="tab"
-                      aria-selected={assign.supervision === item}
-                      onClick={() => setAssign({ supervision: item })}
-                      className={cn(
-                        "h-9 rounded-[6px] px-3 text-[10px] whitespace-nowrap",
-                        assign.supervision === item
-                          ? "border border-primary-border bg-card font-semibold text-primary-text"
-                          : "text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-                {needsAgency ? (
-                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                    <Field label="监管机构" htmlFor="dispatch-agency" required error={errors.agency}>
-                      <Select id="dispatch-agency" controlSize="form" value={assign.agency} onChange={(event) => {
-                        setAssign({ agency: event.target.value });
-                        setErrors((current) => ({ ...current, agency: undefined }));
-                      }} aria-invalid={Boolean(errors.agency)}>
-                        <option value="">请选择</option>
-                        {AGENCIES.map((item) => <option key={item} value={item}>{item}</option>)}
-                        <option value="其他">其他</option>
-                      </Select>
-                    </Field>
-                    {assign.agency === "其他" ? (
-                      <Field label="机构名称" htmlFor="dispatch-agency-name" required error={errors.agency}>
-                        <Input id="dispatch-agency-name" value={assign.agencyName} onChange={(event) => {
-                          setAssign({ agencyName: event.target.value });
-                          setErrors((current) => ({ ...current, agency: undefined }));
-                        }} placeholder="填写监管机构名称" aria-invalid={Boolean(errors.agency)} />
-                      </Field>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
+              <SupervisionField
+                idPrefix="dispatch"
+                supervision={assign.supervision}
+                agency={assign.agency}
+                agencyName={assign.agencyName}
+                error={{ agency: errors.agency }}
+                required
+                onChange={(patch) => {
+                  setAssign(patch);
+                  setErrors((current) => ({ ...current, agency: undefined }));
+                }}
+                hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
+                emptyHint="不监管或暂不确定时合同不写入监管机构。"
+              />
             </div>
           </OrderPanel>
 

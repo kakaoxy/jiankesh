@@ -13,6 +13,7 @@ import type {
 } from "@/lib/api/users";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam } from "@/lib/route-params";
 
 // 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
 export const instant = false;
@@ -22,12 +23,6 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
 
 function parsePage(raw: string): number {
   const value = Number.parseInt(raw, 10);
@@ -60,15 +55,15 @@ export default async function UsersPage({
   const params = await searchParams;
 
   const filters: UserFilters = {
-    q: first(params, "q"),
-    role: parseRole(first(params, "role")),
-    status: parseStatus(first(params, "status")),
-    department: parseDepartment(first(params, "department")),
+    q: firstParam(params, "q"),
+    role: parseRole(firstParam(params, "role")),
+    status: parseStatus(firstParam(params, "status")),
+    department: parseDepartment(firstParam(params, "department")),
   };
-  const page = parsePage(first(params, "page"));
+  const page = parsePage(firstParam(params, "page"));
   const pageSize = 9;
-  const drawerParam = first(params, "drawer");
-  const drawerId = Number.parseInt(first(params, "id"), 10);
+  const drawerParam = firstParam(params, "drawer");
+  const drawerId = Number.parseInt(firstParam(params, "id"), 10);
 
   const session = await getCurrentUser();
   if (!session) {

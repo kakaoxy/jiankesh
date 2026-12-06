@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, CalendarDays, CircleAlert, FileCheck2, Loader2, RefreshCw } from "lucide-react";
 
 import { SearchInput } from "@/components/custom/form-controls";
 import { cn } from "@/lib/utils";
 import { phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
-import { orderListStateToSearch, parseOrderListState, type OrderListState } from "@/lib/orders/list-query";
+import { parseOrderListState, type OrderListState } from "@/lib/orders/list-query";
 import { CONFIRM_LABELS, CONFIRM_TONES, formatWan, orderRouteKey } from "@/lib/orders/presentation";
 import { useOrderList, useOrderStats } from "@/lib/orders/use-order-list";
+import { useOrderListUrlState } from "@/lib/orders/use-order-list-url";
 
 const TONE_CLASS: Record<string, string> = {
   amber: "bg-[#fdf3df] text-[#8a5300]",
@@ -41,8 +42,6 @@ function tabOf(state: OrderListState): TabKey {
 
 export function SalesOrdersList() {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
   const paramsString = searchParams.toString();
   const state = useMemo(
     () => parseOrderListState(new URLSearchParams(paramsString)),
@@ -51,29 +50,7 @@ export function SalesOrdersList() {
   const list = useOrderList(state, "sales");
   const statsState = useOrderStats("sales");
   const tab = tabOf(state);
-  const [keywordDraft, setKeywordDraft] = useState(state.keyword);
-  // URL 是查询状态唯一来源：外部导航（前进/后退/点 tab）时把输入框拉回 URL 值。
-  // 这是“同步外部系统 -> 本地输入草稿”，不是渲染派生，故保留 effect。
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 同步 URL 查询值到输入框
-    setKeywordDraft(state.keyword);
-  }, [state.keyword]);
-
-  const update = useCallback(
-    (patch: Partial<OrderListState>) => {
-      const query = orderListStateToSearch({ ...state, ...patch });
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-    },
-    [pathname, router, state],
-  );
-
-  useEffect(() => {
-    if (keywordDraft === state.keyword) return;
-    const timer = window.setTimeout(() => {
-      update({ keyword: keywordDraft.trim(), page: 1 });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [keywordDraft, state.keyword, update]);
+  const { keywordDraft, setKeywordDraft, update } = useOrderListUrlState(state);
 
   function selectTab(next: TabKey) {
     if (next === "confirm") {

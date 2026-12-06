@@ -11,6 +11,7 @@ import type {
 } from "@/lib/api/loan-officers";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam, parsePositiveId } from "@/lib/route-params";
 
 export const instant = false;
 
@@ -22,17 +23,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const STATUS_VALUES = new Set(["all", "active", "left"]);
 const PAGE_SIZE = 20;
 
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
-function parseId(raw: string): number | null {
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
 export default async function OfficersPage({
   searchParams,
 }: {
@@ -43,13 +33,13 @@ export default async function OfficersPage({
   if (!session.user.permissions.includes("bank.loan_officer.view")) return <ForbiddenState />;
 
   const params = await searchParams;
-  const q = first(params, "q").trim();
-  const bankId = parseId(first(params, "bank_id"));
-  const branchId = parseId(first(params, "branch_id"));
-  const statusRaw = first(params, "status");
+  const q = firstParam(params, "q").trim();
+  const bankId = parsePositiveId(firstParam(params, "bank_id"));
+  const branchId = parsePositiveId(firstParam(params, "branch_id"));
+  const statusRaw = firstParam(params, "status");
   const status = STATUS_VALUES.has(statusRaw) ? statusRaw : "all";
-  const page = Math.max(1, Number.parseInt(first(params, "page"), 10) || 1);
-  const drawerParam = first(params, "drawer");
+  const page = Math.max(1, Number.parseInt(firstParam(params, "page"), 10) || 1);
+  const drawerParam = firstParam(params, "drawer");
   // §7.4 地址：?drawer=create / ?drawer=edit&id=；兼容旧链接 officer/officer-edit。
   const drawer =
     drawerParam === "create" || drawerParam === "officer"
@@ -57,7 +47,7 @@ export default async function OfficersPage({
       : drawerParam === "edit" || drawerParam === "officer-edit"
         ? "edit"
         : null;
-  const drawerId = parseId(first(params, "id"));
+  const drawerId = parsePositiveId(firstParam(params, "id"));
 
   const query = new URLSearchParams({
     page: String(page),

@@ -6,6 +6,7 @@ import { ForbiddenState } from "@/components/custom/forbidden-state";
 import type { BankRosterResponse, BranchDetailResponse } from "@/lib/api/banks";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam, parsePositiveId } from "@/lib/route-params";
 
 export const instant = false;
 
@@ -14,17 +15,6 @@ export const metadata: Metadata = {
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
-function parseId(raw: string): number | null {
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
 
 const DRAWERS = new Set<BanksDrawerKind>(["bank", "branch", "policy", "officer"]);
 
@@ -43,13 +33,13 @@ export default async function BanksPage({
   }
 
   const params = await searchParams;
-  const drawerParam = first(params, "drawer") as BanksDrawerKind;
+  const drawerParam = firstParam(params, "drawer") as BanksDrawerKind;
   const drawer = DRAWERS.has(drawerParam) ? drawerParam : null;
-  const drawerId = parseId(first(params, "id"));
-  const bankId = parseId(first(params, "bank_id"));
+  const drawerId = parsePositiveId(firstParam(params, "id"));
+  const bankId = parsePositiveId(firstParam(params, "bank_id"));
   // drawer=bank 的 id 是银行 ID，不能当作机构 ID 预选。
   const branchId =
-    parseId(first(params, "branch_id")) ??
+    parsePositiveId(firstParam(params, "branch_id")) ??
     (drawer && drawer !== "bank" ? drawerId : null);
 
   // 只读页面数据并行获取；抽屉预填所需的机构详情按需追加同一批请求。

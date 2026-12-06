@@ -4,10 +4,16 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { FormError, SectionTitle, StatusToggle } from "@/components/custom/banks/drawer-parts";
+import { SectionTitle } from "@/components/custom/banks/drawer-parts";
 import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
-import { ActionButton } from "@/components/custom/action-button";
+import {
+  MERCHANT_STATUS_OPTIONS,
+  MerchantDeleteSection,
+  MerchantFormFooter,
+  MerchantServerError,
+  MerchantStatusSection,
+} from "@/components/custom/merchant/drawer-parts";
 import { createStore, updateStore } from "@/lib/api/merchant";
 import type { MerchantOwnerOption, MerchantStoreResponse } from "@/lib/api/merchant";
 import { ApiError } from "@/lib/api-client";
@@ -26,11 +32,6 @@ type Props = {
   onClose: () => void;
   onSaved: (message: string) => void;
 };
-
-const STATUS_OPTIONS = [
-  { value: "active", label: "启用" },
-  { value: "disabled", label: "停用" },
-] as const;
 
 function toFormValues(
   store: MerchantStoreResponse | null,
@@ -130,31 +131,17 @@ export function StoreDrawer({
       dirty={isDirty}
       submitting={isSubmitting}
       footer={(requestClose) => (
-        <div className="flex w-full items-center justify-between gap-3">
-          <p className="text-[9.5px] text-text-faint">
-            带 <span className="text-primary-text">*</span> 为必填项
-          </p>
-          <div className="flex items-center gap-2">
-            <ActionButton
-              variant="secondary"
-              onClick={requestClose}
-              disabled={isSubmitting}
-            >
-              取消
-            </ActionButton>
-            <ActionButton type="submit" form="merchant-store-form" disabled={isSubmitting}>
-              {isSubmitting ? "保存中…" : mode === "edit" ? "保存修改" : "创建门店"}
-            </ActionButton>
-          </div>
-        </div>
+        <MerchantFormFooter
+          formId="merchant-store-form"
+          mode={mode}
+          submitting={isSubmitting}
+          createLabel="创建门店"
+          onCancel={requestClose}
+        />
       )}
     >
       <form id="merchant-store-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {serverError ? (
-          <p role="alert" className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[11px] text-primary-text">
-            {serverError}
-          </p>
-        ) : null}
+        <MerchantServerError message={serverError} />
 
         <section>
           <SectionTitle index="01" title="归属与名称" hint="销售决定数据范围" />
@@ -224,38 +211,27 @@ export function StoreDrawer({
           </div>
         </section>
 
-        <section>
-          <SectionTitle index="04" title="状态" hint="停用是主生命周期" />
-          <div className="grid grid-cols-2 items-start gap-3">
-            <div className="flex flex-col gap-[6px]">
-              <span className="text-xs font-semibold text-foreground">门店状态</span>
-              <StatusToggle
-                value={status}
-                onChange={(value) => setValue("status", value, { shouldDirty: true })}
-                options={STATUS_OPTIONS}
-              />
-              <FormError>{errors.status?.message}</FormError>
-            </div>
-            <p className="pt-6 text-[10px] leading-relaxed text-muted-foreground">
-              停用后不可再被新报单选择，历史报单保留门店与经纪人名称快照。
-            </p>
-          </div>
-        </section>
+        <MerchantStatusSection
+          index="04"
+          title="状态"
+          hint="停用是主生命周期"
+          label="门店状态"
+          description="停用后不可再被新报单选择，历史报单保留门店与经纪人名称快照。"
+          value={status}
+          options={MERCHANT_STATUS_OPTIONS}
+          onChange={(value) => setValue("status", value, { shouldDirty: true })}
+          error={errors.status?.message}
+        />
 
         {mode === "edit" && store && onRequestDelete ? (
-          <section className="rounded-[8px] border border-primary-border bg-primary-soft/40 p-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-primary-text">删除门店</p>
-                <p className="mt-1 max-w-[380px] text-[9.5px] leading-relaxed text-muted-foreground">
-                  删除后不可恢复。门店下 {store.agent_total} 名经纪人将一并删除；历史报单中的门店与经纪人名称快照保留。
-                </p>
-              </div>
-              <ActionButton type="button" variant="dangerText" onClick={onRequestDelete}>
-                删除门店
-              </ActionButton>
-            </div>
-          </section>
+          <MerchantDeleteSection
+            title="删除门店"
+            description={
+              <>删除后不可恢复。门店下 {store.agent_total} 名经纪人将一并删除；历史报单中的门店与经纪人名称快照保留。</>
+            }
+            actionLabel="删除门店"
+            onDelete={onRequestDelete}
+          />
         ) : null}
       </form>
     </OverlayPanel>

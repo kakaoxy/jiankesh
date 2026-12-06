@@ -22,6 +22,7 @@ import { apiFetch } from "@/lib/api-client";
 import { ConfirmDialog } from "@/components/custom/confirm-dialog";
 import { useToast } from "@/components/custom/toast";
 import { NAV_GROUPS, isNavActive, type NavIcon } from "@/lib/navigation";
+import { useDismiss } from "@/lib/use-dismiss";
 import { cn } from "@/lib/utils";
 
 const iconMap: Record<NavIcon, React.ComponentType<{ className?: string; strokeWidth?: number; "aria-hidden"?: boolean | "true" }>> = {
@@ -63,21 +64,7 @@ export function AccountMenu({
   const { toast } = useToast();
   const [loggingOut, setLoggingOut] = React.useState(false);
 
-  React.useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(containerRef, open, setOpen);
 
   return (
     <div ref={containerRef} className="relative">

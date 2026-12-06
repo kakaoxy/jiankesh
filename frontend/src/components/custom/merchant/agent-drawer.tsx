@@ -4,10 +4,16 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { FormError, SectionTitle, StatusToggle } from "@/components/custom/banks/drawer-parts";
+import { SectionTitle } from "@/components/custom/banks/drawer-parts";
 import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
-import { ActionButton } from "@/components/custom/action-button";
+import {
+  MERCHANT_STATUS_OPTIONS,
+  MerchantDeleteSection,
+  MerchantFormFooter,
+  MerchantServerError,
+  MerchantStatusSection,
+} from "@/components/custom/merchant/drawer-parts";
 import { createAgent, updateAgent } from "@/lib/api/merchant";
 import type { MerchantAgentResponse, MerchantStoreOption } from "@/lib/api/merchant";
 import { ApiError } from "@/lib/api-client";
@@ -24,11 +30,6 @@ type Props = {
   onClose: () => void;
   onSaved: (message: string) => void;
 };
-
-const STATUS_OPTIONS = [
-  { value: "active", label: "启用" },
-  { value: "disabled", label: "停用" },
-] as const;
 
 function toFormValues(agent: MerchantAgentResponse | null, storeId: number | null): AgentFormValues {
   return {
@@ -120,27 +121,17 @@ export function AgentDrawer({
       dirty={isDirty}
       submitting={isSubmitting}
       footer={(requestClose) => (
-        <div className="flex w-full items-center justify-between gap-3">
-          <p className="text-[9.5px] text-text-faint">
-            带 <span className="text-primary-text">*</span> 为必填项
-          </p>
-          <div className="flex items-center gap-2">
-            <ActionButton variant="ghost" onClick={requestClose} disabled={isSubmitting}>
-              取消
-            </ActionButton>
-            <ActionButton type="submit" form="merchant-agent-form" disabled={isSubmitting}>
-              {isSubmitting ? "保存中…" : mode === "edit" ? "保存修改" : "添加经纪人"}
-            </ActionButton>
-          </div>
-        </div>
+        <MerchantFormFooter
+          formId="merchant-agent-form"
+          mode={mode}
+          submitting={isSubmitting}
+          createLabel="添加经纪人"
+          onCancel={requestClose}
+        />
       )}
     >
       <form id="merchant-agent-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {serverError ? (
-          <p role="alert" className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[11px] text-primary-text">
-            {serverError}
-          </p>
-        ) : null}
+        <MerchantServerError message={serverError} />
 
         <section>
           <SectionTitle index="01" title="归属门店" hint="决定数据范围" />
@@ -207,43 +198,31 @@ export function AgentDrawer({
           </div>
         </section>
 
-        <section>
-          <SectionTitle index="03" title="状态与备注" hint="停用保留历史" />
-          <div className="grid grid-cols-2 items-start gap-3">
-            <div className="flex flex-col gap-[6px]">
-              <span className="text-xs font-semibold text-foreground">经纪人状态</span>
-              <StatusToggle
-                value={status}
-                onChange={(value) => setValue("status", value, { shouldDirty: true })}
-                options={STATUS_OPTIONS}
-              />
-              <FormError>{errors.status?.message}</FormError>
-            </div>
-            <p className="pt-6 text-[10px] leading-relaxed text-muted-foreground">
-              停用只禁止新报单选择；已保存的报单名称与手机号快照不受影响。
-            </p>
-          </div>
+        <MerchantStatusSection
+          index="03"
+          title="状态与备注"
+          hint="停用保留历史"
+          label="经纪人状态"
+          description="停用只禁止新报单选择；已保存的报单名称与手机号快照不受影响。"
+          value={status}
+          options={MERCHANT_STATUS_OPTIONS}
+          onChange={(value) => setValue("status", value, { shouldDirty: true })}
+          error={errors.status?.message}
+        >
           <div className="mt-3">
             <Field label="备注" htmlFor="agent-remark" error={errors.remark?.message}>
               <Textarea id="agent-remark" rows={2} maxLength={500} placeholder="内部备注，仅后台可见" {...register("remark")} />
             </Field>
           </div>
-        </section>
+        </MerchantStatusSection>
 
         {mode === "edit" && agent && onRequestDelete ? (
-          <section className="rounded-[8px] border border-primary-border bg-primary-soft/40 p-3">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[11px] font-bold text-primary-text">删除经纪人</p>
-                <p className="mt-1 max-w-[380px] text-[9.5px] leading-relaxed text-muted-foreground">
-                  删除后不可恢复；历史报单中的姓名与手机号快照保留，不影响所属门店。
-                </p>
-              </div>
-              <ActionButton type="button" variant="dangerText" onClick={onRequestDelete}>
-                删除经纪人
-              </ActionButton>
-            </div>
-          </section>
+          <MerchantDeleteSection
+            title="删除经纪人"
+            description="删除后不可恢复；历史报单中的姓名与手机号快照保留，不影响所属门店。"
+            actionLabel="删除经纪人"
+            onDelete={onRequestDelete}
+          />
         ) : null}
       </form>
     </OverlayPanel>

@@ -4,6 +4,7 @@ import * as React from "react";
 import { MoreHorizontal } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/custom/confirm-dialog";
+import { useDismiss } from "@/lib/use-dismiss";
 import { cn } from "@/lib/utils";
 
 export type RoleDetailActions = {
@@ -106,24 +107,7 @@ function RoleMenu({ name, actions }: { name: string; actions: RoleDetailActions 
   const [confirmDelete, setConfirmDelete] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        setOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(rootRef, open, setOpen, { stopEscapePropagation: true });
 
   const items = [
     actions.canUpdate ? { key: "edit" as const, label: "编辑角色信息" } : null,

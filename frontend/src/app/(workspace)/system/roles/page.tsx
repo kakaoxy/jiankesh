@@ -11,6 +11,7 @@ import type {
 } from "@/lib/api/roles";
 import { serverGet } from "@/lib/server-api";
 import { getCurrentUser } from "@/lib/session";
+import { firstParam } from "@/lib/route-params";
 
 // 父级布局按会话鉴权阻塞渲染，本页随之为阻塞式路由。
 export const instant = false;
@@ -24,12 +25,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const TABS: RoleTabKey[] = ["permissions", "scope", "members"];
 const PAGE_SIZE = 9;
 
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
 function parsePositive(raw: string, fallback: number): number {
   const value = Number.parseInt(raw, 10);
   return Number.isFinite(value) && value > 0 ? value : fallback;
@@ -41,10 +36,10 @@ export default async function RolesPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const tabParam = first(params, "tab") as RoleTabKey;
+  const tabParam = firstParam(params, "tab") as RoleTabKey;
   const tab: RoleTabKey = TABS.includes(tabParam) ? tabParam : "permissions";
-  const page = parsePositive(first(params, "page"), 1);
-  const roleIdParam = Number.parseInt(first(params, "roleId"), 10);
+  const page = parsePositive(firstParam(params, "page"), 1);
+  const roleIdParam = Number.parseInt(firstParam(params, "roleId"), 10);
 
   const session = await getCurrentUser();
   if (!session) redirect("/login?returnTo=%2Fsystem%2Froles");

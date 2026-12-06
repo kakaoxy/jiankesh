@@ -12,6 +12,7 @@ import type {
 } from "@/lib/api/merchant";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam, parsePositiveId } from "@/lib/route-params";
 
 export const instant = false;
 
@@ -21,17 +22,6 @@ export const metadata: Metadata = {
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const PAGE_SIZE = 10;
-
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
-function parseId(raw: string): number | null {
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
 
 export default async function StoreDetailPage({
   params,
@@ -45,14 +35,14 @@ export default async function StoreDetailPage({
   if (!session) redirect(`/login?returnTo=/merchant/stores/${rawStoreId}`);
   if (!session.user.permissions.includes("merchant.store.view")) return <ForbiddenState />;
 
-  const storeId = parseId(rawStoreId);
+  const storeId = parsePositiveId(rawStoreId);
   if (!storeId) notFound();
 
   const query = await searchParams;
-  const page = Math.max(1, Number.parseInt(first(query, "page"), 10) || 1);
-  const drawerParam = first(query, "drawer");
+  const page = Math.max(1, Number.parseInt(firstParam(query, "page"), 10) || 1);
+  const drawerParam = firstParam(query, "drawer");
   const drawer = drawerParam === "store" || drawerParam === "agent" ? drawerParam : null;
-  const drawerId = parseId(first(query, "id"));
+  const drawerId = parsePositiveId(firstParam(query, "id"));
 
   const [store, agents, owners, options, editingAgent] = await Promise.all([
     serverGet<MerchantStoreResponse>(`/merchant/stores/${storeId}`),

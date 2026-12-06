@@ -12,6 +12,7 @@ import type {
 } from "@/lib/api/merchant";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { firstParam, parsePositiveId } from "@/lib/route-params";
 
 export const instant = false;
 
@@ -23,35 +24,24 @@ type SearchParams = Record<string, string | string[] | undefined>;
 const STATUS_VALUES = new Set(["all", "active", "disabled"]);
 const PAGE_SIZE = 10;
 
-function first(params: SearchParams, key: string): string {
-  const value = params[key];
-  if (Array.isArray(value)) return value[0] ?? "";
-  return value ?? "";
-}
-
-function parseId(raw: string): number | null {
-  const value = Number.parseInt(raw, 10);
-  return Number.isFinite(value) && value > 0 ? value : null;
-}
-
 export default async function AgentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await getCurrentUser();
   if (!session) redirect("/login?returnTo=/merchant/agents");
   if (!session.user.permissions.includes("merchant.agent.view")) return <ForbiddenState />;
 
   const params = await searchParams;
-  const keyword = first(params, "keyword").trim();
-  const storeId = parseId(first(params, "store_id"));
-  const ownerId = parseId(first(params, "owner_id"));
-  const statusRaw = first(params, "status");
+  const keyword = firstParam(params, "keyword").trim();
+  const storeId = parsePositiveId(firstParam(params, "store_id"));
+  const ownerId = parsePositiveId(firstParam(params, "owner_id"));
+  const statusRaw = firstParam(params, "status");
   const status = (STATUS_VALUES.has(statusRaw) ? statusRaw : "all") as
     | "all"
     | "active"
     | "disabled";
-  const page = Math.max(1, Number.parseInt(first(params, "page"), 10) || 1);
-  const drawerParam = first(params, "drawer");
+  const page = Math.max(1, Number.parseInt(firstParam(params, "page"), 10) || 1);
+  const drawerParam = firstParam(params, "drawer");
   const drawer = drawerParam === "create" || drawerParam === "edit" ? drawerParam : null;
-  const drawerId = parseId(first(params, "id"));
+  const drawerId = parsePositiveId(firstParam(params, "id"));
 
   const query = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE), status });
   if (keyword) query.set("keyword", keyword);

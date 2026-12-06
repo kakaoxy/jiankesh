@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, Info, Loader2, RotateCcw, SlidersHorizontal } from "lucide-react";
 
 import { SearchInput, Select } from "@/components/custom/form-controls";
@@ -12,12 +12,11 @@ import { cn } from "@/lib/utils";
 import {
   DEFAULT_ORDER_LIST_STATE,
   ORDER_PAGE_SIZE,
-  orderListStateToSearch,
   parseOrderListState,
-  type OrderListState,
   type OrderTab,
 } from "@/lib/orders/list-query";
 import { useOrderList, useOrderStats } from "@/lib/orders/use-order-list";
+import { useOrderListUrlState } from "@/lib/orders/use-order-list-url";
 
 type TabDef = { key: OrderTab; label: string };
 
@@ -33,8 +32,6 @@ const TABS: TabDef[] = [
 
 export function OrdersBoard() {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
   const paramsString = searchParams.toString();
   const state = useMemo(
     () => parseOrderListState(new URLSearchParams(paramsString)),
@@ -44,32 +41,9 @@ export function OrdersBoard() {
   const list = useOrderList(state);
   const statsState = useOrderStats();
   const { stats } = statsState;
-  const [keywordDraft, setKeywordDraft] = useState(state.keyword);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  // URL 是查询状态唯一来源：外部导航（前进/后退/点 tab）时把输入框拉回 URL 值。
-  // 这是“同步外部系统 -> 本地输入草稿”，不是渲染派生，故保留 effect。
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 同步 URL 查询值到输入框
-    setKeywordDraft(state.keyword);
-  }, [state.keyword]);
-
-  const update = useCallback(
-    (patch: Partial<OrderListState>) => {
-      const query = orderListStateToSearch({ ...state, ...patch });
-      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-    },
-    [pathname, router, state],
-  );
-
-  // 关键词输入防抖：URL 是唯一查询状态源，刷新/返回都能还原。
-  useEffect(() => {
-    if (keywordDraft === state.keyword) return;
-    const timer = window.setTimeout(() => {
-      update({ keyword: keywordDraft.trim(), page: 1 });
-    }, 300);
-    return () => window.clearTimeout(timer);
-  }, [keywordDraft, state.keyword, update]);
+  const { keywordDraft, setKeywordDraft, update } = useOrderListUrlState(state);
 
   const totalPages = Math.max(1, Math.ceil(list.total / ORDER_PAGE_SIZE));
   useEffect(() => {

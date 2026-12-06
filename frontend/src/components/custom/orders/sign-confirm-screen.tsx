@@ -5,7 +5,7 @@ import Link from "next/link";
 import { FileCheck2 } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
+import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -24,11 +24,10 @@ import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/life
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
+import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
 import type { Order, Supervision } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
-
-const SUPERVISION_TABS: Supervision[] = ["暂不确定", "不监管", "纯监管", "带押过户"];
 
 type FieldErrors = Partial<Record<"date" | "time" | "address" | "cost" | "agency", string>>;
 
@@ -422,74 +421,25 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={4} title="监管信息" hint="监管机构按报单带出，可修改" />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-[6px]">
-                  <span className="text-xs font-semibold text-foreground">
-                    监管情况<span className="ml-[2px] text-primary">*</span>
-                  </span>
-                  <div
-                    className="inline-flex h-9 w-full max-w-[400px] rounded-[7px] border border-[#d9d3cc] bg-[#f7f4f1] p-0.5"
-                    role="tablist"
-                    aria-label="监管情况"
-                  >
-                    {SUPERVISION_TABS.map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        role="tab"
-                        aria-selected={form.supervision === item}
-                        onClick={() => patch({ supervision: item })}
-                        className={cn(
-                          "h-8 flex-1 rounded-[5px] px-2 text-[10px] whitespace-nowrap",
-                          form.supervision === item
-                            ? "border border-primary-border bg-card font-semibold text-primary-text"
-                            : "text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {needsAgency ? (
-                  <Field label="监管机构" htmlFor="sign-agency" required error={errors.agency}>
-                    <Select id="sign-agency" controlSize="form" value={form.agency} onChange={(event) => patch({ agency: event.target.value })}>
-                      <option value="">请选择</option>
-                      {AGENCIES.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                      <option value="其他机构">其他机构</option>
-                    </Select>
-                  </Field>
-                ) : null}
-              </div>
-              {needsAgency ? (
-                <div className="flex flex-col gap-3">
-                  {form.agency === "其他机构" ? (
-                    <Field label="机构名称" htmlFor="sign-other-agency" required error={errors.agency}>
-                      <Input
-                        id="sign-other-agency"
-                        value={form.otherAgency}
-                        onChange={(event) => {
-                          patch({ otherAgency: event.target.value });
-                          setErrors((current) => ({ ...current, agency: undefined }));
-                        }}
-                        placeholder="填写监管机构全称"
-                        aria-invalid={Boolean(errors.agency)}
-                      />
-                    </Field>
-                  ) : null}
-                  <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
-                    监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。
-                  </p>
-                </div>
-              ) : (
-                <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
-                  不监管或暂不确定时合同不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。
-                </p>
-              )}
+              <SupervisionField
+                idPrefix="sign"
+                supervision={form.supervision}
+                agency={form.agency}
+                agencyName={form.otherAgency}
+                otherValue="其他机构"
+                error={{ agency: errors.agency }}
+                required
+                onChange={(next) => {
+                  patch({
+                    ...(next.supervision !== undefined ? { supervision: next.supervision } : {}),
+                    ...(next.agency !== undefined ? { agency: next.agency } : {}),
+                    ...(next.agencyName !== undefined ? { otherAgency: next.agencyName } : {}),
+                  });
+                  setErrors((current) => ({ ...current, agency: undefined }));
+                }}
+                hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
+                emptyHint="不监管或暂不确定时合同不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。"
+              />
             </div>
           </OrderPanel>
 
