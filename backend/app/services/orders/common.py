@@ -177,22 +177,25 @@ def resolve_sales(db: Session, current: CurrentUser, sales_id: int | None) -> tu
     """解析报单销售人：默认登录人；指定他人时必须是在职且有报单权限的员工。"""
     if sales_id is None or sales_id == current.id:
         return current.id, current.name
-    user = db.get(User, sales_id)
-    if user is None or user.status != "active":
-        raise AppError("销售人不存在或已停用", code=42230, status_code=422)
-    can_report = db.scalar(
+    can_report = (
         select(UserRole.user_id)
         .join(Role, Role.id == UserRole.role_id)
         .join(RolePermission, RolePermission.role_id == Role.id)
         .where(
-            UserRole.user_id == sales_id,
+            UserRole.user_id == User.id,
             RolePermission.permission_key == "order.appointment.create",
         )
-        .limit(1)
+        .exists()
+        .label("can_report")
     )
-    if can_report is None:
+    row = db.execute(
+        select(User.id, User.name, User.status, can_report).where(User.id == sales_id)
+    ).first()
+    if row is None or row.status != "active":
+        raise AppError("销售人不存在或已停用", code=42230, status_code=422)
+    if not row.can_report:
         raise AppError("所选销售人无报单权限", code=42231, status_code=422)
-    return user.id, user.name
+    return row.id, row.name
 
 
 def resolve_branch_officer(
