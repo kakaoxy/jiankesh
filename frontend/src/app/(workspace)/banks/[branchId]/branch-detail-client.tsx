@@ -9,7 +9,6 @@ import { ActionButton } from "@/components/custom/action-button";
 import { BankDrawer } from "@/components/custom/banks/bank-drawer";
 import { PolicyDrawer } from "@/components/custom/banks/policy-drawer";
 import {
-  formatCompanyRates,
   formatEffective,
   formatMonthDay,
   formatPolicyValue,
