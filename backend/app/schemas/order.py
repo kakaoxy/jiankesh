@@ -75,6 +75,9 @@ class OrderCreate(OrderRequest):
     intention_bank_name: str | None = Field(None, max_length=100)
     intention_bank_short: str | None = Field(None, max_length=20)
     merchant_policy: str | None = Field(None, max_length=200)
+    supervision: Supervision | None = None
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
     follow_up_id: int | None = Field(None, ge=1)
     receiver_id: int | None = Field(None, ge=1)
 
@@ -92,6 +95,9 @@ class OrderCreate(OrderRequest):
     def _validate_amounts(self) -> "OrderCreate":
         if self.contract_amount > 0 and self.loan_amount > self.contract_amount:
             raise ValueError("按揭金额不能大于合同价")
+        _validate_supervision_fields(
+            self.supervision, self.supervision_agency, self.supervision_agency_name
+        )
         return self
 
 

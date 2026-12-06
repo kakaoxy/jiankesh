@@ -8,12 +8,12 @@ import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { LOAN_METHODS, WORK_TYPES } from "@/lib/orders/options";
+import { AGENCIES, LOAN_METHODS, SUPERVISIONS, WORK_TYPES } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
 import { createOrder, mapApiOrder, toYuan, type ApiOrderCreate } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { FormSection, NewOrderAside, NewOrderSuccess, Segment } from "@/components/custom/orders/new-order-parts";
-import type { LoanCount, LoanMethod, Marriage, Order, WorkType } from "@/lib/orders/types";
+import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
 
 const MARRIAGES: Marriage[] = ["已婚", "未婚", "离异"];
 
@@ -47,6 +47,8 @@ type FormState = {
   clientPhone: string;
   marriage: Marriage | "";
   work: WorkType | "";
+  supervision: Supervision;
+  agency: string;
   remark: string;
 };
 
@@ -67,6 +69,8 @@ const INITIAL_FORM: FormState = {
   clientPhone: "",
   marriage: "",
   work: "",
+  supervision: "暂不确定",
+  agency: "",
   remark: "",
 };
 
@@ -90,6 +94,7 @@ export function NewOrderScreen({
   const [submitted, setSubmitted] = useState<Order | null>(null);
 
   const storeAgents = form.storeId === null ? [] : agents.filter((item) => item.store_id === form.storeId);
+  const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const store = stores.find((item) => item.id === form.storeId);
   const selectedAgent = agents.find((item) => item.id === form.agentId) ?? null;
 
@@ -140,6 +145,7 @@ export function NewOrderScreen({
     if (!next.contractAmount && !next.amount && loanAmount > contractAmount) {
       next.amount = "贷款金额不能超过合同价";
     }
+    if (needsAgency && !form.agency) next.agency = "请选择监管机构";
     setErrors(next);
     if (Object.keys(next).length > 0) {
       toast({ title: "还有必填项未完成", description: "请按表单提示补充后再提交。", variant: "error" });
@@ -169,6 +175,9 @@ export function NewOrderScreen({
       intention_bank_name: form.intentBank.trim() || null,
       intention_bank_short: form.intentBank.trim() || null,
       merchant_policy: null,
+      supervision: form.supervision,
+      supervision_agency: needsAgency ? (form.agency as "置业担保" | "同策") : null,
+      supervision_agency_name: null,
     };
     const result = await run(async () => mapApiOrder(await createOrder(payload)));
     if (result.ok) {
@@ -193,6 +202,8 @@ export function NewOrderScreen({
       else if (field === "work_type") mapped.work = message;
       else if (field === "loan_method") mapped.loanMethod = message;
       else if (field === "loan_count") mapped.loanCount = message;
+      else if (field === "supervision") mapped.supervision = message;
+      else if (field === "supervision_agency") mapped.agency = message;
     }
     setErrors(mapped);
   }
@@ -371,10 +382,42 @@ export function NewOrderScreen({
             </div>
           </FormSection>
 
-          <FormSection index={4} title="备注" hint="选填">
+          <FormSection index={4} title="监管与备注" hint="选填">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <p className="mb-1.5 text-[11px] font-medium text-foreground">监管情况</p>
+                <Segment
+                  options={SUPERVISIONS}
+                  value={form.supervision}
+                  onChange={(value) => {
+                    const supervision = value as Supervision;
+                    update("supervision", supervision);
+                    if (supervision !== "纯监管" && supervision !== "带押过户") update("agency", "");
+                  }}
+                />
+                {errors.supervision ? <p className="mt-1 text-[9px] text-status-danger">{errors.supervision}</p> : null}
+              </div>
+              {needsAgency ? (
+                <Field label="监管机构" htmlFor="new-agency" required error={errors.agency}>
+                  <Select
+                    id="new-agency"
+                    controlSize="form"
+                    value={form.agency}
+                    onChange={(event) => update("agency", event.target.value)}
+                    aria-invalid={Boolean(errors.agency)}
+                  >
+                    <option value="">请选择监管机构</option>
+                    {AGENCIES.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </Select>
+                </Field>
+              ) : null}
+            </div>
             <Field label="特殊情况备注" htmlFor="new-remark" description={`选填 · ${form.remark.length}/200`}>
               <Textarea id="new-remark" maxLength={200} rows={3} value={form.remark} onChange={(event) => update("remark", event.target.value)} placeholder="例如：客户希望周末签约，或需要提前准备特定材料。" />
             </Field>
+            <p className="text-[9px] leading-[1.6] text-muted-foreground">
+              监管情况可在签单确认前补充；选择「纯监管」或「带押过户」后需指定监管机构。
+            </p>
           </FormSection>
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">

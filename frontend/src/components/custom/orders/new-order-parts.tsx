@@ -14,6 +14,7 @@ export type NewOrderPreviewForm = {
   loanMethod: string;
   loanCount: string;
   intentBank: string;
+  supervision: string;
 };
 
 export function NewOrderSuccess({
@@ -99,6 +100,7 @@ export function NewOrderAside({
                 <PreviewRow label="首付" value={`${formatWan(Math.max(0, Number(form.contractAmount) - Number(form.amount)))} 万`} />
                 <PreviewRow label="贷款方式" value={form.loanMethod ? `${form.loanMethod} · ${form.loanCount || "—"}` : "—"} />
                 <PreviewRow label="意向银行" value={form.intentBank || "—"} />
+                <PreviewRow label="监管情况" value={form.supervision || "—"} />
                 <PreviewRow label="状态" value="待提交" badge />
               </div>
             </div>

@@ -2200,6 +2200,12 @@ export interface components {
             intention_bank_short?: string | null;
             /** Merchant Policy */
             merchant_policy?: string | null;
+            /** Supervision */
+            supervision?: ("暂不确定" | "不监管" | "纯监管" | "带押过户") | null;
+            /** Supervision Agency */
+            supervision_agency?: ("置业担保" | "同策" | "其他") | null;
+            /** Supervision Agency Name */
+            supervision_agency_name?: string | null;
             /** Follow Up Id */
             follow_up_id?: number | null;
             /** Receiver Id */

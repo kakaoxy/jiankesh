@@ -919,6 +919,27 @@ def test_dispatch_only_from_dispatch_stage(client, order_env):
     assert repeat.json()["code"] == 40930
 
 
+def test_create_order_accepts_supervision(client, order_env):
+    """报单可选监管情况；纯监管/带押过户必须带机构，不监管不得带机构。"""
+    order = _create_order(client, supervision="纯监管", supervision_agency="置业担保")
+    assert order["supervision"] == "纯监管"
+    assert order["supervision_agency"] == "置业担保"
+
+    missing_agency = client.post(
+        ORDERS,
+        json=_order_payload(supervision="带押过户"),
+        headers=ORIGIN,
+    )
+    assert missing_agency.status_code == 422
+
+    extra_agency = client.post(
+        ORDERS,
+        json=_order_payload(supervision="不监管", supervision_agency="同策"),
+        headers=ORIGIN,
+    )
+    assert extra_agency.status_code == 422
+
+
 def test_supervision_requires_agency_matrix(client, order_env):
     first = _create_order(client)
     transfer = _dispatch(
