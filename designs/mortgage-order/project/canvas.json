@@ -10,8 +10,8 @@
   "boards": {
     "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1080, "title": "订单作业台 · 跟单人", "page": "ops", "expand": "fill", "is_interactive": true },
     "Dispatch.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 1200, "title": "派单 · 分配签单机构", "page": "ops", "expand": "fill", "is_interactive": true },
-    "SignConfirm.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1400, "title": "签单确认 · 生成订单编号", "page": "ops", "expand": "fill", "is_interactive": true },
-    "OrderDetail.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 1440, "title": "订单详情 · 待业务确认", "page": "ops", "expand": "fill", "is_interactive": true },
+    "SignConfirm.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 1520, "title": "签单确认 · 生成订单编号", "page": "ops", "expand": "fill", "is_interactive": true },
+    "OrderDetail.dc.html": { "x": 4560, "y": 0, "w": 1440, "h": 1480, "title": "订单详情 · 待业务确认", "page": "ops", "expand": "fill", "is_interactive": true },
     "Approval.dc.html": { "x": 6080, "y": 0, "w": 1440, "h": 1120, "title": "登记审批通过 · 实际金额与放款条件", "page": "ops", "expand": "fill", "is_interactive": true },
     "Disbursement.dc.html": { "x": 7600, "y": 0, "w": 1440, "h": 1060, "title": "登记放款 · 金额核对", "page": "ops", "expand": "fill", "is_interactive": true },
     "NewOrder.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1420, "title": "报单 · 预约签单", "page": "sales", "expand": "fill", "is_interactive": true },

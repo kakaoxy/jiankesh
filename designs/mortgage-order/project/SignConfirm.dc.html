@@ -158,6 +158,20 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
 .seg.on{border-color:var(--red-border);background:var(--red-soft);color:var(--red-text);font-weight:600}
 .seg .ic{width:12px;height:12px}
 .seg .dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.chkgroup-h{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#5c544c;margin-top:2px}
+.chkgroup-h .n{margin-left:auto;font-size:9px;font-weight:400;color:var(--muted)}
+.checklist{display:flex;flex-direction:column;gap:7px}
+.chkrow{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 11px;cursor:pointer;text-align:left;width:100%;font-family:inherit}
+.chkrow:hover{border-color:var(--red-border)}
+.chkrow.on{border-color:var(--red-border);background:var(--red-soft)}
+.chkrow .box{width:14px;height:14px;border-radius:4px;border:1.5px solid #cfc7bf;background:#fff;display:grid;place-items:center;flex:none;margin-top:1px;color:#fff}
+.chkrow.on .box{background:var(--red);border-color:var(--red)}
+.chkrow .box .ic{width:9px;height:9px;stroke-width:3;opacity:0}
+.chkrow.on .box .ic{opacity:1}
+.chkrow .pm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.chkrow .pm b{font-size:10.5px;font-weight:650;display:flex;align-items:center;gap:6px}
+.chkrow .pm em{font-style:normal;font-size:9.5px;color:#6b635b;line-height:1.5}
+.chkrow .pm .off{font-size:9px;color:var(--muted);font-weight:500;font-style:normal}
 
 .input-group{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;background:#fff;height:34px;padding-right:9px}
 .input-group:focus-within{border-color:var(--red-border);box-shadow:0 0 0 3px rgba(204,0,0,.08)}
@@ -248,7 +262,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
 <div class="page">
   <aside class="aside">
     <div class="brand">
-      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="间客权证" style="border-radius:9px;background:#fff;display:block"><rect width="34" height="34" rx="9" fill="#cc0000"/><text x="17" y="23.5" text-anchor="middle" font-family="PingFang SC,Noto Sans SC,sans-serif" font-size="17" font-weight="700" fill="#fff">间</text></svg>
       <div>
         <b>间客权证</b>
         <span>房屋交易按揭订单管理</span>
@@ -506,6 +520,19 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
               <div class="field"><span class="label">政策快照</span><input class="input" type="text" value="签单后生成" readonly></div>
             </div>
             <span class="hint">给销售政策决定返点比率；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。</span>
+            <div class="chkgroup-h"><span>政策符合情况</span><span class="n">勾选结果写入政策快照，财务按勾选项结算</span></div>
+            <div class="checklist">
+              <sc-for list="{{ policyChecks }}" as="c" hint-placeholder-count="2">
+                <button type="button" class="{{ c.cls }}" role="checkbox" aria-checked="{{ c.checked }}" onClick="{{ c.on }}">
+                  <span class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                  <span class="pm">
+                    <b>{{ c.title }}</b>
+                    <em>{{ c.detail }}</em>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+            <span class="hint">政策版本未配置的项不可勾选，并标注「当前政策版本未配置」；未匹配到政策版本时两项均不可勾选。勾选仅表示本单符合，最终以财务结算为准。</span>
             <div class="segs" role="radiogroup" aria-label="是否有成本支出">
               <sc-for list="{{ costOptions }}" as="c" hint-placeholder-count="2">
                 <button type="button" class="{{ c.cls }}" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.on }}">{{ c.label }}</button>
@@ -572,6 +599,8 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
             <div class="rhead">政策快照 <span class="n">2026-12 · V3</span></div>
             <div class="kv"><span>匹配依据</span><b>签单日期 {{ signDateText }}</b></div>
             <div class="kv"><span>给销售政策</span><b class="mono">标准 0.12%</b></div>
+            <div class="kv"><span>阶段性政策</span><b>{{ stageText }}</b></div>
+            <div class="kv"><span>特别政策</span><b>{{ specialText }}</b></div>
             <div class="kv"><span>预计销售返点</span><b class="mono">{{ rebateText }} 元</b></div>
             <div class="kv"><span>锁定状态</span><b>{{ policyState }}</b></div>
             <div class="rail-note">政策按签单日期匹配，提交后生成快照并锁定；后续政策调整不影响本单。返点为测算值，以回款结算为准。</div>
@@ -613,6 +642,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
         <div class="rowline"><span>主贷人 / 机构</span><b>吴*洁 · 中信银行静安支行</b></div>
         <div class="rowline"><span>签单时间</span><b>{{ signDateText }} {{ signTime }}</b></div>
         <div class="rowline"><span>申请金额</span><b>860 万</b></div>
+        <div class="rowline"><span>政策符合</span><b>{{ modalPolicyText }}</b></div>
         <div class="rowline"><span>其他成本</span><b>{{ financeCostText }}</b></div>
         <div class="rowline"><span>将生成编号</span><b class="num">{{ orderNo }}</b></div>
         <div class="modal-warn">
@@ -635,7 +665,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
   </div>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1520}}'>
 const fmt = n => Number(n).toLocaleString('en-US');
 
 class Component extends DCLogic {
@@ -651,6 +681,8 @@ class Component extends DCLogic {
       hasCost: true,
       costAmount: '12000',
       costNote: '评估费 3,000 元 + 抵押登记及公证 9,000 元',
+      stageApplied: true,
+      specialApplied: true,
       confirmOpen: false,
       done: false,
       toast: '',
@@ -721,6 +753,20 @@ class Component extends DCLogic {
     ];
     const checkDone = checks.filter(c => c.cls.indexOf('warn') < 0).length;
 
+    const policyChecks = [
+      { title: '阶段性政策', detail: '按金额 500 元/单 · 对公开卡且房东本人办理', ok: st.stageApplied },
+      { title: '特别政策', detail: '按比例 0.7‰ · 元旦后放款，对公补贴万 7', ok: st.specialApplied }
+    ].map((c, i) => ({
+      cls: 'chkrow' + (c.ok ? ' on' : ''),
+      checked: c.ok ? 'true' : 'false',
+      title: c.title,
+      detail: c.detail,
+      on: () => (i === 0 ? this.setState({ stageApplied: !st.stageApplied }) : this.setState({ specialApplied: !st.specialApplied }))
+    }));
+    const applied = [];
+    if (st.stageApplied) applied.push('阶段性');
+    if (st.specialApplied) applied.push('特别');
+
     return {
       done: st.done,
       notDone: !st.done,
@@ -753,6 +799,10 @@ class Component extends DCLogic {
       numberState: st.done ? '已生成' : '预览',
       numberHint: st.done ? '编号已锁定，财务订单同步生成；不可再修改签单日期与机构。' : '预览编号按签单日期与当月序号生成，提交时以实际自增结果为准。',
       policyState: st.done ? '已锁定' : '提交后锁定',
+      policyChecks: policyChecks,
+      stageText: st.stageApplied ? '已符合 · 500 元/单' : '未符合',
+      specialText: st.specialApplied ? '已符合 · 0.7‰' : '未符合',
+      modalPolicyText: applied.length === 2 ? '阶段性 + 特别' : (applied[0] || '均未勾选'),
       financeState: st.done ? '已生成' : '待生成',
       checkDone: checkDone,
       checks: checks,
