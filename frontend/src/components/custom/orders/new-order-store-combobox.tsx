@@ -120,7 +120,7 @@ export function StoreCombobox({ id, stores, value, onChange, disabled, invalid }
         autoComplete="off"
         disabled={disabled}
         value={open ? query : (selected?.name ?? "")}
-        placeholder={selected ? selected.name : "输入门店名称 / 地址 / 销售搜索"}
+        placeholder="输入门店名称 / 地址 / 销售搜索"
         data-value={value ?? ""}
         className={cn("pr-14", open && "border-primary ring-[3px] ring-primary/12")}
         onClick={() => {

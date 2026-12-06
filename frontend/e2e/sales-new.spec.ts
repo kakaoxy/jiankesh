@@ -44,7 +44,14 @@ test("报单页门店输入匹配、按揭需求含监管、银行库选意向�
   await expect(storeListbox.getByRole("option")).toHaveCount(1);
   await page.locator("#new-store").press("Enter");
   await expect(page.locator("#new-store")).toHaveValue("金桥门店");
+  await expect(page.locator("#new-store")).toHaveAttribute("placeholder", "输入门店名称 / 地址 / 销售搜索");
   await expect(page.locator("#new-address")).toHaveValue("金桥路1388号4F");
+
+  await page.locator("#new-store").click();
+  await expect(page.locator("#new-store")).toHaveValue("");
+  await expect(page.locator("#new-store")).toHaveAttribute("placeholder", "输入门店名称 / 地址 / 销售搜索");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#new-store")).toHaveValue("金桥门店");
   await page.locator("#new-address").fill("自定义签单地址");
   await selectStore(page, "中山公园门店");
   await expect(page.locator("#new-address")).toHaveValue("自定义签单地址");
