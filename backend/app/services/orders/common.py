@@ -87,6 +87,16 @@ def order_snapshot(order: MortgageOrder) -> dict[str, Any]:
         "disbursement_date": (
             order.disbursement_date.isoformat() if order.disbursement_date else None
         ),
+        "sales_policy_side": order.sales_policy_side,
+        "sales_policy_rate": _decimal_text(order.sales_policy_rate),
+        "sales_pub_subsidy": order.sales_pub_subsidy,
+        "sales_pub_subsidy_rate": _decimal_text(order.sales_pub_subsidy_rate),
+        "sales_stage_mode": order.sales_stage_mode,
+        "sales_stage_value": _decimal_text(order.sales_stage_value),
+        "sales_special_mode": order.sales_special_mode,
+        "sales_special_value": _decimal_text(order.sales_special_value),
+        "sales_policy_amount": _decimal_text(order.sales_policy_amount),
+        "sales_policy_version_no": order.sales_policy_version_no,
     }
 
 

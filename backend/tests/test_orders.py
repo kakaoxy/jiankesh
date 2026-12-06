@@ -1478,6 +1478,14 @@ def test_dispatch_sales_policy_options_and_arithmetic(client, order_env):
     assert body["sales_policy_amount"] == "14300.00"
     assert body["sales_policy"] == "对私 6.5‰ · 阶段政策 300 元/单 · 特别政策 0.5‰"
 
+    logs = _audit_logs(order_env["db"], "order.dispatch")
+    after = logs[-1].after_json
+    assert after["sales_policy_side"] == "pri"
+    assert after["sales_policy_rate"] == "6.500"
+    assert after["sales_policy_amount"] == "14300.00"
+    assert after["sales_policy_version_no"] == 1
+    assert logs[-1].before_json["sales_policy_side"] is None
+
 
 def test_dispatch_public_subsidy(client, order_env):
     created = client.post(ORDERS, json=_order_payload(), headers=ORIGIN)
