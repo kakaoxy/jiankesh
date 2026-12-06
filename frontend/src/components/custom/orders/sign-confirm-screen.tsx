@@ -178,7 +178,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             ? "sign-address"
             : next.cost
               ? "sign-cost"
-              : "sign-other-agency";
+              : form.agency === "其他机构"
+                ? "sign-agency-name"
+                : "sign-agency";
       window.setTimeout(() => document.getElementById(focusId)?.focus(), 0);
       return false;
     }
