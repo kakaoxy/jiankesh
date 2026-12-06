@@ -77,10 +77,11 @@ export function SupervisionField({
                 role="radio"
                 aria-checked={supervision === item}
                 onClick={() => {
-                  const nextAgency = item === "纯监管" || item === "带押过户" ? agency : "";
+                  const needsAgencyNext = item === "纯监管" || item === "带押过户";
                   onChange({
                     supervision: item,
-                    ...(nextAgency !== agency ? { agency: nextAgency, agencyName: "" } : {}),
+                    agency: needsAgencyNext ? agency : "",
+                    agencyName: needsAgencyNext ? agencyName : "",
                   });
                 }}
                 className={cn(

@@ -10,6 +10,7 @@ export function firstParam(params: RouteSearchParams, key: string): string {
 
 /** 路由/查询参数里的正整数 id；非法值返回 null。 */
 export function parsePositiveId(raw: string): number | null {
+  if (!raw) return null;
   const value = Number.parseInt(raw, 10);
   return Number.isFinite(value) && value > 0 ? value : null;
 }
