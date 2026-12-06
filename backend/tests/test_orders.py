@@ -1315,3 +1315,49 @@ def test_attachment_delete_stage_guard_and_upload_audit(client, order_env, tmp_p
     completed = client.post(f"{ORDERS}/{done_order['id']}/complete", headers=ORIGIN)
     assert completed.status_code == 200, completed.text
     assert client.delete(done_attachment["download_url"], headers=ORIGIN).status_code == 409
+
+
+def test_create_order_allows_missing_customer_info(client, order_env):
+    """客户信息选填：全空可创建；签单确认时补录主贷人姓名。"""
+    order = _create_order(
+        client,
+        customer_name=None,
+        customer_phone=None,
+        customer_id_card=None,
+        marriage=None,
+        work_type=None,
+    )
+    for field in ("customer_name", "customer_phone", "customer_id_card", "marriage", "work_type"):
+        assert order[field] is None
+
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(customer_name="补录客户"),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["customer_name"] == "补录客户"
+
+
+def test_create_order_normalizes_blank_customer_fields(client, order_env):
+    """空白字符串按未填写处理，避免空字符串写入订单。"""
+    order = _create_order(
+        client,
+        customer_name=" ",
+        customer_phone=" ",
+        customer_id_card=" ",
+        marriage=None,
+        work_type=None,
+    )
+    for field in ("customer_name", "customer_phone", "customer_id_card", "marriage", "work_type"):
+        assert order[field] is None
+
+
+def test_create_order_still_validates_provided_customer_fields(client, order_env):
+    """选填不等于跳过格式校验：已填写的手机号/证件号仍须合法。"""
+    bad_phone = client.post(ORDERS, json=_order_payload(customer_phone="12345"), headers=ORIGIN)
+    assert bad_phone.status_code == 422
+
+    bad_id_card = client.post(ORDERS, json=_order_payload(customer_id_card="123"), headers=ORIGIN)
+    assert bad_id_card.status_code == 422

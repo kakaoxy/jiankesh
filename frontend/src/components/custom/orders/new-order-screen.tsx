@@ -1,36 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ChevronLeft, Info } from "lucide-react";
+import { Info } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
-import { cn } from "@/lib/utils";
-import { LOAN_METHODS, WORK_TYPES } from "@/lib/orders/options";
+import { LOAN_METHODS } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
 import { createOrder, mapApiOrder, toYuan, type ApiOrderCreate } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
-import { FormSection, NewOrderAside, NewOrderSuccess, Segment } from "@/components/custom/orders/new-order-parts";
+import {
+  type AgentOption,
+  type StoreOption,
+  useQuickCreateOptions,
+} from "@/components/custom/orders/use-new-order-quick-create";
+import {
+  CustomerInfoSection,
+  FormSection,
+  NewOrderAside,
+  NewOrderHeader,
+  NewOrderStages,
+  NewOrderSuccess,
+  Segment,
+  type CustomerInfoValues,
+} from "@/components/custom/orders/new-order-parts";
+import { QuickCreateAgentButton, QuickCreateStoreButton } from "@/components/custom/orders/new-order-quick-create";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
-
-const MARRIAGES: Marriage[] = ["已婚", "未婚", "离异"];
-
-type StoreOption = {
-  id: number;
-  name: string;
-  district: string | null;
-  address: string | null;
-};
-
-type AgentOption = {
-  id: number;
-  store_id: number;
-  name: string;
-  phone: string;
-};
+import type { MerchantOwnerOption } from "@/lib/api/merchant";
 
 type SalesOption = {
   id: number;
@@ -100,6 +98,10 @@ export function NewOrderScreen({
   banks,
   bankOptionsFailed = false,
   lookupFailed = false,
+  canCreateStore = false,
+  canCreateAgent = false,
+  storeOwners = [],
+  lockStoreOwner = false,
 }: {
   salesId: number;
   salesName: string;
@@ -110,6 +112,10 @@ export function NewOrderScreen({
   banks: BankOption[];
   bankOptionsFailed?: boolean;
   lookupFailed?: boolean;
+  canCreateStore?: boolean;
+  canCreateAgent?: boolean;
+  storeOwners?: MerchantOwnerOption[];
+  lockStoreOwner?: boolean;
 }) {
   const { toast } = useToast();
   const { submitting, error: submitError, run } = useSubmission();
@@ -117,22 +123,28 @@ export function NewOrderScreen({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
 
-  const storeAgents = form.storeId === null ? [] : agents.filter((item) => item.store_id === form.storeId);
-  const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
-  const store = stores.find((item) => item.id === form.storeId);
-  const selectedAgent = agents.find((item) => item.id === form.agentId) ?? null;
-  const selectedSales = salesPeople.find((item) => item.id === form.salesId);
-  const selectedBank = banks.find((item) => String(item.id) === form.intentBankId);
-
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   }
 
-  function changeStore(value: string) {
-    const storeId = Number(value) || null;
-    const nextStore = stores.find((item) => item.id === storeId);
-    const firstAgent = agents.find((item) => item.store_id === storeId);
+  const { storeOptions, agentOptions, handleStoreCreated, handleAgentCreated } = useQuickCreateOptions({
+    stores,
+    agents,
+    onSelectStore: (storeId, nextStore) => selectStore(storeId, nextStore),
+    onSelectAgent: (agentId) => update("agentId", agentId),
+  });
+
+  const storeAgents = form.storeId === null ? [] : agentOptions.filter((item) => item.store_id === form.storeId);
+  const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
+  const store = storeOptions.find((item) => item.id === form.storeId);
+  const selectedAgent = agentOptions.find((item) => item.id === form.agentId) ?? null;
+  const selectedSales = salesPeople.find((item) => item.id === form.salesId);
+  const selectedBank = banks.find((item) => String(item.id) === form.intentBankId);
+
+  function selectStore(storeId: number | null, storeOverride?: StoreOption) {
+    const nextStore = storeOverride ?? storeOptions.find((item) => item.id === storeId) ?? null;
+    const firstAgent = agentOptions.find((item) => item.store_id === storeId) ?? null;
     setForm((current) => ({
       ...current,
       storeId,
@@ -142,10 +154,23 @@ export function NewOrderScreen({
     setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined }));
   }
 
+  function changeStore(value: string) {
+    selectStore(Number(value) || null);
+  }
+
   function changeAgent(value: string) {
     const agentId = Number(value) || null;
     setForm((current) => ({ ...current, agentId }));
     setErrors((current) => ({ ...current, agentId: undefined }));
+  }
+
+  function changeCustomer(patch: Partial<CustomerInfoValues>) {
+    setForm((current) => ({ ...current, ...patch }));
+    setErrors((current) => {
+      const next = { ...current };
+      for (const key of Object.keys(patch)) next[key as keyof FormState] = undefined;
+      return next;
+    });
   }
 
   async function submit() {
@@ -164,13 +189,13 @@ export function NewOrderScreen({
     else if (!Number.isFinite(loanAmount) || loanAmount <= 0) next.amount = "贷款金额必须大于 0";
     if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
     if (!form.loanCount) next.loanCount = "请选择贷款套数";
-    if (!form.clientName.trim()) next.clientName = "请填写主贷人姓名";
-    if (!form.clientIdCard.trim()) next.clientIdCard = "请填写证件号码";
-    else if (!/^\d{17}[\dXx]$/.test(form.clientIdCard.trim())) next.clientIdCard = "请填写 18 位身份证号（末位可为 X）";
-    if (!form.clientPhone.trim()) next.clientPhone = "请填写手机号";
-    else if (!/^1\d{10}$/.test(form.clientPhone.trim())) next.clientPhone = "请填写 11 位手机号";
-    if (!form.marriage) next.marriage = "请选择婚姻状况";
-    if (!form.work) next.work = "请选择工作性质";
+    const name = form.clientName.trim();
+    if (name && name.length < 2) next.clientName = "姓名至少 2 个字";
+    else if (name.length > 50) next.clientName = "姓名不能超过 50 个字";
+    const idCard = form.clientIdCard.trim();
+    if (idCard && !/^\d{17}[\dXx]$/.test(idCard)) next.clientIdCard = "请填写 18 位身份证号（末位可为 X）";
+    const phone = form.clientPhone.trim();
+    if (phone && !/^1\d{10}$/.test(phone)) next.clientPhone = "请填写 11 位手机号";
     if (!next.contractAmount && !next.amount && loanAmount > contractAmount) {
       next.amount = "贷款金额不能超过合同价";
     }
@@ -181,17 +206,17 @@ export function NewOrderScreen({
       return;
     }
 
-    const agent = agents.find((item) => item.id === form.agentId);
+    const agent = agentOptions.find((item) => item.id === form.agentId);
     const payload: ApiOrderCreate = {
       appointment_date: form.signDate,
       appointment_time: form.signTime,
       appointment_address: form.address.trim(),
       sales_id: form.salesId,
-      customer_name: form.clientName.trim(),
-      customer_phone: form.clientPhone.trim(),
-      customer_id_card: form.clientIdCard.trim().toUpperCase(),
-      marriage: form.marriage as Marriage,
-      work_type: form.work as WorkType,
+      customer_name: form.clientName.trim() || null,
+      customer_phone: form.clientPhone.trim() || null,
+      customer_id_card: form.clientIdCard.trim().toUpperCase() || null,
+      marriage: form.marriage || null,
+      work_type: form.work || null,
       special_note: form.remark.trim() || null,
       store_id: form.storeId,
       store_name: store?.name ?? null,
@@ -249,39 +274,9 @@ export function NewOrderScreen({
   }
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <Link href="/sales/orders" className="mb-3 inline-flex h-7 items-center gap-1 rounded-[6px] pr-2 text-[10px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus">
-          <ChevronLeft aria-hidden="true" className="size-3.5" />
-          我的订单
-        </Link>
-        <p className="text-[9px] font-semibold tracking-[0.18em] text-primary-text uppercase">NEW REPORT · 报单</p>
-        <div className="mt-2 flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[25px] leading-none font-semibold tracking-[-0.02em] text-foreground">新建报单</h1>
-          <span className="inline-flex h-[21px] items-center gap-1 rounded-full bg-[#fdf3df] px-2 text-[9px] font-medium text-[#8a5300]">
-            <span className="size-1 rounded-full bg-current" />预约单 · 未生成编号
-          </span>
-        </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">
-          {selectedSales?.name ?? salesName} · {store?.name ?? "门店待选择"} · 提交后 2 小时内联系客户
-        </p>
-      </div>
+      <NewOrderHeader salesName={selectedSales?.name ?? salesName} storeName={store?.name ?? ""} />
 
-      <div className="flex items-center gap-0 overflow-x-auto rounded-[9px] border border-border bg-card px-3.5 py-2">
-        {["提交报单", "分配签单银行", "签单确认", "审批与业务确认", "放款与完结"].map((label, index) => (
-          <div key={label} className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="flex min-w-[100px] items-start gap-1.5">
-              <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-[8px] font-semibold", index === 0 ? "bg-primary text-white" : "bg-secondary text-muted-foreground")}>
-                {index + 1}
-              </span>
-              <span className={cn("text-[9.5px] leading-tight", index === 0 ? "font-semibold text-foreground" : "text-muted-foreground")}>
-                {label}
-                <span className="mt-0.5 block text-[8px] font-normal text-muted-foreground">{index === 0 ? "进行中" : "待处理"}</span>
-              </span>
-            </div>
-            {index < 4 ? <span className="h-px min-w-3 flex-1 bg-border" /> : null}
-          </div>
-        ))}
-      </div>
+      <NewOrderStages />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-3.5">
@@ -309,10 +304,24 @@ export function NewOrderScreen({
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="报单门店" htmlFor="new-store" required error={errors.storeId}>
-                <Select id="new-store" controlSize="form" value={form.storeId ?? ""} onChange={(event) => changeStore(event.target.value)} aria-invalid={Boolean(errors.storeId)}>
-                  <option value="">请选择门店</option>
-                  {stores.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </Select>
+                <div className="flex items-stretch gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Select id="new-store" controlSize="form" value={form.storeId ?? ""} onChange={(event) => changeStore(event.target.value)} aria-invalid={Boolean(errors.storeId)}>
+                      <option value="">请选择门店</option>
+                      {storeOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    </Select>
+                  </div>
+                  {canCreateStore ? (
+                    <QuickCreateStoreButton
+                      currentUserId={salesId}
+                      currentUserName={salesName}
+                      owners={storeOwners}
+                      lockOwner={lockStoreOwner}
+                      disabled={lookupFailed}
+                      onCreated={handleStoreCreated}
+                    />
+                  ) : null}
+                </div>
               </Field>
               <Field
                 label="销售人"
@@ -335,10 +344,21 @@ export function NewOrderScreen({
 
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="对接经纪人" htmlFor="new-agent" description="按门店联动" required error={errors.agentId}>
-                <Select id="new-agent" controlSize="form" value={form.agentId ?? ""} onChange={(event) => changeAgent(event.target.value)} aria-invalid={Boolean(errors.agentId)}>
-                  <option value="">{form.storeId === null ? "请先选择门店" : "请选择经纪人"}</option>
-                  {storeAgents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </Select>
+                <div className="flex items-stretch gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Select id="new-agent" controlSize="form" value={form.agentId ?? ""} onChange={(event) => changeAgent(event.target.value)} aria-invalid={Boolean(errors.agentId)}>
+                      <option value="">{form.storeId === null ? "请先选择门店" : "请选择经纪人"}</option>
+                      {storeAgents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    </Select>
+                  </div>
+                  {canCreateAgent ? (
+                    <QuickCreateAgentButton
+                      store={store ?? null}
+                      disabled={lookupFailed}
+                      onCreated={handleAgentCreated}
+                    />
+                  ) : null}
+                </div>
               </Field>
               <Field label="对接人电话" htmlFor="new-agent-phone" description="随经纪人档案自动更新">
                 <Input id="new-agent-phone" value={selectedAgent?.phone ?? ""} placeholder={form.agentId ? "经纪人未维护电话" : "选择经纪人后带出"} readOnly aria-readonly />
@@ -431,35 +451,17 @@ export function NewOrderScreen({
             />
           </FormSection>
 
-          <FormSection index={3} title="客户信息" hint="按证件信息填写">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="主贷人姓名" htmlFor="new-client" required error={errors.clientName}>
-                <Input id="new-client" value={form.clientName} onChange={(event) => update("clientName", event.target.value)} aria-invalid={Boolean(errors.clientName)} />
-              </Field>
-              <Field label="证件号码" htmlFor="new-idcard" required error={errors.clientIdCard}>
-                <Input id="new-idcard" value={form.clientIdCard} onChange={(event) => update("clientIdCard", event.target.value)} placeholder="310***********0000" aria-invalid={Boolean(errors.clientIdCard)} />
-              </Field>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="手机号" htmlFor="new-phone" required error={errors.clientPhone}>
-                <Input id="new-phone" value={form.clientPhone} onChange={(event) => update("clientPhone", event.target.value)} placeholder="139****0000" aria-invalid={Boolean(errors.clientPhone)} />
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="婚姻状况" htmlFor="new-marriage" required error={errors.marriage}>
-                  <Select id="new-marriage" controlSize="form" value={form.marriage} onChange={(event) => update("marriage", event.target.value as Marriage)} aria-invalid={Boolean(errors.marriage)}>
-                    <option value="">请选择</option>
-                    {MARRIAGES.map((item) => <option key={item} value={item}>{item}</option>)}
-                  </Select>
-                </Field>
-                <Field label="工作性质" htmlFor="new-work" required error={errors.work}>
-                  <Select id="new-work" controlSize="form" value={form.work} onChange={(event) => update("work", event.target.value as WorkType)} aria-invalid={Boolean(errors.work)}>
-                    <option value="">请选择</option>
-                    {WORK_TYPES.map((item) => <option key={item} value={item}>{item}</option>)}
-                  </Select>
-                </Field>
-              </div>
-            </div>
-          </FormSection>
+          <CustomerInfoSection
+            value={{
+              clientName: form.clientName,
+              clientIdCard: form.clientIdCard,
+              clientPhone: form.clientPhone,
+              marriage: form.marriage,
+              work: form.work,
+            }}
+            errors={errors}
+            onChange={changeCustomer}
+          />
 
           <FormSection index={4} title="备注" hint="选填">
             <Field label="特殊情况备注" htmlFor="new-remark" description={`选填 · ${form.remark.length}/200`}>

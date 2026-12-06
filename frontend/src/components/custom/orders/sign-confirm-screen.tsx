@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileCheck2 } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Textarea } from "@/components/custom/form-controls";
@@ -17,57 +16,23 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { AGENCIES } from "@/lib/orders/options";
-import { bankBranchLabel, calculateRebate, formatWan, todayISO } from "@/lib/orders/presentation";
-import { signConfirmRequest, toYuan, type ApiOrderSignConfirm } from "@/lib/orders/api";
+import { bankBranchLabel, calculateRebate, todayISO } from "@/lib/orders/presentation";
+import { MISSING_CLIENT_NAME, signConfirmRequest, toYuan, type ApiOrderSignConfirm } from "@/lib/orders/api";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
-import type { Order, Supervision } from "@/lib/orders/types";
+import {
+  CustomerInfoPanel,
+  SERVER_FIELDS,
+  SignInfoPanel,
+  initialForm,
+  type FieldErrors,
+  type FormState,
+} from "@/components/custom/orders/sign-confirm-panels";
 import { cn } from "@/lib/utils";
-
-type FieldErrors = Partial<Record<"date" | "time" | "address" | "cost" | "agency", string>>;
-
-type FormState = {
-  signDate: string;
-  signTime: string;
-  address: string;
-  supervision: Supervision;
-  agency: string;
-  otherAgency: string;
-  costIncurred: boolean;
-  costAmount: string;
-  costNote: string;
-};
-
-const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
-  sign_date: "date",
-  sign_time: "time",
-  sign_address: "address",
-  cost_amount: "cost",
-  supervision: "agency",
-  supervision_agency: "agency",
-  supervision_agency_name: "agency",
-};
-
-function initialForm(order: Order): FormState {
-  const savedAgency = order.agency ?? "";
-  const known = (AGENCIES as readonly string[]).includes(savedAgency);
-  return {
-    signDate: order.signDate ?? "",
-    signTime: order.signTime ?? "",
-    address: order.address ?? "",
-    supervision: order.supervision ?? "暂不确定",
-    agency: known || !savedAgency ? savedAgency : "其他机构",
-    otherAgency: known ? "" : savedAgency,
-    costIncurred: order.costIncurred ?? false,
-    costAmount: order.costAmount ? String(order.costAmount) : "",
-    costNote: order.costNote ?? "",
-  };
-}
 
 export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const { status, order, error, refresh } = useOrderDetail(orderKey);
@@ -91,6 +56,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const form = draft && draft.key === order.key ? draft.form : initialForm(order);
   const patch = (next: Partial<FormState>) =>
     setDraft({ key: order.key, form: { ...form, ...next } });
+  const clearError = (key: keyof FieldErrors) =>
+    setErrors((current) => ({ ...current, [key]: undefined }));
 
   const phase = orderPhase(order);
   const signed = Boolean(order.orderNo) && phase !== "sign" && phase !== "cancelled";
@@ -103,7 +70,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
   const orderAmount = order.amount;
-  const clientName = order.clientName;
   const bankBranchId = order.bankBranchId ?? null;
   const officerId = order.officerId ?? null;
   const salesPolicy = order.salesPolicy ?? null;
@@ -165,6 +131,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
     if (!form.signTime) next.time = "请选择签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
+    const name = form.clientName.trim();
+    if (!name) next.clientName = "请填写主贷人姓名";
+    else if (name.length < 2) next.clientName = "姓名至少 2 个字";
+    else if (name.length > 50) next.clientName = "姓名不超过 50 个字";
     if (form.costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
     if (needsAgency && form.agency === "其他机构" && !form.otherAgency.trim()) next.agency = "请填写监管机构名称";
@@ -176,11 +146,13 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           ? "sign-time"
           : next.address
             ? "sign-address"
-            : next.cost
-              ? "sign-cost"
-              : form.agency === "其他机构"
-                ? "sign-agency-name"
-                : "sign-agency";
+            : next.clientName
+              ? "sign-client"
+              : next.cost
+                ? "sign-cost"
+                : form.agency === "其他机构"
+                  ? "sign-agency-name"
+                  : "sign-agency";
       window.setTimeout(() => document.getElementById(focusId)?.focus(), 0);
       return false;
     }
@@ -210,7 +182,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       loan_method: orderLoanMethod,
       loan_amount: toYuan(orderAmount),
       loan_count: orderLoanCount,
-      customer_name: clientName,
+      customer_name: form.clientName.trim(),
       bank_branch_id: bankBranchId,
       officer_id: officerId,
       sales_policy: salesPolicy,
@@ -257,7 +229,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
           </>
         }
-        description={`${order.clientName} · ${order.store || "门店未登记"} · ${order.bankShort || "银行未登记"}${order.branch ? ` ${order.branch}` : ""} · 预约 ${order.appointmentDate ? `${order.appointmentDate}${order.appointmentTime ? ` ${order.appointmentTime}` : ""}` : "未登记"}`}
+        description={`${form.clientName || MISSING_CLIENT_NAME} · ${order.store || "门店未登记"} · ${order.bankShort || "银行未登记"}${order.branch ? ` ${order.branch}` : ""} · 预约 ${order.appointmentDate ? `${order.appointmentDate}${order.appointmentTime ? ` ${order.appointmentTime}` : ""}` : "未登记"}`}
         back={{ href: "/orders", label: "返回名册" }}
       />
 
@@ -276,112 +248,17 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         <div className="flex min-w-0 flex-col gap-4">
           {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
 
-          <OrderPanel>
-            <div className="flex flex-col gap-4">
-              <SectionTitle index={1} title="签单信息" hint="带 * 为必填 · 日期不得晚于今天" />
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Field label="签单日期" htmlFor="sign-date" required error={errors.date}>
-                  <Input
-                    id="sign-date"
-                    type="date"
-                    value={form.signDate}
-                    max={todayISO()}
-                    onChange={(event) => {
-                      patch({ signDate: event.target.value });
-                      setErrors((current) => ({ ...current, date: undefined }));
-                    }}
-                    aria-invalid={Boolean(errors.date)}
-                  />
-                </Field>
-                <Field label="签单时间" htmlFor="sign-time" required error={errors.time}>
-                  <Input
-                    id="sign-time"
-                    type="time"
-                    value={form.signTime}
-                    onChange={(event) => {
-                      patch({ signTime: event.target.value });
-                      setErrors((current) => ({ ...current, time: undefined }));
-                    }}
-                    aria-invalid={Boolean(errors.time)}
-                  />
-                </Field>
-                <Field label="报单门店" htmlFor="sign-store" description="来自报单 · 只读">
-                  <Input id="sign-store" value={order.store} readOnly />
-                </Field>
-              </div>
-              <Field label="签单地址" htmlFor="sign-address" required error={errors.address}>
-                <Input
-                  id="sign-address"
-                  value={form.address}
-                  onChange={(event) => {
-                    patch({ address: event.target.value });
-                    setErrors((current) => ({ ...current, address: undefined }));
-                  }}
-                  placeholder="填写本次签约的详细地址"
-                  aria-invalid={Boolean(errors.address)}
-                />
-              </Field>
+          <SignInfoPanel order={order} form={form} errors={errors} patch={patch} clearError={clearError} />
 
-              <div className="rounded-[8px] bg-[#fbf9f7] px-3.5 py-3">
-                <InfoGrid
-                  columns={3}
-                  items={[
-                    { label: "销售人", value: order.sales },
-                    { label: "贷款方式", value: orderLoanMethod ?? "—" },
-                    { label: "贷款套数", value: orderLoanCount ?? "—" },
-                    { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-                    { label: "申请金额", value: `${formatWan(order.amount)} 万` },
-                    {
-                      label: "首付比例",
-                      value: `${Math.round(((order.contractAmount - order.amount) / order.contractAmount) * 100)}%`,
-                    },
-                  ]}
-                />
-              </div>
-            </div>
-          </OrderPanel>
-
-          <OrderPanel>
-            <div className="flex flex-col gap-4">
-              <SectionTitle index={2} title="客户信息" hint="来自报单 · 按权限脱敏" />
-              <div className="grid gap-3 rounded-[8px] bg-[#fbf9f7] p-3.5 sm:grid-cols-2 xl:grid-cols-4">
-                <div>
-                  <p className="text-[9px] text-muted-foreground">主贷人</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                    {order.clientName}
-                    <span className="rounded-[4px] bg-primary-soft px-1.5 py-0.5 text-[8px] font-medium text-primary-text">主贷人</span>
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground">证件号码</p>
-                  <p className="mt-1 font-mono text-[11px] text-foreground">{order.clientIdCard}</p>
-                </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground">婚姻 / 工作</p>
-                  <p className="mt-1 text-[11px] text-foreground">
-                    {order.clientMarriage ?? "—"} · {order.clientWork ?? "—"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[9px] text-muted-foreground">手机号码</p>
-                  <p className="mt-1 font-mono text-[11px] text-foreground">{order.clientPhone}</p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 text-[10px]">
-                <FileCheck2 aria-hidden="true" className="size-3.5 text-[#059669]" />
-                <span className="font-semibold text-foreground">附件 {order.attachments?.length ?? 0} 份</span>
-                {(order.attachments ?? []).length > 0 ? (
-                  (order.attachments ?? []).slice(0, 5).map((item) => (
-                    <span key={item.id} className="rounded-[4px] border border-[#b8e6c9] bg-[#e7f8ec] px-1.5 py-0.5 text-[8.5px] text-[#016630]">
-                      {item.fileName}
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-muted-foreground">暂无附件，可在订单详情补充</span>
-                )}
-              </div>
-            </div>
-          </OrderPanel>
+          <CustomerInfoPanel
+            order={order}
+            clientName={form.clientName}
+            error={errors.clientName}
+            onClientNameChange={(value) => {
+              patch({ clientName: value });
+              clearError("clientName");
+            }}
+          />
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
@@ -564,6 +441,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         orderNo={orderNo}
         signDate={form.signDate}
         signTime={form.signTime}
+        clientName={form.clientName}
         costIncurred={form.costIncurred}
         costValue={costValue}
         onConfirm={confirmSign}

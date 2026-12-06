@@ -57,11 +57,11 @@ class OrderCreate(OrderRequest):
     appointment_time: time
     appointment_address: str | None = Field(None, max_length=200)
     sales_id: int | None = Field(None, ge=1)
-    customer_name: str = Field(min_length=2, max_length=50)
-    customer_phone: str = Field(max_length=20)
-    customer_id_card: str = Field(max_length=32)
-    marriage: Marriage
-    work_type: WorkType
+    customer_name: str | None = Field(None, min_length=2, max_length=50)
+    customer_phone: str | None = Field(None, max_length=20)
+    customer_id_card: str | None = Field(None, max_length=32)
+    marriage: Marriage | None = None
+    work_type: WorkType | None = None
     special_note: str | None = Field(None, max_length=500)
     store_id: int | None = Field(None, ge=1)
     store_name: str | None = Field(None, max_length=30)
@@ -84,10 +84,21 @@ class OrderCreate(OrderRequest):
 
     _phone = field_validator("customer_phone")(_clean_phone)
 
+    @field_validator("customer_name", mode="before")
+    @classmethod
+    def _blank_name_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @field_validator("customer_id_card")
     @classmethod
-    def _validate_id_card(cls, value: str) -> str:
-        value = value.upper()
+    def _validate_id_card(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip().upper()
+        if not value:
+            return None
         if not _ID_CARD_RE.fullmatch(value):
             raise ValueError("证件号码格式不正确")
         return value

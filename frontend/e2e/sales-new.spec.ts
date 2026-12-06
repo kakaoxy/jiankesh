@@ -68,3 +68,94 @@ test("报单页按揭需求含监管、银行库选意向银行、销售人可�
   expect(payload).not.toHaveProperty("intention_bank_short");
   await expect(page.getByText("中信", { exact: true }).first()).toBeVisible();
 });
+
+/**
+ * 013 回归：报单内可快速新建门店/经纪人；客户信息选填，留空按 null 提交。
+ */
+test("报单页可快速新建门店与经纪人，客户信息留空可提交", async ({ page }) => {
+  await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
+  await page.goto("/sales/new");
+
+  const stamp = Date.now();
+  const storeName = `测试门店${stamp}`;
+  const agentName = `测试经纪人${stamp}`;
+
+  await page.getByRole("button", { name: "快速新建门店" }).click();
+  await expect(page.getByRole("heading", { name: "新建门店" })).toBeVisible();
+  await page.locator("#store-name").fill(storeName);
+  await page.getByRole("button", { name: "创建门店" }).click();
+  await expect(page.getByRole("heading", { name: "新建门店" })).toBeHidden({ timeout: 15_000 });
+
+  const store = page.locator("#new-store");
+  await expect(store.locator("option", { hasText: storeName })).toHaveCount(1);
+  const storeValue = await store.inputValue();
+  expect(storeValue).not.toBe("");
+
+  await page.getByRole("button", { name: "快速添加经纪人" }).click();
+  await expect(page.getByRole("heading", { name: "新增经纪人" })).toBeVisible();
+  await page.locator("#agent-name").fill(agentName);
+  await page.getByRole("button", { name: "添加经纪人" }).click();
+  await expect(page.getByRole("heading", { name: "新增经纪人" })).toBeHidden({ timeout: 15_000 });
+
+  const agent = page.locator("#new-agent");
+  await expect(agent.locator("option", { hasText: agentName })).toHaveCount(1);
+  const agentValue = await agent.inputValue();
+  expect(agentValue).not.toBe("");
+
+  const mortgage = page.locator("section").filter({ has: page.getByRole("heading", { name: "按揭需求" }) });
+  await page.locator("#new-sign-date").fill(new Date().toISOString().slice(0, 10));
+  await page.locator("#new-sign-time").fill("10:00");
+  await page.locator("#new-address").fill("测试签单地址");
+  await page.locator("#new-contract").fill("500");
+  await page.locator("#new-amount").fill("300");
+  await mortgage.getByRole("radio", { name: "商贷" }).click();
+  await mortgage.getByRole("radio", { name: "首套" }).click();
+  await mortgage.getByRole("radio", { name: "否" }).click();
+
+  await expect(page.locator("#new-client")).toHaveValue("");
+
+  let payload: Record<string, unknown> | null = null;
+  await page.route("**/api/v1/orders", async (route) => {
+    if (route.request().method() === "POST") payload = route.request().postDataJSON();
+    await route.continue();
+  });
+
+  await page.getByRole("button", { name: "提交报单" }).click();
+  await expect(page.getByRole("heading", { name: "报单已提交" })).toBeVisible({ timeout: 15_000 });
+  expect(payload).toMatchObject({
+    store_id: Number(storeValue),
+    agent_id: Number(agentValue),
+    customer_name: null,
+    customer_phone: null,
+    customer_id_card: null,
+    marriage: null,
+    work_type: null,
+  });
+});
+
+/**
+ * 013 回归：管理员等非销售账号有商户权限时也应看到快速新建入口；
+ * 门店归属需在 Drawer 内选择销售，而不是固定为本人。
+ */
+test("非销售账号报单页可快速新建门店并选择归属销售", async ({ page }) => {
+  await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
+  await page.goto("/sales/new");
+
+  await expect(page.getByRole("button", { name: "快速新建门店" })).toBeVisible();
+  const stamp = Date.now();
+  await page.getByRole("button", { name: "快速新建门店" }).click();
+  await expect(page.getByRole("heading", { name: "新建门店" })).toBeVisible();
+  await expect(page.locator("#store-owner")).toBeVisible();
+  await expect(page.locator("#store-owner")).not.toHaveValue("");
+  await page.locator("#store-name").fill(`管理员测试门店${stamp}`);
+  await page.getByRole("button", { name: "创建门店" }).click();
+  await expect(page.getByRole("heading", { name: "新建门店" })).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator("#new-store")).not.toHaveValue("");
+
+  await page.getByRole("button", { name: "快速添加经纪人" }).click();
+  await expect(page.getByRole("heading", { name: "新增经纪人" })).toBeVisible();
+  await page.locator("#agent-name").fill(`管理员测试经纪人${stamp}`);
+  await page.getByRole("button", { name: "添加经纪人" }).click();
+  await expect(page.getByRole("heading", { name: "新增经纪人" })).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator("#new-agent")).not.toHaveValue("");
+});

@@ -113,6 +113,7 @@ export function SignConfirmDialog({
   orderNo,
   signDate,
   signTime,
+  clientName,
   costIncurred,
   costValue,
   onConfirm,
@@ -124,6 +125,7 @@ export function SignConfirmDialog({
   orderNo: string;
   signDate: string;
   signTime: string;
+  clientName: string;
   costIncurred: boolean;
   costValue: number;
   onConfirm: () => void;
@@ -148,7 +150,7 @@ export function SignConfirmDialog({
         }
       >
         <div className="space-y-2 text-[12px]">
-          <Row label="主贷人 / 机构" value={`${order.clientName} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
+          <Row label="主贷人 / 机构" value={`${clientName || "未填写"} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
           <Row label="签单时间" value={`${signDate} ${signTime}`} />
           <Row label="申请金额" value={`${formatWan(order.amount)} 万`} />
           <Row label="成本金额" value={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />

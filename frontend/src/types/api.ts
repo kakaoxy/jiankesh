@@ -2200,21 +2200,15 @@ export interface components {
             /** Sales Id */
             sales_id?: number | null;
             /** Customer Name */
-            customer_name: string;
+            customer_name?: string | null;
             /** Customer Phone */
-            customer_phone: string;
+            customer_phone?: string | null;
             /** Customer Id Card */
-            customer_id_card: string;
-            /**
-             * Marriage
-             * @enum {string}
-             */
-            marriage: "已婚" | "未婚" | "离异";
-            /**
-             * Work Type
-             * @enum {string}
-             */
-            work_type: "上班族" | "企业主" | "灵活就业" | "其他";
+            customer_id_card?: string | null;
+            /** Marriage */
+            marriage?: ("已婚" | "未婚" | "离异") | null;
+            /** Work Type */
+            work_type?: ("上班族" | "企业主" | "灵活就业" | "其他") | null;
             /** Special Note */
             special_note?: string | null;
             /** Store Id */

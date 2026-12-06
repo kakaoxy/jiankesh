@@ -19,6 +19,9 @@ export type OrderListQuery = NonNullable<
   operations["list_orders_api_v1_orders_get"]["parameters"]["query"]
 >;
 
+/** 后端客户姓名可空，列表与详情统一用该占位符展示；签单页据此判断需要补录。 */
+export const MISSING_CLIENT_NAME = "未填写";
+
 function policySnapshotLabel(
   value: Record<string, unknown> | null | undefined,
 ): string | undefined {
@@ -73,7 +76,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     key: api.order_no ?? api.appointment_no,
     orderNo: api.order_no ?? undefined,
     appointmentNo: api.appointment_no,
-    clientName: api.customer_name ?? "未填写",
+    clientName: api.customer_name ?? MISSING_CLIENT_NAME,
     clientPhone: api.customer_phone ?? "",
     clientIdCard: api.customer_id_card ?? "",
     clientMarriage: api.marriage ?? undefined,

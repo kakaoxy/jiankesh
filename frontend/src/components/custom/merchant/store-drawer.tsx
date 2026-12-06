@@ -30,7 +30,7 @@ type Props = {
   defaultOwnerId?: number | null;
   onRequestDelete?: () => void;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, saved?: MerchantStoreResponse) => void;
 };
 
 function toFormValues(
@@ -98,11 +98,11 @@ export function StoreDrawer({
     };
     try {
       if (mode === "edit" && store) {
-        await updateStore(store.id, payload);
-        onSaved(`门店「${values.name}」已更新`);
+        const updated = await updateStore(store.id, payload);
+        onSaved(`门店「${values.name}」已更新`, updated);
       } else {
-        await createStore(payload);
-        onSaved(`门店「${values.name}」已创建`);
+        const created = await createStore(payload);
+        onSaved(`门店「${values.name}」已创建`, created);
       }
     } catch (error) {
       if (error instanceof ApiError) {

@@ -28,7 +28,7 @@ type Props = {
   lockStore: boolean;
   onRequestDelete?: () => void;
   onClose: () => void;
-  onSaved: (message: string) => void;
+  onSaved: (message: string, saved?: MerchantAgentResponse) => void;
 };
 
 function toFormValues(agent: MerchantAgentResponse | null, storeId: number | null): AgentFormValues {
@@ -86,11 +86,11 @@ export function AgentDrawer({
     };
     try {
       if (mode === "edit" && agent) {
-        await updateAgent(agent.id, payload);
-        onSaved(`经纪人「${values.name}」已更新`);
+        const updated = await updateAgent(agent.id, payload);
+        onSaved(`经纪人「${values.name}」已更新`, updated);
       } else {
-        await createAgent(payload);
-        onSaved(`经纪人「${values.name}」已添加`);
+        const created = await createAgent(payload);
+        onSaved(`经纪人「${values.name}」已添加`, created);
       }
     } catch (error) {
       if (error instanceof ApiError) {

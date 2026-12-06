@@ -4,8 +4,10 @@ import Link from "next/link";
 import { Check, ChevronLeft } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
-import type { Order } from "@/lib/orders/types";
+import type { Marriage, Order, WorkType } from "@/lib/orders/types";
+import { Field, Input, Select } from "@/components/custom/form-controls";
 
 export type NewOrderPreviewForm = {
   clientName: string;
@@ -112,7 +114,7 @@ export function NewOrderAside({
               <li>· 预约单不锁定银行政策与成本，派单后由跟单人确认。</li>
               <li>· 需在预计签单时间前完成线下确认，逾期需重新预约。</li>
               <li>· 资料可在派单后补充，缺失婚姻证明/房产证可能影响签单。</li>
-              <li>· 客户信息仅用于本次按揭服务，请按证件如实填写。</li>
+              <li>· 客户信息为选填，可在签单确认前补充，仅用于本次按揭服务。</li>
             </ul>
           </section>
 
@@ -120,6 +122,106 @@ export function NewOrderAside({
             报单提交会写入订单服务；门店/经纪人来自商户模块，报单阶段暂不支持附件上传，可在订单详情补充。
           </div>
         </aside>
+  );
+}
+
+export function NewOrderHeader({
+  salesName,
+  storeName,
+}: {
+  salesName: string;
+  storeName: string;
+}) {
+  return (
+    <div>
+      <Link href="/sales/orders" className="mb-3 inline-flex h-7 items-center gap-1 rounded-[6px] pr-2 text-[10px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus">
+        <ChevronLeft aria-hidden="true" className="size-3.5" />
+        我的订单
+      </Link>
+      <p className="text-[9px] font-semibold tracking-[0.18em] text-primary-text uppercase">NEW REPORT · 报单</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2.5">
+        <h1 className="text-[25px] leading-none font-semibold tracking-[-0.02em] text-foreground">新建报单</h1>
+        <span className="inline-flex h-[21px] items-center gap-1 rounded-full bg-[#fdf3df] px-2 text-[9px] font-medium text-[#8a5300]">
+          <span className="size-1 rounded-full bg-current" />预约单 · 未生成编号
+        </span>
+      </div>
+      <p className="mt-2 text-[11px] text-muted-foreground">
+        {salesName} · {storeName || "门店待选择"} · 提交后 2 小时内联系客户
+      </p>
+    </div>
+  );
+}
+
+const NEW_ORDER_STAGES = ["提交报单", "分配签单银行", "签单确认", "审批与业务确认", "放款与完结"];
+
+export function NewOrderStages() {
+  return (
+    <div className="flex items-center gap-0 overflow-x-auto rounded-[9px] border border-border bg-card px-3.5 py-2">
+      {NEW_ORDER_STAGES.map((label, index) => (
+        <div key={label} className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="flex min-w-[100px] items-start gap-1.5">
+            <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-[8px] font-semibold", index === 0 ? "bg-primary text-white" : "bg-secondary text-muted-foreground")}>
+              {index + 1}
+            </span>
+            <span className={cn("text-[9.5px] leading-tight", index === 0 ? "font-semibold text-foreground" : "text-muted-foreground")}>
+              {label}
+              <span className="mt-0.5 block text-[8px] font-normal text-muted-foreground">{index === 0 ? "进行中" : "待处理"}</span>
+            </span>
+          </div>
+          {index < 4 ? <span className="h-px min-w-3 flex-1 bg-border" /> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export type CustomerInfoValues = {
+  clientName: string;
+  clientIdCard: string;
+  clientPhone: string;
+  marriage: Marriage | "";
+  work: WorkType | "";
+};
+
+export function CustomerInfoSection({
+  value,
+  errors,
+  onChange,
+}: {
+  value: CustomerInfoValues;
+  errors: Partial<Record<keyof CustomerInfoValues, string>>;
+  onChange: (patch: Partial<CustomerInfoValues>) => void;
+}) {
+  return (
+    <FormSection index={3} title="客户信息" hint="选填 · 可在签单确认前补充">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="主贷人姓名" htmlFor="new-client" error={errors.clientName}>
+          <Input id="new-client" value={value.clientName} onChange={(event) => onChange({ clientName: event.target.value })} aria-invalid={Boolean(errors.clientName)} />
+        </Field>
+        <Field label="证件号码" htmlFor="new-idcard" error={errors.clientIdCard}>
+          <Input id="new-idcard" value={value.clientIdCard} onChange={(event) => onChange({ clientIdCard: event.target.value })} placeholder="310***********0000" aria-invalid={Boolean(errors.clientIdCard)} />
+        </Field>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="手机号" htmlFor="new-phone" error={errors.clientPhone}>
+          <Input id="new-phone" value={value.clientPhone} onChange={(event) => onChange({ clientPhone: event.target.value })} placeholder="139****0000" aria-invalid={Boolean(errors.clientPhone)} />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="婚姻状况" htmlFor="new-marriage" error={errors.marriage}>
+            <Select id="new-marriage" controlSize="form" value={value.marriage} onChange={(event) => onChange({ marriage: event.target.value as Marriage | "" })} aria-invalid={Boolean(errors.marriage)}>
+              <option value="">请选择</option>
+              {MARRIAGES.map((item) => <option key={item} value={item}>{item}</option>)}
+            </Select>
+          </Field>
+          <Field label="工作性质" htmlFor="new-work" error={errors.work}>
+            <Select id="new-work" controlSize="form" value={value.work} onChange={(event) => onChange({ work: event.target.value as WorkType | "" })} aria-invalid={Boolean(errors.work)}>
+              <option value="">请选择</option>
+              {WORK_TYPES.map((item) => <option key={item} value={item}>{item}</option>)}
+            </Select>
+          </Field>
+        </div>
+      </div>
+    </FormSection>
   );
 }
 
