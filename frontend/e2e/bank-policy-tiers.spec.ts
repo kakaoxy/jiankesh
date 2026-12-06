@@ -7,6 +7,9 @@ import { loginAsAdmin, resetBankDemo } from "./helpers";
  * zodResolver + useFieldArray 会把 `rate_tiers` 的 issue 挂在 `rate_tiers.root`，
  * 只读 `rate_tiers.message` 会静默拦截发布（用户看不到任何提示）。
  */
+test.beforeAll(resetBankDemo);
+test.afterAll(resetBankDemo);
+
 test("档位金额倒序时给出可见提示且不发布", async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto("/banks/2");
@@ -47,8 +50,6 @@ test("档位金额倒序时给出可见提示且不发布", async ({ page }) => 
   // 关闭抽屉，避免留下脏表单状态。
   await page.reload();
 });
-
-test.afterAll(resetBankDemo);
 
 test("开启按揭金额分档并发布后名册显示档位摘要", async ({ page }) => {
   await loginAsAdmin(page);
