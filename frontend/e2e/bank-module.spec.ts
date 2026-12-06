@@ -85,6 +85,7 @@ test("更新政策抽屉显示现行值、新版号与旧版停止影响", async
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByRole("heading", { name: "更新银行政策" })).toBeVisible();
   await expect(drawer.locator("#pub-rate")).toHaveValue("6.3");
+  await expect(drawer.locator("#company-pub-rate")).toHaveValue("6.5");
   await expect(drawer).toContainText("发布新版 V5");
   await expect(drawer).toContainText("停止并留档只读");
   await expect(drawer).toContainText("订单按签单确认日落在哪一版");
@@ -195,7 +196,14 @@ test("新建银行、机构并发布首个政策版本", async ({ page }) => {
   await row.getByRole("button", { name: "更新", exact: true }).click();
   await expect(page.getByRole("heading", { name: "更新银行政策" })).toBeVisible();
   await page.locator("#pub-rate").fill("6.6");
+  await page.locator("#company-pub-rate").fill("6.7");
+  await page.locator("#company-pri-rate").fill("6.8");
+  await page.locator("#stage-mode-amount").click();
+  await page.locator("#stage-value").fill("500");
+  await page.locator("#stage-note").fill("对公开卡且房东本人办理");
   await page.getByRole("button", { name: "发布更新" }).click();
   await expect(page.getByText(/政策 V\d+ 已发布/)).toBeVisible({ timeout: 15_000 });
   await expect(row).toContainText("6.6‰");
+  await expect(row).toContainText("6.7 / 6.8 / —");
+  await expect(row).toContainText("500 元/单");
 });

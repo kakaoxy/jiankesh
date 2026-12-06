@@ -105,6 +105,36 @@ class BankPolicyVersion(Base):
         CheckConstraint("pub_rate IS NULL OR (pub_rate > 0 AND pub_rate <= 30)", name="pub_rate"),
         CheckConstraint("pri_rate IS NULL OR (pri_rate > 0 AND pri_rate <= 30)", name="pri_rate"),
         CheckConstraint("sub_rate IS NULL OR (sub_rate > 0 AND sub_rate <= 30)", name="sub_rate"),
+        CheckConstraint(
+            "company_pub_rate IS NULL OR (company_pub_rate > 0 AND company_pub_rate <= 30)",
+            name="company_pub_rate",
+        ),
+        CheckConstraint(
+            "company_pri_rate IS NULL OR (company_pri_rate > 0 AND company_pri_rate <= 30)",
+            name="company_pri_rate",
+        ),
+        CheckConstraint(
+            "company_sub_rate IS NULL OR (company_sub_rate > 0 AND company_sub_rate <= 30)",
+            name="company_sub_rate",
+        ),
+        CheckConstraint(
+            "stage_mode IS NULL OR stage_mode IN ('amount', 'ratio')", name="stage_mode"
+        ),
+        CheckConstraint(
+            "(stage_mode IS NULL AND stage_value IS NULL)"
+            " OR (stage_mode IS NOT NULL AND stage_value IS NOT NULL)",
+            name="stage_pair",
+        ),
+        CheckConstraint("stage_value IS NULL OR stage_value > 0", name="stage_value"),
+        CheckConstraint(
+            "special_mode IS NULL OR special_mode IN ('amount', 'ratio')", name="special_mode"
+        ),
+        CheckConstraint(
+            "(special_mode IS NULL AND special_value IS NULL)"
+            " OR (special_mode IS NOT NULL AND special_value IS NOT NULL)",
+            name="special_pair",
+        ),
+        CheckConstraint("special_value IS NULL OR special_value > 0", name="special_value"),
         CheckConstraint("effective_to IS NULL OR effective_to >= effective_from", name="range"),
         Index("ix_bank_policy_versions_branch", "branch_id"),
         Index("ix_bank_policy_versions_from", "effective_from"),
@@ -124,9 +154,15 @@ class BankPolicyVersion(Base):
     pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
-    stage_reward: Mapped[str | None] = mapped_column(String(300), nullable=True)
-    stage_reward_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    opening_reward: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    company_pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    company_pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    company_sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    stage_mode: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    stage_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    stage_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    special_mode: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    special_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    special_note: Mapped[str | None] = mapped_column(String(200), nullable=True)
     effective_from: Mapped[date] = mapped_column(Date, nullable=False)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     is_current: Mapped[bool] = mapped_column(
@@ -169,6 +205,18 @@ class BankPolicyRateTier(Base):
             "sub_rate IS NULL OR (sub_rate > 0 AND sub_rate <= 30)",
             name="ck_bank_policy_rate_tiers_sub_rate",
         ),
+        CheckConstraint(
+            "company_pub_rate IS NULL OR (company_pub_rate > 0 AND company_pub_rate <= 30)",
+            name="ck_bank_policy_rate_tiers_company_pub_rate",
+        ),
+        CheckConstraint(
+            "company_pri_rate IS NULL OR (company_pri_rate > 0 AND company_pri_rate <= 30)",
+            name="ck_bank_policy_rate_tiers_company_pri_rate",
+        ),
+        CheckConstraint(
+            "company_sub_rate IS NULL OR (company_sub_rate > 0 AND company_sub_rate <= 30)",
+            name="ck_bank_policy_rate_tiers_company_sub_rate",
+        ),
         Index("ix_bank_policy_rate_tiers_version", "policy_version_id"),
     )
 
@@ -178,6 +226,9 @@ class BankPolicyRateTier(Base):
     pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    company_pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    company_pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    company_sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

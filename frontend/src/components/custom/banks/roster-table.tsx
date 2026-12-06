@@ -3,7 +3,13 @@
 import Link from "next/link";
 
 import { EmptyState } from "@/components/custom/empty-state";
-import { formatDay, formatMonthDay, formatRate, formatReward } from "@/components/custom/banks/bank-utils";
+import {
+  formatCompanyRates,
+  formatDay,
+  formatMonthDay,
+  formatPolicyValue,
+  formatRate,
+} from "@/components/custom/banks/bank-utils";
 import type { BankRosterItem } from "@/lib/api/banks";
 
 function RateCell({ value }: { value: string | null }) {
@@ -57,17 +63,18 @@ export function RosterTable({
       role="region"
       aria-label="机构名册表格"
     >
-      <table className="w-full min-w-[780px] table-fixed border-collapse" aria-label="机构名册">
+      <table className="w-full min-w-[900px] table-fixed border-collapse" aria-label="机构名册">
         <colgroup>
-          <col className="w-[22%]" />
-          <col className="w-[6.5%]" />
-          <col className="w-[6.5%]" />
-          <col className="w-[6.5%]" />
-          <col className="w-[20%]" />
-          <col className="w-[11%]" />
-          <col className="w-[7%]" />
-          <col className="w-[11%]" />
-          <col className="w-[9.5%]" />
+          <col className="w-[21%]" />
+          <col className="w-[5.5%]" />
+          <col className="w-[5.5%]" />
+          <col className="w-[5.5%]" />
+          <col className="w-[12.5%]" />
+          <col className="w-[12.5%]" />
+          <col className="w-[11.5%]" />
+          <col className="w-[6%]" />
+          <col className="w-[8.5%]" />
+          <col className="w-[11.5%]" />
         </colgroup>
         <thead>
           <tr className="bg-primary/[0.05] text-left text-[9px] font-medium text-primary-text">
@@ -75,8 +82,9 @@ export function RosterTable({
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对公 ‰</th>
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对私 ‰</th>
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">补贴 ‰</th>
-            <th scope="col" className="px-2 py-2.5">阶段</th>
-            <th scope="col" className="px-2 py-2.5">开门红奖励</th>
+            <th scope="col" className="px-2 py-2.5 whitespace-nowrap">公司结算 ‰</th>
+            <th scope="col" className="px-2 py-2.5">阶段政策</th>
+            <th scope="col" className="px-2 py-2.5">特别政策</th>
             <th scope="col" className="px-2 py-2.5 text-center">在职</th>
             <th scope="col" className="px-2 py-2.5">执行时间</th>
             <th scope="col" className="px-3.5 py-2.5 text-right">操作</th>
@@ -116,25 +124,45 @@ export function RosterTable({
               <td className="px-2 py-2.5 text-right"><RateCell value={item.pri_rate} /></td>
               <td className="px-2 py-2.5 text-right"><RateCell value={item.sub_rate} /></td>
               <td className="px-2 py-2.5">
-                <div className="flex items-start gap-1.5 text-[10px] leading-[1.45]">
-                  <span className="shrink-0 text-[8.5px] text-text-faint">奖</span>
-                  <span className={item.stage_reward ? "" : "text-text-faint"}>
-                    {formatReward(item.stage_reward)}
-                  </span>
-                </div>
-                {item.stage_reward_note ? (
-                  <div className="mt-0.5 line-clamp-1 pl-[18px] text-[8.5px] text-text-faint">
-                    {item.stage_reward_note}
-                  </div>
+                <span className="text-[10px] tabular-nums text-status-production-foreground">
+                  {formatCompanyRates(
+                    item.company_pub_rate,
+                    item.company_pri_rate,
+                    item.company_sub_rate,
+                  )}
+                </span>
+              </td>
+              <td className="px-2 py-2.5">
+                <p
+                  className={
+                    item.stage_mode
+                      ? "text-[10px] leading-[1.45] font-semibold"
+                      : "text-[10px] text-text-faint"
+                  }
+                >
+                  {formatPolicyValue(item.stage_mode, item.stage_value)}
+                </p>
+                {item.stage_note ? (
+                  <p className="mt-0.5 line-clamp-1 text-[8.5px] text-text-faint">
+                    {item.stage_note}
+                  </p>
                 ) : null}
               </td>
               <td className="px-2 py-2.5">
-                <div className="flex items-start gap-1.5 text-[10px] leading-[1.45]">
-                  <span className="shrink-0 text-[8.5px] text-text-faint">开</span>
-                  <span className={item.opening_reward ? "" : "text-text-faint"}>
-                    {formatReward(item.opening_reward)}
-                  </span>
-                </div>
+                <p
+                  className={
+                    item.special_mode
+                      ? "text-[10px] leading-[1.45] font-semibold"
+                      : "text-[10px] text-text-faint"
+                  }
+                >
+                  {formatPolicyValue(item.special_mode, item.special_value)}
+                </p>
+                {item.special_note ? (
+                  <p className="mt-0.5 line-clamp-1 text-[8.5px] text-text-faint">
+                    {item.special_note}
+                  </p>
+                ) : null}
               </td>
               <td className="px-2 py-2.5 text-center">
                 <span

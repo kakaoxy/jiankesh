@@ -81,9 +81,11 @@ export function BanksClient({
         item.bank_short_name,
         item.branch_name,
         item.district,
-        item.stage_reward,
-        item.stage_reward_note,
-        item.opening_reward,
+        item.company_pub_rate,
+        item.company_pri_rate,
+        item.company_sub_rate,
+        item.stage_note,
+        item.special_note,
       ]
         .filter(Boolean)
         .join(" ")

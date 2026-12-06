@@ -3,13 +3,33 @@
 import { Building2 } from "lucide-react";
 
 import type { BankRosterItem } from "@/lib/api/banks";
-import { formatMonthDay, formatRate } from "@/components/custom/banks/bank-utils";
+import {
+  formatCompanyRates,
+  formatMonthDay,
+  formatRate,
+} from "@/components/custom/banks/bank-utils";
 
 function rateText(item: BankRosterItem): string {
-  if (item.pub_rate === null && item.pri_rate === null) {
-    return item.stage_reward ? "仅阶段奖励" : "暂未设置口径";
+  const hasEmployee = item.pub_rate !== null || item.pri_rate !== null || item.sub_rate !== null;
+  const hasCompany =
+    item.company_pub_rate !== null ||
+    item.company_pri_rate !== null ||
+    item.company_sub_rate !== null;
+  if (!hasEmployee && !hasCompany) {
+    return item.stage_mode || item.special_mode ? "仅阶段/特别政策" : "暂未设置口径";
   }
-  return `对公 ${formatRate(item.pub_rate)} · 对私 ${formatRate(item.pri_rate)}`;
+  const parts = [
+    hasEmployee ? `员工 对公 ${formatRate(item.pub_rate)}` : null,
+    hasEmployee ? `对私 ${formatRate(item.pri_rate)}` : null,
+    hasCompany
+      ? `公司 ${formatCompanyRates(
+          item.company_pub_rate,
+          item.company_pri_rate,
+          item.company_sub_rate,
+        )}`
+      : null,
+  ].filter(Boolean);
+  return parts.join(" · ");
 }
 
 export function InstitutionRail({

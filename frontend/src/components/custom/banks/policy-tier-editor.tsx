@@ -13,9 +13,15 @@ import { Field, Input } from "@/components/custom/form-controls";
 import type { PolicyFormValues } from "@/lib/validation/bank";
 
 const RATE_FIELDS = [
-  ["pub_rate", "对公返点", "tier-pub"],
-  ["pri_rate", "对私返点", "tier-pri"],
-  ["sub_rate", "对公补贴", "tier-sub"],
+  ["pub_rate", "对公", "tier-pub"],
+  ["pri_rate", "对私", "tier-pri"],
+  ["sub_rate", "补贴", "tier-sub"],
+] as const;
+
+const COMPANY_FIELDS = [
+  ["company_pub_rate", "对公", "tier-company-pub"],
+  ["company_pri_rate", "对私", "tier-company-pri"],
+  ["company_sub_rate", "补贴", "tier-company-sub"],
 ] as const;
 
 export function PolicyTierEditor({
@@ -43,6 +49,9 @@ export function PolicyTierEditor({
       pub_rate: "",
       pri_rate: "",
       sub_rate: "",
+      company_pub_rate: "",
+      company_pri_rate: "",
+      company_sub_rate: "",
     });
   }
 
@@ -89,29 +98,65 @@ export function PolicyTierEditor({
               {errors.rate_tiers[index]?.min_amount_wan?.message}
             </p>
           ) : null}
-          <div className="grid grid-cols-3 gap-2">
-            {RATE_FIELDS.map(([name, label, id]) => (
-              <Field
-                key={name}
-                label={label}
-                htmlFor={`${id}-${index}`}
-                error={errors.rate_tiers?.[index]?.[name]?.message}
-              >
-                <div className="relative">
-                  <Input
-                    id={`${id}-${index}`}
-                    inputMode="decimal"
-                    placeholder="未提供"
-                    className="h-8 pr-6 tabular-nums"
-                    aria-invalid={Boolean(errors.rate_tiers?.[index]?.[name])}
-                    {...form.register(`rate_tiers.${index}.${name}`)}
-                  />
-                  <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[9px] text-text-faint">
-                    ‰
-                  </span>
-                </div>
-              </Field>
-            ))}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-primary" />
+              <span className="text-[9px] font-semibold text-primary-text">员工端 · 给销售</span>
+              <span className="text-[8.5px] text-text-faint">按千分之计提，与公司端独立</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {RATE_FIELDS.map(([name, label, id]) => (
+                <Field
+                  key={name}
+                  label={label}
+                  htmlFor={`${id}-${index}`}
+                  error={errors.rate_tiers?.[index]?.[name]?.message}
+                >
+                  <div className="relative">
+                    <Input
+                      id={`${id}-${index}`}
+                      inputMode="decimal"
+                      placeholder="未提供"
+                      className="h-8 pr-6 tabular-nums"
+                      aria-invalid={Boolean(errors.rate_tiers?.[index]?.[name])}
+                      {...form.register(`rate_tiers.${index}.${name}`)}
+                    />
+                    <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[9px] text-text-faint">
+                      ‰
+                    </span>
+                  </div>
+                </Field>
+              ))}
+            </div>
+            <div className="mt-0.5 flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-status-production-foreground/70" />
+              <span className="text-[9px] font-semibold text-status-production-foreground">公司端 · 银行结算</span>
+              <span className="text-[8.5px] text-text-faint">可只填其中一端</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {COMPANY_FIELDS.map(([name, label, id]) => (
+                <Field
+                  key={name}
+                  label={label}
+                  htmlFor={`${id}-${index}`}
+                  error={errors.rate_tiers?.[index]?.[name]?.message}
+                >
+                  <div className="relative">
+                    <Input
+                      id={`${id}-${index}`}
+                      inputMode="decimal"
+                      placeholder="未提供"
+                      className="h-8 pr-6 tabular-nums"
+                      aria-invalid={Boolean(errors.rate_tiers?.[index]?.[name])}
+                      {...form.register(`rate_tiers.${index}.${name}`)}
+                    />
+                    <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[9px] text-text-faint">
+                      ‰
+                    </span>
+                  </div>
+                </Field>
+              ))}
+            </div>
           </div>
         </div>
       ))}
@@ -127,7 +172,7 @@ export function PolicyTierEditor({
           添加档位
         </ActionButton>
         <span className="text-[9px] text-text-faint">
-          最多 20 档；名册与详情显示各档最高返点，发布后随版本留档。
+          最多 20 档；员工端与公司端各自随档位留档。
         </span>
       </div>
       {arrayError ? (

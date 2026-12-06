@@ -40,18 +40,26 @@ def list_bank_options(db: Session) -> list[BankOption]:
 
 def _top_rates(
     policy: BankPolicyVersion | None, tiers: list[BankPolicyRateTier] | None
-) -> tuple[Decimal | None, Decimal | None, Decimal | None]:
-    """名册展示口径：档位版本取各档最大值，平铺版本取版本返点。"""
+) -> tuple[Decimal | None, ...]:
+    """名册展示口径：档位版本取各档最大值，平铺版本取版本返点（员工端+公司端）。"""
+    fields = (
+        "pub_rate",
+        "pri_rate",
+        "sub_rate",
+        "company_pub_rate",
+        "company_pri_rate",
+        "company_sub_rate",
+    )
     if policy is None:
-        return None, None, None
+        return (None,) * len(fields)
     if not tiers:
-        return policy.pub_rate, policy.pri_rate, policy.sub_rate
+        return tuple(getattr(policy, field) for field in fields)
 
     def top(field: str) -> Decimal | None:
         values = [getattr(tier, field) for tier in tiers if getattr(tier, field) is not None]
         return max(values) if values else None
 
-    return top("pub_rate"), top("pri_rate"), top("sub_rate")
+    return tuple(top(field) for field in fields)
 
 
 def _officer_counts(db: Session, branch_ids: list[int]) -> dict[int, tuple[int, int]]:
@@ -169,15 +177,7 @@ def _matches_keyword(
         branch.district,
     ]
     if policy is not None:
-        parts.extend(
-            value
-            for value in (
-                policy.stage_reward,
-                policy.stage_reward_note,
-                policy.opening_reward,
-            )
-            if value
-        )
+        parts.extend(value for value in (policy.stage_note, policy.special_note) if value)
     return needle in "\n".join(parts).casefold()
 
 
@@ -208,7 +208,7 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         policy = policies.get(branch.id)
         if policy is None:
             continue
-        pub_rate, pri_rate, _sub_rate = _top_rates(policy, tiers_by_policy.get(policy.id))
+        pub_rate, pri_rate = _top_rates(policy, tiers_by_policy.get(policy.id))[:2]
         if pub_rate is not None:
             pub_bank_ids.add(branch.bank_id)
             pub_rates.append(pub_rate)
@@ -266,7 +266,9 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         if policy is not None and policy.published_at > updated_at:
             updated_at = policy.published_at
         policy_tiers = tiers_by_policy.get(policy.id) if policy else None
-        pub_rate, pri_rate, sub_rate = _top_rates(policy, policy_tiers)
+        pub_rate, pri_rate, sub_rate, company_pub_rate, company_pri_rate, company_sub_rate = (
+            _top_rates(policy, policy_tiers)
+        )
         items.append(
             BankRosterItem(
                 branch_id=branch.id,
@@ -283,9 +285,15 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
                 pub_rate=pub_rate,
                 pri_rate=pri_rate,
                 sub_rate=sub_rate,
-                stage_reward=policy.stage_reward if policy else None,
-                stage_reward_note=policy.stage_reward_note if policy else None,
-                opening_reward=policy.opening_reward if policy else None,
+                company_pub_rate=company_pub_rate,
+                company_pri_rate=company_pri_rate,
+                company_sub_rate=company_sub_rate,
+                stage_mode=policy.stage_mode if policy else None,
+                stage_value=policy.stage_value if policy else None,
+                stage_note=policy.stage_note if policy else None,
+                special_mode=policy.special_mode if policy else None,
+                special_value=policy.special_value if policy else None,
+                special_note=policy.special_note if policy else None,
                 effective_from=policy.effective_from if policy else None,
                 rate_tier_count=len(policy_tiers) if policy_tiers else 0,
                 officers_active=active,

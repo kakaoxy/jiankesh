@@ -13,12 +13,23 @@ BRANCHES = "/api/v1/banks/branches"
 def _tiers_payload(**overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
         "rate_tiers": [
-            {"min_amount": "0", "pub_rate": "5", "pri_rate": "6", "sub_rate": "1"},
+            {
+                "min_amount": "0",
+                "pub_rate": "5",
+                "pri_rate": "6",
+                "sub_rate": "1",
+                "company_pub_rate": "5.5",
+                "company_pri_rate": "6.5",
+                "company_sub_rate": "1.1",
+            },
             {
                 "min_amount": "1000000",
                 "pub_rate": "6",
                 "pri_rate": "7",
                 "sub_rate": "1",
+                "company_pub_rate": "6.5",
+                "company_pri_rate": "7.5",
+                "company_sub_rate": "1.2",
             },
         ],
         "effective_from": "2026-12-15",
@@ -38,6 +49,9 @@ def test_publish_tiered_version(client: TestClient, bank_env: Session) -> None:
     assert body["sub_rate"] is None
     assert [tier["min_amount"] for tier in body["rate_tiers"]] == ["0", "1000000"]
     assert [tier["pub_rate"] for tier in body["rate_tiers"]] == ["5", "6"]
+    assert [tier["company_pub_rate"] for tier in body["rate_tiers"]] == ["5.5", "6.5"]
+    assert [tier["company_pri_rate"] for tier in body["rate_tiers"]] == ["6.5", "7.5"]
+    assert [tier["company_sub_rate"] for tier in body["rate_tiers"]] == ["1.1", "1.2"]
 
     versions = client.get(f"{BRANCHES}/2/policies").json()["items"]
     assert versions[0]["rate_tiers"] == body["rate_tiers"]
@@ -58,6 +72,9 @@ def test_resolve_tier_by_loan_amount(client: TestClient, bank_env: Session) -> N
     assert low.json()["reason"] == "matched"
     assert low.json()["matched_tier"]["min_amount"] == "0"
     assert low.json()["matched_tier"]["pub_rate"] == "5"
+    assert low.json()["matched_tier"]["company_pub_rate"] == "5.5"
+    assert low.json()["matched_tier"]["company_pri_rate"] == "6.5"
+    assert low.json()["matched_tier"]["company_sub_rate"] == "1.1"
 
     high = client.get(
         f"{BRANCHES}/2/policies/resolve",
@@ -110,6 +127,27 @@ def test_each_tier_requires_a_rate(client: TestClient, bank_env: Session) -> Non
     response = client.post(f"{BRANCHES}/2/policies", json=payload)
     assert response.status_code == 422
     assert response.json()["code"] == 42220
+
+
+def test_tier_accepts_company_rate_only(client: TestClient, bank_env: Session) -> None:
+    payload = _tiers_payload(
+        rate_tiers=[
+            {"min_amount": "0", "company_pub_rate": "5.5"},
+            {"min_amount": "1000000", "company_pri_rate": "6.5"},
+        ]
+    )
+    response = client.post(f"{BRANCHES}/2/policies", json=payload)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["rate_tiers"][0]["pub_rate"] is None
+    assert body["rate_tiers"][0]["company_pub_rate"] == "5.5"
+    assert body["rate_tiers"][1]["company_pri_rate"] == "6.5"
+
+    resolved = client.get(
+        f"{BRANCHES}/2/policies/resolve",
+        params={"sign_date": "2026-12-15", "min_loan_amount": "1000000"},
+    ).json()
+    assert resolved["matched_tier"]["company_pri_rate"] == "6.5"
 
 
 def test_tier_amount_validation(client: TestClient, bank_env: Session) -> None:

@@ -1473,12 +1473,24 @@ export interface components {
             pri_rate: string | null;
             /** Sub Rate */
             sub_rate: string | null;
-            /** Stage Reward */
-            stage_reward: string | null;
-            /** Stage Reward Note */
-            stage_reward_note: string | null;
-            /** Opening Reward */
-            opening_reward: string | null;
+            /** Company Pub Rate */
+            company_pub_rate: string | null;
+            /** Company Pri Rate */
+            company_pri_rate: string | null;
+            /** Company Sub Rate */
+            company_sub_rate: string | null;
+            /** Stage Mode */
+            stage_mode: ("amount" | "ratio") | null;
+            /** Stage Value */
+            stage_value: string | null;
+            /** Stage Note */
+            stage_note: string | null;
+            /** Special Mode */
+            special_mode: ("amount" | "ratio") | null;
+            /** Special Value */
+            special_value: string | null;
+            /** Special Note */
+            special_note: string | null;
             /** Effective From */
             effective_from: string | null;
             /**
@@ -2793,14 +2805,26 @@ export interface components {
             pri_rate?: number | string | null;
             /** Sub Rate */
             sub_rate?: number | string | null;
+            /** Company Pub Rate */
+            company_pub_rate?: number | string | null;
+            /** Company Pri Rate */
+            company_pri_rate?: number | string | null;
+            /** Company Sub Rate */
+            company_sub_rate?: number | string | null;
             /** Rate Tiers */
             rate_tiers?: components["schemas"]["PolicyRateTierRequest"][] | null;
-            /** Stage Reward */
-            stage_reward?: string | null;
-            /** Stage Reward Note */
-            stage_reward_note?: string | null;
-            /** Opening Reward */
-            opening_reward?: string | null;
+            /** Stage Mode */
+            stage_mode?: ("amount" | "ratio") | null;
+            /** Stage Value */
+            stage_value?: number | string | null;
+            /** Stage Note */
+            stage_note?: string | null;
+            /** Special Mode */
+            special_mode?: ("amount" | "ratio") | null;
+            /** Special Value */
+            special_value?: number | string | null;
+            /** Special Note */
+            special_note?: string | null;
             /**
              * Effective From
              * Format: date
@@ -2824,6 +2848,12 @@ export interface components {
             pri_rate: string | null;
             /** Sub Rate */
             sub_rate: string | null;
+            /** Company Pub Rate */
+            company_pub_rate: string | null;
+            /** Company Pri Rate */
+            company_pri_rate: string | null;
+            /** Company Sub Rate */
+            company_sub_rate: string | null;
         };
         /** PolicyRateTierRequest */
         PolicyRateTierRequest: {
@@ -2835,6 +2865,12 @@ export interface components {
             pri_rate?: number | string | null;
             /** Sub Rate */
             sub_rate?: number | string | null;
+            /** Company Pub Rate */
+            company_pub_rate?: number | string | null;
+            /** Company Pri Rate */
+            company_pri_rate?: number | string | null;
+            /** Company Sub Rate */
+            company_sub_rate?: number | string | null;
         };
         /** PolicyResolveResponse */
         PolicyResolveResponse: {
@@ -2869,8 +2905,26 @@ export interface components {
             pri_rate: string | null;
             /** Sub Rate */
             sub_rate: string | null;
+            /** Company Pub Rate */
+            company_pub_rate: string | null;
+            /** Company Pri Rate */
+            company_pri_rate: string | null;
+            /** Company Sub Rate */
+            company_sub_rate: string | null;
             /** Rate Tiers */
             rate_tiers?: components["schemas"]["PolicyRateTier"][] | null;
+            /** Stage Mode */
+            stage_mode: ("amount" | "ratio") | null;
+            /** Stage Value */
+            stage_value: string | null;
+            /** Stage Note */
+            stage_note: string | null;
+            /** Special Mode */
+            special_mode: ("amount" | "ratio") | null;
+            /** Special Value */
+            special_value: string | null;
+            /** Special Note */
+            special_note: string | null;
             /**
              * Effective From
              * Format: date
@@ -2900,14 +2954,26 @@ export interface components {
             pri_rate: string | null;
             /** Sub Rate */
             sub_rate: string | null;
+            /** Company Pub Rate */
+            company_pub_rate: string | null;
+            /** Company Pri Rate */
+            company_pri_rate: string | null;
+            /** Company Sub Rate */
+            company_sub_rate: string | null;
             /** Rate Tiers */
             rate_tiers?: components["schemas"]["PolicyRateTier"][] | null;
-            /** Stage Reward */
-            stage_reward: string | null;
-            /** Stage Reward Note */
-            stage_reward_note: string | null;
-            /** Opening Reward */
-            opening_reward: string | null;
+            /** Stage Mode */
+            stage_mode: ("amount" | "ratio") | null;
+            /** Stage Value */
+            stage_value: string | null;
+            /** Stage Note */
+            stage_note: string | null;
+            /** Special Mode */
+            special_mode: ("amount" | "ratio") | null;
+            /** Special Value */
+            special_value: string | null;
+            /** Special Note */
+            special_note: string | null;
             /**
              * Effective From
              * Format: date

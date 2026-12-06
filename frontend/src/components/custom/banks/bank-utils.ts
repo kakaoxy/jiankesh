@@ -7,6 +7,36 @@ export function formatRate(value: string | null | undefined): string {
   return value === null || value === undefined || value === "" ? "—" : `${value}‰`;
 }
 
+/** 名册公司结算列：三个值用 ` / ` 连接，空值显示「—」。 */
+export function formatCompanyRates(
+  pub: string | null | undefined,
+  pri: string | null | undefined,
+  sub: string | null | undefined,
+): string {
+  return [pub, pri, sub]
+    .map((value) => (value === null || value === undefined || value === "" ? "—" : value))
+    .join(" / ");
+}
+
+/** 阶段/特别政策：按金额显示「500 元/单」，按比例显示「0.7‰」，未设置为「—」。 */
+export function formatPolicyValue(
+  mode: string | null | undefined,
+  value: string | null | undefined,
+): string {
+  if (!mode || value === null || value === undefined || value === "") return "—";
+  if (mode === "amount") return `${formatAmount(value)} 元/单`;
+  if (mode === "ratio") return `${formatAmount(value)}‰`;
+  return "—";
+}
+
+/** 去掉金额字符串无意义的尾零（后端返回 500.00）。 */
+export function formatAmount(value: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const number = Number(value);
+  if (!Number.isFinite(number)) return value;
+  return String(Number(number.toFixed(2)));
+}
+
 /** 档位返点按按揭金额（元）展示为万元，去掉无意义的尾零。 */
 export function formatWan(value: string | null | undefined): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -16,9 +46,17 @@ export function formatWan(value: string | null | undefined): string {
 }
 
 /** 平铺版本返回自身返点；档位版本返回各档最高值（名册/详情展示口径）。 */
+export type RateField =
+  | "pub_rate"
+  | "pri_rate"
+  | "sub_rate"
+  | "company_pub_rate"
+  | "company_pri_rate"
+  | "company_sub_rate";
+
 export function topRate(
   tiers: PolicyRateTier[] | null | undefined,
-  field: "pub_rate" | "pri_rate" | "sub_rate",
+  field: RateField,
 ): string | null {
   const values = (tiers ?? [])
     .map((tier) => tier[field])
@@ -41,7 +79,11 @@ export function tierSummary(tiers: PolicyRateTier[] | null | undefined): string 
       (tier) =>
         `≥${formatWan(tier.min_amount)} 万 对公 ${formatRate(tier.pub_rate)} · 对私 ${formatRate(
           tier.pri_rate,
-        )} · 补贴 ${formatRate(tier.sub_rate)}`,
+        )} · 补贴 ${formatRate(tier.sub_rate)} · 公司 ${formatCompanyRates(
+          tier.company_pub_rate,
+          tier.company_pri_rate,
+          tier.company_sub_rate,
+        )}`,
     )
     .join("；");
 }
@@ -58,9 +100,6 @@ export function yuanToWanInput(value: string | null | undefined): string {
   return Number.isFinite(wan) ? String(Number(wan.toFixed(2))) : "";
 }
 
-export function formatReward(value: string | null | undefined): string {
-  return value === null || value === undefined || value === "" ? "—" : value;
-}
 
 export function formatDay(value: string | null | undefined): string {
   if (!value) return "—";

@@ -241,6 +241,15 @@ def policy_snapshot_of(result: PolicyResolveResponse) -> dict[str, Any]:
         "pub_rate": _decimal_text(summary.pub_rate),
         "pri_rate": _decimal_text(summary.pri_rate),
         "sub_rate": _decimal_text(summary.sub_rate),
+        "company_pub_rate": _decimal_text(summary.company_pub_rate),
+        "company_pri_rate": _decimal_text(summary.company_pri_rate),
+        "company_sub_rate": _decimal_text(summary.company_sub_rate),
+        "stage_mode": summary.stage_mode,
+        "stage_value": _decimal_text(summary.stage_value),
+        "stage_note": summary.stage_note,
+        "special_mode": summary.special_mode,
+        "special_value": _decimal_text(summary.special_value),
+        "special_note": summary.special_note,
         "effective_from": summary.effective_from.isoformat(),
     }
     tier = result.matched_tier
@@ -250,6 +259,9 @@ def policy_snapshot_of(result: PolicyResolveResponse) -> dict[str, Any]:
             "pub_rate": _decimal_text(tier.pub_rate),
             "pri_rate": _decimal_text(tier.pri_rate),
             "sub_rate": _decimal_text(tier.sub_rate),
+            "company_pub_rate": _decimal_text(tier.company_pub_rate),
+            "company_pri_rate": _decimal_text(tier.company_pri_rate),
+            "company_sub_rate": _decimal_text(tier.company_sub_rate),
         }
     return snapshot
 

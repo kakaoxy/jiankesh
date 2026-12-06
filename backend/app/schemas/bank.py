@@ -18,6 +18,7 @@ from pydantic_core import PydanticCustomError
 BankStatus = Literal["active", "disabled"]
 BranchLevel = Literal["headquarters", "branch", "sub_branch", "business_dept"]
 PolicyStatus = Literal["pending", "effective", "stopped"]
+PolicyValueMode = Literal["amount", "ratio"]
 ResolveReason = Literal[
     "matched", "amount_required", "below_min_amount", "before_first", "no_version", "no_policy"
 ]
@@ -175,8 +176,19 @@ class PolicyRateTier(BaseModel):
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
+    company_pub_rate: Decimal | None
+    company_pri_rate: Decimal | None
+    company_sub_rate: Decimal | None
 
-    @field_serializer("min_amount", "pub_rate", "pri_rate", "sub_rate")
+    @field_serializer(
+        "min_amount",
+        "pub_rate",
+        "pri_rate",
+        "sub_rate",
+        "company_pub_rate",
+        "company_pri_rate",
+        "company_sub_rate",
+    )
     def _serialize_amounts(self, value: Decimal | None) -> str | None:
         return _serialize_decimal(value)
 
@@ -188,6 +200,9 @@ class PolicyRateTierRequest(BaseModel):
     pub_rate: Decimal | None = None
     pri_rate: Decimal | None = None
     sub_rate: Decimal | None = None
+    company_pub_rate: Decimal | None = None
+    company_pri_rate: Decimal | None = None
+    company_sub_rate: Decimal | None = None
 
 
 class PolicySummary(BaseModel):
@@ -196,13 +211,31 @@ class PolicySummary(BaseModel):
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
+    company_pub_rate: Decimal | None
+    company_pri_rate: Decimal | None
+    company_sub_rate: Decimal | None
     rate_tiers: list[PolicyRateTier] | None = None
+    stage_mode: PolicyValueMode | None
+    stage_value: Decimal | None
+    stage_note: str | None
+    special_mode: PolicyValueMode | None
+    special_value: Decimal | None
+    special_note: str | None
     effective_from: date
     effective_to: date | None
     is_current: bool
     status: PolicyStatus
 
-    @field_serializer("pub_rate", "pri_rate", "sub_rate")
+    @field_serializer(
+        "pub_rate",
+        "pri_rate",
+        "sub_rate",
+        "company_pub_rate",
+        "company_pri_rate",
+        "company_sub_rate",
+        "stage_value",
+        "special_value",
+    )
     def _serialize_rates(self, value: Decimal | None) -> str | None:
         return _serialize_decimal(value)
 
@@ -249,16 +282,31 @@ class BankRosterItem(BaseModel):
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
-    stage_reward: str | None
-    stage_reward_note: str | None
-    opening_reward: str | None
+    company_pub_rate: Decimal | None
+    company_pri_rate: Decimal | None
+    company_sub_rate: Decimal | None
+    stage_mode: PolicyValueMode | None
+    stage_value: Decimal | None
+    stage_note: str | None
+    special_mode: PolicyValueMode | None
+    special_value: Decimal | None
+    special_note: str | None
     effective_from: date | None
     rate_tier_count: int = 0
     officers_active: int
     officers_left: int
     updated_at: datetime
 
-    @field_serializer("pub_rate", "pri_rate", "sub_rate")
+    @field_serializer(
+        "pub_rate",
+        "pri_rate",
+        "sub_rate",
+        "company_pub_rate",
+        "company_pri_rate",
+        "company_sub_rate",
+        "stage_value",
+        "special_value",
+    )
     def _serialize_rates(self, value: Decimal | None) -> str | None:
         return _serialize_decimal(value)
 
@@ -444,10 +492,16 @@ class PolicyVersionResponse(BaseModel):
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
+    company_pub_rate: Decimal | None
+    company_pri_rate: Decimal | None
+    company_sub_rate: Decimal | None
     rate_tiers: list[PolicyRateTier] | None = None
-    stage_reward: str | None
-    stage_reward_note: str | None
-    opening_reward: str | None
+    stage_mode: PolicyValueMode | None
+    stage_value: Decimal | None
+    stage_note: str | None
+    special_mode: PolicyValueMode | None
+    special_value: Decimal | None
+    special_note: str | None
     effective_from: date
     effective_to: date | None
     is_current: bool
@@ -458,7 +512,16 @@ class PolicyVersionResponse(BaseModel):
     published_by_name: str | None
     published_at: datetime
 
-    @field_serializer("pub_rate", "pri_rate", "sub_rate")
+    @field_serializer(
+        "pub_rate",
+        "pri_rate",
+        "sub_rate",
+        "company_pub_rate",
+        "company_pri_rate",
+        "company_sub_rate",
+        "stage_value",
+        "special_value",
+    )
     def _serialize_rates(self, value: Decimal | None) -> str | None:
         return _serialize_decimal(value)
 
@@ -473,27 +536,28 @@ class PolicyPublishRequest(BaseModel):
     pub_rate: Decimal | None = None
     pri_rate: Decimal | None = None
     sub_rate: Decimal | None = None
+    company_pub_rate: Decimal | None = None
+    company_pri_rate: Decimal | None = None
+    company_sub_rate: Decimal | None = None
     rate_tiers: list[PolicyRateTierRequest] | None = None
-    stage_reward: str | None = Field(default=None, max_length=300)
-    stage_reward_note: str | None = Field(default=None, max_length=200)
-    opening_reward: str | None = Field(default=None, max_length=300)
+    stage_mode: PolicyValueMode | None = None
+    stage_value: Decimal | None = None
+    stage_note: str | None = Field(default=None, max_length=200)
+    special_mode: PolicyValueMode | None = None
+    special_value: Decimal | None = None
+    special_note: str | None = Field(default=None, max_length=200)
     effective_from: date
     change_note: str | None = Field(default=None, max_length=500)
 
-    @field_validator("stage_reward", mode="before")
+    @field_validator("stage_note", mode="before")
     @classmethod
-    def _clean_stage_reward(cls, value: object) -> object:
-        return _optional_text(value, 300)
-
-    @field_validator("stage_reward_note", mode="before")
-    @classmethod
-    def _clean_stage_reward_note(cls, value: object) -> object:
+    def _clean_stage_note(cls, value: object) -> object:
         return _optional_text(value, 200)
 
-    @field_validator("opening_reward", mode="before")
+    @field_validator("special_note", mode="before")
     @classmethod
-    def _clean_opening_reward(cls, value: object) -> object:
-        return _optional_text(value, 300)
+    def _clean_special_note(cls, value: object) -> object:
+        return _optional_text(value, 200)
 
     @field_validator("change_note", mode="before")
     @classmethod

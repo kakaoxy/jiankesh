@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 
-import { formatDay, formatEffective, formatRate, tierRangeLabel } from "@/components/custom/banks/bank-utils";
+import {
+  formatDay,
+  formatEffective,
+  formatPolicyValue,
+  formatRate,
+  tierRangeLabel,
+} from "@/components/custom/banks/bank-utils";
 import type { PolicyVersionResponse } from "@/lib/api/banks";
 
 function statusPill(version: PolicyVersionResponse) {
@@ -120,7 +126,7 @@ export function PolicyMatrix({
 
         {[
           {
-            title: "对公返点",
+            title: "员工 · 对公",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
                 <span className="text-[10px] text-text-faint">按档位</span>
@@ -137,7 +143,7 @@ export function PolicyMatrix({
               ),
           },
           {
-            title: "对私返点",
+            title: "员工 · 对私",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
                 <span className="text-[10px] text-text-faint">按档位</span>
@@ -154,7 +160,7 @@ export function PolicyMatrix({
               ),
           },
           {
-            title: "对公补贴",
+            title: "员工 · 补贴",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
                 <span className="text-[10px] text-text-faint">按档位</span>
@@ -167,6 +173,57 @@ export function PolicyMatrix({
                   }
                 >
                   {formatRate(version.sub_rate)}
+                </span>
+              ),
+          },
+          {
+            title: "公司 · 对公",
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <span className="text-[10px] text-text-faint">按档位</span>
+              ) : (
+                <span
+                  className={
+                    version.company_pub_rate
+                      ? "text-[13px] font-semibold tabular-nums text-status-production-foreground"
+                      : "text-[13px] text-text-faint"
+                  }
+                >
+                  {formatRate(version.company_pub_rate)}
+                </span>
+              ),
+          },
+          {
+            title: "公司 · 对私",
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <span className="text-[10px] text-text-faint">按档位</span>
+              ) : (
+                <span
+                  className={
+                    version.company_pri_rate
+                      ? "text-[13px] font-semibold tabular-nums text-status-production-foreground"
+                      : "text-[13px] text-text-faint"
+                  }
+                >
+                  {formatRate(version.company_pri_rate)}
+                </span>
+              ),
+          },
+          {
+            title: "公司 · 补贴",
+            render: (version: PolicyVersionResponse) =>
+              version.rate_tiers && version.rate_tiers.length > 0 ? (
+                <span className="text-[10px] text-text-faint">按档位</span>
+              ) : (
+                <span
+                  className={
+                    version.company_sub_rate
+                      ? "text-[13px] font-semibold tabular-nums text-status-production-foreground"
+                      : "text-[13px] text-text-faint"
+                  }
+                >
+                  {formatRate(version.company_sub_rate)}
                 </span>
               ),
           },
@@ -187,24 +244,45 @@ export function PolicyMatrix({
               ),
           },
           {
-            title: "阶段性奖励",
+            title: "阶段性政策",
             render: (version: PolicyVersionResponse) => (
               <>
-                <p className={version.stage_reward ? "text-[10.5px]" : "text-[10.5px] text-text-faint"}>
-                  {version.stage_reward || "—"}
+                <p
+                  className={
+                    version.stage_mode
+                      ? "text-[10.5px] font-semibold"
+                      : "text-[10.5px] text-text-faint"
+                  }
+                >
+                  {formatPolicyValue(version.stage_mode, version.stage_value)}
                 </p>
-                {version.stage_reward_note ? (
-                  <p className="mt-0.5 text-[8.5px] text-text-faint">{version.stage_reward_note}</p>
+                {version.stage_note ? (
+                  <p className="mt-0.5 text-[8.5px] leading-[1.4] text-text-faint">
+                    {version.stage_note}
+                  </p>
                 ) : null}
               </>
             ),
           },
           {
-            title: "开门红奖励",
+            title: "特别政策",
             render: (version: PolicyVersionResponse) => (
-              <p className={version.opening_reward ? "text-[10.5px]" : "text-[10.5px] text-text-faint"}>
-                {version.opening_reward || "—"}
-              </p>
+              <>
+                <p
+                  className={
+                    version.special_mode
+                      ? "text-[10.5px] font-semibold"
+                      : "text-[10.5px] text-text-faint"
+                  }
+                >
+                  {formatPolicyValue(version.special_mode, version.special_value)}
+                </p>
+                {version.special_note ? (
+                  <p className="mt-0.5 text-[8.5px] leading-[1.4] text-text-faint">
+                    {version.special_note}
+                  </p>
+                ) : null}
+              </>
             ),
           },
           {

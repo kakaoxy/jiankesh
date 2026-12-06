@@ -27,6 +27,8 @@ from app.models import (
     RolePermission,
     User,
 )
+from app.schemas.bank import PolicyRateTier, PolicyResolveResponse, PolicySummary
+from app.services.orders.common import policy_snapshot_of
 
 ORIGIN = {"origin": settings.app_origin}
 LOGIN = "/api/v1/auth/login"
@@ -102,6 +104,15 @@ def order_env(client, db: Session):
         pub_rate=Decimal("6.800"),
         pri_rate=Decimal("6.500"),
         sub_rate=Decimal("6.200"),
+        company_pub_rate=Decimal("6.900"),
+        company_pri_rate=Decimal("6.100"),
+        company_sub_rate=Decimal("6.300"),
+        stage_mode="amount",
+        stage_value=Decimal("300.00"),
+        stage_note="测试阶段政策",
+        special_mode="ratio",
+        special_value=Decimal("0.5"),
+        special_note="测试特别政策",
         effective_from=TODAY - timedelta(days=30),
         is_current=True,
     )
@@ -268,6 +279,16 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     assert body["business_confirm"] == "pending"
     assert body["policy_snapshot"]["version_no"] == 1
     assert body["policy_snapshot"]["pri_rate"] == "6.500"
+    assert body["policy_snapshot"]["company_pub_rate"] == "6.900"
+    assert body["policy_snapshot"]["company_pri_rate"] == "6.100"
+    assert body["policy_snapshot"]["company_sub_rate"] == "6.300"
+    assert body["policy_snapshot"]["stage_mode"] == "amount"
+    assert body["policy_snapshot"]["stage_value"] == "300.00"
+    assert body["policy_snapshot"]["stage_note"] == "测试阶段政策"
+    assert body["policy_snapshot"]["special_mode"] == "ratio"
+    assert body["policy_snapshot"]["special_value"] == "0.50"
+    assert body["policy_snapshot"]["special_note"] == "测试特别政策"
+    assert "matched_tier" not in body["policy_snapshot"]
     assert Decimal(body["cost_amount"]) == Decimal("5000.00")
 
     db: Session = order_env["db"]
@@ -1361,3 +1382,63 @@ def test_create_order_still_validates_provided_customer_fields(client, order_env
 
     bad_id_card = client.post(ORDERS, json=_order_payload(customer_id_card="123"), headers=ORIGIN)
     assert bad_id_card.status_code == 422
+
+
+def test_policy_snapshot_includes_company_rates_and_tier() -> None:
+    """快照写入双端返点、阶段/特别政策与命中档位公司端（JSONB，不动表结构）。"""
+    tier = PolicyRateTier(
+        id=1,
+        min_amount=Decimal("1000000"),
+        pub_rate=Decimal("6"),
+        pri_rate=None,
+        sub_rate=None,
+        company_pub_rate=Decimal("6.5"),
+        company_pri_rate=Decimal("6.4"),
+        company_sub_rate=None,
+    )
+    summary = PolicySummary(
+        id=2,
+        version_no=3,
+        pub_rate=Decimal("6.3"),
+        pri_rate=None,
+        sub_rate=Decimal("1.0"),
+        company_pub_rate=Decimal("6.5"),
+        company_pri_rate=None,
+        company_sub_rate=Decimal("0.8"),
+        rate_tiers=[tier],
+        stage_mode="amount",
+        stage_value=Decimal("300"),
+        stage_note="对公开卡",
+        special_mode="ratio",
+        special_value=Decimal("0.7"),
+        special_note="元旦后放款",
+        effective_from=date(2026, 12, 1),
+        effective_to=None,
+        is_current=True,
+        status="effective",
+    )
+    snapshot = policy_snapshot_of(
+        PolicyResolveResponse(
+            sign_date=date(2026, 12, 1),
+            matched=summary,
+            matched_tier=tier,
+            reason="matched",
+            message="",
+            version_count=1,
+            next_effective_from=None,
+        )
+    )
+    assert snapshot["company_pub_rate"] == "6.5"
+    assert snapshot["company_pri_rate"] is None
+    assert snapshot["company_sub_rate"] == "0.8"
+    assert (snapshot["stage_mode"], snapshot["stage_value"]) == ("amount", "300")
+    assert (snapshot["special_mode"], snapshot["special_value"]) == ("ratio", "0.7")
+    assert snapshot["matched_tier"] == {
+        "min_amount": "1000000",
+        "pub_rate": "6",
+        "pri_rate": None,
+        "sub_rate": None,
+        "company_pub_rate": "6.5",
+        "company_pri_rate": "6.4",
+        "company_sub_rate": None,
+    }

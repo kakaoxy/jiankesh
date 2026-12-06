@@ -8,7 +8,16 @@ import { ArrowLeft, History, PencilLine } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { BankDrawer } from "@/components/custom/banks/bank-drawer";
 import { PolicyDrawer } from "@/components/custom/banks/policy-drawer";
-import { formatEffective, formatMonthDay, formatRate, levelLabel, tierRangeLabel, topRate } from "@/components/custom/banks/bank-utils";
+import {
+  formatCompanyRates,
+  formatEffective,
+  formatMonthDay,
+  formatPolicyValue,
+  formatRate,
+  levelLabel,
+  tierRangeLabel,
+  topRate,
+} from "@/components/custom/banks/bank-utils";
 import { InfoTab, OfficersTab, PolicyTab, StatusPill, rateLine } from "@/components/custom/banks/detail-tabs";
 import { OfficerDrawer } from "@/components/custom/officers/officer-drawer";
 import { useToast } from "@/components/custom/toast";
@@ -65,14 +74,7 @@ export function BranchDetailClient({
   const current =
     versions.find((version) => version.is_current) ??
     versions[0] ??
-    (branch.current_policy
-      ? {
-          ...branch.current_policy,
-          stage_reward: null,
-          stage_reward_note: null,
-          opening_reward: null,
-        }
-      : null);
+    (branch.current_policy ? { ...branch.current_policy, rate_tiers: null } : null);
   const timeline = versions.slice(0, 3);
   const currentTiers = current?.rate_tiers ?? [];
   const hasTiers = currentTiers.length > 0;
@@ -80,6 +82,11 @@ export function BranchDetailClient({
     pub: topRate(currentTiers, "pub_rate") ?? current?.pub_rate ?? null,
     pri: topRate(currentTiers, "pri_rate") ?? current?.pri_rate ?? null,
     sub: topRate(currentTiers, "sub_rate") ?? current?.sub_rate ?? null,
+  };
+  const heroCompany = {
+    pub: topRate(currentTiers, "company_pub_rate") ?? current?.company_pub_rate ?? null,
+    pri: topRate(currentTiers, "company_pri_rate") ?? current?.company_pri_rate ?? null,
+    sub: topRate(currentTiers, "company_sub_rate") ?? current?.company_sub_rate ?? null,
   };
   const tierNote = hasTiers ? `分 ${currentTiers.length} 档最高 · ${tierRangeLabel(currentTiers)}` : null;
   // 列表最多取 100 人，统计必须用后端汇总值，否则大机构会少算。
@@ -184,7 +191,7 @@ export function BranchDetailClient({
 
       <section className="overflow-hidden rounded-[10px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-          <h2 className="text-[13px] font-bold">返点与奖励</h2>
+          <h2 className="text-[13px] font-bold">返点、结算与政策</h2>
           <span className="rounded-[3px] bg-primary-soft px-1.5 py-px text-[8.5px] font-semibold text-primary-text">
             核心口径
           </span>
@@ -225,9 +232,9 @@ export function BranchDetailClient({
 
         {current ? (
           <>
-            <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.15fr]">
-              <div className="border-divider-users px-4 py-3 lg:border-r">
-                <p className="text-[9.5px] text-muted-foreground">对公返点</p>
+            <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-3">
+              <div className="border-divider-users px-4 py-3 sm:border-r">
+                <p className="text-[9.5px] text-muted-foreground">对公返点 · 员工端</p>
                 <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.pub)}
                 </p>
@@ -235,8 +242,8 @@ export function BranchDetailClient({
                   {tierNote ?? (current.pub_rate ? "按对公业务口径计提" : "该机构暂未提供对公口径")}
                 </p>
               </div>
-              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 lg:border-r">
-                <p className="text-[9.5px] text-muted-foreground">对私返点</p>
+              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 sm:border-r">
+                <p className="text-[9.5px] text-muted-foreground">对私返点 · 员工端</p>
                 <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.pri)}
                 </p>
@@ -244,46 +251,70 @@ export function BranchDetailClient({
                   {tierNote ?? (current.pri_rate ? "按对私业务口径计提" : "该机构暂未提供对私口径")}
                 </p>
               </div>
-              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 lg:border-r">
-                <p className="text-[9.5px] text-muted-foreground">对公补贴</p>
+              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0">
+                <p className="text-[9.5px] text-muted-foreground">对公补贴 · 员工端</p>
                 <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.sub)}
                 </p>
                 <p className="mt-1 text-[9px] text-text-faint">
-                  {tierNote ?? (current.sub_rate ? "对公补贴按千分之一补贴" : "该机构暂未提供补贴")}
-                </p>
-              </div>
-              <div className="border-t border-divider-users bg-danger-row px-4 py-3 sm:border-t-0">
-                <p className="text-[9.5px] text-muted-foreground">阶段性奖励（按单）</p>
-                <p className="mt-1 text-[12.5px] leading-[1.45] font-semibold">
-                  {current.stage_reward || "—"}
-                </p>
-                <p className="mt-1 text-[9px] leading-relaxed text-text-faint">
-                  {current.stage_reward_note || "按单 / 按户 / 按笔口径见政策原文"}
+                  {tierNote ?? (current.sub_rate ? "按对公补贴口径计提" : "该机构暂未提供补贴")}
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap items-start gap-3 border-t border-divider-users px-4 py-3">
-              <div className="min-w-[180px] flex-1">
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-divider-users bg-surface-raised px-4 py-2.5">
+              <span className="text-[9px] font-semibold text-status-production-foreground">
+                公司结算 · 银行 → 公司
+              </span>
+              <span className="text-[9px] text-text-faint">与员工端独立入账</span>
+              <span className="ml-auto text-[11px] tabular-nums text-status-production-foreground">
+                对公 {formatRate(heroCompany.pub)} · 对私 {formatRate(heroCompany.pri)} · 补贴{" "}
+                {formatRate(heroCompany.sub)}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-2">
+              <div className="border-divider-users px-4 py-3 sm:border-r">
                 <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
-                  开门红特别奖励政策
-                  <span className="rounded-[3px] bg-status-mock px-1 py-px text-[8px] text-status-mock-foreground">
-                    跨年
+                  阶段性政策
+                  <span className="rounded-[3px] bg-primary-soft px-1 py-px text-[8px] text-primary-text">
+                    按单勾选
                   </span>
                 </p>
-                <p className="mt-1 text-[11.5px] font-medium">{current.opening_reward || "—"}</p>
+                <p className="mt-1 text-[15px] font-semibold tabular-nums">
+                  {formatPolicyValue(current.stage_mode, current.stage_value)}
+                </p>
+                <p className="mt-1 min-h-[14px] text-[9px] leading-relaxed text-text-faint">
+                  {current.stage_note || "签单确认时由跟单人勾选，写入订单快照"}
+                </p>
               </div>
-              <div className="w-[160px] border-l border-divider-users pl-3">
+              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0">
+                <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
+                  特别政策
+                  <span className="rounded-[3px] bg-status-mock px-1 py-px text-[8px] text-status-mock-foreground">
+                    跨年 / 临时
+                  </span>
+                </p>
+                <p className="mt-1 text-[15px] font-semibold tabular-nums">
+                  {formatPolicyValue(current.special_mode, current.special_value)}
+                </p>
+                <p className="mt-1 min-h-[14px] text-[9px] leading-relaxed text-text-faint">
+                  {current.special_note || "与阶段政策分别勾选，可同时结算"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-start gap-3 border-t border-divider-users px-4 py-2.5">
+              <div className="w-[170px]">
                 <p className="text-[9px] text-muted-foreground">执行时间</p>
-                <p className="mt-1 text-[11px] tabular-nums font-semibold">
+                <p className="mt-0.5 text-[10.5px] font-semibold tabular-nums">
                   {formatEffective(current.effective_from, current.effective_to)}
                 </p>
-                <p className="mt-0.5 text-[8.5px] text-text-faint">按签单确认日匹配</p>
               </div>
-              <div className="w-[280px] border-l border-divider-users pl-3">
+              <div className="min-w-[220px] flex-1">
                 <p className="text-[9px] text-muted-foreground">叠加与口径</p>
-                <p className="mt-1 text-[9.5px] leading-relaxed text-muted-foreground">
-                  对公补贴与开门红奖励可叠加；返点按千分之，奖励按元/单。
+                <p className="mt-0.5 text-[9.5px] leading-relaxed text-muted-foreground">
+                  员工端返点给销售，公司端返点归公司结算；阶段/特别政策按签单勾选叠加。
                 </p>
               </div>
             </div>
@@ -410,14 +441,14 @@ export function BranchDetailClient({
               )}
             </ol>
             <div className="mx-4 mb-3 rounded-[6px] bg-surface-raised px-2.5 py-2 text-[9px] leading-relaxed text-muted-foreground">
-              返点以千分之计，奖励以元/单计。更新政策 = 发布新版本，旧版在生效日前一天停止并留档；订单按签单确认日对应版本结算。
+              返点以千分之计，阶段/特别政策按元/单或千分之计。更新政策 = 发布新版本，旧版在生效日前一天停止并留档；订单按签单确认日对应版本结算。
             </div>
           </section>
 
           <section className="rounded-[10px] border border-border bg-card px-4 py-3">
             <h2 className="text-[11px] font-bold">口径说明</h2>
             <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted-foreground">
-              对公、对私与补贴分别按千分比计提；阶段奖励和开门红奖励按单金额结算，可叠加的规则写在政策原文。名册上的「—」表示该机构没有提供这一项，不是 0。
+              员工端与公司端返点分别按千分比计提，互不影响；阶段/特别政策按金额或比例结算，可叠加的规则写在适用说明里。名册上的「—」表示该机构没有提供这一项，不是 0。
             </p>
           </section>
         </aside>

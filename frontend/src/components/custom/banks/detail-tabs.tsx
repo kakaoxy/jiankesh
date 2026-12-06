@@ -6,9 +6,11 @@ import { Plus } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { ErrorState } from "@/components/custom/empty-state";
 import {
+  formatCompanyRates,
   formatDay,
   formatEffective,
   formatPhone,
+  formatPolicyValue,
   formatRate,
   levelLabel,
   tierRangeLabel,
@@ -31,17 +33,20 @@ export function StatusPill({ status }: { status: string }) {
 }
 
 export function rateLine(version: PolicyVersionResponse): string {
-  const rewards = Boolean(version.stage_reward || version.opening_reward);
-  if (version.rate_tiers && version.rate_tiers.length > 0) {
-    const tierLine = `分 ${version.rate_tiers.length} 档（${tierRangeLabel(version.rate_tiers)}）`;
-    return `${tierLine}${rewards ? " · 含奖励" : ""}`;
+  const hasTiers = Boolean(version.rate_tiers && version.rate_tiers.length > 0);
+  const parts = hasTiers
+    ? [`分 ${version.rate_tiers?.length ?? 0} 档（${tierRangeLabel(version.rate_tiers)}）`]
+    : [
+        `员工 对公 ${formatRate(version.pub_rate)} / 对私 ${formatRate(version.pri_rate)} / 补贴 ${formatRate(version.sub_rate)}`,
+        `公司 ${formatCompanyRates(version.company_pub_rate, version.company_pri_rate, version.company_sub_rate)}`,
+      ];
+  if (version.stage_mode) {
+    parts.push(`阶段 ${formatPolicyValue(version.stage_mode, version.stage_value)}`);
   }
-  const parts = [
-    version.pub_rate ? `对公 ${formatRate(version.pub_rate)}` : null,
-    version.pri_rate ? `对私 ${formatRate(version.pri_rate)}` : null,
-    version.sub_rate ? `补贴 ${formatRate(version.sub_rate)}` : null,
-  ].filter(Boolean);
-  return `${parts.join(" · ") || "无返点口径"}${rewards ? " · 含奖励" : ""}`;
+  if (version.special_mode) {
+    parts.push(`特别 ${formatPolicyValue(version.special_mode, version.special_value)}`);
+  }
+  return parts.filter(Boolean).join(" · ");
 }
 
 function PolicyRow({
@@ -104,7 +109,7 @@ export function PolicyTab({
         <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
           {policies?.length ?? 0}
         </span>
-        <span className="text-[9.5px] text-text-faint">一次发布一版完整口径，旧版留档只读</span>
+        <span className="text-[9.5px] text-text-faint">一版含员工端/公司端与阶段/特别政策，旧版留档只读</span>
         <Link
           href={`/banks/policies?branch_id=${branchId}`}
           className="ml-auto text-[10px] font-semibold text-primary-text hover:underline"

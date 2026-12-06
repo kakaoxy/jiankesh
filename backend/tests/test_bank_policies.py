@@ -94,17 +94,151 @@ def test_publish_rejects_date_before_branch_created(client: TestClient, bank_env
     assert (body["code"], body["message"]) == (42212, "生效日期不能早于机构建档日")
 
 
-def test_publish_rejects_empty_rates_and_rewards(client: TestClient, bank_env: Session) -> None:
+def test_publish_rejects_empty_rates_and_policies(client: TestClient, bank_env: Session) -> None:
     payload = {
         "effective_from": "2027-01-01",
-        "stage_reward": "  ",
-        "stage_reward_note": None,
-        "opening_reward": None,
+        "stage_note": "  ",
+        "special_note": None,
     }
     response = client.post(f"{BRANCHES}/2/policies", json=payload)
     assert response.status_code == 422
     body = response.json()
-    assert (body["code"], body["message"]) == (42213, "请至少填写一项返点或奖励")
+    assert (body["code"], body["message"]) == (42213, "请至少填写一项返点或政策")
+
+
+def test_publish_company_rates_only(client: TestClient, bank_env: Session) -> None:
+    response = client.post(
+        f"{BRANCHES}/2/policies",
+        json={
+            "company_pub_rate": "10",
+            "company_pri_rate": "2.5",
+            "company_sub_rate": "0.8",
+            "effective_from": "2026-12-16",
+        },
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["version_no"] == 5
+    assert (body["pub_rate"], body["pri_rate"], body["sub_rate"]) == (None, None, None)
+    assert (body["company_pub_rate"], body["company_pri_rate"], body["company_sub_rate"]) == (
+        "10",
+        "2.5",
+        "0.8",
+    )
+
+    listing = client.get(f"{BRANCHES}/2/policies").json()["items"][0]
+    assert listing["company_pub_rate"] == "10"
+
+    resolved = client.get(
+        f"{BRANCHES}/2/policies/resolve", params={"sign_date": "2026-12-16"}
+    ).json()
+    assert resolved["matched"]["version_no"] == 5
+    assert resolved["matched"]["company_pub_rate"] == "10"
+    assert resolved["matched"]["company_pri_rate"] == "2.5"
+    assert resolved["matched"]["company_sub_rate"] == "0.8"
+
+
+def test_stage_ratio_round_trip(client: TestClient, bank_env: Session) -> None:
+    response = client.post(
+        f"{BRANCHES}/2/policies",
+        json={
+            "pub_rate": "6.4",
+            "stage_mode": "ratio",
+            "stage_value": "0.6",
+            "stage_note": "阶段比例测试",
+            "effective_from": "2026-12-17",
+        },
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert (body["stage_mode"], body["stage_value"], body["stage_note"]) == (
+        "ratio",
+        "0.6",
+        "阶段比例测试",
+    )
+
+    resolved = client.get(
+        f"{BRANCHES}/2/policies/resolve", params={"sign_date": "2026-12-17"}
+    ).json()
+    assert resolved["matched"]["stage_mode"] == "ratio"
+    assert resolved["matched"]["stage_value"] == "0.6"
+    assert resolved["matched"]["stage_note"] == "阶段比例测试"
+
+
+def test_special_amount_round_trip(client: TestClient, bank_env: Session) -> None:
+    response = client.post(
+        f"{BRANCHES}/2/policies",
+        json={
+            "company_pub_rate": "6.6",
+            "special_mode": "amount",
+            "special_value": "1000.5",
+            "special_note": "特别金额测试",
+            "effective_from": "2026-12-18",
+        },
+    )
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert (body["special_mode"], body["special_value"], body["special_note"]) == (
+        "amount",
+        "1000.5",
+        "特别金额测试",
+    )
+
+    resolved = client.get(
+        f"{BRANCHES}/2/policies/resolve", params={"sign_date": "2026-12-18"}
+    ).json()
+    assert resolved["matched"]["special_mode"] == "amount"
+    assert resolved["matched"]["special_value"] == "1000.5"
+    assert resolved["matched"]["special_note"] == "特别金额测试"
+
+
+def test_policy_mode_requires_value(client: TestClient, bank_env: Session) -> None:
+    response = client.post(
+        f"{BRANCHES}/2/policies",
+        json={"stage_mode": "ratio", "effective_from": "2027-01-01"},
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert (body["code"], body["message"]) == (42213, "阶段政策需同时填写方式与数值")
+
+    response = client.post(
+        f"{BRANCHES}/2/policies",
+        json={"special_value": "1", "effective_from": "2027-01-01"},
+    )
+    assert response.status_code == 422
+    body = response.json()
+    assert (body["code"], body["message"]) == (42213, "特别政策需同时填写方式与数值")
+
+
+def test_policy_value_boundaries(client: TestClient, bank_env: Session) -> None:
+    over_ratio = client.post(
+        f"{BRANCHES}/2/policies",
+        json={"stage_mode": "ratio", "stage_value": "30.1", "effective_from": "2027-01-01"},
+    )
+    assert over_ratio.status_code == 422
+    assert over_ratio.json()["code"] == 42213
+
+    over_amount = client.post(
+        f"{BRANCHES}/2/policies",
+        json={
+            "special_mode": "amount",
+            "special_value": "1000000000.01",
+            "effective_from": "2027-01-01",
+        },
+    )
+    assert over_amount.status_code == 422
+    assert over_amount.json()["code"] == 42213
+
+    too_precise = client.post(
+        f"{BRANCHES}/2/policies",
+        json={
+            "stage_mode": "amount",
+            "stage_value": "100.001",
+            "effective_from": "2027-01-01",
+        },
+    )
+    assert too_precise.status_code == 422
+    assert too_precise.json()["code"] == 42213
 
 
 def test_publish_rejects_bad_rate_precision_and_range(
@@ -147,7 +281,21 @@ def test_resolve_by_sign_date(client: TestClient, bank_env: Session) -> None:
     assert response.json()["matched"]["version_no"] == 3
 
     response = client.get(f"{BRANCHES}/2/policies/resolve", params={"sign_date": "2026-12-01"})
-    assert response.json()["matched"]["version_no"] == 4
+    matched = response.json()["matched"]
+    assert matched["version_no"] == 4
+    assert matched["company_pub_rate"] == "6.5"
+    assert matched["company_pri_rate"] is None
+    assert matched["company_sub_rate"] == "0.8"
+    assert (matched["stage_mode"], matched["stage_value"], matched["stage_note"]) == (
+        "amount",
+        "500",
+        "对公开卡且房东本人办理",
+    )
+    assert (matched["special_mode"], matched["special_value"], matched["special_note"]) == (
+        "ratio",
+        "0.7",
+        "元旦后放款，对公补贴万 7",
+    )
 
 
 def test_resolve_before_first_and_no_policy(client: TestClient, bank_env: Session) -> None:

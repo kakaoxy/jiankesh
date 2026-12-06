@@ -40,6 +40,13 @@ def test_roster_aggregates_and_items(client: TestClient, bank_env: Session) -> N
     assert zhongxin["pub_rate"] == "6.3"
     assert zhongxin["pri_rate"] is None
     assert zhongxin["sub_rate"] == "1"
+    assert zhongxin["company_pub_rate"] == "6.5"
+    assert zhongxin["company_pri_rate"] is None
+    assert zhongxin["company_sub_rate"] == "0.8"
+    assert (zhongxin["stage_mode"], zhongxin["stage_value"]) == ("amount", "500")
+    assert zhongxin["stage_note"] == "对公开卡且房东本人办理"
+    assert (zhongxin["special_mode"], zhongxin["special_value"]) == ("ratio", "0.7")
+    assert zhongxin["special_note"] == "元旦后放款，对公补贴万 7"
     assert zhongxin["effective_from"] == "2026-12-01"
     assert zhongxin["officers_active"] == 3
     assert zhongxin["officers_left"] == 1
@@ -48,6 +55,9 @@ def test_roster_aggregates_and_items(client: TestClient, bank_env: Session) -> N
     xingye = by_branch[1]
     assert xingye["pri_rate"] == "7.5"
     assert xingye["pub_rate"] is None
+    assert xingye["company_pri_rate"] == "7.3"
+    assert (xingye["stage_mode"], xingye["stage_value"]) == ("ratio", "0.5")
+    assert xingye["stage_note"] == "元旦后放款，元旦前无费用"
 
 
 def test_roster_filters_do_not_change_summary(client: TestClient, bank_env: Session) -> None:
@@ -69,6 +79,12 @@ def test_roster_filters_do_not_change_summary(client: TestClient, bank_env: Sess
     response = client.get(ROSTER, params={"q": "公积金"})
     assert [item["branch_id"] for item in response.json()["items"]] == [9]
 
+    response = client.get(ROSTER, params={"q": "房东本人"})
+    assert [item["branch_id"] for item in response.json()["items"]] == [2]
+
+    response = client.get(ROSTER, params={"q": "对私补贴千 2"})
+    assert [item["branch_id"] for item in response.json()["items"]] == [4]
+
     response = client.get(ROSTER, params={"q": "不存在的机构"})
     assert response.json()["items"] == []
 
@@ -87,6 +103,13 @@ def test_branch_detail_returns_current_version_and_stats(
     assert body["current_policy"]["version_no"] == 4
     assert body["current_policy"]["status"] == "effective"
     assert body["current_policy"]["pri_rate"] is None
+    assert body["current_policy"]["company_pub_rate"] == "6.5"
+    assert body["current_policy"]["company_pri_rate"] is None
+    assert body["current_policy"]["company_sub_rate"] == "0.8"
+    assert body["current_policy"]["stage_mode"] == "amount"
+    assert body["current_policy"]["stage_value"] == "500"
+    assert body["current_policy"]["special_mode"] == "ratio"
+    assert body["current_policy"]["special_value"] == "0.7"
     assert body["current_policy"]["effective_to"] is None
     assert body["officer_stats"] == {"active": 3, "left": 1, "total": 4}
 

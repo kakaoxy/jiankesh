@@ -30,9 +30,11 @@ ERR_POLICY_CONFLICT = "政策已被他人更新，请刷新后重试"
 ERR_PHONE_DUPLICATE = "该机构下已存在相同手机号"
 ERR_POLICY_DATE_ORDER = "生效日期必须晚于现行版本起始日"
 ERR_POLICY_BEFORE_BRANCH = "生效日期不能早于机构建档日"
-ERR_POLICY_EMPTY = "请至少填写一项返点或奖励"
+ERR_POLICY_EMPTY = "请至少填写一项返点或政策"
 ERR_POLICY_RATE = "返点需在 0–30‰ 之间且最多 1 位小数"
 ERR_POLICY_TIER_MODE = "返点档位与版本返点不能同时填写，且每档至少一项返点"
+ERR_POLICY_STAGE = "阶段政策需同时填写方式与数值"
+ERR_POLICY_SPECIAL = "特别政策需同时填写方式与数值"
 ERR_AMOUNT_INVALID = "按揭金额不能为负，且最多 2 位小数"
 ERR_PHONE_INVALID = "请输入有效的联系电话"
 ERR_BRANCH_DISABLED = "该机构已停用，不能新增信贷员"
@@ -42,6 +44,7 @@ RATE_MAX = Decimal("30")
 RATE_STEP = Decimal("0.1")
 MAX_RATE_TIERS = 20
 AMOUNT_MAX = Decimal("999999999999.99")
+POLICY_AMOUNT_MAX = Decimal("1000000000")
 
 _MOBILE_RE = re.compile(r"^1[3-9]\d{9}$")
 _AREA_RE = re.compile(r"^0\d{2,3}$")
@@ -102,6 +105,45 @@ def validate_rates(*rates: Decimal | None) -> None:
             raise AppError(ERR_POLICY_RATE, code=42214, status_code=422)
 
 
+def _validate_policy_value(label: str, mode: str | None, value: Decimal | None) -> None:
+    """阶段/特别政策：方式与数值必须同进同退，按方式校验数值范围。"""
+    if mode is None and value is None:
+        return
+    if mode is None or value is None:
+        raise AppError(f"{label}需同时填写方式与数值", code=42213, status_code=422)
+    if not value.is_finite() or value <= 0:
+        raise AppError(f"{label}数值需大于 0", code=42213, status_code=422)
+    exponent = value.normalize().as_tuple().exponent
+    if not isinstance(exponent, int) or exponent < -2:
+        raise AppError(f"{label}最多 2 位小数", code=42213, status_code=422)
+    if mode == "ratio" and value > RATE_MAX:
+        raise AppError(f"{label}比例需在 0–30‰ 之间", code=42213, status_code=422)
+    if mode == "amount" and value > POLICY_AMOUNT_MAX:
+        raise AppError(f"{label}金额需在 0–10 亿元之间", code=42213, status_code=422)
+
+
+def validate_policy_terms(
+    flat_rates: tuple[Decimal | None, ...],
+    stage_mode: str | None,
+    stage_value: Decimal | None,
+    special_mode: str | None,
+    special_value: Decimal | None,
+    *,
+    require_any: bool,
+) -> None:
+    """校验 6 个返点与阶段/特别政策；档位模式下 require_any=False（平铺返点已被拒）。"""
+    _validate_policy_value("阶段政策", stage_mode, stage_value)
+    _validate_policy_value("特别政策", special_mode, special_value)
+    if (
+        require_any
+        and all(rate is None for rate in flat_rates)
+        and stage_mode is None
+        and special_mode is None
+    ):
+        raise AppError(ERR_POLICY_EMPTY, code=42213, status_code=422)
+    validate_rates(*flat_rates)
+
+
 def validate_min_amount(amount: Decimal) -> None:
     if not amount.is_finite() or amount < 0 or amount > AMOUNT_MAX:
         raise AppError(ERR_AMOUNT_INVALID, code=42222, status_code=422)
@@ -122,9 +164,23 @@ def validate_rate_tiers(
     previous: Decimal | None = None
     for tier in ordered:
         validate_min_amount(tier.min_amount)
-        if tier.pub_rate is None and tier.pri_rate is None and tier.sub_rate is None:
+        if (
+            tier.pub_rate is None
+            and tier.pri_rate is None
+            and tier.sub_rate is None
+            and tier.company_pub_rate is None
+            and tier.company_pri_rate is None
+            and tier.company_sub_rate is None
+        ):
             raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
-        validate_rates(tier.pub_rate, tier.pri_rate, tier.sub_rate)
+        validate_rates(
+            tier.pub_rate,
+            tier.pri_rate,
+            tier.sub_rate,
+            tier.company_pub_rate,
+            tier.company_pri_rate,
+            tier.company_sub_rate,
+        )
         if previous is not None and tier.min_amount <= previous:
             raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
         previous = tier.min_amount
@@ -138,6 +194,9 @@ def rate_tier_response(tier: BankPolicyRateTier) -> PolicyRateTier:
         pub_rate=tier.pub_rate,
         pri_rate=tier.pri_rate,
         sub_rate=tier.sub_rate,
+        company_pub_rate=tier.company_pub_rate,
+        company_pri_rate=tier.company_pri_rate,
+        company_sub_rate=tier.company_sub_rate,
     )
 
 
@@ -185,10 +244,16 @@ def policy_response(
         pub_rate=version.pub_rate,
         pri_rate=version.pri_rate,
         sub_rate=version.sub_rate,
+        company_pub_rate=version.company_pub_rate,
+        company_pri_rate=version.company_pri_rate,
+        company_sub_rate=version.company_sub_rate,
         rate_tiers=[rate_tier_response(tier) for tier in tiers] if tiers else None,
-        stage_reward=version.stage_reward,
-        stage_reward_note=version.stage_reward_note,
-        opening_reward=version.opening_reward,
+        stage_mode=version.stage_mode,
+        stage_value=version.stage_value,
+        stage_note=version.stage_note,
+        special_mode=version.special_mode,
+        special_value=version.special_value,
+        special_note=version.special_note,
         effective_from=version.effective_from,
         effective_to=version.effective_to,
         is_current=version.is_current,
@@ -212,7 +277,16 @@ def policy_summary(
         pub_rate=version.pub_rate,
         pri_rate=version.pri_rate,
         sub_rate=version.sub_rate,
+        company_pub_rate=version.company_pub_rate,
+        company_pri_rate=version.company_pri_rate,
+        company_sub_rate=version.company_sub_rate,
         rate_tiers=[rate_tier_response(tier) for tier in tiers] if tiers else None,
+        stage_mode=version.stage_mode,
+        stage_value=version.stage_value,
+        stage_note=version.stage_note,
+        special_mode=version.special_mode,
+        special_value=version.special_value,
+        special_note=version.special_note,
         effective_from=version.effective_from,
         effective_to=version.effective_to,
         is_current=version.is_current,

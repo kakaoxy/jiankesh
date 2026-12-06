@@ -70,7 +70,7 @@ const rateField = z
   )
   .refine((value) => value === "" || (Number(value) > 0 && Number(value) <= 30), "返点需在 0–30 之间");
 
-const rewardField = (label: string, max = 300) =>
+const noteField = (label: string, max = 200) =>
   z.string().trim().max(max, `${label}不能超过 ${max} 字`);
 
 const tierAmountField = z
@@ -79,11 +79,22 @@ const tierAmountField = z
   .refine((value) => /^\d+(\.\d{1,2})?$/.test(value), "请填写万元金额，最多 2 位小数")
   .refine((value) => Number(value) <= 99999999.99, "金额不能超过 99999999.99 万元");
 
+const policyModeField = z.enum(["none", "amount", "ratio"]);
+
+export const policyModeLabels = {
+  none: "不设置",
+  amount: "按金额（元/单）",
+  ratio: "按比例（‰）",
+} as const;
+
 export const policyTierSchema = z.object({
   min_amount_wan: tierAmountField,
   pub_rate: rateField,
   pri_rate: rateField,
   sub_rate: rateField,
+  company_pub_rate: rateField,
+  company_pri_rate: rateField,
+  company_sub_rate: rateField,
 });
 
 export const policyFormSchema = z
@@ -91,19 +102,35 @@ export const policyFormSchema = z
     pub_rate: rateField,
     pri_rate: rateField,
     sub_rate: rateField,
+    company_pub_rate: rateField,
+    company_pri_rate: rateField,
+    company_sub_rate: rateField,
     rate_tiers: z.array(policyTierSchema).max(20, "最多设置 20 个返点档位"),
-    stage_reward: rewardField("阶段性奖励"),
-    stage_reward_note: rewardField("阶段性奖励说明", 200),
-    opening_reward: rewardField("开门红奖励"),
+    stage_mode: policyModeField,
+    stage_value: z.string().trim(),
+    stage_note: noteField("阶段政策说明"),
+    special_mode: policyModeField,
+    special_value: z.string().trim(),
+    special_note: noteField("特别政策说明"),
     effective_from: z.string().trim().min(1, "请选择生效时间"),
     change_note: z.string().trim().max(500, "变更说明不能超过 500 字"),
   })
   .superRefine((values, ctx) => {
     const tiers = values.rate_tiers;
     const hasTier = tiers.length > 0;
-    const hasFlat = [values.pub_rate, values.pri_rate, values.sub_rate].some(
-      (value) => value.trim() !== "",
-    );
+    const flatRates = [
+      values.pub_rate,
+      values.pri_rate,
+      values.sub_rate,
+      values.company_pub_rate,
+      values.company_pri_rate,
+      values.company_sub_rate,
+    ];
+    const hasFlat = flatRates.some((value) => value.trim() !== "");
+    const hasPolicy =
+      values.stage_mode !== "none" ||
+      values.special_mode !== "none";
+
     if (hasTier && hasFlat) {
       ctx.addIssue({
         code: "custom",
@@ -112,24 +139,52 @@ export const policyFormSchema = z
       });
       return;
     }
-    if (!hasTier) {
-      const hasReward = [values.stage_reward, values.opening_reward].some(
-        (value) => value.trim() !== "",
-      );
-      if (!hasFlat && !hasReward) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["pub_rate"],
-          message: "三项返点至少填一项，或至少填一项奖励政策",
-        });
-      }
+    if (!hasTier && !hasFlat && !hasPolicy) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["pub_rate"],
+        message: "返点与阶段/特别政策至少填写一项",
+      });
       return;
     }
 
+    function validatePolicyValue(
+      mode: "none" | "amount" | "ratio",
+      raw: string,
+      label: string,
+      path: "stage_value" | "special_value",
+    ) {
+      const value = raw.trim();
+      if (mode === "none") return;
+      if (value === "") {
+        ctx.addIssue({ code: "custom", path: [path], message: `请填写${label}的数值` });
+        return;
+      }
+      if (mode === "amount") {
+        if (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value) <= 0 || Number(value) > 1_000_000_000) {
+          ctx.addIssue({ code: "custom", path: [path], message: "金额需大于 0，最多 2 位小数" });
+        }
+        return;
+      }
+      if (!/^\d{1,2}(\.\d)?$/.test(value) || Number(value) <= 0 || Number(value) > 30) {
+        ctx.addIssue({ code: "custom", path: [path], message: "比例需在 0–30‰ 之间，保留 1 位小数" });
+      }
+    }
+
+    validatePolicyValue(values.stage_mode, values.stage_value, "阶段政策", "stage_value");
+    validatePolicyValue(values.special_mode, values.special_value, "特别政策", "special_value");
+
+    if (!hasTier) return;
+
     tiers.forEach((tier, index) => {
-      const hasRate = [tier.pub_rate, tier.pri_rate, tier.sub_rate].some(
-        (value) => value.trim() !== "",
-      );
+      const hasRate = [
+        tier.pub_rate,
+        tier.pri_rate,
+        tier.sub_rate,
+        tier.company_pub_rate,
+        tier.company_pri_rate,
+        tier.company_sub_rate,
+      ].some((value) => value.trim() !== "");
       if (!hasRate) {
         ctx.addIssue({
           code: "custom",
@@ -149,8 +204,13 @@ export const policyFormSchema = z
   });
 
 export type PolicyFormValues = z.infer<typeof policyFormSchema>;
+export type PolicyMode = "none" | "amount" | "ratio";
 
 export function toRateOrNull(value: string): string | null {
   const trimmed = value.trim();
   return trimmed === "" ? null : trimmed;
+}
+
+export function toModeOrNull(mode: PolicyMode): "amount" | "ratio" | null {
+  return mode === "none" ? null : mode;
 }

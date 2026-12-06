@@ -23,7 +23,6 @@ from app.services.banks.common import (
     ERR_POLICY_BEFORE_BRANCH,
     ERR_POLICY_CONFLICT,
     ERR_POLICY_DATE_ORDER,
-    ERR_POLICY_EMPTY,
     SHANGHAI,
     actor,
     branch_or_404,
@@ -33,8 +32,8 @@ from app.services.banks.common import (
     rate_tier_response,
     trimmed_or_none,
     validate_min_amount,
+    validate_policy_terms,
     validate_rate_tiers,
-    validate_rates,
 )
 
 
@@ -52,18 +51,27 @@ def _policy_snapshot(
         "pub_rate": _rate_snapshot(version.pub_rate),
         "pri_rate": _rate_snapshot(version.pri_rate),
         "sub_rate": _rate_snapshot(version.sub_rate),
+        "company_pub_rate": _rate_snapshot(version.company_pub_rate),
+        "company_pri_rate": _rate_snapshot(version.company_pri_rate),
+        "company_sub_rate": _rate_snapshot(version.company_sub_rate),
         "rate_tiers": [
             {
                 "min_amount": str(tier.min_amount),
                 "pub_rate": _rate_snapshot(tier.pub_rate),
                 "pri_rate": _rate_snapshot(tier.pri_rate),
                 "sub_rate": _rate_snapshot(tier.sub_rate),
+                "company_pub_rate": _rate_snapshot(tier.company_pub_rate),
+                "company_pri_rate": _rate_snapshot(tier.company_pri_rate),
+                "company_sub_rate": _rate_snapshot(tier.company_sub_rate),
             }
             for tier in (tiers or [])
         ],
-        "stage_reward": version.stage_reward,
-        "stage_reward_note": version.stage_reward_note,
-        "opening_reward": version.opening_reward,
+        "stage_mode": version.stage_mode,
+        "stage_value": _rate_snapshot(version.stage_value),
+        "stage_note": version.stage_note,
+        "special_mode": version.special_mode,
+        "special_value": _rate_snapshot(version.special_value),
+        "special_note": version.special_note,
         "effective_from": version.effective_from.isoformat(),
         "effective_to": version.effective_to.isoformat() if version.effective_to else None,
         "is_current": version.is_current,
@@ -108,16 +116,23 @@ def publish_policy(
     payload: PolicyPublishRequest,
     request: Request | None = None,
 ) -> PolicyVersionResponse:
-    flat_rates = (payload.pub_rate, payload.pri_rate, payload.sub_rate)
-    rewards = (
-        trimmed_or_none(payload.stage_reward),
-        trimmed_or_none(payload.opening_reward),
+    flat_rates = (
+        payload.pub_rate,
+        payload.pri_rate,
+        payload.sub_rate,
+        payload.company_pub_rate,
+        payload.company_pri_rate,
+        payload.company_sub_rate,
     )
     tier_payloads = validate_rate_tiers(payload.rate_tiers, flat_rates)
-    if not tier_payloads:
-        if all(rate is None for rate in flat_rates) and not any(rewards):
-            raise AppError(ERR_POLICY_EMPTY, code=42213, status_code=422)
-        validate_rates(*flat_rates)
+    validate_policy_terms(
+        flat_rates,
+        payload.stage_mode,
+        payload.stage_value,
+        payload.special_mode,
+        payload.special_value,
+        require_any=not tier_payloads,
+    )
 
     branch = branch_or_404(db, branch_id)
     created_on = branch.created_at.astimezone(SHANGHAI).date()
@@ -151,9 +166,15 @@ def publish_policy(
         pub_rate=payload.pub_rate,
         pri_rate=payload.pri_rate,
         sub_rate=payload.sub_rate,
-        stage_reward=trimmed_or_none(payload.stage_reward),
-        stage_reward_note=trimmed_or_none(payload.stage_reward_note),
-        opening_reward=trimmed_or_none(payload.opening_reward),
+        company_pub_rate=payload.company_pub_rate,
+        company_pri_rate=payload.company_pri_rate,
+        company_sub_rate=payload.company_sub_rate,
+        stage_mode=payload.stage_mode,
+        stage_value=payload.stage_value,
+        stage_note=trimmed_or_none(payload.stage_note),
+        special_mode=payload.special_mode,
+        special_value=payload.special_value,
+        special_note=trimmed_or_none(payload.special_note),
         effective_from=payload.effective_from,
         effective_to=None,
         is_current=True,
@@ -172,6 +193,9 @@ def publish_policy(
                 pub_rate=tier.pub_rate,
                 pri_rate=tier.pri_rate,
                 sub_rate=tier.sub_rate,
+                company_pub_rate=tier.company_pub_rate,
+                company_pri_rate=tier.company_pri_rate,
+                company_sub_rate=tier.company_sub_rate,
             )
             db.add(row)
             tier_rows.append(row)

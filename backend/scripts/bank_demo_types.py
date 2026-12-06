@@ -55,9 +55,15 @@ class PolicySeed:
     pub_rate: Decimal | None
     pri_rate: Decimal | None
     sub_rate: Decimal | None
-    stage_reward: str | None
-    stage_reward_note: str | None
-    opening_reward: str | None
+    company_pub_rate: Decimal | None
+    company_pri_rate: Decimal | None
+    company_sub_rate: Decimal | None
+    stage_mode: str | None
+    stage_value: Decimal | None
+    stage_note: str | None
+    special_mode: str | None
+    special_value: Decimal | None
+    special_note: str | None
     effective_from: date
     effective_to: date | None
     is_current: bool
