@@ -109,7 +109,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     receiver: api.receiver_name ?? undefined,
     supervision: api.supervision ?? "暂不确定",
     agency: api.supervision_agency_name ?? api.supervision_agency ?? undefined,
-    intentBank: api.intention_bank_name ?? api.intention_bank_short ?? undefined,
+    intentBank: api.intention_bank_short ?? api.intention_bank_name ?? undefined,
     financeOrderNo: api.finance_order_no ?? undefined,
     businessConfirmedAt: shortTime(api.business_confirmed_at) || undefined,
     businessConfirmedByName: api.business_confirmed_by_name ?? undefined,

@@ -23,7 +23,10 @@ from app.models import (
     OrderAttachment,
     OrderEvent,
     OrderReassignmentRequest,
+    Role,
+    RolePermission,
     User,
+    UserRole,
 )
 from app.schemas.bank import PolicyResolveResponse
 from app.schemas.order import (
@@ -167,6 +170,28 @@ def resolve_user_name(db: Session, user_id: int | None, label: str) -> tuple[int
     user = db.get(User, user_id)
     if user is None or user.status != "active":
         raise AppError(f"{label}不存在或已停用", code=42230, status_code=422)
+    return user.id, user.name
+
+
+def resolve_sales(db: Session, current: CurrentUser, sales_id: int | None) -> tuple[int, str]:
+    """解析报单销售人：默认登录人；指定他人时必须是在职且有报单权限的员工。"""
+    if sales_id is None or sales_id == current.id:
+        return current.id, current.name
+    user = db.get(User, sales_id)
+    if user is None or user.status != "active":
+        raise AppError("销售人不存在或已停用", code=42230, status_code=422)
+    can_report = db.scalar(
+        select(UserRole.user_id)
+        .join(Role, Role.id == UserRole.role_id)
+        .join(RolePermission, RolePermission.role_id == Role.id)
+        .where(
+            UserRole.user_id == sales_id,
+            RolePermission.permission_key == "order.appointment.create",
+        )
+        .limit(1)
+    )
+    if can_report is None:
+        raise AppError("所选销售人无报单权限", code=42231, status_code=422)
     return user.id, user.name
 
 

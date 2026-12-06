@@ -21,6 +21,7 @@ from app.services.orders.queries import (
     get_attachment_for_download,
     get_order_detail,
     list_orders,
+    list_sales_options,
     order_stats,
 )
 from app.services.orders.reassignments import request_reassignment, review_reassignment
@@ -38,6 +39,7 @@ __all__ = [
     "get_attachment_for_download",
     "get_order_detail",
     "list_orders",
+    "list_sales_options",
     "order_stats",
     "register_approval",
     "register_disbursement",

@@ -24,6 +24,7 @@ from app.schemas.order import (
     OrderDispatch,
     OrderFilter,
     OrderListResponse,
+    OrderOption,
     OrderReassignmentCreate,
     OrderReassignmentResponse,
     OrderReassignmentReview,
@@ -81,6 +82,12 @@ def list_orders(
         page_size=page_size,
     )
     return order_service.list_orders(db, current, filters)
+
+
+@router.get("/sales-options", response_model=list[OrderOption], dependencies=CREATE)
+def list_sales_options(db: DbDep) -> list[OrderOption]:
+    """报单销售人候选；必须注册在 `/{key}` 之前。"""
+    return order_service.list_sales_options(db)
 
 
 @router.get("/stats", response_model=OrderStatsResponse)

@@ -51,11 +51,12 @@ class OrderRequest(BaseModel):
 
 
 class OrderCreate(OrderRequest):
-    """新建预约单（报单）。销售人取当前登录人，门店/经纪人按 id 解析名称。"""
+    """新建预约单（报单）。销售人默认当前登录人，可指定其他有报单权限的员工。"""
 
     appointment_date: date
     appointment_time: time
     appointment_address: str | None = Field(None, max_length=200)
+    sales_id: int | None = Field(None, ge=1)
     customer_name: str = Field(min_length=2, max_length=50)
     customer_phone: str = Field(max_length=20)
     customer_id_card: str = Field(max_length=32)

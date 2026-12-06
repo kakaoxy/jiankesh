@@ -502,6 +502,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/banks/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Bank Options
+         * @description 报单/筛选用的启用银行下拉项；必须注册在 `/{bank_id}` 之前。
+         */
+        get: operations["get_bank_options_api_v1_banks_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/banks/branches": {
         parameters: {
             query?: never;
@@ -848,6 +868,26 @@ export interface paths {
         put?: never;
         /** Create Order */
         post: operations["create_order_api_v1_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/sales-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Sales Options
+         * @description 报单销售人候选；必须注册在 `/{key}` 之前。
+         */
+        get: operations["list_sales_options_api_v1_orders_sales_options_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1342,6 +1382,16 @@ export interface components {
             status: "active" | "disabled";
             /** Remark */
             remark?: string | null;
+        };
+        /**
+         * BankOption
+         * @description 报单/筛选用的银行下拉项：只暴露 id 与销售端可见简称。
+         */
+        BankOption: {
+            /** Id */
+            id: number;
+            /** Short Name */
+            short_name: string;
         };
         /** BankPolicyListResponse */
         BankPolicyListResponse: {
@@ -2132,7 +2182,7 @@ export interface components {
         };
         /**
          * OrderCreate
-         * @description 新建预约单（报单）。销售人取当前登录人，门店/经纪人按 id 解析名称。
+         * @description 新建预约单（报单）。销售人默认当前登录人，可指定其他有报单权限的员工。
          */
         OrderCreate: {
             /**
@@ -2147,6 +2197,8 @@ export interface components {
             appointment_time: string;
             /** Appointment Address */
             appointment_address?: string | null;
+            /** Sales Id */
+            sales_id?: number | null;
             /** Customer Name */
             customer_name: string;
             /** Customer Phone */
@@ -4193,6 +4245,26 @@ export interface operations {
             };
         };
     };
+    get_bank_options_api_v1_banks_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankOption"][];
+                };
+            };
+        };
+    };
     create_branch_api_v1_banks_branches_post: {
         parameters: {
             query?: never;
@@ -5224,6 +5296,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sales_options_api_v1_orders_sales_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOption"][];
                 };
             };
         };

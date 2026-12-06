@@ -22,6 +22,7 @@ type StoreOption = {
   id: number;
   name: string;
   district: string | null;
+  address: string | null;
 };
 
 type AgentOption = {
@@ -31,18 +32,29 @@ type AgentOption = {
   phone: string;
 };
 
+type SalesOption = {
+  id: number;
+  name: string;
+};
+
+type BankOption = {
+  id: number;
+  short_name: string;
+};
+
 type FormState = {
   signDate: string;
   signTime: string;
   address: string;
   storeId: number | null;
   agentId: number | null;
+  salesId: number | null;
   contractAmount: string;
   amount: string;
   loanMethod: LoanMethod | "";
   loanCount: LoanCount | "";
   multiChild: boolean;
-  intentBank: string;
+  intentBankId: string;
   clientName: string;
   clientIdCard: string;
   clientPhone: string;
@@ -59,12 +71,13 @@ const INITIAL_FORM: FormState = {
   address: "",
   storeId: null,
   agentId: null,
+  salesId: null,
   contractAmount: "",
   amount: "",
   loanMethod: "",
   loanCount: "",
   multiChild: false,
-  intentBank: "",
+  intentBankId: "",
   clientName: "",
   clientIdCard: "",
   clientPhone: "",
@@ -78,19 +91,29 @@ const INITIAL_FORM: FormState = {
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
 export function NewOrderScreen({
+  salesId,
   salesName,
+  salesPeople,
+  salesOptionsFailed = false,
   stores,
   agents,
+  banks,
+  bankOptionsFailed = false,
   lookupFailed = false,
 }: {
+  salesId: number;
   salesName: string;
+  salesPeople: SalesOption[];
+  salesOptionsFailed?: boolean;
   stores: StoreOption[];
   agents: AgentOption[];
+  banks: BankOption[];
+  bankOptionsFailed?: boolean;
   lookupFailed?: boolean;
 }) {
   const { toast } = useToast();
   const { submitting, error: submitError, run } = useSubmission();
-  const [form, setForm] = useState<FormState>({ ...INITIAL_FORM });
+  const [form, setForm] = useState<FormState>({ ...INITIAL_FORM, salesId });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
 
@@ -98,6 +121,8 @@ export function NewOrderScreen({
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const store = stores.find((item) => item.id === form.storeId);
   const selectedAgent = agents.find((item) => item.id === form.agentId) ?? null;
+  const selectedSales = salesPeople.find((item) => item.id === form.salesId);
+  const selectedBank = banks.find((item) => String(item.id) === form.intentBankId);
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -106,11 +131,13 @@ export function NewOrderScreen({
 
   function changeStore(value: string) {
     const storeId = Number(value) || null;
+    const nextStore = stores.find((item) => item.id === storeId);
     const firstAgent = agents.find((item) => item.store_id === storeId);
     setForm((current) => ({
       ...current,
       storeId,
       agentId: firstAgent?.id ?? null,
+      address: current.address.trim() === "" ? (nextStore?.address ?? "") : current.address,
     }));
     setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined }));
   }
@@ -127,6 +154,7 @@ export function NewOrderScreen({
     const loanAmount = Number(form.amount);
     if (!form.storeId) next.storeId = "请选择报单门店";
     if (!form.agentId) next.agentId = "请选择对接经纪人";
+    if (!form.salesId) next.salesId = "请选择销售人";
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
@@ -158,6 +186,7 @@ export function NewOrderScreen({
       appointment_date: form.signDate,
       appointment_time: form.signTime,
       appointment_address: form.address.trim(),
+      sales_id: form.salesId,
       customer_name: form.clientName.trim(),
       customer_phone: form.clientPhone.trim(),
       customer_id_card: form.clientIdCard.trim().toUpperCase(),
@@ -173,8 +202,7 @@ export function NewOrderScreen({
       loan_amount: toYuan(loanAmount),
       loan_count: form.loanCount as LoanCount,
       multi_child: form.multiChild,
-      intention_bank_name: form.intentBank.trim() || null,
-      intention_bank_short: form.intentBank.trim() || null,
+      intention_bank_id: form.intentBankId ? Number(form.intentBankId) : null,
       merchant_policy: null,
       supervision: form.supervision,
       supervision_agency: needsAgency ? (form.agency as "置业担保" | "同策") : null,
@@ -199,6 +227,7 @@ export function NewOrderScreen({
       else if (field === "appointment_address") mapped.address = message;
       else if (field === "store_id") mapped.storeId = message;
       else if (field === "agent_id") mapped.agentId = message;
+      else if (field === "sales_id") mapped.salesId = message;
       else if (field === "marriage") mapped.marriage = message;
       else if (field === "work_type") mapped.work = message;
       else if (field === "loan_method") mapped.loanMethod = message;
@@ -210,13 +239,13 @@ export function NewOrderScreen({
   }
 
   function reset() {
-    setForm({ ...INITIAL_FORM });
+    setForm({ ...INITIAL_FORM, salesId });
     setErrors({});
     setSubmitted(null);
   }
 
   if (submitted) {
-    return <NewOrderSuccess submitted={submitted} intentBank={form.intentBank} onReset={reset} />;
+    return <NewOrderSuccess submitted={submitted} intentBank={selectedBank?.short_name ?? ""} onReset={reset} />;
   }
   return (
     <div className="flex flex-col gap-4">
@@ -233,7 +262,7 @@ export function NewOrderScreen({
           </span>
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground">
-          {salesName} · {store?.name ?? "门店待选择"} · 提交后 2 小时内联系客户
+          {selectedSales?.name ?? salesName} · {store?.name ?? "门店待选择"} · 提交后 2 小时内联系客户
         </p>
       </div>
 
@@ -285,8 +314,22 @@ export function NewOrderScreen({
                   {stores.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </Select>
               </Field>
-              <Field label="销售人" htmlFor="new-sales" required description="取当前登录人">
-                <Input id="new-sales" value={salesName} readOnly />
+              <Field
+                label="销售人"
+                htmlFor="new-sales"
+                required
+                error={errors.salesId}
+                description={salesOptionsFailed ? "员工列表加载失败，仅可选择本人" : "默认本人，可选择其他有报单权限的员工"}
+              >
+                <Select
+                  id="new-sales"
+                  controlSize="form"
+                  value={form.salesId ?? ""}
+                  onChange={(event) => update("salesId", Number(event.target.value) || null)}
+                  aria-invalid={Boolean(errors.salesId)}
+                >
+                  {salesPeople.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                </Select>
               </Field>
             </div>
 
@@ -347,10 +390,45 @@ export function NewOrderScreen({
                 <p className="mb-1.5 text-[11px] font-medium text-foreground">多孩家庭</p>
                 <Segment options={["是", "否"]} value={form.multiChild ? "是" : "否"} onChange={(value) => update("multiChild", value === "是")} />
               </div>
-              <Field label="意向银行" htmlFor="new-intent" description="选填 · 最终以派单为准">
-                <Input id="new-intent" value={form.intentBank} onChange={(event) => update("intentBank", event.target.value)} placeholder="例如：招商银行" />
+              <Field
+                label="意向银行"
+                htmlFor="new-intent"
+                description={bankOptionsFailed ? "银行库加载失败，刷新页面重试；可先留空" : "选填 · 来自启用中的合作银行，最终以派单为准"}
+              >
+                <Select
+                  id="new-intent"
+                  controlSize="form"
+                  value={form.intentBankId}
+                  onChange={(event) => update("intentBankId", event.target.value)}
+                  disabled={bankOptionsFailed}
+                >
+                  <option value="">
+                    {bankOptionsFailed ? "银行库加载失败" : banks.length ? "请选择银行" : "暂无可选银行"}
+                  </option>
+                  {banks.map((item) => <option key={item.id} value={item.id}>{item.short_name}</option>)}
+                </Select>
               </Field>
             </div>
+            <SupervisionField
+              idPrefix="new"
+              supervision={form.supervision}
+              agency={form.agency}
+              allowOther={false}
+              error={{ supervision: errors.supervision, agency: errors.agency }}
+              onChange={(patch) => {
+                setForm((current) => ({
+                  ...current,
+                  ...(patch.supervision !== undefined ? { supervision: patch.supervision } : {}),
+                  ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
+                }));
+                setErrors((current) => ({
+                  ...current,
+                  ...(patch.supervision !== undefined ? { supervision: undefined } : {}),
+                  ...(patch.agency !== undefined ? { agency: undefined } : {}),
+                }));
+              }}
+              hint="监管情况可在签单确认前补充；选择「纯监管」或「带押过户」后需指定监管机构。"
+            />
           </FormSection>
 
           <FormSection index={3} title="客户信息" hint="按证件信息填写">
@@ -383,27 +461,7 @@ export function NewOrderScreen({
             </div>
           </FormSection>
 
-          <FormSection index={4} title="监管与备注" hint="选填">
-            <SupervisionField
-              idPrefix="new"
-              supervision={form.supervision}
-              agency={form.agency}
-              allowOther={false}
-              error={{ supervision: errors.supervision, agency: errors.agency }}
-              onChange={(patch) => {
-                setForm((current) => ({
-                  ...current,
-                  ...(patch.supervision !== undefined ? { supervision: patch.supervision } : {}),
-                  ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
-                }));
-                setErrors((current) => ({
-                  ...current,
-                  ...(patch.supervision !== undefined ? { supervision: undefined } : {}),
-                  ...(patch.agency !== undefined ? { agency: undefined } : {}),
-                }));
-              }}
-              hint="监管情况可在签单确认前补充；选择「纯监管」或「带押过户」后需指定监管机构。"
-            />
+          <FormSection index={4} title="备注" hint="选填">
             <Field label="特殊情况备注" htmlFor="new-remark" description={`选填 · ${form.remark.length}/200`}>
               <Textarea id="new-remark" maxLength={200} rows={3} value={form.remark} onChange={(event) => update("remark", event.target.value)} placeholder="例如：客户希望周末签约，或需要提前准备特定材料。" />
             </Field>
@@ -417,7 +475,19 @@ export function NewOrderScreen({
           </div>
         </div>
 
-        <NewOrderAside form={form} storeName={store?.name ?? ""} salesName={salesName} />
+        <NewOrderAside
+          form={{
+            clientName: form.clientName,
+            contractAmount: form.contractAmount,
+            amount: form.amount,
+            loanMethod: form.loanMethod,
+            loanCount: form.loanCount,
+            intentBank: selectedBank?.short_name ?? "",
+            supervision: form.supervision,
+          }}
+          storeName={store?.name ?? ""}
+          salesName={selectedSales?.name ?? salesName}
+        />
       </div>
     </div>
   );

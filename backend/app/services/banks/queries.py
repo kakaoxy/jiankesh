@@ -12,6 +12,7 @@ from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVers
 from app.models.loan_officer import LoanOfficer
 from app.schemas.bank import (
     BankBranchRef,
+    BankOption,
     BankRef,
     BankResponse,
     BankRosterFilter,
@@ -29,6 +30,12 @@ from app.services.banks.common import (
     load_rate_tiers,
     policy_summary,
 )
+
+
+def list_bank_options(db: Session) -> list[BankOption]:
+    """启用中的合作银行下拉项，按创建顺序返回。"""
+    banks = db.scalars(select(Bank).where(Bank.status == "active").order_by(Bank.id)).all()
+    return [BankOption(id=bank.id, short_name=bank.short_name) for bank in banks]
 
 
 def _top_rates(

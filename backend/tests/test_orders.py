@@ -8,7 +8,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -31,6 +31,8 @@ from app.models import (
 ORIGIN = {"origin": settings.app_origin}
 LOGIN = "/api/v1/auth/login"
 ORDERS = "/api/v1/orders"
+BANK_OPTIONS = "/api/v1/banks/options"
+SALES_OPTIONS = f"{ORDERS}/sales-options"
 
 TODAY = date.today()
 
@@ -917,6 +919,120 @@ def test_dispatch_only_from_dispatch_stage(client, order_env):
     )
     assert repeat.status_code == 409
     assert repeat.json()["code"] == 40930
+
+
+def test_intention_bank_options_visible_to_sales(client, order_env):
+    """启用银行下拉对报单销售开放，只返回 id/简称且过滤停用银行。"""
+    db = order_env["db"]
+    branch = db.get(BankBranch, order_env["branch_id"])
+    assert branch is not None
+    active_bank = db.get(Bank, branch.bank_id)
+    assert active_bank is not None
+    suffix = uuid4().hex[:6]
+    disabled = Bank(name=f"停用银行{suffix}", short_name=f"停{suffix}", status="disabled")
+    db.add(disabled)
+    db.commit()
+
+    client.cookies.clear()
+    assert client.get(BANK_OPTIONS, headers=ORIGIN).status_code == 401
+
+    _login(client, "viewer", "Viewer@12345")
+    response = client.get(BANK_OPTIONS, headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    items = response.json()
+    assert {"id": active_bank.id, "short_name": active_bank.short_name} in items
+    assert all(item["id"] != disabled.id for item in items)
+    assert all(set(item) == {"id", "short_name"} for item in items)
+
+    db.execute(delete(RolePermission).where(RolePermission.role_id == 2))
+    db.commit()
+    _login(client, "viewer", "Viewer@12345")
+    assert client.get(BANK_OPTIONS, headers=ORIGIN).status_code == 403
+
+
+def test_sales_options_only_include_reporters(client, order_env):
+    """销售人候选只含在职且有报单权限的员工。"""
+    db = order_env["db"]
+    outsider = User(
+        id=90,
+        name="无报单权限",
+        account=f"noreport{uuid4().hex[:4]}",
+        phone=f"139{uuid4().int % 10**8:08d}",
+        password_hash="x",
+        department_id=1,
+        status="active",
+    )
+    db.add(outsider)
+    db.commit()
+
+    response = client.get(SALES_OPTIONS, headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    ids = {item["id"] for item in response.json()}
+    assert 1 in ids
+    assert 90 not in ids
+    assert all(set(item) == {"id", "name"} for item in response.json())
+
+    _login(client, "viewer", "Viewer@12345")
+    assert client.get(SALES_OPTIONS, headers=ORIGIN).status_code == 200
+
+    db.execute(delete(RolePermission).where(RolePermission.role_id == 2))
+    db.commit()
+    assert client.get(SALES_OPTIONS, headers=ORIGIN).status_code == 403
+
+
+def test_create_order_sales_id_and_bank_snapshot(client, order_env):
+    """销售人取所选员工 id；意向银行按 id 解析并写入名称/简称快照。"""
+    db = order_env["db"]
+    branch = db.get(BankBranch, order_env["branch_id"])
+    assert branch is not None
+    bank = db.get(Bank, branch.bank_id)
+    assert bank is not None
+    outsider = User(
+        id=91,
+        name="无权限员工",
+        account=f"nosales{uuid4().hex[:4]}",
+        phone=f"137{uuid4().int % 10**8:08d}",
+        password_hash="x",
+        department_id=1,
+        status="active",
+    )
+    db.add(outsider)
+    db.commit()
+
+    _login(client, "viewer", "Viewer@12345")
+    created = client.post(
+        ORDERS,
+        json=_order_payload(
+            sales_id=1,
+            intention_bank_id=bank.id,
+            intention_bank_name="伪造银行名称",
+            intention_bank_short="伪造简称",
+        ),
+        headers=ORIGIN,
+    )
+    assert created.status_code == 201, created.text
+    order = created.json()
+    assert order["sales_id"] == 1
+    assert order["sales_name"] == "陈知行"
+    assert order["intention_bank_id"] == bank.id
+    assert order["intention_bank_name"] == bank.name
+    assert order["intention_bank_short"] == bank.short_name
+
+    no_permission = client.post(ORDERS, json=_order_payload(sales_id=outsider.id), headers=ORIGIN)
+    assert no_permission.status_code == 422
+    assert no_permission.json()["code"] == 42231
+
+    outsider.status = "disabled"
+    db.commit()
+    inactive = client.post(ORDERS, json=_order_payload(sales_id=outsider.id), headers=ORIGIN)
+    assert inactive.status_code == 422
+    assert inactive.json()["code"] == 42230
+
+    missing_bank = client.post(
+        ORDERS, json=_order_payload(intention_bank_id=99999999), headers=ORIGIN
+    )
+    assert missing_bank.status_code == 404
+    assert missing_bank.json()["code"] == 40423
 
 
 def test_create_order_accepts_supervision(client, order_env):

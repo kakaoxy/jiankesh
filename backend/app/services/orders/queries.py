@@ -7,7 +7,15 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import MerchantAgent, MortgageOrder, OrderAttachment
+from app.models import (
+    MerchantAgent,
+    MortgageOrder,
+    OrderAttachment,
+    Role,
+    RolePermission,
+    User,
+    UserRole,
+)
 from app.schemas.order import (
     TAB_STAGE,
     OrderFilter,
@@ -67,6 +75,23 @@ def _conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: bool)
     if sales_view:
         conditions.append(MortgageOrder.sales_id == current.id)
     return conditions
+
+
+def list_sales_options(db: Session) -> list[OrderOption]:
+    """报单销售人候选：在职且具备报单权限的员工，按姓名排序。"""
+    rows = db.execute(
+        select(User.id, User.name)
+        .join(UserRole, UserRole.user_id == User.id)
+        .join(Role, Role.id == UserRole.role_id)
+        .join(RolePermission, RolePermission.role_id == Role.id)
+        .where(
+            User.status == "active",
+            RolePermission.permission_key == "order.appointment.create",
+        )
+        .distinct()
+        .order_by(User.name, User.id)
+    ).all()
+    return [OrderOption(id=user_id, name=name) for user_id, name in rows]
 
 
 def list_orders(db: Session, current: CurrentUser, filters: OrderFilter) -> OrderListResponse:

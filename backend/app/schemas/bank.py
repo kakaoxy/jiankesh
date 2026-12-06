@@ -139,6 +139,13 @@ class BankRef(BaseModel):
     status: BankStatus
 
 
+class BankOption(BaseModel):
+    """报单/筛选用的银行下拉项：只暴露 id 与销售端可见简称。"""
+
+    id: int
+    short_name: str
+
+
 class BankResponse(BaseModel):
     id: int
     name: str

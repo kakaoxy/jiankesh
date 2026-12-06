@@ -11,6 +11,7 @@ from app.api.deps import CurrentUserDep, require_all_permissions, require_permis
 from app.core.db import get_db
 from app.schemas.bank import (
     BankCreate,
+    BankOption,
     BankPolicyListResponse,
     BankResponse,
     BankRosterFilter,
@@ -31,6 +32,7 @@ DbDep = Annotated[Session, Depends(get_db)]
 
 # 查看名册/详情/政策与解析按 §8.2 需同时具备两个权限键。
 VIEW = [Depends(require_all_permissions("bank.branch.view", "bank.policy.view"))]
+OPTIONS_VIEW = [Depends(require_permission("order.appointment.create", "bank.branch.view"))]
 POLICY_VIEW = [Depends(require_all_permissions("bank.branch.view", "bank.policy.view"))]
 BRANCH_CREATE = [Depends(require_permission("bank.branch.create"))]
 BRANCH_UPDATE = [Depends(require_permission("bank.branch.update"))]
@@ -46,6 +48,12 @@ def get_roster(
 ) -> BankRosterResponse:
     filters = BankRosterFilter(q=q, bank_id=bank_id, staff=staff)
     return bank_service.list_roster(db, filters)
+
+
+@router.get("/banks/options", response_model=list[BankOption], dependencies=OPTIONS_VIEW)
+def get_bank_options(db: DbDep) -> list[BankOption]:
+    """报单/筛选用的启用银行下拉项；必须注册在 `/{bank_id}` 之前。"""
+    return bank_service.list_bank_options(db)
 
 
 @router.post(
