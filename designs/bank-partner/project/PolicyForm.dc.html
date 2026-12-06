@@ -27,13 +27,16 @@
   .drawer-body{flex:1;overflow-y:auto;padding:18px 24px 22px}
   .drawer-body::-webkit-scrollbar{width:8px}
   .drawer-body::-webkit-scrollbar-thumb{background:#e3e0dd;border-radius:9999px}
+  .seg{flex:1;height:30px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;color:#5a534b;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  .seg:hover{border-color:#d1d5dc;background:#fcfaf7}
+  .seg.on{border-color:#f5b5b5;background:#fff1f1;color:#990000}
   :focus-visible{outline:2px solid #a30000;outline-offset:2px}
 </style>
 </helmet>
-<div style="position:relative;width:100%;min-height:1040px;overflow:hidden;background:#fcfaf7;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+<div style="position:relative;width:100%;min-height:1280px;overflow:hidden;background:#fcfaf7;font-family:ui-sans-serif,system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
 
   <div inert aria-hidden="true" style="position:absolute;inset:0">
-    <dc-import name="Main" hint-size="100%,1040px"></dc-import>
+    <dc-import name="Main" hint-size="100%,1280px"></dc-import>
   </div>
 
   <div style="position:absolute;inset:0;background:rgba(20,16,12,.46);backdrop-filter:blur(2px)"></div>
@@ -63,7 +66,7 @@
       <div style="display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1px solid #f5b5b5;border-radius:9px;background:#fff8f8;margin-bottom:12px">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#990000" stroke-width="1.8" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M12 11v5"/></svg>
         <div style="font-size:10px;line-height:1.65;color:#5a534b">
-          <b style="color:#8f0000;font-weight:700">更新政策 = 发布新版 V4</b>：V4 自 2026-12-01 生效，现行 V3 于 11-30 停止并留档只读。订单按签单确认日落在哪一版，就用哪一版结算。
+          <b style="color:#8f0000;font-weight:700">更新政策 = 发布新版 V4</b>：V4 自 2026-12-01 生效，现行 V3 于 11-30 停止并留档只读。订单按签单确认日落在哪一版，就用哪一版结算；员工端返点算销售返佣，公司端结算与阶段/特别政策供财务结算费用。
         </div>
       </div>
 
@@ -85,59 +88,135 @@
           <h2 id="sec-rate" style="margin:0;font-size:12.5px;font-weight:700">返点（千分之）</h2>
           <span style="font-size:9.5px;color:#9b948c">无此项留空，名册显示「—」</span>
         </div>
-        <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
-          <div>
-            <label class="lbl" for="pub">对公</label>
-            <div style="position:relative">
-              <input id="pub" class="fld" type="text" inputmode="decimal" value="{{ pub }}" onInput="{{ onPub }}" placeholder="如 6.3" style="padding-right:28px;font-variant-numeric:tabular-nums">
-              <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+        <div style="margin-left:28px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:7px">
+            <span style="width:3px;height:10px;border-radius:2px;background:#cc0000;flex:none"></span>
+            <span style="font-size:10px;font-weight:700;color:#5a534b;letter-spacing:.04em">员工端 · 给销售</span>
+            <span style="font-size:9px;color:#9b948c">订单返佣按此口径计算</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <div>
+              <label class="lbl" for="pub">对公</label>
+              <div style="position:relative">
+                <input id="pub" class="fld" type="text" inputmode="decimal" value="{{ pub }}" onInput="{{ onPub }}" placeholder="如 6.3" style="padding-right:28px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="pri">对私</label>
+              <div style="position:relative">
+                <input id="pri" class="fld" type="text" inputmode="decimal" value="{{ pri }}" onInput="{{ onPri }}" placeholder="如 7.5" style="padding-right:28px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="sub">对公补贴</label>
+              <div style="position:relative">
+                <input id="sub" class="fld" type="text" inputmode="decimal" value="{{ sub }}" onInput="{{ onSub }}" placeholder="如 1" style="padding-right:28px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+              </div>
             </div>
           </div>
-          <div>
-            <label class="lbl" for="pri">对私</label>
-            <div style="position:relative">
-              <input id="pri" class="fld" type="text" inputmode="decimal" value="{{ pri }}" onInput="{{ onPri }}" placeholder="如 7.5" style="padding-right:28px;font-variant-numeric:tabular-nums">
-              <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
-            </div>
+
+          <div style="display:flex;align-items:center;gap:6px;margin:13px 0 7px">
+            <span style="width:3px;height:10px;border-radius:2px;background:#016630;flex:none"></span>
+            <span style="font-size:10px;font-weight:700;color:#5a534b;letter-spacing:.04em">公司端 · 银行结算给公司</span>
+            <span style="font-size:9px;color:#9b948c">与员工端独立，可留空；分档时落到档位行</span>
           </div>
-          <div>
-            <label class="lbl" for="sub">对公补贴</label>
-            <div style="position:relative">
-              <input id="sub" class="fld" type="text" inputmode="decimal" value="{{ sub }}" onInput="{{ onSub }}" placeholder="如 1" style="padding-right:28px;font-variant-numeric:tabular-nums">
-              <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <div>
+              <label class="lbl" for="cpub">对公</label>
+              <div style="position:relative">
+                <input id="cpub" class="fld" type="text" inputmode="decimal" value="{{ cpub }}" onInput="{{ onCpub }}" placeholder="如 6.5" style="padding-right:28px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="cpri">对私</label>
+              <div style="position:relative">
+                <input id="cpri" class="fld" type="text" inputmode="decimal" value="{{ cpri }}" onInput="{{ onCpri }}" placeholder="如 0.8" style="padding-right:28px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="csub">对公补贴</label>
+              <div style="position:relative">
+                <input id="csub" class="fld" type="text" inputmode="decimal" value="{{ csub }}" onInput="{{ onCsub }}" placeholder="如 0.8" style="padding-right:28px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">‰</span>
+              </div>
             </div>
           </div>
         </div>
-        <div style="margin:10px 0 0 28px;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;background:#f3f4f6">
+        <div style="margin:10px 0 0 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:7px;background:#f3f4f6">
           <span style="font-size:9.5px;color:#797067;flex:none">名册预览</span>
-          <span style="font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums">对公 {{ previewPub }}<span style="color:#c4beb7;margin:0 4px">/</span>对私 {{ previewPri }}<span style="color:#c4beb7;margin:0 4px">/</span>补贴 {{ previewSub }}</span>
+          <span style="font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums">员工 对公 {{ previewPub }}<span style="color:#c4beb7;margin:0 4px">/</span>对私 {{ previewPri }}<span style="color:#c4beb7;margin:0 4px">/</span>补贴 {{ previewSub }}</span>
+          <span style="color:#d1d5dc">｜</span>
+          <span style="font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;color:#016630">公司 {{ previewCpub }}<span style="margin:0 4px">/</span>{{ previewCpri }}<span style="margin:0 4px">/</span>{{ previewCsub }}</span>
           <span style="margin-left:auto;font-size:9px;color:#9b948c">保留 1 位小数</span>
         </div>
       </section>
 
-      <section class="sec" aria-labelledby="sec-bonus">
+      <section class="sec" aria-labelledby="sec-stage">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span class="sec-num">02</span>
-          <h2 id="sec-bonus" style="margin:0;font-size:12.5px;font-weight:700">奖励政策</h2>
-          <span style="font-size:9.5px;color:#9b948c">写清金额与适用口径，无则留空</span>
+          <h2 id="sec-stage" style="margin:0;font-size:12.5px;font-weight:700">阶段性政策</h2>
+          <span style="font-size:9.5px;color:#9b948c">跟单人签单确认时勾选，写入订单快照</span>
         </div>
-        <div style="margin-left:28px;display:flex;flex-direction:column;gap:10px">
-          <div>
-            <label class="lbl" for="stage">阶段性奖励</label>
-            <textarea id="stage" class="fld" rows="2" style="height:54px;padding:8px 10px;resize:vertical;line-height:1.6;font-size:11px" placeholder="如：三季度房东开卡奖励 500 元/单">三季度房东开卡奖励 500 元/单</textarea>
-            <div style="font-size:9px;color:#9b948c;margin-top:3px">按单 / 按户 / 按笔写明，避免与补贴混淆</div>
+        <div style="margin-left:28px">
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <button type="button" class="{{ stageAmountClass }}" onClick="{{ onStageAmount }}">按金额</button>
+            <button type="button" class="{{ stageRatioClass }}" onClick="{{ onStageRatio }}">按比例</button>
+            <span style="margin-left:auto;font-size:9px;color:#9b948c;align-self:center">二选一</span>
           </div>
-          <div>
-            <label class="lbl" for="opening">开门红特别奖励政策</label>
-            <textarea id="opening" class="fld" rows="2" style="height:54px;padding:8px 10px;resize:vertical;line-height:1.6;font-size:11px" placeholder="如：元旦后放款，对公补贴万 7">元旦后放款，对公补贴万 7</textarea>
-            <div style="font-size:9px;color:#9b948c;margin-top:3px">涉及放款时点的，注明「元旦前 / 后」等口径</div>
+          <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px">
+            <div>
+              <label class="lbl" for="stage-value">{{ stageValueLabel }}</label>
+              <div style="position:relative">
+                <input id="stage-value" class="fld" type="text" inputmode="decimal" value="{{ stageValue }}" onInput="{{ onStageValue }}" placeholder="{{ stagePlaceholder }}" style="padding-right:38px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">{{ stageUnit }}</span>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="stage-note">政策说明</label>
+              <input id="stage-note" class="fld" type="text" value="{{ stageNote }}" onInput="{{ onStageNote }}" placeholder="如：对公开卡且房东本人办理">
+            </div>
           </div>
+          <div style="font-size:9px;color:#9b948c;margin-top:5px;line-height:1.6">勾选后写入订单政策快照，财务按勾选项结算费用；未配置则签单确认不可勾选</div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="sec-special">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span class="sec-num">03</span>
+          <h2 id="sec-special" style="margin:0;font-size:12.5px;font-weight:700">特别政策</h2>
+          <span style="font-size:9.5px;color:#9b948c">原「开门红特别奖励」，统一为特别政策</span>
+        </div>
+        <div style="margin-left:28px">
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <button type="button" class="{{ specialAmountClass }}" onClick="{{ onSpecialAmount }}">按金额</button>
+            <button type="button" class="{{ specialRatioClass }}" onClick="{{ onSpecialRatio }}">按比例</button>
+            <span style="margin-left:auto;font-size:9px;color:#9b948c;align-self:center">二选一</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px">
+            <div>
+              <label class="lbl" for="special-value">{{ specialValueLabel }}</label>
+              <div style="position:relative">
+                <input id="special-value" class="fld" type="text" inputmode="decimal" value="{{ specialValue }}" onInput="{{ onSpecialValue }}" placeholder="{{ specialPlaceholder }}" style="padding-right:38px;font-variant-numeric:tabular-nums">
+                <span style="position:absolute;right:10px;top:9px;font-size:10px;color:#9b948c">{{ specialUnit }}</span>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="special-note">政策说明</label>
+              <input id="special-note" class="fld" type="text" value="{{ specialNote }}" onInput="{{ onSpecialNote }}" placeholder="如：元旦后放款，对公补贴万 7">
+            </div>
+          </div>
+          <div style="font-size:9px;color:#9b948c;margin-top:5px;line-height:1.6">比例基数为贷款金额（‰）；与阶段性政策相互独立，可同时勾选</div>
         </div>
       </section>
 
       <section class="sec" aria-labelledby="sec-time">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-          <span class="sec-num">03</span>
+          <span class="sec-num">04</span>
           <h2 id="sec-time" style="margin:0;font-size:12.5px;font-weight:700">生效时间与变更说明</h2>
         </div>
         <div style="margin-left:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -148,21 +227,21 @@
           </div>
           <div>
             <label class="lbl" for="note">变更说明</label>
-            <input id="note" class="fld" type="text" placeholder="如：仅限对公业务 / 需随申办受理" value="对公补贴与开门红奖励可叠加">
+            <input id="note" class="fld" type="text" placeholder="如：仅限对公业务 / 需随申办受理" value="阶段/特别政策按勾选结算；公司结算返点按月对账">
           </div>
         </div>
       </section>
 
       <section class="sec" aria-labelledby="sec-log">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <span class="sec-num">04</span>
+          <span class="sec-num">05</span>
           <h2 id="sec-log" style="margin:0;font-size:12.5px;font-weight:700">历史版本</h2>
           <a href="PolicyHistory.dc.html" style="margin-left:auto;font-size:9.5px;font-weight:600;color:#990000;text-decoration:none">全部版本平铺 →</a>
         </div>
         <div style="margin-left:28px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px solid #f7f4f1;font-size:10px">
             <span style="color:#8f0000;font-weight:600;font-variant-numeric:tabular-nums;flex:none">V3</span>
-            <span style="color:#423d38;min-width:0;flex:1">2026-01-01 至 11-30 · 对公 6.0‰ · 开卡 300</span>
+            <span style="color:#423d38;min-width:0;flex:1">2026-01-01 至 11-30 · 对公 6.0‰ · 阶段 300 元/单</span>
             <span style="color:#9b948c;flex:none">已停止</span>
           </div>
           <div style="display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px solid #f7f4f1;font-size:10px">
@@ -191,11 +270,16 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { pub: '6.3', pri: '', sub: '1' };
+    this.state = {
+      pub: '6.3', pri: '', sub: '1',
+      cpub: '6.5', cpri: '', csub: '0.8',
+      stageMode: 'amount', stageValue: '500', stageNote: '对公开卡且房东本人办理',
+      specialMode: 'ratio', specialValue: '0.7', specialNote: '元旦后放款，对公补贴万 7'
+    };
   }
   renderVals() {
     const self = this;
@@ -206,16 +290,38 @@ class Component extends DCLogic {
       const n = Number(t);
       return isNaN(n) ? t : n.toFixed(1) + '‰';
     }
+    function seg(active) { return active ? 'seg on' : 'seg'; }
     return {
-      pub: st.pub,
-      pri: st.pri,
-      sub: st.sub,
-      previewPub: fmt(st.pub),
-      previewPri: fmt(st.pri),
-      previewSub: fmt(st.sub),
+      pub: st.pub, pri: st.pri, sub: st.sub,
+      cpub: st.cpub, cpri: st.cpri, csub: st.csub,
+      previewPub: fmt(st.pub), previewPri: fmt(st.pri), previewSub: fmt(st.sub),
+      previewCpub: fmt(st.cpub), previewCpri: fmt(st.cpri), previewCsub: fmt(st.csub),
+      stageMode: st.stageMode, stageValue: st.stageValue, stageNote: st.stageNote,
+      specialMode: st.specialMode, specialValue: st.specialValue, specialNote: st.specialNote,
+      stageAmountClass: seg(st.stageMode === 'amount'),
+      stageRatioClass: seg(st.stageMode === 'ratio'),
+      specialAmountClass: seg(st.specialMode === 'amount'),
+      specialRatioClass: seg(st.specialMode === 'ratio'),
+      stageValueLabel: st.stageMode === 'amount' ? '金额' : '比例',
+      stageUnit: st.stageMode === 'amount' ? '元/单' : '‰',
+      stagePlaceholder: st.stageMode === 'amount' ? '如 500' : '如 0.7',
+      specialValueLabel: st.specialMode === 'amount' ? '金额' : '比例',
+      specialUnit: st.specialMode === 'amount' ? '元/单' : '‰',
+      specialPlaceholder: st.specialMode === 'amount' ? '如 500' : '如 0.7',
       onPub: function (e) { self.setState({ pub: e.target.value }); },
       onPri: function (e) { self.setState({ pri: e.target.value }); },
-      onSub: function (e) { self.setState({ sub: e.target.value }); }
+      onSub: function (e) { self.setState({ sub: e.target.value }); },
+      onCpub: function (e) { self.setState({ cpub: e.target.value }); },
+      onCpri: function (e) { self.setState({ cpri: e.target.value }); },
+      onCsub: function (e) { self.setState({ csub: e.target.value }); },
+      onStageAmount: function () { self.setState({ stageMode: 'amount' }); },
+      onStageRatio: function () { self.setState({ stageMode: 'ratio' }); },
+      onSpecialAmount: function () { self.setState({ specialMode: 'amount' }); },
+      onSpecialRatio: function () { self.setState({ specialMode: 'ratio' }); },
+      onStageValue: function (e) { self.setState({ stageValue: e.target.value }); },
+      onStageNote: function (e) { self.setState({ stageNote: e.target.value }); },
+      onSpecialValue: function (e) { self.setState({ specialValue: e.target.value }); },
+      onSpecialNote: function (e) { self.setState({ specialNote: e.target.value }); }
     };
   }
 }

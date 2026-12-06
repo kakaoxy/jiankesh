@@ -44,7 +44,7 @@
 
   <aside style="width:256px;flex:none;background:rgba(23,18,16,.93);backdrop-filter:blur(10px);color:#fff;padding:18px 14px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto" aria-label="主导航">
     <div style="display:flex;align-items:center;gap:9px;padding:0 6px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
-      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" width="34" height="34" alt="间客权证" style="border-radius:9px;background:#fff;padding:3px;display:block">
+      <svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="间客权证" style="border-radius:9px;background:#fff;display:block"><rect width="34" height="34" rx="9" fill="#cc0000"/><text x="17" y="23.5" text-anchor="middle" font-family="PingFang SC,Noto Sans SC,sans-serif" font-size="17" font-weight="700" fill="#fff">间</text></svg>
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.2">间客权证</div>
         <div style="font-size:9.5px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:.04em">房屋交易按揭订单管理</div>
@@ -122,7 +122,7 @@
         <div style="min-width:0">
           <div style="font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#990000">POLICY VERSIONS</div>
           <h1 style="margin:6px 0 0;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em">政策版本：一版一屏</h1>
-          <p style="margin:6px 0 0;font-size:12px;line-height:1.7;color:#797067;max-width:760px">每次<b style="color:#423d38;font-weight:600">更新政策</b>会发布一版完整口径，旧版同日停止、留档只读。每列就是一个时期的全部政策，不再分散在变更记录里。</p>
+          <p style="margin:6px 0 0;font-size:12px;line-height:1.7;color:#797067;max-width:760px">每次<b style="color:#423d38;font-weight:600">更新政策</b>会发布一版完整口径（员工返点 + 公司结算 + 阶段/特别政策），旧版同日停止、留档只读。每列就是一个时期的全部政策，不再分散在变更记录里。</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding-top:16px">
           <a class="btn-ghost" href="Main.dc.html">返回合作银行</a>
@@ -189,7 +189,7 @@
             </div>
           </sc-for>
 
-          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
             <div class="vrow" style="grid-column:1 / -1;grid-template-columns:{{ cols }}">
               <div class="vlabel">{{ r.label }}</div>
               <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4">
@@ -230,8 +230,8 @@
             </div>
             <div style="border:1px solid #f0ebe6;border-radius:8px;padding:9px 10px;background:#fff">
               <div style="font-size:8.5px;font-weight:700;letter-spacing:.1em;color:#990000">B · 更新</div>
-              <div style="font-size:11.5px;font-weight:700;margin-top:4px">填 6.3‰ + 新奖励</div>
-              <div style="font-size:9px;color:#797067;margin-top:3px;line-height:1.5">选生效日 12-01<br>写变更说明后发布</div>
+              <div style="font-size:11.5px;font-weight:700;margin-top:4px">填 6.3‰ + 阶段/特别政策</div>
+              <div style="font-size:9px;color:#797067;margin-top:3px;line-height:1.5">选生效日 12-01<br>补公司结算口径后发布</div>
             </div>
             <div style="border:1px solid #e8f5ec;border-radius:8px;padding:9px 10px;background:#f4fbf6">
               <div style="font-size:8.5px;font-weight:700;letter-spacing:.1em;color:#016630">C · 结果</div>
@@ -247,6 +247,7 @@
           </div>
           <ul style="margin:0;padding-left:15px;font-size:10px;line-height:1.75;color:#5a534b">
             <li>订单签单确认日落在哪一版，就按哪一版结算。</li>
+            <li>阶段/特别政策按签单确认勾选结算；公司结算返点与员工端分别入账。</li>
             <li>已生成结算单的订单不因后续更新而改算。</li>
             <li>查询日早于首版 → 显示“建档前，无适用口径”。</li>
             <li>跨年订单回看：选银行机构 + 填签单日，直接高亮对应版本列。</li>
@@ -257,7 +258,7 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -269,24 +270,24 @@ class Component extends DCLogic {
       '中信银行|总行': {
         label: '中信银行 · 总行',
         versions: [
-          { no: 'V1', start: '2025-03-18', end: '2025-05-31', pubRate: 5.5, priRate: null, subRate: null, stage: '', open: '', orders: 12, pub: '林晚晴 · 2025-03-18' },
-          { no: 'V2', start: '2025-06-01', end: '2025-12-31', pubRate: 5.8, priRate: null, subRate: 0.8, stage: '', open: '', orders: 88, pub: '林晚晴 · 2025-06-01' },
-          { no: 'V3', start: '2026-01-01', end: '2026-11-30', pubRate: 6.0, priRate: null, subRate: 1, stage: '开卡奖励 300 元/单', open: '', orders: 142, pub: '沈嘉禾 · 2026-01-01' },
-          { no: 'V4', start: '2026-12-01', end: null, pubRate: 6.3, priRate: null, subRate: 1, stage: '开卡奖励 500 元/单', open: '元旦后放款，对公补贴万 7', orders: 14, pub: '林晚晴 · 11-28 09:10' }
+          { no: 'V1', start: '2025-03-18', end: '2025-05-31', pubRate: 5.5, priRate: null, subRate: null, company: { pub: null, pri: null, sub: null }, stage: null, special: null, orders: 12, pub: '林晚晴 · 2025-03-18' },
+          { no: 'V2', start: '2025-06-01', end: '2025-12-31', pubRate: 5.8, priRate: null, subRate: 0.8, company: { pub: 6.2, pri: null, sub: 0.8 }, stage: null, special: null, orders: 88, pub: '林晚晴 · 2025-06-01' },
+          { no: 'V3', start: '2026-01-01', end: '2026-11-30', pubRate: 6.0, priRate: null, subRate: 1, company: { pub: 6.4, pri: null, sub: 0.8 }, stage: { mode: 'amount', value: 300, note: '对公开卡' }, special: null, orders: 142, pub: '沈嘉禾 · 2026-01-01' },
+          { no: 'V4', start: '2026-12-01', end: null, pubRate: 6.3, priRate: null, subRate: 1, company: { pub: 6.5, pri: null, sub: 0.8 }, stage: { mode: 'amount', value: 500, note: '对公开卡且房东本人办理' }, special: { mode: 'ratio', value: 0.7, note: '元旦后放款，对公补贴万 7' }, orders: 14, pub: '林晚晴 · 11-28 09:10' }
         ]
       },
       '兴业银行|静安': {
         label: '兴业银行 · 静安',
         versions: [
-          { no: 'V1', start: '2025-09-01', end: '2026-06-30', pubRate: null, priRate: 7.0, subRate: null, stage: '', open: '', orders: 46, pub: '陈知行 · 2025-09-01' },
-          { no: 'V2', start: '2026-07-01', end: '2026-11-30', pubRate: null, priRate: 7.2, subRate: null, stage: '', open: '', orders: 31, pub: '陈知行 · 2026-07-01' },
-          { no: 'V3', start: '2026-12-01', end: null, pubRate: null, priRate: 7.5, subRate: null, stage: '元旦后放款，元旦前无费用', open: '', orders: 0, pub: '陈知行 · 11-28 09:20' }
+          { no: 'V1', start: '2025-09-01', end: '2026-06-30', pubRate: null, priRate: 7.0, subRate: null, company: { pub: null, pri: 7.0, sub: null }, stage: null, special: null, orders: 46, pub: '陈知行 · 2025-09-01' },
+          { no: 'V2', start: '2026-07-01', end: '2026-11-30', pubRate: null, priRate: 7.2, subRate: null, company: { pub: null, pri: 7.1, sub: null }, stage: null, special: null, orders: 31, pub: '陈知行 · 2026-07-01' },
+          { no: 'V3', start: '2026-12-01', end: null, pubRate: null, priRate: 7.5, subRate: null, company: { pub: null, pri: 7.3, sub: null }, stage: null, special: { mode: 'ratio', value: 0.5, note: '元旦后放款，元旦前无费用' }, orders: 0, pub: '陈知行 · 11-28 09:20' }
         ]
       },
       '光大银行|宝山': {
         label: '光大银行 · 宝山',
         versions: [
-          { no: 'V1', start: '2026-10-01', end: null, pubRate: null, priRate: null, subRate: null, stage: '公积金 50 万以上，且随申办受理，奖励 2400 元/单', open: '', orders: 5, pub: '林晚晴 · 2026-10-08' }
+          { no: 'V1', start: '2026-10-01', end: null, pubRate: null, priRate: null, subRate: null, company: { pub: null, pri: null, sub: null }, stage: { mode: 'amount', value: 2400, note: '公积金 50 万以上，且随申办受理' }, special: null, orders: 5, pub: '林晚晴 · 2026-10-08' }
         ]
       }
     };
@@ -304,6 +305,21 @@ class Component extends DCLogic {
     vs.forEach(function (v, i) { nextOf[v.no] = vs[i + 1] ? vs[i + 1].no : null; });
 
     function rate(v) { return v == null ? '—' : v.toFixed(1) + '‰'; }
+    function policyOf(p) {
+      if (!p) return null;
+      return p.mode === 'amount'
+        ? { text: '按金额 ' + p.value + ' 元/单', note: p.note || '' }
+        : { text: '按比例 ' + p.value + '‰', note: p.note || '' };
+    }
+    function policyCell(p) {
+      const x = policyOf(p);
+      if (!x) return cell('—', { small: true, muted: true, color: '#c4beb7' });
+      return cell(x.text, { small: true, color: '#423d38', sub: x.note });
+    }
+    function companyCell(v, field) {
+      const x = v.company ? v.company[field] : null;
+      return cell(rate(x), { small: true, color: x == null ? '#c4beb7' : '#016630', muted: x == null });
+    }
     function days(v) {
       const a = Date.parse(v.start + 'T00:00:00Z');
       const b = v.end ? Date.parse(v.end + 'T00:00:00Z') : Date.parse('2026-12-04T00:00:00Z');
@@ -345,8 +361,11 @@ class Component extends DCLogic {
       { label: '对公返点', fn: function (v) { return cell(rate(v.pubRate), { big: true, color: v.pubRate == null ? '#c4beb7' : '#8f0000' }); } },
       { label: '对私返点', fn: function (v) { return cell(rate(v.priRate), { big: true, color: v.priRate == null ? '#c4beb7' : '#8f0000' }); } },
       { label: '对公补贴', fn: function (v) { return cell(rate(v.subRate), { big: true, color: v.subRate == null ? '#c4beb7' : '#8f0000' }); } },
-      { label: '阶段性奖励', fn: function (v) { return cell(v.stage || '—', { small: true, muted: !v.stage, color: v.stage ? '#423d38' : '#c4beb7' }); } },
-      { label: '开门红奖励', fn: function (v) { return cell(v.open || '—', { small: true, muted: !v.open, color: v.open ? '#423d38' : '#c4beb7' }); } },
+      { label: '公司 · 对公', fn: function (v) { return companyCell(v, 'pub'); } },
+      { label: '公司 · 对私', fn: function (v) { return companyCell(v, 'pri'); } },
+      { label: '公司 · 补贴', fn: function (v) { return companyCell(v, 'sub'); } },
+      { label: '阶段性政策', fn: function (v) { return policyCell(v.stage); } },
+      { label: '特别政策', fn: function (v) { return policyCell(v.special); } },
       { label: '执行时间', fn: function (v) { return cell(v.start + (v.end ? ' → ' + v.end : ' 起'), { small: true, color: '#5a534b' }); } },
       { label: '本版状态', fn: function (v) { return v.end
           ? cell('已停止', { small: true, color: '#54606e', sub: v.end + ' 停止 · ' + (nextOf[v.no] || '后续版本') + ' 生效' })
@@ -379,7 +398,9 @@ class Component extends DCLogic {
       rows: rows,
       matchText: beforeFirst ? '建档前，无适用口径' : (matched ? (matched.no + ' · ' + (matched.end ? '历史版本' : '现行版本')) : '无匹配版本'),
       matchSub: beforeFirst ? '该日期早于 ' + vs[0].start + ' 建档'
-        : (matched ? (matched.end ? ('对公 ' + rate(matched.pubRate) + ' · 对私 ' + rate(matched.priRate) + ' · 该版已于 ' + matched.end + ' 停止') : ('对公 ' + rate(matched.pubRate) + ' · 对私 ' + rate(matched.priRate) + ' · 现行有效'))
+        : (matched ? (matched.end
+          ? ('对公 ' + rate(matched.pubRate) + ' · 公司 ' + rate(matched.company ? matched.company.pub : null) + ' · 该版已于 ' + matched.end + ' 停止')
+          : ('对公 ' + rate(matched.pubRate) + ' · 公司 ' + rate(matched.company ? matched.company.pub : null) + ' · 现行有效'))
           : '请核对日期'),
       matchColor: beforeFirst ? '#797067' : (matched ? (matched.end ? '#8f0000' : '#016630') : '#797067'),
       onEntity: function (e) { self.setState({ entity: e.target.value }); },

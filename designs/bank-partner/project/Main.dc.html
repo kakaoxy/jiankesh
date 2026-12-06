@@ -43,7 +43,7 @@
 
   <aside style="width:256px;flex:none;background:rgba(23,18,16,.93);backdrop-filter:blur(10px);color:#fff;padding:18px 14px 14px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto" aria-label="主导航">
     <div style="display:flex;align-items:center;gap:9px;padding:0 6px 16px;border-bottom:1px solid rgba(255,255,255,.08)">
-      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" width="34" height="34" alt="间客权证" style="border-radius:9px;background:#fff;padding:3px;display:block">
+      <svg width="34" height="34" viewBox="0 0 34 34" role="img" aria-label="间客权证" style="border-radius:9px;background:#fff;display:block"><rect width="34" height="34" rx="9" fill="#cc0000"/><text x="17" y="23.5" text-anchor="middle" font-family="PingFang SC,Noto Sans SC,sans-serif" font-size="17" font-weight="700" fill="#fff">间</text></svg>
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.2">间客权证</div>
         <div style="font-size:9.5px;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:.04em">房屋交易按揭订单管理</div>
@@ -115,7 +115,7 @@
         <div style="min-width:0">
           <div style="font-size:9.5px;font-weight:700;letter-spacing:.18em;color:#990000">PARTNER BANKS</div>
           <h1 style="margin:6px 0 0;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em">合作银行</h1>
-          <p style="margin:6px 0 0;font-size:12px;line-height:1.7;color:#797067;max-width:700px">一行一家机构，对公、对私、对公补贴返点与奖励直接可见；点开机构维护信贷员与政策口径。</p>
+          <p style="margin:6px 0 0;font-size:12px;line-height:1.7;color:#797067;max-width:700px">一行一家机构，员工返点、公司结算与阶段/特别政策直接可见；点开机构维护信贷员与政策口径。</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;padding-top:16px;flex-wrap:wrap;justify-content:flex-end">
           <a class="btn-ghost" href="Officers.dc.html">
@@ -195,31 +195,32 @@
             <h2 id="list-title" style="margin:0;font-size:13px;font-weight:700">机构名册</h2>
             <span style="font-size:10px;font-weight:600;color:#797067;background:#f3f4f6;border-radius:9999px;padding:1px 7px;font-variant-numeric:tabular-nums">{{ total }}</span>
             <span style="font-size:10px;color:#9b948c">{{ filterText }}</span>
-            <span style="margin-left:auto;font-size:10px;color:#9b948c">返点单位 ‰ · 奖励单位 元</span>
+            <span style="margin-left:auto;font-size:10px;color:#9b948c">返点单位 ‰ · 政策按金额（元/单）或比例（‰）</span>
           </div>
 
           <div style="padding:9px 16px;border-bottom:1px solid #edebe9;display:flex;align-items:center;gap:8px">
             <div style="position:relative;width:240px">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9b948c" stroke-width="1.8" style="position:absolute;left:9px;top:7px" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>
-              <input type="search" placeholder="银行 / 机构 / 奖励关键词" aria-label="搜索机构" onInput="{{ onSearch }}" style="width:100%;height:30px;padding:0 9px 0 28px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;font-size:11px;color:#423d38;outline:none;box-sizing:border-box">
+              <input type="search" placeholder="银行 / 机构 / 政策关键词" aria-label="搜索机构" onInput="{{ onSearch }}" style="width:100%;height:30px;padding:0 9px 0 28px;border:1px solid #e3e0dd;border-radius:7px;background:#fff;font-size:11px;color:#423d38;outline:none;box-sizing:border-box">
             </div>
             <span style="font-size:9.5px;color:#797067">「—」表示该机构未提供该口径</span>
             <span style="margin-left:auto;font-size:9.5px;color:#797067">最近核对 12-04</span>
           </div>
 
-          <div style="display:grid;grid-template-columns:minmax(120px,1.15fr) 44px 44px 44px minmax(190px,1.55fr) 44px 84px 92px;column-gap:8px;align-items:center;height:34px;padding:0 16px;background:rgba(204,0,0,.05);border-bottom:1px solid #f0d6d6;font-size:9px;font-weight:600;color:#990000">
+          <div style="display:grid;grid-template-columns:minmax(120px,1.15fr) 44px 44px 44px 104px minmax(180px,1.45fr) 44px 84px 92px;column-gap:8px;align-items:center;height:34px;padding:0 16px;background:rgba(204,0,0,.05);border-bottom:1px solid #f0d6d6;font-size:9px;font-weight:600;color:#990000">
             <span>银行 · 机构</span>
             <span style="text-align:right">对公 ‰</span>
             <span style="text-align:right">对私 ‰</span>
             <span style="text-align:right">补贴 ‰</span>
-            <span style="padding-left:6px">阶段 / 开门红奖励</span>
+            <span style="text-align:right;color:#016630">公司结算</span>
+            <span style="padding-left:6px">阶段 / 特别政策</span>
             <span style="text-align:center">在职</span>
             <span>执行时间</span>
             <span style="text-align:right">操作</span>
           </div>
 
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
-            <div class="row" style="display:grid;grid-template-columns:minmax(120px,1.15fr) 44px 44px 44px minmax(190px,1.55fr) 44px 84px 92px;column-gap:8px;align-items:center;min-height:56px;padding:7px 16px;border-bottom:1px solid #edebe9">
+            <div class="row" style="display:grid;grid-template-columns:minmax(120px,1.15fr) 44px 44px 44px 104px minmax(180px,1.45fr) 44px 84px 92px;column-gap:8px;align-items:center;min-height:56px;padding:7px 16px;border-bottom:1px solid #edebe9">
               <a class="cell-link" href="BankDetail.dc.html" aria-label="查看 {{ r.name }} {{ r.inst }} 机构详情">
                 <div style="display:flex;align-items:center;gap:5px;min-width:0">
                   <span class="bank-name" style="font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span>
@@ -230,9 +231,10 @@
               <div style="text-align:right"><span class="{{ r.pubClass }}">{{ r.pub }}</span></div>
               <div style="text-align:right"><span class="{{ r.priClass }}">{{ r.pri }}</span></div>
               <div style="text-align:right"><span class="{{ r.subClass }}">{{ r.sub }}</span></div>
+              <div style="text-align:right"><span style="font-size:9.5px;font-weight:600;color:{{ r.companyColor }};font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.companyText }}</span></div>
               <div style="padding-left:6px;min-width:0">
                 <div style="display:flex;gap:4px;min-width:0;line-height:1.45"><span style="font-size:8.5px;color:#9b948c;flex:none;width:20px">阶段</span><span style="font-size:10px;color:{{ r.stageColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.stage }}</span></div>
-                <div style="display:flex;gap:4px;min-width:0;line-height:1.45;margin-top:2px"><span style="font-size:8.5px;color:#9b948c;flex:none;width:20px">开门红</span><span style="font-size:10px;color:{{ r.openColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.opening }}</span></div>
+                <div style="display:flex;gap:4px;min-width:0;line-height:1.45;margin-top:2px"><span style="font-size:8.5px;color:#9b948c;flex:none;width:20px">特别</span><span style="font-size:10px;color:{{ r.specialColor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.special }}</span></div>
               </div>
               <div style="text-align:center"><span style="font-size:10px;font-weight:{{ r.officerWeight }};color:{{ r.officerColor }};font-variant-numeric:tabular-nums">{{ r.officers }}</span></div>
               <div style="font-size:9px;color:#5a534b;font-variant-numeric:tabular-nums">{{ r.start }}</div>
@@ -267,23 +269,35 @@ class Component extends DCLogic {
   renderVals() {
     const self = this;
     const banksData = [
-      { name: '兴业银行', inst: '静安', district: '静安区', full: '兴业银行股份有限公司上海静安支行', mono: '兴', pub: null, pri: 7.5, sub: null, stage: '元旦后放款，元旦前无费用', opening: '', start: '2026-12-01', officers: 3, updated: '11-28' },
-      { name: '中信银行', inst: '总行', district: '黄浦区', full: '中信银行股份有限公司总行营业部', mono: '中信', pub: 6.3, pri: null, sub: 1, stage: '开卡奖励 500 元/单', opening: '元旦后放款，对公补贴万 7', start: '2026-12-01', officers: 3, updated: '12-01' },
-      { name: '农商银行', inst: '总营', district: '浦东新区', full: '上海农村商业银行股份有限公司总行营业部', mono: '农商', pub: 6.5, pri: 2, sub: null, stage: '', opening: '', start: '2026-12-01', officers: 3, updated: '11-26' },
-      { name: '邮储银行', inst: '分营', district: '浦东新区', full: '中国邮政储蓄银行上海分行营业部', mono: '邮储', pub: 6.5, pri: null, sub: null, stage: '', opening: '对私补贴千 2', start: '2026-12-01', officers: 3, updated: '11-25' },
-      { name: '中国银行', inst: '黄浦', district: '黄浦区', full: '中国银行股份有限公司上海市黄浦支行', mono: '中行', pub: null, pri: 6, sub: null, stage: '', opening: '元旦后放款', start: '2026-12-01', officers: 3, updated: '11-22' },
-      { name: '建设银行', inst: '杨浦', district: '杨浦区', full: '中国建设银行股份有限公司上海杨浦支行', mono: '建行', pub: null, pri: 6, sub: null, stage: '', opening: '元旦后放款', start: '2026-12-01', officers: 0, updated: '11-22' },
-      { name: '农业银行', inst: '徐汇', district: '徐汇区', full: '中国农业银行股份有限公司上海徐汇支行', mono: '农行', pub: null, pri: 6, sub: null, stage: '', opening: '元旦后放款', start: '2026-12-01', officers: 3, updated: '11-22' },
-      { name: '工商银行', inst: '黄浦', district: '黄浦区', full: '中国工商银行股份有限公司上海市黄浦支行', mono: '工行', pub: 5.5, pri: null, sub: null, stage: '', opening: '对私补贴千 1', start: '2026-12-01', officers: 3, updated: '11-20' },
-      { name: '光大银行', inst: '宝山', district: '宝山区', full: '中国光大银行股份有限公司上海宝山支行', mono: '光大', pub: null, pri: null, sub: null, stage: '公积金 50 万以上奖励 2400 元/单', opening: '', start: '2026-10', officers: 3, updated: '10-08' }
+      { name: '兴业银行', inst: '静安', district: '静安区', full: '兴业银行股份有限公司上海静安支行', mono: '兴', pub: null, pri: 7.5, sub: null, company: { pub: null, pri: 7.3, sub: null }, stage: null, special: { mode: 'ratio', value: 0.5, note: '元旦后放款，元旦前无费用' }, start: '2026-12-01', officers: 3, updated: '11-28' },
+      { name: '中信银行', inst: '总行', district: '黄浦区', full: '中信银行股份有限公司总行营业部', mono: '中信', pub: 6.3, pri: null, sub: 1, company: { pub: 6.5, pri: null, sub: 0.8 }, stage: { mode: 'amount', value: 500, note: '对公开卡且房东本人办理' }, special: { mode: 'ratio', value: 0.7, note: '元旦后放款，对公补贴万 7' }, start: '2026-12-01', officers: 3, updated: '12-01' },
+      { name: '农商银行', inst: '总营', district: '浦东新区', full: '上海农村商业银行股份有限公司总行营业部', mono: '农商', pub: 6.5, pri: 2, sub: null, company: { pub: 6.6, pri: 2.0, sub: null }, stage: null, special: null, start: '2026-12-01', officers: 3, updated: '11-26' },
+      { name: '邮储银行', inst: '分营', district: '浦东新区', full: '中国邮政储蓄银行上海分行营业部', mono: '邮储', pub: 6.5, pri: null, sub: null, company: { pub: 6.4, pri: null, sub: null }, stage: null, special: { mode: 'ratio', value: 0.2, note: '对私补贴千 2' }, start: '2026-12-01', officers: 3, updated: '11-25' },
+      { name: '中国银行', inst: '黄浦', district: '黄浦区', full: '中国银行股份有限公司上海市黄浦支行', mono: '中行', pub: null, pri: 6, sub: null, company: { pub: null, pri: 6.1, sub: null }, stage: null, special: null, start: '2026-12-01', officers: 3, updated: '11-22' },
+      { name: '建设银行', inst: '杨浦', district: '杨浦区', full: '中国建设银行股份有限公司上海杨浦支行', mono: '建行', pub: null, pri: 6, sub: null, company: { pub: null, pri: 6.0, sub: null }, stage: null, special: null, start: '2026-12-01', officers: 0, updated: '11-22' },
+      { name: '农业银行', inst: '徐汇', district: '徐汇区', full: '中国农业银行股份有限公司上海徐汇支行', mono: '农行', pub: null, pri: 6, sub: null, company: { pub: null, pri: 6.1, sub: null }, stage: null, special: null, start: '2026-12-01', officers: 3, updated: '11-22' },
+      { name: '工商银行', inst: '黄浦', district: '黄浦区', full: '中国工商银行股份有限公司上海市黄浦支行', mono: '工行', pub: 5.5, pri: null, sub: null, company: { pub: 5.6, pri: null, sub: null }, stage: null, special: { mode: 'ratio', value: 0.1, note: '对私补贴千 1' }, start: '2026-12-01', officers: 3, updated: '11-20' },
+      { name: '光大银行', inst: '宝山', district: '宝山区', full: '中国光大银行股份有限公司上海宝山支行', mono: '光大', pub: null, pri: null, sub: null, company: { pub: null, pri: null, sub: null }, stage: { mode: 'amount', value: 2400, note: '公积金 50 万以上且随申办受理' }, special: null, start: '2026-10', officers: 3, updated: '10-08' }
     ];
     function rate(v) { return v == null ? '—' : v.toFixed(1); }
+    function hasCompany(b) {
+      const c = b.company || {};
+      return c.pub != null || c.pri != null || c.sub != null;
+    }
+    function companyParts(b) {
+      const c = b.company || {};
+      return [rate(c.pub), rate(c.pri), rate(c.sub)].join(' / ');
+    }
+    function policyText(p) {
+      if (!p) return '—';
+      return p.mode === 'amount' ? p.value + ' 元/单' : p.value + '‰';
+    }
     const q = (this.state.q || '').trim().toLowerCase();
     const cur = this.state.bank;
     const matched = banksData.filter(function (b) {
       if (cur !== 'all' && b.name !== cur) return false;
       if (!q) return true;
-      return (b.name + b.inst + b.full + b.stage + b.opening + b.district).toLowerCase().indexOf(q) >= 0;
+      return (b.name + b.inst + b.full + b.district + (b.stage ? b.stage.value + b.stage.note : '') + (b.special ? b.special.value + b.special.note : '')).toLowerCase().indexOf(q) >= 0;
     });
     const curBank = banksData.filter(function (b) { return b.name === cur; })[0];
     return {
@@ -294,7 +308,10 @@ class Component extends DCLogic {
         if (b.pub != null) parts.push('对公 ' + b.pub.toFixed(1) + '‰');
         if (b.pri != null) parts.push('对私 ' + b.pri.toFixed(1) + '‰');
         if (b.sub != null) parts.push('补贴 ' + b.sub.toFixed(1) + '‰');
-        if (!parts.length) parts.push(b.stage ? '仅阶段奖励' : '仅开门红奖励');
+        if (hasCompany(b)) parts.push('公司 ' + companyParts(b));
+        if (b.stage) parts.push('阶段 ' + policyText(b.stage));
+        if (b.special) parts.push('特别 ' + policyText(b.special));
+        if (!parts.length) parts.push('暂无口径');
         return {
           name: b.name, inst: b.inst, updated: b.updated,
           mono: b.mono,
@@ -315,9 +332,11 @@ class Component extends DCLogic {
           pubClass: b.pub == null ? 'rate none' : 'rate',
           priClass: b.pri == null ? 'rate none' : 'rate',
           subClass: b.sub == null ? 'rate none' : 'rate',
-          stage: b.stage || '—', opening: b.opening || '—',
+          companyText: companyParts(b),
+          companyColor: hasCompany(b) ? '#016630' : '#c4beb7',
+          stage: policyText(b.stage), special: policyText(b.special),
           stageColor: b.stage ? '#423d38' : '#c4beb7',
-          openColor: b.opening ? '#423d38' : '#c4beb7',
+          specialColor: b.special ? '#423d38' : '#c4beb7',
           officers: String(b.officers),
           officerWeight: zero ? '700' : '600',
           officerColor: zero ? '#990000' : '#423d38',
