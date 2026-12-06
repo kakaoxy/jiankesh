@@ -4,8 +4,9 @@ const PUBLIC_PREFIXES = ["/login", "/design-system", "/_next", "/brand", "/api"]
 
 /**
  * Cookie 存在性预检 + 注入当前路径，真正的会话校验在 (workspace)/layout.tsx。
+ * Next.js 16 起 proxy 取代 middleware 文件约定（同一个文件只允许导出一个 proxy 函数）。
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-current-path", `${pathname}${search}`);
