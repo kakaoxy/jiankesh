@@ -150,7 +150,10 @@ def _dispatch_payload(env: dict, **overrides) -> dict:
         "bank_branch_id": env["branch_id"],
         "officer_id": env["officer_id"],
         "follow_up_id": 1,
-        "sales_policy": "测试给销售政策",
+        "sales_policy_side": "pri",
+        "sales_pub_subsidy": False,
+        "sales_stage_applied": False,
+        "sales_special_applied": False,
         "supervision": "不监管",
     }
     data.update(overrides)
@@ -266,6 +269,14 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     assert dispatched["stage"] == "sign"
     assert dispatched["bank_full_name"].endswith("测试支行")
     assert dispatched["officer_name"] == "测试信贷员"
+    assert dispatched["sales_policy_side"] == "pri"
+    assert dispatched["sales_policy_rate"] == "6.500"
+    assert dispatched["sales_pub_subsidy"] is False
+    assert dispatched["sales_stage_mode"] is None
+    assert dispatched["sales_special_mode"] is None
+    assert dispatched["sales_policy_version_no"] == 1
+    assert dispatched["sales_policy_amount"] == "13000.00"
+    assert dispatched["sales_policy"] == "对私 6.5‰"
 
     signed = client.post(
         f"{ORDERS}/{order['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN
@@ -1442,3 +1453,62 @@ def test_policy_snapshot_includes_company_rates_and_tier() -> None:
         "company_pri_rate": "6.4",
         "company_sub_rate": None,
     }
+
+
+def test_dispatch_sales_policy_options_and_arithmetic(client, order_env):
+    created = client.post(ORDERS, json=_order_payload(), headers=ORIGIN)
+    assert created.status_code == 201, created.text
+    order = created.json()
+
+    body = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        sales_policy_side="pri",
+        sales_stage_applied=True,
+        sales_special_applied=True,
+    )
+    assert body["sales_policy_side"] == "pri"
+    assert body["sales_policy_rate"] == "6.500"
+    assert body["sales_stage_mode"] == "amount"
+    assert body["sales_stage_value"] == "300.00"
+    assert body["sales_special_mode"] == "ratio"
+    assert body["sales_special_value"] == "0.50"
+    assert body["sales_policy_version_no"] == 1
+    assert body["sales_policy_amount"] == "14300.00"
+    assert body["sales_policy"] == "对私 6.5‰ · 阶段政策 300 元/单 · 特别政策 0.5‰"
+
+
+def test_dispatch_public_subsidy(client, order_env):
+    created = client.post(ORDERS, json=_order_payload(), headers=ORIGIN)
+    assert created.status_code == 201, created.text
+    order = created.json()
+
+    body = _dispatch(
+        client, order["id"], order_env, sales_policy_side="pub", sales_pub_subsidy=True
+    )
+    assert body["sales_policy_side"] == "pub"
+    assert body["sales_policy_rate"] == "6.800"
+    assert body["sales_pub_subsidy"] is True
+    assert body["sales_pub_subsidy_rate"] == "6.200"
+    assert body["sales_policy_amount"] == "26000.00"
+    assert body["sales_policy"] == "对公 6.8‰ · 对公补贴 6.2‰"
+
+
+def test_dispatch_rejects_private_subsidy(client, order_env):
+    created = client.post(ORDERS, json=_order_payload(), headers=ORIGIN)
+    assert created.status_code == 201, created.text
+    order = created.json()
+
+    response = client.patch(
+        f"{ORDERS}/{order['id']}/dispatch",
+        json=_dispatch_payload(order_env, sales_policy_side="pri", sales_pub_subsidy=True),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42241
+    assert response.json()["message"] == "对公补贴仅适用于对公政策"
+
+    detail = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN)
+    assert detail.json()["stage"] == "dispatch"
+    assert detail.json()["sales_policy_side"] is None

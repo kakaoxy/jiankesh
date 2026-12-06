@@ -1,5 +1,10 @@
 // 订单展示口径：状态文案/颜色映射与编号展示。
-import type { BusinessConfirmStatus, OrderStage, Supervision } from "./types";
+import type {
+  BusinessConfirmStatus,
+  OrderStage,
+  SalesPolicyChoice,
+  Supervision,
+} from "./types";
 
 export type PillTone = "amber" | "blue" | "violet" | "teal" | "green" | "grey" | "red" | "primary";
 
@@ -65,6 +70,25 @@ export function formatWan(value: number | undefined): string {
   return value.toLocaleString("zh-CN");
 }
 
+/** 费率展示：6.5‰ / 0.5‰，去掉无意义尾零。 */
+export function formatRate(value: number): string {
+  if (!Number.isFinite(value)) return "—";
+  return `${Number(value.toFixed(3))}‰`;
+}
+
+/** 元金额展示，默认 2 位小数；合计与分项统一使用。 */
+export function formatMoney(value: number, digits = 2): string {
+  if (!Number.isFinite(value)) return "—";
+  return value.toLocaleString("zh-CN", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
+function roundMoney(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
 export function orderRouteKey(order: { orderNo?: string; key: string }): string {
   return order.orderNo ?? order.key;
 }
@@ -89,10 +113,54 @@ export function salesPolicyRateLabel(policy?: string): string | null {
   return match ? `${match[1]}${match[2]}` : null;
 }
 
-/** 预计返佣：审批金额（万元）× 确认订单时选定的销售政策费率，四舍五入到元。 */
+/** 预计返佣：审批金额（万元）× 确认订单时选定的销售政策费率，保留 2 位小数。 */
 export function calculateRebate(approvedAmountWan: number, policy?: string): number {
   if (!Number.isFinite(approvedAmountWan) || approvedAmountWan <= 0) return 0;
-  return Math.round(approvedAmountWan * 10000 * salesPolicyRate(policy));
+  return roundMoney(approvedAmountWan * 10000 * salesPolicyRate(policy));
+}
+
+/** 销售政策分项（元）：基础、对公补贴、阶段、特别；与后端同公式。 */
+export function salesPolicyBreakdown(
+  loanAmountWan: number,
+  choice: SalesPolicyChoice,
+): { base: number; subsidy: number; stage: number; special: number } {
+  if (!Number.isFinite(loanAmountWan) || loanAmountWan <= 0) {
+    return { base: 0, subsidy: 0, stage: 0, special: 0 };
+  }
+  const yuan = loanAmountWan * 10000;
+  const base = roundMoney((yuan * choice.rate) / 1000);
+  const subsidy =
+    choice.pubSubsidy && choice.pubSubsidyRate !== null
+      ? roundMoney((yuan * choice.pubSubsidyRate) / 1000)
+      : 0;
+  const stage =
+    choice.stageMode === "amount"
+      ? (choice.stageValue ?? 0)
+      : choice.stageMode === "ratio"
+        ? roundMoney((yuan * (choice.stageValue ?? 0)) / 1000)
+        : 0;
+  const special =
+    choice.specialMode === "amount"
+      ? (choice.specialValue ?? 0)
+      : choice.specialMode === "ratio"
+        ? roundMoney((yuan * (choice.specialValue ?? 0)) / 1000)
+        : 0;
+  return { base, subsidy, stage, special };
+}
+
+/** 销售政策合计（元）；分项先各自 2 位小数，再求和。 */
+export function salesPolicyTotal(loanAmountWan: number, choice: SalesPolicyChoice): number {
+  const parts = salesPolicyBreakdown(loanAmountWan, choice);
+  return roundMoney(parts.base + parts.subsidy + parts.stage + parts.special);
+}
+
+/** 阶段/特别政策展示：按单金额或按比例；未选返回“不享受”。 */
+export function salesPolicyOptionLabel(
+  mode: "amount" | "ratio" | null,
+  value: number | null,
+): string {
+  if (!mode || value === null) return "不享受";
+  return mode === "amount" ? `${formatMoney(value)} 元/单` : formatRate(value);
 }
 
 /** 浏览器本地时区的今天（yyyy-mm-dd），避免 toISOString 的 UTC 跨日偏差。 */

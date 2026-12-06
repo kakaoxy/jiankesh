@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { calculateRebate, salesPolicyRate, salesPolicyRateLabel } from "./presentation.ts";
+import {
+  calculateRebate,
+  formatMoney,
+  formatRate,
+  salesPolicyBreakdown,
+  salesPolicyRate,
+  salesPolicyRateLabel,
+  salesPolicyTotal,
+} from "./presentation.ts";
+import type { SalesPolicyChoice } from "./types.ts";
 
 test("销售政策费率支持千分号与百分号", () => {
   assert.equal(salesPolicyRate("对私 7.5‰"), 0.0075);
@@ -17,15 +26,59 @@ test("费率展示保留派单时的口径", () => {
   assert.equal(salesPolicyRateLabel("待补充"), null);
 });
 
-test("返佣按审批金额（万元）× 政策费率测算", () => {
+test("返佣按审批金额（万元）× 政策费率测算，保留 2 位小数", () => {
   assert.equal(calculateRebate(600, "对私 7.5‰"), 45_000);
   assert.equal(calculateRebate(350, "对公 6.3‰"), 22_050);
   assert.equal(calculateRebate(600, "对公 0.63%"), 37_800);
+  assert.equal(calculateRebate(333.33, "对私 7.5‰"), 24_999.75);
 });
 
-test("返佣金额四舍五入到元，无效输入归零", () => {
-  assert.equal(calculateRebate(333.33, "对私 7.5‰"), 25_000);
+test("返佣金额无效输入归零", () => {
   assert.equal(calculateRebate(0, "对私 7.5‰"), 0);
   assert.equal(calculateRebate(600, undefined), 0);
   assert.equal(calculateRebate(Number.NaN, "对私 7.5‰"), 0);
+});
+
+test("销售政策分项与合计按用户示例计算", () => {
+  const choice = {
+    side: "pri",
+    rate: 6,
+    pubSubsidy: false,
+    pubSubsidyRate: null,
+    stageMode: "amount",
+    stageValue: 500,
+    specialMode: "ratio",
+    specialValue: 0.7,
+  } satisfies SalesPolicyChoice;
+
+  assert.deepEqual(salesPolicyBreakdown(200, choice), {
+    base: 12_000,
+    subsidy: 0,
+    stage: 500,
+    special: 1_400,
+  });
+  assert.equal(salesPolicyTotal(200, choice), 13_900);
+  assert.equal(formatMoney(13_900), "13,900.00");
+  assert.equal(formatRate(6.5), "6.5‰");
+});
+
+test("对公补贴与比例阶段政策计入合计", () => {
+  const choice = {
+    side: "pub",
+    rate: 6.8,
+    pubSubsidy: true,
+    pubSubsidyRate: 0.5,
+    stageMode: "ratio",
+    stageValue: 0.3,
+    specialMode: null,
+    specialValue: null,
+  } satisfies SalesPolicyChoice;
+
+  assert.deepEqual(salesPolicyBreakdown(200, choice), {
+    base: 13_600,
+    subsidy: 1_000,
+    stage: 600,
+    special: 0,
+  });
+  assert.equal(salesPolicyTotal(200, choice), 15_200);
 });

@@ -2293,8 +2293,26 @@ export interface components {
             bank_branch_id: number;
             /** Officer Id */
             officer_id: number;
-            /** Sales Policy */
-            sales_policy?: string | null;
+            /**
+             * Sales Policy Side
+             * @enum {string}
+             */
+            sales_policy_side: "pub" | "pri";
+            /**
+             * Sales Pub Subsidy
+             * @default false
+             */
+            sales_pub_subsidy: boolean;
+            /**
+             * Sales Stage Applied
+             * @default false
+             */
+            sales_stage_applied: boolean;
+            /**
+             * Sales Special Applied
+             * @default false
+             */
+            sales_special_applied: boolean;
             /** Follow Up Id */
             follow_up_id: number;
             /** Receiver Id */
@@ -2518,6 +2536,26 @@ export interface components {
             officer_phone: string | null;
             /** Sales Policy */
             sales_policy: string | null;
+            /** Sales Policy Side */
+            sales_policy_side: ("pub" | "pri") | null;
+            /** Sales Policy Rate */
+            sales_policy_rate: string | null;
+            /** Sales Pub Subsidy */
+            sales_pub_subsidy: boolean;
+            /** Sales Pub Subsidy Rate */
+            sales_pub_subsidy_rate: string | null;
+            /** Sales Stage Mode */
+            sales_stage_mode: ("amount" | "ratio") | null;
+            /** Sales Stage Value */
+            sales_stage_value: string | null;
+            /** Sales Special Mode */
+            sales_special_mode: ("amount" | "ratio") | null;
+            /** Sales Special Value */
+            sales_special_value: string | null;
+            /** Sales Policy Amount */
+            sales_policy_amount: string | null;
+            /** Sales Policy Version No */
+            sales_policy_version_no: number | null;
             /** Policy Snapshot */
             policy_snapshot: {
                 [key: string]: unknown;

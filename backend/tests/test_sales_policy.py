@@ -1,0 +1,36 @@
+from decimal import Decimal
+
+from app.services.orders.sales_policy import compute_sales_policy_amount
+
+
+def test_sales_policy_amount_with_user_example():
+    amount = compute_sales_policy_amount(
+        Decimal("2000000"),
+        Decimal("6"),
+        stage_mode="amount",
+        stage_value=Decimal("500"),
+        special_mode="ratio",
+        special_value=Decimal("0.7"),
+    )
+    assert amount == Decimal("13900.00")
+
+
+def test_sales_policy_amount_base_only():
+    assert compute_sales_policy_amount(Decimal("2000000"), Decimal("6.5")) == Decimal("13000.00")
+
+
+def test_sales_policy_amount_ratio_stage_and_subsidy():
+    amount = compute_sales_policy_amount(
+        Decimal("2000000"),
+        Decimal("6"),
+        pub_subsidy_rate=Decimal("0.5"),
+        stage_mode="ratio",
+        stage_value=Decimal("0.3"),
+        special_mode="amount",
+        special_value=Decimal("500"),
+    )
+    assert amount == Decimal("14100.00")
+
+
+def test_sales_policy_amount_rounds_half_up_to_cents():
+    assert compute_sales_policy_amount(Decimal("3333300"), Decimal("7.5")) == Decimal("24999.75")

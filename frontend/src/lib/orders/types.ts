@@ -20,6 +20,24 @@ export type Supervision = "暂不确定" | "不监管" | "纯监管" | "带押�
 export type ApprovalCondition = "收件收据放款" | "新产证放款";
 
 export type SalesPolicy = string;
+export type SalesPolicySide = "pub" | "pri";
+export type SalesPolicyMode = "amount" | "ratio";
+
+export type SalesPolicyChoice = {
+  side: SalesPolicySide;
+  rate: number;
+  pubSubsidy: boolean;
+  pubSubsidyRate: number | null;
+  stageMode: SalesPolicyMode | null;
+  stageValue: number | null;
+  specialMode: SalesPolicyMode | null;
+  specialValue: number | null;
+};
+
+export type SalesPolicyDetail = SalesPolicyChoice & {
+  amount: number;
+  versionNo: number | null;
+};
 
 export type OrderAttachment = {
   id: number;
@@ -94,6 +112,7 @@ export type Order = {
   officer?: string;
   officerPhone?: string;
   salesPolicy?: SalesPolicy;
+  salesPolicyDetail?: SalesPolicyDetail;
   policySnapshot?: string;
   receiver?: string;
   supervision: Supervision;

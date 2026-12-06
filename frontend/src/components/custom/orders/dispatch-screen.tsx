@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, CircleAlert, Phone } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, SearchInput, Select } from "@/components/custom/form-controls";
+import { Checkbox, Field, Input, SearchInput, Select } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -21,12 +21,21 @@ import {
 import { cn } from "@/lib/utils";
 import { AGENCIES } from "@/lib/orders/options";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
-import { bankBranchLabel, formatWan, todayISO } from "@/lib/orders/presentation";
+import {
+  bankBranchLabel,
+  formatMoney,
+  formatRate,
+  formatWan,
+  salesPolicyBreakdown,
+  salesPolicyOptionLabel,
+  salesPolicyTotal,
+  todayISO,
+} from "@/lib/orders/presentation";
 import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
-import type { Order, Supervision } from "@/lib/orders/types";
+import type { Order, SalesPolicyChoice, Supervision } from "@/lib/orders/types";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
 
 type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner" | "agency", string>>;
@@ -102,7 +111,10 @@ export function DispatchScreen({
   const [orgQuery, setOrgQuery] = useState("");
   const [orgId, setOrgId] = useState(branches[0]?.id ?? "");
   const [officerId, setOfficerId] = useState(branches[0]?.officers[0]?.id ?? "");
-  const [policySide, setPolicySide] = useState<"pub" | "pri">("pub");
+  const [policySide, setPolicySide] = useState<"pub" | "pri">("pri");
+  const [pubSubsidy, setPubSubsidy] = useState(false);
+  const [stageApplied, setStageApplied] = useState(false);
+  const [specialApplied, setSpecialApplied] = useState(false);
   const [policyState, setPolicyState] = useState<
     { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
   >({ status: "loading" });
@@ -113,7 +125,7 @@ export function DispatchScreen({
   const org = useMemo(() => branches.find((item) => item.id === orgId) ?? branches[0], [branches, orgId]);
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
   const ownerOptions = owners;
-  const policySignDate = order?.signDate || todayISO();
+  const policySignDate = order?.appointmentDate || todayISO();
   const dispatchable = order ? canPerform(order, "dispatch") : false;
 
   useEffect(() => {
@@ -168,9 +180,31 @@ export function DispatchScreen({
   const resolved = policyState.status === "ready" ? policyState.data : null;
   const matched = resolved?.matched ?? null;
   const matchedTier = resolved?.matched_tier ?? null;
-  const pubRate = matchedTier ? matchedTier.pub_rate : matched?.pub_rate ?? null;
-  const priRate = matchedTier ? matchedTier.pri_rate : matched?.pri_rate ?? null;
+  const pubRate = matchedTier?.pub_rate ?? matched?.pub_rate ?? null;
+  const priRate = matchedTier?.pri_rate ?? matched?.pri_rate ?? null;
+  const subsidyRate = matchedTier?.sub_rate ?? matched?.sub_rate ?? null;
   const selectedRate = policySide === "pub" ? pubRate : priRate;
+  const stageMode = matched?.stage_mode ?? null;
+  const stageValue = matched?.stage_value ? Number(matched.stage_value) : null;
+  const specialMode = matched?.special_mode ?? null;
+  const specialValue = matched?.special_value ? Number(matched.special_value) : null;
+  const policyChoice: SalesPolicyChoice = {
+    side: policySide,
+    rate: selectedRate ? Number(selectedRate) : 0,
+    pubSubsidy: policySide === "pub" && pubSubsidy,
+    pubSubsidyRate:
+      policySide === "pub" && pubSubsidy && subsidyRate ? Number(subsidyRate) : null,
+    stageMode: stageApplied ? stageMode : null,
+    stageValue: stageApplied ? stageValue : null,
+    specialMode: specialApplied ? specialMode : null,
+    specialValue: specialApplied ? specialValue : null,
+  };
+  const policyParts = salesPolicyBreakdown(order.amount, policyChoice);
+  const policyTotal = salesPolicyTotal(order.amount, policyChoice);
+  const chooseSide = (next: "pub" | "pri") => {
+    setPolicySide(next);
+    if (next === "pri") setPubSubsidy(false);
+  };
 
   let policyHint = "";
   if (policyState.status === "loading") {
@@ -185,8 +219,18 @@ export function DispatchScreen({
     const tierText = matchedTier ? ` · 命中 ≥${formatWan(Number(matchedTier.min_amount) / 10000)} 万档` : " · 不分档";
     policyHint = `V${matched.version_no} · 贷款 ${formatWan(order.amount)} 万${tierText}`;
   }
-  const policyReady = policyState.status === "ready" && Boolean(matched) && Boolean(selectedRate);
+  const optionsReady =
+    (!pubSubsidy || (policySide === "pub" && Boolean(subsidyRate))) &&
+    (!stageApplied || (stageMode !== null && stageValue !== null)) &&
+    (!specialApplied || (specialMode !== null && specialValue !== null));
+  const policyReady =
+    policyState.status === "ready" &&
+    Boolean(matched) &&
+    Boolean(selectedRate) &&
+    optionsReady;
   const editable = dispatchable && !dispatched;
+  const sp = order.salesPolicyDetail;
+  const spSide = sp?.side === "pub" ? "对公" : sp?.side === "pri" ? "对私" : null;
   const lockedHint =
     order.stage === "cancelled"
       ? "该预约单已取消，派单信息只读。"
@@ -290,13 +334,70 @@ export function DispatchScreen({
                       { label: "机构全称", value: order.bankFull || "—" },
                       { label: "信贷员", value: order.officer ?? "未分配" },
                       { label: "信贷员电话", value: order.officerPhone ?? "—" },
-                      { label: "给销售政策", value: order.salesPolicy ?? "待补充" },
-                      { label: "跟单人", value: order.owner || "未分配" },
-                      { label: "接待人", value: order.receiver || "不指定" },
                       { label: "监管情况", value: `${order.supervision}${order.agency ? ` · ${order.agency}` : ""}` },
                       { label: "派单时间", value: order.updatedAt },
                     ]}
                   />
+                </div>
+              </div>
+            </OrderPanel>
+
+            <OrderPanel>
+              <div className="flex flex-col gap-4">
+                <SectionTitle
+                  index={3}
+                  title="销售政策与内部绩效"
+                  hint="涉及财务对账与内部绩效 · 派单后锁定"
+                />
+                <div className="rounded-[8px] bg-[#fbf9f7] px-[14px] py-3">
+                  <InfoGrid
+                    columns={3}
+                    items={[
+                      {
+                        label: "给销售政策",
+                        value:
+                          sp && spSide
+                            ? `${spSide} ${formatRate(sp.rate)}`
+                            : order.salesPolicy ?? "待补充",
+                      },
+                      {
+                        label: "对公补贴",
+                        value:
+                          sp?.pubSubsidy && sp.pubSubsidyRate !== null
+                            ? formatRate(sp.pubSubsidyRate)
+                            : "不享受",
+                      },
+                      {
+                        label: "阶段政策",
+                        value: salesPolicyOptionLabel(
+                          sp?.stageMode ?? null,
+                          sp?.stageValue ?? null,
+                        ),
+                      },
+                      {
+                        label: "特别政策",
+                        value: salesPolicyOptionLabel(
+                          sp?.specialMode ?? null,
+                          sp?.specialValue ?? null,
+                        ),
+                      },
+                      {
+                        label: "销售政策合计",
+                        value: sp ? `${formatMoney(sp.amount)} 元` : "—",
+                      },
+                      {
+                        label: "政策版本",
+                        value: sp?.versionNo ? `V${sp.versionNo}` : "—",
+                      },
+                      { label: "跟单人", value: order.owner || "未分配" },
+                      { label: "接待人", value: order.receiver || "不指定" },
+                    ]}
+                  />
+                  {!sp ? (
+                    <p className="mt-2 text-[9.5px] leading-[1.5] text-muted-foreground">
+                      历史派单仅记录文本，未回填可选项与合计。
+                    </p>
+                  ) : null}
                 </div>
               </div>
             </OrderPanel>
@@ -371,6 +472,10 @@ export function DispatchScreen({
     setOrgId(next.id);
     setOfficerId(next.officers[0]?.id ?? "");
     setPolicyState({ status: "loading" });
+    setPolicySide("pri");
+    setPubSubsidy(false);
+    setStageApplied(false);
+    setSpecialApplied(false);
     setErrors((current) => ({ ...current, org: undefined, officer: undefined, policy: undefined }));
   }
 
@@ -386,7 +491,7 @@ export function DispatchScreen({
     if (needsAgency && !assign.agency) next.agency = "请选择监管机构";
     if (needsAgency && assign.agency === "其他" && !assign.agencyName.trim()) next.agency = "请填写监管机构名称";
     setErrors(next);
-    if (Object.keys(next).length > 0 || !org || !officer || !selectedRate) return;
+    if (Object.keys(next).length > 0 || !org || !officer || !policyReady) return;
 
     const ownerId = ownerOptions.find((item) => item.name === assign.owner)?.id;
     if (!ownerId) {
@@ -398,7 +503,10 @@ export function DispatchScreen({
       officer_id: Number(officer.id),
       follow_up_id: ownerId,
       receiver_id: assign.receiverId ?? null,
-      sales_policy: `${policySide === "pub" ? "对公" : "对私"} ${selectedRate}‰`,
+      sales_policy_side: policySide,
+      sales_pub_subsidy: policyChoice.pubSubsidy,
+      sales_stage_applied: stageApplied,
+      sales_special_applied: specialApplied,
       supervision: assign.supervision,
       supervision_agency: needsAgency
         ? assign.agency === "置业担保" || assign.agency === "同策"
@@ -425,7 +533,7 @@ export function DispatchScreen({
         if (field === "bank_branch_id") mapped.org = message;
         else if (field === "officer_id") mapped.officer = message;
         else if (field === "follow_up_id") mapped.owner = message;
-        else if (field === "sales_policy") mapped.policy = message;
+        else if (field === "sales_policy" || field.startsWith("sales_")) mapped.policy = message;
         else if (field.startsWith("supervision")) mapped.agency = message;
       }
       setErrors(mapped);
@@ -609,57 +717,192 @@ export function DispatchScreen({
                 </p>
               ) : null}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <Field label="给销售政策" htmlFor="dispatch-policy" required error={errors.policy}>
-                  <div
-                    id="dispatch-policy"
-                    role="radiogroup"
-                    aria-label="给销售政策"
-                    className="grid grid-cols-2 gap-2"
+              <SupervisionField
+                idPrefix="dispatch"
+                supervision={assign.supervision}
+                agency={assign.agency}
+                agencyName={assign.agencyName}
+                error={{ agency: errors.agency }}
+                required
+                onChange={(patch) => {
+                  setAssign(patch);
+                  setErrors((current) => ({ ...current, agency: undefined }));
+                }}
+                hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
+                emptyHint="不监管或暂不确定时合同不写入监管机构。"
+              />
+            </div>
+          </OrderPanel>
+
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
+              <SectionTitle
+                index={3}
+                title="销售政策与内部绩效"
+                hint="涉及财务对账与内部绩效 · 派单后锁定"
+              />
+
+              <Field
+                label="销售政策"
+                htmlFor="dispatch-policy"
+                required
+                error={errors.policy}
+                description="对公取员工端对公费率，对私取对私费率；未配置的选项不可选。"
+              >
+                <div
+                  id="dispatch-policy"
+                  role="radiogroup"
+                  aria-label="销售政策"
+                  className="grid grid-cols-2 gap-2"
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={policySide === "pub"}
+                    disabled={!pubRate || policyState.status !== "ready"}
+                    onClick={() => {
+                      chooseSide("pub");
+                      setErrors((current) => ({ ...current, policy: undefined }));
+                    }}
+                    className={cn(
+                      "flex h-[38px] items-center justify-between rounded-[7px] border px-3 text-[11px] transition-colors",
+                      policySide === "pub"
+                        ? "border-primary-border bg-[#fffafa] font-semibold text-primary-text"
+                        : "border-border-strong bg-card text-foreground hover:border-primary-border",
+                      (!pubRate || policyState.status !== "ready") &&
+                        "cursor-not-allowed opacity-45",
+                    )}
                   >
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={policySide === "pub"}
-                      disabled={!pubRate || policyState.status !== "ready"}
-                      onClick={() => {
-                        setPolicySide("pub");
-                        setErrors((current) => ({ ...current, policy: undefined }));
-                      }}
-                      className={cn(
-                        "flex h-[38px] items-center justify-between rounded-[7px] border px-3 text-[11px] transition-colors",
-                        policySide === "pub"
-                          ? "border-primary-border bg-[#fffafa] font-semibold text-primary-text"
-                          : "border-border-strong bg-card text-foreground hover:border-primary-border",
-                        (!pubRate || policyState.status !== "ready") && "cursor-not-allowed opacity-45",
-                      )}
-                    >
-                      <span>对公</span>
-                      <span className="font-mono text-[12px]">{pubRate ? `${pubRate}‰` : "未配置"}</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={policySide === "pri"}
-                      disabled={!priRate || policyState.status !== "ready"}
-                      onClick={() => {
-                        setPolicySide("pri");
-                        setErrors((current) => ({ ...current, policy: undefined }));
-                      }}
-                      className={cn(
-                        "flex h-[38px] items-center justify-between rounded-[7px] border px-3 text-[11px] transition-colors",
-                        policySide === "pri"
-                          ? "border-primary-border bg-[#fffafa] font-semibold text-primary-text"
-                          : "border-border-strong bg-card text-foreground hover:border-primary-border",
-                        (!priRate || policyState.status !== "ready") && "cursor-not-allowed opacity-45",
-                      )}
-                    >
-                      <span>对私</span>
-                      <span className="font-mono text-[12px]">{priRate ? `${priRate}‰` : "未配置"}</span>
-                    </button>
-                  </div>
-                  <p className={cn("text-[9.5px] leading-[1.5]", policyReady ? "text-muted-foreground" : "text-[#a15c00]")}>{policyHint}</p>
-                </Field>
+                    <span>对公</span>
+                    <span className="font-mono text-[12px]">
+                      {pubRate ? formatRate(Number(pubRate)) : "未配置"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={policySide === "pri"}
+                    disabled={!priRate || policyState.status !== "ready"}
+                    onClick={() => {
+                      chooseSide("pri");
+                      setErrors((current) => ({ ...current, policy: undefined }));
+                    }}
+                    className={cn(
+                      "flex h-[38px] items-center justify-between rounded-[7px] border px-3 text-[11px] transition-colors",
+                      policySide === "pri"
+                        ? "border-primary-border bg-[#fffafa] font-semibold text-primary-text"
+                        : "border-border-strong bg-card text-foreground hover:border-primary-border",
+                      (!priRate || policyState.status !== "ready") &&
+                        "cursor-not-allowed opacity-45",
+                    )}
+                  >
+                    <span>对私</span>
+                    <span className="font-mono text-[12px]">
+                      {priRate ? formatRate(Number(priRate)) : "未配置"}
+                    </span>
+                  </button>
+                </div>
+                <p
+                  className={cn(
+                    "text-[9.5px] leading-[1.5]",
+                    policyReady ? "text-muted-foreground" : "text-[#a15c00]",
+                  )}
+                >
+                  {policyHint}
+                </p>
+              </Field>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <label
+                  className={cn(
+                    "flex items-start gap-2 rounded-[8px] border border-border-strong bg-card px-3 py-2.5",
+                    (policySide !== "pub" || !subsidyRate) && "opacity-55",
+                  )}
+                >
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={pubSubsidy}
+                    disabled={policySide !== "pub" || !subsidyRate}
+                    onChange={(event) => {
+                      setPubSubsidy(event.target.checked);
+                      setErrors((current) => ({ ...current, policy: undefined }));
+                    }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-foreground">对公补贴</span>
+                      <span className="font-mono text-[10.5px] text-foreground">
+                        {subsidyRate ? formatRate(Number(subsidyRate)) : "未配置"}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[9.5px] leading-[1.5] text-muted-foreground">
+                      仅对公可选 · 按贷款金额计算
+                    </span>
+                  </span>
+                </label>
+
+                <label
+                  className={cn(
+                    "flex items-start gap-2 rounded-[8px] border border-border-strong bg-card px-3 py-2.5",
+                    (stageMode === null || stageValue === null) && "opacity-55",
+                  )}
+                >
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={stageApplied}
+                    disabled={stageMode === null || stageValue === null}
+                    onChange={(event) => {
+                      setStageApplied(event.target.checked);
+                      setErrors((current) => ({ ...current, policy: undefined }));
+                    }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-foreground">阶段政策</span>
+                      <span className="font-mono text-[10.5px] text-foreground">
+                        {stageMode && stageValue !== null
+                          ? salesPolicyOptionLabel(stageMode, stageValue)
+                          : "未配置"}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[9.5px] leading-[1.5] text-muted-foreground">
+                      对公/对私均可选 · 按单次计入
+                    </span>
+                  </span>
+                </label>
+
+                <label
+                  className={cn(
+                    "flex items-start gap-2 rounded-[8px] border border-border-strong bg-card px-3 py-2.5",
+                    (specialMode === null || specialValue === null) && "opacity-55",
+                  )}
+                >
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={specialApplied}
+                    disabled={specialMode === null || specialValue === null}
+                    onChange={(event) => {
+                      setSpecialApplied(event.target.checked);
+                      setErrors((current) => ({ ...current, policy: undefined }));
+                    }}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-foreground">特别政策</span>
+                      <span className="font-mono text-[10.5px] text-foreground">
+                        {specialMode && specialValue !== null
+                          ? salesPolicyOptionLabel(specialMode, specialValue)
+                          : "未配置"}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-[9.5px] leading-[1.5] text-muted-foreground">
+                      对公/对私均可选 · 按贷款金额计算
+                    </span>
+                  </span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="跟单人" htmlFor="dispatch-owner" required error={errors.owner}>
                   <Select
                     id="dispatch-owner"
@@ -682,7 +925,11 @@ export function DispatchScreen({
                     id="dispatch-receiver"
                     controlSize="form"
                     value={assign.receiverId ?? ""}
-                    onChange={(event) => setAssign({ receiverId: event.target.value ? Number(event.target.value) : null })}
+                    onChange={(event) =>
+                      setAssign({
+                        receiverId: event.target.value ? Number(event.target.value) : null,
+                      })
+                    }
                   >
                     <option value="">不指定</option>
                     {receivers.map((item) => (
@@ -694,20 +941,49 @@ export function DispatchScreen({
                 </Field>
               </div>
 
-              <SupervisionField
-                idPrefix="dispatch"
-                supervision={assign.supervision}
-                agency={assign.agency}
-                agencyName={assign.agencyName}
-                error={{ agency: errors.agency }}
-                required
-                onChange={(patch) => {
-                  setAssign(patch);
-                  setErrors((current) => ({ ...current, agency: undefined }));
-                }}
-                hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
-                emptyHint="不监管或暂不确定时合同不写入监管机构。"
-              />
+              <div className="rounded-[9px] border border-primary-border/60 bg-primary-soft/40 px-4 py-3">
+                <div className="space-y-1.5 text-[10.5px]">
+                  <p className="flex items-center justify-between gap-3">
+                    <span className="text-muted-foreground">
+                      基础 {formatWan(order.amount)} 万 × {formatRate(policyChoice.rate)}
+                    </span>
+                    <span className="font-mono text-foreground">{formatMoney(policyParts.base)}</span>
+                  </p>
+                  {policyParts.subsidy > 0 ? (
+                    <p className="flex items-center justify-between gap-3">
+                      <span className="text-muted-foreground">
+                        对公补贴 {formatWan(order.amount)} 万 ×{" "}
+                        {formatRate(policyChoice.pubSubsidyRate ?? 0)}
+                      </span>
+                      <span className="font-mono text-foreground">
+                        {formatMoney(policyParts.subsidy)}
+                      </span>
+                    </p>
+                  ) : null}
+                  {policyParts.stage > 0 ? (
+                    <p className="flex items-center justify-between gap-3">
+                      <span className="text-muted-foreground">阶段政策</span>
+                      <span className="font-mono text-foreground">{formatMoney(policyParts.stage)}</span>
+                    </p>
+                  ) : null}
+                  {policyParts.special > 0 ? (
+                    <p className="flex items-center justify-between gap-3">
+                      <span className="text-muted-foreground">特别政策</span>
+                      <span className="font-mono text-foreground">
+                        {formatMoney(policyParts.special)}
+                      </span>
+                    </p>
+                  ) : null}
+                  <p className="flex items-center justify-between gap-3 border-t border-primary-border/40 pt-2 text-[12px] font-semibold text-foreground">
+                    <span>销售政策合计（元）</span>
+                    <span className="font-mono text-primary-text">{formatMoney(policyTotal)}</span>
+                  </p>
+                </div>
+              </div>
+              <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
+                合计按“贷款金额×基础费率 + 对公补贴 + 阶段政策 + 特别政策”计算，保留 2
+                位小数；派单后锁定，签单确认不重算。
+              </p>
             </div>
           </OrderPanel>
 

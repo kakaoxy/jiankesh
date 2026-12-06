@@ -28,6 +28,8 @@ WorkType = Literal["上班族", "企业主", "灵活就业", "其他"]
 Supervision = Literal["暂不确定", "不监管", "纯监管", "带押过户"]
 SupervisionAgency = Literal["置业担保", "同策", "其他"]
 DisbursementCondition = Literal["收件收据放款", "新产证放款"]
+SalesPolicySide = Literal["pub", "pri"]
+SalesPolicyMode = Literal["amount", "ratio"]
 AttachmentCategory = Literal["id_card", "property", "credit", "other"]
 
 # T# 演示数据：允许 139****7712 这类脱敏号；生产真实号仍走严格分支。
@@ -118,7 +120,10 @@ class OrderDispatch(OrderRequest):
 
     bank_branch_id: int = Field(ge=1)
     officer_id: int = Field(ge=1)
-    sales_policy: str | None = Field(None, max_length=200)
+    sales_policy_side: SalesPolicySide
+    sales_pub_subsidy: bool = False
+    sales_stage_applied: bool = False
+    sales_special_applied: bool = False
     follow_up_id: int = Field(ge=1)
     receiver_id: int | None = Field(None, ge=1)
     supervision: Supervision | None = None
@@ -359,6 +364,16 @@ class OrderResponse(BaseModel):
     officer_name: str | None
     officer_phone: str | None
     sales_policy: str | None
+    sales_policy_side: SalesPolicySide | None
+    sales_policy_rate: Decimal | None
+    sales_pub_subsidy: bool
+    sales_pub_subsidy_rate: Decimal | None
+    sales_stage_mode: SalesPolicyMode | None
+    sales_stage_value: Decimal | None
+    sales_special_mode: SalesPolicyMode | None
+    sales_special_value: Decimal | None
+    sales_policy_amount: Decimal | None
+    sales_policy_version_no: int | None
     policy_snapshot: dict[str, Any] | None
     supervision: Supervision | None
     supervision_agency: SupervisionAgency | None
@@ -405,6 +420,11 @@ class OrderResponse(BaseModel):
         "cost_amount",
         "approval_amount",
         "disbursement_amount",
+        "sales_policy_rate",
+        "sales_pub_subsidy_rate",
+        "sales_stage_value",
+        "sales_special_value",
+        "sales_policy_amount",
         when_used="json",
     )
     def _serialize_money(self, value: Decimal | None) -> str | None:

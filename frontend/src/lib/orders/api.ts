@@ -2,7 +2,13 @@
 
 import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
-import type { ApprovalResult, Order, OrderStage, TimelineItem } from "./types";
+import type {
+  ApprovalResult,
+  Order,
+  OrderStage,
+  SalesPolicyDetail,
+  TimelineItem,
+} from "./types";
 import type { OrderListQueryInput } from "./list-query";
 
 export type ApiOrder = components["schemas"]["OrderResponse"];
@@ -31,6 +37,30 @@ function policySnapshotLabel(
   const from = value.effective_from;
   const month = typeof from === "string" ? from.slice(0, 7) : "";
   return month ? `${month} · V${version}` : `V${version}`;
+}
+
+function toSalesPolicyDetail(api: ApiOrder): SalesPolicyDetail | undefined {
+  if (
+    !api.sales_policy_side ||
+    api.sales_policy_rate === null ||
+    api.sales_policy_amount === null
+  ) {
+    return undefined;
+  }
+  return {
+    side: api.sales_policy_side,
+    rate: Number(api.sales_policy_rate),
+    pubSubsidy: api.sales_pub_subsidy,
+    pubSubsidyRate:
+      api.sales_pub_subsidy_rate === null ? null : Number(api.sales_pub_subsidy_rate),
+    stageMode: api.sales_stage_mode,
+    stageValue: api.sales_stage_value === null ? null : Number(api.sales_stage_value),
+    specialMode: api.sales_special_mode,
+    specialValue:
+      api.sales_special_value === null ? null : Number(api.sales_special_value),
+    amount: Number(api.sales_policy_amount),
+    versionNo: api.sales_policy_version_no,
+  };
 }
 
 function toWan(value: string | number | null | undefined): number {
@@ -108,6 +138,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     officer: api.officer_name ?? undefined,
     officerPhone: api.officer_phone ?? undefined,
     salesPolicy: api.sales_policy ?? undefined,
+    salesPolicyDetail: toSalesPolicyDetail(api),
     policySnapshot: policySnapshotLabel(api.policy_snapshot),
     receiver: api.receiver_name ?? undefined,
     supervision: api.supervision ?? "暂不确定",

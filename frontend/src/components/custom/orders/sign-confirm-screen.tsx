@@ -16,7 +16,7 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, calculateRebate, todayISO } from "@/lib/orders/presentation";
+import { bankBranchLabel, calculateRebate, formatMoney, todayISO } from "@/lib/orders/presentation";
 import { MISSING_CLIENT_NAME, signConfirmRequest, toYuan, type ApiOrderSignConfirm } from "@/lib/orders/api";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
@@ -65,7 +65,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const orderNo = order.orderNo ?? "提交后生成";
   const financeNo = order.financeOrderNo ?? "签单后生成";
   const policy = order.salesPolicy ?? "待补充";
-  const rebate = calculateRebate(order.amount, order.salesPolicy);
+  const rebate =
+    order.salesPolicyDetail?.amount ?? calculateRebate(order.amount, order.salesPolicy);
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
@@ -329,12 +330,18 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   columns={2}
                   items={[
                     { label: "给销售政策", value: policy },
+                    {
+                      label: "销售政策合计",
+                      value: order.salesPolicyDetail
+                        ? `${formatMoney(order.salesPolicyDetail.amount)} 元`
+                        : "—",
+                    },
                     { label: "政策快照", value: order.policySnapshot ?? "签单后生成" },
                   ]}
                 />
               </div>
               <p className="text-[9px] leading-[1.6] text-muted-foreground">
-                给销售政策决定返点比率；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
+                给销售政策在派单时锁定并计算合计，签单确认不再重算；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
               </p>
               <div className="inline-flex w-full max-w-[280px] rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="是否有支出">
                 {[

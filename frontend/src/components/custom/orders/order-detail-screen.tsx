@@ -19,7 +19,14 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, bankName, calculateRebate, downPaymentPercent, formatWan } from "@/lib/orders/presentation";
+import {
+  bankBranchLabel,
+  bankName,
+  calculateRebate,
+  downPaymentPercent,
+  formatMoney,
+  formatWan,
+} from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
@@ -456,6 +463,12 @@ export function OrderDetailScreen({
                 columns={3}
                 items={[
                   { label: "给销售政策", value: order.salesPolicy ?? "待补充" },
+                  {
+                    label: "销售政策合计",
+                    value: order.salesPolicyDetail
+                      ? `${formatMoney(order.salesPolicyDetail.amount)} 元`
+                      : "—",
+                  },
                   { label: "政策快照", value: order.policySnapshot ?? "未生成" },
                   {
                     label: "测算返点",

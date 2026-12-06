@@ -80,6 +80,66 @@ class MortgageOrder(Base):
             "(has_cost AND cost_amount > 0) OR (NOT has_cost AND cost_amount = 0)",
             name="cost_rule",
         ),
+        CheckConstraint(
+            "sales_policy_side IS NULL OR sales_policy_side IN ('pub', 'pri')",
+            name="sales_policy_side",
+        ),
+        CheckConstraint(
+            "(sales_policy_side IS NULL AND sales_policy_rate IS NULL "
+            "AND sales_policy_amount IS NULL AND sales_policy_version_no IS NULL) "
+            "OR (sales_policy_side IS NOT NULL AND sales_policy_rate IS NOT NULL "
+            "AND sales_policy_amount IS NOT NULL AND sales_policy_version_no IS NOT NULL)",
+            name="sales_policy_required",
+        ),
+        CheckConstraint(
+            "(NOT sales_pub_subsidy AND sales_pub_subsidy_rate IS NULL) "
+            "OR (sales_pub_subsidy AND sales_policy_side = 'pub' "
+            "AND sales_pub_subsidy_rate IS NOT NULL)",
+            name="sales_pub_subsidy_rule",
+        ),
+        CheckConstraint(
+            "sales_policy_rate IS NULL OR (sales_policy_rate > 0 AND sales_policy_rate <= 30)",
+            name="sales_policy_rate",
+        ),
+        CheckConstraint(
+            "sales_pub_subsidy_rate IS NULL "
+            "OR (sales_pub_subsidy_rate > 0 AND sales_pub_subsidy_rate <= 30)",
+            name="sales_pub_subsidy_rate",
+        ),
+        CheckConstraint(
+            "sales_stage_mode IS NULL OR sales_stage_mode IN ('amount', 'ratio')",
+            name="sales_stage_mode",
+        ),
+        CheckConstraint(
+            "(sales_stage_mode IS NULL AND sales_stage_value IS NULL) "
+            "OR (sales_stage_mode IS NOT NULL AND sales_stage_value IS NOT NULL)",
+            name="sales_stage_pair",
+        ),
+        CheckConstraint(
+            "sales_stage_value IS NULL OR sales_stage_value > 0",
+            name="sales_stage_value",
+        ),
+        CheckConstraint(
+            "sales_special_mode IS NULL OR sales_special_mode IN ('amount', 'ratio')",
+            name="sales_special_mode",
+        ),
+        CheckConstraint(
+            "(sales_special_mode IS NULL AND sales_special_value IS NULL) "
+            "OR (sales_special_mode IS NOT NULL AND sales_special_value IS NOT NULL)",
+            name="sales_special_pair",
+        ),
+        CheckConstraint(
+            "sales_special_value IS NULL OR sales_special_value > 0",
+            name="sales_special_value",
+        ),
+        CheckConstraint(
+            "sales_policy_amount IS NULL OR sales_policy_amount >= 0",
+            name="sales_policy_amount",
+        ),
+        CheckConstraint(
+            "sales_policy_version_no IS NULL OR sales_policy_version_no > 0",
+            name="sales_policy_version_no",
+        ),
         CheckConstraint("approval_amount IS NULL OR approval_amount >= 0", name="approval_amount"),
         CheckConstraint(
             "disbursement_amount IS NULL OR disbursement_amount > 0",
@@ -155,6 +215,18 @@ class MortgageOrder(Base):
     officer_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     officer_phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
     sales_policy: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    sales_policy_side: Mapped[str | None] = mapped_column(String(4), nullable=True)
+    sales_policy_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    sales_pub_subsidy: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    sales_pub_subsidy_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    sales_stage_mode: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    sales_stage_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    sales_special_mode: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    sales_special_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)
+    sales_policy_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    sales_policy_version_no: Mapped[int | None] = mapped_column(Integer, nullable=True)
     policy_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
 
     # 监管与成本

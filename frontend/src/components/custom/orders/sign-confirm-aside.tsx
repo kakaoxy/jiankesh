@@ -7,7 +7,7 @@ import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
-import { formatWan } from "@/lib/orders/presentation";
+import { formatMoney, formatWan } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export function SignConfirmAside({
@@ -60,8 +60,8 @@ export function SignConfirmAside({
                 <span className="font-semibold text-primary-text">{policy}</span>
               </p>
               <p className="flex justify-between gap-2">
-                <span className="text-muted-foreground">预计返点</span>
-                <span className="font-semibold text-foreground">{formatWan(rebate)} 元</span>
+                <span className="text-muted-foreground">销售政策合计</span>
+                <span className="font-semibold text-foreground">{formatMoney(rebate)} 元</span>
               </p>
               <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
                 <CheckCircle2 aria-hidden="true" className="size-3" />
