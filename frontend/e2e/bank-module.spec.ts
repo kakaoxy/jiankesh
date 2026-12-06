@@ -7,9 +7,10 @@ import { loginAsAdmin, resetBankDemo } from "./helpers";
 
 /**
  * 合作银行模块验收（docs/To-do/002-合作银行模块.md §9）。
- * 本 spec 按“独占演示库”断言名册 9 行与固定 KPI；默认不自动复位，
- * 只有显式 `BANK_E2E_RESET=1 pnpm test:e2e` 才会在用例结束后清空银行 5 表
- * 并重建演示数据，避免误删手工创建的测试银行。数据不干净时首测会失败。
+ * 本 spec 按“独占演示库”断言名册 9 行与固定 KPI；beforeAll/afterAll 都调用
+ * resetBankDemo，但 helper 仅在显式 `BANK_E2E_RESET=1` 时才真正清空银行 5 表，
+ * 默认 no-op、绝不删手工创建的数据。默认跑且库不是 9 家时，首测会带提示失败，
+ * 此时手动复位或显式开启环境变量即可。
  */
 const EVIDENCE_DIR = join(process.cwd(), "test-results", "bank-module-evidence");
 
@@ -22,6 +23,7 @@ function rows(page: Page, label: string) {
   return page.getByRole("table", { name: label }).locator("tbody tr");
 }
 
+test.beforeAll(resetBankDemo);
 test.afterAll(resetBankDemo);
 
 test("合作银行名册 9 行、KPI 与机构详情三个 tab", async ({ page }) => {
@@ -29,14 +31,19 @@ test("合作银行名册 9 行、KPI 与机构详情三个 tab", async ({ page }
   await page.goto("/banks");
 
   await expect(page.getByRole("heading", { name: "合作银行", level: 1 })).toBeVisible();
+  const rosterRows = rows(page, "机构名册");
+  await expect(
+    rosterRows,
+    "演示库银行不是 9 家：请先 `cd backend && .venv/bin/python scripts/seed_bank_demo.py --reset`，"
+      + "或用 `BANK_E2E_RESET=1 pnpm test:e2e`；默认不会自动清空开发库。",
+  ).toHaveCount(9);
+
   const kpi = page.locator("dl").first();
   await expect(kpi).toContainText("合作银行");
   await expect(kpi).toContainText("覆盖 6 个区");
   await expect(kpi).toContainText("24");
   await expect(kpi).toContainText("8 家机构有对接人");
 
-  const rosterRows = rows(page, "机构名册");
-  await expect(rosterRows).toHaveCount(9);
   await shot(page, "01-banks-roster.png");
 
   // 左侧机构筛选：选中一家只留一行，再恢复全部。

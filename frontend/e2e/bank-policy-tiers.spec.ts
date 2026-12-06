@@ -6,8 +6,10 @@ import { loginAsAdmin, resetBankDemo } from "./helpers";
  * 回归：字段数组级校验错误必须可见。
  * zodResolver + useFieldArray 会把 `rate_tiers` 的 issue 挂在 `rate_tiers.root`，
  * 只读 `rate_tiers.message` 会静默拦截发布（用户看不到任何提示）。
- * 演示库复位仅当 BANK_E2E_RESET=1 时执行；默认保留手工测试数据。
+ * 演示库复位仅在 BANK_E2E_RESET=1 时执行 beforeAll/afterAll，默认保留手工数据；
+ * 本 spec 依赖 /banks/2 与中信银行演示政策存在，复位后即为固定基线。
  */
+test.beforeAll(resetBankDemo);
 test.afterAll(resetBankDemo);
 
 test("档位金额倒序时给出可见提示且不发布", async ({ page }) => {
