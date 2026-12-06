@@ -7,9 +7,9 @@ import { loginAsAdmin, resetBankDemo } from "./helpers";
 
 /**
  * 合作银行模块验收（docs/To-do/002-合作银行模块.md §9）。
- * 写操作用例开始前与结束后自动跑 seed --reset 复原本地演示库，
- * 避免上次中断或重复执行留下的银行/机构数据污染首测基线；
- * CI 或 BANK_E2E_RESET=0 时跳过，避免误清环境。
+ * 本 spec 按“独占演示库”断言名册 9 行与固定 KPI；默认不自动复位，
+ * 只有显式 `BANK_E2E_RESET=1 pnpm test:e2e` 才会在用例结束后清空银行 5 表
+ * 并重建演示数据，避免误删手工创建的测试银行。数据不干净时首测会失败。
  */
 const EVIDENCE_DIR = join(process.cwd(), "test-results", "bank-module-evidence");
 
@@ -22,7 +22,6 @@ function rows(page: Page, label: string) {
   return page.getByRole("table", { name: label }).locator("tbody tr");
 }
 
-test.beforeAll(resetBankDemo);
 test.afterAll(resetBankDemo);
 
 test("合作银行名册 9 行、KPI 与机构详情三个 tab", async ({ page }) => {

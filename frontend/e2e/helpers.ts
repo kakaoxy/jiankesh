@@ -42,9 +42,13 @@ export async function expectToast(page: Page, text: string) {
   await expect(page.getByText(text, { exact: false }).first()).toBeVisible({ timeout: 15_000 });
 }
 
-/** 演示库复位：本地写操作用例跑完后清回 9 银行 / 9 机构 / 14 版本 / 31 信贷员。 */
+/**
+ * 演示库复位（危险操作）：TRUNCATE 银行模块 5 张表后重建演示数据。
+ * 仅当显式设置 BANK_E2E_RESET=1 时执行，默认绝不触碰开发库，
+ * 避免清掉手工创建的测试银行/机构/政策/信贷员；CI 始终跳过。
+ */
 export function resetBankDemo() {
-  if (process.env.CI || process.env.BANK_E2E_RESET === "0") return;
+  if (process.env.CI || process.env.BANK_E2E_RESET !== "1") return;
   const backendDir = join(process.cwd(), "../backend");
   try {
     execFileSync(join(backendDir, ".venv/bin/python"), [
