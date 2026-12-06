@@ -80,8 +80,7 @@ export function SupervisionField({
                   const needsAgencyNext = item === "纯监管" || item === "带押过户";
                   onChange({
                     supervision: item,
-                    agency: needsAgencyNext ? agency : "",
-                    agencyName: needsAgencyNext ? agencyName : "",
+                    ...(needsAgencyNext ? {} : { agency: "", agencyName: "" }),
                   });
                 }}
                 className={cn(
