@@ -453,7 +453,6 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
             <div class="grid3">
               <div class="field"><span class="label">信贷员</span><input class="input" type="text" value="王敏" readonly></div>
               <div class="field"><span class="label">信贷员电话</span><input class="input" type="text" value="021-6288 9901" readonly></div>
-              <div class="field"><span class="label">给销售政策</span><input class="input" type="text" value="标准政策 · 0.12%" readonly></div>
               <div class="field"><span class="label">跟单人</span><input class="input" type="text" value="顾清和" readonly></div>
               <div class="field"><span class="label">接待人</span><input class="input" type="text" value="顾清和" readonly></div>
               <div class="field"><span class="label">派单时间</span><input class="input" type="text" value="12-02 15:20" readonly></div>
@@ -501,7 +500,12 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           </section>
 
           <section class="sec">
-            <div class="sec-h"><span class="idx">5</span>成本信息 <span class="n">计入财务订单「其他成本」</span></div>
+            <div class="sec-h"><span class="idx">5</span>政策与成本 <span class="n">销售政策 · 成本归集</span></div>
+            <div class="grid2">
+              <div class="field"><span class="label">给销售政策</span><input class="input" type="text" value="标准政策 · 0.12%" readonly></div>
+              <div class="field"><span class="label">政策快照</span><input class="input" type="text" value="签单后生成" readonly></div>
+            </div>
+            <span class="hint">给销售政策决定返点比率；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。</span>
             <div class="segs" role="radiogroup" aria-label="是否有成本支出">
               <sc-for list="{{ costOptions }}" as="c" hint-placeholder-count="2">
                 <button type="button" class="{{ c.cls }}" role="radio" aria-checked="{{ c.checked }}" onClick="{{ c.on }}">{{ c.label }}</button>

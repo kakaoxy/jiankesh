@@ -409,7 +409,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                 items={[
                   { label: "信贷员", value: order.officer ?? "未分配" },
                   { label: "信贷员电话", value: order.officerPhone ?? "—" },
-                  { label: "给销售政策", value: policy },
                   { label: "跟单人", value: order.owner || "未分配" },
                   { label: "接待人", value: order.receiver || "不指定" },
                   { label: "派单时间", value: order.updatedAt },
@@ -445,7 +444,19 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={5} title="成本信息" hint="计入其他成本 · 单笔归集" />
+              <SectionTitle index={5} title="政策与成本" hint="销售政策 · 成本归集" />
+              <div className="rounded-[8px] bg-secondary px-3.5 py-3">
+                <InfoGrid
+                  columns={2}
+                  items={[
+                    { label: "给销售政策", value: policy },
+                    { label: "政策快照", value: order.policySnapshot ?? "签单后生成" },
+                  ]}
+                />
+              </div>
+              <p className="text-[9px] leading-[1.6] text-muted-foreground">
+                给销售政策决定返点比率；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
+              </p>
               <div className="inline-flex w-full max-w-[280px] rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="是否有支出">
                 {[
                   { value: true, label: "有支出" },

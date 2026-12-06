@@ -30,7 +30,15 @@ import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 import type { StepperStep } from "@/components/custom/orders/order-ui";
 
-export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: string; canUpdate?: boolean }) {
+export function OrderDetailScreen({
+  orderKey,
+  canUpdate = true,
+  canDispatch = false,
+}: {
+  orderKey: string;
+  canUpdate?: boolean;
+  canDispatch?: boolean;
+}) {
   const { status, order, error, refreshing, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
   const [reassignOpen, setReassignOpen] = useState(false);
@@ -76,6 +84,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
       : "审批待登记";
   const reassignmentPending = hasPendingReassignment(order);
   const canSign = canPerform(order, "sign");
+  const canDispatchOrder = canDispatch && canPerform(order, "dispatch");
   const canRegisterApproval = canPerform(order, "register_approval");
   const canDisburse = canPerform(order, "disburse");
   const canRequestReassign = canPerform(order, "request_reassignment");
@@ -234,6 +243,15 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
         }
         actions={
           <>
+            {canDispatchOrder ? (
+              <Link
+                href={`/dispatch/${order.appointmentNo ?? order.key}`}
+                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              >
+                派单
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </Link>
+            ) : null}
             {canSign ? (
               <Link
                 href={`/orders/${order.key}/sign-confirm`}
@@ -387,7 +405,6 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                 items={[
                   { label: "信贷员", value: order.officer ?? "未分配" },
                   { label: "信贷员电话", value: order.officerPhone ?? "—" },
-                  { label: "给销售政策", value: order.salesPolicy ?? "待补充" },
                   { label: "跟单人", value: order.owner || "未分配" },
                   { label: "接待人", value: order.receiver || "不指定" },
                   { label: "派单时间", value: order.updatedAt },
@@ -434,10 +451,16 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={4} title="成本信息" hint="其他成本 · 单笔归集" />
+              <SectionTitle index={4} title="政策与成本" hint="销售利益分配口径" />
               <InfoGrid
                 columns={3}
                 items={[
+                  { label: "给销售政策", value: order.salesPolicy ?? "待补充" },
+                  { label: "政策快照", value: order.policySnapshot ?? "未生成" },
+                  {
+                    label: "测算返点",
+                    value: approvalPassed ? `${formatWan(calculateRebate(approved, order.salesPolicy))} 元` : "—",
+                  },
                   { label: "是否有支出", value: order.costIncurred === false ? "无支出" : "有支出" },
                   { label: "成本金额", value: `${formatWan(order.costAmount ?? 0)} 元` },
                   { label: "成本归属", value: financeNo === "—" ? "未生成财务订单" : "其他成本 · 已归集" },
@@ -445,6 +468,9 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                   { label: "成本备注", value: order.costNote ?? "—", full: true },
                 ]}
               />
+              <p className="text-[9px] leading-[1.6] text-muted-foreground">
+                给销售政策决定返点比率，返点按实际审批金额测算；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定，最终以回款与归档结果结算。
+              </p>
             </div>
           </OrderPanel>
 
@@ -571,7 +597,7 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
             <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">登记放款不依赖业务确认，业务确认仅阻塞归档、结算与绩效。</p>
           </RailCard>
 
-          <RailCard title="财务与政策">
+          <RailCard title="财务结算">
             <div className="space-y-0">
               <KV label="财务订单">
                 <span className="font-mono">{financeNo}</span>
@@ -583,15 +609,10 @@ export function OrderDetailScreen({ orderKey, canUpdate = true }: { orderKey: st
                     ? "已放款 · 待回款"
                     : "已生成 · 待回款"}
               </KV>
-              <KV label="政策快照">{order.policySnapshot ?? "未生成"}</KV>
-              <KV label="给销售政策">{order.salesPolicy ?? "待补充"}</KV>
-              <KV label="测算返点">
-                {order.approval?.passed
-                  ? `${formatWan(calculateRebate(order.approvedAmount ?? order.approval.amount ?? 0, order.salesPolicy))} 元`
-                  : "—"}
-              </KV>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">按实际审批金额测算，最终以回款与归档结果结算。</p>
+            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">
+              财务订单在签单确认后生成；回款与结算结果以财务模块为准。
+            </p>
           </RailCard>
 
           <RailCard title="订单动态">

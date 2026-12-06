@@ -15,5 +15,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
   const session = await getCurrentUser();
   if (!session?.user.permissions.includes("order.case.view")) return <ForbiddenState />;
   const { orderKey } = await params;
-  return <OrderDetailScreen orderKey={orderKey} canUpdate={session.user.permissions.includes("order.case.update")} />;
+  return (
+    <OrderDetailScreen
+      orderKey={orderKey}
+      canUpdate={session.user.permissions.includes("order.case.update")}
+      canDispatch={session.user.permissions.includes("order.dispatch.update")}
+    />
+  );
 }
