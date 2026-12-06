@@ -114,8 +114,9 @@ def _validate_policy_value(label: str, mode: str | None, value: Decimal | None) 
     if not value.is_finite() or value <= 0:
         raise AppError(f"{label}数值需大于 0", code=42213, status_code=422)
     exponent = value.normalize().as_tuple().exponent
-    if not isinstance(exponent, int) or exponent < -2:
-        raise AppError(f"{label}最多 2 位小数", code=42213, status_code=422)
+    decimals = 1 if mode == "ratio" else 2
+    if not isinstance(exponent, int) or exponent < -decimals:
+        raise AppError(f"{label}最多 {decimals} 位小数", code=42213, status_code=422)
     if mode == "ratio" and value > RATE_MAX:
         raise AppError(f"{label}比例需在 0–30‰ 之间", code=42213, status_code=422)
     if mode == "amount" and value > POLICY_AMOUNT_MAX:

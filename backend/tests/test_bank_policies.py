@@ -240,6 +240,18 @@ def test_policy_value_boundaries(client: TestClient, bank_env: Session) -> None:
     assert too_precise.status_code == 422
     assert too_precise.json()["code"] == 42213
 
+    ratio_two_decimals = client.post(
+        f"{BRANCHES}/2/policies",
+        json={
+            "stage_mode": "ratio",
+            "stage_value": "0.75",
+            "effective_from": "2027-01-01",
+        },
+    )
+    assert ratio_two_decimals.status_code == 422
+    body = ratio_two_decimals.json()
+    assert (body["code"], body["message"]) == (42213, "阶段政策最多 1 位小数")
+
 
 def test_publish_rejects_bad_rate_precision_and_range(
     client: TestClient, bank_env: Session
