@@ -207,7 +207,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
   .topbar{height:auto;padding:10px 14px;flex-wrap:wrap;gap:8px}
   .topsearch{width:100%;order:3;margin-left:0}
   .top-actions{margin-left:auto}
-  .grid3,.grid2,.field-row{grid-template-columns:1fr}
+  .grid3,.grid2,.field-row,.policy-grid{grid-template-columns:1fr}
   .summary{grid-template-columns:1fr 1fr}
   .org-grid{grid-template-columns:1fr}
   .rail{grid-template-columns:1fr}
@@ -220,6 +220,19 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
 .suptab{flex:1;border:0;background:transparent;border-radius:5px;font:inherit;font-size:10px;color:var(--muted);cursor:pointer;white-space:nowrap;padding:0 4px}
 .suptab:hover{color:var(--ink)}
 .suptab.on{background:#fff;color:var(--red-text);font-weight:650;box-shadow:0 0 0 1px var(--red-border)}
+.policy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.optcard{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.optcard:hover{border-color:#cfc7bf}
+.optcard.disabled{background:#f8f5f2;color:var(--muted);cursor:not-allowed}
+.optcard .opt-top{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600}
+.optcard .opt-top input{width:13px;height:13px;accent-color:var(--red);flex:none}
+.optcard .opt-rate{margin-left:auto;font-size:9.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.optcard .opt-d{font-size:9px;color:var(--muted);line-height:1.45;padding-left:20px}
+.totalbox{border:1px solid #efe3df;border-radius:8px;background:var(--red-soft2);padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.total-line{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:var(--muted)}
+.total-line b{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:550}
+.total-line.total{border-top:1px dashed #e3c9c4;margin-top:4px;padding-top:6px;font-size:11px;color:var(--ink);font-weight:650}
+.total-line.total b{color:var(--red-text);font-size:14px}
 </style>
 </helmet>
 <div class="page">
@@ -325,7 +338,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           <div>
             <div class="eyebrow">DISPATCH · 预约单分配</div>
             <h1>分配签单机构 <span class="pill amber">待派单</span></h1>
-            <p class="lede">为预约单匹配签单银行、信贷员与跟单人。提交后销售端立即看到「已分配」及银行简称，机构全称仅后台与合同可见。</p>
+            <p class="lede">为预约单匹配签单银行、信贷员与销售政策。提交后销售端立即看到「已分配」及银行简称，机构全称仅后台与合同可见。</p>
             <div class="meta">
               <span>预约单 <b>A-1042</b></span><span class="dot">·</span>
               <span>提交人 <b>沈嘉禾</b>（静安寺门店）</span><span class="dot">·</span>
@@ -430,18 +443,52 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
               </div>
             </div>
 
-            <div class="grid3">
-              <div class="field">
-                <label class="label" for="policy">给销售政策 <span class="req">*</span></label>
-                <div class="selectwrap">
-                  <select class="input" id="policy" value="{{ policy }}" onChange="{{ onPolicy }}" aria-label="给销售政策">
-                    <option value="std">标准政策 · 0.12%</option>
-                    <option value="plus">专项政策 · 0.15%</option>
-                    <option value="case">一单一议</option>
-                  </select>
-                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </div>
+            <div class="field">
+              <span class="label">监管情况 <span class="req">*</span></span>
+              <div class="suptabs" role="radiogroup" aria-label="监管情况">
+                <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="suptab {{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
+                <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="suptab {{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
+                <button type="button" role="radio" aria-checked="{{ supMortgageAria }}" class="suptab {{ supMortgageCls }}" onClick="{{ onSupMortgage }}">带押过户</button>
               </div>
+              <sc-if value="{{ hasAgency }}" hint-placeholder-val="{{ true }}">
+                <div class="agency-locked">
+                  <span class="al-label">监管机构</span>
+                  <b>{{ agency }}</b>
+                  <span class="al-src">报单已填</span>
+                </div>
+              </sc-if>
+              <span class="hint">监管机构来自报单信息，派单时无需重复填写；如需变更请与报单人确认，签单确认时仍需再次确认。</span>
+            </div>
+          </section>
+
+          <section class="sec">
+            <div class="sec-h"><span class="idx">3</span>销售政策与内部绩效 <span class="n">涉及财务对账与内部绩效，派单后锁定</span></div>
+
+            <div class="field">
+              <span class="label">销售政策 <span class="req">*</span></span>
+              <div class="suptabs" role="radiogroup" aria-label="销售政策">
+                <button type="button" role="radio" aria-checked="false" class="suptab">对公 6.8‰</button>
+                <button type="button" role="radio" aria-checked="true" class="suptab on">对私 6.5‰</button>
+              </div>
+              <span class="hint">对公取员工端对公费率，对私取对私费率；未配置的选项不可选。当前按预约签单日 12-07 命中政策 v3。</span>
+            </div>
+
+            <div class="policy-grid">
+              <label class="optcard disabled" aria-disabled="true">
+                <span class="opt-top"><input type="checkbox" disabled> 对公补贴 <span class="opt-rate">6.2‰</span></span>
+                <span class="opt-d">仅对公可选，按贷款金额计</span>
+              </label>
+              <label class="optcard">
+                <span class="opt-top"><input type="checkbox" checked> 阶段政策 <span class="opt-rate">500 元/单</span></span>
+                <span class="opt-d">对公/对私均可选，按单次计</span>
+              </label>
+              <label class="optcard">
+                <span class="opt-top"><input type="checkbox" checked> 特别政策 <span class="opt-rate">0.7‰</span></span>
+                <span class="opt-d">对公/对私均可选，按贷款金额计</span>
+              </label>
+            </div>
+
+            <div class="grid2">
               <div class="field">
                 <label class="label" for="owner">跟单人 <span class="req">*</span></label>
                 <div class="selectwrap">
@@ -465,30 +512,20 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
                   </select>
                   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
-                <span class="hint">从有报单角色的人中选择，可留空。</span>
               </div>
             </div>
 
-            <div class="field">
-              <span class="label">监管情况 <span class="req">*</span></span>
-              <div class="suptabs" role="radiogroup" aria-label="监管情况">
-                <button type="button" role="radio" aria-checked="{{ supNoneAria }}" class="suptab {{ supNoneCls }}" onClick="{{ onSupNone }}">不监管</button>
-                <button type="button" role="radio" aria-checked="{{ supPureAria }}" class="suptab {{ supPureCls }}" onClick="{{ onSupPure }}">纯监管</button>
-                <button type="button" role="radio" aria-checked="{{ supMortgageAria }}" class="suptab {{ supMortgageCls }}" onClick="{{ onSupMortgage }}">带押过户</button>
-              </div>
-              <sc-if value="{{ hasAgency }}" hint-placeholder-val="{{ true }}">
-                <div class="agency-locked">
-                  <span class="al-label">监管机构</span>
-                  <b>{{ agency }}</b>
-                  <span class="al-src">报单已填</span>
-                </div>
-              </sc-if>
-              <span class="hint">监管机构来自报单信息，派单时无需重复填写；如需变更请与报单人确认，签单确认时仍需再次确认。</span>
+            <div class="totalbox">
+              <div class="total-line"><span>基础 620 万 × 6.5‰</span><b>40,300.00</b></div>
+              <div class="total-line"><span>阶段政策</span><b>500.00</b></div>
+              <div class="total-line"><span>特别政策 620 万 × 0.7‰</span><b>4,340.00</b></div>
+              <div class="total-line total"><span>销售政策合计（元）</span><b>45,140.00</b></div>
             </div>
+            <span class="hint">合计按“贷款金额×基础费率 + 对公补贴 + 阶段政策 + 特别政策”计算，保留 2 位小数；派单后锁定，签单确认不重算。</span>
           </section>
 
           <section class="sec">
-            <div class="sec-h"><span class="idx">3</span>分配说明 <span class="n">选填 · 同步给销售与跟单</span></div>
+            <div class="sec-h"><span class="idx">4</span>分配说明 <span class="n">选填 · 同步给销售与跟单</span></div>
             <div class="field">
               <textarea class="textarea" value="{{ note }}" onChange="{{ onNote }}" maxlength="200" placeholder="例如：客户周三下午可到行，需客户经理陪同；抵押物为学区房，注意评估时效。" aria-label="分配说明"></textarea>
               <span class="counter">{{ noteLength }} / 200</span>
