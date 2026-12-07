@@ -349,7 +349,7 @@ export function NewOrderScreen({
               </Field>
             </div>
             <Field label="签单地址" htmlFor="new-address" error={errors.address}>
-              <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} maxLength={200} placeholder="填写物业地址或签约地址" aria-invalid={Boolean(errors.address)} />
+              <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} maxLength={200} placeholder="填写预约签单的详细地址" aria-invalid={Boolean(errors.address)} />
             </Field>
             {lookupFailed ? (
               <p className="rounded-[7px] border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-[10px] text-status-danger">
@@ -357,7 +357,7 @@ export function NewOrderScreen({
               </p>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="报单门店" htmlFor="new-store" error={errors.storeId}>
+              <Field label="签单门店" htmlFor="new-store" error={errors.storeId}>
                 <div className="flex items-stretch gap-2">
                   <div className="min-w-0 flex-1">
                     <StoreCombobox
@@ -404,7 +404,7 @@ export function NewOrderScreen({
                 <div className="flex items-stretch gap-2">
                   <div className="min-w-0 flex-1">
                     <Select id="new-agent" controlSize="form" value={form.agentId ?? ""} onChange={(event) => changeAgent(event.target.value)} aria-invalid={Boolean(errors.agentId)}>
-                      <option value="">{form.storeId === null ? "请先选择门店" : "请选择经纪人"}</option>
+                      <option value="">{form.storeId === null ? "请先选择签单门店" : "请选择经纪人"}</option>
                       {storeAgents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                     </Select>
                   </div>

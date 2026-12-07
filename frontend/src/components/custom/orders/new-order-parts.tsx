@@ -97,7 +97,7 @@ export function NewOrderAside({
               <div className="space-y-0">
                 <PreviewRow label="编号" value="提交后生成" muted />
                 <PreviewRow label="主贷人" value={form.clientName || "—"} />
-                <PreviewRow label="门店" value={storeName || "—"} />
+                <PreviewRow label="签单门店" value={storeName || "—"} />
                 <PreviewRow label="销售" value={salesName || "—"} />
                 <PreviewRow label="合同价" value={`${formatWan(Number(form.contractAmount))} 万`} />
                 <PreviewRow label="贷款" value={`${formatWan(Number(form.amount))} 万`} />
@@ -148,7 +148,7 @@ export function NewOrderHeader({
         </span>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        {salesName} · {storeName || "门店待选择"} · 提交后 2 小时内联系客户
+        {salesName} · {storeName || "签单门店待选择"} · 提交后 2 小时内联系客户
       </p>
     </div>
   );

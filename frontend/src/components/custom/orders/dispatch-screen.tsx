@@ -317,13 +317,13 @@ export function DispatchScreen({
                     columns={3}
                     items={[
                       { label: "主贷人", value: `${order.clientName}${order.loanCount ? `（${order.loanCount}·${order.loanMethod ?? "—"}）` : ""}` },
-                      { label: "报单门店", value: order.store || "—" },
+                      { label: "签单门店", value: order.store || "—" },
                       { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
                       { label: "意向银行", value: order.intentBank || "待定" },
                       { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                       { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
                       { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-                      { label: "物业地址", value: order.address ?? "未提供" },
+                      { label: "签单地址", value: order.address ?? "未提供" },
                       { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
                     ]}
                   />
@@ -605,13 +605,13 @@ export function DispatchScreen({
                   columns={3}
                   items={[
                     { label: "主贷人", value: `${order.clientName}${order.loanCount ? `（${order.loanCount}·${order.loanMethod ?? "—"}）` : ""}` },
-                    { label: "报单门店", value: order.store || "—" },
+                    { label: "签单门店", value: order.store || "—" },
                     { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
                     { label: "意向银行", value: order.intentBank || "待定" },
                     { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                     { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
                     { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-                    { label: "物业地址", value: order.address ?? "未提供" },
+                    { label: "签单地址", value: order.address ?? "未提供" },
                     { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
                   ]}
                 />

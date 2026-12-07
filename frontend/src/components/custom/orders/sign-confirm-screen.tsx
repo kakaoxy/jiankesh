@@ -300,7 +300,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
           </>
         }
-        description={`${form.clientName || MISSING_CLIENT_NAME} · ${order.store || "门店未登记"} · ${order.bankShort || "银行未登记"}${order.branch ? ` ${order.branch}` : ""} · 预约 ${order.appointmentDate ? `${order.appointmentDate}${order.appointmentTime ? ` ${order.appointmentTime}` : ""}` : "未登记"}`}
+        description={`${form.clientName || MISSING_CLIENT_NAME} · ${order.store || "签单门店未登记"} · ${order.bankShort || "银行未登记"}${order.branch ? ` ${order.branch}` : ""} · 预约 ${order.appointmentDate ? `${order.appointmentDate}${order.appointmentTime ? ` ${order.appointmentTime}` : ""}` : "未登记"}`}
         back={{ href: "/orders", label: "返回名册" }}
       />
 

@@ -345,7 +345,7 @@ export function OrderDetailScreen({
                 items={[
                   { label: "签单日期 / 时间", value: order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记" },
                   { label: "签单地址", value: order.address ?? "—" },
-                  { label: "报单门店", value: order.store || "—" },
+                  { label: "签单门店", value: order.store || "—" },
                   { label: "销售人", value: order.sales },
                   { label: "对接经纪人", value: order.agentName || "—" },
                   { label: "对接人电话", value: order.contactPhone || "—" },

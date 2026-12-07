@@ -128,7 +128,7 @@ export function SignInfoPanel({
               aria-invalid={Boolean(errors.time)}
             />
           </Field>
-          <Field label="报单门店" htmlFor="sign-store" description="来自报单 · 只读">
+          <Field label="签单门店" htmlFor="sign-store" description="来自报单 · 只读">
             <Input id="sign-store" value={order.store} readOnly />
           </Field>
           <Field

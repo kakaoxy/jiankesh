@@ -251,7 +251,7 @@ export function OrdersBoard({ scope }: { scope?: "sales" }) {
               setKeywordDraft("");
               update({ keyword: "", page: 1 });
             }}
-            placeholder="搜索订单编号、客户、门店或机构"
+            placeholder="搜索订单编号、客户、经纪人"
             maxLength={64}
             className="w-full sm:w-[240px]"
           />
