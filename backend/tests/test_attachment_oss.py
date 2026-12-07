@@ -42,12 +42,13 @@ class FakeVersions:
         delete_marker: list[FakeVersion] | None = None,
         truncated: bool = False,
         next_key: str = "",
+        next_version: str = "",
     ) -> None:
         self.versions = versions
         self.delete_marker = delete_marker or []
         self.is_truncated = truncated
         self.next_key_marker = next_key
-        self.next_versionid_marker = next_key
+        self.next_versionid_marker = next_version
 
 
 class FakeBucket:
