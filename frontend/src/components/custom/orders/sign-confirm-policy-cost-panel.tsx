@@ -56,32 +56,24 @@ export function SignConfirmPolicyCostPanel({
   const previewing = !policyDate;
 
   useEffect(() => {
-    if (!branchId) {
-      onStatus({ ready: false, hint: "请先选择签单机构" });
-      return;
-    }
+    if (!branchId) return;
     const controller = new AbortController();
-    onStatus({ ready: false, hint: "正在读取该机构在签单日期的政策…" });
+    // 换机构/日期时先回到 loading；等渲染提交后再置位，避免 effect 体内同步级联 setState。
+    queueMicrotask(() =>
+      setState((current) => (current.status === "loading" ? current : { status: "loading" })),
+    );
     void resolvePolicy(branchId, effectivePolicyDate, String(Math.round(baseAmountWan * 10000)))
       .then((data) => {
         if (controller.signal.aborted) return;
         setState({ status: "ready", data });
-        if (!data.matched) {
-          onStatus({ ready: false, hint: data.message || "该机构在签单日期暂无可用的给销售政策。" });
-        } else if (!data.matched.pub_rate && !data.matched.pri_rate) {
-          onStatus({ ready: false, hint: "该机构政策未配置对公/对私返点，暂不能签单。" });
-        } else {
-          onStatus({ ready: true, hint: "" });
-        }
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
         const message = reason instanceof Error ? reason.message : "政策读取失败";
         setState({ status: "error", message });
-        onStatus({ ready: false, hint: message });
       });
     return () => controller.abort();
-  }, [branchId, effectivePolicyDate, baseAmountWan, onStatus]);
+  }, [branchId, effectivePolicyDate, baseAmountWan]);
 
   const resolved = state.status === "ready" ? state.data : null;
   const matched = resolved?.matched ?? null;
@@ -144,10 +136,49 @@ export function SignConfirmPolicyCostPanel({
   const policyLabel =
     matched && rate !== null ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}` : undefined;
 
+  // 政策状态统一出口：读取结果与失败原因的 onStatus 只在这里写，避免异步回调与渲染 effect
+  // 两处写同一状态而互相覆盖（曾出现切换机构后中间态残留）。
+  const errorMessage = state.status === "error" ? state.message : "";
+  const emptyPolicyMessage = resolved?.message || "该机构在签单日期暂无可用的给销售政策。";
   useEffect(() => {
-    if (state.status !== "ready" || !matched || rate === null || totalYuan === null) return;
+    if (!branchId) {
+      onStatus({ ready: false, hint: "请先选择签单机构" });
+      return;
+    }
+    if (state.status === "loading") {
+      onStatus({ ready: false, hint: "正在读取该机构在签单日期的政策…" });
+      return;
+    }
+    if (state.status === "error") {
+      onStatus({ ready: false, hint: errorMessage || "政策读取失败" });
+      return;
+    }
+    if (!matched) {
+      onStatus({ ready: false, hint: emptyPolicyMessage });
+      return;
+    }
+    if (!pubRate && !priRate) {
+      onStatus({ ready: false, hint: "该机构政策未配置对公/对私返点，暂不能签单。" });
+      return;
+    }
+    if (rate === null || totalYuan === null) {
+      onStatus({ ready: false, hint: "该机构政策未配置当前政策类型，请切换对公/对私。" });
+      return;
+    }
     onStatus({ ready: true, hint: "", amount: totalYuan, label: policyLabel, versionNo: matched.version_no });
-  }, [state.status, matched, rate, totalYuan, policyLabel, onStatus]);
+  }, [
+    branchId,
+    state.status,
+    errorMessage,
+    emptyPolicyMessage,
+    matched,
+    pubRate,
+    priRate,
+    rate,
+    totalYuan,
+    policyLabel,
+    onStatus,
+  ]);
 
   const readOnlyHint =
     state.status === "loading"
