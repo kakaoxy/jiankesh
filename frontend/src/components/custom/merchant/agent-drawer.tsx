@@ -78,6 +78,13 @@ export function AgentDrawer({
   }, [open, agent, scopedStoreId, lockStoreSelection, reset]);
 
   async function onSubmit(values: AgentFormValues) {
+    if (
+      selectedStore?.status === "disabled" &&
+      (mode === "create" || values.store_id !== agent?.store_id)
+    ) {
+      setServerError("门店已停用，不能新增或转入经纪人");
+      return;
+    }
     setServerError(null);
     const payload = {
       ...values,
@@ -106,6 +113,7 @@ export function AgentDrawer({
 
   const status = watch("status");
   const storeId = watch("store_id");
+  const editingStoreId = agent?.store_id ?? null;
   const selectedStore = stores.find((store) => store.id === storeId) ?? null;
 
   return (
@@ -151,7 +159,11 @@ export function AgentDrawer({
               >
                 <option value={0}>请选择门店</option>
                 {stores.map((store) => (
-                  <option key={store.id} value={store.id}>
+                  <option
+                    key={store.id}
+                    value={store.id}
+                    disabled={store.status === "disabled" && store.id !== editingStoreId}
+                  >
                     {store.name}（{store.owner_name}）{store.status === "disabled" ? " · 已停用" : ""}
                   </option>
                 ))}

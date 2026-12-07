@@ -64,8 +64,10 @@ export function StoreDrawer({
   onSaved,
 }: Props) {
   const [serverError, setServerError] = useState<string | null>(null);
-  // 新建门店过滤停用销售；编辑时保留完整列表，避免停用归属显示为空。
-  const ownerOptions = mode === "create" ? owners.filter((owner) => owner.status !== "disabled") : owners;
+  // 新建过滤停用销售；编辑仅保留当前归属，避免把门店改到停用销售。
+  const ownerOptions = owners.filter(
+    (owner) => owner.status !== "disabled" || (mode === "edit" && owner.id === store?.owner_id),
+  );
   const resolvedDefaultOwnerId = lockOwner
     ? currentUserId
     : defaultOwnerId && ownerOptions.some((owner) => owner.id === defaultOwnerId)

@@ -222,6 +222,7 @@ export function AgentsClient({
         <div className="flex flex-wrap items-center gap-2.5 px-4 pb-3">
           <SearchInput
             value={query}
+            maxLength={64}
             onChange={(event) => setQuery(event.target.value)}
             onClear={() => {
               setQuery("");
