@@ -79,7 +79,11 @@ class CSRFOriginMiddleware(BaseHTTPMiddleware):
     """携带会话 Cookie 的写请求必须来自 APP_ORIGIN 同源；纯 Bearer 请求跳过。"""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        if request.method in UNSAFE_METHODS and request.cookies.get(settings.session_cookie_name):
+        if (
+            request.method in UNSAFE_METHODS
+            and not request.headers.get("authorization", "").lower().startswith("bearer ")
+            and request.cookies.get(settings.session_cookie_name)
+        ):
             origin = request.headers.get("origin") or request.headers.get("referer")
             if not origin or not _same_origin(origin):
                 logger.warning(

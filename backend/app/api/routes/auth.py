@@ -35,17 +35,19 @@ def login(
         password=payload.password,
         remember=payload.remember,
     )
-    response.set_cookie(
-        key=settings.session_cookie_name,
-        value=result.token,
-        max_age=result.max_age,
-        httponly=True,
-        samesite="lax",
-        secure=settings.cookie_secure,
-        path="/",
-    )
+    # 小程序用 Bearer：不写会话 Cookie，避免同域写请求触发 CSRF Origin 校验。
     if request.headers.get("x-client") == "miniapp":
         result.response.access_token = result.token
+    else:
+        response.set_cookie(
+            key=settings.session_cookie_name,
+            value=result.token,
+            max_age=result.max_age,
+            httponly=True,
+            samesite="lax",
+            secure=settings.cookie_secure,
+            path="/",
+        )
     return result.response
 
 
