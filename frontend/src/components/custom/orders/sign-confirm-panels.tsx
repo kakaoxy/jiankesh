@@ -245,7 +245,7 @@ export function CustomerInfoPanel({
             label="手机号码"
             htmlFor="sign-client-phone"
             error={errors.clientPhone}
-            description="11 位手机号，可留空"
+            description="手机号或固话，可留空"
           >
             <Input
               id="sign-client-phone"
@@ -264,7 +264,7 @@ export function CustomerInfoPanel({
             label="证件号码"
             htmlFor="sign-client-idcard"
             error={errors.clientIdCard}
-            description="18 位身份证号（末位可为 X），可留空"
+            description="15/18 位身份证号（末位可为 X），可留空"
           >
             <Input
               id="sign-client-idcard"

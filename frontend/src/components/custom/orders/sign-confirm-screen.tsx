@@ -24,7 +24,7 @@ import {
   uploadAttachmentRequest,
   type ApiOrderSignConfirm,
 } from "@/lib/orders/api";
-import { ID_CARD_RE, PHONE_RE, isOrderNo, orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
+import { isValidIdCard, isValidPhone, isOrderNo, orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
 import { SIGN_SUPERVISIONS } from "@/lib/orders/options";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
@@ -178,10 +178,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     else if (name.length < 2) next.clientName = "姓名至少 2 个字";
     else if (name.length > 50) next.clientName = "姓名不超过 50 个字";
     const phone = form.clientPhone.trim();
-    if (phone && !PHONE_RE.test(phone)) next.clientPhone = "请填写 11 位手机号";
+    if (phone && !isValidPhone(phone)) next.clientPhone = "请填写正确的手机号或固话";
     const idCard = form.clientIdCard.trim();
-    if (idCard && !ID_CARD_RE.test(idCard)) {
-      next.clientIdCard = "请填写 18 位身份证号（末位可为 X）";
+    if (idCard && !isValidIdCard(idCard)) {
+      next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     }
     if (!form.supervision) next.supervision = "请选择监管情况";
     if (form.costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";

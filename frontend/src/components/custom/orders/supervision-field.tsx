@@ -8,7 +8,8 @@ import type { Supervision } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 export type SupervisionPatch = {
-  supervision?: Supervision | "";
+  // 控件只会写回具体选项；空值仅用于签单页初始未选展示，不通过 patch 清空。
+  supervision?: Supervision;
   agency?: string;
   agencyName?: string;
 };

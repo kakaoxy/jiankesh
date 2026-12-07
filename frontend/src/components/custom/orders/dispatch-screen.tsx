@@ -726,7 +726,7 @@ export function DispatchScreen({
                 required
                 onChange={(patch) => {
                   setAssign({
-                    ...(patch.supervision ? { supervision: patch.supervision } : {}),
+                    ...(patch.supervision !== undefined ? { supervision: patch.supervision } : {}),
                     ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
                     ...(patch.agencyName !== undefined ? { agencyName: patch.agencyName } : {}),
                   });

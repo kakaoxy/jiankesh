@@ -8,6 +8,7 @@ import { Field, Input, Select, Textarea } from "@/components/custom/form-control
 import { useToast } from "@/components/custom/toast";
 import { LOAN_METHODS } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
+import { isValidIdCard, isValidPhone } from "@/lib/orders/order-no";
 import { createOrder, mapApiOrder, toYuan, type ApiOrderCreate } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
 import {
@@ -190,9 +191,9 @@ export function NewOrderScreen({
     if (name && name.length < 2) next.clientName = "姓名至少 2 个字";
     else if (name.length > 50) next.clientName = "姓名不能超过 50 个字";
     const idCard = form.clientIdCard.trim();
-    if (idCard && !/^\d{17}[\dXx]$/.test(idCard)) next.clientIdCard = "请填写 18 位身份证号（末位可为 X）";
+    if (idCard && !isValidIdCard(idCard)) next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     const phone = form.clientPhone.trim();
-    if (phone && !/^1\d{10}$/.test(phone)) next.clientPhone = "请填写 11 位手机号";
+    if (phone && !isValidPhone(phone)) next.clientPhone = "请填写正确的手机号或固话";
     if (!next.contractAmount && !next.amount && loanAmount > contractAmount) {
       next.amount = "贷款金额不能超过合同价";
     }
@@ -438,7 +439,7 @@ export function NewOrderScreen({
               onChange={(patch) => {
                 setForm((current) => ({
                   ...current,
-                  ...(patch.supervision ? { supervision: patch.supervision } : {}),
+                  ...(patch.supervision !== undefined ? { supervision: patch.supervision } : {}),
                   ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
                 }));
                 setErrors((current) => ({

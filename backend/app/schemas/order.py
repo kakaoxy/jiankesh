@@ -33,6 +33,7 @@ SalesPolicyMode = Literal["amount", "ratio"]
 AttachmentCategory = Literal["id_card", "property", "credit", "other"]
 
 # T# 演示数据：允许 139****7712 这类脱敏号；生产真实号仍走严格分支。
+# 前端对应 frontend/src/lib/orders/order-no.ts，修改时需同步（含固话/15 位身份证兼容）。
 _PHONE_RE = re.compile(r"^(?:1[3-9]\d{9}|0\d{2,3}\d{7,8}|1[3-9]\d\*{4}\d{4})$")
 _ID_CARD_RE = re.compile(r"^(?:\d{15}|\d{17}[\dXx]|\d{3}\*{6,}\d{4})$")
 
