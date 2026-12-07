@@ -200,7 +200,7 @@ export const FIELD_FOCUS: Record<FieldErrorKey, string> = {
   contractAmount: "sign-contract",
   loanMethod: "sign-loan-method",
   loanCount: "sign-loan-count",
-  loanAmount: "sign-loan-amount",
+  loanAmount: "sign-amount",
   commercialAmount: "sign-commercial",
   fundAmount: "sign-fund",
   clientName: "sign-client",
@@ -213,6 +213,42 @@ export const FIELD_FOCUS: Record<FieldErrorKey, string> = {
   policy: "sign-policy",
   cost: "sign-cost",
 };
+
+/** 监管方式为纯监管/带押过户时必须选择监管机构。 */
+export function needsAgencyFor(supervision: Supervision | ""): boolean {
+  return supervision === "纯监管" || supervision === "带押过户";
+}
+
+/**
+ * 首个存在“必填项为空”的区块。进入签单页时据此自动展开编辑，避免用户在只读态看到
+ * 一堆“—”却不知道先补哪一块；一次仍只展开一个区块（按 BLOCK_ORDER 顺序）。
+ */
+export function firstIncompleteBlock(
+  form: SignFormState,
+  ctx: { branchId: number | null; officerId: number | null },
+): EditBlock | null {
+  if (!form.signDate || !form.address.trim()) return "basic";
+  const combo = form.loanMethod === "组合贷";
+  const loanIncomplete = combo
+    ? !form.commercialAmount.trim() || !form.fundAmount.trim()
+    : !form.loanAmount.trim();
+  if (!form.contractAmount.trim() || !form.loanMethod || !form.loanCount || loanIncomplete) {
+    return "loan";
+  }
+  if (!form.clientName.trim()) return "customer";
+  const agencyRequired = needsAgencyFor(form.supervision);
+  if (
+    !ctx.branchId ||
+    !ctx.officerId ||
+    !form.supervision ||
+    (agencyRequired && !form.agency) ||
+    (agencyRequired && form.agency === "其他机构" && !form.otherAgency.trim())
+  ) {
+    return "institution";
+  }
+  if (form.costIncurred && !form.costAmount.trim()) return "policy";
+  return null;
+}
 
 export function initialForm(order: Order): SignFormState {
   const savedAgency = order.agency ?? "";

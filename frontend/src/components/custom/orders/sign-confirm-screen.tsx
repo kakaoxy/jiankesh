@@ -32,6 +32,7 @@ import {
   FIELD_BLOCK,
   FIELD_FOCUS,
   SERVER_FIELDS,
+  firstIncompleteBlock,
   initialForm,
   type EditBlock,
   type FieldErrors,
@@ -122,12 +123,25 @@ export function SignConfirmScreen({
     setSelectedBranchId(order.bankBranchId ? String(order.bankBranchId) : null);
     setSelectedOfficerId(order.officerId ? String(order.officerId) : null);
     const detail = order.salesPolicyDetail;
-    setPolicyForm({
+    const nextPolicyForm: SignPolicyForm = {
       side: detail?.side ?? "pri",
       pubSubsidy: detail?.pubSubsidy ?? false,
       stageApplied: detail?.stageValue !== null && detail?.stageValue !== undefined,
       specialApplied: detail?.specialValue !== null && detail?.specialValue !== undefined,
-    });
+    };
+    setPolicyForm(nextPolicyForm);
+    // 有必填项缺失时先展开最靠前的区块，减少“只读态不知道先补什么”的困惑。
+    const branchId = order.bankBranchId ?? null;
+    const officerId = order.officerId ?? null;
+    const initial = initialForm(order);
+    const incomplete = firstIncompleteBlock(initial, { branchId, officerId });
+    if (incomplete) {
+      // 等本次渲染提交后再展开，避免在 effect 体内同步级联 setState。
+      queueMicrotask(() => {
+        setSnapshot({ form: initial, branchId, officerId, policyForm: nextPolicyForm });
+        setEditingBlock(incomplete);
+      });
+    }
   }, [order]);
 
   if (status !== "ready" || !order) {
@@ -269,10 +283,17 @@ export function SignConfirmScreen({
     setEditingBlock(null);
   }
 
-  // 「完成」只收起当前区块并保留草稿；完整性由提交前 validate() 统一校验，
-  // 否则用户必须一次填满整块才能收起，违背按块编辑的直觉。
+  // 「完成」先校验本区块：必填/格式/组合贷金额不通过时留在编辑态并聚焦首个错误，
+  // 避免用户以为已经填完、提交时才发现缺失。
   function saveBlock() {
     if (!editingBlock) return;
+    const next = blockErrors(editingBlock);
+    setErrors((current) => ({ ...current, ...next }));
+    if (Object.keys(next).length > 0) {
+      const first = (Object.keys(next) as (keyof FieldErrors)[]).find((key) => next[key]);
+      if (first) focusField(first);
+      return;
+    }
     setSnapshot(null);
     setEditingBlock(null);
   }

@@ -20,6 +20,13 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
   }
   await signLink.click();
   await page.waitForURL(/\/sign-confirm$/);
+  await expect(page.getByRole("heading", { name: "政策与成本", exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
+
+  // 进入页面时首个缺必填的区块会自动展开编辑；先取消回只读基线再验证手动切换。
+  const autoCancel = page.getByRole("button", { name: /^取消修改/ });
+  if ((await autoCancel.count()) > 0) await autoCancel.first().click();
 
   for (const title of BLOCK_TITLES) {
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
@@ -52,8 +59,10 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
   await expect(page.locator("#sign-date")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "修改签单基础" })).toBeEnabled();
 
-  // 完成：保留本区块修改，展示回只读态。
+  // 完成：必填校验通过后保留本区块修改，展示回只读态。
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
   await page.getByRole("button", { name: "修改签单基础" }).click();
+  await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("E2E 临时签单地址");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-address")).toHaveCount(0);
@@ -90,9 +99,13 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
     test.skip(true, "演示库没有可用的签单阶段订单 74");
   }
 
-  // 该订单预置了机构/客户/金额，只补签单日期（今天）与地址即可满足提交校验。
+  // 该订单预置了机构/客户/金额，只补签单日期（今天）与地址即可满足提交校验；
+  // 缺必填的基础区块进入页面时已自动展开，因此不再点“修改”。
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
-  await page.getByRole("button", { name: "修改签单基础" }).click();
+  const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
+  if ((await basicEditing.count()) === 0) {
+    await page.getByRole("button", { name: "修改签单基础" }).click();
+  }
   await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("E2E 只读提交验证地址");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
@@ -123,6 +136,11 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
     test.skip(true, "演示库没有 A-1082 订单");
   }
 
+  // A-1082 缺签单日期与地址，进入页面会自动展开签单基础；取消后验证只读态政策预览。
+  await expect(policyHeading).toBeVisible({ timeout: 20_000 });
+  const autoCancel = page.getByRole("button", { name: /^取消修改/ });
+  if ((await autoCancel.count()) > 0) await autoCancel.first().click();
+
   // 未选签单日期：按今天预览中信总行当前政策 V5（对私 6‰，100 万基数 → 0.6 万）。
   await expect(page.getByText("对私 6‰", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("0.6 万", { exact: true }).first()).toBeVisible();
@@ -133,9 +151,54 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
   // 切换签单机构到兴业静安：V3 对私 7.5‰ → 0.75 万，切换后无需重新打开政策区块即可看到。
   await page.getByRole("button", { name: "修改签单机构" }).click();
   await page.locator("#sign-bank").selectOption("1");
+  // 换支行会清空信贷员；“完成”现在会做本区块必填校验，需要重新选一名在职信贷员。
+  const officer = page.locator("#sign-officer");
+  const officerValues = await officer.locator("option").evaluateAll((options) =>
+    options.map((option) => (option as HTMLOptionElement).value).filter(Boolean),
+  );
+  if (officerValues.length > 0) await officer.selectOption(officerValues[0]);
   await page.getByRole("button", { name: "完成修改签单机构" }).click();
   await expect(page.getByText("对私 7.5‰", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("0.75 万", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("V3", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("7,500.00 元", { exact: true })).toBeVisible();
+});
+
+/**
+ * 新交互：缺必填的区块进入页面自动展开；点“完成”校验本区块必填，
+ * 未填时留在编辑态并提示，补齐后才能收起。
+ */
+test("必填缺失的区块自动进入编辑，未填完不能完成", async ({ page }) => {
+  await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
+  await page.goto("/orders/A-1082/sign-confirm");
+
+  const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
+  const missing = page.getByText("订单不存在");
+  await expect(basicEditing.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await basicEditing.count()) === 0) {
+    test.skip(true, "演示库没有 A-1082 或该订单基础信息已填完整");
+  }
+
+  // 自动进入编辑：签单日期输入直接可见，无需先点“修改”；左侧提交前检查同步提示缺日期。
+  await expect(page.locator("#sign-date")).toBeVisible();
+  await expect(page.getByText("需补签单日期", { exact: true })).toBeVisible();
+
+  // 未填签单日期点完成：留在编辑态并提示。
+  await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  await expect(page.getByText("请选择签单日期", { exact: true })).toBeVisible();
+  await expect(page.locator("#sign-date")).toBeVisible();
+
+  // 只补日期、清空地址再完成：仍会提示签单地址缺失。
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  await page.locator("#sign-date").fill(today);
+  await page.locator("#sign-address").fill("");
+  await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  await expect(page.getByText("请填写签单地址", { exact: true })).toBeVisible();
+  await expect(page.locator("#sign-address")).toBeVisible();
+
+  // 补齐地址后完成：收起编辑态，地址进入只读展示。
+  await page.locator("#sign-address").fill("E2E 必填校验地址");
+  await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  await expect(page.locator("#sign-date")).toHaveCount(0);
+  await expect(page.getByText("E2E 必填校验地址").first()).toBeVisible();
 });

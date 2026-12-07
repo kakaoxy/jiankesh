@@ -79,6 +79,9 @@ export function SignConfirmBasicPanel({
                 }}
                 aria-invalid={Boolean(errors.date)}
               />
+              {errors.date ? (
+                <span className="text-[10px] leading-[1.5] text-destructive">{errors.date}</span>
+              ) : null}
             </label>
             <div>
               <StoreField

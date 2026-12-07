@@ -119,10 +119,26 @@ export function SignConfirmAside({
 
           <RailCard title="提交前检查">
             <ul className="space-y-2">
-              <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期与签约地址" />
+              <CheckLine
+                ok={Boolean(signDate) && Boolean(address.trim())}
+                label="签单信息完整"
+                hint={
+                  !signDate && !address.trim()
+                    ? "需补签单日期与签约地址"
+                    : !signDate
+                      ? "需补签单日期"
+                      : !address.trim()
+                        ? "需补签约地址"
+                        : "日期与签约地址"
+                }
+              />
               <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`资料 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在本页签单资料查看" : "暂无资料，可在本页补充"} />
               <CheckLine ok={supervision === "不监管" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" ? supervision : agency ? `${supervision} · ${agency}` : supervision} />
-              <CheckLine ok={!costIncurred || costValue > 0} label="成本金额有效" hint={costIncurred ? `${formatMoney(costValue)} 元` : "无支出"} />
+              <CheckLine
+                ok={!costIncurred || costValue !== 0}
+                label="成本金额有效"
+                hint={costIncurred ? `${formatMoney(costValue)} 元` : "无支出"}
+              />
             </ul>
           </RailCard>
 

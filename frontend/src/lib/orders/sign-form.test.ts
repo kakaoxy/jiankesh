@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Order } from "./types.ts";
-import { BLOCK_ERROR_KEYS, BLOCK_ORDER, FIELD_BLOCK, initialForm } from "./sign-form.ts";
+import { BLOCK_ERROR_KEYS, BLOCK_ORDER, FIELD_BLOCK, firstIncompleteBlock, initialForm } from "./sign-form.ts";
 
 function makeOrder(overrides: Partial<Order>): Order {
   return {
@@ -50,4 +50,44 @@ test("签单区块顺序与报单表单一致，错误键都有归属区块", ()
       assert.equal(FIELD_BLOCK[key], block, `${key} 归属区块不一致`);
     }
   }
+});
+
+test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/政策", () => {
+  const ctx = { branchId: 2, officerId: 5 };
+  const complete = initialForm(
+    makeOrder({
+      signDate: "2026-12-07",
+      address: "测试地址",
+      loanMethod: "商贷",
+      loanCount: "首套",
+      supervision: "不监管",
+      bankBranchId: 2,
+      officerId: 5,
+      clientName: "张三",
+    }),
+  );
+  assert.equal(firstIncompleteBlock(complete, ctx), null);
+
+  assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, address: " " }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, loanAmount: "" }, ctx), "loan");
+  assert.equal(firstIncompleteBlock({ ...complete, loanMethod: "" }, ctx), "loan");
+  assert.equal(
+    firstIncompleteBlock(
+      { ...complete, loanMethod: "组合贷", commercialAmount: "100", fundAmount: "" },
+      ctx,
+    ),
+    "loan",
+  );
+  assert.equal(firstIncompleteBlock({ ...complete, clientName: "" }, ctx), "customer");
+  assert.equal(firstIncompleteBlock(complete, { branchId: null, officerId: 5 }), "institution");
+  assert.equal(firstIncompleteBlock({ ...complete, supervision: "" }, ctx), "institution");
+  assert.equal(
+    firstIncompleteBlock({ ...complete, supervision: "纯监管", agency: "" }, ctx),
+    "institution",
+  );
+  assert.equal(
+    firstIncompleteBlock({ ...complete, costIncurred: true, costAmount: "" }, ctx),
+    "policy",
+  );
 });
