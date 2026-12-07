@@ -1886,6 +1886,8 @@ export interface components {
             expires_at: string;
             /** Must Change Password */
             must_change_password: boolean;
+            /** Access Token */
+            access_token?: string | null;
         };
         /** LoginUser */
         LoginUser: {
@@ -2252,19 +2254,13 @@ export interface components {
             /** Agent Name */
             agent_name?: string | null;
             /** Contract Amount */
-            contract_amount: number | string;
-            /**
-             * Loan Method
-             * @enum {string}
-             */
-            loan_method: "组合贷" | "商贷" | "公积金";
+            contract_amount?: number | string | null;
+            /** Loan Method */
+            loan_method?: ("组合贷" | "商贷" | "公积金") | null;
             /** Loan Amount */
-            loan_amount: number | string;
-            /**
-             * Loan Count
-             * @enum {string}
-             */
-            loan_count: "首套" | "二套";
+            loan_amount?: number | string | null;
+            /** Loan Count */
+            loan_count?: ("首套" | "二套") | null;
             /**
              * Multi Child
              * @default false
@@ -3100,8 +3096,7 @@ export interface components {
             code: string;
             /** Description */
             description?: string | null;
-            /** @default self */
-            data_scope: components["schemas"]["DataScope"];
+            data_scope?: components["schemas"]["DataScope"] | null;
             /** Copy From Role Id */
             copy_from_role_id?: number | null;
         };
@@ -3326,7 +3321,9 @@ export interface components {
         };
         /**
          * UserUpdate
-         * @description 不含 account/initial_password/role_ids/enabled；多传 account 由 Service 拒绝。
+         * @description 不含 account/initial_password/enabled。
+         *
+         *     role_ids 为空表示不改角色；多传 account 由 Service 拒绝。
          */
         UserUpdate: {
             /** Name */
@@ -3335,6 +3332,8 @@ export interface components {
             phone?: string | null;
             /** Department Id */
             department_id?: number | null;
+            /** Role Ids */
+            role_ids?: number[] | null;
             /** Remark */
             remark?: string | null;
         } & {
@@ -4773,6 +4772,8 @@ export interface operations {
     get_officer_stats_api_v1_loan_officers_stats_get: {
         parameters: {
             query?: {
+                q?: string | null;
+                bank_id?: number | null;
                 branch_id?: number | null;
             };
             header?: never;
