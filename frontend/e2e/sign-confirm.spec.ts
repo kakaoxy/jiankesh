@@ -68,6 +68,10 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
   await expect(page.locator("#sign-address")).toHaveCount(0);
   await expect(page.getByText("E2E 临时签单地址").first()).toBeVisible();
 
+  // 完成缺填区块后会自动打开下一块缺填区块；这里先取消，回到只读基线再验证手动切换。
+  const chained = page.getByRole("button", { name: /^取消修改/ });
+  if ((await chained.count()) > 0) await chained.first().click();
+
   // 按揭需求独立编辑：只出现合同价/贷款方式输入，基础字段不出现。
   await page.getByRole("button", { name: "修改按揭需求" }).click();
   await expect(page.locator("#sign-contract")).toBeVisible();
@@ -196,9 +200,54 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
   await expect(page.getByText("请填写签单地址", { exact: true })).toBeVisible();
   await expect(page.locator("#sign-address")).toBeVisible();
 
-  // 补齐地址后完成：收起编辑态，地址进入只读展示。
+  // 补齐地址后完成：基础收起为只读，并自动打开下一块缺填区块（A-1082 缺贷款套数 → 按揭需求）。
   await page.locator("#sign-address").fill("E2E 必填校验地址");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-date")).toHaveCount(0);
   await expect(page.getByText("E2E 必填校验地址").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "取消修改按揭需求" })).toBeVisible();
+});
+
+/**
+ * 连续补填：完成一块后自动跳到下一块缺填区块；下一块未填完时不能完成。
+ */
+test("完成一块后自动跳到下一块缺填区块", async ({ page }) => {
+  await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
+  await page.goto("/orders/A-1082/sign-confirm");
+
+  const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
+  const missing = page.getByText("订单不存在");
+  await expect(basicEditing.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await basicEditing.count()) === 0) {
+    test.skip(true, "演示库没有 A-1082 或该订单基础信息已填完整");
+  }
+
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  await page.locator("#sign-date").fill(today);
+  await page.locator("#sign-address").fill("E2E 连续补填地址");
+  await page.getByRole("button", { name: "完成修改签单基础" }).click();
+
+  // 基础完成 → 自动打开按揭需求（A-1082 缺贷款套数）。
+  await expect(page.getByRole("button", { name: "取消修改按揭需求" })).toBeVisible();
+  await expect(page.locator("#sign-contract")).toBeVisible();
+  await expect(page.locator("#sign-date")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "修改签单基础" })).toBeDisabled();
+
+  // 按揭需求补贷款套数后完成 → 自动打开客户信息（A-1082 缺主贷人姓名）。
+  await page.getByRole("radiogroup", { name: "贷款套数" }).getByRole("radio", { name: "首套" }).click();
+  await page.getByRole("button", { name: "完成修改按揭需求" }).click();
+  await expect(page.getByRole("button", { name: "取消修改客户信息" })).toBeVisible();
+  await expect(page.locator("#sign-client")).toBeVisible();
+  await expect(page.locator("#sign-contract")).toHaveCount(0);
+
+  // 客户信息未填姓名点完成：留在本块并提示。
+  await page.getByRole("button", { name: "完成修改客户信息" }).click();
+  await expect(page.getByText("请填写主贷人姓名", { exact: true })).toBeVisible();
+  await expect(page.locator("#sign-client")).toBeVisible();
+
+  // 补姓名后完成：后面没有缺填区块，收起为只读。
+  await page.locator("#sign-client").fill("E2E 连续补填客户");
+  await page.getByRole("button", { name: "完成修改客户信息" }).click();
+  await expect(page.locator("#sign-client")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^取消修改/ })).toHaveCount(0);
 });

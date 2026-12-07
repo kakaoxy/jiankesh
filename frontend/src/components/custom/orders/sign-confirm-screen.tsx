@@ -71,6 +71,8 @@ export function SignConfirmScreen({
     branchId: number | null;
     officerId: number | null;
     policyForm: SignPolicyForm;
+    // 由“缺必填自动展开”的区块完成后，继续展开下一块缺填区块。
+    chain: boolean;
   } | null>(null);
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [selectedOfficerId, setSelectedOfficerId] = useState<string | null>(null);
@@ -138,7 +140,7 @@ export function SignConfirmScreen({
     if (incomplete) {
       // 等本次渲染提交后再展开，避免在 effect 体内同步级联 setState。
       queueMicrotask(() => {
-        setSnapshot({ form: initial, branchId, officerId, policyForm: nextPolicyForm });
+        setSnapshot({ form: initial, branchId, officerId, policyForm: nextPolicyForm, chain: true });
         setEditingBlock(incomplete);
       });
     }
@@ -268,7 +270,9 @@ export function SignConfirmScreen({
 
   function beginBlock(block: EditBlock) {
     if (editingBlock) return;
-    setSnapshot({ form, branchId: bankBranchId, officerId, policyForm });
+    // 手动打开“本来就不缺必填”的区块时不做连续补填，避免完成一次无关修改后被带走。
+    const chain = Object.keys(blockErrors(block)).length > 0;
+    setSnapshot({ form, branchId: bankBranchId, officerId, policyForm, chain });
     setEditingBlock(block);
   }
 
@@ -292,6 +296,16 @@ export function SignConfirmScreen({
     if (Object.keys(next).length > 0) {
       const first = (Object.keys(next) as (keyof FieldErrors)[]).find((key) => next[key]);
       if (first) focusField(first);
+      return;
+    }
+    // 自动展开的缺填区块完成后，继续打开后面最近的一个缺填区块，形成连续补填；
+    // 手动打开且本无缺填的区块完成时不跳转。
+    const following = snapshot?.chain
+      ? firstIncompleteBlock(form, { branchId: bankBranchId, officerId }, { after: editingBlock })
+      : null;
+    if (following) {
+      setSnapshot({ form, branchId: bankBranchId, officerId, policyForm, chain: true });
+      setEditingBlock(following);
       return;
     }
     setSnapshot(null);

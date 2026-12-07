@@ -91,3 +91,26 @@ test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/�
     "policy",
   );
 });
+
+test("连续补填：after 只返回其后的缺填区块，不往回跳", () => {
+  const ctx = { branchId: 2, officerId: 5 };
+  const complete = initialForm(
+    makeOrder({
+      signDate: "2026-12-07",
+      address: "测试地址",
+      loanMethod: "商贷",
+      loanCount: "首套",
+      supervision: "不监管",
+      bankBranchId: 2,
+      officerId: 5,
+      clientName: "张三",
+    }),
+  );
+  const missingLater = { ...complete, clientName: "", costIncurred: true, costAmount: "" };
+
+  assert.equal(firstIncompleteBlock(missingLater, ctx, { after: "basic" }), "customer");
+  assert.equal(firstIncompleteBlock(missingLater, ctx, { after: "customer" }), "policy");
+  assert.equal(firstIncompleteBlock(missingLater, ctx, { after: "policy" }), null);
+  // 只缺更靠前的区块时，完成后面的区块不应把用户拉回去。
+  assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx, { after: "loan" }), null);
+});

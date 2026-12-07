@@ -223,31 +223,45 @@ export function needsAgencyFor(supervision: Supervision | ""): boolean {
  * 首个存在“必填项为空”的区块。进入签单页时据此自动展开编辑，避免用户在只读态看到
  * 一堆“—”却不知道先补哪一块；一次仍只展开一个区块（按 BLOCK_ORDER 顺序）。
  */
+function blockMissing(
+  block: EditBlock,
+  form: SignFormState,
+  ctx: { branchId: number | null; officerId: number | null },
+): boolean {
+  if (block === "basic") return !form.signDate || !form.address.trim();
+  if (block === "loan") {
+    const combo = form.loanMethod === "组合贷";
+    const loanIncomplete = combo
+      ? !form.commercialAmount.trim() || !form.fundAmount.trim()
+      : !form.loanAmount.trim();
+    return !form.contractAmount.trim() || !form.loanMethod || !form.loanCount || loanIncomplete;
+  }
+  if (block === "customer") return !form.clientName.trim();
+  if (block === "institution") {
+    const agencyRequired = needsAgencyFor(form.supervision);
+    return (
+      !ctx.branchId ||
+      !ctx.officerId ||
+      !form.supervision ||
+      (agencyRequired && !form.agency) ||
+      (agencyRequired && form.agency === "其他机构" && !form.otherAgency.trim())
+    );
+  }
+  return form.costIncurred && !form.costAmount.trim();
+}
+
+/**
+ * 首个存在“必填项为空”的区块。进入签单页时据此自动展开编辑，避免用户在只读态看到
+ * 一堆“—”却不知道先补哪一块；一次仍只展开一个区块（按 BLOCK_ORDER 顺序）。
+ * 传 `after` 时只找该区块之后的缺填区块，用于完成一块后连续补填、避免往回跳。
+ */
 export function firstIncompleteBlock(
   form: SignFormState,
   ctx: { branchId: number | null; officerId: number | null },
+  options?: { after?: EditBlock },
 ): EditBlock | null {
-  if (!form.signDate || !form.address.trim()) return "basic";
-  const combo = form.loanMethod === "组合贷";
-  const loanIncomplete = combo
-    ? !form.commercialAmount.trim() || !form.fundAmount.trim()
-    : !form.loanAmount.trim();
-  if (!form.contractAmount.trim() || !form.loanMethod || !form.loanCount || loanIncomplete) {
-    return "loan";
-  }
-  if (!form.clientName.trim()) return "customer";
-  const agencyRequired = needsAgencyFor(form.supervision);
-  if (
-    !ctx.branchId ||
-    !ctx.officerId ||
-    !form.supervision ||
-    (agencyRequired && !form.agency) ||
-    (agencyRequired && form.agency === "其他机构" && !form.otherAgency.trim())
-  ) {
-    return "institution";
-  }
-  if (form.costIncurred && !form.costAmount.trim()) return "policy";
-  return null;
+  const start = options?.after ? BLOCK_ORDER.indexOf(options.after) + 1 : 0;
+  return BLOCK_ORDER.slice(start).find((block) => blockMissing(block, form, ctx)) ?? null;
 }
 
 export function initialForm(order: Order): SignFormState {
