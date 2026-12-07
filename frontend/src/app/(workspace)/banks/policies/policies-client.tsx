@@ -38,8 +38,11 @@ function resolveHeadline(
   if (loading) return { text: "正在匹配…", sub: "按签单确认日查找对应版本", tone: "none" };
   if (!resolved) return { text: "—", sub: "选择机构与签单日查看适用版本", tone: "none" };
   if (resolved.matched) {
-    const current = resolved.matched.status === "effective";
+    const status = resolved.matched.status;
+    const current = status === "effective";
     const tone = current ? ("current" as const) : ("history" as const);
+    const versionLabel =
+      status === "effective" ? "现行版本" : status === "pending" ? "待生效版本" : "历史版本";
     if (resolved.reason === "amount_required") {
       return {
         text: `V${resolved.matched.version_no} · 需填写按揭金额`,
@@ -56,7 +59,7 @@ function resolveHeadline(
     }
     const matchedTier = resolved.matched_tier;
     return {
-      text: `V${resolved.matched.version_no} · ${current ? "现行版本" : "历史版本"}`,
+      text: `V${resolved.matched.version_no} · ${versionLabel}`,
       sub: `${resolved.matched.effective_from} → ${resolved.matched.effective_to ?? "现在"} · 共 ${resolved.version_count} 版${
         matchedTier ? ` · 命中 ≥${formatWan(matchedTier.min_amount)} 万` : ""
       }`,
@@ -103,6 +106,7 @@ export function PoliciesClient({
   const canUpdatePolicy = permissions.includes("bank.policy.update");
   const selected = items.find((item) => item.branch_id === branchId) ?? null;
   const current = versions?.find((version) => version.status === "effective") ?? null;
+  const pending = versions?.find((version) => version.status === "pending") ?? null;
 
   function syncParam(nextBranch: number | null, nextDate: string) {
     const url = new URL(window.location.href);
@@ -366,7 +370,9 @@ export function PoliciesClient({
                       ? current.rate_tiers && current.rate_tiers.length > 0
                         ? `V${current.version_no} · 分 ${current.rate_tiers.length} 档 · 对公最高 ${formatRate(topRate(current.rate_tiers, "pub_rate"))}`
                         : `V${current.version_no} · 对公 ${formatRate(current.pub_rate)}`
-                      : "—"}
+                      : pending
+                        ? `V${pending.version_no} · 待生效 ${pending.effective_from}`
+                        : "—"}
                   </p>
                   <p className="mt-0.5 text-[8.5px] text-text-faint">名册与报单正在使用</p>
                 </div>
@@ -380,7 +386,11 @@ export function PoliciesClient({
                     C · 结果
                   </p>
                   <p className="mt-1 text-[10.5px] font-bold text-status-production-foreground">
-                    {current ? `V${current.version_no + 1} 生效 · V${current.version_no} 停止` : "发布首版"}
+                    {current
+                      ? `V${current.version_no + 1} 生效 · V${current.version_no} 停止`
+                      : pending
+                        ? `V${pending.version_no} 待生效`
+                        : "发布首版"}
                   </p>
                   <p className="mt-0.5 text-[8.5px] text-status-production-foreground/80">
                     旧版留档只读

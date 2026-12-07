@@ -28,14 +28,14 @@ function BoardFallback() {
 export default async function OrdersPage() {
   const session = await getCurrentUser();
   const permissions = session?.user.permissions ?? [];
-  if (!permissions.includes("order.case.view") && !permissions.includes("order.appointment.view")) {
+  // 只有 appointment.view 的角色（非纯 sales）也必须走 sales scope，否则后端按全量口径要求 case.view。
+  const canViewCases = permissions.includes("order.case.view");
+  if (!canViewCases && !permissions.includes("order.appointment.view")) {
     return <ForbiddenState />;
   }
-  const roles = session?.user.roles ?? [];
-  const salesOnly = roles.length > 0 && roles.every((role) => role.code === "sales");
   return (
     <Suspense fallback={<BoardFallback />}>
-      <OrdersBoard scope={salesOnly ? "sales" : undefined} />
+      <OrdersBoard scope={canViewCases ? undefined : "sales"} />
     </Suspense>
   );
 }

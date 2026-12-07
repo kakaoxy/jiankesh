@@ -172,6 +172,7 @@ export function SignInfoPanel({
               clearError("address");
             }}
             placeholder="填写本次签约的详细地址"
+            maxLength={200}
             aria-invalid={Boolean(errors.address)}
           />
         </Field>

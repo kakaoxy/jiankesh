@@ -46,7 +46,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
   const ruleChecks = [
     { label: PASSWORD_RULES[0], ok: passwordCharLength(newPassword) >= 8 && passwordCharLength(newPassword) <= 32 },
     { label: PASSWORD_RULES[1], ok: classCount >= 3 },
-    { label: PASSWORD_RULES[2], ok: newPassword.length > 0 && !/(.)\1{2,}/.test(newPassword) },
+    { label: PASSWORD_RULES[2], ok: newPassword.length > 0 && !/(.)\1{2,}/u.test(newPassword) },
     {
       label: PASSWORD_RULES[3],
       ok: newPassword.length > 0 && newPassword.toLowerCase() !== account.trim().toLowerCase(),

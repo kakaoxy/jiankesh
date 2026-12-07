@@ -37,11 +37,14 @@ export default async function AuditPage({
   // 超过 180 天或倒置的区间按「最近 180 天」收窄，避免把非法范围透传给后端（§3.4）。
   const span = diffInDays(from, to);
   const reversed = span !== null && span < 0;
+  const tooLong = span !== null && span > 180;
   const safeRange =
     span !== null && (span > 180 || span < 0)
       ? { from: addDaysISO(todayISO, -179), to: todayISO }
       : { from, to };
-  const filterNotice = reversed ? "结束日期早于开始日期，已按近 180 天显示" : null;
+  const notices: string[] = [];
+  if (reversed) notices.push("结束日期早于开始日期，已按近 180 天显示");
+  else if (tooLong) notices.push("时间范围超过 180 天，已按最近 180 天显示");
 
   const filters = { ...parsed.filters, from: safeRange.from, to: safeRange.to };
   const page = parsed.page;
@@ -60,12 +63,33 @@ export default async function AuditPage({
     serverGet<AuditOptions>("/audit-logs/options"),
   ]);
 
+  // URL 里的模块/动作可能来自旧链接；字典可用时丢弃非法值重取一次，避免整页 422（§8）。
+  let logs = logsResult;
+  let effectiveFilters = filters;
+  let filterNotice = notices.length > 0 ? notices.join("；") : null;
+  if (!logs.ok && optionsResult.ok) {
+    const { modules, actions } = optionsResult.data;
+    const badModule = Boolean(filters.module && !modules.includes(filters.module));
+    const badAction = Boolean(filters.action && !actions.some((item) => item.code === filters.action));
+    if (badModule || badAction) {
+      effectiveFilters = {
+        ...filters,
+        module: badModule ? "" : filters.module,
+        action: badAction ? "" : filters.action,
+      };
+      const retryQuery = buildAuditQuery(effectiveFilters, page, pageSize);
+      logs = await serverGet<AuditLogList>(`/audit-logs${retryQuery ? `?${retryQuery}` : ""}`);
+      const dropped = [badModule ? "模块" : "", badAction ? "动作" : ""].filter(Boolean).join("/");
+      filterNotice = [`已忽略无效的${dropped}筛选`, filterNotice].filter(Boolean).join("；");
+    }
+  }
+
   return (
     <AuditClient
-      logs={logsResult.ok ? logsResult.data : null}
+      logs={logs.ok ? logs.data : null}
       stats={statsResult.ok ? statsResult.data : null}
       options={optionsResult.ok ? optionsResult.data : null}
-      filters={filters}
+      filters={effectiveFilters}
       range={range}
       page={page}
       pageSize={pageSize}

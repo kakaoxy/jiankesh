@@ -128,6 +128,7 @@ export function SalesOrdersList() {
               update({ keyword: "", page: 1 });
             }}
             placeholder="搜索编号、客户、门店"
+            maxLength={64}
             className="w-full sm:w-[240px]"
           />
         </div>

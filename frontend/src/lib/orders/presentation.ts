@@ -164,14 +164,4 @@ export function salesPolicyOptionLabel(
 }
 
 /** 业务日今天（yyyy-mm-dd），固定按 Asia/Shanghai 取日，与后端 today_shanghai() 对齐。 */
-export function todayISO(): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Shanghai",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: "year" | "month" | "day") =>
-    parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
+export { todayISO } from "../date.ts";

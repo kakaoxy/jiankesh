@@ -343,7 +343,7 @@ export function RolesClient(props: RolesPageData) {
                 <progress
                   aria-label="已授予权限占比"
                   value={grantedCount}
-                  max={totalPermissions}
+                  max={Math.max(totalPermissions, 1)}
                   className="h-1 w-24 appearance-none overflow-hidden rounded-full bg-divider-soft [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-divider-soft [&::-webkit-progress-value]:bg-primary"
                 />
               </div>

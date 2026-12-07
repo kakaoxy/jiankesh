@@ -35,10 +35,6 @@ export function updateUser(id: number, payload: UserUpdate): Promise<UserRespons
   return apiFetch<UserResponse>(`/users/${id}`, { method: "PATCH", body: payload });
 }
 
-export function updateUserRoles(id: number, roleIds: number[]): Promise<UserResponse> {
-  return apiFetch<UserResponse>(`/users/${id}/roles`, { method: "PUT", body: { role_ids: roleIds } });
-}
-
 export function setUserEnabled(id: number, enabled: boolean): Promise<UserResponse> {
   return apiFetch<UserResponse>(`/users/${id}/${enabled ? "enable" : "disable"}`, { method: "POST" });
 }

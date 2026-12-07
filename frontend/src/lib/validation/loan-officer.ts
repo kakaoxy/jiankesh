@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { todayISO } from "@/lib/date";
 import { isValidBankPhone } from "@/lib/validation/bank";
 
 /** 与 `backend/app/schemas/loan_officer.py` 对齐：离职必须有离职日，在职不得有。 */
@@ -22,13 +23,7 @@ export const officerFormSchema = z
         ctx.addIssue({ code: "custom", path: ["leave_date"], message: "请选择离职日期" });
         return;
       }
-      const today = new Date();
-      const todayText = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0"),
-      ].join("-");
-      if (values.leave_date > todayText) {
+      if (values.leave_date > todayISO()) {
         ctx.addIssue({ code: "custom", path: ["leave_date"], message: "离职日不能晚于今天" });
       }
     } else if (values.leave_date) {

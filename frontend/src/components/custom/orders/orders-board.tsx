@@ -252,6 +252,7 @@ export function OrdersBoard({ scope }: { scope?: "sales" }) {
               update({ keyword: "", page: 1 });
             }}
             placeholder="搜索订单编号、客户、门店或机构"
+            maxLength={64}
             className="w-full sm:w-[240px]"
           />
           <Select

@@ -96,7 +96,7 @@ export function SignConfirmCostPanel({
                 成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；金额必须大于 0。
               </div>
             </div>
-            <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 120 字 · ${form.costNote.length}/120`}>
+            <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 200 字 · ${form.costNote.length}/200`}>
               <Textarea
                 id="sign-cost-note"
                 maxLength={200}

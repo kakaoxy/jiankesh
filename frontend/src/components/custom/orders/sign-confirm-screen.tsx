@@ -169,6 +169,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     else if (orderCreatedOn && form.signDate < orderCreatedOn) next.date = "签单日期不得早于报单日期";
     if (!form.signTime) next.time = "请选择签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
+    else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
     const orderNoValue = form.orderNo.trim().toUpperCase();
     if (orderNoValue && !isOrderNo(orderNoValue)) {
       next.orderNo = "订单编号格式不正确，应为 JK+签单年月+至少 3 位序号";

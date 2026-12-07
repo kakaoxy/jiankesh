@@ -19,18 +19,10 @@ import {
   updateLoanOfficer,
 } from "@/lib/api/loan-officers";
 import { ApiError } from "@/lib/api-client";
+import { todayISO } from "@/lib/date";
 import { officerFormSchema, type OfficerFormValues } from "@/lib/validation/loan-officer";
 
 export type OfficerDrawerMode = "create" | "edit";
-
-function todayText(): string {
-  const today = new Date();
-  return [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0"),
-  ].join("-");
-}
 
 export function OfficerDrawer({
   open,
@@ -107,21 +99,25 @@ export function OfficerDrawer({
     setTeamError(false);
     setTeamLoading(true);
     setTeamStats(null);
-    Promise.all([
+    // 列表与统计是两个数据源：统计失败只让统计块回退到本地计数，不能清空团队列表。
+    Promise.allSettled([
       fetchLoanOfficers({ branch_id: branchId, page_size: 100, status: "all" }),
       fetchLoanOfficerStats({ branch_id: branchId }),
     ])
-      .then(([response, stats]) => {
-        if (!cancelled) {
-          setTeam(response.items);
-          setTeamStats({ active_total: stats.active_total, left_total: stats.left_total });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
+      .then(([listResult, statsResult]) => {
+        if (cancelled) return;
+        if (listResult.status === "fulfilled") {
+          setTeam(listResult.value.items);
+          setTeamError(false);
+        } else {
           setTeam([]);
           setTeamError(true);
         }
+        setTeamStats(
+          statsResult.status === "fulfilled"
+            ? { active_total: statsResult.value.active_total, left_total: statsResult.value.left_total }
+            : null,
+        );
       })
       .finally(() => {
         if (!cancelled) setTeamLoading(false);
@@ -389,7 +385,7 @@ export function OfficerDrawer({
                 <Input
                   id="officer-leave-date"
                   type="date"
-                  max={todayText()}
+                  max={todayISO()}
                   aria-invalid={Boolean(form.formState.errors.leave_date)}
                   {...form.register("leave_date")}
                 />

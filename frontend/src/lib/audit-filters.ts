@@ -1,3 +1,5 @@
+import { BUSINESS_TIME_ZONE, shanghaiDate } from "./date.ts";
+
 export type AuditFilterValues = {
   from: string;
   to: string;
@@ -26,20 +28,8 @@ export const AUDIT_RANGE_OPTIONS = [
 export type RangeKey = (typeof AUDIT_RANGE_OPTIONS)[number]["value"];
 
 /** 日志日期口径固定为 Asia/Shanghai（阶段 5 §3.4），不受服务器或浏览器时区影响。 */
-export const AUDIT_TIME_ZONE = "Asia/Shanghai";
-
-/** 以 Asia/Shanghai 返回今天的 `YYYY-MM-DD`。 */
-export function shanghaiDate(now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: AUDIT_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const part = (type: "year" | "month" | "day") =>
-    parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
+export const AUDIT_TIME_ZONE = BUSINESS_TIME_ZONE;
+export { shanghaiDate };
 
 /** ISO 日期加减天数；按 UTC 解析，避免宿主时区参与运算。 */
 export function addDaysISO(date: string, days: number): string {

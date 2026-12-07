@@ -290,7 +290,7 @@ export function NewOrderScreen({
               </Field>
             </div>
             <Field label="签单地址" htmlFor="new-address" error={errors.address}>
-              <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} placeholder="填写物业地址或签约地址" aria-invalid={Boolean(errors.address)} />
+              <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} maxLength={200} placeholder="填写物业地址或签约地址" aria-invalid={Boolean(errors.address)} />
             </Field>
             {lookupFailed ? (
               <p className="rounded-[7px] border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-[10px] text-status-danger">

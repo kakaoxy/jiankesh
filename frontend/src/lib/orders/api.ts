@@ -1,6 +1,6 @@
 "use client";
 
-import { toWan, toYuan } from "./money";
+import { toWan } from "./money";
 import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
 import type {

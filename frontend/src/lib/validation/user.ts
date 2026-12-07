@@ -39,7 +39,7 @@ export function passwordIssues(password: string, account: string): string[] {
   }
   const classes = passwordClassCount(password);
   if (classes < 3) issues.push("需包含大写、小写、数字、符号中的至少 3 类");
-  if (/(.)\1{2,}/.test(password)) issues.push("不能含连续 3 位相同字符");
+  if (/(.)\1{2,}/u.test(password)) issues.push("不能含连续 3 位相同字符");
   if (account && password.toLowerCase() === account.trim().toLowerCase()) {
     issues.push("不能与登录账号相同");
   }

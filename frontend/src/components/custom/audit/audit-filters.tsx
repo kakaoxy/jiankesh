@@ -133,6 +133,7 @@ export function AuditFilters({
           aria-label="操作人"
           controlSize="filter"
           placeholder="操作人"
+          maxLength={64}
           value={draft.operator}
           disabled={disabled}
           onChange={(event) => patch("operator", event.target.value)}
@@ -176,6 +177,7 @@ export function AuditFilters({
           aria-label="对象或订单号"
           controlSize="filter"
           placeholder="对象 / 订单号"
+          maxLength={64}
           value={draft.object}
           disabled={disabled}
           onChange={(event) => patch("object", event.target.value)}

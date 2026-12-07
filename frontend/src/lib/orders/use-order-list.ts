@@ -91,12 +91,17 @@ export function useOrderList(state: OrderListState, scope?: "sales") {
 /** 看板统计：与列表并行请求，失败不影响列表可用。 */
 export function useOrderStats(state: OrderListState, scope?: "sales") {
   const queryKey = orderListStateKey(state, scope);
-  const [stats, setStats] = useState<ApiOrderStats | null>(null);
+  const [data, setData] = useState<{ key: string; value: ApiOrderStats } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const seq = useRef(0);
 
-  const status: LoadStatus = stats ? "ready" : error ? "error" : "loading";
+  // 与列表同一条状态机：只有当前筛选键的数据/失败才参与展示，避免旧筛选的 KPI 冒充新结果。
+  const loaded = data?.key === queryKey;
+  const status: LoadStatus =
+    error && failedKey === queryKey ? "error" : loaded ? "ready" : "loading";
+  const stats = loaded ? data.value : null;
 
   useEffect(() => {
     const current = ++seq.current;
@@ -105,11 +110,13 @@ export function useOrderStats(state: OrderListState, scope?: "sales") {
       try {
         const result = await fetchOrderStats(toOrderStatsQuery(state, scope));
         if (cancelled || current !== seq.current) return;
-        setStats(result);
+        setData({ key: queryKey, value: result });
         setError(null);
+        setFailedKey(null);
       } catch (cause) {
         if (cancelled || current !== seq.current) return;
         setError(errorMessage(cause));
+        setFailedKey(queryKey);
       }
     }
     void run();
@@ -127,11 +134,13 @@ export function useOrderStats(state: OrderListState, scope?: "sales") {
     try {
       const result = await fetchOrderStats(toOrderStatsQuery(state, scope));
       if (current !== seq.current) return;
-      setStats(result);
+      setData({ key: queryKey, value: result });
       setError(null);
+      setFailedKey(null);
     } catch (cause) {
       if (current !== seq.current) return;
       setError(errorMessage(cause));
+      setFailedKey(queryKey);
     } finally {
       if (current === seq.current) setRefreshing(false);
     }
