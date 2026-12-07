@@ -195,6 +195,8 @@ class MortgageOrder(Base):
     contract_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     loan_method: Mapped[str | None] = mapped_column(String(8), nullable=True)
     loan_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    commercial_loan_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    fund_loan_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     loan_count: Mapped[str | None] = mapped_column(String(8), nullable=True)
     multi_child: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
@@ -254,6 +256,10 @@ class MortgageOrder(Base):
     approval_bank_name: Mapped[str | None] = mapped_column(String(50), nullable=True)
     approval_bank_short: Mapped[str | None] = mapped_column(String(20), nullable=True)
     approval_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    approval_commercial_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2), nullable=True
+    )
+    approval_fund_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     disbursement_condition: Mapped[str | None] = mapped_column(String(16), nullable=True)
     approval_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
@@ -268,6 +274,10 @@ class MortgageOrder(Base):
     # 放款与财务
     disbursement_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     disbursement_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
+    disbursement_commercial_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(14, 2), nullable=True
+    )
+    disbursement_fund_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     disbursement_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     disbursed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     finance_order_no: Mapped[str | None] = mapped_column(String(32), nullable=True)

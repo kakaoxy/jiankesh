@@ -252,6 +252,33 @@ def test_agent_contact_is_reference(client, order_env):
     assert any(item["id"] == order["id"] for item in found.json()["items"])
 
 
+def test_create_order_splits_combo_loan_amount(client, order_env):
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    assert order["loan_amount"] == "2500000.00"
+    assert order["commercial_loan_amount"] == "1800000.00"
+    assert order["fund_loan_amount"] == "700000.00"
+
+
+def test_create_combo_requires_both_split_amounts(client, order_env):
+    response = client.post(
+        ORDERS,
+        json=_order_payload(
+            loan_method="组合贷",
+            commercial_loan_amount="1800000.00",
+            fund_loan_amount="0",
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42234
+
+
 def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     created = client.post(ORDERS, json=_order_payload(), headers=ORIGIN)
     assert created.status_code == 201, created.text
@@ -871,6 +898,20 @@ def test_sign_confirm_accepts_negative_cost(client, order_env):
     assert finance.other_cost == Decimal("-5000.00")
 
 
+def test_sign_confirm_combo_requires_split(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(loan_method="组合贷", loan_amount="2500000.00"),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    data = response.json()
+    assert data["code"] == 42234
+    assert "commercial_loan_amount" in data["fieldErrors"]
+
+
 def test_sign_confirm_updates_contract_and_loan_fields(client, order_env):
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)
@@ -880,6 +921,8 @@ def test_sign_confirm_updates_contract_and_loan_fields(client, order_env):
             contract_amount="3200000.00",
             loan_method="组合贷",
             loan_amount="2500000.00",
+            commercial_loan_amount="1800000.00",
+            fund_loan_amount="700000.00",
             loan_count="二套",
             multi_child=True,
         ),
@@ -890,6 +933,8 @@ def test_sign_confirm_updates_contract_and_loan_fields(client, order_env):
     assert data["contract_amount"] == "3200000.00"
     assert data["loan_method"] == "组合贷"
     assert data["loan_amount"] == "2500000.00"
+    assert data["commercial_loan_amount"] == "1800000.00"
+    assert data["fund_loan_amount"] == "700000.00"
     assert data["loan_count"] == "二套"
     assert data["multi_child"] is True
 

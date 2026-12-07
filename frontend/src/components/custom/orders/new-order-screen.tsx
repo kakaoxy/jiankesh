@@ -52,6 +52,8 @@ type FormState = {
   salesId: number | null;
   contractAmount: string;
   amount: string;
+  commercialAmount: string;
+  fundAmount: string;
   loanMethod: LoanMethod | "";
   loanCount: LoanCount | "";
   multiChild: boolean;
@@ -75,6 +77,8 @@ const INITIAL_FORM: FormState = {
   salesId: null,
   contractAmount: "",
   amount: "",
+  commercialAmount: "",
+  fundAmount: "",
   loanMethod: "",
   loanCount: "",
   multiChild: false,
@@ -193,14 +197,24 @@ export function NewOrderScreen({
   async function submit() {
     const next: FieldErrors = {};
     const contractAmount = Number(form.contractAmount);
-    const loanAmount = Number(form.amount);
+    const isCombo = form.loanMethod === "组合贷";
+    const commercialAmount = Number(form.commercialAmount || 0);
+    const fundAmount = Number(form.fundAmount || 0);
+    const loanAmount = isCombo ? commercialAmount + fundAmount : Number(form.amount);
     if (!form.salesId) next.salesId = "请选择销售人";
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
     if (form.contractAmount.trim() && (!Number.isFinite(contractAmount) || contractAmount <= 0)) {
       next.contractAmount = "合同价必须大于 0";
     }
-    if (form.amount.trim() && (!Number.isFinite(loanAmount) || loanAmount <= 0)) {
+    if (isCombo) {
+      if (!Number.isFinite(commercialAmount) || commercialAmount <= 0) {
+        next.commercialAmount = "组合贷商贷金额必须大于 0";
+      }
+      if (!Number.isFinite(fundAmount) || fundAmount <= 0) {
+        next.fundAmount = "组合贷公积金金额必须大于 0";
+      }
+    } else if (form.amount.trim() && (!Number.isFinite(loanAmount) || loanAmount <= 0)) {
       next.amount = "贷款金额必须大于 0";
     }
     const name = form.clientName.trim();
@@ -210,8 +224,9 @@ export function NewOrderScreen({
     if (idCard && !isValidIdCard(idCard)) next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     const phone = form.clientPhone.trim();
     if (phone && !isValidPhone(phone)) next.clientPhone = "请填写正确的手机号或固话";
-    if (form.contractAmount.trim() && form.amount.trim() && loanAmount > contractAmount) {
-      next.amount = "贷款金额不能超过合同价";
+    if (form.contractAmount.trim() && loanAmount > contractAmount) {
+      if (isCombo) next.commercialAmount = "商贷与公积金合计不能超过合同价";
+      else next.amount = "贷款金额不能超过合同价";
     }
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
     setErrors(next);
@@ -242,7 +257,9 @@ export function NewOrderScreen({
       agent_name: agent?.name ?? null,
       contract_amount: form.contractAmount.trim() ? toYuan(contractAmount) : null,
       loan_method: (form.loanMethod || null) as LoanMethod | null,
-      loan_amount: form.amount.trim() ? toYuan(loanAmount) : null,
+      loan_amount: isCombo || form.amount.trim() ? toYuan(loanAmount) : null,
+      commercial_loan_amount: isCombo ? toYuan(commercialAmount) : null,
+      fund_loan_amount: isCombo ? toYuan(fundAmount) : null,
       loan_count: (form.loanCount || null) as LoanCount | null,
       multi_child: form.multiChild,
       intention_bank_id: form.intentBankId ? Number(form.intentBankId) : null,
@@ -299,6 +316,8 @@ export function NewOrderScreen({
       else if (field === "customer_phone") mapped.clientPhone = message;
       else if (field === "customer_id_card") mapped.clientIdCard = message;
       else if (field === "contract_amount") mapped.contractAmount = message;
+      else if (field === "commercial_loan_amount") mapped.commercialAmount = message;
+      else if (field === "fund_loan_amount") mapped.fundAmount = message;
       else if (field === "loan_amount") mapped.amount = message;
       else if (field === "appointment_date") mapped.signDate = message;
       else if (field === "appointment_time") mapped.signTime = message;
@@ -431,18 +450,46 @@ export function NewOrderScreen({
                   <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>
                 </div>
               </Field>
-              <Field label="贷款金额（万元）" htmlFor="new-amount" error={errors.amount}>
-                <div className="flex items-stretch">
-                  <Input id="new-amount" type="number" min={0} value={form.amount} onChange={(event) => update("amount", event.target.value)} className="rounded-r-none" aria-invalid={Boolean(errors.amount)} />
-                  <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>
-                </div>
-              </Field>
+              {form.loanMethod === "组合贷" ? (
+                <>
+                  <Field label="商贷金额（万元）" htmlFor="new-commercial" error={errors.commercialAmount}>
+                    <Input
+                      id="new-commercial"
+                      type="number"
+                      min={0}
+                      value={form.commercialAmount}
+                      onChange={(event) => update("commercialAmount", event.target.value)}
+                      aria-invalid={Boolean(errors.commercialAmount)}
+                    />
+                  </Field>
+                  <Field label="公积金金额（万元）" htmlFor="new-fund" error={errors.fundAmount}>
+                    <Input
+                      id="new-fund"
+                      type="number"
+                      min={0}
+                      value={form.fundAmount}
+                      onChange={(event) => update("fundAmount", event.target.value)}
+                      aria-invalid={Boolean(errors.fundAmount)}
+                    />
+                  </Field>
+                  <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                    合计 {formatWan(Number(form.commercialAmount || 0) + Number(form.fundAmount || 0))} 万，自动生成贷款总额
+                  </p>
+                </>
+              ) : (
+                <Field label="贷款金额（万元）" htmlFor="new-amount" error={errors.amount}>
+                  <div className="flex items-stretch">
+                    <Input id="new-amount" type="number" min={0} value={form.amount} onChange={(event) => update("amount", event.target.value)} className="rounded-r-none" aria-invalid={Boolean(errors.amount)} />
+                    <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>
+                  </div>
+                </Field>
+              )}
             </div>
             <div className="flex items-center justify-between gap-2 rounded-[8px] bg-[#fbf9f7] px-3 py-2 text-[10px]">
               <span className="text-muted-foreground">首付测算</span>
               <span className="font-semibold text-foreground">
-                {formatWan(Math.max(0, Number(form.contractAmount) - Number(form.amount)))} 万 ·{" "}
-                {Number(form.contractAmount) > 0 ? (((Number(form.contractAmount) - Number(form.amount)) / Number(form.contractAmount)) * 100).toFixed(1) : "0.0"}%
+                {formatWan(Math.max(0, Number(form.contractAmount) - (form.loanMethod === "组合贷" ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0) : Number(form.amount))))} 万 ·{" "}
+                {Number(form.contractAmount) > 0 ? (((Number(form.contractAmount) - (form.loanMethod === "组合贷" ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0) : Number(form.amount))) / Number(form.contractAmount)) * 100).toFixed(1) : "0.0"}%
               </span>
             </div>
             <p className="flex items-start gap-1.5 text-[9px] text-muted-foreground">

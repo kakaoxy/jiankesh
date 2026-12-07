@@ -85,6 +85,8 @@ class OrderCreate(OrderRequest):
     contract_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     loan_method: LoanMethod | None = None
     loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     loan_count: LoanCount | None = None
     multi_child: bool = False
     intention_bank_id: int | None = Field(None, ge=1)
@@ -151,6 +153,8 @@ class OrderSignConfirm(OrderRequest):
     contract_amount: Decimal | None = Field(None, gt=0, max_digits=14, decimal_places=2)
     loan_method: LoanMethod
     loan_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     loan_count: LoanCount
     customer_name: str = Field(min_length=2, max_length=50)
     customer_phone: str | None = Field(None, max_length=20)
@@ -240,6 +244,8 @@ class OrderApproval(OrderRequest):
     approval_bank_name: str | None = Field(None, max_length=50)
     approval_bank_short: str | None = Field(None, max_length=20)
     approval_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    approval_commercial_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    approval_fund_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     disbursement_condition: DisbursementCondition | None = None
     approval_note: str | None = Field(None, max_length=200)
 
@@ -421,6 +427,8 @@ class OrderResponse(BaseModel):
     contract_amount: Decimal | None
     loan_method: LoanMethod | None
     loan_amount: Decimal | None
+    commercial_loan_amount: Decimal | None
+    fund_loan_amount: Decimal | None
     loan_count: LoanCount | None
     multi_child: bool
     intention_bank_id: int | None
@@ -462,6 +470,8 @@ class OrderResponse(BaseModel):
     approval_bank_name: str | None
     approval_bank_short: str | None
     approval_amount: Decimal | None
+    approval_commercial_amount: Decimal | None
+    approval_fund_amount: Decimal | None
     disbursement_condition: DisbursementCondition | None
     approval_note: str | None
     business_confirm_reason: str | None
@@ -469,6 +479,8 @@ class OrderResponse(BaseModel):
     business_confirmed_at: datetime | None
     disbursement_date: date | None
     disbursement_amount: Decimal | None
+    disbursement_commercial_amount: Decimal | None
+    disbursement_fund_amount: Decimal | None
     disbursement_note: str | None
     disbursed_at: datetime | None
     finance_order_no: str | None
@@ -489,9 +501,15 @@ class OrderResponse(BaseModel):
     @field_serializer(
         "contract_amount",
         "loan_amount",
+        "commercial_loan_amount",
+        "fund_loan_amount",
         "cost_amount",
         "approval_amount",
+        "approval_commercial_amount",
+        "approval_fund_amount",
         "disbursement_amount",
+        "disbursement_commercial_amount",
+        "disbursement_fund_amount",
         "sales_policy_rate",
         "sales_pub_subsidy_rate",
         "sales_stage_value",

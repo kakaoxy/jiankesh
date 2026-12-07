@@ -2237,6 +2237,10 @@ export interface components {
             approval_bank_short?: string | null;
             /** Approval Amount */
             approval_amount?: number | string | null;
+            /** Approval Commercial Amount */
+            approval_commercial_amount?: number | string | null;
+            /** Approval Fund Amount */
+            approval_fund_amount?: number | string | null;
             /** Disbursement Condition */
             disbursement_condition?: ("收件收据放款" | "新产证放款") | null;
             /** Approval Note */
@@ -2308,6 +2312,10 @@ export interface components {
             loan_method?: ("组合贷" | "商贷" | "公积金") | null;
             /** Loan Amount */
             loan_amount?: number | string | null;
+            /** Commercial Loan Amount */
+            commercial_loan_amount?: number | string | null;
+            /** Fund Loan Amount */
+            fund_loan_amount?: number | string | null;
             /** Loan Count */
             loan_count?: ("首套" | "二套") | null;
             /**
@@ -2559,6 +2567,10 @@ export interface components {
             loan_method: ("组合贷" | "商贷" | "公积金") | null;
             /** Loan Amount */
             loan_amount: string | null;
+            /** Commercial Loan Amount */
+            commercial_loan_amount: string | null;
+            /** Fund Loan Amount */
+            fund_loan_amount: string | null;
             /** Loan Count */
             loan_count: ("首套" | "二套") | null;
             /** Multi Child */
@@ -2646,6 +2658,10 @@ export interface components {
             approval_bank_short: string | null;
             /** Approval Amount */
             approval_amount: string | null;
+            /** Approval Commercial Amount */
+            approval_commercial_amount: string | null;
+            /** Approval Fund Amount */
+            approval_fund_amount: string | null;
             /** Disbursement Condition */
             disbursement_condition: ("收件收据放款" | "新产证放款") | null;
             /** Approval Note */
@@ -2660,6 +2676,10 @@ export interface components {
             disbursement_date: string | null;
             /** Disbursement Amount */
             disbursement_amount: string | null;
+            /** Disbursement Commercial Amount */
+            disbursement_commercial_amount: string | null;
+            /** Disbursement Fund Amount */
+            disbursement_fund_amount: string | null;
             /** Disbursement Note */
             disbursement_note: string | null;
             /** Disbursed At */
@@ -2717,6 +2737,10 @@ export interface components {
             loan_method: "组合贷" | "商贷" | "公积金";
             /** Loan Amount */
             loan_amount: number | string;
+            /** Commercial Loan Amount */
+            commercial_loan_amount?: number | string | null;
+            /** Fund Loan Amount */
+            fund_loan_amount?: number | string | null;
             /**
              * Loan Count
              * @enum {string}

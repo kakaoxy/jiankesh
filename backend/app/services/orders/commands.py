@@ -46,6 +46,57 @@ from app.services.orders.lifecycle import OrderAction, assert_action
 from app.services.orders.order_no import next_order_no, validate_manual_order_no
 
 
+def resolve_loan_split(
+    loan_method: str | None,
+    loan_amount: Decimal | None,
+    commercial_amount: Decimal | None,
+    fund_amount: Decimal | None,
+    *,
+    require_combo_split: bool,
+) -> tuple[Decimal | None, Decimal | None, Decimal | None]:
+    """组合贷拆分：返回（总额、商贷、公积金）；未拆分时保留原总额/空拆分。"""
+    if commercial_amount is None and fund_amount is None:
+        if require_combo_split and loan_method == "组合贷":
+            raise AppError(
+                "组合贷需分别填写商贷和公积金金额",
+                code=42234,
+                status_code=422,
+                field_errors={
+                    "commercial_loan_amount": "组合贷需填写商贷金额",
+                    "fund_loan_amount": "组合贷需填写公积金金额",
+                },
+            )
+        return loan_amount, None, None
+    if loan_method is None:
+        raise AppError(
+            "请选择贷款方式",
+            code=42234,
+            status_code=422,
+            field_errors={"loan_method": "填写拆分金额前请选择贷款方式"},
+        )
+    commercial = commercial_amount or Decimal("0")
+    fund = fund_amount or Decimal("0")
+    if loan_method == "组合贷" and (commercial <= 0 or fund <= 0):
+        raise AppError(
+            "组合贷商贷和公积金金额均须大于 0",
+            code=42234,
+            status_code=422,
+            field_errors={
+                "commercial_loan_amount": "组合贷商贷金额须大于 0",
+                "fund_loan_amount": "组合贷公积金金额须大于 0",
+            },
+        )
+    total = commercial + fund
+    if total <= 0:
+        raise AppError(
+            "贷款金额必须大于 0",
+            code=42234,
+            status_code=422,
+            field_errors={"loan_amount": "贷款金额必须大于 0"},
+        )
+    return total, commercial, fund
+
+
 def _local_date(value: datetime) -> date:
     """订单时间戳转上海业务日，与 today_shanghai() 的判定口径保持一致。"""
     return value.astimezone(SHANGHAI).date()
@@ -76,6 +127,25 @@ def create_order(
         intention_bank_name = bank.name
         intention_bank_short = bank.short_name
 
+    loan_amount, commercial_amount, fund_amount = resolve_loan_split(
+        payload.loan_method,
+        payload.loan_amount,
+        payload.commercial_loan_amount,
+        payload.fund_loan_amount,
+        require_combo_split=False,
+    )
+    if (
+        payload.contract_amount is not None
+        and loan_amount is not None
+        and payload.contract_amount > 0
+        and loan_amount > payload.contract_amount
+    ):
+        raise AppError(
+            "按揭金额不能大于合同价",
+            code=42234,
+            status_code=422,
+            field_errors={"loan_amount": "按揭金额不能大于合同价"},
+        )
     order = MortgageOrder(
         # 先写唯一临时值，flush 拿到自增 id 后再改成 A-{1000+id}，避免并发创建撞唯一约束。
         appointment_no=f"P-{uuid4().hex[:12]}",
@@ -102,7 +172,9 @@ def create_order(
         receiver_name=receiver_name,
         contract_amount=payload.contract_amount,
         loan_method=payload.loan_method,
-        loan_amount=payload.loan_amount,
+        loan_amount=loan_amount,
+        commercial_loan_amount=commercial_amount,
+        fund_loan_amount=fund_amount,
         loan_count=payload.loan_count,
         multi_child=payload.multi_child,
         intention_bank_id=payload.intention_bank_id,
@@ -245,7 +317,15 @@ def sign_confirm_order(
             status_code=422,
             field_errors={"contract_amount": "合同价必须大于 0"},
         )
-    if payload.loan_amount > contract_amount:
+    loan_amount, commercial_amount, fund_amount = resolve_loan_split(
+        payload.loan_method,
+        payload.loan_amount,
+        payload.commercial_loan_amount,
+        payload.fund_loan_amount,
+        require_combo_split=True,
+    )
+    assert loan_amount is not None
+    if loan_amount > contract_amount:
         raise AppError(
             "按揭金额不能大于合同价",
             code=42232,
@@ -267,7 +347,8 @@ def sign_confirm_order(
     if receiver_id is not None and receiver_id != order.receiver_id:
         _, receiver_name = resolve_user_name(db, receiver_id, "接待人", "receiver_id")
 
-    snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, payload.loan_amount)
+    policy_base_amount = commercial_amount if commercial_amount is not None else loan_amount
+    snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, policy_base_amount)
     year_month = payload.sign_date.strftime("%Y%m")
     if existing_order_no and payload.order_no and payload.order_no != existing_order_no:
         raise AppError("订单编号已生成，不可修改", code=40933, status_code=409)
@@ -288,7 +369,9 @@ def sign_confirm_order(
     order.sign_address = payload.sign_address
     order.contract_amount = contract_amount
     order.loan_method = payload.loan_method
-    order.loan_amount = payload.loan_amount
+    order.loan_amount = loan_amount
+    order.commercial_loan_amount = commercial_amount
+    order.fund_loan_amount = fund_amount
     order.loan_count = payload.loan_count
     order.customer_name = payload.customer_name
     if "customer_phone" in payload.model_fields_set:

@@ -25,7 +25,9 @@ export type FieldErrors = Partial<
     | "contractAmount"
     | "loanMethod"
     | "loanCount"
-    | "loanAmount",
+    | "loanAmount"
+    | "commercialAmount"
+    | "fundAmount",
     string
   >
 >;
@@ -50,6 +52,8 @@ export type FormState = {
   loanMethod: LoanMethod | "";
   loanCount: LoanCount | "";
   loanAmount: string;
+  commercialAmount: string;
+  fundAmount: string;
   multiChild: boolean;
 };
 
@@ -68,6 +72,8 @@ export const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
   loan_method: "loanMethod",
   loan_count: "loanCount",
   loan_amount: "loanAmount",
+  commercial_loan_amount: "commercialAmount",
+  fund_loan_amount: "fundAmount",
 };
 
 export function initialForm(order: Order): FormState {
@@ -94,6 +100,8 @@ export function initialForm(order: Order): FormState {
     loanMethod: order.loanMethod ?? "",
     loanCount: order.loanCount ?? "",
     loanAmount: order.amount ? String(order.amount) : "",
+    commercialAmount: order.commercialAmount ? String(order.commercialAmount) : "",
+    fundAmount: order.fundAmount ? String(order.fundAmount) : "",
     multiChild: order.multiChild ?? false,
   };
 }
@@ -129,7 +137,13 @@ export function SignInfoPanel({
               { label: "贷款方式", value: form.loanMethod || "—" },
               { label: "贷款套数", value: form.loanCount || "—" },
               { label: "合同价", value: `${formatWan(Number(form.contractAmount))} 万` },
-              { label: "申请金额", value: `${formatWan(Number(form.loanAmount))} 万` },
+              {
+                label: "申请金额",
+                value:
+                  form.loanMethod === "组合贷"
+                    ? `商贷 ${formatWan(Number(form.commercialAmount))} 万 / 公积金 ${formatWan(Number(form.fundAmount))} 万（合计 ${formatWan(Number(form.commercialAmount) + Number(form.fundAmount))} 万）`
+                    : `${formatWan(Number(form.loanAmount))} 万`,
+              },
               {
                 label: "首付比例",
                 value: `${
@@ -264,20 +278,56 @@ export function SignInfoPanel({
               ))}
             </Select>
           </Field>
-          <Field label="申请金额（万元）" htmlFor="sign-loan-amount" required error={errors.loanAmount}>
-            <Input
-              id="sign-loan-amount"
-              type="number"
-              min={0}
-              step={1}
-              value={form.loanAmount}
-              onChange={(event) => {
-                patch({ loanAmount: event.target.value });
-                clearError("loanAmount");
-              }}
-              aria-invalid={Boolean(errors.loanAmount)}
-            />
-          </Field>
+          {form.loanMethod === "组合贷" ? (
+            <>
+              <Field label="商贷金额（万元）" htmlFor="sign-commercial" required error={errors.commercialAmount}>
+                <Input
+                  id="sign-commercial"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={form.commercialAmount}
+                  onChange={(event) => {
+                    patch({ commercialAmount: event.target.value });
+                    clearError("commercialAmount");
+                  }}
+                  aria-invalid={Boolean(errors.commercialAmount)}
+                />
+              </Field>
+              <Field label="公积金金额（万元）" htmlFor="sign-fund" required error={errors.fundAmount}>
+                <Input
+                  id="sign-fund"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={form.fundAmount}
+                  onChange={(event) => {
+                    patch({ fundAmount: event.target.value });
+                    clearError("fundAmount");
+                  }}
+                  aria-invalid={Boolean(errors.fundAmount)}
+                />
+              </Field>
+              <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                合计 {formatWan(Number(form.commercialAmount || 0) + Number(form.fundAmount || 0))} 万，自动生成申请总额
+              </p>
+            </>
+          ) : (
+            <Field label="申请金额（万元）" htmlFor="sign-loan-amount" required error={errors.loanAmount}>
+              <Input
+                id="sign-loan-amount"
+                type="number"
+                min={0}
+                step={1}
+                value={form.loanAmount}
+                onChange={(event) => {
+                  patch({ loanAmount: event.target.value });
+                  clearError("loanAmount");
+                }}
+                aria-invalid={Boolean(errors.loanAmount)}
+              />
+            </Field>
+          )}
           <Field label="是否多孩家庭" htmlFor="sign-multi-child" description="影响公积金贷款额度，可按实际调整">
             <Select
               id="sign-multi-child"

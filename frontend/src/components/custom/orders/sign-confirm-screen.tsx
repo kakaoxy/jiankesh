@@ -108,7 +108,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     order.salesPolicyDetail?.amount ?? calculateRebate(order.amount, order.salesPolicy);
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
   const contractValue = Number(form.contractAmount) || 0;
-  const loanValue = Number(form.loanAmount) || 0;
+  const isCombo = form.loanMethod === "组合贷";
+  const commercialValue = Number(form.commercialAmount) || 0;
+  const fundValue = Number(form.fundAmount) || 0;
+  const loanValue = isCombo ? commercialValue + fundValue : Number(form.loanAmount) || 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
   const bankBranchId = order.bankBranchId ?? null;
@@ -176,7 +179,17 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     }
     if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
     if (!form.loanCount) next.loanCount = "请选择贷款套数";
-    if (!form.loanAmount.trim() || !Number.isFinite(loanValue) || loanValue <= 0) {
+    if (isCombo) {
+      if (!form.commercialAmount.trim() || commercialValue <= 0) {
+        next.commercialAmount = "组合贷商贷金额必须大于 0";
+      }
+      if (!form.fundAmount.trim() || fundValue <= 0) {
+        next.fundAmount = "组合贷公积金金额必须大于 0";
+      }
+      if (contractValue > 0 && loanValue > contractValue) {
+        next.commercialAmount = "商贷与公积金合计不能大于合同价";
+      }
+    } else if (!form.loanAmount.trim() || !Number.isFinite(loanValue) || loanValue <= 0) {
       next.loanAmount = "申请金额必须大于 0";
     } else if (contractValue > 0 && loanValue > contractValue) {
       next.loanAmount = "申请金额不能大于合同价";
@@ -215,8 +228,12 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                 ? "sign-loan-method"
                 : next.loanCount
                   ? "sign-loan-count"
-                  : next.loanAmount
-                    ? "sign-loan-amount"
+                  : next.commercialAmount
+                    ? "sign-commercial"
+                    : next.fundAmount
+                      ? "sign-fund"
+                      : next.loanAmount
+                        ? "sign-loan-amount"
                     : next.orderNo
                       ? "sign-order-no"
                       : next.clientName
@@ -257,6 +274,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       contract_amount: toYuan(contractValue),
       loan_method: form.loanMethod,
       loan_amount: toYuan(loanValue),
+      commercial_loan_amount: isCombo ? toYuan(commercialValue) : null,
+      fund_loan_amount: isCombo ? toYuan(fundValue) : null,
       loan_count: form.loanCount,
       multi_child: form.multiChild,
       customer_name: form.clientName.trim(),
