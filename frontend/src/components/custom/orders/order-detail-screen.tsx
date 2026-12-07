@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, ArrowUpRight, Copy, Lock } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
+import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -28,7 +29,7 @@ import {
   formatWan,
 } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
-import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest, uploadAttachmentRequest } from "@/lib/orders/api";
+import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
 import { fetchLoanOfficers, type LoanOfficerResponse } from "@/lib/api/loan-officers";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
@@ -49,8 +50,6 @@ export function OrderDetailScreen({
   const { status, order, error, refreshing, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
   const [reassignOpen, setReassignOpen] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
   const [branches, setBranches] = useState<BankRosterItem[]>([]);
   const [officers, setOfficers] = useState<LoanOfficerResponse[]>([]);
   const [targetBranch, setTargetBranch] = useState("");
@@ -80,7 +79,6 @@ export function OrderDetailScreen({
   const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const financeNo = order.financeOrderNo ?? "—";
-  const canUploadAttachments = canPerform(order, "upload_attachment");
   const confirmStatus = order.businessConfirm ?? "pending";
   const approvalPassed = order.approvalResult === "approved";
   const approvalRejected = order.approvalResult === "rejected";
@@ -181,31 +179,6 @@ export function OrderDetailScreen({
     await refresh();
     setCompleteOpen(false);
     toast({ title: "订单已完结" });
-  }
-
-  async function handleFile(file: File | undefined) {
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      toast({ title: "附件不能超过 10MB", variant: "error" });
-      if (fileRef.current) fileRef.current.value = "";
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) {
-      toast({ title: "仅支持 JPG/PNG/WebP/PDF", variant: "error" });
-      if (fileRef.current) fileRef.current.value = "";
-      return;
-    }
-    setUploading(true);
-    try {
-      await uploadAttachmentRequest(currentOrderId, file);
-      await refresh();
-      toast({ title: "附件已上传" });
-    } catch (cause) {
-      toast({ title: cause instanceof Error ? cause.message : "附件上传失败", variant: "error" });
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
   }
 
   async function copyOrderNo() {
@@ -499,7 +472,7 @@ export function OrderDetailScreen({
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={5} title="客户与资料" hint="敏感字段已脱敏" />
+              <SectionTitle index={5} title="客户信息" hint="敏感字段已脱敏" />
               <div className="grid gap-3 rounded-[8px] bg-[#fbf9f7] p-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
                   <p className="text-[9px] text-muted-foreground">主贷人</p>
@@ -520,50 +493,9 @@ export function OrderDetailScreen({
                   <p className="mt-0.5 font-mono text-[10px] text-foreground">{order.clientPhone}</p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 text-[9px] text-muted-foreground">附件 {order.attachments?.length ?? 0} 份：</span>
-                {(order.attachments ?? []).length > 0 ? (
-                  (order.attachments ?? []).map((item) => (
-                    <span key={item.id} className="inline-flex items-center gap-1 rounded-[4px] border border-[#b8e6c9] bg-[#e7f8ec] px-1.5 py-0.5 text-[8.5px] text-[#016630]">
-                      {item.fileName}
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-[9px] text-muted-foreground">{canUploadAttachments ? "暂无附件，可在下方上传" : "暂无附件"}</span>
-                )}
-              </div>
-              {canUploadAttachments ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <input
-                    ref={fileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                    className="hidden"
-                    onChange={(event) => void handleFile(event.target.files?.[0])}
-                  />
-                  <ActionButton variant="secondary" onClick={() => fileRef.current?.click()} disabled={uploading}>
-                    {uploading ? "上传中…" : "上传附件"}
-                  </ActionButton>
-                  <span className="text-[9px] text-text-faint">支持 JPG/PNG/WebP/PDF，单文件 ≤10MB</span>
-                </div>
-              ) : null}
-              {(order.attachments?.length ?? 0) > 0 && (
-                <ul className="mt-2 divide-y divide-border rounded-[8px] border border-border bg-card">
-                  {(order.attachments ?? []).map((item) => (
-                    <li key={item.id} className="flex items-center justify-between gap-2 px-3 py-2 text-[10px]">
-                      <span className="min-w-0 truncate text-foreground">{item.fileName}</span>
-                      <a
-                        href={`/api/v1/orders/${currentOrderId}/attachments/${item.id}`}
-                        className="shrink-0 font-semibold text-primary-text hover:underline"
-                      >
-                        下载
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
           </OrderPanel>
+
         </div>
 
         <aside className="flex min-w-0 flex-col gap-3.5">
@@ -619,6 +551,7 @@ export function OrderDetailScreen({
             ) : null}
             <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">登记放款不依赖业务确认，业务确认仅阻塞归档、结算与绩效。</p>
           </RailCard>
+          <OrderAttachmentsRail order={order} />
 
           <RailCard title="财务结算">
             <div className="space-y-0">
@@ -641,7 +574,7 @@ export function OrderDetailScreen({
           <RailCard title="订单动态">
             <ol className="space-y-3">
               {order.timeline.map((item, index) => (
-                <li key={`${item.at}-${item.title}`} className="relative flex gap-2.5">
+                <li key={`${item.at}-${item.title}-${index}`} className="relative flex gap-2.5">
                   {index < order.timeline.length - 1 ? (
                     <span aria-hidden="true" className="absolute top-4 left-[3px] h-[calc(100%+4px)] w-px bg-border" />
                   ) : null}

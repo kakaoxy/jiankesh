@@ -407,11 +407,13 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     uploaded = client.post(
         url,
         files={"file": ("测试凭证.png", png, "image/png")},
-        data={"category": "property"},
+        data={"stage": "dispatch", "category": "id_card"},
         headers=ORIGIN,
     )
     assert uploaded.status_code == 201, uploaded.text
     attachment = uploaded.json()
+    assert attachment["stage"] == "dispatch"
+    assert attachment["category"] == "id_card"
     assert attachment["original_name"] == "测试凭证.png"
     assert attachment["content_type"] == "image/png"
     assert attachment["size_bytes"] == len(png)
@@ -422,10 +424,14 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     assert download.content == png
     assert download.headers["content-type"] == "image/png"
 
+    inline = client.get(attachment["download_url"], params={"inline": "1"}, headers=ORIGIN)
+    assert inline.status_code == 200
+    assert inline.headers["content-disposition"].startswith("inline;")
+
     bad_ext = client.post(
         url,
         files={"file": ("说明.txt", b"hello", "text/plain")},
-        data={"category": "other"},
+        data={"stage": "dispatch", "category": "other"},
         headers=ORIGIN,
     )
     assert bad_ext.status_code == 422
@@ -433,7 +439,7 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     spoofed = client.post(
         url,
         files={"file": ("伪造.png", b"not-a-png", "image/png")},
-        data={"category": "other"},
+        data={"stage": "dispatch", "category": "other"},
         headers=ORIGIN,
     )
     assert spoofed.status_code == 422
@@ -442,7 +448,7 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     oversized = client.post(
         url,
         files={"file": ("大图.png", png, "image/png")},
-        data={"category": "other"},
+        data={"stage": "dispatch", "category": "other"},
         headers=ORIGIN,
     )
     assert oversized.status_code == 422
@@ -463,7 +469,7 @@ def test_attachment_download_requires_password_changed(
     uploaded = client.post(
         f"{ORDERS}/{order['id']}/attachments",
         files={"file": ("凭证.png", png, "image/png")},
-        data={"category": "other"},
+        data={"stage": "dispatch", "category": "other"},
         headers=ORIGIN,
     )
     assert uploaded.status_code == 201, uploaded.text
@@ -477,6 +483,178 @@ def test_attachment_download_requires_password_changed(
     finally:
         db.execute(update(User).where(User.id == 1).values(must_change_password=False))
         db.commit()
+
+
+def test_attachment_stage_archive_and_sales_upload(client, order_env, tmp_path, monkeypatch):
+    """阶段归档计数、阶段×分类校验、inline 预览与销售本人订单上传。"""
+    monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
+    png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
+
+    order = _create_order(client, sales_id=2)
+    uploaded = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("产调.png", png, "image/png")},
+        data={"stage": "dispatch", "category": "property_survey"},
+        headers=ORIGIN,
+    )
+    assert uploaded.status_code == 201, uploaded.text
+
+    summary = client.get(f"{ORDERS}/{order['id']}/attachments", headers=ORIGIN)
+    assert summary.status_code == 200, summary.text
+    body = summary.json()
+    assert body["total"] == 1
+    assert len(body["stages"]) == 6
+    dispatch = next(item for item in body["stages"] if item["stage"] == "dispatch")
+    assert dispatch["total"] == 1
+    assert dispatch["categories"] == {"property_survey": 1}
+
+    bad_slot = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("错阶段.png", png, "image/png")},
+        data={"stage": "sign", "category": "id_card"},
+        headers=ORIGIN,
+    )
+    assert bad_slot.status_code == 422
+    assert bad_slot.json()["code"] == 42237
+    assert "category" in bad_slot.json()["fieldErrors"]
+
+    unknown_stage = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("未分类.png", png, "image/png")},
+        data={"stage": "unknown", "category": "other"},
+        headers=ORIGIN,
+    )
+    assert unknown_stage.status_code == 422
+    assert unknown_stage.json()["code"] == 42237
+
+    missing_stage = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("缺阶段.png", png, "image/png")},
+        data={"category": "id_card"},
+        headers=ORIGIN,
+    )
+    assert missing_stage.status_code == 422
+
+    admin_order = _create_order(client)
+    _login(client, account="viewer", password="Viewer@12345")
+    own_upload = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("销售补传.png", png, "image/png")},
+        data={"stage": "dispatch", "category": "id_card"},
+        headers=ORIGIN,
+    )
+    assert own_upload.status_code == 201, own_upload.text
+    assert client.get(f"{ORDERS}/{order['id']}/attachments", headers=ORIGIN).status_code == 200
+
+    sales_sign = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("越阶段.png", png, "image/png")},
+        data={"stage": "sign", "category": "contract"},
+        headers=ORIGIN,
+    )
+    assert sales_sign.status_code == 403
+    assert sales_sign.json()["code"] == 40301
+
+    forbidden = client.post(
+        f"{ORDERS}/{admin_order['id']}/attachments",
+        files={"file": ("越权.png", png, "image/png")},
+        data={"stage": "dispatch", "category": "other"},
+        headers=ORIGIN,
+    )
+    assert forbidden.status_code == 403
+    assert forbidden.json()["code"] == 40301
+    assert (
+        client.get(f"{ORDERS}/{admin_order['id']}/attachments", headers=ORIGIN).status_code == 403
+    )
+
+
+def test_attachment_long_categories_fit(client, order_env):
+    """入库/放款阶段分类键超过 16 字符时仍可落库（0016）。"""
+    png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
+    order = _signed_order(client, order_env)
+
+    approval_upload = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("抵押登记申请书.png", png, "image/png")},
+        data={"stage": "approval", "category": "mortgage_application"},
+        headers=ORIGIN,
+    )
+    assert approval_upload.status_code == 201, approval_upload.text
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={"disbursement_date": TODAY.isoformat(), "disbursement_amount": "2000000.00"},
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+
+    disbursed_upload = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("抵押证.png", png, "image/png")},
+        data={"stage": "disbursed", "category": "mortgage_certificate"},
+        headers=ORIGIN,
+    )
+    assert disbursed_upload.status_code == 201, disbursed_upload.text
+    summary = client.get(f"{ORDERS}/{order['id']}/attachments", headers=ORIGIN)
+    assert summary.status_code == 200, summary.text
+    stages = {item["stage"]: item for item in summary.json()["stages"]}
+    assert stages["approval"]["categories"] == {"mortgage_application": 1}
+    assert stages["disbursed"]["categories"] == {"mortgage_certificate": 1}
+
+
+def test_attachment_all_categories_upload(client, order_env, tmp_path, monkeypatch):
+    """17 个“阶段×分类”组合全部可落库，覆盖 20 字符长分类键。"""
+    monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
+    png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
+    order = _create_order(client)
+    slots = [
+        ("dispatch", "id_card"),
+        ("dispatch", "property"),
+        ("dispatch", "property_survey"),
+        ("dispatch", "credit"),
+        ("dispatch", "social_security"),
+        ("dispatch", "other"),
+        ("sign", "contract"),
+        ("sign", "income_proof"),
+        ("sign", "other"),
+        ("approval", "mortgage_application"),
+        ("approval", "loan_contract"),
+        ("approval", "other"),
+        ("disbursed", "receipt"),
+        ("disbursed", "new_property"),
+        ("disbursed", "property_survey"),
+        ("disbursed", "mortgage_certificate"),
+        ("disbursed", "other"),
+    ]
+    for stage, category in slots:
+        response = client.post(
+            f"{ORDERS}/{order['id']}/attachments",
+            files={"file": (f"{stage}-{category}.png", png, "image/png")},
+            data={"stage": stage, "category": category},
+            headers=ORIGIN,
+        )
+        assert response.status_code == 201, (stage, category, response.text)
+        assert response.json()["stage"] == stage
+        assert response.json()["category"] == category
+
+    summary = client.get(f"{ORDERS}/{order['id']}/attachments", headers=ORIGIN).json()
+    assert summary["total"] == len(slots)
+    assert {item["stage"]: item["total"] for item in summary["stages"] if item["total"]} == {
+        "dispatch": 6,
+        "sign": 3,
+        "approval": 3,
+        "disbursed": 5,
+    }
 
 
 def test_list_orders_default_page_size_is_8(client, order_env):
@@ -1501,11 +1679,11 @@ def test_attachment_delete_stage_guard_and_upload_audit(client, order_env, tmp_p
     monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
     png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
 
-    def _upload(order_id: int) -> dict:
+    def _upload(order_id: int, stage: str = "dispatch", category: str = "other") -> dict:
         response = client.post(
             f"{ORDERS}/{order_id}/attachments",
             files={"file": ("阶段凭证.png", png, "image/png")},
-            data={"category": "property"},
+            data={"stage": stage, "category": category},
             headers=ORIGIN,
         )
         assert response.status_code == 201, response.text
@@ -1514,15 +1692,16 @@ def test_attachment_delete_stage_guard_and_upload_audit(client, order_env, tmp_p
     # 签单阶段允许上传/删除；上传审计拿到真实附件 id（flush 修复）。
     sign_order = _create_order(client)
     _dispatch(client, sign_order["id"], order_env)
-    sign_attachment = _upload(sign_order["id"])
+    sign_attachment = _upload(sign_order["id"], "sign", "contract")
     logs = _audit_logs(order_env["db"], "order.attachment.upload")
     assert logs
     assert logs[-1].after_json["attachment_id"] == sign_attachment["id"]
+    assert logs[-1].after_json["attachment_stage"] == "sign"
     assert client.delete(sign_attachment["download_url"], headers=ORIGIN).status_code == 204
 
     # 已取消订单：上传与删除都 409。
     cancelled = _create_order(client)
-    cancelled_attachment = _upload(cancelled["id"])
+    cancelled_attachment = _upload(cancelled["id"], "dispatch", "id_card")
     cancel_response = client.post(
         f"{ORDERS}/{cancelled['id']}/cancel",
         json={"reason": "附件阶段取消"},
@@ -1533,22 +1712,29 @@ def test_attachment_delete_stage_guard_and_upload_audit(client, order_env, tmp_p
     blocked_upload = client.post(
         f"{ORDERS}/{cancelled['id']}/attachments",
         files={"file": ("取消后.png", png, "image/png")},
-        data={"category": "other"},
+        data={"stage": "dispatch", "category": "other"},
         headers=ORIGIN,
     )
     assert blocked_upload.status_code == 409
 
     # 已放款订单：删除附件 409。
     disbursed = _disbursed_order(client, order_env)
-    disbursed_attachment = _upload(disbursed["id"])
+    disbursed_attachment = _upload(disbursed["id"], "disbursed", "receipt")
     assert client.delete(disbursed_attachment["download_url"], headers=ORIGIN).status_code == 409
 
     # 已完结订单：删除附件 409。
     done_order = _disbursed_order(client, order_env)
-    done_attachment = _upload(done_order["id"])
+    done_attachment = _upload(done_order["id"], "disbursed", "new_property")
     completed = client.post(f"{ORDERS}/{done_order['id']}/complete", headers=ORIGIN)
     assert completed.status_code == 200, completed.text
     assert client.delete(done_attachment["download_url"], headers=ORIGIN).status_code == 409
+    done_upload = client.post(
+        f"{ORDERS}/{done_order['id']}/attachments",
+        files={"file": ("完结后补传.png", png, "image/png")},
+        data={"stage": "disbursed", "category": "other"},
+        headers=ORIGIN,
+    )
+    assert done_upload.status_code == 409
 
 
 def test_create_order_allows_missing_customer_info(client, order_env):

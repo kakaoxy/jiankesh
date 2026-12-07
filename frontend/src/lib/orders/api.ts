@@ -23,6 +23,7 @@ export type ApiOrderNumberPreview = components["schemas"]["OrderNumberPreview"];
 export type ApiOrderApproval = components["schemas"]["OrderApproval"];
 export type ApiOrderDisbursement = components["schemas"]["OrderDisbursement"];
 export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfirm"];
+export type ApiAttachmentSummary = components["schemas"]["AttachmentSummaryResponse"];
 export type OrderListQuery = NonNullable<
   operations["list_orders_api_v1_orders_get"]["parameters"]["query"]
 >;
@@ -114,6 +115,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     specialNote: api.special_note ?? undefined,
     store: api.store_name ?? "",
     sales: api.sales_name ?? "",
+    salesId: api.sales_id ?? undefined,
     agentName: api.agent_name ?? undefined,
     contactPhone: api.contact_phone ?? undefined,
     owner: api.follow_up_name ?? "",
@@ -150,10 +152,12 @@ export function mapApiOrder(api: ApiOrder): Order {
     businessConfirmedByName: api.business_confirmed_by_name ?? undefined,
     attachments: (api.attachments ?? []).map((item) => ({
       id: item.id,
+      stage: item.stage,
       category: item.category,
       fileName: item.original_name,
       contentType: item.content_type,
       sizeBytes: item.size_bytes,
+      downloadUrl: item.download_url,
     })),
     updatedAt: shortTime(api.updated_at) || "—",
     createdAt: shortTime(api.created_at) || "—",
@@ -256,10 +260,16 @@ export function businessConfirmRequest(id: number, payload: ApiOrderBusinessConf
 export { toWan, toYuan } from "./money";
 
 
-export async function uploadAttachmentRequest(orderId: number, file: File): Promise<void> {
+export async function uploadAttachmentRequest(
+  orderId: number,
+  file: File,
+  stage: string,
+  category: string,
+): Promise<void> {
   const form = new FormData();
   form.set("file", file);
-  form.set("category", "other");
+  form.set("stage", stage);
+  form.set("category", category);
   const response = await fetch(`/api/v1/orders/${orderId}/attachments`, {
     method: "POST",
     body: form,
@@ -278,6 +288,10 @@ export async function uploadAttachmentRequest(orderId: number, file: File): Prom
     }
     throw new Error(message);
   }
+}
+
+export async function fetchAttachmentSummary(orderId: number): Promise<ApiAttachmentSummary> {
+  return apiFetch<ApiAttachmentSummary>(`/orders/${orderId}/attachments`);
 }
 
 export async function requestReassignmentRequest(

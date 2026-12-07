@@ -39,12 +39,33 @@ export type SalesPolicyDetail = SalesPolicyChoice & {
   versionNo: number | null;
 };
 
+export type AttachmentStage =
+  | "dispatch"
+  | "sign"
+  | "approval"
+  | "disbursed"
+  | "done"
+  | "unknown";
+
 export type OrderAttachment = {
   id: number;
+  stage: AttachmentStage;
   category: string;
   fileName: string;
   contentType: string;
   sizeBytes: number;
+  downloadUrl: string;
+};
+
+export type AttachmentStageSummary = {
+  stage: AttachmentStage;
+  total: number;
+  categories: Record<string, number>;
+};
+
+export type AttachmentSummary = {
+  total: number;
+  stages: AttachmentStageSummary[];
 };
 
 export type TimelineItem = {
@@ -88,6 +109,7 @@ export type Order = {
   specialNote?: string;
   store: string;
   sales: string;
+  salesId?: number;
   agentName?: string;
   contactPhone?: string;
   owner: string;
@@ -182,6 +204,7 @@ export type NewAppointmentInput = {
   clientWork: WorkType;
   store: string;
   sales: string;
+  salesId?: number;
   loanMethod: LoanMethod;
   loanCount: LoanCount;
   contractAmount: number;

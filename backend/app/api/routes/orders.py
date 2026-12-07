@@ -19,6 +19,8 @@ from app.core.db import get_db
 from app.schemas.order import (
     AttachmentCategory,
     AttachmentResponse,
+    AttachmentStage,
+    AttachmentSummaryResponse,
     OrderApproval,
     OrderBusinessConfirm,
     OrderCancelRequest,
@@ -46,11 +48,15 @@ CREATE = [Depends(require_permission("order.appointment.create"))]
 DISPATCH = [Depends(require_permission("order.dispatch.update"))]
 CASE_UPDATE = [Depends(require_permission("order.case.update"))]
 APPOINTMENT_UPDATE = [Depends(require_permission("order.appointment.update"))]
+# 资料上传：跟单/办理角色，或本人在报单页补传；服务层再校验订单归属。
+ATTACHMENT_UPLOAD = [Depends(require_permission("order.case.update", "order.appointment.create"))]
 
 
-def _content_disposition(filename: str) -> str:
-    """附件下载头：ASCII 兜底 + UTF-8 百分号编码，避免中文名被截断。"""
-    return f"attachment; filename=\"attachment\"; filename*=UTF-8''{quote(filename, safe='')}"
+def _content_disposition(filename: str, *, inline: bool = False) -> str:
+    """附件下载/预览头：ASCII 兜底 + UTF-8 百分号编码，避免中文名被截断。"""
+    kind = "inline" if inline else "attachment"
+    encoded = quote(filename, safe="")
+    return f"{kind}; filename=\"attachment\"; filename*=UTF-8''{encoded}"
 
 
 def _iter_stream(stream: BinaryIO, chunk_size: int = 64 * 1024) -> Iterator[bytes]:
@@ -319,7 +325,7 @@ def reject_reassignment(
     "/{order_id}/attachments",
     response_model=AttachmentResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=CASE_UPDATE,
+    dependencies=ATTACHMENT_UPLOAD,
 )
 def upload_attachment(
     order_id: int,
@@ -327,10 +333,22 @@ def upload_attachment(
     current: CurrentUserDep,
     db: DbDep,
     file: Annotated[UploadFile, File()],
-    category: Annotated[AttachmentCategory, Form()] = "other",
+    stage: Annotated[AttachmentStage, Form()],
+    category: Annotated[AttachmentCategory, Form()],
 ) -> AttachmentResponse:
-    attachment = order_service.create_attachment(db, current, order_id, file, category, request)
+    attachment = order_service.create_attachment(
+        db, current, order_id, file, stage, category, request
+    )
     return _attachment_response(attachment)
+
+
+@router.get("/{order_id}/attachments", response_model=AttachmentSummaryResponse)
+def attachment_summary(
+    order_id: int,
+    current: CurrentUserDep,
+    db: DbDep,
+) -> AttachmentSummaryResponse:
+    return order_service.summarize_attachments(db, current, order_id)
 
 
 @router.get("/{order_id}/attachments/{attachment_id}")
@@ -339,11 +357,12 @@ def download_attachment(
     attachment_id: int,
     current: CurrentUserDep,
     db: DbDep,
+    inline: bool = False,
 ) -> StreamingResponse:
     require_password_changed(current)
     attachment, _ = order_service.get_attachment_for_download(db, current, order_id, attachment_id)
     opened = order_service.open_attachment(attachment)
-    headers = {"Content-Disposition": _content_disposition(attachment.original_name)}
+    headers = {"Content-Disposition": _content_disposition(attachment.original_name, inline=inline)}
     if opened.content_length is not None:
         headers["Content-Length"] = str(opened.content_length)
     return _ClosingStreamingResponse(

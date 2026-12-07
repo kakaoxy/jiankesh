@@ -76,6 +76,7 @@ export default async function DispatchDetailPage({ params }: { params: Promise<{
       currentUserName={session?.user.name ?? ""}
       owners={owners}
       receivers={owners}
+      canUpload={session?.user.permissions.includes("order.case.update") ?? false}
     />
   );
 }

@@ -18,6 +18,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.core.attachments import AttachmentCategory, AttachmentStage
+
 Stage = Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"]
 BusinessConfirm = Literal["pending", "confirmed", "rejected"]
 ApprovalResult = Literal["pending", "approved", "rejected"]
@@ -30,7 +32,6 @@ SupervisionAgency = Literal["置业担保", "同策", "其他"]
 DisbursementCondition = Literal["收件收据放款", "新产证放款"]
 SalesPolicySide = Literal["pub", "pri"]
 SalesPolicyMode = Literal["amount", "ratio"]
-AttachmentCategory = Literal["id_card", "property", "credit", "other"]
 
 # T# 演示数据：允许 139****7712 这类脱敏号；生产真实号仍走严格分支。
 # 前端对应 frontend/src/lib/orders/order-no.ts，修改时需同步（含固话/15 位身份证兼容）。
@@ -312,6 +313,7 @@ class AttachmentResponse(BaseModel):
 
     id: int
     order_id: int
+    stage: AttachmentStage = Field(validation_alias="attachment_stage")
     category: AttachmentCategory
     original_name: str
     content_type: str
@@ -324,6 +326,21 @@ class AttachmentResponse(BaseModel):
     @field_serializer("uploaded_at", when_used="json")
     def _serialize_uploaded_at(self, value: datetime) -> str:
         return _iso_cn(value)
+
+
+class AttachmentStageSummary(BaseModel):
+    """某阶段下的资料数量；categories 只包含有数据的分类。"""
+
+    stage: AttachmentStage
+    total: int = 0
+    categories: dict[str, int] = {}
+
+
+class AttachmentSummaryResponse(BaseModel):
+    """订单资料归档计数，供前端分组标题与空态使用。"""
+
+    total: int = 0
+    stages: list[AttachmentStageSummary] = []
 
 
 class OrderEventResponse(BaseModel):

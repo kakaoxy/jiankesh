@@ -121,7 +121,7 @@ def _uploaded_attachment(client, order_env, png: bytes) -> dict:
     response = client.post(
         f"{ORDERS}/{order['id']}/attachments",
         files={"file": ("测试凭证.png", png, "image/png")},
-        data={"category": "property"},
+        data={"stage": "dispatch", "category": "property"},
         headers=ORIGIN,
     )
     assert response.status_code == 201, response.text
@@ -188,7 +188,7 @@ def test_oss_upload_failure_leaves_no_row_or_event(
     response = client.post(
         f"{ORDERS}/{order['id']}/attachments",
         files={"file": ("测试凭证.png", b"\x89PNG\r\n\x1a\n" + b"x" * 8, "image/png")},
-        data={"category": "property"},
+        data={"stage": "dispatch", "category": "property"},
         headers=ORIGIN,
     )
     assert response.status_code == 503

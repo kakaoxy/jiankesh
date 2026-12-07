@@ -1,6 +1,7 @@
 "use client";
 
 import { KV, RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
+import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { formatWan } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
@@ -71,6 +72,8 @@ export function ApprovalRail({
               <li>· 重新登记会覆盖最近一次审批记录，并保留操作日志。</li>
             </ul>
           </RailCard>
+
+          <OrderAttachmentsRail order={order} />
 
           <WarningBanner>审批结果会写入订单流程，销售端可复核业务确认；系统不发送外部通知。</WarningBanner>
         </aside>

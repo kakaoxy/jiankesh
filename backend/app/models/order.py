@@ -322,7 +322,17 @@ class OrderAttachment(Base):
 
     __tablename__ = "order_attachments"
     __table_args__ = (
-        CheckConstraint("category IN ('id_card', 'property', 'credit', 'other')", name="category"),
+        CheckConstraint(
+            "category IN ('id_card', 'property', 'property_survey', 'credit', "
+            "'social_security', 'other', 'contract', 'income_proof', "
+            "'mortgage_application', 'loan_contract', 'receipt', 'new_property', "
+            "'mortgage_certificate')",
+            name="category",
+        ),
+        CheckConstraint(
+            "attachment_stage IN ('dispatch', 'sign', 'approval', 'disbursed', 'done', 'unknown')",
+            name="attachment_stage",
+        ),
         CheckConstraint("size_bytes > 0", name="size_bytes"),
         CheckConstraint("attachment_storage IN ('local', 'oss')", name="attachment_storage"),
         Index("ix_order_attachments_order", "order_id"),
@@ -330,8 +340,11 @@ class OrderAttachment(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     order_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    attachment_stage: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="unknown", server_default=text("'unknown'")
+    )
     category: Mapped[str] = mapped_column(
-        String(16), nullable=False, default="other", server_default="other"
+        String(32), nullable=False, default="other", server_default="other"
     )
     original_name: Mapped[str] = mapped_column(String(255), nullable=False)
     stored_path: Mapped[str] = mapped_column(String(500), nullable=False)

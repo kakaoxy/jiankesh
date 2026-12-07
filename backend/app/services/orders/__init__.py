@@ -6,6 +6,7 @@ from app.services.orders.attachments import (
     find_attachment,
     open_attachment,
     remove_attachment,
+    summarize_attachments,
 )
 from app.services.orders.commands import (
     business_confirm_order,
@@ -49,4 +50,5 @@ __all__ = [
     "request_reassignment",
     "review_reassignment",
     "sign_confirm_order",
+    "summarize_attachments",
 ]

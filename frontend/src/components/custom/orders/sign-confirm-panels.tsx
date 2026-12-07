@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef } from "react";
-import { FileCheck2, PencilLine, Upload } from "lucide-react";
+import { PencilLine } from "lucide-react";
 
-import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
 import { InfoGrid, OrderPanel, SectionTitle } from "@/components/custom/orders/order-ui";
+import { OrderAttachmentSlots } from "@/components/custom/orders/order-attachment-slots";
+import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { AGENCIES, MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
 import { MISSING_CLIENT_NAME } from "@/lib/orders/api";
 import { formatWan, todayISO } from "@/lib/orders/presentation";
@@ -198,24 +198,32 @@ export function SignInfoPanel({
   );
 }
 
+const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
+  stage: "dispatch" as const,
+  category,
+}));
+const SIGN_SLOTS = ATTACHMENT_CATEGORIES.sign.map((category) => ({
+  stage: "sign" as const,
+  category,
+}));
+
 export function CustomerInfoPanel({
-  order,
   form,
   errors,
   patch,
   clearError,
-  uploading,
-  onUpload,
+  order,
+  canUpload,
+  onUploaded,
 }: {
-  order: Order;
   form: FormState;
   errors: FieldErrors;
   patch: (next: Partial<FormState>) => void;
   clearError: (key: keyof FieldErrors) => void;
-  uploading: boolean;
-  onUpload: (file: File) => void;
+  order: Order;
+  canUpload: boolean;
+  onUploaded: () => void;
 }) {
-  const fileRef = useRef<HTMLInputElement>(null);
   return (
     <OrderPanel>
       <div className="flex flex-col gap-4">
@@ -329,50 +337,20 @@ export function CustomerInfoPanel({
             placeholder="如共借人、特殊审批要求等，便于跟单与审批核对"
           />
         </Field>
-        <div className="flex flex-wrap items-center gap-2 text-[10px]">
-          <FileCheck2 aria-hidden="true" className="size-3.5 text-[#059669]" />
-          <span className="font-semibold text-foreground">附件 {order.attachments?.length ?? 0} 份</span>
-          {(order.attachments ?? []).length > 0 ? (
-            (order.attachments ?? []).slice(0, 5).map((item) => (
-              <span
-                key={item.id}
-                className="rounded-[4px] border border-[#b8e6c9] bg-[#e7f8ec] px-1.5 py-0.5 text-[8.5px] text-[#016630]"
-              >
-                {item.fileName}
-              </span>
-            ))
-          ) : (
-            <span className="text-muted-foreground">暂无附件，可直接上传</span>
-          )}
-          {(order.attachments?.length ?? 0) > 5 ? (
-            <span className="text-muted-foreground">+{(order.attachments?.length ?? 0) - 5}</span>
-          ) : null}
-          <div className="ml-auto flex items-center gap-2">
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,application/pdf"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) onUpload(file);
-                event.target.value = "";
-              }}
-            />
-            <ActionButton
-              size="sm"
-              variant="secondary"
-              onClick={() => fileRef.current?.click()}
-              disabled={uploading}
-            >
-              <Upload aria-hidden="true" />
-              {uploading ? "上传中…" : "上传附件"}
-            </ActionButton>
-          </div>
+        <div className="border-t border-divider-users pt-4">
+          <p className="mb-3 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">客户资料</p>
+          <OrderAttachmentSlots
+            orderId={order.id}
+            attachments={order.attachments}
+            groups={[
+              { title: "报单资料（可补充）", slots: REPORT_SLOTS },
+              { title: "签单资料", slots: SIGN_SLOTS },
+            ]}
+            canUpload={canUpload}
+            onUploaded={onUploaded}
+            hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；报单阶段资料可在此补充。"
+          />
         </div>
-        <p className="text-[9px] text-text-faint">
-          支持 JPG/PNG/WebP/PDF，单文件 ≤10MB；上传后立即关联订单，并计入提交前检查。
-        </p>
       </div>
     </OrderPanel>
   );

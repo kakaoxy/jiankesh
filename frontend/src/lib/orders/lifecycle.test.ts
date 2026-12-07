@@ -111,6 +111,7 @@ test("动作准入：派单/签单/审批/业务确认/放款互斥", () => {
   });
   assert.equal(canPerform(confirmed, "business_confirm"), false);
   assert.equal(canPerform(confirmed, "upload_attachment"), true);
+  assert.equal(canPerform(makeOrder({ stage: "done", businessConfirm: "confirmed" }), "upload_attachment"), false);
   assert.equal(canPerform(confirmed, "disburse"), true);
 });
 

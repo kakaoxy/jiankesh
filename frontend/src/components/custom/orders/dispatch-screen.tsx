@@ -20,6 +20,8 @@ import {
 } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
 import { AGENCIES } from "@/lib/orders/options";
+import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
+import { OrderAttachmentSlots, OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import {
   bankBranchLabel,
@@ -39,6 +41,11 @@ import type { Order, SalesPolicyChoice, Supervision } from "@/lib/orders/types";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
 
 type FieldErrors = Partial<Record<"org" | "officer" | "policy" | "owner" | "agency", string>>;
+
+const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
+  stage: "dispatch" as const,
+  category,
+}));
 
 export type DispatchBranch = {
   id: string;
@@ -97,6 +104,7 @@ export function DispatchScreen({
   currentUserName = "",
   owners = [],
   receivers = [],
+  canUpload = false,
 }: {
   appointmentId: string;
   branches: DispatchBranch[];
@@ -105,6 +113,7 @@ export function DispatchScreen({
   currentUserName?: string;
   owners?: { id: number; name: string }[];
   receivers?: { id: number; name: string }[];
+  canUpload?: boolean;
 }) {
   const { status, order, error, refresh } = useOrderDetail(appointmentId);
   const { toast } = useToast();
@@ -319,6 +328,18 @@ export function DispatchScreen({
                     ]}
                   />
                 </div>
+                <div className="border-t border-divider-users pt-4">
+                  <OrderAttachmentSlots
+                    orderId={order.id}
+                    attachments={order.attachments}
+                    groups={[{ title: "报单资料", slots: REPORT_SLOTS }]}
+                    canUpload={canUpload}
+                    onUploaded={() => {
+                      void refresh();
+                    }}
+                    hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；跟单可在此补充客户资料。"
+                  />
+                </div>
               </div>
             </OrderPanel>
 
@@ -444,6 +465,7 @@ export function DispatchScreen({
                 </p>
               </div>
             </RailCard>
+            <OrderAttachmentsRail order={order} />
             <WarningBanner>
               {order.stage === "cancelled"
                 ? "该预约单已取消，本页不再允许修改派单信息。"
@@ -592,6 +614,18 @@ export function DispatchScreen({
                     { label: "物业地址", value: order.address ?? "未提供" },
                     { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
                   ]}
+                />
+              </div>
+              <div className="border-t border-divider-users pt-4">
+                <OrderAttachmentSlots
+                  orderId={order.id}
+                  attachments={order.attachments}
+                  groups={[{ title: "报单资料", slots: REPORT_SLOTS }]}
+                  canUpload={canUpload}
+                  onUploaded={() => {
+                    void refresh();
+                  }}
+                  hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；跟单可在此补充客户资料。"
                 />
               </div>
             </div>
@@ -1036,7 +1070,7 @@ export function DispatchScreen({
               <CheckRow
                 ok={(order.attachments?.length ?? 0) > 0}
                 label={`已上传附件 ${order.attachments?.length ?? 0} 份`}
-                hint={(order.attachments?.length ?? 0) > 0 ? "可在订单详情查看" : "报单阶段未上传附件"}
+                hint={(order.attachments?.length ?? 0) > 0 ? "可在本页报单资料查看" : canUpload ? "可在本页报单资料补充" : "可在订单详情查看"}
               />
             </ul>
           </RailCard>
@@ -1091,6 +1125,8 @@ export function DispatchScreen({
               )}
             </ol>
           </RailCard>
+
+          <OrderAttachmentsRail order={order} />
 
           <WarningBanner>
             合作银行、机构、信贷员与政策来自银行名册实时数据；派单结果写入订单服务。

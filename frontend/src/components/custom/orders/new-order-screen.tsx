@@ -9,7 +9,7 @@ import { useToast } from "@/components/custom/toast";
 import { LOAN_METHODS } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
 import { isValidIdCard, isValidPhone } from "@/lib/orders/order-no";
-import { createOrder, mapApiOrder, toYuan, type ApiOrderCreate } from "@/lib/orders/api";
+import { createOrder, fetchOrder, mapApiOrder, toYuan, uploadAttachmentRequest, type ApiOrderCreate } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
 import {
   type AgentOption,
@@ -29,6 +29,7 @@ import {
 import { QuickCreateAgentButton, QuickCreateStoreButton } from "@/components/custom/orders/new-order-quick-create";
 import { StoreCombobox } from "@/components/custom/orders/new-order-store-combobox";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
+import type { AttachmentSlot, PendingAttachment } from "@/components/custom/orders/order-attachment-slots";
 import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
 import type { MerchantOwnerOption } from "@/lib/api/merchant";
 
@@ -124,6 +125,8 @@ export function NewOrderScreen({
   const [form, setForm] = useState<FormState>({ ...INITIAL_FORM, salesId });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
+  const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
+  const canAttach = form.salesId === salesId;
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -171,6 +174,22 @@ export function NewOrderScreen({
     });
   }
 
+  function pickPending(slot: AttachmentSlot, file: File) {
+    setPendingAttachments((current) => [
+      ...current,
+      {
+        id: `${Date.now()}-${current.length}-${file.name}`,
+        stage: slot.stage,
+        category: slot.category,
+        file,
+      },
+    ]);
+  }
+
+  function removePending(id: string) {
+    setPendingAttachments((current) => current.filter((item) => item.id !== id));
+  }
+
   async function submit() {
     const next: FieldErrors = {};
     const contractAmount = Number(form.contractAmount);
@@ -198,6 +217,10 @@ export function NewOrderScreen({
     setErrors(next);
     if (Object.keys(next).length > 0) {
       toast({ title: "还有必填项未完成", description: "请按表单提示补充后再提交。", variant: "error" });
+      return;
+    }
+    if (pendingAttachments.length > 0 && !canAttach) {
+      toast({ title: "无法上传报单资料", description: "资料只能由当前登录的报单人上传，请清空资料或改回报单人。", variant: "error" });
       return;
     }
 
@@ -230,8 +253,43 @@ export function NewOrderScreen({
     };
     const result = await run(async () => mapApiOrder(await createOrder(payload)));
     if (result.ok) {
-      setSubmitted(result.value);
-      toast({ title: "报单已提交", description: `预约单 ${result.value.appointmentNo ?? result.value.key} 已生成，等待派单。` });
+      const created = result.value;
+      let failed = 0;
+      if (pendingAttachments.length > 0) {
+        if (created.id === undefined) {
+          failed = pendingAttachments.length;
+        } else {
+          const orderId = created.id;
+          const outcomes = await Promise.all(
+            pendingAttachments.map(async (item) => {
+              try {
+                await uploadAttachmentRequest(orderId, item.file, item.stage, item.category);
+                return true;
+              } catch {
+                return false;
+              }
+            }),
+          );
+          failed = outcomes.filter((ok) => !ok).length;
+        }
+      }
+      let nextOrder = created;
+      if (pendingAttachments.length > 0 && failed < pendingAttachments.length) {
+        try {
+          nextOrder = mapApiOrder(await fetchOrder(created.key));
+        } catch {
+          nextOrder = created;
+        }
+      }
+      setPendingAttachments([]);
+      setSubmitted(nextOrder);
+      toast({
+        title: "报单已提交",
+        description:
+          failed > 0
+            ? `预约单 ${nextOrder.appointmentNo ?? nextOrder.key} 已生成，${failed} 份资料上传失败，可在派单页补充。`
+            : `预约单 ${nextOrder.appointmentNo ?? nextOrder.key} 已生成，等待派单。`,
+      });
       return;
     }
     if (result.reason === "busy") return;
@@ -261,6 +319,7 @@ export function NewOrderScreen({
   function reset() {
     setForm({ ...INITIAL_FORM, salesId });
     setErrors({});
+    setPendingAttachments([]);
     setSubmitted(null);
   }
 
@@ -459,6 +518,10 @@ export function NewOrderScreen({
             }}
             errors={errors}
             onChange={changeCustomer}
+            pending={pendingAttachments}
+            canUpload={canAttach}
+            onPickPending={pickPending}
+            onRemovePending={removePending}
           />
 
           <FormSection index={4} title="备注" hint="选填">

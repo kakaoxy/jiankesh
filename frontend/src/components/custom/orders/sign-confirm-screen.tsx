@@ -21,7 +21,6 @@ import {
   fetchNextOrderNo,
   signConfirmRequest,
   toYuan,
-  uploadAttachmentRequest,
   type ApiOrderSignConfirm,
 } from "@/lib/orders/api";
 import { isValidIdCard, isValidPhone, isOrderNo, orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
@@ -49,7 +48,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const [draft, setDraft] = useState<{ key: string; form: FormState } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
 
   // 建议编号：进入页面或改签单日期时按后端最新编号生成；仅当编号为空或月份已变时覆盖。
   const savedOrderNo = order?.orderNo ?? "";
@@ -291,26 +289,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     }
   }
 
-  async function uploadAttachment(file: File) {
-    if (!orderId) {
-      toast({ title: "订单缺少内部编号，请刷新后重试。", variant: "error" });
-      return;
-    }
-    setUploading(true);
-    try {
-      await uploadAttachmentRequest(orderId, file);
-      await refresh();
-      toast({ title: "附件已上传" });
-    } catch (cause) {
-      toast({
-        title: cause instanceof Error ? cause.message : "附件上传失败",
-        variant: "error",
-      });
-    } finally {
-      setUploading(false);
-    }
-  }
-
   return (
     <div className="flex flex-col gap-4">
       <OrderScreenHeader
@@ -344,13 +322,15 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           <SignInfoPanel order={order} form={form} errors={errors} patch={patch} clearError={clearError} />
 
           <CustomerInfoPanel
-            order={order}
             form={form}
             errors={errors}
             patch={patch}
             clearError={clearError}
-            uploading={uploading}
-            onUpload={(file) => void uploadAttachment(file)}
+            order={order}
+            canUpload={canPerform(order, "upload_attachment")}
+            onUploaded={() => {
+              void refresh();
+            }}
           />
 
           <OrderPanel>

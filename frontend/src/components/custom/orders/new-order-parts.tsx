@@ -8,6 +8,8 @@ import { MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
 import type { Marriage, Order, WorkType } from "@/lib/orders/types";
 import { Field, Input, Select } from "@/components/custom/form-controls";
+import { OrderAttachmentSlots, type AttachmentSlot, type PendingAttachment } from "@/components/custom/orders/order-attachment-slots";
+import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 
 export type NewOrderPreviewForm = {
   clientName: string;
@@ -113,13 +115,13 @@ export function NewOrderAside({
             <ul className="mt-2 space-y-1.5 text-[9px] leading-[1.55] text-muted-foreground">
               <li>· 预约单不锁定银行政策与成本，派单后由跟单人确认。</li>
               <li>· 需在预计签单时间前完成线下确认，逾期需重新预约。</li>
-              <li>· 资料可在派单后补充，缺失婚姻证明/房产证可能影响签单。</li>
+              <li>· 报单资料可提交后在本页上传，也可由跟单在派单页补充。</li>
               <li>· 客户信息为选填，可在签单确认前补充，仅用于本次按揭服务。</li>
             </ul>
           </section>
 
           <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-            报单提交会写入订单服务；门店/经纪人来自商户模块，报单阶段暂不支持附件上传，可在订单详情补充。
+            报单提交会写入订单服务；门店/经纪人来自商户模块。报单资料在提交成功后可选填上传，也可由跟单在派单页补充。
           </div>
         </aside>
   );
@@ -183,14 +185,27 @@ export type CustomerInfoValues = {
   work: WorkType | "";
 };
 
+const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
+  stage: "dispatch" as const,
+  category,
+}));
+
 export function CustomerInfoSection({
   value,
   errors,
   onChange,
+  pending,
+  canUpload,
+  onPickPending,
+  onRemovePending,
 }: {
   value: CustomerInfoValues;
   errors: Partial<Record<keyof CustomerInfoValues, string>>;
   onChange: (patch: Partial<CustomerInfoValues>) => void;
+  pending: PendingAttachment[];
+  canUpload: boolean;
+  onPickPending: (slot: AttachmentSlot, file: File) => void;
+  onRemovePending: (id: string) => void;
 }) {
   return (
     <FormSection index={3} title="客户信息" hint="选填 · 可在签单确认前补充">
@@ -220,6 +235,17 @@ export function CustomerInfoSection({
             </Select>
           </Field>
         </div>
+      </div>
+      <div className="border-t border-divider-users pt-3">
+        <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">报单资料</p>
+        <OrderAttachmentSlots
+          groups={[{ slots: REPORT_SLOTS }]}
+          canUpload={canUpload}
+          pending={pending}
+          onPickPending={onPickPending}
+          onRemovePending={onRemovePending}
+          hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 10MB。未上传资料可后续由跟单在派单页补充。"
+        />
       </div>
     </FormSection>
   );

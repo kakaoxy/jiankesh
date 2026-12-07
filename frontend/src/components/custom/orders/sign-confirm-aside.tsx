@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, Lock, PencilLine } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
+import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { cn } from "@/lib/utils";
 import { formatMoney, formatWan } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
@@ -120,11 +121,13 @@ export function SignConfirmAside({
           <RailCard title="提交前检查">
             <ul className="space-y-2">
               <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期、时间与签约地址" />
-              <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`附件 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在订单详情查看" : "暂无附件，可后补"} />
+              <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`资料 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在本页签单资料查看" : "暂无资料，可在本页补充"} />
               <CheckLine ok={supervision === "不监管" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" ? supervision : agency ? `${supervision} · ${agency}` : supervision} />
               <CheckLine ok={!costIncurred || costValue > 0} label="成本金额有效" hint={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
             </ul>
           </RailCard>
+
+          <OrderAttachmentsRail order={order} />
 
           <WarningBanner>
             提交即视为订单成立；签单日期、金额与成本将写入财务订单，后续变更需走改派/更正审批。

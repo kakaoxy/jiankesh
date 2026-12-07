@@ -1128,7 +1128,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Attachment Summary */
+        get: operations["attachment_summary_api_v1_orders__order_id__attachments_get"];
         put?: never;
         /** Upload Attachment */
         post: operations["upload_attachment_api_v1_orders__order_id__attachments_post"];
@@ -1183,10 +1184,15 @@ export interface components {
             /** Order Id */
             order_id: number;
             /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "dispatch" | "sign" | "approval" | "disbursed" | "done" | "unknown";
+            /**
              * Category
              * @enum {string}
              */
-            category: "id_card" | "property" | "credit" | "other";
+            category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate";
             /** Original Name */
             original_name: string;
             /** Content Type */
@@ -1204,6 +1210,45 @@ export interface components {
              * @default
              */
             download_url: string;
+        };
+        /**
+         * AttachmentStageSummary
+         * @description 某阶段下的资料数量；categories 只包含有数据的分类。
+         */
+        AttachmentStageSummary: {
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "dispatch" | "sign" | "approval" | "disbursed" | "done" | "unknown";
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Categories
+             * @default {}
+             */
+            categories: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * AttachmentSummaryResponse
+         * @description 订单资料归档计数，供前端分组标题与空态使用。
+         */
+        AttachmentSummaryResponse: {
+            /**
+             * Total
+             * @default 0
+             */
+            total: number;
+            /**
+             * Stages
+             * @default []
+             */
+            stages: components["schemas"]["AttachmentStageSummary"][];
         };
         /**
          * AuditActionOption
@@ -1575,11 +1620,15 @@ export interface components {
             /** File */
             file: string;
             /**
-             * Category
-             * @default other
+             * Stage
              * @enum {string}
              */
-            category: "id_card" | "property" | "credit" | "other";
+            stage: "dispatch" | "sign" | "approval" | "disbursed" | "done" | "unknown";
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate";
         };
         /** BranchCreate */
         BranchCreate: {
@@ -5908,6 +5957,37 @@ export interface operations {
             };
         };
     };
+    attachment_summary_api_v1_orders__order_id__attachments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentSummaryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_attachment_api_v1_orders__order_id__attachments_post: {
         parameters: {
             query?: never;
@@ -5945,7 +6025,9 @@ export interface operations {
     };
     download_attachment_api_v1_orders__order_id__attachments__attachment_id__get: {
         parameters: {
-            query?: never;
+            query?: {
+                inline?: boolean;
+            };
             header?: never;
             path: {
                 order_id: number;

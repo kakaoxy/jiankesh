@@ -9,16 +9,28 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import Request, UploadFile
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.attachments import (
+    ATTACHMENT_STAGE_LABELS,
+    ATTACHMENT_STAGE_ORDER,
+    attachment_slot_error,
+)
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import MortgageOrder, OrderAttachment
+from app.schemas.order import AttachmentStageSummary, AttachmentSummaryResponse
 from app.services.auth import CurrentUser
 from app.services.orders import attachment_storage
 from app.services.orders.attachment_storage import OpenedObject
-from app.services.orders.common import add_event, order_or_404, order_snapshot, record_order_audit
+from app.services.orders.common import (
+    add_event,
+    ensure_order_visible,
+    order_or_404,
+    order_snapshot,
+    record_order_audit,
+)
 from app.services.orders.lifecycle import OrderAction, assert_action
 
 ALLOWED_TYPES: dict[str, str] = {
@@ -52,16 +64,40 @@ def _detect_type(extension: str, data: bytes) -> str | None:
     return expected if checker is not None and checker(data) else None
 
 
+def ensure_upload_permission(order: MortgageOrder, current: CurrentUser, stage: str) -> None:
+    """办理角色可传任意阶段；销售只能给本人报单补报单资料。"""
+    if "order.case.update" in current.permissions:
+        return
+    if (
+        stage == "dispatch"
+        and "order.appointment.create" in current.permissions
+        and order.sales_id == current.id
+    ):
+        return
+    raise AppError("无权限上传该阶段资料", code=40301, status_code=403)
+
+
 def create_attachment(
     db: Session,
     current: CurrentUser,
     order_id: int,
     upload: UploadFile,
+    stage: str,
     category: str,
     request: Request,
 ) -> OrderAttachment:
-    """写入附件：先校验再落盘，最后写库；失败清理半成品文件。"""
+    """写入附件：先校验阶段分类与文件，再落盘，最后写库；失败清理半成品文件。"""
     order = order_or_404(db, order_id)
+    ensure_upload_permission(order, current, stage)
+    slot_error = attachment_slot_error(stage, category)
+    if slot_error is not None:
+        field = "stage" if slot_error == "资料阶段不合法" else "category"
+        raise AppError(
+            slot_error,
+            code=42237,
+            status_code=422,
+            field_errors={field: slot_error},
+        )
     assert_action(db, order, OrderAction.UPLOAD_ATTACHMENT)
     original_name = sanitize_filename(upload.filename or "")
     extension = Path(original_name).suffix.lstrip(".").lower()
@@ -111,6 +147,7 @@ def create_attachment(
     try:
         attachment = OrderAttachment(
             order_id=order.id,
+            attachment_stage=stage,
             category=category,
             original_name=original_name,
             stored_path=stored.key,
@@ -128,7 +165,7 @@ def create_attachment(
             order,
             "attachment_uploaded",
             "上传附件",
-            description=original_name,
+            description=f"{ATTACHMENT_STAGE_LABELS.get(stage, stage)}·{original_name}",
             actor=current,
         )
         record_order_audit(
@@ -141,6 +178,8 @@ def create_attachment(
             after={
                 **order_snapshot(order),
                 "attachment_id": attachment.id,
+                "attachment_stage": stage,
+                "category": category,
                 "original_name": original_name,
                 "size_bytes": len(data),
             },
@@ -152,6 +191,42 @@ def create_attachment(
         attachment_storage.remove_attachment(stored.storage, stored.key)
         raise
     return attachment
+
+
+def summarize_attachments(
+    db: Session, current: CurrentUser, order_id: int
+) -> AttachmentSummaryResponse:
+    """按阶段/分类聚合计数；销售只能读本人订单。"""
+    order = order_or_404(db, order_id)
+    ensure_order_visible(order, current)
+    rows = db.execute(
+        select(
+            OrderAttachment.attachment_stage,
+            OrderAttachment.category,
+            func.count(OrderAttachment.id),
+        )
+        .where(OrderAttachment.order_id == order.id)
+        .group_by(OrderAttachment.attachment_stage, OrderAttachment.category)
+    ).all()
+    buckets: dict[str, dict[str, int]] = {stage: {} for stage in ATTACHMENT_STAGE_ORDER}
+    total = 0
+    for stage, category, count in rows:
+        bucket = buckets.get(stage)
+        if bucket is None:
+            bucket = buckets["unknown"]
+        bucket[category] = int(count)
+        total += int(count)
+    return AttachmentSummaryResponse(
+        total=total,
+        stages=[
+            AttachmentStageSummary(
+                stage=stage,
+                total=sum(buckets[stage].values()),
+                categories=buckets[stage],
+            )
+            for stage in ATTACHMENT_STAGE_ORDER
+        ],
+    )
 
 
 def delete_attachment(

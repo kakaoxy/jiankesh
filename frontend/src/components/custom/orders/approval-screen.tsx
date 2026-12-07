@@ -9,6 +9,7 @@ import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   OrderLoadState,
+  InfoGrid,
   OrderPanel,
   OrderScreenHeader,
   OrderStepper,
@@ -17,9 +18,11 @@ import {
   SuccessBanner,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
+import { OrderAttachmentSlots } from "@/components/custom/orders/order-attachment-slots";
 import { APPROVAL_CONDITIONS } from "@/lib/orders/options";
 import { approvalRequest, toYuan, type ApiOrderApproval } from "@/lib/orders/api";
 import { bankName, calculateRebate, formatWan, todayISO } from "@/lib/orders/presentation";
+import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { ApprovalRail } from "@/components/custom/orders/approval-rail";
@@ -28,6 +31,11 @@ import type { ApprovalCondition, Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<Record<"date" | "bank" | "amount", string>>;
+
+const APPROVAL_SLOTS = ATTACHMENT_CATEGORIES.approval.map((category) => ({
+  stage: "approval" as const,
+  category,
+}));
 
 type FormState = {
   passed: boolean;
@@ -249,7 +257,33 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={1} title="审批结果" hint="审批通过 / 未通过均保留订单" />
+              <SectionTitle index={1} title="签单机构" hint="签单时锁定 · 审批材料可在此上传" />
+              <InfoGrid
+                columns={3}
+                items={[
+                  { label: "签单银行", value: bankDefault || "未登记" },
+                  { label: "支行", value: order.branch || "—" },
+                  { label: "信贷员", value: order.officer || "未分配" },
+                ]}
+              />
+              <div className="border-t border-divider-users pt-4">
+                <OrderAttachmentSlots
+                  orderId={order.id}
+                  attachments={order.attachments}
+                  groups={[{ title: "审批资料", slots: APPROVAL_SLOTS }]}
+                  canUpload={canPerform(order, "upload_attachment")}
+                  onUploaded={() => {
+                    void refresh();
+                  }}
+                  hint="支持登记证书、贷款合同及其他材料；单文件不超过 10MB。"
+                />
+              </div>
+            </div>
+          </OrderPanel>
+
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
+              <SectionTitle index={2} title="审批结果" hint="审批通过 / 未通过均保留订单" />
               <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="审批结果">
                 <ChoiceCard
                   checked={form.passed}
@@ -319,7 +353,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={2} title="实际审批金额" hint="与申请金额对比 · 万元" />
+              <SectionTitle index={3} title="实际审批金额" hint="与申请金额对比 · 万元" />
               <div className={cn("grid gap-4", form.passed ? "sm:grid-cols-[minmax(0,1fr)_280px]" : "")}>
                 <div>
                   <div className="flex items-stretch">
@@ -383,7 +417,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="放款条件" hint="决定放款前需核验的材料" />
+              <SectionTitle index={4} title="放款条件" hint="决定放款前需核验的材料" />
               <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="放款条件">
                 {APPROVAL_CONDITIONS.map((item) => (
                   <button
@@ -422,7 +456,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={4} title="备注" hint="选填 · 销售与财务可见" />
+              <SectionTitle index={5} title="备注" hint="选填 · 销售与财务可见" />
               <Field label="审批备注" htmlFor="approval-note" description={`最多 200 字 · ${form.note.length}/200`}>
                 <Textarea
                   id="approval-note"

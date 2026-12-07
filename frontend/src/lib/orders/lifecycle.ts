@@ -155,7 +155,7 @@ export function canPerform(
     case "complete":
       return order.stage === "disbursed" && order.businessConfirm === "confirmed";
     case "upload_attachment":
-      return ["dispatch", "sign", "approval", "disbursed", "done"].includes(order.stage);
+      return ["dispatch", "sign", "approval", "disbursed"].includes(order.stage);
     default:
       return false;
   }

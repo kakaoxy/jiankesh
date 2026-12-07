@@ -20,15 +20,22 @@ import {
   SuccessBanner,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
+import { OrderAttachmentSlots, OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { disbursementRequest, toYuan, type ApiOrderDisbursement } from "@/lib/orders/api";
 import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan, todayISO } from "@/lib/orders/presentation";
 import { canPerform, hasPendingReassignment, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<Record<"date" | "amount" | "checklist" | "note", string>>;
+
+const DISBURSED_SLOTS = ATTACHMENT_CATEGORIES.disbursed.map((category) => ({
+  stage: "disbursed" as const,
+  category,
+}));
 
 type FormState = {
   date: string;
@@ -150,7 +157,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
   const locked = !canDisburse && !disbursed;
   const readonlyNotice = disbursed
-    ? "放款结果已登记，本页只读；如需核对凭证请回到订单详情查看附件。"
+    ? "放款结果已登记，本页只读；可查看或补充本页放款资料。"
     : pendingReassignment
       ? "存在待审批的改派申请：改派结果确认前不能登记放款。"
       : orderPhase(order) === "cancelled"
@@ -233,7 +240,33 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={1} title="放款信息" hint="以银行回单为准" />
+              <SectionTitle index={1} title="客户信息" hint="核对客户身份 · 补充放款材料" />
+              <InfoGrid
+                columns={3}
+                items={[
+                  { label: "主贷人", value: order.clientName || "未登记" },
+                  { label: "证件号码", value: order.clientIdCard || "未登记" },
+                  { label: "手机号码", value: order.clientPhone || "—" },
+                ]}
+              />
+              <div className="border-t border-divider-users pt-4">
+                <OrderAttachmentSlots
+                  orderId={order.id}
+                  attachments={order.attachments}
+                  groups={[{ title: "放款资料", slots: DISBURSED_SLOTS }]}
+                  canUpload={canPerform(order, "upload_attachment")}
+                  onUploaded={() => {
+                    void refresh();
+                  }}
+                  hint="支持收件收据、新产证、产调、抵押证及其他材料；单文件不超过 10MB。"
+                />
+              </div>
+            </div>
+          </OrderPanel>
+
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
+              <SectionTitle index={2} title="放款信息" hint="以银行回单为准" />
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="放款日期" htmlFor="disbursement-date" required error={errors.date}>
                   <Input
@@ -311,7 +344,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={2} title="放款核对" hint="逐项确认后才能提交" />
+              <SectionTitle index={3} title="放款核对" hint="逐项确认后才能提交" />
               <div className="space-y-2">
                 <CheckRow
                   checked={form.checklist[0]}
@@ -342,7 +375,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="备注" hint={mismatch ? "金额不一致时必填" : "选填 · 销售与财务可见"} />
+              <SectionTitle index={4} title="备注" hint={mismatch ? "金额不一致时必填" : "选填 · 销售与财务可见"} />
               <Field
                 label="放款备注"
                 htmlFor="disbursement-note"
@@ -418,6 +451,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             </div>
           </RailCard>
 
+          <OrderAttachmentsRail order={order} />
+
           <RailCard title="业务确认待复核">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -464,7 +499,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           </RailCard>
 
           <WarningBanner>
-            放款登记会写入订单与财务订单，并同步销售端；银行回单等附件请在订单详情上传。
+            放款登记会写入订单与财务订单，并同步销售端；银行回单等附件可在本页放款资料上传。
           </WarningBanner>
         </aside>
       </div>
