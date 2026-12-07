@@ -120,7 +120,7 @@ export function SignConfirmAside({
 
           <RailCard title="提交前检查">
             <ul className="space-y-2">
-              <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期、时间与签约地址" />
+              <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期与签约地址" />
               <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`资料 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在本页签单资料查看" : "暂无资料，可在本页补充"} />
               <CheckLine ok={supervision === "不监管" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" ? supervision : agency ? `${supervision} · ${agency}` : supervision} />
               <CheckLine ok={!costIncurred || costValue > 0} label="成本金额有效" hint={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
@@ -142,7 +142,6 @@ export function SignConfirmDialog({
   order,
   orderNo,
   signDate,
-  signTime,
   clientName,
   costIncurred,
   costValue,
@@ -154,7 +153,6 @@ export function SignConfirmDialog({
   order: Order;
   orderNo: string;
   signDate: string;
-  signTime: string;
   clientName: string;
   costIncurred: boolean;
   costValue: number;
@@ -181,7 +179,7 @@ export function SignConfirmDialog({
       >
         <div className="space-y-2 text-[12px]">
           <Row label="主贷人 / 机构" value={`${clientName || "未填写"} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
-          <Row label="签单时间" value={`${signDate} ${signTime}`} />
+          <Row label="签单日期" value={signDate} />
           <Row label="申请金额" value={`${formatWan(order.amount)} 万`} />
           <Row label="成本金额" value={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
           <Row label="将生成编号" value={<span className="font-mono font-semibold text-primary-text">{orderNo}</span>} />

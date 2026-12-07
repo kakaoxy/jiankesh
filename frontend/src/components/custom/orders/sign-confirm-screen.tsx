@@ -128,7 +128,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         orderNo={order.orderNo ?? orderNo}
         financeNo={financeNo}
         signDate={order.signDate ?? form.signDate}
-        signTime={order.signTime ?? form.signTime}
         costIncurred={order.costIncurred ?? form.costIncurred}
         costValue={order.costAmount ?? costValue}
         address={order.address ?? form.address}
@@ -158,14 +157,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     );
   }
 
-  const orderCreatedOn = order.createdOn;
-
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!form.signDate) next.date = "请选择签单日期";
     else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
-    else if (orderCreatedOn && form.signDate < orderCreatedOn) next.date = "签单日期不得早于报单日期";
-    if (!form.signTime) next.time = "请选择签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
     else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
     const orderNoValue = form.orderNo.trim().toUpperCase();
@@ -194,10 +189,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     if (Object.keys(next).length > 0) {
       const focusId = next.date
         ? "sign-date"
-        : next.time
-          ? "sign-time"
-          : next.address
-            ? "sign-address"
+        : next.address
+          ? "sign-address"
             : next.orderNo
               ? "sign-order-no"
               : next.clientName
@@ -243,7 +236,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     const payload: ApiOrderSignConfirm = {
       order_no: form.orderNo.trim().toUpperCase() || null,
       sign_date: form.signDate,
-      sign_time: form.signTime,
       sign_address: form.address.trim(),
       loan_method: orderLoanMethod,
       loan_amount: toYuan(orderAmount),
@@ -438,7 +430,6 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         order={order}
         orderNo={displayOrderNo}
         signDate={form.signDate}
-        signTime={form.signTime}
         clientName={form.clientName}
         costIncurred={form.costIncurred}
         costValue={costValue}

@@ -309,7 +309,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
               <SalesInfoGrid
                 items={[
                   { label: "订单编号", value: order.orderNo, mono: true },
-                  { label: "签单时间", value: order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记" },
+                  { label: "签单日期", value: order.signDate || "未登记" },
                   { label: "签单门店", value: order.store },
                   { label: "销售人", value: order.sales },
                   { label: "贷款方式", value: order.loanMethod ? `${order.loanMethod} · ${order.loanCount ?? "—"}` : "—" },

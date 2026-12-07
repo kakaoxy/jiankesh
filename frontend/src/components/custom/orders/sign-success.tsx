@@ -21,7 +21,6 @@ export function SignSuccess({
   orderNo,
   financeNo,
   signDate,
-  signTime,
   costIncurred,
   costValue,
   address,
@@ -35,7 +34,6 @@ export function SignSuccess({
   orderNo: string;
   financeNo: string;
   signDate: string;
-  signTime: string;
   costIncurred: boolean;
   costValue: number;
   address: string;
@@ -87,7 +85,7 @@ export function SignSuccess({
                 columns={3}
                 items={[
                   { label: "订单编号", value: <span className="font-mono">{orderNo}</span> },
-                  { label: "签单日期 / 时间", value: signDate ? `${signDate}${signTime ? ` ${signTime}` : ""}` : "未登记" },
+                  { label: "签单日期", value: signDate || "未登记" },
                   { label: "主贷人", value: order.clientName },
                   { label: "签单机构", value: `${order.bankShort || "未登记"}${order.branch ? ` · ${order.branch}` : ""}` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },

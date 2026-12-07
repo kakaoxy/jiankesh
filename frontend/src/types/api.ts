@@ -2704,11 +2704,6 @@ export interface components {
              * Format: date
              */
             sign_date: string;
-            /**
-             * Sign Time
-             * Format: time
-             */
-            sign_time: string;
             /** Sign Address */
             sign_address: string;
             /** Order No */

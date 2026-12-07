@@ -159,7 +159,6 @@ def _dispatch_payload(env: dict, **overrides) -> dict:
 def _sign_payload(**overrides) -> dict:
     data = {
         "sign_date": TODAY.isoformat(),
-        "sign_time": "10:30",
         "sign_address": "测试路 1 号测试大厦",
         "loan_method": "商贷",
         "loan_amount": "2000000.00",
@@ -1631,17 +1630,33 @@ def test_pending_confirm_requires_approval(client, order_env):
     assert needs_confirm.json()["total"] == 0
 
 
-def test_date_ordering_and_loan_amount_validation(client, order_env):
+def test_sign_date_allows_past_but_not_future(client, order_env):
+    past = (TODAY - timedelta(days=30)).isoformat()
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)
 
-    early_sign = client.post(
+    signed = client.post(
         f"{ORDERS}/{order['id']}/sign-confirm",
-        json=_sign_payload(sign_date=(TODAY - timedelta(days=1)).isoformat()),
+        json=_sign_payload(sign_date=past),
         headers=ORIGIN,
     )
-    assert early_sign.status_code == 422
-    assert early_sign.json()["code"] == 42239
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["sign_date"] == past
+
+    future_order = _create_order(client)
+    _dispatch(client, future_order["id"], order_env)
+    future = client.post(
+        f"{ORDERS}/{future_order['id']}/sign-confirm",
+        json=_sign_payload(sign_date=(TODAY + timedelta(days=1)).isoformat()),
+        headers=ORIGIN,
+    )
+    assert future.status_code == 422
+    assert future.json()["code"] == 42231
+
+
+def test_sign_loan_amount_validation(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
 
     zero_loan = client.post(
         f"{ORDERS}/{order['id']}/sign-confirm",

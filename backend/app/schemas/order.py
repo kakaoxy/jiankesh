@@ -146,7 +146,6 @@ class OrderSignConfirm(OrderRequest):
     """签单确认：校验必填、生成编号、写政策快照并同步创建财务订单。"""
 
     sign_date: date
-    sign_time: time
     sign_address: str = Field(min_length=2, max_length=200)
     order_no: str | None = Field(None, max_length=20)
     loan_method: LoanMethod

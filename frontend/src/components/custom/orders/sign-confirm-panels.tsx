@@ -14,7 +14,6 @@ import type { Marriage, Order, Supervision, WorkType } from "@/lib/orders/types"
 export type FieldErrors = Partial<
   Record<
     | "date"
-    | "time"
     | "address"
     | "orderNo"
     | "cost"
@@ -29,7 +28,6 @@ export type FieldErrors = Partial<
 
 export type FormState = {
   signDate: string;
-  signTime: string;
   address: string;
   orderNo: string;
   supervision: Supervision | "";
@@ -48,7 +46,6 @@ export type FormState = {
 
 export const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
   sign_date: "date",
-  sign_time: "time",
   sign_address: "address",
   order_no: "orderNo",
   cost_amount: "cost",
@@ -65,7 +62,6 @@ export function initialForm(order: Order): FormState {
   const known = (AGENCIES as readonly string[]).includes(savedAgency);
   return {
     signDate: order.signDate ?? "",
-    signTime: order.signTime ?? "",
     address: order.address ?? "",
     orderNo: order.orderNo ?? "",
     // 签单即成立，历史“暂不确定”视为未选，必须重新选择。
@@ -100,32 +96,19 @@ export function SignInfoPanel({
   return (
     <OrderPanel>
       <div className="flex flex-col gap-4">
-        <SectionTitle index={1} title="签单信息" hint="带 * 为必填 · 日期不得早于报单、晚于今天" />
+        <SectionTitle index={1} title="签单信息" hint="带 * 为必填 · 签单日期不得晚于今天" />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label="签单日期" htmlFor="sign-date" required error={errors.date}>
             <Input
               id="sign-date"
               type="date"
               value={form.signDate}
-              min={order.createdOn || undefined}
               max={todayISO()}
               onChange={(event) => {
                 patch({ signDate: event.target.value });
                 clearError("date");
               }}
               aria-invalid={Boolean(errors.date)}
-            />
-          </Field>
-          <Field label="签单时间" htmlFor="sign-time" required error={errors.time}>
-            <Input
-              id="sign-time"
-              type="time"
-              value={form.signTime}
-              onChange={(event) => {
-                patch({ signTime: event.target.value });
-                clearError("time");
-              }}
-              aria-invalid={Boolean(errors.time)}
             />
           </Field>
           <Field label="签单门店" htmlFor="sign-store" description="来自报单 · 只读">

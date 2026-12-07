@@ -237,13 +237,6 @@ def sign_confirm_order(
             status_code=422,
             field_errors={"sign_date": "签单日期不能晚于今天"},
         )
-    if payload.sign_date < _local_date(order.created_at):
-        raise AppError(
-            "签单日期不能早于订单创建日期",
-            code=42239,
-            status_code=422,
-            field_errors={"sign_date": "签单日期不能早于订单创建日期"},
-        )
     if (
         order.contract_amount is not None
         and order.contract_amount > 0
@@ -288,7 +281,6 @@ def sign_confirm_order(
     order.business_confirm = "pending"
     order.business_confirm_reason = None
     order.sign_date = payload.sign_date
-    order.sign_time = payload.sign_time
     order.sign_address = payload.sign_address
     order.loan_method = payload.loan_method
     order.loan_amount = payload.loan_amount

@@ -224,7 +224,7 @@ export function OrderDetailScreen({
           <>
             <span>跟单 {order.owner || "未分配"}</span>
             <span aria-hidden="true">·</span>
-            <span>签单 {order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记"}</span>
+            <span>签单 {order.signDate || "未登记"}</span>
             <span aria-hidden="true">·</span>
             <span>放款条件 {order.approval?.condition ?? "—"}</span>
             <span aria-hidden="true">·</span>
@@ -343,7 +343,7 @@ export function OrderDetailScreen({
               <InfoGrid
                 columns={3}
                 items={[
-                  { label: "签单日期 / 时间", value: order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记" },
+                  { label: "签单日期", value: order.signDate || "未登记" },
                   { label: "签单地址", value: order.address ?? "—" },
                   { label: "签单门店", value: order.store || "—" },
                   { label: "销售人", value: order.sales },

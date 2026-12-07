@@ -26,7 +26,7 @@ export function ApprovalRail({
               <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
               <KV label="签单机构">{defaultBank || "未登记"}</KV>
               <KV label="申请金额">{formatWan(order.amount)} 万</KV>
-              <KV label="签单时间">{order.signDate ? `${order.signDate}${order.signTime ? ` ${order.signTime}` : ""}` : "未登记"}</KV>
+              <KV label="签单日期">{order.signDate || "未登记"}</KV>
               <KV label="跟单人">{order.owner || "未分配"}</KV>
               <KV label="业务确认">
                 {order.businessConfirm === "confirmed" ? <span className="text-[#016630]">已确认</span> : order.businessConfirm === "rejected" ? <span className="text-[#990000]">已驳回</span> : <span className="text-[#8a5300]">待确认</span>}
