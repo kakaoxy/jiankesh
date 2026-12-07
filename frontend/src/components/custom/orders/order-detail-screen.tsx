@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowUpRight, Copy, Lock } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
+import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { useToast } from "@/components/custom/toast";
 import {
@@ -76,6 +77,14 @@ export function OrderDetailScreen({
 
   const currentOrderId = order.id;
   const orderNo = order.orderNo ?? order.key;
+  // 改派机构来自 roster；映射成组合框字段，支持按银行简称/支行/全称/区域模糊筛选。
+  const reassignBranchOptions: BranchOption[] = branches.map((item) => ({
+    id: String(item.branch_id),
+    shortName: item.bank_short_name || item.bank_name,
+    branch: item.branch_name,
+    fullName: item.full_name,
+    region: [item.city, item.district].filter(Boolean).join(" · ") || "未填写",
+  }));
   const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const financeNo = order.financeOrderNo ?? "—";
@@ -612,21 +621,16 @@ export function OrderDetailScreen({
         <div className="space-y-3 text-[11px]">
           <div className="space-y-1">
             <p className="text-[9px] text-muted-foreground">新签单机构 *</p>
-            <select
-              className="h-9 w-full rounded-[7px] border border-border bg-card px-2 text-[10px]"
-              value={targetBranch}
-              onChange={(event) => {
-                setTargetBranch(event.target.value);
+            <BranchCombobox
+              id="reassign-branch"
+              ariaLabel="新签单机构"
+              branches={reassignBranchOptions}
+              value={targetBranch || null}
+              onChange={(next) => {
+                setTargetBranch(next ?? "");
                 setTargetOfficer("");
               }}
-            >
-              <option value="">请选择新机构</option>
-              {branches.map((item) => (
-                <option key={item.branch_id} value={item.branch_id}>
-                  {item.bank_name} · {item.branch_name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
           <div className="space-y-1">
             <p className="text-[9px] text-muted-foreground">新信贷员 *</p>

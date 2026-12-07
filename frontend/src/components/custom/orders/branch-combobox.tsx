@@ -5,22 +5,40 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import { Check, ChevronsUpDown, X } from "lucide-react";
 
 import { Input } from "@/components/custom/form-controls";
-import type { DispatchBranch } from "@/components/custom/orders/dispatch-screen";
 import { bankBranchLabel } from "@/lib/orders/presentation";
 import { cn } from "@/lib/utils";
 
+/** 组合框只依赖展示所需字段，签单确认与改派等页面可按各自数据源映射。 */
+export type BranchOption = {
+  id: string;
+  shortName: string;
+  branch: string;
+  fullName: string;
+  region: string;
+};
+
 type Props = {
   id: string;
-  branches: DispatchBranch[];
+  branches: BranchOption[];
   value: string | null;
   onChange: (id: string | null) => void;
   disabled?: boolean;
   invalid?: boolean;
   clearable?: boolean;
+  ariaLabel?: string;
 };
 
 /** 支行过多时用输入匹配替代长下拉；匹配银行简称/支行/全称/区域，键盘可操作。 */
-export function BranchCombobox({ id, branches, value, onChange, disabled, invalid, clearable = true }: Props) {
+export function BranchCombobox({
+  id,
+  branches,
+  value,
+  onChange,
+  disabled,
+  invalid,
+  clearable = true,
+  ariaLabel,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -50,27 +68,29 @@ export function BranchCombobox({ id, branches, value, onChange, disabled, invali
   function openList() {
     if (disabled) return;
     setOpen(true);
-    setQuery("");
     setActiveIndex(0);
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
   function closeList() {
     setOpen(false);
-    setQuery("");
+    // 已选中机构时回到标签；未选中时保留搜索词，避免关闭下拉后输入内容丢失。
+    if (selected) setQuery("");
   }
 
-  function choose(branch: DispatchBranch) {
+  function choose(branch: BranchOption) {
     onChange(branch.id);
-    closeList();
+    setQuery("");
+    setOpen(false);
     inputRef.current?.focus();
   }
 
   function clear(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault();
     event.stopPropagation();
-    onChange(null);
-    closeList();
+    if (selected) onChange(null);
+    setQuery("");
+    setOpen(false);
     inputRef.current?.focus();
   }
 
@@ -111,6 +131,7 @@ export function BranchCombobox({ id, branches, value, onChange, disabled, invali
         ref={inputRef}
         id={id}
         role="combobox"
+        aria-label={ariaLabel}
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
@@ -118,7 +139,7 @@ export function BranchCombobox({ id, branches, value, onChange, disabled, invali
         aria-invalid={invalid || undefined}
         autoComplete="off"
         disabled={disabled}
-        value={open ? query : selected ? bankBranchLabel(selected.shortName, selected.branch) : ""}
+        value={open ? query : selected ? bankBranchLabel(selected.shortName, selected.branch) : query}
         placeholder="输入银行或支行搜索"
         data-value={value ?? ""}
         className={cn("pr-14", open && "border-primary ring-[3px] ring-primary/12")}
@@ -135,10 +156,10 @@ export function BranchCombobox({ id, branches, value, onChange, disabled, invali
         }}
         onKeyDown={onKeyDown}
       />
-      {selected && !disabled && clearable ? (
+      {(selected || query) && !disabled && clearable ? (
         <button
           type="button"
-          aria-label="清空签单机构"
+          aria-label={selected ? "清空签单机构" : "清空搜索"}
           onMouseDown={(event) => event.preventDefault()}
           onClick={clear}
           className="absolute right-8 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-text-faint hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"

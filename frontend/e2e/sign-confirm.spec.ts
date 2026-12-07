@@ -174,6 +174,46 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
  * 新交互：缺必填的区块进入页面自动展开；点“完成”校验本区块必填，
  * 未填时留在编辑态并提示，补齐后才能收起。
  */
+/**
+ * 组合框关闭行为：已选中时失焦回到机构标签；未选中时保留搜索词，重开继续按搜索词筛选。
+ */
+test("签单机构组合框关闭时保留未选中的搜索词", async ({ page }) => {
+  await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
+  await page.goto("/orders/A-1082/sign-confirm");
+
+  const heading = page.getByRole("heading", { name: "签单机构", exact: true });
+  const missing = page.getByText("订单不存在");
+  await expect(heading.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await heading.count()) === 0) {
+    test.skip(true, "演示库没有 A-1082 订单");
+  }
+
+  const autoCancel = page.getByRole("button", { name: /^取消修改/ });
+  if ((await autoCancel.count()) > 0) await autoCancel.first().click();
+  await page.getByRole("button", { name: "修改签单机构" }).click();
+
+  const input = page.locator("#sign-bank");
+  await expect(input).toHaveValue(/·/);
+  // 已有选中值时：输入搜索词后失焦，回到机构标签（不保留未确认的搜索词）。
+  await input.click();
+  await input.fill("静安");
+  await heading.click();
+  await expect(input).toHaveValue(/·/);
+  await expect(input).not.toHaveValue("静安");
+
+  // 未选中机构时：失焦后搜索词保留，重新聚焦仍按该词筛选。
+  await page.getByRole("button", { name: "清空签单机构" }).click();
+  await expect(input).toHaveValue("");
+  await input.click();
+  await input.fill("静安");
+  await heading.click();
+  await expect(input).toHaveValue("静安");
+
+  await input.click();
+  await expect(page.locator("#sign-bank-listbox [role=option]")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "清空搜索" })).toBeVisible();
+});
+
 test("必填缺失的区块自动进入编辑，未填完不能完成", async ({ page }) => {
   await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
   await page.goto("/orders/A-1082/sign-confirm");
