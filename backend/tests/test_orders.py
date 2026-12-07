@@ -656,6 +656,11 @@ def test_attachment_all_categories_upload(client, order_env, tmp_path, monkeypat
         "disbursed": 5,
     }
 
+    detail = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN).json()
+    names = [item["original_name"] for item in detail["attachments"]]
+    assert names[0] == "disbursed-other.png", "附件按上传时间倒序展示"
+    assert names[-1] == "dispatch-id_card.png"
+
 
 def test_list_orders_default_page_size_is_8(client, order_env):
     response = client.get(ORDERS, headers=ORIGIN)

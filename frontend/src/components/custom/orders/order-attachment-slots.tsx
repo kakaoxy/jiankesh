@@ -51,7 +51,9 @@ function PendingRow({
   return (
     <li className="flex items-center justify-between gap-2 rounded-[6px] bg-[#fbf9f7] px-2 py-1.5">
       <span className="min-w-0">
-        <span className="block truncate text-[10px] text-foreground">{item.file.name}</span>
+        <span className="block truncate text-[10px] text-foreground" title={item.file.name}>
+          {item.file.name}
+        </span>
         <span className="mt-0.5 block text-[8.5px] text-muted-foreground">
           {attachmentCategoryLabel(item.category)} · {formatAttachmentSize(item.file.size)} · 待随报单上传
         </span>
@@ -116,7 +118,12 @@ function SlotCard({
         title: "资料已上传",
         description: `${file.name} · ${ATTACHMENT_STAGE_LABELS[slot.stage]} · ${categoryLabel}`,
       });
-      await onUploaded?.();
+      try {
+        await onUploaded?.();
+      } catch {
+        // 上传已成功，刷新失败不能报成“上传失败”，否则会被重复上传。
+        toast({ title: "已上传，但列表刷新失败，请刷新页面", variant: "error" });
+      }
     } catch (cause) {
       toast({ title: cause instanceof Error ? cause.message : "附件上传失败", variant: "error" });
     } finally {

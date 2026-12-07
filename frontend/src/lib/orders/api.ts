@@ -5,6 +5,7 @@ import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
 import type {
   ApprovalResult,
+  AttachmentStage,
   Order,
   OrderStage,
   SalesPolicyDetail,
@@ -23,7 +24,6 @@ export type ApiOrderNumberPreview = components["schemas"]["OrderNumberPreview"];
 export type ApiOrderApproval = components["schemas"]["OrderApproval"];
 export type ApiOrderDisbursement = components["schemas"]["OrderDisbursement"];
 export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfirm"];
-export type ApiAttachmentSummary = components["schemas"]["AttachmentSummaryResponse"];
 export type OrderListQuery = NonNullable<
   operations["list_orders_api_v1_orders_get"]["parameters"]["query"]
 >;
@@ -263,7 +263,7 @@ export { toWan, toYuan } from "./money";
 export async function uploadAttachmentRequest(
   orderId: number,
   file: File,
-  stage: string,
+  stage: AttachmentStage,
   category: string,
 ): Promise<void> {
   const form = new FormData();
@@ -288,10 +288,6 @@ export async function uploadAttachmentRequest(
     }
     throw new Error(message);
   }
-}
-
-export async function fetchAttachmentSummary(orderId: number): Promise<ApiAttachmentSummary> {
-  return apiFetch<ApiAttachmentSummary>(`/orders/${orderId}/attachments`);
 }
 
 export async function requestReassignmentRequest(

@@ -57,17 +57,6 @@ export type OrderAttachment = {
   downloadUrl: string;
 };
 
-export type AttachmentStageSummary = {
-  stage: AttachmentStage;
-  total: number;
-  categories: Record<string, number>;
-};
-
-export type AttachmentSummary = {
-  total: number;
-  stages: AttachmentStageSummary[];
-};
-
 export type TimelineItem = {
   title: string;
   description: string;

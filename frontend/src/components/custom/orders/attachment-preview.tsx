@@ -18,6 +18,15 @@ import type { OrderAttachment } from "@/lib/orders/types";
 
 type PreviewState = "loading" | "ready" | "error";
 
+/** 触屏点按也会触发 focus；只有键盘焦点才弹悬浮卡，`:focus-visible` 不可用时退回显示。 */
+function isKeyboardFocus(element: HTMLElement): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
+
 function useAttachmentBlob(url: string | undefined) {
   const [state, setState] = useState<{ status: PreviewState; url?: string }>({ status: "loading" });
 
@@ -208,7 +217,9 @@ function AttachmentName({
         type="button"
         onMouseEnter={show}
         onMouseLeave={hide}
-        onFocus={show}
+        onFocus={(event) => {
+          if (isKeyboardFocus(event.currentTarget)) show();
+        }}
         onBlur={(event) => {
           if (!cardRef.current?.contains(event.relatedTarget as Node | null)) hide();
         }}
@@ -223,7 +234,7 @@ function AttachmentName({
           <FileText aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
         )}
         <span className="min-w-0 flex-1">
-          <span className="block truncate">{item.fileName}</span>
+          <span className="block truncate" title={item.fileName}>{item.fileName}</span>
           {showCategory ? (
             <span className="mt-0.5 block truncate text-[8.5px] text-muted-foreground">
               {attachmentCategoryLabel(item.category)} · {formatAttachmentSize(item.sizeBytes)}

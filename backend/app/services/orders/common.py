@@ -391,7 +391,7 @@ def serialize_order(
     attachments = db.scalars(
         select(OrderAttachment)
         .where(OrderAttachment.order_id == order.id)
-        .order_by(OrderAttachment.uploaded_at, OrderAttachment.id)
+        .order_by(OrderAttachment.uploaded_at.desc(), OrderAttachment.id.desc())
     ).all()
     reassignments = db.scalars(
         select(OrderReassignmentRequest)
