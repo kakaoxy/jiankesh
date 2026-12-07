@@ -114,13 +114,13 @@ export function NewOrderAside({
             <ul className="mt-2 space-y-1.5 text-[9px] leading-[1.55] text-muted-foreground">
               <li>· 预约单不锁定银行政策与成本，派单后由跟单人确认。</li>
               <li>· 需在预计签单时间前完成线下确认，逾期需重新预约。</li>
-              <li>· 报单资料可提交后在本页上传，也可由跟单在派单页补充。</li>
+              <li>· 报单资料提交时报单人可直接上传，失败或遗漏的资料请联系跟单人补传。</li>
               <li>· 客户信息为选填，可在签单确认前补充，仅用于本次按揭服务。</li>
             </ul>
           </section>
 
           <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-            报单提交会写入订单服务；门店/经纪人来自商户模块。报单资料在提交成功后可选填上传，也可由跟单在派单页补充。
+            报单提交会写入订单服务；门店/经纪人来自商户模块。报单资料在提交时随表单上传，失败或遗漏的资料请联系跟单人补传。
           </div>
         </aside>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Info } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -152,6 +152,8 @@ export function NewOrderScreen({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitted, setSubmitted] = useState<Order | null>(null);
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
+  // 预约单已创建但附件仍在上传时，防止重复点击再建一单。
+  const createdRef = useRef(false);
   const canAttach = form.salesId === salesId;
 
   function update<K extends keyof FormState>(key: K, value: FormState[K]) {
@@ -224,6 +226,7 @@ export function NewOrderScreen({
   }
 
   async function submit() {
+    if (createdRef.current) return;
     const next: FieldErrors = {};
     const contractAmount = Number(form.contractAmount);
     const commercialAmount = Number(form.commercialAmount || 0);
@@ -296,7 +299,11 @@ export function NewOrderScreen({
       supervision_agency: needsAgency ? (form.agency as "置业担保" | "同策") : null,
       supervision_agency_name: null,
     };
-    const result = await run(async () => mapApiOrder(await createOrder(payload)));
+    const result = await run(async () => {
+      const created = mapApiOrder(await createOrder(payload));
+      createdRef.current = true;
+      return created;
+    });
     if (result.ok) {
       const created = result.value;
       let failed = 0;
@@ -332,7 +339,7 @@ export function NewOrderScreen({
         title: "报单已提交",
         description:
           failed > 0
-            ? `预约单 ${nextOrder.appointmentNo ?? nextOrder.key} 已生成，${failed} 份资料上传失败，可在派单页补充。`
+            ? `预约单 ${nextOrder.appointmentNo ?? nextOrder.key} 已生成，${failed} 份资料上传失败，请联系跟单人补传。`
             : `预约单 ${nextOrder.appointmentNo ?? nextOrder.key} 已生成，等待派单。`,
       });
       return;
@@ -364,6 +371,7 @@ export function NewOrderScreen({
   }
 
   function reset() {
+    createdRef.current = false;
     setForm({ ...INITIAL_FORM, salesId });
     setErrors({});
     setPendingAttachments([]);
@@ -580,7 +588,7 @@ export function NewOrderScreen({
                 pending={pendingAttachments}
                 onPickPending={pickPending}
                 onRemovePending={removePending}
-                hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 10MB。未上传资料可后续由跟单在派单页补充。"
+                hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 10MB。未上传资料请联系跟单人补传。"
               />
             </div>
           </OrderSection>
