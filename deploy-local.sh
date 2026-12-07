@@ -168,6 +168,7 @@ ensure_prod_env() {
 
     local origin admin_account admin_name admin_phone
     local pg_password auth_secret metrics_token admin_password
+    local oss_endpoint oss_bucket oss_prefix
 
     if [ -n "${DEPLOY_PUBLIC_ORIGIN:-}" ]; then
         origin="$DEPLOY_PUBLIC_ORIGIN"
@@ -193,9 +194,13 @@ ensure_prod_env() {
     pg_password="$(openssl rand -hex 24)"
     auth_secret="$(openssl rand -hex 32)"
     metrics_token="$(openssl rand -hex 24)"
+    oss_endpoint="${DEPLOY_OSS_ENDPOINT:-https://oss-cn-shanghai-internal.aliyuncs.com}"
+    oss_bucket="${DEPLOY_OSS_BUCKET:-jiankesh-order}"
+    oss_prefix="${DEPLOY_OSS_ATTACHMENT_PREFIX:-order-attachments}"
 
     for pair in "admin_account:$admin_account" "admin_name:$admin_name" \
-        "admin_phone:$admin_phone" "admin_password:$admin_password"; do
+        "admin_phone:$admin_phone" "admin_password:$admin_password" \
+        "oss_endpoint:$oss_endpoint" "oss_bucket:$oss_bucket" "oss_prefix:$oss_prefix"; do
         assert_single_line "${pair%%:*}" "${pair#*:}"
     done
 
@@ -221,13 +226,51 @@ ensure_prod_env() {
         printf 'INITIAL_ADMIN_PASSWORD=%s\n' "$admin_password"
         printf 'INITIAL_ADMIN_NAME=%s\n' "$admin_name"
         printf 'INITIAL_ADMIN_PHONE=%s\n' "$admin_phone"
+        printf '%s\n' ""
+        printf '%s\n' "ORDER_ATTACHMENT_BACKEND=oss"
+        printf 'OSS_ENDPOINT=%s\n' "$oss_endpoint"
+        printf 'OSS_BUCKET=%s\n' "$oss_bucket"
+        printf '%s\n' "OSS_ACCESS_KEY_ID=CHANGE_ME"
+        printf '%s\n' "OSS_ACCESS_KEY_SECRET=CHANGE_ME"
+        printf 'OSS_ATTACHMENT_PREFIX=%s\n' "$oss_prefix"
     } > "$PROD_ENV_FILE"
     chmod 600 "$PROD_ENV_FILE"
 
     log "已生成 ${PROD_ENV_FILE}（权限 600）"
 }
 
+# 生产附件强制 OSS：后端启动时还会再校验一次，这里提前给出可操作的报错。
+check_prod_oss() {
+    local backend endpoint bucket key_id key_secret prefix
+    backend="$(read_env_value "$PROD_ENV_FILE" ORDER_ATTACHMENT_BACKEND "")"
+    endpoint="$(read_env_value "$PROD_ENV_FILE" OSS_ENDPOINT "")"
+    bucket="$(read_env_value "$PROD_ENV_FILE" OSS_BUCKET "")"
+    key_id="$(read_env_value "$PROD_ENV_FILE" OSS_ACCESS_KEY_ID "")"
+    key_secret="$(read_env_value "$PROD_ENV_FILE" OSS_ACCESS_KEY_SECRET "")"
+    prefix="$(read_env_value "$PROD_ENV_FILE" OSS_ATTACHMENT_PREFIX "order-attachments")"
+
+    [ "$backend" = "oss" ] \
+        || fail "$PROD_ENV_FILE 必须设置 ORDER_ATTACHMENT_BACKEND=oss（生产附件禁止落本地磁盘）"
+    for pair in "OSS_ENDPOINT:$endpoint" "OSS_BUCKET:$bucket" \
+        "OSS_ACCESS_KEY_ID:$key_id" "OSS_ACCESS_KEY_SECRET:$key_secret"; do
+        [ -n "${pair#*:}" ] || fail "$PROD_ENV_FILE 缺少 ${pair%%:*}"
+        [ "${pair#*:}" != "CHANGE_ME" ] || fail "$PROD_ENV_FILE 中 ${pair%%:*} 仍是 CHANGE_ME"
+    done
+    [[ "$endpoint" == https://* ]] || fail "OSS_ENDPOINT 必须以 https:// 开头"
+    case "$endpoint" in
+        *-internal.aliyuncs.com*) ;;
+        *) warn "OSS_ENDPOINT 不是阿里云内网域名：$endpoint" ;;
+    esac
+    case "$endpoint" in
+        *"//$bucket."*) fail "OSS_ENDPOINT 只填地域域名，不要包含 bucket 名称" ;;
+    esac
+    case "$prefix" in
+        *..*) fail "OSS_ATTACHMENT_PREFIX 不能包含 .." ;;
+    esac
+}
+
 ensure_prod_env
+check_prod_oss
 PUBLIC_ORIGIN="$(read_env_value "$PROD_ENV_FILE" APP_ORIGIN "http://$DEPLOY_HOST")"
 PUBLIC_ORIGIN="${PUBLIC_ORIGIN%/}"
 

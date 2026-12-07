@@ -49,6 +49,12 @@ def _prepare_database() -> Generator[None, None, None]:
 
 
 @pytest.fixture(autouse=True)
+def _local_attachment_storage(monkeypatch: pytest.MonkeyPatch) -> None:
+    """测试默认走本地磁盘，避免开发 .env 指向 OSS 时误连真实桶。"""
+    monkeypatch.setattr(settings, "order_attachment_backend", "local")
+
+
+@pytest.fixture(autouse=True)
 def _clean_tables() -> Generator[None, None, None]:
     with TestingSessionLocal() as db:
         for model in (

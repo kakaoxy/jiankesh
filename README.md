@@ -163,6 +163,8 @@ pnpm typecheck
 
 首次运行会自动生成 `.env.production`（随机数据库密码、`AUTH_HMAC_SECRET`、`METRICS_TOKEN` 与初始管理员密码），并只在服务器没有 `.env` 时上传。初始管理员账号默认为 `admin`，密码保存在本地 `.env.production`（权限 600），首次登录后必须修改。
 
+生成的配置还包含订单附件 OSS 占位（`ORDER_ATTACHMENT_BACKEND=oss`、内网 endpoint、bucket `jiankesh-order`）。首次部署前必须把 `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` 换成 RAM 子账号的 AccessKey，否则 `deploy-local.sh` 与服务器端预检会直接失败，不会带着本地磁盘配置上线。
+
 ### 后续部署
 
 ```bash
@@ -178,6 +180,21 @@ NO_CACHE=1 ./deploy-local.sh # 不使用构建缓存
 - `pgdata` Docker 命名卷：PostgreSQL 数据；
 - `data/audit-exports/`：审计导出文件（容器 uid 1001 可写）；
 - `backups/`：数据库备份（root-only，容器不可读）。
+
+### 订单附件存储（OSS）
+
+生产附件写入阿里云 OSS（华东2 上海、私有、版本控制已开），ECS 通过内网 endpoint `oss-cn-shanghai-internal.aliyuncs.com` 访问；数据库只保存对象 key，下载由后端鉴权后流式代理。相关配置项：
+
+```dotenv
+ORDER_ATTACHMENT_BACKEND=oss
+OSS_ENDPOINT=https://oss-cn-shanghai-internal.aliyuncs.com
+OSS_BUCKET=jiankesh-order
+OSS_ACCESS_KEY_ID=...
+OSS_ACCESS_KEY_SECRET=...
+OSS_ATTACHMENT_PREFIX=order-attachments
+```
+
+AccessKey 使用 RAM 子账号，权限限制到该 bucket 及 `order-attachments/*`（`PutObject/GetObject/DeleteObject/GetObjectVersion/DeleteObjectVersion/ListObjectVersions`）。生产环境启动时会校验上述配置，缺失即失败；开发环境默认 `ORDER_ATTACHMENT_BACKEND=local`，附件落在 `backend/var/order-attachments/`，不影响生产。详见 [016 订单附件对象存储](docs/Done/016-订单附件对象存储.md)。
 
 ### 域名与 HTTPS
 

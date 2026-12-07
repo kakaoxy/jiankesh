@@ -4,16 +4,18 @@
 销售 scope 的裁剪由服务层完成，路由不查库。
 """
 
+from collections.abc import Iterator
 from datetime import date
-from typing import Annotated, Literal
+from typing import Annotated, BinaryIO, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
+from starlette.background import BackgroundTask
 
 from app.api.deps import CurrentUserDep, require_permission
 from app.core.db import get_db
-from app.core.errors import AppError
 from app.schemas.order import (
     AttachmentCategory,
     AttachmentResponse,
@@ -44,6 +46,16 @@ CREATE = [Depends(require_permission("order.appointment.create"))]
 DISPATCH = [Depends(require_permission("order.dispatch.update"))]
 CASE_UPDATE = [Depends(require_permission("order.case.update"))]
 APPOINTMENT_UPDATE = [Depends(require_permission("order.appointment.update"))]
+
+
+def _content_disposition(filename: str) -> str:
+    """附件下载头：ASCII 兜底 + UTF-8 百分号编码，避免中文名被截断。"""
+    return f"attachment; filename=\"attachment\"; filename*=UTF-8''{quote(filename, safe='')}"
+
+
+def _iter_stream(stream: BinaryIO, chunk_size: int = 64 * 1024) -> Iterator[bytes]:
+    while chunk := stream.read(chunk_size):
+        yield chunk
 
 
 def _attachment_response(attachment) -> AttachmentResponse:
@@ -306,15 +318,17 @@ def download_attachment(
     attachment_id: int,
     current: CurrentUserDep,
     db: DbDep,
-) -> FileResponse:
+) -> StreamingResponse:
     attachment, _ = order_service.get_attachment_for_download(db, current, order_id, attachment_id)
-    path = order_service.attachment_path(attachment)
-    if not path.is_file():
-        raise AppError("附件文件已丢失", code=40421, status_code=404)
-    return FileResponse(
-        path,
+    opened = order_service.open_attachment(attachment)
+    headers = {"Content-Disposition": _content_disposition(attachment.original_name)}
+    if opened.content_length is not None:
+        headers["Content-Length"] = str(opened.content_length)
+    return StreamingResponse(
+        _iter_stream(opened.stream),
         media_type=attachment.content_type,
-        filename=attachment.original_name,
+        headers=headers,
+        background=BackgroundTask(opened.close),
     )
 
 

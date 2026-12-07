@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -52,9 +53,16 @@ class Settings(BaseSettings):
     audit_export_poll_seconds: int = 2
     audit_stats_timezone: str = "Asia/Shanghai"
 
-    # 按揭订单附件（T#OSS：开发环境本地存储，生产替换为对象存储）
+    # 按揭订单附件：开发默认本地磁盘；生产强制 OSS（见 storage_backend 校验）。
+    order_attachment_backend: Literal["local", "oss"] = "local"
     order_attachment_dir: str = "var/order-attachments"
     order_attachment_max_bytes: int = 10 * 1024 * 1024
+    # 阿里云 OSS：生产使用同地域内网 endpoint；AccessKey 只从环境变量读取。
+    oss_endpoint: str = ""
+    oss_bucket: str = ""
+    oss_access_key_id: str = ""
+    oss_access_key_secret: str = ""
+    oss_attachment_prefix: str = "order-attachments"
 
     # 监控指标（阶段 6）：Token 为空时 /metrics 返回 404，不默认暴露内部计数。
     metrics_token: str = ""
@@ -76,6 +84,33 @@ class Settings(BaseSettings):
             raise ValueError("生产环境 COOKIE_SECURE 必须为 true")
         if "jiankesh_dev" in self.database_url:
             raise ValueError("生产环境 DATABASE_URL 仍在使用开发默认口令")
+        return self
+
+    @model_validator(mode="after")
+    def _guard_attachment_backend(self) -> "Settings":
+        if self.order_attachment_backend == "local":
+            if self.environment == "production":
+                raise ValueError("生产环境必须设置 ORDER_ATTACHMENT_BACKEND=oss")
+            return self
+
+        missing = [
+            name
+            for name, value in (
+                ("OSS_ENDPOINT", self.oss_endpoint),
+                ("OSS_BUCKET", self.oss_bucket),
+                ("OSS_ACCESS_KEY_ID", self.oss_access_key_id),
+                ("OSS_ACCESS_KEY_SECRET", self.oss_access_key_secret),
+            )
+            if not value.strip()
+        ]
+        if missing:
+            raise ValueError(f"OSS 存储缺少必填配置：{', '.join(missing)}")
+        if not self.oss_endpoint.startswith("https://"):
+            raise ValueError("OSS_ENDPOINT 必须以 https:// 开头")
+        if ".." in self.oss_attachment_prefix:
+            raise ValueError("OSS_ATTACHMENT_PREFIX 不能包含 ..")
+        if f"//{self.oss_bucket}." in self.oss_endpoint:
+            raise ValueError("OSS_ENDPOINT 只填地域域名，不要包含 bucket 名称")
         return self
 
 

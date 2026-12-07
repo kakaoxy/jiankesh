@@ -84,6 +84,25 @@ FRONTEND_PORT="$(env_value FRONTEND_PORT "3000")"
 APP_ORIGIN="$(env_value APP_ORIGIN "")"
 [[ "$APP_ORIGIN" =~ ^https?:// ]] || fail "APP_ORIGIN 必须以 http:// 或 https:// 开头"
 
+# 生产附件强制 OSS：与后端启动校验保持一致，避免容器起来后才发现缺配置。
+ATTACHMENT_BACKEND="$(env_value ORDER_ATTACHMENT_BACKEND "")"
+[ "$ATTACHMENT_BACKEND" = "oss" ] \
+    || fail "$ENV_FILE 必须设置 ORDER_ATTACHMENT_BACKEND=oss（生产附件禁止落本地磁盘）"
+for key in OSS_ENDPOINT OSS_BUCKET OSS_ACCESS_KEY_ID OSS_ACCESS_KEY_SECRET; do
+    value="$(env_value "$key" "")"
+    [ -n "$value" ] || fail "$ENV_FILE 缺少 $key"
+    [ "$value" != "CHANGE_ME" ] || fail "$ENV_FILE 中 $key 仍是 CHANGE_ME"
+done
+OSS_ENDPOINT="$(env_value OSS_ENDPOINT "")"
+[[ "$OSS_ENDPOINT" == https://* ]] || fail "OSS_ENDPOINT 必须以 https:// 开头"
+OSS_BUCKET="$(env_value OSS_BUCKET "")"
+case "$OSS_ENDPOINT" in
+    *"//$OSS_BUCKET."*) fail "OSS_ENDPOINT 只填地域域名，不要包含 bucket 名称" ;;
+esac
+case "$(env_value OSS_ATTACHMENT_PREFIX "order-attachments")" in
+    *..*) fail "OSS_ATTACHMENT_PREFIX 不能包含 .." ;;
+esac
+
 case "$(uname -m)" in
     x86_64|amd64) ;;
     *) fail "服务器架构 $(uname -m) 与镜像（linux/amd64）不一致" ;;

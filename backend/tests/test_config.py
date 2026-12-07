@@ -1,0 +1,69 @@
+"""生产附件存储的启动强校验：缺失或误配 OSS 时必须在启动期失败。"""
+
+import pytest
+from pydantic import ValidationError
+
+from app.core.config import Settings
+
+PRODUCTION = {
+    "environment": "production",
+    "auth_hmac_secret": "a" * 40,
+    "cookie_secure": True,
+    "database_url": "postgresql+psycopg://user:pass@db:5432/jiankesh",
+}
+OSS = {
+    "order_attachment_backend": "oss",
+    "oss_endpoint": "https://oss-cn-shanghai-internal.aliyuncs.com",
+    "oss_bucket": "jiankesh-order",
+    "oss_access_key_id": "test-ak",
+    "oss_access_key_secret": "test-sk",
+}
+
+
+def _settings(**overrides) -> Settings:
+    return Settings(_env_file=None, **{**PRODUCTION, **OSS, **overrides})
+
+
+def test_production_rejects_local_storage():
+    with pytest.raises(ValidationError, match="ORDER_ATTACHMENT_BACKEND=oss"):
+        Settings(_env_file=None, **PRODUCTION)
+
+
+def test_oss_backend_requires_access_key():
+    with pytest.raises(ValidationError, match="OSS_ACCESS_KEY_ID"):
+        _settings(oss_access_key_id="")
+
+
+def test_oss_backend_requires_https_endpoint():
+    with pytest.raises(ValidationError, match="必须以 https:// 开头"):
+        _settings(oss_endpoint="http://oss-cn-shanghai-internal.aliyuncs.com")
+
+
+def test_oss_endpoint_must_not_contain_bucket_host():
+    with pytest.raises(ValidationError, match="只填地域域名"):
+        _settings(oss_endpoint="https://jiankesh-order.oss-cn-shanghai-internal.aliyuncs.com")
+
+
+def test_oss_prefix_must_not_escape_bucket_root():
+    with pytest.raises(ValidationError, match="OSS_ATTACHMENT_PREFIX 不能包含"):
+        _settings(oss_attachment_prefix="../orders")
+
+
+def test_production_with_complete_oss_settings_is_accepted():
+    settings = _settings()
+    assert settings.order_attachment_backend == "oss"
+    assert settings.oss_bucket == "jiankesh-order"
+
+
+def test_local_development_allows_oss_without_production_fields():
+    settings = Settings(
+        _env_file=None,
+        environment="local",
+        order_attachment_backend="oss",
+        oss_endpoint="https://oss-cn-shanghai-internal.aliyuncs.com",
+        oss_bucket="jiankesh-order",
+        oss_access_key_id="test-ak",
+        oss_access_key_secret="test-sk",
+    )
+    assert settings.environment == "local"
+    assert settings.order_attachment_backend == "oss"

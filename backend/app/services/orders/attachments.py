@@ -1,12 +1,12 @@
-"""订单附件：本地受限存储，校验扩展名/大小/文件头，删除时同步清理磁盘文件。
+"""订单附件：校验扩展名/大小/文件头，写入数据库并调用存储层落盘/上云。
 
-生产环境应切换对象存储并保留本服务接口（见规格 §12.7 的 T# 标注）。
+存储位置由 ``attachment_storage`` 决定（开发本地磁盘、生产 OSS），
+本模块只做业务校验、元数据与审计，不直接拼文件路径。
 """
 
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from uuid import uuid4
 
 from fastapi import Request, UploadFile
 from sqlalchemy import select
@@ -16,11 +16,10 @@ from app.core.config import settings
 from app.core.errors import AppError
 from app.models import MortgageOrder, OrderAttachment
 from app.services.auth import CurrentUser
+from app.services.orders import attachment_storage
+from app.services.orders.attachment_storage import OpenedObject
 from app.services.orders.common import add_event, order_or_404, order_snapshot, record_order_audit
 from app.services.orders.lifecycle import OrderAction, assert_action
-
-# 开发期落盘根目录锚定 backend/，避免受启动进程 cwd 影响。
-BACKEND_ROOT = Path(__file__).resolve().parents[3]
 
 ALLOWED_TYPES: dict[str, str] = {
     "jpg": "image/jpeg",
@@ -43,21 +42,6 @@ def sanitize_filename(name: str) -> str:
     base = Path(name or "attachment").name
     cleaned = _UNSAFE.sub("_", base).strip("._ ") or "attachment"
     return cleaned[:120]
-
-
-def _root() -> Path:
-    configured = Path(settings.order_attachment_dir)
-    root = configured if configured.is_absolute() else BACKEND_ROOT / configured
-    return root
-
-
-def attachment_path(attachment: OrderAttachment) -> Path:
-    """返回附件绝对路径并阻止路径穿越。"""
-    root = _root().resolve()
-    path = (root / attachment.stored_path).resolve()
-    if root not in path.parents:
-        raise AppError("附件路径非法", code=40421, status_code=404)
-    return path
 
 
 def _detect_type(extension: str, data: bytes) -> str | None:
@@ -105,18 +89,15 @@ def create_attachment(
     if content_type is None:
         raise AppError("附件内容与扩展名不匹配", code=42235, status_code=422)
 
-    stored_name = f"{uuid4().hex}.{extension}"
-    stored_path = f"{order.id}/{stored_name}"
-    target = _root() / stored_path
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(data)
+    stored = attachment_storage.save_attachment(order.id, extension, data, content_type)
 
     try:
         attachment = OrderAttachment(
             order_id=order.id,
             category=category,
             original_name=original_name,
-            stored_path=stored_path,
+            stored_path=stored.key,
+            attachment_storage=stored.storage,
             content_type=content_type,
             size_bytes=len(data),
             uploaded_by=current.id,
@@ -151,7 +132,7 @@ def create_attachment(
         db.refresh(attachment)
     except Exception:
         db.rollback()
-        target.unlink(missing_ok=True)
+        attachment_storage.remove_attachment(stored.storage, stored.key)
         raise
     return attachment
 
@@ -163,10 +144,11 @@ def delete_attachment(
     attachment: OrderAttachment,
     request: Request,
 ) -> None:
-    """删除附件行与磁盘文件；先提交数据库再删文件，避免提交失败后文件已丢失。"""
+    """删除附件行与存储对象；先提交数据库再清理，避免提交失败后文件已丢失。"""
     attachment_id = attachment.id
     original_name = attachment.original_name
-    path = attachment_path(attachment)
+    storage = attachment.attachment_storage
+    key = attachment.stored_path
     assert_action(db, order, OrderAction.DELETE_ATTACHMENT)
     db.delete(attachment)
     db.flush()
@@ -188,7 +170,7 @@ def delete_attachment(
         before={"attachment_id": attachment_id, "original_name": original_name},
     )
     db.commit()
-    path.unlink(missing_ok=True)
+    attachment_storage.remove_attachment(storage, key)
 
 
 def remove_attachment(
@@ -213,3 +195,13 @@ def find_attachment(db: Session, order_id: int, attachment_id: int) -> OrderAtta
     if attachment is None:
         raise AppError("附件不存在", code=40421, status_code=404)
     return attachment
+
+
+def open_attachment(attachment: OrderAttachment) -> OpenedObject:
+    """打开附件流；对象缺失（历史孤儿或手工删除）按 404 处理。"""
+    opened = attachment_storage.open_attachment(
+        attachment.attachment_storage, attachment.stored_path
+    )
+    if opened is None:
+        raise AppError("附件文件已丢失", code=40421, status_code=404)
+    return opened

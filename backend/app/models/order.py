@@ -318,12 +318,13 @@ class OrderEvent(Base):
 
 
 class OrderAttachment(Base):
-    """订单附件：开发环境本地存储，DB 只存相对路径（T#OSS）。"""
+    """订单附件：开发落本地磁盘、生产落 OSS，stored_path 为相对路径或对象 key。"""
 
     __tablename__ = "order_attachments"
     __table_args__ = (
         CheckConstraint("category IN ('id_card', 'property', 'credit', 'other')", name="category"),
         CheckConstraint("size_bytes > 0", name="size_bytes"),
+        CheckConstraint("attachment_storage IN ('local', 'oss')", name="attachment_storage"),
         Index("ix_order_attachments_order", "order_id"),
     )
 
@@ -334,6 +335,9 @@ class OrderAttachment(Base):
     )
     original_name: Mapped[str] = mapped_column(String(255), nullable=False)
     stored_path: Mapped[str] = mapped_column(String(500), nullable=False)
+    attachment_storage: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="local", server_default=text("'local'")
+    )
     content_type: Mapped[str] = mapped_column(String(100), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     uploaded_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
