@@ -86,13 +86,42 @@ export function SignInfoPanel({
   errors,
   patch,
   clearError,
+  editable,
 }: {
   order: Order;
   form: FormState;
   errors: FieldErrors;
   patch: (next: Partial<FormState>) => void;
   clearError: (key: keyof FieldErrors) => void;
+  editable?: boolean;
 }) {
+  if (!editable) {
+    return (
+      <OrderPanel>
+        <div className="flex flex-col gap-4">
+          <SectionTitle index={1} title="签单信息" hint="只读 · 点击右上角“修改”进入编辑" />
+          <InfoGrid
+            columns={3}
+            items={[
+              { label: "签单日期", value: form.signDate || "—" },
+              { label: "签单门店", value: order.store || "—" },
+              { label: "订单编号", value: form.orderNo || "提交时生成" },
+              { label: "签单地址", value: form.address || "—", full: true },
+              { label: "销售人", value: order.sales || "—" },
+              { label: "贷款方式", value: order.loanMethod ?? "—" },
+              { label: "贷款套数", value: order.loanCount ?? "—" },
+              { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
+              { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+              {
+                label: "首付比例",
+                value: `${Math.round(((order.contractAmount - order.amount) / order.contractAmount) * 100)}%`,
+              },
+            ]}
+          />
+        </div>
+      </OrderPanel>
+    );
+  }
   return (
     <OrderPanel>
       <div className="flex flex-col gap-4">
@@ -198,6 +227,7 @@ export function CustomerInfoPanel({
   order,
   canUpload,
   onUploaded,
+  editable,
 }: {
   form: FormState;
   errors: FieldErrors;
@@ -206,7 +236,45 @@ export function CustomerInfoPanel({
   order: Order;
   canUpload: boolean;
   onUploaded: () => void;
+  editable?: boolean;
 }) {
+  const attachments = (
+    <div className="border-t border-divider-users pt-4">
+      <p className="mb-3 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">客户资料</p>
+      <OrderAttachmentSlots
+        orderId={order.id}
+        attachments={order.attachments}
+        groups={[
+          { title: "报单资料（可补充）", slots: REPORT_SLOTS },
+          { title: "签单资料", slots: SIGN_SLOTS },
+        ]}
+        canUpload={canUpload}
+        onUploaded={onUploaded}
+        hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；报单阶段资料可在此补充。"
+      />
+    </div>
+  );
+  if (!editable) {
+    return (
+      <OrderPanel>
+        <div className="flex flex-col gap-4">
+          <SectionTitle index={2} title="客户信息" hint="只读 · 点击右上角“修改”进入编辑" />
+          <InfoGrid
+            columns={3}
+            items={[
+              { label: "主贷人姓名", value: form.clientName || "—" },
+              { label: "手机号码", value: form.clientPhone || "—" },
+              { label: "证件号码", value: form.clientIdCard || "—" },
+              { label: "婚姻状况", value: form.marriage || "—" },
+              { label: "工作情况", value: form.work || "—" },
+              { label: "特殊情况备注", value: form.specialNote || "—", full: true },
+            ]}
+          />
+          {attachments}
+        </div>
+      </OrderPanel>
+    );
+  }
   return (
     <OrderPanel>
       <div className="flex flex-col gap-4">
@@ -320,20 +388,7 @@ export function CustomerInfoPanel({
             placeholder="如共借人、特殊审批要求等，便于跟单与审批核对"
           />
         </Field>
-        <div className="border-t border-divider-users pt-4">
-          <p className="mb-3 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">客户资料</p>
-          <OrderAttachmentSlots
-            orderId={order.id}
-            attachments={order.attachments}
-            groups={[
-              { title: "报单资料（可补充）", slots: REPORT_SLOTS },
-              { title: "签单资料", slots: SIGN_SLOTS },
-            ]}
-            canUpload={canUpload}
-            onUploaded={onUploaded}
-            hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；报单阶段资料可在此补充。"
-          />
-        </div>
+        {attachments}
       </div>
     </OrderPanel>
   );

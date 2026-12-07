@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Check, PencilLine, X } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
@@ -48,6 +49,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const [draft, setDraft] = useState<{ key: string; form: FormState } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   // 建议编号：进入页面或改签单日期时按后端最新编号生成；仅当编号为空或月份已变时覆盖。
   const savedOrderNo = order?.orderNo ?? "";
@@ -88,6 +90,11 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     setDraft({ key: order.key, form: { ...form, ...next } });
   const clearError = (key: keyof FieldErrors) =>
     setErrors((current) => ({ ...current, [key]: undefined }));
+  function cancelEdit() {
+    setDraft(null);
+    setErrors({});
+    setEditing(false);
+  }
 
   const phase = orderPhase(order);
   const signed = Boolean(order.orderNo) && phase !== "sign" && phase !== "cancelled";
@@ -216,6 +223,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const orderLoanCount = order.loanCount;
 
   function openConfirm() {
+    if (editing) return;
     if (!orderLoanMethod || !orderLoanCount) {
       toast({ title: "订单缺少贷款方式或套数", description: "请先在订单详情补充后再签单。", variant: "error" });
       return;
@@ -294,6 +302,25 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         }
         description={`${form.clientName || MISSING_CLIENT_NAME} · ${order.store || "签单门店未登记"} · ${order.bankShort || "银行未登记"}${order.branch ? ` ${order.branch}` : ""} · 预约 ${order.appointmentDate ? `${order.appointmentDate}${order.appointmentTime ? ` ${order.appointmentTime}` : ""}` : "未登记"}`}
         back={{ href: "/orders", label: "返回名册" }}
+        actions={
+          editing ? (
+            <>
+              <ActionButton variant="secondary" size="sm" onClick={cancelEdit} disabled={submitting}>
+                <X aria-hidden="true" />
+                取消
+              </ActionButton>
+              <ActionButton size="sm" onClick={() => setEditing(false)} disabled={submitting}>
+                <Check aria-hidden="true" />
+                完成修改
+              </ActionButton>
+            </>
+          ) : (
+            <ActionButton variant="secondary" size="sm" onClick={() => setEditing(true)} disabled={submitting}>
+              <PencilLine aria-hidden="true" />
+              修改
+            </ActionButton>
+          )
+        }
       />
 
       <OrderStepper
@@ -311,7 +338,14 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         <div className="flex min-w-0 flex-col gap-4">
           {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
 
-          <SignInfoPanel order={order} form={form} errors={errors} patch={patch} clearError={clearError} />
+          <SignInfoPanel
+            order={order}
+            form={form}
+            errors={errors}
+            patch={patch}
+            clearError={clearError}
+            editable={editing}
+          />
 
           <CustomerInfoPanel
             form={form}
@@ -323,11 +357,12 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             onUploaded={() => {
               void refresh();
             }}
+            editable={editing}
           />
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="签单机构" hint="派单结果 · 机构已锁定 · 监管可修改" />
+              <SectionTitle index={3} title="签单机构" hint="派单结果 · 机构已锁定 · 监管在修改态可调整" />
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border bg-card p-3">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
@@ -359,30 +394,40 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                 ]}
               />
               <div className="border-t border-divider-users pt-4">
-                <SupervisionField
-                  idPrefix="sign"
-                  supervision={form.supervision}
-                  agency={form.agency}
-                  agencyName={form.otherAgency}
-                  options={SIGN_SUPERVISIONS}
-                  otherValue="其他机构"
-                  error={{ supervision: errors.supervision, agency: errors.agency }}
-                  required
-                  onChange={(next) => {
-                    patch({
-                      ...(next.supervision !== undefined ? { supervision: next.supervision } : {}),
-                      ...(next.agency !== undefined ? { agency: next.agency } : {}),
-                      ...(next.agencyName !== undefined ? { otherAgency: next.agencyName } : {}),
-                    });
-                    setErrors((current) => ({
-                      ...current,
-                      supervision: undefined,
-                      agency: undefined,
-                    }));
-                  }}
-                  hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
-                  emptyHint="不监管时不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。"
-                />
+                {editing ? (
+                  <SupervisionField
+                    idPrefix="sign"
+                    supervision={form.supervision}
+                    agency={form.agency}
+                    agencyName={form.otherAgency}
+                    options={SIGN_SUPERVISIONS}
+                    otherValue="其他机构"
+                    error={{ supervision: errors.supervision, agency: errors.agency }}
+                    required
+                    onChange={(next) => {
+                      patch({
+                        ...(next.supervision !== undefined ? { supervision: next.supervision } : {}),
+                        ...(next.agency !== undefined ? { agency: next.agency } : {}),
+                        ...(next.agencyName !== undefined ? { otherAgency: next.agencyName } : {}),
+                      });
+                      setErrors((current) => ({
+                        ...current,
+                        supervision: undefined,
+                        agency: undefined,
+                      }));
+                    }}
+                    hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
+                    emptyHint="不监管时不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。"
+                  />
+                ) : (
+                  <InfoGrid
+                    columns={3}
+                    items={[
+                      { label: "监管情况", value: form.supervision || "待选择" },
+                      { label: "监管机构", value: needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) || "—" : "—" },
+                    ]}
+                  />
+                )}
               </div>
             </div>
           </OrderPanel>
@@ -394,6 +439,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             errors={errors}
             patch={patch}
             clearError={clearError}
+            editable={editing}
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
@@ -401,8 +447,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
               提交后<strong className="font-semibold text-foreground">订单成立</strong>并生成编号与政策快照，签单信息将锁定。
             </p>
             <div className="flex gap-2">
-              <ActionButton onClick={openConfirm} disabled={submitting}>
-                {submitting ? "提交中…" : "提交并生成编号"}
+              <ActionButton onClick={openConfirm} disabled={submitting || editing}>
+                {editing ? "请先完成修改" : submitting ? "提交中…" : "提交并生成编号"}
               </ActionButton>
             </div>
           </div>
@@ -420,7 +466,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           address={form.address}
           supervision={supervisionLabel}
           agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : ""}
-          editable={!order.orderNo}
+          editable={editing && !order.orderNo}
         />
       </div>
 
