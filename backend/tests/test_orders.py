@@ -369,7 +369,11 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
 
     disbursed = client.post(
         f"{ORDERS}/{order['id']}/disbursement",
-        json={"disbursement_date": TODAY.isoformat(), "disbursement_amount": "2000000.00"},
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": True,
+        },
         headers=ORIGIN,
     )
     assert disbursed.status_code == 200, disbursed.text
@@ -620,7 +624,11 @@ def test_attachment_long_categories_fit(client, order_env):
     assert confirmed.status_code == 200, confirmed.text
     disbursed = client.post(
         f"{ORDERS}/{order['id']}/disbursement",
-        json={"disbursement_date": TODAY.isoformat(), "disbursement_amount": "2000000.00"},
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": True,
+        },
         headers=ORIGIN,
     )
     assert disbursed.status_code == 200, disbursed.text
@@ -947,6 +955,7 @@ def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
         f"{ORDERS}/{order['id']}/disbursement",
         json={
             "disbursement_date": TODAY.isoformat(),
+            "amount_consistent": True,
             "disbursement_amount": "2500000.00",
             "disbursement_commercial_amount": "1800000.00",
             "disbursement_fund_amount": "700000.00",
@@ -1204,7 +1213,11 @@ def test_invalid_transitions_and_validation(client, order_env):
 
     early_disbursement = client.post(
         f"{ORDERS}/{order['id']}/disbursement",
-        json={"disbursement_date": TODAY.isoformat(), "disbursement_amount": "100.00"},
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "100.00",
+            "amount_consistent": True,
+        },
         headers=ORIGIN,
     )
     assert early_disbursement.status_code == 409
@@ -1306,6 +1319,7 @@ def test_disbursement_date_must_be_between_approval_and_today(client, order_env)
         f"{ORDERS}/{order['id']}/disbursement",
         json={
             "disbursement_date": (TODAY - timedelta(days=1)).isoformat(),
+            "amount_consistent": True,
             "disbursement_amount": "2000000.00",
         },
         headers=ORIGIN,
@@ -1317,12 +1331,55 @@ def test_disbursement_date_must_be_between_approval_and_today(client, order_env)
         f"{ORDERS}/{order['id']}/disbursement",
         json={
             "disbursement_date": (TODAY + timedelta(days=1)).isoformat(),
+            "amount_consistent": True,
             "disbursement_amount": "2000000.00",
         },
         headers=ORIGIN,
     )
     assert future.status_code == 422
     assert future.json()["code"] == 42231
+
+
+def test_disbursement_amount_must_match_approval(client, order_env):
+    """放款金额必须等于审批金额并勾选金额一致，不一致时阻断（020 L2）。"""
+    order = _approved_order(client, order_env)
+    mismatch = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "1900000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert mismatch.status_code == 422, mismatch.text
+    assert mismatch.json()["code"] == 42242
+    assert "disbursement_amount" in mismatch.json()["fieldErrors"]
+
+    unchecked = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": False,
+        },
+        headers=ORIGIN,
+    )
+    assert unchecked.status_code == 422, unchecked.text
+    assert unchecked.json()["code"] == 42242
+    assert "amount_consistent" in unchecked.json()["fieldErrors"]
+
+    matched = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert matched.status_code == 200, matched.text
+    assert matched.json()["stage"] == "disbursed"
 
 
 def _approved_order(client, env: dict) -> dict:
@@ -1345,7 +1402,11 @@ def _disbursed_order(client, env: dict, *, confirm: bool = True) -> dict:
         assert confirmed.status_code == 200, confirmed.text
     disbursed = client.post(
         f"{ORDERS}/{order['id']}/disbursement",
-        json={"disbursement_date": TODAY.isoformat(), "disbursement_amount": "2000000.00"},
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": True,
+        },
         headers=ORIGIN,
     )
     assert disbursed.status_code == 200, disbursed.text
@@ -1530,6 +1591,7 @@ def test_reassignment_guards_and_pending_blocks_disbursement(client, order_env):
     assert requested.status_code == 201, requested.text
     disbursement_payload = {
         "disbursement_date": TODAY.isoformat(),
+        "amount_consistent": True,
         "disbursement_amount": "2000000.00",
     }
     blocked = client.post(

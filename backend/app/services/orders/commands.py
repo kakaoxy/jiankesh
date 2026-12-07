@@ -729,16 +729,23 @@ def register_disbursement(
         require_combo_split=order.loan_method == "组合贷",
     )
     assert disbursement_amount is not None
-    if (
-        order.approval_amount is not None
-        and disbursement_amount != order.approval_amount
-        and not (payload.disbursement_note or "").strip()
-    ):
+    if order.approval_amount is not None and disbursement_amount != order.approval_amount:
+        field_errors = {"disbursement_amount": "放款金额必须与审批金额一致"}
+        if order.loan_method == "组合贷":
+            field_errors["disbursement_commercial_amount"] = "商贷与公积金合计须等于审批金额"
+            field_errors["disbursement_fund_amount"] = "商贷与公积金合计须等于审批金额"
         raise AppError(
-            "放款金额与审批金额不一致时，备注必填",
+            "放款金额必须与审批金额一致",
             code=42242,
             status_code=422,
-            field_errors={"disbursement_note": "放款金额与审批金额不一致时，备注必填"},
+            field_errors=field_errors,
+        )
+    if not payload.amount_consistent:
+        raise AppError(
+            "请确认放款金额与审批金额一致",
+            code=42242,
+            status_code=422,
+            field_errors={"amount_consistent": "请确认放款金额与审批金额一致"},
         )
 
     now = datetime.now(UTC)

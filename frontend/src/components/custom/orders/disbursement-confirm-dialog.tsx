@@ -60,6 +60,7 @@ export function DisbursementConfirmDialog({
       disbursement_amount: toYuan(amountValue),
       disbursement_commercial_amount: isCombo ? toYuan(commercialValue) : null,
       disbursement_fund_amount: isCombo ? toYuan(fundValue) : null,
+      amount_consistent: true,
       disbursement_note: null,
     };
     const result = await run(() => disbursementRequest(orderId, payload));

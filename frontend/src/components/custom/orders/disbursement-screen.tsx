@@ -166,6 +166,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
       disbursement_amount: toYuan(amountValue),
       disbursement_commercial_amount: isCombo ? toYuan(commercialValue) : null,
       disbursement_fund_amount: isCombo ? toYuan(fundValue) : null,
+      amount_consistent: true,
       disbursement_note: form.note || null,
     };
     const result = await run(() =>
@@ -405,7 +406,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                       {
                         label: "差额",
                         value: `${diff > 0 ? "+" : ""}${formatWan(diff)} 万`,
-                        hint: mismatch ? "需备注说明" : "与审批一致",
+                        hint: mismatch ? "金额不一致 · 不可提交" : "与审批一致",
                       },
                     ]}
                   />
@@ -456,7 +457,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                     patch({ note: event.target.value });
                     setErrors((current) => ({ ...current, note: undefined }));
                   }}
-                  placeholder={mismatch ? "必填：请说明放款金额与审批金额不一致的原因。" : "记录放款到账情况、凭证编号或与销售的沟通结论。"}
+                  placeholder="记录放款到账情况、凭证编号或与销售的沟通结论。"
                   aria-invalid={Boolean(errors.note)}
                 />
               </Field>
