@@ -140,12 +140,12 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
     test.skip(true, "演示库没有 A-1082 订单");
   }
 
-  // A-1082 缺签单日期与地址，进入页面会自动展开签单基础；取消后验证只读态政策预览。
+  // 进入页面可能自动展开缺填区块，先取消回只读基线再验证政策预览。
   await expect(policyHeading).toBeVisible({ timeout: 20_000 });
   const autoCancel = page.getByRole("button", { name: /^取消修改/ });
   if ((await autoCancel.count()) > 0) await autoCancel.first().click();
 
-  // 未选签单日期：按今天预览中信总行当前政策 V5（对私 6‰，100 万基数 → 0.6 万）。
+  // 签单日期默认当天，按当天匹配中信总行当前政策 V5（对私 6‰，100 万基数 → 0.6 万）。
   await expect(page.getByText("对私 6‰", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("0.6 万", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("V5", { exact: true }).first()).toBeVisible();
@@ -154,7 +154,9 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
 
   // 切换签单机构到兴业静安：V3 对私 7.5‰ → 0.75 万，切换后无需重新打开政策区块即可看到。
   await page.getByRole("button", { name: "修改签单机构" }).click();
-  await page.locator("#sign-bank").selectOption("1");
+  // 机构改为可输入模糊搜索的组合框：输入“静安”后点选匹配项。
+  await page.locator("#sign-bank").fill("静安");
+  await page.locator("#sign-bank-listbox").getByRole("option").filter({ hasText: "静安" }).first().click();
   // 换支行会清空信贷员；“完成”现在会做本区块必填校验，需要重新选一名在职信贷员。
   const officer = page.locator("#sign-officer");
   const officerValues = await officer.locator("option").evaluateAll((options) =>
@@ -176,36 +178,41 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
   await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
   await page.goto("/orders/A-1082/sign-confirm");
 
-  const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
+  const basicHeading = page.getByRole("heading", { name: "签单基础", exact: true });
   const missing = page.getByText("订单不存在");
-  await expect(basicEditing.or(missing)).toBeVisible({ timeout: 20_000 });
-  if ((await basicEditing.count()) === 0) {
-    test.skip(true, "演示库没有 A-1082 或该订单基础信息已填完整");
+  await expect(basicHeading.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await basicHeading.count()) === 0) {
+    test.skip(true, "演示库没有 A-1082 订单");
   }
 
-  // 自动进入编辑：签单日期输入直接可见，无需先点“修改”；左侧提交前检查同步提示缺日期。
-  await expect(page.locator("#sign-date")).toBeVisible();
-  await expect(page.getByText("需补签单日期", { exact: true })).toBeVisible();
+  // 取消进入页面时自动展开的缺填区块，再手动打开签单基础验证本块校验。
+  const autoCancel = page.getByRole("button", { name: /^取消修改/ });
+  if ((await autoCancel.count()) > 0) await autoCancel.first().click();
+  await page.getByRole("button", { name: "修改签单基础" }).click();
 
-  // 未填签单日期点完成：留在编辑态并提示。
+  // 签单日期默认当天，直接可见且已带出。
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  await expect(page.locator("#sign-date")).toBeVisible();
+  await expect(page.locator("#sign-date")).toHaveValue(today);
+
+  // 清空签单日期点完成：留在编辑态并提示。
+  await page.locator("#sign-date").fill("");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.getByText("请选择签单日期", { exact: true })).toBeVisible();
   await expect(page.locator("#sign-date")).toBeVisible();
 
-  // 只补日期、清空地址再完成：仍会提示签单地址缺失。
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  // 补回日期、清空地址再完成：仍会提示签单地址缺失。
   await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.getByText("请填写签单地址", { exact: true })).toBeVisible();
   await expect(page.locator("#sign-address")).toBeVisible();
 
-  // 补齐地址后完成：基础收起为只读，并自动打开下一块缺填区块（A-1082 缺贷款套数 → 按揭需求）。
+  // 补齐地址后完成：基础收起为只读。
   await page.locator("#sign-address").fill("E2E 必填校验地址");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-date")).toHaveCount(0);
   await expect(page.getByText("E2E 必填校验地址").first()).toBeVisible();
-  await expect(page.getByRole("button", { name: "取消修改按揭需求" })).toBeVisible();
 });
 
 /**
@@ -215,25 +222,21 @@ test("完成一块后自动跳到下一块缺填区块", async ({ page }) => {
   await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
   await page.goto("/orders/A-1082/sign-confirm");
 
-  const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
+  // A-1082 签单日期默认当天、地址已填，自动展开的是缺贷款套数的「按揭需求」。
+  const loanEditing = page.getByRole("button", { name: "取消修改按揭需求" });
   const missing = page.getByText("订单不存在");
-  await expect(basicEditing.or(missing)).toBeVisible({ timeout: 20_000 });
-  if ((await basicEditing.count()) === 0) {
-    test.skip(true, "演示库没有 A-1082 或该订单基础信息已填完整");
+  await expect(loanEditing.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await loanEditing.count()) === 0) {
+    test.skip(true, "演示库没有 A-1082 或按揭需求未自动展开，无法验证连续补填");
   }
 
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
-  await page.locator("#sign-date").fill(today);
-  await page.locator("#sign-address").fill("E2E 连续补填地址");
-  await page.getByRole("button", { name: "完成修改签单基础" }).click();
-
-  // 基础完成 → 自动打开按揭需求（A-1082 缺贷款套数）。
-  await expect(page.getByRole("button", { name: "取消修改按揭需求" })).toBeVisible();
+  // 未选贷款套数点完成：留在本块并提示，其他块保持禁用。
+  await page.getByRole("button", { name: "完成修改按揭需求" }).click();
+  await expect(page.getByText("请选择贷款套数", { exact: true })).toBeVisible();
   await expect(page.locator("#sign-contract")).toBeVisible();
-  await expect(page.locator("#sign-date")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "修改签单基础" })).toBeDisabled();
 
-  // 按揭需求补贷款套数后完成 → 自动打开客户信息（A-1082 缺主贷人姓名）。
+  // 补贷款套数后完成 → 自动打开客户信息（A-1082 缺主贷人姓名）。
   await page.getByRole("radiogroup", { name: "贷款套数" }).getByRole("radio", { name: "首套" }).click();
   await page.getByRole("button", { name: "完成修改按揭需求" }).click();
   await expect(page.getByRole("button", { name: "取消修改客户信息" })).toBeVisible();

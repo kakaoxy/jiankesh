@@ -1,6 +1,7 @@
 "use client";
 
 import { Field, Select } from "@/components/custom/form-controls";
+import { BranchCombobox } from "@/components/custom/orders/branch-combobox";
 import { InfoGrid, Pill, WarningBanner } from "@/components/custom/orders/order-ui";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import { SignConfirmSection } from "@/components/custom/orders/sign-confirm-section";
@@ -90,25 +91,18 @@ export function SignConfirmInstitutionPanel({
 
       {editing ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="签单机构" htmlFor="sign-bank" required error={errors.bank}>
-            <Select
+          <Field label="签单机构" htmlFor="sign-bank" required error={errors.bank} description="输入银行简称或支行名称筛选">
+            <BranchCombobox
               id="sign-bank"
-              controlSize="form"
-              value={branchId ? String(branchId) : ""}
-              onChange={(event) => {
-                onBranchChange(event.target.value || null);
+              branches={branches}
+              value={branchId ? String(branchId) : null}
+              onChange={(next) => {
+                onBranchChange(next);
                 clearError("bank");
                 clearError("officer");
               }}
-              aria-invalid={Boolean(errors.bank)}
-            >
-              <option value="">请选择支行</option>
-              {branches.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {bankBranchLabel(item.shortName, item.branch)}
-                </option>
-              ))}
-            </Select>
+              invalid={Boolean(errors.bank)}
+            />
           </Field>
           <Field label="信贷员" htmlFor="sign-officer" required error={errors.officer}>
             <Select

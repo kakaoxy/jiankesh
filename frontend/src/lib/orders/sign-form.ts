@@ -1,5 +1,5 @@
 import { AGENCIES } from "./options.ts";
-import { MISSING_CLIENT_NAME } from "./presentation.ts";
+import { MISSING_CLIENT_NAME, todayISO } from "./presentation.ts";
 import type {
   LoanCount,
   LoanMethod,
@@ -268,7 +268,8 @@ export function initialForm(order: Order): SignFormState {
   const savedAgency = order.agency ?? "";
   const known = (AGENCIES as readonly string[]).includes(savedAgency);
   return {
-    signDate: order.signDate ?? "",
+    // 签单通常当天完成：未登记签单日期时默认取业务日当天，仍可改选更早日期。
+    signDate: order.signDate || todayISO(),
     address: order.address ?? "",
     orderNo: order.orderNo ?? "",
     // 签单即成立，历史“暂不确定”视为未选，必须重新选择。
