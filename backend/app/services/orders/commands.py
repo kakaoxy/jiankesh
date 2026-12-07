@@ -44,7 +44,6 @@ from app.services.orders.common import (
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
 from app.services.orders.order_no import next_order_no, validate_manual_order_no
-from app.services.orders.sales_policy import apply_sales_policy, resolve_sales_policy
 
 
 def _local_date(value: datetime) -> date:
@@ -164,17 +163,6 @@ def dispatch_order(
     if payload.receiver_id is not None:
         _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人", "receiver_id")
 
-    selection = resolve_sales_policy(
-        db,
-        branch_id=branch.id,
-        policy_date=order.appointment_date or today_shanghai(),
-        loan_amount=order.loan_amount or Decimal("0"),
-        side=payload.sales_policy_side,
-        pub_subsidy=payload.sales_pub_subsidy,
-        stage_applied=payload.sales_stage_applied,
-        special_applied=payload.sales_special_applied,
-    )
-
     before = {
         **order_snapshot(order),
         "bank_branch_id": order.bank_branch_id,
@@ -189,7 +177,6 @@ def dispatch_order(
     order.officer_id = officer.id
     order.officer_name = officer.name
     order.officer_phone = officer.phone
-    apply_sales_policy(order, selection)
     order.follow_up_id = follow_up_id
     order.follow_up_name = follow_up_name
     order.receiver_id = payload.receiver_id

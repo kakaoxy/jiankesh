@@ -123,14 +123,10 @@ class OrderCreate(OrderRequest):
 
 
 class OrderDispatch(OrderRequest):
-    """派单（配单）：机构、信贷员、跟单人必填；纯监管必须选择监管机构。"""
+    """派单（配单）：机构、信贷员、跟单人必填；销售政策在签单确认时填写。"""
 
     bank_branch_id: int = Field(ge=1)
     officer_id: int = Field(ge=1)
-    sales_policy_side: SalesPolicySide
-    sales_pub_subsidy: bool = False
-    sales_stage_applied: bool = False
-    sales_special_applied: bool = False
     follow_up_id: int = Field(ge=1)
     receiver_id: int | None = Field(None, ge=1)
     supervision: Supervision | None = None

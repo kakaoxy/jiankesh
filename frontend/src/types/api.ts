@@ -2351,33 +2351,13 @@ export interface components {
         };
         /**
          * OrderDispatch
-         * @description 派单（配单）：机构、信贷员、跟单人必填；纯监管必须选择监管机构。
+         * @description 派单（配单）：机构、信贷员、跟单人必填；销售政策在签单确认时填写。
          */
         OrderDispatch: {
             /** Bank Branch Id */
             bank_branch_id: number;
             /** Officer Id */
             officer_id: number;
-            /**
-             * Sales Policy Side
-             * @enum {string}
-             */
-            sales_policy_side: "pub" | "pri";
-            /**
-             * Sales Pub Subsidy
-             * @default false
-             */
-            sales_pub_subsidy: boolean;
-            /**
-             * Sales Stage Applied
-             * @default false
-             */
-            sales_stage_applied: boolean;
-            /**
-             * Sales Special Applied
-             * @default false
-             */
-            sales_special_applied: boolean;
             /** Follow Up Id */
             follow_up_id: number;
             /** Receiver Id */
