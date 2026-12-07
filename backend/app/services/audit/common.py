@@ -82,9 +82,19 @@ class AuditFilter:
 
 def _validate_filters(filters: AuditFilter) -> None:
     if filters.module and filters.module not in AUDIT_MODULES:
-        raise AppError(MSG_MODULE_INVALID, code=42201, status_code=422)
+        raise AppError(
+            MSG_MODULE_INVALID,
+            code=42201,
+            status_code=422,
+            field_errors={"module": MSG_MODULE_INVALID},
+        )
     if filters.action and filters.action not in AUDIT_ACTIONS:
-        raise AppError(MSG_ACTION_INVALID, code=42201, status_code=422)
+        raise AppError(
+            MSG_ACTION_INVALID,
+            code=42201,
+            status_code=422,
+            field_errors={"action": MSG_ACTION_INVALID},
+        )
 
 
 def resolve_window(
@@ -96,9 +106,16 @@ def resolve_window(
     end_date = filters.to or current.date()
     start_date = filters.from_ or (end_date - timedelta(days=6))
     if start_date > end_date:
-        raise AppError(MSG_RANGE_REVERSED, code=42201, status_code=422)
+        raise AppError(
+            MSG_RANGE_REVERSED,
+            code=42201,
+            status_code=422,
+            field_errors={"from": MSG_RANGE_REVERSED},
+        )
     if (end_date - start_date).days + 1 > settings.audit_retention_days:
-        raise AppError(MSG_RANGE_TOO_LONG, code=42201, status_code=422)
+        raise AppError(
+            MSG_RANGE_TOO_LONG, code=42201, status_code=422, field_errors={"to": MSG_RANGE_TOO_LONG}
+        )
 
     lower = datetime.combine(start_date, time.min, tzinfo=SHANGHAI)
     upper = datetime.combine(end_date, time.max, tzinfo=SHANGHAI)

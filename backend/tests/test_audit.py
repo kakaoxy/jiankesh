@@ -577,7 +577,7 @@ def test_export_rejects_too_many_rows(
     response = admin_client.post(f"{AUDIT}/export", json={}, headers=ORIGIN)
 
     assert response.status_code == 422
-    assert response.json()["code"] == 42201
+    assert response.json()["code"] == 42202
     assert response.json()["message"] == "导出数据量过大，请缩小时间范围"
 
 

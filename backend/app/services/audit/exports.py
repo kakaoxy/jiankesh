@@ -113,7 +113,7 @@ def create_export_task(
     filters = _to_filter(payload)
     rows = _row_count(db, filters)
     if rows > settings.audit_export_max_rows:
-        raise AppError(MSG_EXPORT_TOO_LARGE, code=42201, status_code=422)
+        raise AppError(MSG_EXPORT_TOO_LARGE, code=42202, status_code=422)
 
     # 并发上限必须串行判定：先锁当前用户的 users 行，再计数，避免两个并发请求都读到
     # running=2 后一起落库突破 concurrent_limit（审计导出接口本身有 429 语义）。

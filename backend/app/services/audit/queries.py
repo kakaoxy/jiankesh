@@ -113,7 +113,12 @@ def _count(db: Session, *conditions: Any) -> int:
 def audit_stats(db: Session, range_key: str) -> AuditStats:
     """统计不应用列表筛选（§4.5）；range 只接受 today。"""
     if range_key != "today":
-        raise AppError(MSG_RANGE_UNSUPPORTED, code=42201, status_code=422)
+        raise AppError(
+            MSG_RANGE_UNSUPPORTED,
+            code=42201,
+            status_code=422,
+            field_errors={"range": MSG_RANGE_UNSUPPORTED},
+        )
     now = datetime.now(UTC)
     local_now = now.astimezone(SHANGHAI)
     today_start = local_now.replace(hour=0, minute=0, second=0, microsecond=0)

@@ -78,10 +78,10 @@ class AuditExportRequest(BaseModel):
 
     from_: date | None = Field(default=None, alias="from")
     to: date | None = None
-    operator: str | None = None
-    module: str | None = None
-    action: str | None = None
-    object: str | None = None
+    operator: str | None = Field(default=None, max_length=64)
+    module: str | None = Field(default=None, max_length=32)
+    action: str | None = Field(default=None, max_length=64)
+    object: str | None = Field(default=None, max_length=64)
 
 
 class ExportTask(BaseModel):

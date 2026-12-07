@@ -54,7 +54,10 @@ def read_audit_options() -> AuditOptions:
     response_model=ExportTask,
     status_code=status.HTTP_202_ACCEPTED,
     summary="导出操作日志",
-    dependencies=[Depends(require_permission("system.audit.export"))],
+    dependencies=[
+        Depends(require_permission("system.audit.view")),
+        Depends(require_permission("system.audit.export")),
+    ],
 )
 def create_audit_export(
     payload: AuditExportRequest,
