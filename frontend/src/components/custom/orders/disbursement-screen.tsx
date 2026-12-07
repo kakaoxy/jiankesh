@@ -123,8 +123,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     else if (form.date > todayISO()) next.date = "放款日期不得晚于今天";
     else if (approvalDate && form.date < approvalDate) next.date = "放款日期不得早于审批通过日期";
     if (!form.amount || amountValue <= 0) next.amount = "放款金额必须大于 0";
-    if (!mismatch && !form.checklist.every(Boolean)) next.checklist = "请完成全部核对项后再提交";
-    if (mismatch && !form.note.trim()) next.note = "放款金额与审批金额不一致时，备注必填";
+    else if (mismatch) next.amount = "放款金额需与批复金额一致";
+    if (!mismatch && !form.checklist[2]) next.checklist = "请勾选“放款金额与批复金额一致”后再提交";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -335,7 +335,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 {mismatch ? (
                   <div className="mt-2 flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[10px] leading-[1.55] text-[#8a5300]">
                     <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                    放款金额与审批金额不一致：请核对银行回单，并在备注中说明差额原因；第 3 项核对将标记为异常。
+                    放款金额与批复金额不一致：请先与银行核对，将金额调整为与批复金额一致后再确认放款。
                   </div>
                 ) : null}
               </div>
@@ -344,28 +344,14 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="放款核对" hint="逐项确认后才能提交" />
+              <SectionTitle index={3} title="放款核对" hint="确认金额一致后才能提交" />
               <div className="space-y-2">
                 <CheckRow
-                  checked={form.checklist[0]}
-                  disabled={locked}
-                  onChange={(checked) => patch({ checklist: [checked, form.checklist[1], form.checklist[2]] })}
-                  label="已收到银行放款回单"
-                  hint="回单金额、日期与本次登记一致"
-                />
-                <CheckRow
-                  checked={form.checklist[1]}
-                  disabled={locked}
-                  onChange={(checked) => patch({ checklist: [form.checklist[0], checked, form.checklist[2]] })}
-                  label="收件收据编号已核验"
-                  hint="与放款条件对应的材料"
-                />
-                <CheckRow
-                  checked={mismatch ? false : form.checklist[2]}
+                  checked={!mismatch && form.checklist[2]}
                   disabled={mismatch || locked}
                   onChange={(checked) => patch({ checklist: [form.checklist[0], form.checklist[1], checked] })}
-                  label="放款金额已与审批金额核对"
-                  hint={mismatch ? "不一致 · 待人工复核，本次提交将记录异常" : "金额一致"}
+                  label="放款金额与批复金额一致"
+                  hint={mismatch ? "金额不一致 · 请调整后再确认" : "已核对银行回单"}
                   tone={mismatch ? "error" : "default"}
                 />
               </div>
@@ -375,11 +361,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={4} title="备注" hint={mismatch ? "金额不一致时必填" : "选填 · 销售与财务可见"} />
+              <SectionTitle index={4} title="备注" hint="选填 · 销售与财务可见" />
               <Field
                 label="放款备注"
                 htmlFor="disbursement-note"
-                required={mismatch}
                 error={errors.note}
                 description={`最多 200 字 · ${form.note.length}/200`}
               >
@@ -421,7 +406,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               >
                 返回详情
               </Link>
-              <ActionButton onClick={submit} disabled={locked || submitting}>
+              <ActionButton
+                onClick={submit}
+                disabled={locked || submitting || (!disbursed && (!form.checklist[2] || mismatch))}
+              >
                 {submitting ? "提交中…" : disbursed ? "已登记" : "提交放款登记"}
               </ActionButton>
             </div>

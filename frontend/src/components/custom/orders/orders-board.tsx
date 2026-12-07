@@ -324,6 +324,7 @@ export function OrdersBoard({ scope }: { scope?: "sales" }) {
           onPageChange={(page) => update({ page })}
           onResetFilters={resetFilters}
           onRetry={() => void list.refresh()}
+          onRefresh={() => void refreshAll()}
         />
       </section>
 

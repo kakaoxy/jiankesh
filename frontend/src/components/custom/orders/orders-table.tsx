@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Loader2, RefreshCw, SearchX } from "lucide-react";
 
 import { Pill } from "@/components/custom/orders/order-ui";
+import { DisbursementConfirmDialog } from "@/components/custom/orders/disbursement-confirm-dialog";
 import { cn } from "@/lib/utils";
 import { canPerform, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { ORDER_PAGE_SIZE } from "@/lib/orders/list-query";
@@ -108,6 +110,7 @@ export function OrdersTable({
   onPageChange,
   onResetFilters,
   onRetry,
+  onRefresh,
 }: {
   orders: Order[];
   total: number;
@@ -118,7 +121,9 @@ export function OrdersTable({
   onPageChange: (page: number) => void;
   onResetFilters: () => void;
   onRetry: () => void;
+  onRefresh: () => void;
 }) {
+  const [disburseTarget, setDisburseTarget] = useState<Order | null>(null);
   const totalPages = Math.max(1, Math.ceil(total / ORDER_PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const loading = status === "loading";
@@ -241,17 +246,27 @@ export function OrdersTable({
                       </td>
                       <td className="px-3 py-2 text-[9.5px] whitespace-nowrap text-muted-foreground">{order.updatedAt}</td>
                       <td className="px-3 py-2 text-right">
-                        <Link
-                          href={action.href}
-                          className={cn(
-                            "inline-flex h-[26px] items-center justify-center rounded-[6px] px-2.5 text-[10px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
-                            action.strong
-                              ? "bg-primary text-white hover:bg-primary-strong"
-                              : "border border-border-strong text-foreground hover:border-primary-border hover:bg-primary-soft hover:text-primary-text",
-                          )}
-                        >
-                          {action.label}
-                        </Link>
+                        {canPerform(order, "disburse") && !order.disbursement ? (
+                          <button
+                            type="button"
+                            onClick={() => setDisburseTarget(order)}
+                            className="inline-flex h-[26px] items-center justify-center rounded-[6px] bg-primary px-2.5 text-[10px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                          >
+                            确认放款
+                          </button>
+                        ) : (
+                          <Link
+                            href={action.href}
+                            className={cn(
+                              "inline-flex h-[26px] items-center justify-center rounded-[6px] px-2.5 text-[10px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
+                              action.strong
+                                ? "bg-primary text-white hover:bg-primary-strong"
+                                : "border border-border-strong text-foreground hover:border-primary-border hover:bg-primary-soft hover:text-primary-text",
+                            )}
+                          >
+                            {action.label}
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   );
@@ -315,6 +330,18 @@ export function OrdersTable({
           </button>
         </div>
       </div>
+      <DisbursementConfirmDialog
+        key={disburseTarget?.key ?? "none"}
+        order={disburseTarget}
+        open={Boolean(disburseTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDisburseTarget(null);
+        }}
+        onDone={() => {
+          setDisburseTarget(null);
+          onRefresh();
+        }}
+      />
     </>
   );
 }
