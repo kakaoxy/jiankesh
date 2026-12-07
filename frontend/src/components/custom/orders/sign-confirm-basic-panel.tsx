@@ -109,7 +109,8 @@ export function SignConfirmBasicPanel({
                 clearError("agent");
               }}
               placeholder={form.storeId ? "不指定经纪人" : "请先选择门店"}
-              description="按所选门店筛选，可不指定"
+              description="按所选门店筛选；留空表示不修改原经纪人"
+              allowEmpty={false}
               error={errors.agent}
             />
             <SalesField
@@ -121,8 +122,7 @@ export function SignConfirmBasicPanel({
                 clearError("sales");
               }}
               placeholder="未指定销售人"
-              allowEmpty
-              description="默认报单销售，修改后按新销售人归属"
+              description="默认报单销售，修改后按新销售人归属；留空表示不修改"
               error={errors.sales}
             />
           </div>

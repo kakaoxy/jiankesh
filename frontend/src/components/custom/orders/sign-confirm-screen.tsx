@@ -178,14 +178,21 @@ export function SignConfirmScreen({
   const commercialValue = Number(form.commercialAmount) || 0;
   const fundValue = Number(form.fundAmount) || 0;
   const loanValue = isCombo ? commercialValue + fundValue : Number(form.loanAmount) || 0;
-  const policyBaseValue = isCombo ? commercialValue : loanValue;
+  // 销售政策以商贷金额为基数；纯公积金没有商贷金额，基数按 0（政策合计为 0）。
+  const policyBaseValue = form.loanMethod === "公积金" ? 0 : isCombo ? commercialValue : loanValue;
   // 返点随草稿金额即时变化；政策文本缺少费率时回退到订单快照。
   const draftRebate = calculateRebate(policyBaseValue, currentOrder.salesPolicy);
   const rebate = draftRebate || currentOrder.salesPolicyDetail?.amount || 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = currentOrder.id;
   const bankBranchId = selectedBranchId ? Number(selectedBranchId) : (currentOrder.bankBranchId ?? null);
-  const officerId = selectedOfficerId ? Number(selectedOfficerId) : (currentOrder.officerId ?? null);
+  // 换机构后旧机构的信贷员已失效：不能回退到订单原信贷员，否则校验通过但提交必被 40424 拒绝。
+  const branchChanged = bankBranchId !== (currentOrder.bankBranchId ?? null);
+  const officerId = selectedOfficerId
+    ? Number(selectedOfficerId)
+    : branchChanged
+      ? null
+      : (currentOrder.officerId ?? null);
   const salesPolicy = currentOrder.salesPolicy ?? null;
   const policyEditing = editingBlock !== null;
 
@@ -523,7 +530,7 @@ export function SignConfirmScreen({
           />
 
           <SignConfirmPolicyCostPanel
-            key={`${bankBranchId ?? "none"}-${form.signDate}-${policyBaseValue.toFixed(2)}`}
+            key={`${bankBranchId ?? "none"}-${form.signDate}`}
             branchId={bankBranchId}
             policyDate={form.signDate}
             policyForm={policyForm}

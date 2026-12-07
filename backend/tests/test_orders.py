@@ -1034,6 +1034,54 @@ def test_sign_confirm_combo_requires_split(client, order_env):
     assert "commercial_loan_amount" in data["fieldErrors"]
 
 
+def test_sign_confirm_pure_loan_rejects_opposite_split(client, order_env):
+    """纯商贷不允许填公积金金额，纯公积金不允许填商贷金额（020 验收#13）。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    extra_fund = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(loan_method="商贷", fund_loan_amount="100000.00"),
+        headers=ORIGIN,
+    )
+    assert extra_fund.status_code == 422, extra_fund.text
+    assert extra_fund.json()["code"] == 42234
+    assert "fund_loan_amount" in extra_fund.json()["fieldErrors"]
+
+    extra_commercial = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(loan_method="公积金", commercial_loan_amount="100000.00"),
+        headers=ORIGIN,
+    )
+    assert extra_commercial.status_code == 422, extra_commercial.text
+    assert extra_commercial.json()["code"] == 42234
+    assert "commercial_loan_amount" in extra_commercial.json()["fieldErrors"]
+
+
+def test_sign_confirm_pure_fund_uses_zero_policy_base(client, order_env):
+    """纯公积金没有商贷金额：政策基数为 0，阶段/特别政策不参与，政策合计为 0。"""
+    order = _create_order(client, loan_method="公积金", loan_amount="2000000.00")
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            loan_method="公积金",
+            loan_amount="2000000.00",
+            sales_stage_applied=True,
+            sales_special_applied=True,
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert Decimal(data["sales_policy_amount"]) == Decimal("0.00")
+    assert data["sales_policy_side"] == "pri"
+    assert data["sales_policy_rate"] == "6.500"
+    assert data["sales_stage_mode"] is None
+    assert data["sales_stage_value"] is None
+    assert data["sales_special_mode"] is None
+    assert data["sales_special_value"] is None
+
+
 def test_sign_confirm_updates_contract_and_loan_fields(client, order_env):
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)

@@ -268,8 +268,8 @@ export function initialForm(order: Order): SignFormState {
   const savedAgency = order.agency ?? "";
   const known = (AGENCIES as readonly string[]).includes(savedAgency);
   return {
-    // 签单通常当天完成：未登记签单日期时默认取业务日当天，仍可改选更早日期。
-    signDate: order.signDate || todayISO(),
+    // 默认带报单预约日期（决定编号年月与政策版本日期）；未填预约日期时退回业务日当天。
+    signDate: order.signDate || order.appointmentDate || todayISO(),
     address: order.address ?? "",
     orderNo: order.orderNo ?? "",
     // 签单即成立，历史“暂不确定”视为未选，必须重新选择。

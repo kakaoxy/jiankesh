@@ -114,3 +114,18 @@ test("连续补填：after 只返回其后的缺填区块，不往回跳", () =>
   // 只缺更靠前的区块时，完成后面的区块不应把用户拉回去。
   assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx, { after: "loan" }), null);
 });
+
+test("签单日期默认带报单预约日期，未填预约日期时退回上海业务日", () => {
+  const withAppointment = initialForm(
+    makeOrder({ appointmentDate: "2026-12-03", signDate: undefined }),
+  );
+  assert.equal(withAppointment.signDate, "2026-12-03");
+  const todayShanghai = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const none = initialForm(makeOrder({ appointmentDate: undefined, signDate: undefined }));
+  assert.equal(none.signDate, todayShanghai);
+});

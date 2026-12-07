@@ -87,6 +87,20 @@ def resolve_loan_split(
                 "fund_loan_amount": "组合贷公积金金额须大于 0",
             },
         )
+    if loan_method == "商贷" and fund > 0:
+        raise AppError(
+            "纯商贷公积金金额必须为 0",
+            code=42234,
+            status_code=422,
+            field_errors={"fund_loan_amount": "纯商贷公积金金额必须为 0"},
+        )
+    if loan_method == "公积金" and commercial > 0:
+        raise AppError(
+            "纯公积金商贷金额必须为 0",
+            code=42234,
+            status_code=422,
+            field_errors={"commercial_loan_amount": "纯公积金商贷金额必须为 0"},
+        )
     total = commercial + fund
     if total <= 0:
         raise AppError(
@@ -364,21 +378,29 @@ def sign_confirm_order(
     if payload.sales_id is not None and payload.sales_id != order.sales_id:
         sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
 
-    # 销售政策在签单确认时解析并锁定；组合贷以商贷金额为基数。
-    policy_base_amount = (
-        commercial_amount
-        if payload.loan_method == "组合贷" and commercial_amount is not None
-        else loan_amount
-    )
+    # 销售政策在签单确认时解析并锁定：基数取商贷金额；纯公积金没有商贷金额，基数按 0，
+    # 阶段/特别政策为按单固定金额，同样不参与，故纯公积金政策合计为 0。
+    if payload.loan_method == "公积金":
+        policy_base_amount = Decimal("0")
+        sales_pub_subsidy = sales_stage_applied = sales_special_applied = False
+    else:
+        policy_base_amount = (
+            commercial_amount
+            if payload.loan_method == "组合贷" and commercial_amount is not None
+            else loan_amount
+        )
+        sales_pub_subsidy = payload.sales_pub_subsidy
+        sales_stage_applied = payload.sales_stage_applied
+        sales_special_applied = payload.sales_special_applied
     selection = resolve_sales_policy(
         db,
         branch_id=branch.id,
         policy_date=payload.sign_date,
         loan_amount=policy_base_amount,
         side=payload.sales_policy_side,
-        pub_subsidy=payload.sales_pub_subsidy,
-        stage_applied=payload.sales_stage_applied,
-        special_applied=payload.sales_special_applied,
+        pub_subsidy=sales_pub_subsidy,
+        stage_applied=sales_stage_applied,
+        special_applied=sales_special_applied,
     )
     apply_sales_policy(order, selection)
     snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, policy_base_amount)

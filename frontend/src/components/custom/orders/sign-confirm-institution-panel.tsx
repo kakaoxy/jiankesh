@@ -95,6 +95,7 @@ export function SignConfirmInstitutionPanel({
             <BranchCombobox
               id="sign-bank"
               branches={branches}
+              clearable={false}
               value={branchId ? String(branchId) : null}
               onChange={(next) => {
                 onBranchChange(next);

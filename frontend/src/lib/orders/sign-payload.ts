@@ -40,6 +40,8 @@ export function buildSignConfirmPayload({
   const storeChanged = form.storeId !== (order.storeId ?? 0);
   const agentChanged = form.agentId !== (order.agentId ?? 0);
   const salesChanged = form.salesId !== (order.salesId ?? 0);
+  // 纯公积金没有商贷金额，政策基数按 0，阶段/特别政策不参与（后端同样强制）。
+  const fundOnly = form.loanMethod === "公积金";
   return {
     order_no: form.orderNo.trim().toUpperCase() || null,
     sign_date: form.signDate,
@@ -64,9 +66,9 @@ export function buildSignConfirmPayload({
     bank_branch_id: bankBranchId,
     officer_id: officerId,
     sales_policy_side: policyForm.side,
-    sales_pub_subsidy: policyForm.side === "pub" && policyForm.pubSubsidy,
-    sales_stage_applied: policyForm.stageApplied,
-    sales_special_applied: policyForm.specialApplied,
+    sales_pub_subsidy: !fundOnly && policyForm.side === "pub" && policyForm.pubSubsidy,
+    sales_stage_applied: !fundOnly && policyForm.stageApplied,
+    sales_special_applied: !fundOnly && policyForm.specialApplied,
     sales_policy: salesPolicy,
     supervision: form.supervision as Supervision,
     supervision_agency: needsAgency

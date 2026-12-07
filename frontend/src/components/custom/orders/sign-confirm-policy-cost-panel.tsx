@@ -58,21 +58,24 @@ export function SignConfirmPolicyCostPanel({
   useEffect(() => {
     if (!branchId) return;
     const controller = new AbortController();
-    // 换机构/日期时先回到 loading；等渲染提交后再置位，避免 effect 体内同步级联 setState。
-    queueMicrotask(() =>
-      setState((current) => (current.status === "loading" ? current : { status: "loading" })),
-    );
-    void resolvePolicy(branchId, effectivePolicyDate, String(Math.round(baseAmountWan * 10000)))
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        setState({ status: "ready", data });
-      })
-      .catch((reason: unknown) => {
-        if (controller.signal.aborted) return;
-        const message = reason instanceof Error ? reason.message : "政策读取失败";
-        setState({ status: "error", message });
-      });
-    return () => controller.abort();
+    // 金额按位输入时每敲一次都会改依赖：防抖后再取政策，避免逐字重发请求。
+    const timer = window.setTimeout(() => {
+      setState((current) => (current.status === "loading" ? current : { status: "loading" }));
+      void resolvePolicy(branchId, effectivePolicyDate, String(Math.round(baseAmountWan * 10000)))
+        .then((data) => {
+          if (controller.signal.aborted) return;
+          setState({ status: "ready", data });
+        })
+        .catch((reason: unknown) => {
+          if (controller.signal.aborted) return;
+          const message = reason instanceof Error ? reason.message : "政策读取失败";
+          setState({ status: "error", message });
+        });
+    }, 250);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [branchId, effectivePolicyDate, baseAmountWan]);
 
   const resolved = state.status === "ready" ? state.data : null;
@@ -87,6 +90,11 @@ export function SignConfirmPolicyCostPanel({
   const specialValue = matched?.special_value ? Number(matched.special_value) : null;
   const stageEnabled = stageMode !== null && stageValue !== null;
   const specialEnabled = specialMode !== null && specialValue !== null;
+  // 纯公积金没有商贷金额：政策基数为 0，阶段/特别政策是按单固定金额，同样不参与，政策合计为 0。
+  const baseIsZero = baseAmountWan <= 0;
+  const subsidyAvailable = subRate !== null && policyForm.side === "pub" && !baseIsZero;
+  const stageAvailable = stageEnabled && !baseIsZero;
+  const specialAvailable = specialEnabled && !baseIsZero;
 
   // 换机构后旧机构的选择可能失效：自动落到可用的一侧并清掉不可用的补贴/阶段/特别选项。
   useEffect(() => {
@@ -99,13 +107,22 @@ export function SignConfirmPolicyCostPanel({
       next.side = "pri";
       next.pubSubsidy = false;
     }
-    if (!stageEnabled && policyForm.stageApplied) next.stageApplied = false;
-    if (!specialEnabled && policyForm.specialApplied) next.specialApplied = false;
-    if (policyForm.pubSubsidy && (subRate === null || policyForm.side !== "pub")) {
+    if (!stageAvailable && policyForm.stageApplied) next.stageApplied = false;
+    if (!specialAvailable && policyForm.specialApplied) next.specialApplied = false;
+    if (policyForm.pubSubsidy && !subsidyAvailable) {
       next.pubSubsidy = false;
     }
     if (Object.keys(next).length > 0) onPolicyChange(next);
-  }, [matched, priRate, pubRate, subRate, stageEnabled, specialEnabled, policyForm, onPolicyChange]);
+  }, [
+    matched,
+    priRate,
+    pubRate,
+    subsidyAvailable,
+    stageAvailable,
+    specialAvailable,
+    policyForm,
+    onPolicyChange,
+  ]);
   const hint =
     state.status === "loading"
       ? "正在读取该机构在签单日期的政策…"
@@ -115,19 +132,19 @@ export function SignConfirmPolicyCostPanel({
           ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
           : !pubRate && !priRate
             ? "该机构政策未配置对公/对私返点，暂不能签单。"
-            : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${previewing ? " · 未选签单日期，按今天预览" : ""}`;
+            : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，按今天预览" : ""}`;
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
   const breakdown =
     matched && rate !== null
       ? salesPolicyBreakdown(baseAmountWan, {
           side: policyForm.side,
           rate,
-          pubSubsidy: policyForm.side === "pub" && policyForm.pubSubsidy,
+          pubSubsidy: subsidyAvailable && policyForm.pubSubsidy,
           pubSubsidyRate: subRate,
-          stageMode: policyForm.stageApplied ? stageMode : null,
-          stageValue: policyForm.stageApplied ? stageValue : null,
-          specialMode: policyForm.specialApplied ? specialMode : null,
-          specialValue: policyForm.specialApplied ? specialValue : null,
+          stageMode: stageAvailable && policyForm.stageApplied ? stageMode : null,
+          stageValue: stageAvailable && policyForm.stageApplied ? stageValue : null,
+          specialMode: specialAvailable && policyForm.specialApplied ? specialMode : null,
+          specialValue: specialAvailable && policyForm.specialApplied ? specialValue : null,
         })
       : null;
   const totalYuan = breakdown
@@ -188,7 +205,7 @@ export function SignConfirmPolicyCostPanel({
             ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
             : !rate
               ? "该机构政策未配置当前政策类型，请切换对公/对私。"
-              : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${previewing ? " · 未选签单日期，暂按今天预览，选定日期后重新计算" : ""}`;
+              : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，暂按今天预览，选定日期后重新计算" : ""}`;
   const readOnlyTone =
     state.status === "ready" && matched && rate
       ? "text-muted-foreground"
@@ -241,47 +258,52 @@ export function SignConfirmPolicyCostPanel({
             <label
               className={cn(
                 "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
-                (!subRate || policyForm.side !== "pub") && "opacity-60",
+                !subsidyAvailable && "opacity-60",
               )}
             >
               <Checkbox
-                checked={policyForm.pubSubsidy && policyForm.side === "pub"}
-                disabled={!subRate || policyForm.side !== "pub"}
+                checked={subsidyAvailable && policyForm.pubSubsidy}
+                disabled={!subsidyAvailable}
                 onChange={(event) => onPolicyChange({ pubSubsidy: event.target.checked })}
               />
               对公补贴{subRate ? ` ${formatRate(subRate)}` : " 未配置"}
+              {baseIsZero ? " · 不参与" : ""}
             </label>
             <label
               className={cn(
                 "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
-                !stageEnabled && "opacity-60",
+                !stageAvailable && "opacity-60",
               )}
             >
               <Checkbox
-                checked={policyForm.stageApplied && stageEnabled}
-                disabled={!stageEnabled}
+                checked={stageAvailable && policyForm.stageApplied}
+                disabled={!stageAvailable}
                 onChange={(event) => onPolicyChange({ stageApplied: event.target.checked })}
               />
               阶段政策
-              {stageEnabled
+              {stageAvailable
                 ? ` ${stageMode === "amount" ? `${formatWan(stageValue ?? 0)} 万` : formatRate(stageValue ?? 0)}`
-                : " 未配置"}
+                : baseIsZero
+                  ? " · 不参与"
+                  : " 未配置"}
             </label>
             <label
               className={cn(
                 "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
-                !specialEnabled && "opacity-60",
+                !specialAvailable && "opacity-60",
               )}
             >
               <Checkbox
-                checked={policyForm.specialApplied && specialEnabled}
-                disabled={!specialEnabled}
+                checked={specialAvailable && policyForm.specialApplied}
+                disabled={!specialAvailable}
                 onChange={(event) => onPolicyChange({ specialApplied: event.target.checked })}
               />
               特别政策
-              {specialEnabled
+              {specialAvailable
                 ? ` ${specialMode === "amount" ? `${formatWan(specialValue ?? 0)} 万` : formatRate(specialValue ?? 0)}`
-                : " 未配置"}
+                : baseIsZero
+                  ? " · 不参与"
+                  : " 未配置"}
             </label>
           </div>
           {!matched && state.status === "ready" ? (
