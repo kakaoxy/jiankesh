@@ -9,6 +9,9 @@ export const APPROVAL_CONDITIONS: ApprovalCondition[] = ["收件收据放款", "
 
 export const SUPERVISIONS: Supervision[] = ["暂不确定", "不监管", "纯监管", "带押过户"];
 
+/** 签单确认的监管口径：订单在此成立，不允许“暂不确定”。 */
+export const SIGN_SUPERVISIONS: Supervision[] = ["不监管", "纯监管", "带押过户"];
+
 export const AGENCIES = ["置业担保", "同策"];
 
 export const WORK_TYPES: WorkType[] = ["上班族", "企业主", "灵活就业", "其他"];

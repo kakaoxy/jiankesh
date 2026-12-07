@@ -914,6 +914,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/next-number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Next Number
+         * @description 签单确认编号建议值；必须注册在 `/{key}` 之前。
+         */
+        get: operations["preview_next_number_api_v1_orders_next_number_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{key}": {
         parameters: {
             query?: never;
@@ -2361,6 +2381,14 @@ export interface components {
             page_size: number;
         };
         /**
+         * OrderNumberPreview
+         * @description 订单编号建议值：只读预览，提交时以事务内校验为准。
+         */
+        OrderNumberPreview: {
+            /** Order No */
+            order_no: string;
+        };
+        /**
          * OrderOption
          * @description 看板筛选项：id 与名称配对，id 与列表筛选参数一致。
          */
@@ -2658,6 +2686,8 @@ export interface components {
             sign_time: string;
             /** Sign Address */
             sign_address: string;
+            /** Order No */
+            order_no?: string | null;
             /**
              * Loan Method
              * @enum {string}
@@ -2672,6 +2702,16 @@ export interface components {
             loan_count: "首套" | "二套";
             /** Customer Name */
             customer_name: string;
+            /** Customer Phone */
+            customer_phone?: string | null;
+            /** Customer Id Card */
+            customer_id_card?: string | null;
+            /** Marriage */
+            marriage?: ("已婚" | "未婚" | "离异") | null;
+            /** Work Type */
+            work_type?: ("上班族" | "企业主" | "灵活就业" | "其他") | null;
+            /** Special Note */
+            special_note?: string | null;
             /** Bank Branch Id */
             bank_branch_id?: number | null;
             /** Officer Id */
@@ -5444,6 +5484,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderStatsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_next_number_api_v1_orders_next_number_get: {
+        parameters: {
+            query: {
+                sign_date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderNumberPreview"];
                 };
             };
             /** @description Validation Error */

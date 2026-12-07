@@ -519,6 +519,176 @@ def test_order_number_is_sequential_per_month(client, order_env):
     assert sequence.last_seq == 2
 
 
+def test_preview_next_number_reflects_latest(client, order_env):
+    month = TODAY.strftime("%Y%m")
+    preview = client.get(
+        f"{ORDERS}/next-number", params={"sign_date": TODAY.isoformat()}, headers=ORIGIN
+    )
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["order_no"] == f"JK{month}001"
+
+    _signed_order(client, order_env)
+    preview = client.get(
+        f"{ORDERS}/next-number", params={"sign_date": TODAY.isoformat()}, headers=ORIGIN
+    )
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["order_no"] == f"JK{month}002"
+
+
+def test_sign_confirm_accepts_manual_order_no(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    month = TODAY.strftime("%Y%m")
+    manual = f"JK{month}007"
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(order_no=manual),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["order_no"] == manual
+    assert data["finance_order_no"] == f"FD-{manual}"
+    db: Session = order_env["db"]
+    finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order["id"]))
+    assert finance is not None
+    assert finance.order_no == f"FD-{manual}"
+
+
+def test_auto_number_skips_manual_number(client, order_env):
+    month = TODAY.strftime("%Y%m")
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    manual = f"JK{month}007"
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(order_no=manual),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+
+    auto = _signed_order(client, order_env)
+    assert auto["order_no"] == f"JK{month}008"
+    db: Session = order_env["db"]
+    sequence = db.scalar(select(OrderNumberSequence).where(OrderNumberSequence.year_month == month))
+    assert sequence is not None
+    assert sequence.last_seq == 8
+
+
+def test_sign_confirm_rejects_invalid_order_no(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+
+    malformed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(order_no="JK2026"),
+        headers=ORIGIN,
+    )
+    assert malformed.status_code == 422
+
+    wrong_month = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(order_no="JK199901001"),
+        headers=ORIGIN,
+    )
+    assert wrong_month.status_code == 422
+    assert wrong_month.json()["code"] == 42233
+
+
+def test_sign_confirm_rejects_duplicate_order_no(client, order_env):
+    first = _signed_order(client, order_env)
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    duplicate = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(order_no=first["order_no"]),
+        headers=ORIGIN,
+    )
+    assert duplicate.status_code == 409
+    assert duplicate.json()["code"] == 40932
+
+
+def test_sign_confirm_persists_all_customer_fields(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            customer_name="测试客户乙",
+            customer_phone="13900002222",
+            customer_id_card="310101199202029999",
+            marriage="离异",
+            work_type="灵活就业",
+            special_note="签单确认补录",
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    signed = response.json()
+    detail = client.get(f"{ORDERS}/{signed['order_no']}", headers=ORIGIN)
+    assert detail.status_code == 200, detail.text
+    data = detail.json()
+    assert data["customer_name"] == "测试客户乙"
+    assert data["customer_phone"] == "13900002222"
+    assert data["customer_id_card"] == "310101199202029999"
+    assert data["marriage"] == "离异"
+    assert data["work_type"] == "灵活就业"
+    assert data["special_note"] == "签单确认补录"
+
+    cleared = _signed_order(client, order_env)
+    cleared_detail = client.get(f"{ORDERS}/{cleared['order_no']}", headers=ORIGIN)
+    assert cleared_detail.status_code == 200, cleared_detail.text
+    cleared_data = cleared_detail.json()
+    assert cleared_data["customer_phone"] == "13800001111"
+    assert cleared_data["special_note"] == "演示假数据"
+
+
+def test_sign_confirm_clears_optional_customer_fields(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            customer_phone=None,
+            customer_id_card=None,
+            marriage=None,
+            work_type=None,
+            special_note=None,
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["customer_phone"] is None
+    assert data["customer_id_card"] is None
+    assert data["marriage"] is None
+    assert data["work_type"] is None
+    assert data["special_note"] is None
+
+
+def test_sign_confirm_rejects_bad_customer_formats(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(customer_phone="123", customer_id_card="BAD-ID"),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422
+
+
+def test_sign_confirm_rejects_undecided_supervision(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(supervision="暂不确定"),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422
+    assert "需选择" in response.json()["message"]
+
+
 def test_invalid_transitions_and_validation(client, order_env):
     order = _create_order(client)
 

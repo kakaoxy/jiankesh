@@ -438,7 +438,7 @@ export function NewOrderScreen({
               onChange={(patch) => {
                 setForm((current) => ({
                   ...current,
-                  ...(patch.supervision !== undefined ? { supervision: patch.supervision } : {}),
+                  ...(patch.supervision ? { supervision: patch.supervision } : {}),
                   ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
                 }));
                 setErrors((current) => ({

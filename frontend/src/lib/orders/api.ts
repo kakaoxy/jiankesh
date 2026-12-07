@@ -18,6 +18,7 @@ export type ApiOrderCreate = components["schemas"]["OrderCreate"];
 export type ApiOrderCancel = components["schemas"]["OrderCancelRequest"];
 export type ApiOrderDispatch = components["schemas"]["OrderDispatch"];
 export type ApiOrderSignConfirm = components["schemas"]["OrderSignConfirm"];
+export type ApiOrderNumberPreview = components["schemas"]["OrderNumberPreview"];
 export type ApiOrderApproval = components["schemas"]["OrderApproval"];
 export type ApiOrderDisbursement = components["schemas"]["OrderDisbursement"];
 export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfirm"];
@@ -111,6 +112,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     clientIdCard: api.customer_id_card ?? "",
     clientMarriage: api.marriage ?? undefined,
     clientWork: api.work_type ?? undefined,
+    specialNote: api.special_note ?? undefined,
     store: api.store_name ?? "",
     sales: api.sales_name ?? "",
     agentName: api.agent_name ?? undefined,
@@ -228,6 +230,15 @@ export function dispatchOrderRequest(id: number, payload: ApiOrderDispatch): Pro
 
 export function signConfirmRequest(id: number, payload: ApiOrderSignConfirm): Promise<ApiOrder> {
   return apiFetch<ApiOrder>(`/orders/${id}/sign-confirm`, { method: "POST", body: payload });
+}
+
+/** 建议编号：只读预览，提交时由后端原子校验占用。 */
+export async function fetchNextOrderNo(signDate: string, signal?: AbortSignal): Promise<string> {
+  const preview = await apiFetch<ApiOrderNumberPreview>(
+    `/orders/next-number?sign_date=${encodeURIComponent(signDate)}`,
+    { signal },
+  );
+  return preview.order_no;
 }
 
 export function approvalRequest(id: number, payload: ApiOrderApproval): Promise<ApiOrder> {

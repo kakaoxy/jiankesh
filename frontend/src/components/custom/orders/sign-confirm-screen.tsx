@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -16,12 +15,22 @@ import {
   SectionTitle,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, calculateRebate, formatMoney, todayISO } from "@/lib/orders/presentation";
-import { MISSING_CLIENT_NAME, signConfirmRequest, toYuan, type ApiOrderSignConfirm } from "@/lib/orders/api";
+import { bankBranchLabel, calculateRebate, todayISO } from "@/lib/orders/presentation";
+import {
+  MISSING_CLIENT_NAME,
+  fetchNextOrderNo,
+  signConfirmRequest,
+  toYuan,
+  uploadAttachmentRequest,
+  type ApiOrderSignConfirm,
+} from "@/lib/orders/api";
+import { ID_CARD_RE, PHONE_RE, isOrderNo, orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
+import { SIGN_SUPERVISIONS } from "@/lib/orders/options";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
+import { SignConfirmCostPanel } from "@/components/custom/orders/sign-confirm-cost-panel";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
 import {
@@ -32,7 +41,6 @@ import {
   type FieldErrors,
   type FormState,
 } from "@/components/custom/orders/sign-confirm-panels";
-import { cn } from "@/lib/utils";
 
 export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const { status, order, error, refresh } = useOrderDetail(orderKey);
@@ -41,6 +49,30 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const [draft, setDraft] = useState<{ key: string; form: FormState } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  // 建议编号：进入页面或改签单日期时按后端最新编号生成；仅当编号为空或月份已变时覆盖。
+  const savedOrderNo = order?.orderNo ?? "";
+  const suggestionDate =
+    (draft && order && draft.key === order.key ? draft.form.signDate : order?.signDate) ?? "";
+  const suggestionMonth = yearMonthOf(suggestionDate);
+  useEffect(() => {
+    if (!suggestionDate || savedOrderNo) return;
+    const controller = new AbortController();
+    void fetchNextOrderNo(suggestionDate, controller.signal)
+      .then((next) => {
+        setDraft((current) => {
+          if (!order) return current;
+          const form = current && current.key === order.key ? current.form : initialForm(order);
+          const currentNo = form.orderNo.trim();
+          if (currentNo && orderNoMonth(currentNo) === suggestionMonth) return current;
+          return { key: order.key, form: { ...form, orderNo: next } };
+        });
+        setErrors((current) => ({ ...current, orderNo: undefined }));
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [suggestionDate, suggestionMonth, savedOrderNo, order]);
 
   if (status !== "ready" || !order) {
     return (
@@ -63,6 +95,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const signed = Boolean(order.orderNo) && phase !== "sign" && phase !== "cancelled";
   const canSign = canPerform(order, "sign");
   const orderNo = order.orderNo ?? "提交后生成";
+  const displayOrderNo = form.orderNo.trim() || "提交时按最新编号生成";
+  const supervisionLabel = form.supervision || "待选择";
   const financeNo = order.financeOrderNo ?? "签单后生成";
   const policy = order.salesPolicy ?? "待补充";
   const rebate =
@@ -132,13 +166,29 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
     if (!form.signTime) next.time = "请选择签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
+    const orderNoValue = form.orderNo.trim().toUpperCase();
+    if (!orderNoValue) next.orderNo = "请填写订单编号";
+    else if (!isOrderNo(orderNoValue)) {
+      next.orderNo = "订单编号格式不正确，应为 JK+签单年月+至少 3 位序号";
+    } else if (orderNoMonth(orderNoValue) !== yearMonthOf(form.signDate)) {
+      next.orderNo = "订单编号年月需与签单日期一致";
+    }
     const name = form.clientName.trim();
     if (!name) next.clientName = "请填写主贷人姓名";
     else if (name.length < 2) next.clientName = "姓名至少 2 个字";
     else if (name.length > 50) next.clientName = "姓名不超过 50 个字";
+    const phone = form.clientPhone.trim();
+    if (phone && !PHONE_RE.test(phone)) next.clientPhone = "请填写 11 位手机号";
+    const idCard = form.clientIdCard.trim();
+    if (idCard && !ID_CARD_RE.test(idCard)) {
+      next.clientIdCard = "请填写 18 位身份证号（末位可为 X）";
+    }
+    if (!form.supervision) next.supervision = "请选择监管情况";
     if (form.costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
-    if (needsAgency && form.agency === "其他机构" && !form.otherAgency.trim()) next.agency = "请填写监管机构名称";
+    if (needsAgency && form.agency === "其他机构" && !form.otherAgency.trim()) {
+      next.agency = "请填写监管机构名称";
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) {
       const focusId = next.date
@@ -147,13 +197,21 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           ? "sign-time"
           : next.address
             ? "sign-address"
-            : next.clientName
-              ? "sign-client"
-              : next.cost
-                ? "sign-cost"
-                : form.agency === "其他机构"
-                  ? "sign-agency-name"
-                  : "sign-agency";
+            : next.orderNo
+              ? "sign-order-no"
+              : next.clientName
+                ? "sign-client"
+                : next.clientPhone
+                  ? "sign-client-phone"
+                  : next.clientIdCard
+                    ? "sign-client-idcard"
+                    : next.supervision
+                      ? "sign-supervision"
+                      : next.agency
+                        ? form.agency === "其他机构"
+                          ? "sign-agency-name"
+                          : "sign-agency"
+                        : "sign-cost";
       window.setTimeout(() => document.getElementById(focusId)?.focus(), 0);
       return false;
     }
@@ -176,7 +234,13 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       toast({ title: "订单缺少贷款方式或套数", description: "请先在订单详情补充后再签单。", variant: "error" });
       return;
     }
+    if (!form.supervision) {
+      setErrors((current) => ({ ...current, supervision: "请选择监管情况" }));
+      window.setTimeout(() => document.getElementById("sign-supervision")?.focus(), 0);
+      return;
+    }
     const payload: ApiOrderSignConfirm = {
+      order_no: form.orderNo.trim().toUpperCase() || null,
       sign_date: form.signDate,
       sign_time: form.signTime,
       sign_address: form.address.trim(),
@@ -184,6 +248,11 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       loan_amount: toYuan(orderAmount),
       loan_count: orderLoanCount,
       customer_name: form.clientName.trim(),
+      customer_phone: form.clientPhone.trim() || null,
+      customer_id_card: form.clientIdCard.trim().toUpperCase() || null,
+      marriage: form.marriage || null,
+      work_type: form.work || null,
+      special_note: form.specialNote.trim() || null,
       bank_branch_id: bankBranchId,
       officer_id: officerId,
       sales_policy: salesPolicy,
@@ -216,6 +285,26 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         if (local) mapped[local] = message;
       }
       setErrors(mapped);
+    }
+  }
+
+  async function uploadAttachment(file: File) {
+    if (!orderId) {
+      toast({ title: "订单缺少内部编号，请刷新后重试。", variant: "error" });
+      return;
+    }
+    setUploading(true);
+    try {
+      await uploadAttachmentRequest(orderId, file);
+      await refresh();
+      toast({ title: "附件已上传" });
+    } catch (cause) {
+      toast({
+        title: cause instanceof Error ? cause.message : "附件上传失败",
+        variant: "error",
+      });
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -253,17 +342,17 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
 
           <CustomerInfoPanel
             order={order}
-            clientName={form.clientName}
-            error={errors.clientName}
-            onClientNameChange={(value) => {
-              patch({ clientName: value });
-              clearError("clientName");
-            }}
+            form={form}
+            errors={errors}
+            patch={patch}
+            clearError={clearError}
+            uploading={uploading}
+            onUpload={(file) => void uploadAttachment(file)}
           />
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="签单机构" hint="派单结果 · 已锁定" />
+              <SectionTitle index={3} title="签单机构" hint="派单结果 · 机构已锁定 · 监管可修改" />
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border bg-card p-3">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
@@ -294,125 +383,43 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   { label: "派单时间", value: order.updatedAt },
                 ]}
               />
-            </div>
-          </OrderPanel>
-
-          <OrderPanel>
-            <div className="flex flex-col gap-4">
-              <SectionTitle index={4} title="监管信息" hint="监管机构按报单带出，可修改" />
-              <SupervisionField
-                idPrefix="sign"
-                supervision={form.supervision}
-                agency={form.agency}
-                agencyName={form.otherAgency}
-                otherValue="其他机构"
-                error={{ agency: errors.agency }}
-                required
-                onChange={(next) => {
-                  patch({
-                    ...(next.supervision !== undefined ? { supervision: next.supervision } : {}),
-                    ...(next.agency !== undefined ? { agency: next.agency } : {}),
-                    ...(next.agencyName !== undefined ? { otherAgency: next.agencyName } : {}),
-                  });
-                  setErrors((current) => ({ ...current, agency: undefined }));
-                }}
-                hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
-                emptyHint="不监管或暂不确定时合同不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。"
-              />
-            </div>
-          </OrderPanel>
-
-          <OrderPanel>
-            <div className="flex flex-col gap-4">
-              <SectionTitle index={5} title="政策与成本" hint="销售政策 · 成本归集" />
-              <div className="rounded-[8px] bg-secondary px-3.5 py-3">
-                <InfoGrid
-                  columns={2}
-                  items={[
-                    { label: "给销售政策", value: policy },
-                    {
-                      label: "销售政策合计",
-                      value: order.salesPolicyDetail
-                        ? `${formatMoney(order.salesPolicyDetail.amount)} 元`
-                        : "—",
-                    },
-                    { label: "政策快照", value: order.policySnapshot ?? "签单后生成" },
-                  ]}
+              <div className="border-t border-divider-users pt-4">
+                <SupervisionField
+                  idPrefix="sign"
+                  supervision={form.supervision}
+                  agency={form.agency}
+                  agencyName={form.otherAgency}
+                  options={SIGN_SUPERVISIONS}
+                  otherValue="其他机构"
+                  error={{ supervision: errors.supervision, agency: errors.agency }}
+                  required
+                  onChange={(next) => {
+                    patch({
+                      ...(next.supervision !== undefined ? { supervision: next.supervision } : {}),
+                      ...(next.agency !== undefined ? { agency: next.agency } : {}),
+                      ...(next.agencyName !== undefined ? { otherAgency: next.agencyName } : {}),
+                    });
+                    setErrors((current) => ({
+                      ...current,
+                      supervision: undefined,
+                      agency: undefined,
+                    }));
+                  }}
+                  hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
+                  emptyHint="不监管时不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。"
                 />
               </div>
-              <p className="text-[9px] leading-[1.6] text-muted-foreground">
-                给销售政策在派单时锁定并计算合计，签单确认不再重算；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
-              </p>
-              <div className="inline-flex w-full max-w-[280px] rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="是否有支出">
-                {[
-                  { value: true, label: "有支出" },
-                  { value: false, label: "无支出" },
-                ].map((item) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    role="tab"
-                    aria-selected={form.costIncurred === item.value}
-                    onClick={() => {
-                      patch({ costIncurred: item.value });
-                      setErrors((current) => ({ ...current, cost: undefined }));
-                    }}
-                    className={cn(
-                      "h-8 flex-1 rounded-[6px] text-[10px]",
-                      form.costIncurred === item.value
-                        ? "border border-primary-border bg-card font-semibold text-primary-text"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-              {form.costIncurred ? (
-                <>
-                  <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
-                    <Field label="成本金额" htmlFor="sign-cost" required error={errors.cost}>
-                      <div className="flex items-stretch">
-                        <Input
-                          id="sign-cost"
-                          type="number"
-                          min={0}
-                          step={100}
-                          value={form.costAmount}
-                          onChange={(event) => {
-                            patch({ costAmount: event.target.value });
-                            setErrors((current) => ({ ...current, cost: undefined }));
-                          }}
-                          className="rounded-r-none"
-                          aria-invalid={Boolean(errors.cost)}
-                        />
-                        <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">
-                          元
-                        </span>
-                      </div>
-                    </Field>
-                    <div className="flex items-end pb-2 text-[9.5px] leading-[1.5] text-muted-foreground">
-                      成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；金额必须大于 0。
-                    </div>
-                  </div>
-                  <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 120 字 · ${form.costNote.length}/120`}>
-                    <Textarea
-                      id="sign-cost-note"
-                      maxLength={120}
-                      rows={2}
-                      value={form.costNote}
-                      onChange={(event) => patch({ costNote: event.target.value })}
-                      placeholder="列明成本构成，便于财务核对"
-                    />
-                  </Field>
-                </>
-              ) : (
-                <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.5] text-muted-foreground">
-                  选择“无支出”后成本金额记为 0，提交前检查会提示确认；如需补录请在审批前联系跟单主管。
-                </div>
-              )}
             </div>
           </OrderPanel>
+
+          <SignConfirmCostPanel
+            order={order}
+            policy={policy}
+            form={form}
+            errors={errors}
+            patch={patch}
+            clearError={clearError}
+          />
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
             <p className="text-[10px] text-muted-foreground">
@@ -428,7 +435,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
 
         <SignConfirmAside
           order={order}
-          orderNo={orderNo}
+          orderNo={displayOrderNo}
           financeNo={financeNo}
           policy={policy}
           rebate={rebate}
@@ -436,8 +443,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           costIncurred={form.costIncurred}
           costValue={costValue}
           address={form.address}
-          supervision={form.supervision}
-          agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : form.supervision}
+          supervision={supervisionLabel}
+          agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : ""}
+          editable={!order.orderNo}
         />
       </div>
 
@@ -445,7 +453,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         order={order}
-        orderNo={orderNo}
+        orderNo={displayOrderNo}
         signDate={form.signDate}
         signTime={form.signTime}
         clientName={form.clientName}

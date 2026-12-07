@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertTriangle, CheckCircle2, Lock } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Lock, PencilLine } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
@@ -22,6 +22,7 @@ export function SignConfirmAside({
   address,
   supervision,
   agency,
+  editable = false,
 }: {
   order: Order;
   orderNo: string;
@@ -34,18 +35,44 @@ export function SignConfirmAside({
   address: string;
   supervision: string;
   agency: string;
+  editable?: boolean;
 }) {
+  const focusOrderNo = () => {
+    const input = document.getElementById("sign-order-no");
+    if (!(input instanceof HTMLInputElement)) return;
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus({ preventScroll: true });
+    input.select();
+  };
+
   return (
         <aside className="flex min-w-0 flex-col gap-3.5">
-          <RailCard title="订单编号" className="border-primary-border bg-[#fffafa]">
+          <RailCard
+            title="订单编号"
+            className="border-primary-border bg-[#fffafa]"
+            action={
+              editable ? (
+                <button
+                  type="button"
+                  onClick={focusOrderNo}
+                  className="flex items-center gap-1 text-[10px] font-semibold text-primary hover:underline"
+                >
+                  <PencilLine aria-hidden="true" className="size-3" />
+                  修改编号
+                </button>
+              ) : null
+            }
+          >
             <div className="rounded-[7px] border border-dashed border-primary-border bg-card px-3 py-3 text-center">
-              <p className="text-[8.5px] text-muted-foreground">签单确认后生成</p>
+              <p className="text-[8.5px] text-muted-foreground">
+                {editable ? "提交前可修改" : "签单确认后生成"}
+              </p>
               <p className="mt-1 font-mono text-[19px] font-semibold tracking-[0.04em] text-primary-text">{orderNo}</p>
-              <p className="mt-1 text-[8.5px] text-muted-foreground">JK + 签单年月 + 3 位自增序号</p>
+              <p className="mt-1 text-[8.5px] text-muted-foreground">JK + 签单年月 + 至少 3 位序号</p>
             </div>
             <p className="mt-2 flex items-center gap-1 text-[9px] text-muted-foreground">
               <Lock aria-hidden="true" className="size-3" />
-              提交后编号锁定，不可修改
+              {editable ? "确认提交后编号锁定，不可修改" : "提交后编号锁定，不可修改"}
             </p>
           </RailCard>
 
@@ -94,7 +121,7 @@ export function SignConfirmAside({
             <ul className="space-y-2">
               <CheckLine ok={Boolean(address.trim())} label="签单信息完整" hint="日期、时间与签约地址" />
               <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`附件 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在订单详情查看" : "暂无附件，可后补"} />
-              <CheckLine ok={supervision === "不监管" || supervision === "暂不确定" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" || supervision === "暂不确定" ? supervision : `${supervision} · ${agency}`} />
+              <CheckLine ok={supervision === "不监管" || Boolean(agency)} label="监管信息已确认" hint={supervision === "不监管" ? supervision : agency ? `${supervision} · ${agency}` : supervision} />
               <CheckLine ok={!costIncurred || costValue > 0} label="成本金额有效" hint={costIncurred ? `${formatWan(costValue)} 元` : "无支出"} />
             </ul>
           </RailCard>

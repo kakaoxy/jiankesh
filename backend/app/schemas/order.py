@@ -46,6 +46,17 @@ def _clean_phone(value: str | None) -> str | None:
     return phone or None
 
 
+def _clean_id_card(value: str | None) -> str | None:
+    if value is None:
+        return None
+    value = value.strip().upper()
+    if not value:
+        return None
+    if not _ID_CARD_RE.fullmatch(value):
+        raise ValueError("证件号码格式不正确")
+    return value
+
+
 class OrderRequest(BaseModel):
     """订单写请求基类：拒绝未知字段，自动去首尾空格。"""
 
@@ -85,24 +96,13 @@ class OrderCreate(OrderRequest):
     receiver_id: int | None = Field(None, ge=1)
 
     _phone = field_validator("customer_phone")(_clean_phone)
+    _id_card = field_validator("customer_id_card")(_clean_id_card)
 
     @field_validator("customer_name", mode="before")
     @classmethod
     def _blank_name_to_none(cls, value: Any) -> Any:
         if isinstance(value, str) and not value.strip():
             return None
-        return value
-
-    @field_validator("customer_id_card")
-    @classmethod
-    def _validate_id_card(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        value = value.strip().upper()
-        if not value:
-            return None
-        if not _ID_CARD_RE.fullmatch(value):
-            raise ValueError("证件号码格式不正确")
         return value
 
     @model_validator(mode="after")
@@ -145,10 +145,16 @@ class OrderSignConfirm(OrderRequest):
     sign_date: date
     sign_time: time
     sign_address: str = Field(min_length=2, max_length=200)
+    order_no: str | None = Field(None, max_length=20)
     loan_method: LoanMethod
     loan_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
     loan_count: LoanCount
     customer_name: str = Field(min_length=2, max_length=50)
+    customer_phone: str | None = Field(None, max_length=20)
+    customer_id_card: str | None = Field(None, max_length=32)
+    marriage: Marriage | None = None
+    work_type: WorkType | None = None
+    special_note: str | None = Field(None, max_length=500)
     bank_branch_id: int | None = Field(None, ge=1)
     officer_id: int | None = Field(None, ge=1)
     follow_up_id: int | None = Field(None, ge=1)
@@ -162,8 +168,37 @@ class OrderSignConfirm(OrderRequest):
     cost_note: str | None = Field(None, max_length=200)
     multi_child: bool | None = None
 
+    _phone = field_validator("customer_phone")(_clean_phone)
+    _id_card = field_validator("customer_id_card")(_clean_id_card)
+
+    @field_validator("order_no", mode="before")
+    @classmethod
+    def _normalize_order_no(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            value = value.strip().upper()
+            return value or None
+        return value
+
+    @field_validator("order_no")
+    @classmethod
+    def _validate_order_no(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not re.fullmatch(r"JK\d{9,}", value) or int(value[8:]) <= 0:
+            raise ValueError("订单编号格式不正确，应为 JK+签单年月+至少 3 位序号")
+        return value
+
+    @field_validator("special_note", mode="before")
+    @classmethod
+    def _blank_note_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @model_validator(mode="after")
     def _validate_sign(self) -> "OrderSignConfirm":
+        if self.supervision == "暂不确定":
+            raise ValueError("签单确认需选择不监管/纯监管/带押过户")
         _validate_supervision_fields(
             self.supervision, self.supervision_agency, self.supervision_agency_name
         )
@@ -173,6 +208,12 @@ class OrderSignConfirm(OrderRequest):
         elif self.cost_amount not in (None, Decimal("0")):
             raise ValueError("无支出时成本金额必须为 0")
         return self
+
+
+class OrderNumberPreview(BaseModel):
+    """订单编号建议值：只读预览，提交时以事务内校验为准。"""
+
+    order_no: str
 
 
 class OrderCancelRequest(OrderRequest):

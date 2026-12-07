@@ -85,6 +85,7 @@ export type Order = {
   clientIdCard: string;
   clientMarriage?: Marriage;
   clientWork?: WorkType;
+  specialNote?: string;
   store: string;
   sales: string;
   agentName?: string;

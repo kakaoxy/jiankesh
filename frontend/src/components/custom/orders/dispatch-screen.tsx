@@ -725,7 +725,11 @@ export function DispatchScreen({
                 error={{ agency: errors.agency }}
                 required
                 onChange={(patch) => {
-                  setAssign(patch);
+                  setAssign({
+                    ...(patch.supervision ? { supervision: patch.supervision } : {}),
+                    ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
+                    ...(patch.agencyName !== undefined ? { agencyName: patch.agencyName } : {}),
+                  });
                   setErrors((current) => ({ ...current, agency: undefined }));
                 }}
                 hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"

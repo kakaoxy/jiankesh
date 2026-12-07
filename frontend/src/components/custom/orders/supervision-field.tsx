@@ -8,20 +8,22 @@ import type { Supervision } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 export type SupervisionPatch = {
-  supervision?: Supervision;
+  supervision?: Supervision | "";
   agency?: string;
   agencyName?: string;
 };
 
 type Props = {
   idPrefix: string;
-  supervision: Supervision;
+  supervision: Supervision | "";
   agency: string;
   agencyName?: string;
   error?: { supervision?: string; agency?: string };
   onChange: (patch: SupervisionPatch) => void;
   required?: boolean;
   allowOther?: boolean;
+  /** 可选项；报单/派单默认含“暂不确定”，签单确认传入不含该项的集合。 */
+  options?: readonly Supervision[];
   otherValue?: string;
   otherLabel?: string;
   hint?: ReactNode;
@@ -43,6 +45,7 @@ export function SupervisionField({
   onChange,
   required = false,
   allowOther = true,
+  options = SUPERVISIONS,
   otherValue = OTHER_AGENCY,
   otherLabel = "其他机构",
   hint,
@@ -65,12 +68,14 @@ export function SupervisionField({
             ) : null}
           </span>
           <div
-            className="flex h-9 w-full max-w-[400px] gap-0.5 rounded-[7px] border border-[#d9d3cc] bg-[#f7f4f1] p-0.5"
+            id={`${idPrefix}-supervision`}
+            tabIndex={-1}
+            className="flex h-9 w-full max-w-[400px] gap-0.5 rounded-[7px] border border-[#d9d3cc] bg-[#f7f4f1] p-0.5 focus-visible:outline-2 focus-visible:outline-primary-focus"
             role="radiogroup"
             aria-label="监管情况"
             aria-describedby={error?.supervision ? `${idPrefix}-supervision-error` : undefined}
           >
-            {SUPERVISIONS.map((item) => (
+            {options.map((item) => (
               <button
                 key={item}
                 type="button"

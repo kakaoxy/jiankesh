@@ -17,6 +17,7 @@ from app.services.orders.commands import (
     register_disbursement,
     sign_confirm_order,
 )
+from app.services.orders.order_no import peek_order_no
 from app.services.orders.queries import (
     get_attachment_for_download,
     get_order_detail,
@@ -41,6 +42,7 @@ __all__ = [
     "list_orders",
     "list_sales_options",
     "order_stats",
+    "peek_order_no",
     "register_approval",
     "register_disbursement",
     "remove_attachment",

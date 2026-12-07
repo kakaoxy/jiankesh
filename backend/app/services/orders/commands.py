@@ -42,7 +42,7 @@ from app.services.orders.common import (
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
-from app.services.orders.order_no import next_order_no
+from app.services.orders.order_no import next_order_no, validate_manual_order_no
 from app.services.orders.sales_policy import apply_sales_policy, resolve_sales_policy
 
 
@@ -265,7 +265,13 @@ def sign_confirm_order(
 
     snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, payload.loan_amount)
     year_month = payload.sign_date.strftime("%Y%m")
-    order_no = existing_order_no or next_order_no(db, year_month)
+    if existing_order_no and payload.order_no and payload.order_no != existing_order_no:
+        raise AppError("订单编号已生成，不可修改", code=40933, status_code=409)
+    order_no = existing_order_no or (
+        validate_manual_order_no(db, order, payload.order_no, year_month)
+        if payload.order_no
+        else next_order_no(db, year_month)
+    )
     cost_amount = payload.cost_amount or Decimal("0")
     before = order_snapshot(order)
 
@@ -281,6 +287,16 @@ def sign_confirm_order(
     order.loan_amount = payload.loan_amount
     order.loan_count = payload.loan_count
     order.customer_name = payload.customer_name
+    if "customer_phone" in payload.model_fields_set:
+        order.customer_phone = payload.customer_phone or None
+    if "customer_id_card" in payload.model_fields_set:
+        order.customer_id_card = payload.customer_id_card or None
+    if "marriage" in payload.model_fields_set:
+        order.marriage = payload.marriage
+    if "work_type" in payload.model_fields_set:
+        order.work_type = payload.work_type
+    if "special_note" in payload.model_fields_set:
+        order.special_note = payload.special_note or None
     if payload.multi_child is not None:
         order.multi_child = payload.multi_child
     order.bank_branch_id = branch.id

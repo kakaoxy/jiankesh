@@ -106,6 +106,7 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em
 .panel-title .n{font-size:9px;font-weight:500;color:var(--muted)}
 .sec{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .sec+.sec{border-top:1px solid #f1ede9}
+.sup-block{margin-top:4px;padding-top:14px;border-top:1px solid #E7DFD6;display:flex;flex-direction:column;gap:12px}
 .sec-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;flex-wrap:wrap}
 .idx{width:18px;height:18px;border-radius:5px;background:var(--red-soft);color:var(--red-text);display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:650;flex:none}
 .sec-h .n{font-size:9.5px;color:var(--muted);font-weight:500;margin-left:auto}
@@ -405,8 +406,8 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           </div>
 
           <section class="sec">
-            <div class="sec-h"><span class="idx">1</span>签单信息 <span class="hint">签单日期决定订单编号与政策版本</span></div>
-            <div class="grid3">
+            <div class="sec-h"><span class="idx">1</span>签单信息 <span class="hint">签单日期决定编号年月与政策版本</span></div>
+            <div class="grid2">
               <div class="field">
                 <label class="label" for="signDate">签单日期 <span class="req">*</span></label>
                 <input class="input {{ dateCls }}" id="signDate" type="date" value="{{ signDate }}" onChange="{{ onSignDate }}">
@@ -415,6 +416,14 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
               <div class="field">
                 <label class="label" for="signTime">签单时间 <span class="req">*</span></label>
                 <input class="input {{ timeCls }}" id="signTime" type="time" value="{{ signTime }}" onChange="{{ onSignTime }}">
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label class="label" for="orderNo">订单编号 <span class="req">*</span></label>
+                <input class="input {{ orderNoCls }}" id="orderNo" type="text" value="{{ orderNo }}" onChange="{{ onOrderNo }}" placeholder="JK + 签单年月 + 至少 3 位序号">
+                <sc-if value="{{ errOrderNo }}" hint-placeholder-val="{{ false }}"><span class="errmsg"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>{{ errOrderNo }}</span></sc-if>
+                <span class="hint">按当月最新编号自动建议，提交前可修改；提交后锁定。</span>
               </div>
               <div class="field">
                 <label class="label" for="merchant">商户 / 门店</label>
@@ -438,24 +447,58 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           </section>
 
           <section class="sec">
-            <div class="sec-h"><span class="idx">2</span>客户信息 <span class="hint">资料 5 / 5 已收 · 由报单人上传</span></div>
+            <div class="sec-h"><span class="idx">2</span>客户信息 <span class="hint">报单未填时可补录 · 签单确认前可修正</span></div>
             <div class="clientcard">
               <div class="client-top">
-                <b>吴*洁</b><span class="tag">主贷人</span>
-                <span class="right"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>资料齐全</span>
+                <b>主贷人信息</b><span class="tag">可修改</span>
+                <span class="right"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>资料 5 / 5 已收</span>
               </div>
-              <div class="client-grid">
-                <div><span>证件号码</span><b>310***********0628</b></div>
-                <div><span>婚姻状况</span><b>已婚</b></div>
-                <div><span>工作情况</span><b>企业主 · 自雇</b></div>
-                <div><span>联系手机</span><b>139****7712</b></div>
+              <div class="grid2">
+                <div class="field">
+                  <label class="label" for="clientName">主贷人姓名 <span class="req">*</span></label>
+                  <input class="input" id="clientName" type="text" value="吴*洁">
+                </div>
+                <div class="field">
+                  <label class="label" for="clientPhone">联系手机</label>
+                  <input class="input" id="clientPhone" type="tel" value="139****7712">
+                </div>
               </div>
-              <div class="hint">含身份证、户口本、婚姻证明、收入证明、房产证复印件；缺失时无法提交签单确认。</div>
+              <div class="grid2">
+                <div class="field">
+                  <label class="label" for="clientIdCard">证件号码</label>
+                  <input class="input" id="clientIdCard" type="text" value="310***********0628">
+                </div>
+                <div class="field">
+                  <label class="label" for="clientMarriage">婚姻状况</label>
+                  <div class="selectwrap">
+                    <select class="input" id="clientMarriage" aria-label="婚姻状况">
+                      <option>已婚</option><option>未婚</option><option>离异</option>
+                    </select>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label class="label" for="clientWork">工作情况</label>
+                  <div class="selectwrap">
+                    <select class="input" id="clientWork" aria-label="工作情况">
+                      <option>上班族</option><option selected>企业主</option><option>灵活就业</option><option>其他</option>
+                    </select>
+                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label" for="clientNote">特殊情况备注</label>
+                  <input class="input" id="clientNote" type="text" placeholder="选填 · 最多 500 字">
+                </div>
+              </div>
+              <div class="hint">含身份证、户口本、婚姻证明、收入证明、房产证复印件；报单未填时可在签单确认前补录。</div>
             </div>
           </section>
 
           <section class="sec">
-            <div class="sec-h"><span class="idx">3</span>签单机构 <span class="n">来自派单 · 机构全称仅后台可见</span></div>
+            <div class="sec-h"><span class="idx">3</span>签单机构 <span class="n">派单结果 · 机构已锁定 · 监管可修改</span></div>
             <div class="bankcard">
               <div class="banklogo">中信</div>
               <div class="grow">
@@ -471,50 +514,49 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
               <div class="field"><span class="label">接待人</span><input class="input" type="text" value="顾清和" readonly></div>
               <div class="field"><span class="label">派单时间</span><input class="input" type="text" value="12-02 15:20" readonly></div>
             </div>
-          </section>
-
-          <section class="sec">
-            <div class="sec-h"><span class="idx">4</span>监管信息</div>
-            <div class="grid2">
-              <div class="field">
-                <span class="label">监管情况 <span class="req">*</span></span>
-                <div class="suptabs" role="radiogroup" aria-label="监管情况">
-                  <sc-for list="{{ superviseOptions }}" as="s" hint-placeholder-count="3">
-                    <button type="button" class="{{ s.cls }}" role="radio" aria-checked="{{ s.checked }}" onClick="{{ s.on }}">{{ s.label }}</button>
-                  </sc-for>
-                </div>
+            <div class="sup-block">
+          <div class="grid2">
+            <div class="field">
+              <span class="label">监管情况 <span class="req">*</span></span>
+              <div class="suptabs" role="radiogroup" aria-label="监管情况">
+                <sc-for list="{{ superviseOptions }}" as="s" hint-placeholder-count="3">
+                  <button type="button" class="{{ s.cls }}" role="radio" aria-checked="{{ s.checked }}" onClick="{{ s.on }}">{{ s.label }}</button>
+                </sc-for>
               </div>
-              <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
-                <div class="field">
-                  <label class="label" for="inst">监管机构 <span class="req">*</span></label>
-                  <div class="selectwrap">
-                    <select class="input {{ instCls }}" id="inst" value="{{ inst }}" onChange="{{ onInst }}" aria-label="监管机构">
-                      <option value="zhidi">置业担保</option>
-                      <option value="tongce">同策</option>
-                      <option value="other">其他机构</option>
-                    </select>
-                    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                  </div>
-                  <sc-if value="{{ errInst }}" hint-placeholder-val="{{ false }}"><span class="errmsg">{{ errInst }}</span></sc-if>
-                </div>
-              </sc-if>
             </div>
             <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
-              <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
-                <div class="field">
-                  <label class="label" for="otherName">机构名称 <span class="req">*</span></label>
-                  <input class="input {{ otherCls }}" id="otherName" type="text" value="{{ otherName }}" onChange="{{ onOtherName }}" placeholder="填写监管机构全称">
+              <div class="field">
+                <label class="label" for="inst">监管机构 <span class="req">*</span></label>
+                <div class="selectwrap">
+                  <select class="input {{ instCls }}" id="inst" value="{{ inst }}" onChange="{{ onInst }}" aria-label="监管机构">
+                    <option value="zhidi">置业担保</option>
+                    <option value="tongce">同策</option>
+                    <option value="other">其他机构</option>
+                  </select>
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
-              </sc-if>
-              <span class="hint">监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。</span>
+                <sc-if value="{{ errInst }}" hint-placeholder-val="{{ false }}"><span class="errmsg">{{ errInst }}</span></sc-if>
+              </div>
             </sc-if>
-            <sc-if value="{{ noSupervise }}" hint-placeholder-val="{{ false }}">
-              <span class="hint">不监管时合同不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。</span>
+          </div>
+          <sc-if value="{{ isSupervised }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+              <div class="field">
+                <label class="label" for="otherName">机构名称 <span class="req">*</span></label>
+                <input class="input {{ otherCls }}" id="otherName" type="text" value="{{ otherName }}" onChange="{{ onOtherName }}" placeholder="填写监管机构全称">
+              </div>
             </sc-if>
+            <span class="hint">监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。</span>
+          </sc-if>
+          <sc-if value="{{ noSupervise }}" hint-placeholder-val="{{ false }}">
+            <span class="hint">不监管时合同不写入监管机构；财务订单仍保留监管情况字段，归档前需复核。</span>
+          </sc-if>
+            </div>
           </section>
 
+
           <section class="sec">
-            <div class="sec-h"><span class="idx">5</span>政策与成本 <span class="n">销售政策 · 成本归集</span></div>
+            <div class="sec-h"><span class="idx">4</span>政策与成本 <span class="n">销售政策 · 成本归集</span></div>
             <div class="grid2">
               <div class="field"><span class="label">给销售政策</span><input class="input" type="text" value="标准政策 · 0.12%" readonly></div>
               <div class="field"><span class="label">政策快照</span><input class="input" type="text" value="签单后生成" readonly></div>
@@ -566,7 +608,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           </section>
 
           <div class="form-foot">
-            <span class="hint">提交后生成订单编号，并锁定签单日期、签单机构与成本金额。</span>
+            <span class="hint">提交后锁定所填订单编号，并锁定签单日期、签单机构与成本金额。</span>
             <div class="actions">
               <sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
                 <button type="button" class="btn" onClick="{{ onSaveDraft }}">保存草稿</button>
@@ -588,11 +630,11 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           <div class="rsec">
             <div class="rhead">订单编号 <span class="n">{{ numberState }}</span></div>
             <div class="numcard {{ numberCardCls }}">
-              <div class="lab"><span>{{ numberLabel }}</span><span>按月自增</span></div>
+              <div class="lab"><span>{{ numberLabel }}</span><span>提交前可改</span></div>
               <div class="num">{{ orderNo }}</div>
               <div class="hint">{{ numberHint }}</div>
             </div>
-            <div class="rail-note">编号规则：JK + 签单日期年月 + 3 位自增序号。签单日期变更会重新匹配政策版本与编号段。</div>
+            <div class="rail-note">编号规则：JK + 签单日期年月 + 至少 3 位序号。签单日期变更会重新匹配政策版本与建议编号。</div>
           </div>
 
           <div class="rsec">
@@ -644,15 +686,15 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
         <div class="rowline"><span>申请金额</span><b>860 万</b></div>
         <div class="rowline"><span>政策符合</span><b>{{ modalPolicyText }}</b></div>
         <div class="rowline"><span>其他成本</span><b>{{ financeCostText }}</b></div>
-        <div class="rowline"><span>将生成编号</span><b class="num">{{ orderNo }}</b></div>
+        <div class="rowline"><span>订单编号</span><b class="num">{{ orderNo }}</b></div>
         <div class="modal-warn">
           <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          提交后签单日期、签单机构与成本金额不可修改；订单将进入「待登记审批」，并同步生成财务订单与政策快照。
+          提交后订单编号、签单日期、机构与成本金额锁定；订单将进入「待登记审批」，并同步生成财务订单与政策快照。
         </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn" onClick="{{ onCloseModal }}">取消</button>
-        <button type="button" class="btn primary" onClick="{{ onConfirm }}">确认提交并生成编号</button>
+        <button type="button" class="btn primary" onClick="{{ onConfirm }}">确认提交并锁定编号</button>
       </div>
     </div>
   </div>
@@ -674,6 +716,7 @@ class Component extends DCLogic {
     this.state = {
       signDate: '2026-12-05',
       signTime: '10:30',
+      orderNo: 'JK202612005',
       address: '静安区大宁路 88 弄 12 号 1602',
       supervise: 'pure',
       inst: 'zhidi',
@@ -689,7 +732,8 @@ class Component extends DCLogic {
       errDate: '',
       errAddress: '',
       errCost: '',
-      errInst: ''
+      errInst: '',
+      errOrderNo: ''
     };
   }
 
@@ -707,7 +751,7 @@ class Component extends DCLogic {
     const cost = st.hasCost ? (Number(String(st.costAmount).replace(/[^\d.]/g, '')) || 0) : 0;
     const dateText = st.signDate || '未选择';
     const month = st.signDate ? st.signDate.slice(0, 7).replace('-', '') : '------';
-    const orderNo = 'JK' + month + '005';
+    const orderNo = st.orderNo || ('JK' + month + '005');
     const financeNo = 'FD' + month + '005';
     const rebate = 8600000 * 0.0012;
 
@@ -795,9 +839,9 @@ class Component extends DCLogic {
       financeCostText: fmt(cost) + ' 元',
       financeNote: st.hasCost ? (st.costNote || '—') : '无支出',
       numberCardCls: st.done ? 'numcard ok' : 'numcard',
-      numberLabel: st.done ? '已生成 · 已写入订单' : '提交后生成 · 预览',
-      numberState: st.done ? '已生成' : '预览',
-      numberHint: st.done ? '编号已锁定，财务订单同步生成；不可再修改签单日期与机构。' : '预览编号按签单日期与当月序号生成，提交时以实际自增结果为准。',
+      numberLabel: st.done ? '已生成 · 已写入订单' : '自动建议 · 提交前可改',
+      numberState: st.done ? '已生成' : '建议值',
+      numberHint: st.done ? '编号已锁定，财务订单同步生成；不可再修改签单日期与机构。' : '按当月最新序号建议；可手动修改，提交时原子校验占用并锁定。',
       policyState: st.done ? '已锁定' : '提交后锁定',
       policyChecks: policyChecks,
       stageText: st.stageApplied ? '已符合 · 500 元/单' : '未符合',
@@ -809,6 +853,9 @@ class Component extends DCLogic {
       dateCls: 'input' + (st.errDate ? ' err' : ''),
       timeCls: 'input' + (st.errDate ? ' err' : ''),
       addressCls: 'input' + (st.errAddress ? ' err' : ''),
+      orderNoCls: 'input' + (st.errOrderNo ? ' err' : ''),
+      errOrderNo: st.errOrderNo,
+      onOrderNo: e => this.setState({ orderNo: e.target.value.toUpperCase(), errOrderNo: '' }),
       instCls: 'input' + (st.errInst ? ' err' : ''),
       otherCls: 'input' + (st.errInst ? ' err' : ''),
       costCls: 'input-group' + (st.errCost ? ' err' : ''),
@@ -816,7 +863,7 @@ class Component extends DCLogic {
       errAddress: st.errAddress,
       errCost: st.errCost,
       errInst: st.errInst,
-      onSignDate: e => this.setState({ signDate: e.target.value, errDate: '' }),
+      onSignDate: e => this.setState({ signDate: e.target.value, orderNo: '', errDate: '' }),
       onSignTime: e => this.setState({ signTime: e.target.value, errDate: '' }),
       onAddress: e => this.setState({ address: e.target.value, errAddress: '' }),
       onInst: e => this.setState({ inst: e.target.value, errInst: '' }),
@@ -832,12 +879,13 @@ class Component extends DCLogic {
         const errAddress = st.address.trim() ? '' : '请填写签单地址';
         const errCost = st.hasCost && cost <= 0 ? '有支出时必须填写成本金额' : '';
         const errInst = isSupervised && isOther && !st.otherName.trim() ? '请填写监管机构名称' : '';
-        if (errDate || errAddress || errCost || errInst) {
-          this.setState({ errDate: errDate, errAddress: errAddress, errCost: errCost, errInst: errInst });
+        const errOrderNo = /^JK\d{6}\d{3,}$/.test(orderNo) ? '' : '编号格式不正确，应为 JK+签单年月+至少 3 位序号';
+        if (errDate || errAddress || errCost || errInst || errOrderNo) {
+          this.setState({ errDate: errDate, errAddress: errAddress, errCost: errCost, errInst: errInst, errOrderNo: errOrderNo });
           this.flash('请先完善必填项');
           return;
         }
-        this.setState({ confirmOpen: true, errDate: '', errAddress: '', errCost: '', errInst: '' });
+        this.setState({ confirmOpen: true, errDate: '', errAddress: '', errCost: '', errInst: '', errOrderNo: '' });
       },
       onConfirm: () => {
         this.setState({ done: true, confirmOpen: false });

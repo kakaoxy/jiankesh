@@ -4,6 +4,7 @@
 销售 scope 的裁剪由服务层完成，路由不查库。
 """
 
+from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
@@ -24,6 +25,7 @@ from app.schemas.order import (
     OrderDispatch,
     OrderFilter,
     OrderListResponse,
+    OrderNumberPreview,
     OrderOption,
     OrderReassignmentCreate,
     OrderReassignmentResponse,
@@ -117,6 +119,15 @@ def order_stats(
         scope=scope,
     )
     return order_service.order_stats(db, current, filters)
+
+
+@router.get("/next-number", response_model=OrderNumberPreview, dependencies=CASE_UPDATE)
+def preview_next_number(
+    db: DbDep,
+    sign_date: Annotated[date, Query()],
+) -> OrderNumberPreview:
+    """签单确认编号建议值；必须注册在 `/{key}` 之前。"""
+    return OrderNumberPreview(order_no=order_service.peek_order_no(db, sign_date))
 
 
 @router.get("/{key}", response_model=OrderResponse)
