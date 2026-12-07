@@ -25,6 +25,7 @@ export function SignConfirmAside({
   agency,
   loanAmount,
   editable = false,
+  editing = false,
 }: {
   order: Order;
   orderNo: string;
@@ -39,6 +40,7 @@ export function SignConfirmAside({
   agency: string;
   loanAmount?: number;
   editable?: boolean;
+  editing?: boolean;
 }) {
   const focusOrderNo = () => {
     const input = document.getElementById("sign-order-no");
@@ -83,19 +85,19 @@ export function SignConfirmAside({
             <div className="space-y-2 text-[10px]">
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">锁定状态</span>
-                <span className="font-semibold text-foreground">签单后锁定</span>
+                <span className="font-semibold text-foreground">{editing ? "提交后重算" : "签单后锁定"}</span>
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">给销售政策</span>
-                <span className="font-semibold text-primary-text">{policy}</span>
+                <span className="font-semibold text-primary-text">{editing ? "按新机构重算" : policy}</span>
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">销售政策合计</span>
-                <span className="font-semibold text-foreground">{formatMoney(rebate)} 元</span>
+                <span className="font-semibold text-foreground">{editing ? "—" : `${formatMoney(rebate)} 元`}</span>
               </p>
               <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
                 <CheckCircle2 aria-hidden="true" className="size-3" />
-                按签单日期 {signDate || "（待填写）"} 匹配
+                {editing ? "按当前机构、签单日期与商贷金额重新匹配" : `按签单日期 ${signDate || "（待填写）"} 匹配`}
               </p>
             </div>
           </RailCard>

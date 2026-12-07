@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, PencilLine, X } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
+import { Field, Select } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -30,6 +31,7 @@ import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/life
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
+import type { DispatchBranch } from "@/components/custom/orders/dispatch-screen";
 import { SignConfirmCostPanel } from "@/components/custom/orders/sign-confirm-cost-panel";
 import {
   SignConfirmPolicyPanel,
@@ -46,7 +48,15 @@ import {
   type FormState,
 } from "@/components/custom/orders/sign-confirm-panels";
 
-export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
+export function SignConfirmScreen({
+  orderKey,
+  branches = [],
+  officersError = false,
+}: {
+  orderKey: string;
+  branches?: DispatchBranch[];
+  officersError?: boolean;
+}) {
   const { status, order, error, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
   const { submitting, error: submitError, run } = useSubmission();
@@ -54,6 +64,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const [selectedOfficerId, setSelectedOfficerId] = useState<string | null>(null);
   const [policyForm, setPolicyForm] = useState<SignPolicyForm>({
     side: "pri",
     pubSubsidy: false,
@@ -109,6 +121,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     setErrors((current) => ({ ...current, [key]: undefined }));
   function beginEdit() {
     if (!order) return;
+    setSelectedBranchId(order.bankBranchId ? String(order.bankBranchId) : null);
+    setSelectedOfficerId(order.officerId ? String(order.officerId) : null);
     const detail = order.salesPolicyDetail;
     setPolicyForm({
       side: detail?.side ?? "pri",
@@ -145,8 +159,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const policyBaseValue = isCombo ? commercialValue : loanValue;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
-  const bankBranchId = order.bankBranchId ?? null;
-  const officerId = order.officerId ?? null;
+  const bankBranchId = selectedBranchId ? Number(selectedBranchId) : (order.bankBranchId ?? null);
+  const officerId = selectedOfficerId ? Number(selectedOfficerId) : (order.officerId ?? null);
+  const selectedBranch = branches.find((item) => item.id === String(bankBranchId)) ?? null;
   const salesPolicy = order.salesPolicy ?? null;
 
   if (phase === "cancelled") {
@@ -241,6 +256,8 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     if (idCard && !isValidIdCard(idCard)) {
       next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     }
+    if (!bankBranchId) next.bank = "请选择签单机构";
+    if (!officerId) next.officer = "请选择信贷员";
     if (!policyStatus.ready) next.policy = policyStatus.hint || "请先选择可用的销售政策";
     if (!form.supervision) next.supervision = "请选择监管情况";
     if (form.costIncurred && costValue === 0) next.cost = "有支出时成本金额不能为 0";
@@ -274,7 +291,11 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   ? "sign-client-phone"
                   : next.clientIdCard
                     ? "sign-client-idcard"
-                    : next.policy
+                    : next.bank
+                      ? "sign-bank"
+                      : next.officer
+                      ? "sign-officer"
+                      : next.policy
                       ? "sign-policy"
                       : next.supervision
                       ? "sign-supervision"
@@ -430,32 +451,96 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="签单机构" hint="派单结果 · 机构已锁定 · 监管在修改态可调整" />
+              <SectionTitle
+                index={3}
+                title="签单机构"
+                hint={editing ? "修改态可直接更换机构；换行后按新机构重新匹配政策" : "派单结果 · 点右上角「修改」可直接更换机构"}
+              />
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border bg-card p-3">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
-                    {order.bankShort || "—"}
+                    {selectedBranch?.shortName || order.bankShort || "—"}
                   </span>
                   <div>
                     <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
-                      {bankBranchLabel(order.bankShort, order.branch)}
-                      <Pill tone="green">已分配</Pill>
+                      {bankBranchLabel(
+                        selectedBranch?.shortName || order.bankShort,
+                        selectedBranch?.branch || order.branch,
+                      )}
+                      <Pill tone={editing ? "amber" : "green"}>{editing ? "修改中" : "已分配"}</Pill>
                     </p>
-                    <p className="mt-0.5 text-[9px] text-muted-foreground">{order.bankFull || "机构信息待补充"}</p>
+                    <p className="mt-0.5 text-[9px] text-muted-foreground">
+                      {selectedBranch?.fullName || order.bankFull || "机构信息待补充"}
+                    </p>
                   </div>
                 </div>
-                <Link
-                  href={`/orders/${order.key}`}
-                  className="inline-flex h-8 items-center rounded-[6px] border border-border-strong px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-                >
-                  申请改派
-                </Link>
+                {editing ? (
+                  <p className="text-[9px] text-muted-foreground">换行后信贷员需重新选择</p>
+                ) : null}
               </div>
+              {editing ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="签单机构" htmlFor="sign-bank" required error={errors.bank}>
+                    <Select
+                      id="sign-bank"
+                      value={bankBranchId ? String(bankBranchId) : ""}
+                      onChange={(event) => {
+                        setSelectedBranchId(event.target.value || null);
+                        setSelectedOfficerId(null);
+                        setErrors((current) => ({ ...current, bank: undefined, officer: undefined }));
+                      }}
+                    >
+                      <option value="">请选择支行</option>
+                      {branches.map((branch) => (
+                        <option key={branch.id} value={branch.id}>
+                          {bankBranchLabel(branch.shortName, branch.branch)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="信贷员" htmlFor="sign-officer" required error={errors.officer}>
+                    <Select
+                      id="sign-officer"
+                      value={selectedOfficerId ?? ""}
+                      disabled={!selectedBranch}
+                      onChange={(event) => {
+                        setSelectedOfficerId(event.target.value || null);
+                        setErrors((current) => ({ ...current, officer: undefined }));
+                      }}
+                    >
+                      <option value="">{selectedBranch ? "请选择信贷员" : "请先选择支行"}</option>
+                      {(selectedBranch?.officers ?? []).map((officer) => (
+                        <option key={officer.id} value={officer.id}>
+                          {officer.name}
+                          {officer.phone ? ` · ${officer.phone}` : ""}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                </div>
+              ) : null}
+              {officersError ? (
+                <WarningBanner>
+                  机构或信贷员列表加载失败，暂时无法换行。可在银行配置页确认支行与信贷员状态后重试。
+                </WarningBanner>
+              ) : null}
               <InfoGrid
                 columns={3}
                 items={[
-                  { label: "信贷员", value: order.officer ?? "未分配" },
-                  { label: "信贷员电话", value: order.officerPhone ?? "—" },
+                  {
+                    label: "信贷员",
+                    value:
+                      (selectedBranch?.officers ?? []).find((officer) => officer.id === String(officerId))?.name ??
+                      order.officer ??
+                      "未分配",
+                  },
+                  {
+                    label: "信贷员电话",
+                    value:
+                      (selectedBranch?.officers ?? []).find((officer) => officer.id === String(officerId))?.phone ??
+                      order.officerPhone ??
+                      "—",
+                  },
                   { label: "跟单人", value: order.owner || "未分配" },
                   { label: "接待人", value: order.receiver || "不指定" },
                   { label: "派单时间", value: order.updatedAt },
@@ -502,8 +587,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
 
           <div id="sign-policy">
             <SignConfirmPolicyPanel
-              key={`${order.bankBranchId ?? "none"}-${form.signDate}-${policyBaseValue.toFixed(2)}`}
+              key={`${bankBranchId ?? "none"}-${form.signDate}-${policyBaseValue.toFixed(2)}`}
               order={order}
+              branchId={bankBranchId}
+              policyDate={form.signDate}
               form={policyForm}
               editable={editing}
               baseAmountWan={policyBaseValue}

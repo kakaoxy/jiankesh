@@ -20,6 +20,8 @@ export type SignPolicyForm = {
 
 export function SignConfirmPolicyPanel({
   order,
+  branchId,
+  policyDate,
   form,
   editable,
   baseAmountWan,
@@ -28,6 +30,8 @@ export function SignConfirmPolicyPanel({
   onStatus,
 }: {
   order: Order;
+  branchId: number | null;
+  policyDate: string;
   form: SignPolicyForm;
   editable?: boolean;
   baseAmountWan: number;
@@ -38,8 +42,6 @@ export function SignConfirmPolicyPanel({
   const [state, setState] = useState<
     { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
   >({ status: "loading" });
-  const branchId = order.bankBranchId;
-  const policyDate = order.signDate;
 
   useEffect(() => {
     if (!editable || !branchId || !policyDate) return;
