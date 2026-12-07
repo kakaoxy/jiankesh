@@ -71,8 +71,7 @@ export function BranchDetailClient({
     [policies],
   );
   const current =
-    versions.find((version) => version.is_current) ??
-    versions[0] ??
+    versions.find((version) => version.status === "effective") ??
     (branch.current_policy ? { ...branch.current_policy, rate_tiers: null } : null);
   const timeline = versions.slice(0, 3);
   const currentTiers = current?.rate_tiers ?? [];
@@ -412,7 +411,7 @@ export function BranchDetailClient({
                         aria-hidden="true"
                         className={[
                           "mt-1 size-2 rounded-full",
-                          version.is_current ? "bg-primary" : "bg-status-planned",
+                          version.status === "effective" ? "bg-primary" : "bg-status-planned",
                         ].join(" ")}
                       />
                       {index < timeline.length - 1 ? (
@@ -425,7 +424,7 @@ export function BranchDetailClient({
                     <div className="min-w-0">
                       <p className="text-[10.5px] font-semibold">
                         V{version.version_no}{" "}
-                        {version.is_current ? "生效" : version.status === "stopped" ? "停止" : "待生效"}
+                        {version.status === "effective" ? "生效" : version.status === "stopped" ? "停止" : "待生效"}
                         <span className="ml-1 font-normal text-muted-foreground">
                           · {rateLine(version)}
                         </span>

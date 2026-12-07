@@ -235,6 +235,7 @@ export function OfficersClient({
             }}
             placeholder="姓名 / 电话 / 机构"
             label="搜索信贷员"
+            maxLength={64}
             className="w-[220px] max-w-full"
           />
           <Select

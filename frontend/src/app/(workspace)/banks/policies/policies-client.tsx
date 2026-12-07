@@ -38,7 +38,7 @@ function resolveHeadline(
   if (loading) return { text: "正在匹配…", sub: "按签单确认日查找对应版本", tone: "none" };
   if (!resolved) return { text: "—", sub: "选择机构与签单日查看适用版本", tone: "none" };
   if (resolved.matched) {
-    const current = resolved.matched.is_current;
+    const current = resolved.matched.status === "effective";
     const tone = current ? ("current" as const) : ("history" as const);
     if (resolved.reason === "amount_required") {
       return {
@@ -102,7 +102,7 @@ export function PoliciesClient({
 
   const canUpdatePolicy = permissions.includes("bank.policy.update");
   const selected = items.find((item) => item.branch_id === branchId) ?? null;
-  const current = versions?.find((version) => version.is_current) ?? versions?.[0] ?? null;
+  const current = versions?.find((version) => version.status === "effective") ?? null;
 
   function syncParam(nextBranch: number | null, nextDate: string) {
     const url = new URL(window.location.href);

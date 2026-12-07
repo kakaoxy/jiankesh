@@ -282,6 +282,11 @@ export function PolicyDrawer({
 
   async function onSubmit(values: PolicyFormValues) {
     if (!branchId || loadError) return;
+    const branchCreatedOn = detail?.created_at?.slice(0, 10);
+    if (branchCreatedOn && values.effective_from < branchCreatedOn) {
+      form.setError("effective_from", { message: "生效时间不得早于机构建档日" });
+      return;
+    }
     setServerError(null);
     setSubmitting(true);
     const hasTiers = values.rate_tiers.length > 0;
@@ -694,7 +699,11 @@ export function PolicyDrawer({
               <Input
                 id="effective-from"
                 type="date"
-                min={current ? addDays(current.effective_from, 1) : undefined}
+                min={
+                  current
+                    ? addDays(current.effective_from, 1)
+                    : detail?.created_at?.slice(0, 10)
+                }
                 aria-invalid={Boolean(form.formState.errors.effective_from)}
                 {...form.register("effective_from")}
               />
@@ -733,12 +742,16 @@ export function PolicyDrawer({
                   </span>
                   <span
                     className={
-                      version.is_current
+                      version.status === "effective"
                         ? "shrink-0 rounded-[3px] bg-status-production px-1.5 py-px text-status-production-foreground"
                         : "shrink-0 rounded-[3px] bg-secondary px-1.5 py-px text-muted-foreground"
                     }
                   >
-                    {version.is_current ? "生效中" : "已停止"}
+                    {version.status === "effective"
+                      ? "生效中"
+                      : version.status === "pending"
+                        ? "待生效"
+                        : "已停止"}
                   </span>
                 </li>
               ))}

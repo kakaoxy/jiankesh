@@ -73,13 +73,14 @@ export function BanksClient({
     const scoped = selectedBranchId
       ? items.filter((item) => item.branch_id === selectedBranchId)
       : items;
-    const keyword = query.trim();
+    const keyword = query.trim().toLocaleLowerCase();
     if (!keyword) return scoped;
     return scoped.filter((item) =>
       [
         item.bank_name,
         item.bank_short_name,
         item.branch_name,
+        item.full_name,
         item.district,
         item.company_pub_rate,
         item.company_pri_rate,
@@ -89,6 +90,7 @@ export function BanksClient({
       ]
         .filter(Boolean)
         .join(" ")
+        .toLocaleLowerCase()
         .includes(keyword),
     );
   }, [items, query, selectedBranchId]);
@@ -294,6 +296,7 @@ export function BanksClient({
               <div className="flex flex-wrap items-center gap-3 px-4 pb-2.5">
                 <SearchInput
                   value={query}
+                  maxLength={64}
                   onChange={(event) => setQuery(event.target.value)}
                   onClear={() => setQuery("")}
                   placeholder="银行 / 机构 / 奖励关键词"

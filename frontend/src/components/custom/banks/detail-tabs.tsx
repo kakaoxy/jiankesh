@@ -65,14 +65,14 @@ function PolicyRow({
       <span
         className={[
           "rounded-[3px] px-1.5 py-px text-[9px] font-semibold",
-          version.is_current
+          version.status === "effective"
             ? "bg-status-production text-status-production-foreground"
             : version.status === "stopped"
               ? "bg-secondary text-muted-foreground"
               : "bg-status-mock text-status-mock-foreground",
         ].join(" ")}
       >
-        {version.is_current ? "生效中" : version.status === "stopped" ? "已停止" : "待生效"}
+        {version.status === "effective" ? "生效中" : version.status === "stopped" ? "已停止" : "待生效"}
       </span>
       {next && version.status === "stopped" ? (
         <span className="text-[9px] text-text-faint">被 V{next.version_no} 替代，口径留档</span>

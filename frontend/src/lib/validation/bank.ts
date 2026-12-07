@@ -15,8 +15,28 @@ export const BRANCH_LEVEL_LABEL: Record<string, string> = Object.fromEntries(
   BRANCH_LEVELS.map((item) => [item.value, item.label]),
 );
 
-// 手机号或座机（允许 `021-0000 0001` 这类书写），后端最终只校验 7–30 位。
-export const PHONE_PATTERN = /^(?:1[3-9]\d{9}|0\d{2,3}-?\d{3,4}\s?\d{4}(?:-\d{1,6})?)$/;
+const MOBILE_PATTERN = /^1[3-9]\d{9}$/;
+
+/** 与后端 `normalize_phone` 同口径：全角转半角、去空白，兼容手机/座机/分机。 */
+export function isValidBankPhone(value: string): boolean {
+  const compact = value
+    .replace(/[０-９]/g, (char) => String.fromCharCode(char.charCodeAt(0) - 0xfee0))
+    .replace(/\s+/g, "");
+  if (MOBILE_PATTERN.test(compact)) return true;
+  const parts = compact.split("-");
+  if (parts.length === 1) {
+    const digits = parts[0];
+    const areaLength = digits.startsWith("010") || digits.startsWith("02") ? 3 : 4;
+    parts.splice(0, 1, digits.slice(0, areaLength), digits.slice(areaLength));
+  }
+  if (parts.length < 2 || parts.length > 3) return false;
+  const [area, number, extension] = parts;
+  return (
+    /^0\d{2,3}$/.test(area) &&
+    /^\d{7,8}$/.test(number) &&
+    (!extension || /^\d{1,6}$/.test(extension))
+  );
+}
 
 const statusField = z.enum(["active", "disabled"]);
 
@@ -46,7 +66,7 @@ const branchBase = {
   city: z.string().trim().min(2, "城市需 2–20 字").max(20, "城市需 2–20 字"),
   district: z.string().trim().min(2, "区域需 2–20 字").max(20, "区域需 2–20 字"),
   address: z.string().trim().max(200, "地址不能超过 200 字").optional(),
-  phone: z.string().trim().regex(PHONE_PATTERN, "请输入有效手机号或座机（如 021-0000 0001）"),
+  phone: z.string().trim().refine(isValidBankPhone, "请输入有效手机号或座机（如 021-0000 0001）"),
   contact_department: z.string().trim().max(50, "对接部门不能超过 50 字").optional(),
   contact_name: z.string().trim().max(20, "对接人不能超过 20 字").optional(),
   status: statusField,

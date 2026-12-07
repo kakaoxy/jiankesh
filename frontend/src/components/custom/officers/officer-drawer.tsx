@@ -12,7 +12,12 @@ import { formatPhone } from "@/components/custom/banks/bank-utils";
 import { FormError, SectionTitle, StatusToggle } from "@/components/custom/banks/drawer-parts";
 import type { BankRosterItem } from "@/lib/api/banks";
 import type { LoanOfficerResponse as Officer } from "@/lib/api/loan-officers";
-import { createLoanOfficer, fetchLoanOfficers, updateLoanOfficer } from "@/lib/api/loan-officers";
+import {
+  createLoanOfficer,
+  fetchLoanOfficerStats,
+  fetchLoanOfficers,
+  updateLoanOfficer,
+} from "@/lib/api/loan-officers";
 import { ApiError } from "@/lib/api-client";
 import { officerFormSchema, type OfficerFormValues } from "@/lib/validation/loan-officer";
 
@@ -49,6 +54,10 @@ export function OfficerDrawer({
   const [submitting, setSubmitting] = React.useState(false);
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [team, setTeam] = React.useState<Officer[]>([]);
+  const [teamStats, setTeamStats] = React.useState<{
+    active_total: number;
+    left_total: number;
+  } | null>(null);
   const [teamLoading, setTeamLoading] = React.useState(false);
   const [teamError, setTeamError] = React.useState(false);
   const editing = mode === "edit";
@@ -97,9 +106,16 @@ export function OfficerDrawer({
     let cancelled = false;
     setTeamError(false);
     setTeamLoading(true);
-    fetchLoanOfficers({ branch_id: branchId, page_size: 100, status: "all" })
-      .then((response) => {
-        if (!cancelled) setTeam(response.items);
+    setTeamStats(null);
+    Promise.all([
+      fetchLoanOfficers({ branch_id: branchId, page_size: 100, status: "all" }),
+      fetchLoanOfficerStats({ branch_id: branchId }),
+    ])
+      .then(([response, stats]) => {
+        if (!cancelled) {
+          setTeam(response.items);
+          setTeamStats({ active_total: stats.active_total, left_total: stats.left_total });
+        }
       })
       .catch(() => {
         if (!cancelled) {
@@ -123,11 +139,25 @@ export function OfficerDrawer({
     return [...map.entries()].map(([id, name]) => ({ id, name }));
   }, [branches]);
 
-  const bankBranches = branches.filter((item) => item.bank_id === selectedBranch?.bank_id);
-  const teamActive = team.filter((item) => item.status === "active").length;
-  const teamLeft = team.filter((item) => item.status === "left").length;
+  const bankBranches = branches.filter(
+    (item) =>
+      item.bank_id === selectedBranch?.bank_id &&
+      (item.branch_id === branchId ||
+        (item.status === "active" && item.bank_status === "active")),
+  );
+  const teamActive =
+    teamStats?.active_total ?? team.filter((item) => item.status === "active").length;
+  const teamLeft = teamStats?.left_total ?? team.filter((item) => item.status === "left").length;
 
   async function onSubmit(values: OfficerFormValues) {
+    if (
+      selectedBranch &&
+      (selectedBranch.status !== "active" || selectedBranch.bank_status !== "active") &&
+      values.branch_id !== officer?.branch_id
+    ) {
+      setServerError("该机构已停用，不能新增或转入信贷员");
+      return;
+    }
     setServerError(null);
     setSubmitting(true);
     const payload = {

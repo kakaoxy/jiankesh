@@ -110,11 +110,13 @@ export function PolicyMatrix({
                   {formatEffective(version.effective_from, version.effective_to)}
                 </p>
                 <p className="text-[8.5px] text-text-faint">
-                  {version.is_current
+                  {version.status === "effective"
                     ? `生效中 · ${formatDay(version.effective_from)} 起`
-                    : version.effective_to
-                      ? `${formatDay(version.effective_to)} 停止`
-                      : "停用"}
+                    : version.status === "pending"
+                      ? `待生效 · ${formatDay(version.effective_from)} 起`
+                      : version.effective_to
+                        ? `${formatDay(version.effective_to)} 停止`
+                        : "停用"}
                 </p>
                 <p className="text-[8.5px] text-muted-foreground">
                   {version.published_by_name ?? "—"} · {formatDay(version.published_at)}
@@ -308,11 +310,13 @@ export function PolicyMatrix({
                   {statusPill(version).label}
                 </p>
                 <p className="mt-0.5 text-[8.5px] text-text-faint">
-                  {version.is_current
-                    ? "未设定停止日"
-                    : version.effective_to
-                      ? `${formatDay(version.effective_to)} 停止`
-                      : "—"}
+                  {version.status === "pending"
+                    ? "待生效"
+                    : version.status === "effective"
+                      ? "未设定停止日"
+                      : version.effective_to
+                        ? `${formatDay(version.effective_to)} 停止`
+                        : "—"}
                 </p>
               </>
             ),

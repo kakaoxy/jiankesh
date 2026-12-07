@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { PHONE_PATTERN } from "@/lib/validation/bank";
+import { isValidBankPhone } from "@/lib/validation/bank";
 
 /** 与 `backend/app/schemas/loan_officer.py` 对齐：离职必须有离职日，在职不得有。 */
 export const officerFormSchema = z
@@ -10,7 +10,7 @@ export const officerFormSchema = z
     phone: z
       .string()
       .trim()
-      .regex(PHONE_PATTERN, "请输入有效手机号或座机（如 021-0000 0001）"),
+      .refine(isValidBankPhone, "请输入有效手机号或座机（如 021-0000 0001）"),
     other_contact: z.string().trim().max(50, "其他联系方式不能超过 50 字").optional(),
     status: z.enum(["active", "left"]),
     leave_date: z.string().trim().optional(),
