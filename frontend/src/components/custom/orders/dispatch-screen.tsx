@@ -42,6 +42,7 @@ const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
 
 export type DispatchBranch = {
   id: string;
+  bankId: number;
   shortName: string;
   branch: string;
   fullName: string;
@@ -113,13 +114,25 @@ export function DispatchScreen({
   const { submitting, error: submitError, run } = useSubmission();
 
   const [orgQuery, setOrgQuery] = useState("");
-  const [orgId, setOrgId] = useState(branches[0]?.id ?? "");
-  const [officerId, setOfficerId] = useState(branches[0]?.officers[0]?.id ?? "");
+  const [orgId, setOrgId] = useState<string | null>(null);
+  const [officerId, setOfficerId] = useState<string | null>(null);
   const [assignDraft, setAssignDraft] = useState<{ key: string; value: AssignDraft } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dispatched, setDispatched] = useState(false);
 
-  const org = useMemo(() => branches.find((item) => item.id === orgId) ?? branches[0], [branches, orgId]);
+  // 报单填了意向银行时，默认选中该银行下的第一个机构；已派单/已取消或无意向时回退到名册第一个机构。
+  const intentDefaultBranch = useMemo(() => {
+    if (!order || !canPerform(order, "dispatch")) return null;
+    return (
+      branches.find((item) => item.bankId === order.intentBankId) ??
+      branches.find((item) => order.intentBank && item.shortName === order.intentBank) ??
+      null
+    );
+  }, [branches, order]);
+  const org = useMemo(
+    () => branches.find((item) => item.id === orgId) ?? intentDefaultBranch ?? branches[0],
+    [branches, orgId, intentDefaultBranch],
+  );
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
   const ownerOptions = owners;
   const dispatchable = order ? canPerform(order, "dispatch") : false;
@@ -362,7 +375,7 @@ export function DispatchScreen({
   }
 
   function selectOrg(next: DispatchBranch) {
-    if (next.id === orgId) return;
+    if (next.id === org?.id) return;
     setOrgId(next.id);
     setOfficerId(next.officers[0]?.id ?? "");
     setErrors((current) => ({ ...current, org: undefined, officer: undefined }));

@@ -39,6 +39,7 @@ export default async function SignConfirmPage({ params }: { params: Promise<{ or
         .filter((item) => item.status === "active" && item.bank_status === "active")
         .map((item) => ({
           id: String(item.branch_id),
+          bankId: item.bank_id,
           shortName: item.bank_short_name || item.bank_name,
           branch: item.branch_name,
           fullName: item.full_name,

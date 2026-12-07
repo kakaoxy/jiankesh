@@ -26,6 +26,12 @@ type Props = {
   invalid?: boolean;
   clearable?: boolean;
   ariaLabel?: string;
+  /** 无选中值时的占位文案。 */
+  placeholder?: string;
+  /** 选项单位（机构/银行），用于计数与选项列表无障碍名称。 */
+  noun?: string;
+  /** 已选中时的清空按钮文案。 */
+  clearLabel?: string;
 };
 
 /** 支行过多时用输入匹配替代长下拉；匹配银行简称/支行/全称/区域，键盘可操作。 */
@@ -38,6 +44,9 @@ export function BranchCombobox({
   invalid,
   clearable = true,
   ariaLabel,
+  placeholder = "输入银行或支行搜索",
+  noun = "机构",
+  clearLabel = "清空签单机构",
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -140,7 +149,7 @@ export function BranchCombobox({
         autoComplete="off"
         disabled={disabled}
         value={open ? query : selected ? bankBranchLabel(selected.shortName, selected.branch) : query}
-        placeholder="输入银行或支行搜索"
+        placeholder={placeholder}
         data-value={value ?? ""}
         className={cn("pr-14", open && "border-primary ring-[3px] ring-primary/12")}
         onClick={() => {
@@ -159,7 +168,7 @@ export function BranchCombobox({
       {(selected || query) && !disabled && clearable ? (
         <button
           type="button"
-          aria-label={selected ? "清空签单机构" : "清空搜索"}
+          aria-label={selected ? clearLabel : "清空搜索"}
           onMouseDown={(event) => event.preventDefault()}
           onClick={clear}
           className="absolute right-8 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full text-text-faint hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
@@ -171,12 +180,14 @@ export function BranchCombobox({
 
       {open ? (
         <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-[8px] border border-border bg-card shadow-raised">
-          <ul ref={listRef} id={listId} role="listbox" aria-label="签单机构选项" className="max-h-64 overflow-y-auto py-1">
+          <ul ref={listRef} id={listId} role="listbox" aria-label={`${noun}选项`} className="max-h-64 overflow-y-auto py-1">
             {filtered.length === 0 ? (
               <li className="px-3 py-2 text-[11px] text-text-faint">未找到匹配机构</li>
             ) : (
               filtered.map((item, index) => {
                 const isSelected = item.id === value;
+                const primary = bankBranchLabel(item.shortName, item.branch);
+                const secondary = [item.fullName, item.region].filter(Boolean).join(" · ");
                 return (
                   <li
                     key={item.id}
@@ -193,21 +204,19 @@ export function BranchCombobox({
                     )}
                   >
                     <span className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-                        {bankBranchLabel(item.shortName, item.branch)}
-                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium text-foreground">{primary}</span>
                       {isSelected ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-primary" /> : null}
                     </span>
-                    <span className="mt-0.5 block truncate text-[10px] text-text-faint">
-                      {[item.fullName, item.region].filter(Boolean).join(" · ")}
-                    </span>
+                    {secondary && secondary !== primary ? (
+                      <span className="mt-0.5 block truncate text-[10px] text-text-faint">{secondary}</span>
+                    ) : null}
                   </li>
                 );
               })
             )}
           </ul>
           <p className="border-t border-border px-3 py-1.5 text-[9.5px] text-text-faint">
-            {query ? `匹配 ${filtered.length} 家机构` : `共 ${branches.length} 家机构，输入可快速筛选`}
+            {query ? `匹配 ${filtered.length} 家${noun}` : `共 ${branches.length} 家${noun}，输入可快速筛选`}
           </p>
         </div>
       ) : null}

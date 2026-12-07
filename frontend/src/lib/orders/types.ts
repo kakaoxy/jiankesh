@@ -139,6 +139,7 @@ export type Order = {
   supervision: Supervision;
   agency?: string;
   intentBank?: string;
+  intentBankId?: number;
   financeOrderNo?: string;
   businessConfirmedAt?: string;
   businessConfirmedByName?: string;

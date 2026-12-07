@@ -35,7 +35,14 @@ test("报单页门店输入匹配、按揭需求含监管、银行库选意向�
 
   const intent = page.locator("#new-intent");
   await expect(intent).toHaveValue("");
-  await expect(intent.locator('option[value="2"]')).toHaveText("中信");
+  await expect(intent).toHaveAttribute("placeholder", "输入银行名称搜索");
+  await intent.click();
+  await intent.fill("中信");
+  const intentListbox = page.locator("#new-intent-listbox");
+  await expect(intentListbox.getByRole("option")).toHaveCount(1);
+  await intentListbox.getByRole("option").first().click();
+  await expect(intent).toHaveValue("中信银行");
+  await expect(intent).toHaveAttribute("data-value", "2");
 
   await expect(page.locator("#new-address")).toHaveValue("");
   await page.locator("#new-store").click();
@@ -65,7 +72,6 @@ test("报单页门店输入匹配、按揭需求含监管、银行库选意向�
   await page.locator("#new-amount").fill("300");
   await mortgage.getByRole("radio", { name: "首套" }).click();
   await mortgage.getByRole("radio", { name: "否" }).click();
-  await intent.selectOption("2");
   await page.locator("#new-client").fill("测试客户");
   await page.locator("#new-idcard").fill("310101199001010000");
   await page.locator("#new-phone").fill("13900000000");

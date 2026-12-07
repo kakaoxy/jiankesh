@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Info } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, Select } from "@/components/custom/form-controls";
+import { Field, Input } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
-import { formatWan } from "@/lib/orders/presentation";
+import { bankName, formatWan } from "@/lib/orders/presentation";
 import { isValidIdCard, isValidPhone } from "@/lib/orders/order-no";
 import { createOrder, fetchOrder, mapApiOrder, toYuan, uploadAttachmentRequest, type ApiOrderCreate } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
@@ -40,6 +40,7 @@ import {
   type CustomerInfoValue,
 } from "@/components/custom/orders/order-customer-fields";
 import { OrderSection } from "@/components/custom/orders/order-ui";
+import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import {
   OrderAttachmentSlots,
@@ -171,6 +172,15 @@ export function NewOrderScreen({
   const selectedAgent = agentOptions.find((item) => item.id === form.agentId) ?? null;
   const selectedSales = salesPeople.find((item) => item.id === form.salesId);
   const selectedBank = banks.find((item) => String(item.id) === form.intentBankId);
+  // 意向银行仍是银行级字段；复用组合框只为输入筛选，选项展示银行名称。
+  const bankComboboxOptions: BranchOption[] = banks.map((item) => ({
+    id: String(item.id),
+    shortName: item.short_name,
+    branch: "",
+    // 全称仅用于输入匹配（如“中信银行”），展示与主名称重复时组合框会隐藏。
+    fullName: bankName(item.short_name),
+    region: "",
+  }));
   const isCombo = form.loanMethod === "组合贷";
   const mortgageTotal = isCombo
     ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0)
@@ -512,18 +522,19 @@ export function NewOrderScreen({
                 htmlFor="new-intent"
                 description={bankOptionsFailed ? "银行库加载失败，刷新页面重试；可先留空" : "选填 · 来自启用中的合作银行，最终以派单为准"}
               >
-                <Select
+                <BranchCombobox
                   id="new-intent"
-                  controlSize="form"
-                  value={form.intentBankId}
-                  onChange={(event) => update("intentBankId", event.target.value)}
+                  ariaLabel="意向银行"
+                  branches={bankComboboxOptions}
+                  value={form.intentBankId || null}
+                  onChange={(next) => update("intentBankId", next ?? "")}
                   disabled={bankOptionsFailed}
-                >
-                  <option value="">
-                    {bankOptionsFailed ? "银行库加载失败" : banks.length ? "请选择银行" : "暂无可选银行"}
-                  </option>
-                  {banks.map((item) => <option key={item.id} value={item.id}>{item.short_name}</option>)}
-                </Select>
+                  noun="银行"
+                  clearLabel="清空意向银行"
+                  placeholder={
+                    bankOptionsFailed ? "银行库加载失败" : banks.length ? "输入银行名称搜索" : "暂无可选银行"
+                  }
+                />
               </Field>
             </div>
             <SupervisionField
