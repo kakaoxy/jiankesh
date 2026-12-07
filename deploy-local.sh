@@ -160,6 +160,14 @@ ensure_prod_env() {
         if grep -q '^AUTH_HMAC_SECRET=jiankesh-local-auth-hmac' "$PROD_ENV_FILE"; then
             fail "$PROD_ENV_FILE 使用了开发默认 AUTH_HMAC_SECRET，请替换为随机值"
         fi
+        [ "$(read_env_value "$PROD_ENV_FILE" ENVIRONMENT "")" = "production" ] \
+            || fail "$PROD_ENV_FILE 必须设置 ENVIRONMENT=production"
+        [ "$(read_env_value "$PROD_ENV_FILE" COOKIE_SECURE "")" = "true" ] \
+            || fail "$PROD_ENV_FILE 必须设置 COOKIE_SECURE=true（生产会话仅走 HTTPS）"
+        case "$(read_env_value "$PROD_ENV_FILE" APP_ORIGIN "")" in
+            https://*) ;;
+            *) fail "$PROD_ENV_FILE 的 APP_ORIGIN 必须为 https://" ;;
+        esac
         return 0
     fi
 
@@ -173,13 +181,13 @@ ensure_prod_env() {
     if [ -n "${DEPLOY_PUBLIC_ORIGIN:-}" ]; then
         origin="$DEPLOY_PUBLIC_ORIGIN"
     else
-        # 公网 80 由宿主机 nginx 承担；HTTPS 场景请显式传 DEPLOY_PUBLIC_ORIGIN
-        origin="http://$DEPLOY_HOST"
+        # 生产要求 COOKIE_SECURE=true（backend/app/core/config.py 启动即校验），必须先用 HTTPS 域名。
+        fail "首次生成生产配置必须设置 DEPLOY_PUBLIC_ORIGIN=https://<域名>（先完成 docs/Done/006-域名与HTTPS.md）"
     fi
     [[ "$origin" =~ ^https?://[A-Za-z0-9.:-]+$ ]] || fail "对外 origin 非法: $origin"
     case "$origin" in
         https://*) cookie_secure=true ;;
-        *) cookie_secure=false ;;
+        *) fail "生产 APP_ORIGIN 必须为 https://（当前 $origin）" ;;
     esac
 
     admin_account="${INITIAL_ADMIN_ACCOUNT:-admin}"

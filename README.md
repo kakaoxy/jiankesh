@@ -151,7 +151,10 @@ pnpm typecheck
    DEPLOY_PORT=22
    DEPLOY_SSH_KEY_PATH=/绝对路径/私钥.pem
    DEPLOY_PATH=/root/jiankesh
+   DEPLOY_PUBLIC_ORIGIN=https://jiankesh.net
    ```
+
+   `DEPLOY_PUBLIC_ORIGIN` 必填且必须是 `https://`：生产环境强制 `COOKIE_SECURE=true`，后端启动时会拒绝不一致的配置。
 
 3. 确认本地可用 `docker buildx`，且 SSH 私钥可免密登录服务器。
 
@@ -163,7 +166,7 @@ pnpm typecheck
 
 首次运行会自动生成 `.env.production`（随机数据库密码、`AUTH_HMAC_SECRET`、`METRICS_TOKEN` 与初始管理员密码），并只在服务器没有 `.env` 时上传。初始管理员账号默认为 `admin`，密码保存在本地 `.env.production`（权限 600），首次登录后必须修改。
 
-生成的配置还包含订单附件 OSS 占位（`ORDER_ATTACHMENT_BACKEND=oss`、内网 endpoint、bucket `jiankesh-order`）。首次部署前必须把 `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` 换成 RAM 子账号的 AccessKey，否则 `deploy-local.sh` 与服务器端预检会直接失败，不会带着本地磁盘配置上线。
+生成的配置还包含订单附件 OSS 占位（`ORDER_ATTACHMENT_BACKEND=oss`、内网 endpoint、bucket `jiankesh-order`）。首次运行会生成 `.env.production`，此时 OSS 的 `OSS_ACCESS_KEY_ID` / `OSS_ACCESS_KEY_SECRET` 为 `CHANGE_ME`，预检会直接失败；在本地 `.env.production` 中填入 RAM 子账号的 AccessKey 后再次执行 `./deploy-local.sh` 即可（不要把真实 AK 写进受版本控制的 `.env.production.example`）。
 
 ### 后续部署
 
@@ -202,7 +205,7 @@ AccessKey 使用 RAM 子账号，权限限制到该 bucket 及 `order-attachment
 
 ## 当前状态
 
-三端工程骨架已初始化，业务页面、数据模型与接口尚未开发。小程序 AppID 已提供（`wx3bbcc87eec1c452a`），真机与发布验证待完成，详见 [002 工程脚手架初始化](docs/Done/002-工程脚手架初始化.md)。
+PC 端订单、银行、商户、用户与角色、审计等业务页面已接入后端；小程序仍为展示骨架，报单与微信登录待接入（生产部署与附件存储见上文）。
 
 ## 文档
 

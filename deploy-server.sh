@@ -83,6 +83,16 @@ FRONTEND_PORT="$(env_value FRONTEND_PORT "3000")"
 
 APP_ORIGIN="$(env_value APP_ORIGIN "")"
 [[ "$APP_ORIGIN" =~ ^https?:// ]] || fail "APP_ORIGIN 必须以 http:// 或 https:// 开头"
+# 生产校验在 backend/app/core/config.py 中按 ENVIRONMENT=production 生效，漏配会静默降级。
+[ "$(env_value ENVIRONMENT "")" = "production" ] \
+    || fail "$ENV_FILE 必须设置 ENVIRONMENT=production（否则跳过生产安全校验）"
+[ "$(env_value COOKIE_SECURE "")" = "true" ] \
+    || fail "$ENV_FILE 必须设置 COOKIE_SECURE=true（生产会话仅走 HTTPS）"
+[[ "$APP_ORIGIN" == https://* ]] || fail "生产 APP_ORIGIN 必须为 https://（先完成域名与证书配置）"
+case "$(env_value CORS_ORIGINS "")" in
+    *"$APP_ORIGIN"*) ;;
+    *) fail "CORS_ORIGINS 必须包含 APP_ORIGIN=$APP_ORIGIN" ;;
+esac
 
 # 生产附件强制 OSS：与后端启动校验保持一致，避免容器起来后才发现缺配置。
 ATTACHMENT_BACKEND="$(env_value ORDER_ATTACHMENT_BACKEND "")"

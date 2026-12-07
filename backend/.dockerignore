@@ -8,6 +8,7 @@ __pycache__
 htmlcov
 tests
 tmp
+var
 .env
 .env.*
 Dockerfile
