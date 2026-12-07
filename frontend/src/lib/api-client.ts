@@ -23,6 +23,15 @@ type ApiFetchOptions = Omit<RequestInit, "body"> & {
   redirectOn401?: boolean;
 };
 
+function normalizeFieldErrors(value: unknown): Record<string, string> | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const result: Record<string, string> = {};
+  for (const [key, message] of Object.entries(value)) {
+    if (key && typeof message === "string" && message) result[key] = message;
+  }
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
 function toFieldErrors(detail: unknown): Record<string, string> | undefined {
   if (!Array.isArray(detail)) return undefined;
   const result: Record<string, string> = {};
@@ -63,11 +72,12 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
         code?: number;
         message?: string;
         detail?: unknown;
+        fieldErrors?: unknown;
       };
       payload = {
         code: typeof json.code === "number" ? json.code : response.status,
         message: json.message ?? (response.status === 401 ? "登录状态已失效，请重新登录。" : "请求失败，请稍后重试。"),
-        fieldErrors: toFieldErrors(json.detail),
+        fieldErrors: normalizeFieldErrors(json.fieldErrors) ?? toFieldErrors(json.detail),
       };
     } catch {
       // 保留默认安全文案，禁止展示后端异常原文。
