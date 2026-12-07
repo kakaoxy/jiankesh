@@ -44,6 +44,8 @@ def login(
         secure=settings.cookie_secure,
         path="/",
     )
+    if request.headers.get("x-client") == "miniapp":
+        result.response.access_token = result.token
     return result.response
 
 
