@@ -161,6 +161,19 @@ def test_login_rejects_cross_site_write_with_cookie(client: TestClient) -> None:
     assert response.json()["code"] == 40301
 
 
+def test_invalid_json_does_not_use_byte_offset_as_field_key(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/auth/login",
+        content="{bad",
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["code"] == 42201
+    assert "fieldErrors" not in body
+
+
 def test_me_requires_session(client: TestClient) -> None:
     response = client.get("/api/v1/auth/me")
 

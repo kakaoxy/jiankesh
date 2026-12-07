@@ -103,6 +103,8 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=settings.app_version,
         description="间客权证（房屋交易按揭订单管理系统）三端共用 API。",
+        # 附件上传是唯一大 body 入口；取业务上限 2 倍，超出直接在解析层拒绝。
+        max_body_size=settings.order_attachment_max_bytes * 2,
         lifespan=lifespan,
     )
     # add_middleware 后添加者位于外层：请求顺序 RequestContext → SecurityHeaders → CSRF → CORS。

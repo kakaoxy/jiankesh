@@ -64,7 +64,9 @@ def _field_key(loc: object) -> str | None:
     if not isinstance(loc, (list, tuple)) or len(loc) <= 1:
         return None
     key = loc[-1]
-    return str(key) if key not in (None, "", "__root__") else None
+    if not isinstance(key, str) or key in ("", "__root__"):
+        return None
+    return key
 
 
 def _zh_validation_message(error: dict[str, Any]) -> str:

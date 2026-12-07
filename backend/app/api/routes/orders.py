@@ -4,7 +4,7 @@
 销售 scope 的裁剪由服务层完成，路由不查库。
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import date
 from typing import Annotated, BinaryIO, Literal
 from urllib.parse import quote
@@ -12,9 +12,9 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from starlette.background import BackgroundTask
+from starlette.types import Receive, Scope, Send
 
-from app.api.deps import CurrentUserDep, require_permission
+from app.api.deps import CurrentUserDep, require_password_changed, require_permission
 from app.core.db import get_db
 from app.schemas.order import (
     AttachmentCategory,
@@ -58,6 +58,27 @@ def _iter_stream(stream: BinaryIO, chunk_size: int = 64 * 1024) -> Iterator[byte
         yield chunk
 
 
+class _ClosingStreamingResponse(StreamingResponse):
+    """客户端中途断开时 Starlette 不执行 background 任务，这里兜底关闭底层流。"""
+
+    def __init__(
+        self,
+        content: Iterator[bytes],
+        *,
+        on_close: Callable[[], None],
+        media_type: str,
+        headers: dict[str, str],
+    ) -> None:
+        super().__init__(content, media_type=media_type, headers=headers)
+        self._on_close = on_close
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self._on_close()
+
+
 def _attachment_response(attachment) -> AttachmentResponse:
     return AttachmentResponse.model_validate(attachment).model_copy(
         update={
@@ -80,7 +101,7 @@ def list_orders(
     needs_confirm: bool = False,
     scope: Literal["all", "sales"] | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100)] = 10,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 8,
 ) -> OrderListResponse:
     filters = OrderFilter(
         stage=stage,
@@ -319,16 +340,17 @@ def download_attachment(
     current: CurrentUserDep,
     db: DbDep,
 ) -> StreamingResponse:
+    require_password_changed(current)
     attachment, _ = order_service.get_attachment_for_download(db, current, order_id, attachment_id)
     opened = order_service.open_attachment(attachment)
     headers = {"Content-Disposition": _content_disposition(attachment.original_name)}
     if opened.content_length is not None:
         headers["Content-Length"] = str(opened.content_length)
-    return StreamingResponse(
+    return _ClosingStreamingResponse(
         _iter_stream(opened.stream),
+        on_close=opened.close,
         media_type=attachment.content_type,
         headers=headers,
-        background=BackgroundTask(opened.close),
     )
 
 

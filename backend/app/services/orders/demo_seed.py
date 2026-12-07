@@ -24,6 +24,7 @@ from app.models import (
     OrderEvent,
 )
 from app.services.banks import resolve_policy
+from app.services.banks.common import today_shanghai
 from app.services.orders.common import policy_snapshot_of
 from app.services.orders.order_no import next_order_no
 
@@ -101,7 +102,7 @@ def _build_order(
     sign_date: date | None,
     order_no: str | None,
 ) -> MortgageOrder:
-    today = date.today()
+    today = today_shanghai()
     confirmed = stage == "disbursed"
     if stage == "approval":
         confirmed = index % 5 == 0
@@ -186,7 +187,7 @@ def seed(session: Session) -> int:
         return 0
 
     bank, branch, officer, _ = _ensure_bank(session)
-    today = date.today()
+    today = today_shanghai()
     created = 0
     index = 1
     for stage, count in PLAN:

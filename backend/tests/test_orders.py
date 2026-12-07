@@ -453,6 +453,38 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     assert client.get(attachment["download_url"], headers=ORIGIN).status_code == 404
 
 
+def test_attachment_download_requires_password_changed(
+    client, order_env, tmp_path, monkeypatch, db
+):
+    monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 2
+    uploaded = client.post(
+        f"{ORDERS}/{order['id']}/attachments",
+        files={"file": ("凭证.png", png, "image/png")},
+        data={"category": "other"},
+        headers=ORIGIN,
+    )
+    assert uploaded.status_code == 201, uploaded.text
+
+    db.execute(update(User).where(User.id == 1).values(must_change_password=True))
+    db.commit()
+    try:
+        response = client.get(uploaded.json()["download_url"], headers=ORIGIN)
+        assert response.status_code == 403
+        assert response.json()["code"] == 40303
+    finally:
+        db.execute(update(User).where(User.id == 1).values(must_change_password=False))
+        db.commit()
+
+
+def test_list_orders_default_page_size_is_8(client, order_env):
+    response = client.get(ORDERS, headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    assert response.json()["page_size"] == 8
+
+
 def test_reassignment_requires_approval_and_resets_policy(client, order_env):
     order = _signed_order(client, order_env)
     db: Session = order_env["db"]
