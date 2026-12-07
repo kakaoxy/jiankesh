@@ -27,7 +27,8 @@ export type FieldErrors = Partial<
     | "loanCount"
     | "loanAmount"
     | "commercialAmount"
-    | "fundAmount",
+    | "fundAmount"
+    | "policy",
     string
   >
 >;

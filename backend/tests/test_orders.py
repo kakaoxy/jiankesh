@@ -164,6 +164,10 @@ def _sign_payload(**overrides) -> dict:
         "loan_amount": "2000000.00",
         "loan_count": "首套",
         "customer_name": "测试客户甲",
+        "sales_policy_side": "pri",
+        "sales_pub_subsidy": False,
+        "sales_stage_applied": False,
+        "sales_special_applied": False,
         "supervision": "不监管",
         "has_cost": True,
         "cost_amount": "5000.00",
@@ -318,6 +322,11 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     assert body["policy_snapshot"]["special_value"] == "0.50"
     assert body["policy_snapshot"]["special_note"] == "测试特别政策"
     assert "matched_tier" not in body["policy_snapshot"]
+    assert body["sales_policy_side"] == "pri"
+    assert body["sales_policy_rate"] == "6.500"
+    assert body["sales_policy_version_no"] == 1
+    assert Decimal(body["sales_policy_amount"]) == Decimal("13000.00")
+    assert "对私 6.5‰" in body["sales_policy"]
     assert Decimal(body["cost_amount"]) == Decimal("5000.00")
 
     db: Session = order_env["db"]
@@ -949,6 +958,31 @@ def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
     assert disbursed_data["disbursement_amount"] == "2500000.00"
     assert disbursed_data["disbursement_commercial_amount"] == "1800000.00"
     assert disbursed_data["disbursement_fund_amount"] == "700000.00"
+
+
+def test_combo_policy_uses_commercial_amount(client, order_env):
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            loan_method="组合贷",
+            loan_amount="2500000.00",
+            commercial_loan_amount="1800000.00",
+            fund_loan_amount="700000.00",
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    # 测试政策对私 6.5‰，基数应为商贷 180 万，而不是总额 250 万。
+    assert Decimal(body["sales_policy_amount"]) == Decimal("11700.00")
 
 
 def test_sign_confirm_combo_requires_split(client, order_env):

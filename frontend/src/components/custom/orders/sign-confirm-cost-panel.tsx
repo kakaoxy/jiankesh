@@ -3,21 +3,16 @@
 import { Field, Input, Textarea } from "@/components/custom/form-controls";
 import { InfoGrid, OrderPanel, SectionTitle } from "@/components/custom/orders/order-ui";
 import { formatMoney } from "@/lib/orders/presentation";
-import type { Order } from "@/lib/orders/types";
 import type { FieldErrors, FormState } from "@/components/custom/orders/sign-confirm-panels";
 import { cn } from "@/lib/utils";
 
 export function SignConfirmCostPanel({
-  order,
-  policy,
   form,
   errors,
   patch,
   clearError,
   editable,
 }: {
-  order: Order;
-  policy: string;
   form: FormState;
   errors: FieldErrors;
   patch: (next: Partial<FormState>) => void;
@@ -27,22 +22,7 @@ export function SignConfirmCostPanel({
   return (
     <OrderPanel>
       <div className="flex flex-col gap-4">
-        <SectionTitle index={4} title="政策与成本" hint="销售政策 · 成本归集" />
-        <div className="rounded-[8px] bg-secondary px-3.5 py-3">
-          <InfoGrid
-            columns={2}
-            items={[
-              { label: "给销售政策", value: policy },
-              {
-                label: "销售政策合计",
-                value: order.salesPolicyDetail
-                  ? `${formatMoney(order.salesPolicyDetail.amount)} 元`
-                  : "—",
-              },
-              { label: "政策快照", value: order.policySnapshot ?? "签单后生成" },
-            ]}
-          />
-        </div>
+        <SectionTitle index={5} title="成本" hint="成本归集" />
         {!editable ? (
           <InfoGrid
             columns={3}
@@ -55,7 +35,7 @@ export function SignConfirmCostPanel({
         ) : (
           <>
             <p className="text-[9px] leading-[1.6] text-muted-foreground">
-              给销售政策在派单时锁定并计算合计，签单确认不再重算；成本单笔计入财务订单「其他成本」，不参与返点计算，负数表示补贴或冲减。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
+              成本单笔计入财务订单「其他成本」，不参与返点计算，负数表示补贴或冲减。
             </p>
             <div className="inline-flex w-full max-w-[280px] rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="是否有支出">
               {[

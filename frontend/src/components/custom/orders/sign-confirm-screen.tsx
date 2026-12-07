@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, PencilLine, X } from "lucide-react";
 
@@ -31,6 +31,10 @@ import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
 import { SignConfirmCostPanel } from "@/components/custom/orders/sign-confirm-cost-panel";
+import {
+  SignConfirmPolicyPanel,
+  type SignPolicyForm,
+} from "@/components/custom/orders/sign-confirm-policy-panel";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
 import {
@@ -50,6 +54,19 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [policyForm, setPolicyForm] = useState<SignPolicyForm>({
+    side: "pri",
+    pubSubsidy: false,
+    stageApplied: false,
+    specialApplied: false,
+  });
+  const [policyStatus, setPolicyStatus] = useState({ ready: false, hint: "请先读取销售政策" });
+
+  const handlePolicyStatus = useCallback((next: { ready: boolean; hint: string }) => {
+    setPolicyStatus(next);
+  }, []);
+
+
 
   // 建议编号：进入页面或改签单日期时按后端最新编号生成；仅当编号为空或月份已变时覆盖。
   const savedOrderNo = order?.orderNo ?? "";
@@ -90,6 +107,19 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     setDraft({ key: order.key, form: { ...form, ...next } });
   const clearError = (key: keyof FieldErrors) =>
     setErrors((current) => ({ ...current, [key]: undefined }));
+  function beginEdit() {
+    if (!order) return;
+    const detail = order.salesPolicyDetail;
+    setPolicyForm({
+      side: detail?.side ?? "pri",
+      pubSubsidy: detail?.pubSubsidy ?? false,
+      stageApplied: detail?.stageValue !== null && detail?.stageValue !== undefined,
+      specialApplied: detail?.specialValue !== null && detail?.specialValue !== undefined,
+    });
+    setPolicyStatus({ ready: false, hint: "正在读取该机构在签单日期的政策…" });
+    setEditing(true);
+  }
+
   function cancelEdit() {
     setDraft(null);
     setErrors({});
@@ -112,6 +142,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const commercialValue = Number(form.commercialAmount) || 0;
   const fundValue = Number(form.fundAmount) || 0;
   const loanValue = isCombo ? commercialValue + fundValue : Number(form.loanAmount) || 0;
+  const policyBaseValue = isCombo ? commercialValue : loanValue;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
   const bankBranchId = order.bankBranchId ?? null;
@@ -210,6 +241,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     if (idCard && !isValidIdCard(idCard)) {
       next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     }
+    if (!policyStatus.ready) next.policy = policyStatus.hint || "请先选择可用的销售政策";
     if (!form.supervision) next.supervision = "请选择监管情况";
     if (form.costIncurred && costValue === 0) next.cost = "有支出时成本金额不能为 0";
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
@@ -242,7 +274,9 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
                   ? "sign-client-phone"
                   : next.clientIdCard
                     ? "sign-client-idcard"
-                    : next.supervision
+                    : next.policy
+                      ? "sign-policy"
+                      : next.supervision
                       ? "sign-supervision"
                       : next.agency
                         ? form.agency === "其他机构"
@@ -286,6 +320,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       special_note: form.specialNote.trim() || null,
       bank_branch_id: bankBranchId,
       officer_id: officerId,
+      sales_policy_side: policyForm.side,
+      sales_pub_subsidy: policyForm.side === "pub" && policyForm.pubSubsidy,
+      sales_stage_applied: policyForm.stageApplied,
+      sales_special_applied: policyForm.specialApplied,
       sales_policy: salesPolicy,
       supervision: form.supervision,
       supervision_agency: needsAgency ? (form.agency === "其他机构" ? "其他" : (form.agency as "置业担保" | "同策")) : null,
@@ -345,7 +383,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
               </ActionButton>
             </>
           ) : (
-            <ActionButton variant="secondary" size="sm" onClick={() => setEditing(true)} disabled={submitting}>
+            <ActionButton variant="secondary" size="sm" onClick={beginEdit} disabled={submitting}>
               <PencilLine aria-hidden="true" />
               修改
             </ActionButton>
@@ -462,9 +500,23 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
             </div>
           </OrderPanel>
 
+          <div id="sign-policy">
+            <SignConfirmPolicyPanel
+              key={`${order.bankBranchId ?? "none"}-${form.signDate}-${policyBaseValue.toFixed(2)}`}
+              order={order}
+              form={policyForm}
+              editable={editing}
+              baseAmountWan={policyBaseValue}
+              error={errors.policy}
+              onChange={(next) => {
+                setPolicyForm((current) => ({ ...current, ...next }));
+                setErrors((current) => ({ ...current, policy: undefined }));
+              }}
+              onStatus={handlePolicyStatus}
+            />
+          </div>
+
           <SignConfirmCostPanel
-            order={order}
-            policy={policy}
             form={form}
             errors={errors}
             patch={patch}

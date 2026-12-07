@@ -2770,6 +2770,26 @@ export interface components {
             follow_up_id?: number | null;
             /** Receiver Id */
             receiver_id?: number | null;
+            /**
+             * Sales Policy Side
+             * @enum {string}
+             */
+            sales_policy_side: "pub" | "pri";
+            /**
+             * Sales Pub Subsidy
+             * @default false
+             */
+            sales_pub_subsidy: boolean;
+            /**
+             * Sales Stage Applied
+             * @default false
+             */
+            sales_stage_applied: boolean;
+            /**
+             * Sales Special Applied
+             * @default false
+             */
+            sales_special_applied: boolean;
             /** Sales Policy */
             sales_policy?: string | null;
             /**

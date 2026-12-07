@@ -166,6 +166,10 @@ class OrderSignConfirm(OrderRequest):
     officer_id: int | None = Field(None, ge=1)
     follow_up_id: int | None = Field(None, ge=1)
     receiver_id: int | None = Field(None, ge=1)
+    sales_policy_side: SalesPolicySide
+    sales_pub_subsidy: bool = False
+    sales_stage_applied: bool = False
+    sales_special_applied: bool = False
     sales_policy: str | None = Field(None, max_length=200)
     supervision: Supervision
     supervision_agency: SupervisionAgency | None = None

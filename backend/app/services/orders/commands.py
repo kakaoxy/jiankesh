@@ -44,6 +44,7 @@ from app.services.orders.common import (
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
 from app.services.orders.order_no import next_order_no, validate_manual_order_no
+from app.services.orders.sales_policy import apply_sales_policy, resolve_sales_policy
 
 
 def resolve_loan_split(
@@ -347,7 +348,23 @@ def sign_confirm_order(
     if receiver_id is not None and receiver_id != order.receiver_id:
         _, receiver_name = resolve_user_name(db, receiver_id, "接待人", "receiver_id")
 
-    policy_base_amount = commercial_amount if commercial_amount is not None else loan_amount
+    # 销售政策在签单确认时解析并锁定；组合贷以商贷金额为基数。
+    policy_base_amount = (
+        commercial_amount
+        if payload.loan_method == "组合贷" and commercial_amount is not None
+        else loan_amount
+    )
+    selection = resolve_sales_policy(
+        db,
+        branch_id=branch.id,
+        policy_date=payload.sign_date,
+        loan_amount=policy_base_amount,
+        side=payload.sales_policy_side,
+        pub_subsidy=payload.sales_pub_subsidy,
+        stage_applied=payload.sales_stage_applied,
+        special_applied=payload.sales_special_applied,
+    )
+    apply_sales_policy(order, selection)
     snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, policy_base_amount)
     year_month = payload.sign_date.strftime("%Y%m")
     if existing_order_no and payload.order_no and payload.order_no != existing_order_no:
@@ -398,8 +415,6 @@ def sign_confirm_order(
     order.follow_up_name = follow_up_name
     order.receiver_id = receiver_id
     order.receiver_name = receiver_name
-    if payload.sales_policy is not None and order.sales_policy_side is None:
-        order.sales_policy = payload.sales_policy
     order.supervision = payload.supervision
     order.supervision_agency = payload.supervision_agency
     order.supervision_agency_name = payload.supervision_agency_name
