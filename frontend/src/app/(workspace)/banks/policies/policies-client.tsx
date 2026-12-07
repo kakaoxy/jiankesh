@@ -9,8 +9,8 @@ import { ActionButton } from "@/components/custom/action-button";
 import { formatRate, formatWan, topRate } from "@/components/custom/banks/bank-utils";
 import { PolicyDrawer } from "@/components/custom/banks/policy-drawer";
 import { PolicyMatrix } from "@/components/custom/banks/policy-matrix";
+import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { ErrorState } from "@/components/custom/empty-state";
-import { Select } from "@/components/custom/form-controls";
 import { PageHeader } from "@/components/custom/page-header";
 import { useToast } from "@/components/custom/toast";
 import { fetchPolicies, resolvePolicy } from "@/lib/api/banks";
@@ -105,6 +105,14 @@ export function PoliciesClient({
 
   const canUpdatePolicy = permissions.includes("bank.policy.update");
   const selected = items.find((item) => item.branch_id === branchId) ?? null;
+  // 机构较多时用输入筛选替代长下拉；选择后沿用原有加载与 URL 同步逻辑。
+  const branchOptions: BranchOption[] = items.map((item) => ({
+    id: String(item.branch_id),
+    shortName: item.bank_short_name || item.bank_name,
+    branch: item.branch_name,
+    fullName: item.full_name,
+    region: [item.city, item.district].filter(Boolean).join(" · ") || "未填写",
+  }));
   const current = versions?.find((version) => version.status === "effective") ?? null;
   const pending = versions?.find((version) => version.status === "pending") ?? null;
 
@@ -230,21 +238,20 @@ export function PoliciesClient({
       ) : (
         <>
           <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-card px-4 py-3">
-            <label className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1">
               <span className="text-[9px] font-semibold text-muted-foreground">银行 · 机构</span>
-              <Select
-                aria-label="选择合作机构"
-                value={branchId ?? ""}
-                onChange={(event) => handleBranchChange(Number(event.target.value))}
-                className="min-w-[190px]"
-              >
-                {items.map((item) => (
-                  <option key={item.branch_id} value={item.branch_id}>
-                    {item.bank_name} · {item.branch_name}
-                  </option>
-                ))}
-              </Select>
-            </label>
+              <BranchCombobox
+                id="policy-branch"
+                ariaLabel="选择合作机构"
+                branches={branchOptions}
+                value={branchId ? String(branchId) : null}
+                onChange={(next) => {
+                  if (next) handleBranchChange(Number(next));
+                }}
+                clearable={false}
+                placeholder="输入银行或机构搜索"
+              />
+            </div>
 
             <label className="flex flex-col gap-1">
               <span className="text-[9px] font-semibold text-muted-foreground">订单签单确认日</span>

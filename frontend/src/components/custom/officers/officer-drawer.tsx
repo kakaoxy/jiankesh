@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
+import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { formatPhone } from "@/components/custom/banks/bank-utils";
 import { FormError, SectionTitle, StatusToggle } from "@/components/custom/banks/drawer-parts";
 import type { BankRosterItem } from "@/lib/api/banks";
@@ -141,6 +142,14 @@ export function OfficerDrawer({
       (item.branch_id === branchId ||
         (item.status === "active" && item.bank_status === "active")),
   );
+  // 归属机构可能较多，用输入筛选替代长下拉；选中后仍写回 branch_id。
+  const branchOptions: BranchOption[] = bankBranches.map((item) => ({
+    id: String(item.branch_id),
+    shortName: item.bank_short_name || item.bank_name,
+    branch: item.branch_name,
+    fullName: item.full_name,
+    region: [item.city, item.district].filter(Boolean).join(" · ") || "未填写",
+  }));
   const teamActive =
     teamStats?.active_total ?? team.filter((item) => item.status === "active").length;
   const teamLeft = teamStats?.left_total ?? team.filter((item) => item.status === "left").length;
@@ -288,21 +297,18 @@ export function OfficerDrawer({
                   required
                   error={form.formState.errors.branch_id?.message}
                 >
-                  <Select
+                  <BranchCombobox
                     id="officer-branch"
-                    controlSize="form"
-                    value={branchId || ""}
-                    onChange={(event) =>
-                      form.setValue("branch_id", Number(event.target.value), { shouldDirty: true })
-                    }
-                    aria-invalid={Boolean(form.formState.errors.branch_id)}
-                  >
-                    {bankBranches.map((item) => (
-                      <option key={item.branch_id} value={item.branch_id}>
-                        {item.branch_name}
-                      </option>
-                    ))}
-                  </Select>
+                    ariaLabel="归属机构"
+                    branches={branchOptions}
+                    value={branchId ? String(branchId) : null}
+                    onChange={(next) => {
+                      if (next) form.setValue("branch_id", Number(next), { shouldDirty: true });
+                    }}
+                    clearable={false}
+                    invalid={Boolean(form.formState.errors.branch_id)}
+                    placeholder="输入机构名称搜索"
+                  />
                 </Field>
               </>
             )}

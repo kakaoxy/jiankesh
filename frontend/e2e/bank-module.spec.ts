@@ -116,13 +116,11 @@ test("政策版本矩阵按签单日高亮并支持切换机构与日期", async
   await page.getByLabel("订单签单确认日").fill("2026-12-01");
   await expect(page.getByText("V4 · 现行版本")).toBeVisible();
 
-  const branchSelect = page.getByLabel("选择合作机构");
-  const optionValue = await branchSelect
-    .locator("option", { hasText: "建设银行" })
-    .first()
-    .getAttribute("value");
-  expect(optionValue).toBeTruthy();
-  await branchSelect.selectOption(optionValue!);
+  const branchInput = page.getByLabel("选择合作机构");
+  await branchInput.click();
+  await branchInput.fill("杨浦");
+  const branchListbox = page.locator("#policy-branch-listbox");
+  await branchListbox.getByRole("option").filter({ hasText: "杨浦" }).first().click();
   const matrix = page.locator("section").filter({ hasText: "版本平铺" });
   await expect(matrix.getByText("建设银行 · 杨浦", { exact: true })).toBeVisible();
   await expect(matrix).toContainText("共 1 版");
