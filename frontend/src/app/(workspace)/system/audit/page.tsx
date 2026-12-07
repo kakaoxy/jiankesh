@@ -36,10 +36,12 @@ export default async function AuditPage({
 
   // 超过 180 天或倒置的区间按「最近 180 天」收窄，避免把非法范围透传给后端（§3.4）。
   const span = diffInDays(from, to);
+  const reversed = span !== null && span < 0;
   const safeRange =
     span !== null && (span > 180 || span < 0)
       ? { from: addDaysISO(todayISO, -179), to: todayISO }
       : { from, to };
+  const filterNotice = reversed ? "结束日期早于开始日期，已按近 180 天显示" : null;
 
   const filters = { ...parsed.filters, from: safeRange.from, to: safeRange.to };
   const page = parsed.page;
@@ -68,6 +70,7 @@ export default async function AuditPage({
       page={page}
       pageSize={pageSize}
       canExport={permissions.has("system.audit.export")}
+      filterNotice={filterNotice}
     />
   );
 }

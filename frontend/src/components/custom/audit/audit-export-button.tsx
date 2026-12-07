@@ -115,7 +115,7 @@ export function AuditExportButton({
       poll(task.task_id, Date.now() + POLL_TIMEOUT_MS);
     } catch (error) {
       if (!mountedRef.current) return;
-      if (error instanceof ApiError && error.code === 42201) {
+      if (error instanceof ApiError && error.code === 42202) {
         toast({ title: "导出数据量过大，请缩小时间范围", variant: "error" });
       } else if (error instanceof ApiError && error.code === 42901) {
         toast({ title: "导出任务过多，请稍后再试", variant: "error" });

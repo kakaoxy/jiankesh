@@ -32,6 +32,7 @@ export type AuditPageData = {
   page: number;
   pageSize: number;
   canExport: boolean;
+  filterNotice: string | null;
 };
 
 /**
@@ -93,6 +94,22 @@ export function AuditClient(props: AuditPageData) {
     setDetailError(null);
   };
 
+  React.useEffect(() => {
+    if (!props.options) return;
+    const moduleValid =
+      !props.filters.module || props.options.modules.includes(props.filters.module);
+    const actionValid =
+      !props.filters.action || props.options.actions.some((item) => item.code === props.filters.action);
+    if (moduleValid && actionValid) return;
+    const next = {
+      ...props.filters,
+      module: moduleValid ? props.filters.module : "",
+      action: actionValid ? props.filters.action : "",
+    };
+    const params = new URLSearchParams(buildAuditQuery(next, 1, props.pageSize));
+    router.replace(params.toString() ? `/system/audit?${params}` : "/system/audit", { scroll: false });
+  }, [props.filters, props.options, props.pageSize, router]);
+
   const tableFailed = props.logs === null;
   // from/to 恒有值（服务端已填默认范围），只有「非默认范围」或四个文本条件才算筛选生效（§3.9）。
   const filtersActive =
@@ -131,6 +148,13 @@ export function AuditClient(props: AuditPageData) {
       ) : (
         <AuditStats stats={props.stats} loading={pending} />
       )}
+
+      {props.filterNotice ? (
+        <div className="mt-[12px] flex items-center gap-2 rounded-[8px] border border-status-development bg-status-development/40 px-3 py-2 text-[11.5px] text-status-development-foreground">
+          <Info aria-hidden="true" className="size-3.5 shrink-0" />
+          {props.filterNotice}
+        </div>
+      ) : null}
 
       <section className="mt-[14px] overflow-hidden rounded-[12px] border border-border bg-card">
         <AuditFilters

@@ -22,6 +22,13 @@ export function buildAuditQuery(
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** 校验真实日历日期（拒绝 2026-13-40 这类形状合法但日期非法的值）。 */
+export function isValidISODate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 /** 日志表默认每页 9 条；URL 只接受 1–100 的 page_size（阶段 5 §3.4）。 */
 export const AUDIT_PAGE_SIZE = 9;
 const MAX_PAGE_SIZE = 100;
@@ -44,11 +51,11 @@ export function parseAuditFilters(params: Record<string, string | string[] | und
   const rawTo = first(params, "to");
   return {
     filters: {
-      from: ISO_DATE.test(rawFrom) ? rawFrom : "",
-      to: ISO_DATE.test(rawTo) ? rawTo : "",
-      operator: first(params, "operator").slice(0, 32),
-      module: first(params, "module"),
-      action: first(params, "action"),
+      from: isValidISODate(rawFrom) ? rawFrom : "",
+      to: isValidISODate(rawTo) ? rawTo : "",
+      operator: first(params, "operator").slice(0, 64),
+      module: first(params, "module").slice(0, 32),
+      action: first(params, "action").slice(0, 64),
       object: first(params, "object").slice(0, 64),
     },
     page: Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1,
