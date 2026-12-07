@@ -82,17 +82,34 @@ def agent_or_404(
     return agent, store
 
 
-def ensure_sales_owner(db: Session, owner_id: int) -> User:
+def ensure_sales_owner(db: Session, owner_id: int, *, require_active: bool = True) -> User:
     owner = db.get(User, owner_id)
     if owner is None:
-        raise AppError(MSG_OWNER_INVALID, code=42222, status_code=422)
+        raise AppError(
+            MSG_OWNER_INVALID,
+            code=42222,
+            status_code=422,
+            field_errors={"owner_id": MSG_OWNER_INVALID},
+        )
+    if require_active and owner.status != "active":
+        raise AppError(
+            "所属销售已停用",
+            code=42222,
+            status_code=422,
+            field_errors={"owner_id": "所属销售已停用"},
+        )
     sales = db.execute(
         select(Role.code)
         .join(UserRole, UserRole.role_id == Role.id)
         .where(UserRole.user_id == owner_id)
     ).scalars()
     if "sales" not in set(sales):
-        raise AppError(MSG_OWNER_INVALID, code=42222, status_code=422)
+        raise AppError(
+            MSG_OWNER_INVALID,
+            code=42222,
+            status_code=422,
+            field_errors={"owner_id": MSG_OWNER_INVALID},
+        )
     return owner
 
 
@@ -110,7 +127,12 @@ def ensure_phone(raw: str | None) -> str | None:
     if not phone:
         return None
     if not PHONE_RE.fullmatch(phone):
-        raise AppError(MSG_PHONE_INVALID, code=42221, status_code=422)
+        raise AppError(
+            MSG_PHONE_INVALID,
+            code=42221,
+            status_code=422,
+            field_errors={"phone": MSG_PHONE_INVALID},
+        )
     return phone
 
 

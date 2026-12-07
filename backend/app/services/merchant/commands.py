@@ -41,7 +41,12 @@ def _commit_or_422(db: Session) -> None:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise AppError(_DUPLICATE_MESSAGE, code=42201, status_code=422) from exc
+        raise AppError(
+            _DUPLICATE_MESSAGE,
+            code=42201,
+            status_code=422,
+            field_errors={"name": _DUPLICATE_MESSAGE},
+        ) from exc
 
 
 def create_store(
@@ -67,7 +72,12 @@ def create_store(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise AppError(_DUPLICATE_MESSAGE, code=42201, status_code=422) from exc
+        raise AppError(
+            _DUPLICATE_MESSAGE,
+            code=42201,
+            status_code=422,
+            field_errors={"name": _DUPLICATE_MESSAGE},
+        ) from exc
 
     record_audit(
         db,
@@ -95,13 +105,20 @@ def update_store(
     store = store_or_404(db, current, store_id, for_update=True)
     updates = payload.model_dump(exclude_unset=True)
     if "name" in updates and not updates["name"]:
-        raise AppError(MSG_NAME_REQUIRED, code=42201, status_code=422)
+        raise AppError(
+            MSG_NAME_REQUIRED, code=42201, status_code=422, field_errors={"name": MSG_NAME_REQUIRED}
+        )
     if "owner_id" in updates:
         owner_id = updates["owner_id"]
         if owner_id is None:
-            raise AppError("请选择所属销售", code=42201, status_code=422)
+            raise AppError(
+                "请选择所属销售",
+                code=42201,
+                status_code=422,
+                field_errors={"owner_id": "请选择所属销售"},
+            )
         ensure_owner_writable(current, owner_id)
-        ensure_sales_owner(db, owner_id)
+        ensure_sales_owner(db, owner_id, require_active=owner_id != store.owner_id)
 
     before = store_snapshot(store)
     for field, value in updates.items():
@@ -116,7 +133,12 @@ def update_store(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise AppError(_DUPLICATE_MESSAGE, code=42201, status_code=422) from exc
+        raise AppError(
+            _DUPLICATE_MESSAGE,
+            code=42201,
+            status_code=422,
+            field_errors={"name": _DUPLICATE_MESSAGE},
+        ) from exc
 
     record_audit(
         db,
@@ -173,7 +195,19 @@ def create_agent(
     ).scalar_one_or_none()
     scoped = scoped_owner_id(current)
     if store is None or (scoped is not None and store.owner_id != scoped):
-        raise AppError("所属门店不存在", code=42223, status_code=422)
+        raise AppError(
+            "所属门店不存在",
+            code=42223,
+            status_code=422,
+            field_errors={"store_id": "所属门店不存在"},
+        )
+    if store.status != "active":
+        raise AppError(
+            "门店已停用，不能新增经纪人",
+            code=42223,
+            status_code=422,
+            field_errors={"store_id": "门店已停用，不能新增经纪人"},
+        )
     agent = MerchantAgent(
         store_id=store.id,
         name=payload.name,
@@ -188,7 +222,12 @@ def create_agent(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise AppError(_DUPLICATE_MESSAGE, code=42201, status_code=422) from exc
+        raise AppError(
+            _DUPLICATE_MESSAGE,
+            code=42201,
+            status_code=422,
+            field_errors={"name": _DUPLICATE_MESSAGE},
+        ) from exc
 
     record_audit(
         db,
@@ -217,12 +256,26 @@ def update_agent(
     previous_store_name = store.name
     updates = payload.model_dump(exclude_unset=True)
     if "name" in updates and not updates["name"]:
-        raise AppError(MSG_NAME_REQUIRED, code=42201, status_code=422)
+        raise AppError(
+            MSG_NAME_REQUIRED, code=42201, status_code=422, field_errors={"name": MSG_NAME_REQUIRED}
+        )
     if "store_id" in updates:
         store_id = updates["store_id"]
         if store_id is None:
-            raise AppError("请选择所属门店", code=42201, status_code=422)
+            raise AppError(
+                "请选择所属门店",
+                code=42201,
+                status_code=422,
+                field_errors={"store_id": "请选择所属门店"},
+            )
         store = store_or_404(db, current, store_id, for_update=True)
+        if store.status != "active":
+            raise AppError(
+                "门店已停用，不能转入经纪人",
+                code=42223,
+                status_code=422,
+                field_errors={"store_id": "门店已停用，不能转入经纪人"},
+            )
     if "phone" in updates:
         updates["phone"] = ensure_phone(updates["phone"])
 
@@ -239,7 +292,12 @@ def update_agent(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise AppError(_DUPLICATE_MESSAGE, code=42201, status_code=422) from exc
+        raise AppError(
+            _DUPLICATE_MESSAGE,
+            code=42201,
+            status_code=422,
+            field_errors={"name": _DUPLICATE_MESSAGE},
+        ) from exc
 
     record_audit(
         db,

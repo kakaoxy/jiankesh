@@ -67,7 +67,7 @@ def _phone(value: object) -> object:
 class MerchantStoreCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    owner_id: int
+    owner_id: int = Field(ge=1)
     name: str = Field(min_length=1, max_length=30)
     company: str | None = Field(default=None, max_length=100)
     district: str | None = Field(default=None, max_length=20)
@@ -111,7 +111,7 @@ class MerchantStoreCreate(BaseModel):
 class MerchantStoreUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    owner_id: int | None = None
+    owner_id: int | None = Field(default=None, ge=1)
     name: str | None = Field(default=None, min_length=1, max_length=30)
     company: str | None = Field(default=None, max_length=100)
     district: str | None = Field(default=None, max_length=20)
@@ -254,7 +254,7 @@ class MerchantStoreFilter(BaseModel):
 class MerchantAgentCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    store_id: int
+    store_id: int = Field(ge=1)
     name: str = Field(min_length=2, max_length=20)
     phone: str | None = Field(default=None, max_length=20)
     status: MerchantStatus = "active"
@@ -279,7 +279,7 @@ class MerchantAgentCreate(BaseModel):
 class MerchantAgentUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    store_id: int | None = None
+    store_id: int | None = Field(default=None, ge=1)
     name: str | None = Field(default=None, min_length=2, max_length=20)
     phone: str | None = Field(default=None, max_length=20)
     status: MerchantStatus | None = None
