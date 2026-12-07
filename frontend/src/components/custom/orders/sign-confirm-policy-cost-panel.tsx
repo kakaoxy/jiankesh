@@ -138,8 +138,7 @@ export function SignConfirmPolicyCostPanel({
 
   // 政策状态统一出口：读取结果与失败原因的 onStatus 只在这里写，避免异步回调与渲染 effect
   // 两处写同一状态而互相覆盖（曾出现切换机构后中间态残留）。
-  const errorMessage = state.status === "error" ? state.message : "";
-  const emptyPolicyMessage = resolved?.message || "该机构在签单日期暂无可用的给销售政策。";
+  // 提示文案在 effect 内由 state 派生，依赖数组只放 state 本体，避免派生值散落成额外依赖。
   useEffect(() => {
     if (!branchId) {
       onStatus({ ready: false, hint: "请先选择签单机构" });
@@ -150,11 +149,11 @@ export function SignConfirmPolicyCostPanel({
       return;
     }
     if (state.status === "error") {
-      onStatus({ ready: false, hint: errorMessage || "政策读取失败" });
+      onStatus({ ready: false, hint: state.message || "政策读取失败" });
       return;
     }
     if (!matched) {
-      onStatus({ ready: false, hint: emptyPolicyMessage });
+      onStatus({ ready: false, hint: state.data.message || "该机构在签单日期暂无可用的给销售政策。" });
       return;
     }
     if (!pubRate && !priRate) {
@@ -168,9 +167,7 @@ export function SignConfirmPolicyCostPanel({
     onStatus({ ready: true, hint: "", amount: totalYuan, label: policyLabel, versionNo: matched.version_no });
   }, [
     branchId,
-    state.status,
-    errorMessage,
-    emptyPolicyMessage,
+    state,
     matched,
     pubRate,
     priRate,
