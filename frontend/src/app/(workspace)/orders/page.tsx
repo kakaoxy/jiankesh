@@ -35,7 +35,10 @@ export default async function OrdersPage() {
   }
   return (
     <Suspense fallback={<BoardFallback />}>
-      <OrdersBoard scope={canViewCases ? undefined : "sales"} />
+      <OrdersBoard
+        scope={canViewCases ? undefined : "sales"}
+        canUpdate={permissions.includes("order.case.update")}
+      />
     </Suspense>
   );
 }

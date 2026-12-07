@@ -111,8 +111,11 @@ export function OrdersTable({
   onResetFilters,
   onRetry,
   onRefresh,
+  canUpdate,
 }: {
   orders: Order[];
+  /** 是否具备 order.case.update：放款登记等写操作必须叠加权限门，避免按钮点了必 403。 */
+  canUpdate: boolean;
   total: number;
   page: number;
   status: LoadStatus;
@@ -246,7 +249,7 @@ export function OrdersTable({
                       </td>
                       <td className="px-3 py-2 text-[9.5px] whitespace-nowrap text-muted-foreground">{order.updatedAt}</td>
                       <td className="px-3 py-2 text-right">
-                        {canPerform(order, "disburse") && !order.disbursement ? (
+                        {canUpdate && canPerform(order, "disburse") && !order.disbursement ? (
                           <button
                             type="button"
                             onClick={() => setDisburseTarget(order)}

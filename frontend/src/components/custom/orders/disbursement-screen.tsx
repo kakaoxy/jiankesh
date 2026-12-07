@@ -547,7 +547,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
-                金额与审批不一致时保留异常标记，进入财务人工复核。
+                放款金额必须与审批金额一致；银行实收差额请线下核对后按审批金额登记。
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />

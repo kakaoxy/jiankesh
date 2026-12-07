@@ -30,7 +30,7 @@ const TABS: TabDef[] = [
   { key: "cancelled", label: "已取消" },
 ];
 
-export function OrdersBoard({ scope }: { scope?: "sales" }) {
+export function OrdersBoard({ scope, canUpdate = false }: { scope?: "sales"; canUpdate?: boolean }) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
   const state = useMemo(
@@ -325,6 +325,7 @@ export function OrdersBoard({ scope }: { scope?: "sales" }) {
           onResetFilters={resetFilters}
           onRetry={() => void list.refresh()}
           onRefresh={() => void refreshAll()}
+          canUpdate={canUpdate}
         />
       </section>
 
