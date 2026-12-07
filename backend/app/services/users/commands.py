@@ -155,21 +155,21 @@ def update_user(
             after["remark"] = remark
             user.remark = remark
     if payload.role_ids is not None:
-        if user.id == current.id:
-            raise AppError(
-                MSG_SELF_ROLE_OR_DEPT,
-                code=42201,
-                status_code=422,
-                field_errors={"department_id": MSG_SELF_ROLE_OR_DEPT},
-            )
-        assert_user_in_scope(db, current, user)
         roles = _resolve_roles(db, current, payload.role_ids)
         previous = _roles_map(db, [user.id]).get(user.id, [])
         next_codes = [role.code for role in roles]
         previous_codes = [role.code for role in previous]
-        if "admin" in previous_codes and "admin" not in next_codes:
-            _assert_last_admin_survives(db, removed_user_id=user.id)
+        # 只有角色真正变化才拦本人：前端整表 PATCH 会原样回传未修改的 role_ids。
         if sorted(previous_codes) != sorted(next_codes):
+            if user.id == current.id:
+                raise AppError(
+                    MSG_SELF_ROLE_OR_DEPT,
+                    code=42201,
+                    status_code=422,
+                    field_errors={"role_ids": MSG_SELF_ROLE_OR_DEPT},
+                )
+            if "admin" in previous_codes and "admin" not in next_codes:
+                _assert_last_admin_survives(db, removed_user_id=user.id)
             db.execute(delete(UserRole).where(UserRole.user_id == user.id))
             db.add_all([UserRole(user_id=user.id, role_id=role.id) for role in roles])
             _revoke_sessions(db, user.id)
@@ -214,7 +214,7 @@ def update_user_roles(
             MSG_SELF_ROLE_OR_DEPT,
             code=42201,
             status_code=422,
-            field_errors={"department_id": MSG_SELF_ROLE_OR_DEPT},
+            field_errors={"role_ids": MSG_SELF_ROLE_OR_DEPT},
         )
     roles = _resolve_roles(db, current, role_ids)
     previous = _roles_map(db, [user.id]).get(user.id, [])

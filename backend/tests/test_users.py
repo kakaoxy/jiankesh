@@ -301,6 +301,31 @@ def test_update_user_changes_fields_and_audits(client: TestClient, db: Session) 
     assert audit.after_json == {"name": "李四改", "phone": "139****8888", "remark": "备注"}
 
 
+def test_update_self_with_unchanged_roles_succeeds(client: TestClient, db: Session) -> None:
+    """整表 PATCH 会原样回传角色；只有角色真正变化时才允许拒绝。"""
+    _admin_ready(db)
+    role_ids = list(db.scalars(select(UserRole.role_id).where(UserRole.user_id == 1)))
+    assert role_ids
+    _login(client)
+    response = client.patch(
+        f"{USERS}/1",
+        json={"name": "管理员改", "phone": "13900009999", "role_ids": role_ids},
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["name"] == "管理员改"
+
+
+def test_update_self_changed_roles_reports_role_field(client: TestClient, db: Session) -> None:
+    _admin_ready(db)
+    _login(client)
+    response = client.patch(f"{USERS}/1", json={"role_ids": [2]}, headers=ORIGIN)
+    assert response.status_code == 422
+    body = response.json()
+    assert body["message"] == "不能修改自己的角色或部门"
+    assert body["fieldErrors"] == {"role_ids": "不能修改自己的角色或部门"}
+
+
 def test_update_self_department_forbidden(client: TestClient, db: Session) -> None:
     _admin_ready(db)
     from app.models import Department
