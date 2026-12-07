@@ -127,7 +127,7 @@ export function SalesOrdersList() {
               setKeywordDraft("");
               update({ keyword: "", page: 1 });
             }}
-            placeholder="搜索编号、客户"
+            placeholder="搜索编号、客户、经纪人"
             maxLength={64}
             className="w-full sm:w-[240px]"
           />
