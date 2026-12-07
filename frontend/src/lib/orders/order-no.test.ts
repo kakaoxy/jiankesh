@@ -37,3 +37,9 @@ test("身份证校验与后端一致：15/18 位/脱敏号", () => {
   assert.equal(isValidIdCard("31010119900101123A"), false);
   assert.equal(isValidIdCard("3101011990010112"), false);
 });
+
+test("身份证只去首尾空白：中间空格/连字符前后端一致拒绝", () => {
+  assert.equal(isValidIdCard(" 310101199001011234 "), true);
+  assert.equal(isValidIdCard("310101 19900101 1234"), false);
+  assert.equal(isValidIdCard("310101-19900101-1234"), false);
+});

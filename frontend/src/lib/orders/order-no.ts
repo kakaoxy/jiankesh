@@ -12,6 +12,8 @@ export function isValidPhone(value: string): boolean {
 }
 
 export function isValidIdCard(value: string): boolean {
+  // 仅去首尾空白，与后端 _clean_id_card 的 strip() 对齐；中间空格/连字符两边都拒绝。
+  // 不要 replace(/[\s-]/g, "")：后端不清理中间分隔符，放宽前端会制造新的不一致。
   return ID_CARD_RE.test(value.trim());
 }
 
