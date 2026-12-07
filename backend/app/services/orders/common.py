@@ -87,9 +87,13 @@ def order_snapshot(order: MortgageOrder) -> dict[str, Any]:
         "commercial_loan_amount": _decimal_text(order.commercial_loan_amount),
         "fund_loan_amount": _decimal_text(order.fund_loan_amount),
         "approval_amount": _decimal_text(order.approval_amount),
+        "approval_commercial_amount": _decimal_text(order.approval_commercial_amount),
+        "approval_fund_amount": _decimal_text(order.approval_fund_amount),
         "disbursement_date": (
             order.disbursement_date.isoformat() if order.disbursement_date else None
         ),
+        "disbursement_commercial_amount": _decimal_text(order.disbursement_commercial_amount),
+        "disbursement_fund_amount": _decimal_text(order.disbursement_fund_amount),
         "sales_policy_side": order.sales_policy_side,
         "sales_policy_rate": _decimal_text(order.sales_policy_rate),
         "sales_pub_subsidy": order.sales_pub_subsidy,

@@ -959,6 +959,14 @@ def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
     assert disbursed_data["disbursement_commercial_amount"] == "1800000.00"
     assert disbursed_data["disbursement_fund_amount"] == "700000.00"
 
+    db: Session = order_env["db"]
+    approval_log = _audit_logs(db, "order.approval")[-1]
+    assert approval_log.after_json["approval_commercial_amount"] == "1800000.00"
+    assert approval_log.after_json["approval_fund_amount"] == "700000.00"
+    disbursement_log = _audit_logs(db, "order.disbursement")[-1]
+    assert disbursement_log.after_json["disbursement_commercial_amount"] == "1800000.00"
+    assert disbursement_log.after_json["disbursement_fund_amount"] == "700000.00"
+
 
 def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
     db: Session = order_env["db"]
