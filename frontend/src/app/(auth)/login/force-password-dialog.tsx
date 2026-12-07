@@ -10,10 +10,15 @@ import { z } from "zod";
 
 import { useToast } from "@/components/custom/toast";
 import { ApiError, apiFetch } from "@/lib/api-client";
-import { PASSWORD_MAX_BYTES, passwordByteLength } from "@/lib/validation/user";
+import {
+  PASSWORD_MAX_BYTES,
+  passwordByteLength,
+  passwordCharLength,
+  passwordClassCount,
+} from "@/lib/validation/user";
 import { cn } from "@/lib/utils";
 
-function createPasswordSchema(account: string) {
+function createPasswordSchema(account: string, currentPassword: string) {
   return z
     .object({
       newPassword: z.string().min(1, "请输入新密码"),
@@ -21,12 +26,18 @@ function createPasswordSchema(account: string) {
     })
     .superRefine((values, ctx) => {
       const password = values.newPassword;
-      const categories = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(password)).length;
-      if (password.length < 8 || password.length > 32 || categories < 3) {
+      const categories = passwordClassCount(password);
+      if (passwordCharLength(password) < 8 || passwordCharLength(password) > 32 || categories < 3) {
         ctx.addIssue({
           code: "custom",
           path: ["newPassword"],
           message: "密码需 8–32 位且包含至少 3 类字符，不能与账号相同或含连续重复字符",
+        });
+      } else if (currentPassword && password === currentPassword) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["newPassword"],
+          message: "新密码不能与当前密码相同",
         });
       } else if (account && password.toLowerCase() === account.trim().toLowerCase()) {
         ctx.addIssue({
@@ -73,7 +84,10 @@ export function ForcePasswordDialog({
   const [showNew, setShowNew] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
-  const passwordSchema = React.useMemo(() => createPasswordSchema(account), [account]);
+  const passwordSchema = React.useMemo(
+    () => createPasswordSchema(account, currentPassword),
+    [account, currentPassword],
+  );
 
   const {
     register,
@@ -88,13 +102,15 @@ export function ForcePasswordDialog({
 
   const newPassword = useWatch({ control, name: "newPassword" });
   const rules = React.useMemo(() => {
-    const categories = [/[A-Z]/, /[a-z]/, /\d/, /[^A-Za-z0-9]/].filter((pattern) =>
-      pattern.test(newPassword),
-    ).length;
+    const categories = passwordClassCount(newPassword);
     return [
-      { label: "8–32 位", passed: newPassword.length >= 8 && newPassword.length <= 32 },
+      { label: "8–32 位", passed: passwordCharLength(newPassword) >= 8 && passwordCharLength(newPassword) <= 32 },
       { label: "大写/小写/数字/符号中至少 3 类", passed: categories >= 3 },
       { label: "不含连续 3 位相同字符", passed: newPassword.length > 0 && !/(.)\1\1/.test(newPassword) },
+      {
+        label: "与当前密码不同",
+        passed: newPassword.length > 0 && newPassword !== currentPassword,
+      },
       {
         label: "与登录账号不同（不区分大小写）",
         passed: newPassword.length > 0 && newPassword.toLowerCase() !== account.trim().toLowerCase(),

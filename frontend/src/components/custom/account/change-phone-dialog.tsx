@@ -65,6 +65,10 @@ export function ChangePhoneDialog({ currentPhone }: { currentPhone: string }) {
       setError("两次输入的手机号不一致");
       return;
     }
+    if (phone === currentPhone) {
+      setError("新手机号不能与当前手机号相同");
+      return;
+    }
 
     setSubmitting(true);
     try {

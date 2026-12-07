@@ -9,7 +9,13 @@ import { Field, Input } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { useToast } from "@/components/custom/toast";
 import { ApiError, apiFetch } from "@/lib/api-client";
-import { PASSWORD_RULES, passwordByteLength, passwordIssues } from "@/lib/validation/user";
+import {
+  PASSWORD_RULES,
+  passwordByteLength,
+  passwordCharLength,
+  passwordClassCount,
+  passwordIssues,
+} from "@/lib/validation/user";
 import { cn } from "@/lib/utils";
 
 const STRENGTH_LABELS = ["弱", "一般", "良好", "强"] as const;
@@ -30,15 +36,15 @@ export function ChangePasswordDialog({ account }: { account: string }) {
   const issues = passwordIssues(newPassword, account);
   const matched = newPassword.length > 0 && newPassword === confirmPassword;
   const dirty = currentPassword.length > 0 || newPassword.length > 0 || confirmPassword.length > 0;
-  const classCount = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((rule) => rule.test(newPassword)).length;
+  const classCount = passwordClassCount(newPassword);
   const strength = [
-    newPassword.length >= 8,
-    /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword),
-    /\d/.test(newPassword),
-    /[^A-Za-z0-9]/.test(newPassword),
+    passwordCharLength(newPassword) >= 8,
+    /\p{Ll}/u.test(newPassword) && /\p{Lu}/u.test(newPassword),
+    /\p{Nd}/u.test(newPassword),
+    /[^\p{L}\p{N}]/u.test(newPassword),
   ].filter(Boolean).length;
   const ruleChecks = [
-    { label: PASSWORD_RULES[0], ok: newPassword.length >= 8 && newPassword.length <= 32 },
+    { label: PASSWORD_RULES[0], ok: passwordCharLength(newPassword) >= 8 && passwordCharLength(newPassword) <= 32 },
     { label: PASSWORD_RULES[1], ok: classCount >= 3 },
     { label: PASSWORD_RULES[2], ok: newPassword.length > 0 && !/(.)\1{2,}/.test(newPassword) },
     {

@@ -137,7 +137,7 @@ function CreateForm({
         name: values.name,
         code: values.code,
         description: values.description ? values.description : null,
-        data_scope: "self",
+        ...(values.copy_from_role_id ? {} : { data_scope: "self" as const }),
         copy_from_role_id: values.copy_from_role_id,
       });
       onSaved(detail.id);
@@ -154,7 +154,7 @@ function CreateForm({
         }
         return;
       }
-      onServerError("网络异常，请重试");
+      onServerError(error instanceof ApiError ? error.message : "网络异常，请重试");
     }
   }
 
@@ -280,7 +280,7 @@ function EditForm({
         }
         return;
       }
-      onServerError("网络异常，请重试");
+      onServerError(error instanceof ApiError ? error.message : "网络异常，请重试");
     }
   }
 

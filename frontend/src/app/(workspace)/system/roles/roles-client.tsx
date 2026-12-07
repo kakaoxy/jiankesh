@@ -87,6 +87,18 @@ export function RolesClient(props: RolesPageData) {
   const isDirty = !sameKeys(granted, savedKeys) || scope !== savedScope;
   const readOnly = !props.permissions.update || detail?.code === "admin";
   const grantedCount = props.catalog ? countGranted(props.catalog.groups, granted) : 0;
+  const totalPermissions = props.catalog
+    ? props.catalog.groups.reduce(
+        (sum, group) =>
+          sum +
+          group.resources.reduce(
+            (count, resource) =>
+              count + resource.permissions.filter((permission) => permission.applicable).length,
+            0,
+          ),
+        0,
+      )
+    : detail?.permissions.filter((permission) => permission.applicable).length ?? 0;
 
   // 离开页面（刷新/关闭标签）时提示未保存变更（§6.2）。
   React.useEffect(() => {
@@ -262,6 +274,7 @@ export function RolesClient(props: RolesPageData) {
             updatedAt={detail.updated_at}
             updatedByName={detail.updated_by_name ?? null}
             activeTab={props.tab}
+            canEdit={!readOnly}
             actions={{
               canUpdate: props.permissions.update,
               // 内置角色不可删除，菜单里直接隐藏该项（阶段 4 §3.5）。
@@ -325,12 +338,12 @@ export function RolesClient(props: RolesPageData) {
               {/* 计数与进度条在只读态也要显示：§3.6 要求 admin 固定显示 41/50（82%），不是隐藏。 */}
               <div className="flex items-center gap-3">
                 <span className="text-[11.5px] text-muted-foreground">
-                  已授予 <strong className="font-bold text-foreground">{grantedCount}</strong> / 50 项功能权限
+                  已授予 <strong className="font-bold text-foreground">{grantedCount}</strong> / {totalPermissions} 项功能权限
                 </span>
                 <progress
                   aria-label="已授予权限占比"
                   value={grantedCount}
-                  max={50}
+                  max={totalPermissions}
                   className="h-1 w-24 appearance-none overflow-hidden rounded-full bg-divider-soft [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-divider-soft [&::-webkit-progress-value]:bg-primary"
                 />
               </div>

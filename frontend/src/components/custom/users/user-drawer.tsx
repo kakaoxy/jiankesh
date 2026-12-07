@@ -12,7 +12,7 @@ import { useToast } from "@/components/custom/toast";
 import { mergedScopeLabel, roleDescription } from "@/components/custom/users/role-utils";
 import { ApiError } from "@/lib/api-client";
 import type { AssignableRole, DepartmentItem, UserResponse } from "@/lib/api/users";
-import { createUser, updateUser, updateUserRoles } from "@/lib/api/users";
+import { createUser, updateUser } from "@/lib/api/users";
 import {
   createUserSchema,
   generatePassword,
@@ -576,15 +576,8 @@ function EditForm({
         // 空字符串必须原样提交：后端用 `remark is not None` 判断是否更新，
         // 传 null 会被当作“不修改”，导致备注无法清空。
         remark: values.remark ?? "",
+        role_ids: values.role_ids,
       });
-      const currentRoleIds = user.roles.map((role) => role.id).sort((a, b) => a - b);
-      const nextRoleIds = [...values.role_ids].sort((a, b) => a - b);
-      const rolesChanged = currentRoleIds.join(",") !== nextRoleIds.join(",");
-      if (rolesChanged) {
-        // TODO(task-5): 后端 `UserUpdate` 尚未支持 role_ids（backend/app/schemas/user.py
-        // 明确不含），暂保留第二次请求；待后端提供单次更新接口后合并为一次事务提交。
-        await updateUserRoles(user.id, nextRoleIds);
-      }
       onSaved("用户信息已更新");
     } catch (error) {
       applyServerError(error, setError, EDIT_FIELDS, onServerError);

@@ -31,6 +31,7 @@ export function RoleDetailHeader({
   updatedByName,
   activeTab,
   actions,
+  canEdit,
   onTabChange,
 }: {
   name: string;
@@ -41,6 +42,7 @@ export function RoleDetailHeader({
   updatedByName: string | null;
   activeTab: RoleTabKey;
   actions: RoleDetailActions;
+  canEdit: boolean;
   onTabChange: (tab: RoleTabKey) => void;
 }) {
   return (
@@ -52,7 +54,7 @@ export function RoleDetailHeader({
               {name}
             </h2>
             <span className="rounded-full border border-border px-2 py-[2px] text-[9.5px] font-semibold text-muted-foreground">
-              可编辑
+              {canEdit ? "可编辑" : "只读"}
             </span>
             <span className="rounded-full bg-status-development px-2 py-[3px] text-[9.5px] font-semibold text-status-development-foreground">
               {memberCount} 名成员

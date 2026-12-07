@@ -98,7 +98,7 @@ export function LoginForm({
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.code === 42301 || error.status === 423) {
-          setFormError("尝试次数过多，请 5 分钟后重试");
+          setFormError("尝试次数过多，请稍后重试");
         } else if (error.code === 42901 || error.status === 429) {
           setFormError("请求过于频繁，请稍后重试");
         } else if (error.status === 401) {

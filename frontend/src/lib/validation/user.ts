@@ -22,10 +22,22 @@ export function passwordByteLength(password: string): number {
   return new TextEncoder().encode(password).length;
 }
 
+export const PASSWORD_CLASS_PATTERNS = [/\p{Lu}/u, /\p{Ll}/u, /\p{Nd}/u, /[^\p{L}\p{N}]/u] as const;
+
+export function passwordCharLength(password: string): number {
+  return [...password].length;
+}
+
+export function passwordClassCount(password: string): number {
+  return PASSWORD_CLASS_PATTERNS.filter((rule) => rule.test(password)).length;
+}
+
 export function passwordIssues(password: string, account: string): string[] {
   const issues: string[] = [];
-  if (password.length < 8 || password.length > 32) issues.push("长度需 8–32 位");
-  const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((rule) => rule.test(password)).length;
+  if (passwordCharLength(password) < 8 || passwordCharLength(password) > 32) {
+    issues.push("长度需 8–32 位");
+  }
+  const classes = passwordClassCount(password);
   if (classes < 3) issues.push("需包含大写、小写、数字、符号中的至少 3 类");
   if (/(.)\1{2,}/.test(password)) issues.push("不能含连续 3 位相同字符");
   if (account && password.toLowerCase() === account.trim().toLowerCase()) {
