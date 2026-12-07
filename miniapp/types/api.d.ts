@@ -2766,6 +2766,12 @@ export interface components {
             bank_branch_id?: number | null;
             /** Officer Id */
             officer_id?: number | null;
+            /** Store Id */
+            store_id?: number | null;
+            /** Agent Id */
+            agent_id?: number | null;
+            /** Sales Id */
+            sales_id?: number | null;
             /** Follow Up Id */
             follow_up_id?: number | null;
             /** Receiver Id */

@@ -348,6 +348,22 @@ def sign_confirm_order(
     if receiver_id is not None and receiver_id != order.receiver_id:
         _, receiver_name = resolve_user_name(db, receiver_id, "接待人", "receiver_id")
 
+    store_id = order.store_id
+    store_name = order.store_name
+    agent_id = order.agent_id
+    agent_name = order.agent_name
+    sales_id = order.sales_id
+    sales_name = order.sales_name
+    if payload.store_id is not None and payload.store_id != order.store_id:
+        store_id, store_name = resolve_store(db, payload.store_id, None)
+        agent_id, agent_name = None, None
+    if payload.agent_id is not None:
+        agent = resolve_agent(db, payload.agent_id, store_id)
+        assert agent is not None
+        agent_id, agent_name = agent.id, agent.name
+    if payload.sales_id is not None and payload.sales_id != order.sales_id:
+        sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
+
     # 销售政策在签单确认时解析并锁定；组合贷以商贷金额为基数。
     policy_base_amount = (
         commercial_amount
@@ -385,6 +401,12 @@ def sign_confirm_order(
     order.sign_date = payload.sign_date
     order.sign_address = payload.sign_address
     order.contract_amount = contract_amount
+    order.store_id = store_id
+    order.store_name = store_name
+    order.agent_id = agent_id
+    order.agent_name = agent_name
+    order.sales_id = sales_id
+    order.sales_name = sales_name
     order.loan_method = payload.loan_method
     order.loan_amount = loan_amount
     order.commercial_loan_amount = commercial_amount

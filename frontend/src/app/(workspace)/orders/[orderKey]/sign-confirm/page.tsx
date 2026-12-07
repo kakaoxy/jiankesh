@@ -5,8 +5,13 @@ import { SignConfirmScreen } from "@/components/custom/orders/sign-confirm-scree
 import type { DispatchBranch } from "@/components/custom/orders/dispatch-screen";
 import type { BankRosterResponse } from "@/lib/api/banks";
 import type { PaginatedLoanOfficers } from "@/lib/api/loan-officers";
+import type { components } from "@/types/api";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+
+type StoreList = components["schemas"]["PaginatedMerchantStores"];
+type AgentList = components["schemas"]["PaginatedMerchantAgents"];
+type SalesOption = components["schemas"]["OrderOption"];
 
 export const instant = false;
 
@@ -16,10 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ orderKey:
 }
 
 export default async function SignConfirmPage({ params }: { params: Promise<{ orderKey: string }> }) {
-  const [session, rosterResult, officersResult] = await Promise.all([
+  const [session, rosterResult, officersResult, storesResult, agentsResult, salesResult] = await Promise.all([
     getCurrentUser(),
     serverGet<BankRosterResponse>("/banks/roster"),
     serverGet<PaginatedLoanOfficers>("/loan-officers?status=active&page_size=100"),
+    serverGet<StoreList>("/merchant/stores?status=active&page_size=100"),
+    serverGet<AgentList>("/merchant/agents?status=active&page_size=100"),
+    serverGet<SalesOption[]>("/orders/sales-options"),
   ]);
   if (!session?.user.permissions.includes("order.case.update")) return <ForbiddenState />;
   const officers = officersResult.ok
@@ -48,12 +56,25 @@ export default async function SignConfirmPage({ params }: { params: Promise<{ or
             })),
         }))
     : [];
+  const stores = storesResult.ok
+    ? storesResult.data.items.map((item) => ({ id: item.id, name: item.name }))
+    : [];
+  const agents = agentsResult.ok
+    ? agentsResult.data.items.map((item) => ({ id: item.id, name: item.name, storeId: item.store_id }))
+    : [];
+  const salesOptions = salesResult.ok
+    ? salesResult.data.map((item) => ({ id: item.id, name: item.name }))
+    : [];
   const { orderKey } = await params;
   return (
     <SignConfirmScreen
       orderKey={orderKey}
       branches={branches}
       officersError={!rosterResult.ok || !officersResult.ok}
+      stores={stores}
+      agents={agents}
+      salesOptions={salesOptions}
+      identityError={!storesResult.ok || !agentsResult.ok || !salesResult.ok}
     />
   );
 }

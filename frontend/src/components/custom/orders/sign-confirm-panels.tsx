@@ -3,7 +3,7 @@
 import { PencilLine } from "lucide-react";
 
 import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
-import { InfoGrid, OrderPanel, SectionTitle } from "@/components/custom/orders/order-ui";
+import { InfoGrid, OrderPanel, SectionTitle, WarningBanner } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentSlots } from "@/components/custom/orders/order-attachment-slots";
 import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { AGENCIES, LOAN_COUNTS, LOAN_METHODS, MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
@@ -30,7 +30,10 @@ export type FieldErrors = Partial<
     | "fundAmount"
     | "policy"
     | "bank"
-    | "officer",
+    | "officer"
+    | "store"
+    | "agent"
+    | "sales",
     string
   >
 >;
@@ -58,6 +61,9 @@ export type FormState = {
   commercialAmount: string;
   fundAmount: string;
   multiChild: boolean;
+  storeId: number;
+  agentId: number;
+  salesId: number;
 };
 
 export const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
@@ -106,6 +112,9 @@ export function initialForm(order: Order): FormState {
     commercialAmount: order.commercialAmount ? String(order.commercialAmount) : "",
     fundAmount: order.fundAmount ? String(order.fundAmount) : "",
     multiChild: order.multiChild ?? false,
+    storeId: order.storeId ?? 0,
+    agentId: order.agentId ?? 0,
+    salesId: order.salesId ?? 0,
   };
 }
 
@@ -116,6 +125,10 @@ export function SignInfoPanel({
   patch,
   clearError,
   editable,
+  stores = [],
+  agents = [],
+  salesOptions = [],
+  identityError = false,
 }: {
   order: Order;
   form: FormState;
@@ -123,7 +136,14 @@ export function SignInfoPanel({
   patch: (next: Partial<FormState>) => void;
   clearError: (key: keyof FieldErrors) => void;
   editable?: boolean;
+  stores?: { id: number; name: string }[];
+  agents?: { id: number; name: string; storeId: number }[];
+  salesOptions?: { id: number; name: string }[];
+  identityError?: boolean;
 }) {
+  const storeName = stores.find((store) => store.id === form.storeId)?.name ?? order.store;
+  const agentName = agents.find((agent) => agent.id === form.agentId)?.name ?? order.agentName ?? "—";
+  const salesName = salesOptions.find((option) => option.id === form.salesId)?.name ?? (order.sales || "—");
   if (!editable) {
     return (
       <OrderPanel>
@@ -133,10 +153,11 @@ export function SignInfoPanel({
             columns={3}
             items={[
               { label: "签单日期", value: form.signDate || "—" },
-              { label: "签单门店", value: order.store || "—" },
+              { label: "签单门店", value: storeName || "—" },
+              { label: "经纪人", value: agentName },
               { label: "订单编号", value: form.orderNo || "提交时生成" },
               { label: "签单地址", value: form.address || "—", full: true },
-              { label: "销售人", value: order.sales || "—" },
+              { label: "销售人", value: salesName },
               { label: "贷款方式", value: form.loanMethod || "—" },
               { label: "贷款套数", value: form.loanCount || "—" },
               { label: "合同价", value: `${formatWan(Number(form.contractAmount))} 万` },
@@ -179,8 +200,25 @@ export function SignInfoPanel({
               aria-invalid={Boolean(errors.date)}
             />
           </Field>
-          <Field label="签单门店" htmlFor="sign-store" description="来自报单 · 只读">
-            <Input id="sign-store" value={order.store} readOnly />
+          <Field label="签单门店" htmlFor="sign-store" error={errors.store} description="默认带出报单门店，修改态可更换">
+            <Select
+              id="sign-store"
+              controlSize="form"
+              value={form.storeId ? String(form.storeId) : ""}
+              onChange={(event) => {
+                patch({ storeId: Number(event.target.value) || 0, agentId: 0 });
+                clearError("store");
+                clearError("agent");
+              }}
+              aria-invalid={Boolean(errors.store)}
+            >
+              <option value="">未指定门店</option>
+              {stores.map((store) => (
+                <option key={store.id} value={store.id}>
+                  {store.name}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field
             label="订单编号"
@@ -214,6 +252,51 @@ export function SignInfoPanel({
             </div>
           </Field>
         </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Field label="经纪人" htmlFor="sign-agent" error={errors.agent} description="按所选门店筛选，可不指定">
+            <Select
+              id="sign-agent"
+              controlSize="form"
+              value={form.agentId ? String(form.agentId) : ""}
+              onChange={(event) => {
+                patch({ agentId: Number(event.target.value) || 0 });
+                clearError("agent");
+              }}
+              aria-invalid={Boolean(errors.agent)}
+            >
+              <option value="">不指定经纪人</option>
+              {agents
+                .filter((agent) => !form.storeId || agent.storeId === form.storeId)
+                .map((agent) => (
+                  <option key={agent.id} value={agent.id}>
+                    {agent.name}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+          <Field label="销售人" htmlFor="sign-sales" error={errors.sales} description="默认报单销售，修改后按新销售人归属">
+            <Select
+              id="sign-sales"
+              controlSize="form"
+              value={form.salesId ? String(form.salesId) : ""}
+              onChange={(event) => {
+                patch({ salesId: Number(event.target.value) || 0 });
+                clearError("sales");
+              }}
+              aria-invalid={Boolean(errors.sales)}
+            >
+              <option value="">未指定销售人</option>
+              {salesOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        {identityError ? (
+          <WarningBanner>门店、经纪人或销售人列表加载失败，暂不能修改归属信息；可先完成其他修改。</WarningBanner>
+        ) : null}
         <Field label="签单地址" htmlFor="sign-address" required error={errors.address}>
           <Input
             id="sign-address"
@@ -344,22 +427,6 @@ export function SignInfoPanel({
           </Field>
         </div>
 
-        <div className="rounded-[8px] bg-[#fbf9f7] px-3.5 py-3">
-          <InfoGrid
-            columns={3}
-            items={[
-              { label: "销售人", value: order.sales },
-              { label: "贷款方式", value: order.loanMethod ?? "—" },
-              { label: "贷款套数", value: order.loanCount ?? "—" },
-              { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-              { label: "申请金额", value: `${formatWan(order.amount)} 万` },
-              {
-                label: "首付比例",
-                value: `${Math.round(((order.contractAmount - order.amount) / order.contractAmount) * 100)}%`,
-              },
-            ]}
-          />
-        </div>
       </div>
     </OrderPanel>
   );

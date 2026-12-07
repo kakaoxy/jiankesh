@@ -97,6 +97,8 @@ export type Order = {
   clientWork?: WorkType;
   specialNote?: string;
   store: string;
+  storeId?: number;
+  agentId?: number;
   sales: string;
   salesId?: number;
   agentName?: string;

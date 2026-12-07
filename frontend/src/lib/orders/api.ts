@@ -114,6 +114,8 @@ export function mapApiOrder(api: ApiOrder): Order {
     clientWork: api.work_type ?? undefined,
     specialNote: api.special_note ?? undefined,
     store: api.store_name ?? "",
+    storeId: api.store_id ?? undefined,
+    agentId: api.agent_id ?? undefined,
     sales: api.sales_name ?? "",
     salesId: api.sales_id ?? undefined,
     agentName: api.agent_name ?? undefined,

@@ -52,10 +52,18 @@ export function SignConfirmScreen({
   orderKey,
   branches = [],
   officersError = false,
+  stores = [],
+  agents = [],
+  salesOptions = [],
+  identityError = false,
 }: {
   orderKey: string;
   branches?: DispatchBranch[];
   officersError?: boolean;
+  stores?: { id: number; name: string }[];
+  agents?: { id: number; name: string; storeId: number }[];
+  salesOptions?: { id: number; name: string }[];
+  identityError?: boolean;
 }) {
   const { status, order, error, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
@@ -434,6 +442,10 @@ export function SignConfirmScreen({
             patch={patch}
             clearError={clearError}
             editable={editing}
+            stores={stores}
+            agents={agents}
+            salesOptions={salesOptions}
+            identityError={identityError}
           />
 
           <CustomerInfoPanel

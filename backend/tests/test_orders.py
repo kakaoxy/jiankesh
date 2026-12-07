@@ -960,6 +960,33 @@ def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
     assert disbursed_data["disbursement_fund_amount"] == "700000.00"
 
 
+def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
+    db: Session = order_env["db"]
+    store = MerchantStore(owner_id=1, name="签单门店", status="active")
+    db.add(store)
+    db.flush()
+    agent = MerchantAgent(
+        store_id=store.id, name="签单经纪人", phone="13800006666", status="active"
+    )
+    db.add(agent)
+    db.commit()
+
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(store_id=store.id, agent_id=agent.id, sales_id=2),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["store_id"] == store.id
+    assert body["store_name"] == "签单门店"
+    assert body["agent_id"] == agent.id
+    assert body["agent_name"] == "签单经纪人"
+    assert body["sales_id"] == 2
+
+
 def test_combo_policy_uses_commercial_amount(client, order_env):
     order = _create_order(
         client,

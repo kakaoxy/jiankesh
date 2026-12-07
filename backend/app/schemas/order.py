@@ -164,6 +164,9 @@ class OrderSignConfirm(OrderRequest):
     special_note: str | None = Field(None, max_length=500)
     bank_branch_id: int | None = Field(None, ge=1)
     officer_id: int | None = Field(None, ge=1)
+    store_id: int | None = Field(None, ge=1)
+    agent_id: int | None = Field(None, ge=1)
+    sales_id: int | None = Field(None, ge=1)
     follow_up_id: int | None = Field(None, ge=1)
     receiver_id: int | None = Field(None, ge=1)
     sales_policy_side: SalesPolicySide
