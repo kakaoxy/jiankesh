@@ -30,7 +30,9 @@ import { canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/
 import type { ApprovalCondition, Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
-type FieldErrors = Partial<Record<"date" | "bank" | "amount", string>>;
+type FieldErrors = Partial<
+  Record<"date" | "bank" | "amount" | "commercialAmount" | "fundAmount", string>
+>;
 
 const APPROVAL_SLOTS = ATTACHMENT_CATEGORIES.approval.map((category) => ({
   stage: "approval" as const,
@@ -42,6 +44,8 @@ type FormState = {
   date: string;
   bank: string;
   amount: string;
+  commercialAmount: string;
+  fundAmount: string;
   condition: ApprovalCondition;
   note: string;
 };
@@ -50,6 +54,8 @@ type FormState = {
 const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
   approval_date: "date",
   approval_amount: "amount",
+  approval_commercial_amount: "commercialAmount",
+  approval_fund_amount: "fundAmount",
   approval_bank_name: "bank",
   approval_bank_branch_id: "bank",
 };
@@ -63,6 +69,16 @@ function initialForm(order: Order): FormState {
       order.bankFull ||
       `${bankName(order.bankShort)}${order.branch ?? ""}`,
     amount: String(order.approvedAmount ?? order.approval?.amount ?? order.amount),
+    commercialAmount: order.approvalCommercialAmount
+      ? String(order.approvalCommercialAmount)
+      : order.commercialAmount
+        ? String(order.commercialAmount)
+        : "",
+    fundAmount: order.approvalFundAmount
+      ? String(order.approvalFundAmount)
+      : order.fundAmount
+        ? String(order.fundAmount)
+        : "",
     condition: order.approval?.condition ?? "收件收据放款",
     note: order.approval?.note ?? "",
   };
@@ -94,7 +110,10 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const registered = order.approvalResult === "approved";
   const rejectedBefore = order.approvalResult === "rejected";
   const canRegister = canPerform(order, "register_approval") && !registered;
-  const amountValue = form.passed ? Number(form.amount) : 0;
+  const isCombo = order.loanMethod === "组合贷";
+  const commercialValue = Number(form.commercialAmount) || 0;
+  const fundValue = Number(form.fundAmount) || 0;
+  const amountValue = form.passed ? (isCombo ? commercialValue + fundValue : Number(form.amount)) : 0;
   const diff = amountValue - order.amount;
   const diffPercent = order.amount > 0 ? (diff / order.amount) * 100 : 0;
   const approvedTotal = form.passed ? amountValue : 0;
@@ -116,14 +135,30 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
     else if (form.date > todayISO()) next.date = "审批日期不得晚于今天";
     else if (orderSignDate && form.date < orderSignDate) next.date = "审批日期不得早于签单日期";
     if (form.passed && !form.bank) next.bank = "请填写再次确认银行";
-    if (form.passed && (!form.amount || Number(form.amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
-    if (form.passed && Number(form.amount) > contractAmount) next.amount = "审批金额不得超过合同价";
+    if (form.passed && isCombo) {
+      if (commercialValue <= 0) next.commercialAmount = "商贷审批金额必须大于 0";
+      if (fundValue <= 0) next.fundAmount = "公积金审批金额必须大于 0";
+      if (amountValue > contractAmount) next.commercialAmount = "商贷与公积金合计不得超过合同价";
+    } else {
+      if (form.passed && (!form.amount || Number(form.amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
+      if (form.passed && Number(form.amount) > contractAmount) next.amount = "审批金额不得超过合同价";
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) {
       window.setTimeout(
         () =>
           document
-            .getElementById(next.amount ? "approval-amount" : next.date ? "approval-date" : "approval-bank")
+            .getElementById(
+              next.commercialAmount
+                ? "approval-commercial"
+                : next.fundAmount
+                  ? "approval-fund"
+                  : next.amount
+                    ? "approval-amount"
+                    : next.date
+                      ? "approval-date"
+                      : "approval-bank",
+            )
             ?.focus(),
         0,
       );
@@ -140,6 +175,8 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
       approval_bank_name: form.passed ? form.bank : null,
       approval_bank_short: form.passed ? (orderBankShort ?? form.bank) : null,
       approval_amount: form.passed ? toYuan(amountValue) : null,
+      approval_commercial_amount: form.passed && isCombo ? toYuan(commercialValue) : null,
+      approval_fund_amount: form.passed && isCombo ? toYuan(fundValue) : null,
       disbursement_condition: form.passed ? form.condition : null,
       approval_note: form.note || null,
     };
@@ -356,27 +393,66 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
               <SectionTitle index={3} title="实际审批金额" hint="与申请金额对比 · 万元" />
               <div className={cn("grid gap-4", form.passed ? "sm:grid-cols-[minmax(0,1fr)_280px]" : "")}>
                 <div>
-                  <div className="flex items-stretch">
-                    <Input
-                      id="approval-amount"
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={form.passed ? form.amount : "0"}
-                      disabled={!canRegister || !form.passed}
-                      onChange={(event) => {
-                        patch({ amount: event.target.value });
-                        setErrors((current) => ({ ...current, amount: undefined }));
-                      }}
-                      aria-label="实际审批金额（万元）"
-                      className="h-12 rounded-r-none text-[20px] font-semibold"
-                      aria-invalid={Boolean(errors.amount)}
-                    />
-                    <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[12px] font-medium text-muted-foreground">
-                      万
-                    </span>
-                  </div>
+                  {isCombo ? (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field label="商贷审批金额（万元）" htmlFor="approval-commercial" error={errors.commercialAmount}>
+                        <Input
+                          id="approval-commercial"
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={form.passed ? form.commercialAmount : "0"}
+                          disabled={!canRegister || !form.passed}
+                          onChange={(event) => {
+                            patch({ commercialAmount: event.target.value });
+                            setErrors((current) => ({ ...current, commercialAmount: undefined }));
+                          }}
+                          aria-invalid={Boolean(errors.commercialAmount)}
+                        />
+                      </Field>
+                      <Field label="公积金审批金额（万元）" htmlFor="approval-fund" error={errors.fundAmount}>
+                        <Input
+                          id="approval-fund"
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={form.passed ? form.fundAmount : "0"}
+                          disabled={!canRegister || !form.passed}
+                          onChange={(event) => {
+                            patch({ fundAmount: event.target.value });
+                            setErrors((current) => ({ ...current, fundAmount: undefined }));
+                          }}
+                          aria-invalid={Boolean(errors.fundAmount)}
+                        />
+                      </Field>
+                      <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                        合计 {formatWan(amountValue)} 万，审批总额自动生成
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-stretch">
+                      <Input
+                        id="approval-amount"
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={form.passed ? form.amount : "0"}
+                        disabled={!canRegister || !form.passed}
+                        onChange={(event) => {
+                          patch({ amount: event.target.value });
+                          setErrors((current) => ({ ...current, amount: undefined }));
+                        }}
+                        aria-label="实际审批金额（万元）"
+                        className="h-12 rounded-r-none text-[20px] font-semibold"
+                        aria-invalid={Boolean(errors.amount)}
+                      />
+                      <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[12px] font-medium text-muted-foreground">
+                        万
+                      </span>
+                    </div>
+                  )}
                   {errors.amount ? <p className="mt-1 text-[11px] text-destructive">{errors.amount}</p> : null}
+                  {!isCombo ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span className="text-[9px] text-muted-foreground">快捷：</span>
                     {quickAmounts.map((item) => (
@@ -396,6 +472,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                       </button>
                     ))}
                   </div>
+                  ) : null}
                 </div>
                 <div className="grid grid-cols-3 gap-2 rounded-[8px] bg-[#fbf9f7] p-3">
                   <Compare label="申请金额" value={formatWan(order.amount)} tone="muted" />

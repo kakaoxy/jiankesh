@@ -486,18 +486,28 @@ def register_approval(
             status_code=422,
             field_errors={"approval_date": "审批日期不能早于签单日期"},
         )
-    if (
-        payload.approval_result == "approved"
-        and order.contract_amount is not None
-        and payload.approval_amount is not None
-        and payload.approval_amount > order.contract_amount
-    ):
-        raise AppError(
-            "审批金额不能大于合同价",
-            code=42241,
-            status_code=422,
-            field_errors={"approval_amount": "审批金额不能大于合同价"},
+    approval_amount = payload.approval_amount
+    approval_commercial = None
+    approval_fund = None
+    if payload.approval_result == "approved":
+        approval_amount, approval_commercial, approval_fund = resolve_loan_split(
+            order.loan_method,
+            payload.approval_amount,
+            payload.approval_commercial_amount,
+            payload.approval_fund_amount,
+            require_combo_split=order.loan_method == "组合贷",
         )
+        if (
+            order.contract_amount is not None
+            and approval_amount is not None
+            and approval_amount > order.contract_amount
+        ):
+            raise AppError(
+                "审批金额不能大于合同价",
+                code=42241,
+                status_code=422,
+                field_errors={"approval_amount": "审批金额不能大于合同价"},
+            )
 
     before = order_snapshot(order)
     order.approval_date = payload.approval_date
@@ -505,7 +515,9 @@ def register_approval(
     order.approval_bank_branch_id = payload.approval_bank_branch_id
     order.approval_bank_name = payload.approval_bank_name
     order.approval_bank_short = payload.approval_bank_short
-    order.approval_amount = payload.approval_amount
+    order.approval_amount = approval_amount
+    order.approval_commercial_amount = approval_commercial
+    order.approval_fund_amount = approval_fund
     order.disbursement_condition = payload.disbursement_condition
     order.approval_note = payload.approval_note
     order.business_confirm = "pending"
@@ -650,9 +662,17 @@ def register_disbursement(
             status_code=422,
             field_errors={"disbursement_date": "放款日期不能早于审批通过日期"},
         )
+    disbursement_amount, disbursement_commercial, disbursement_fund = resolve_loan_split(
+        order.loan_method,
+        payload.disbursement_amount,
+        payload.disbursement_commercial_amount,
+        payload.disbursement_fund_amount,
+        require_combo_split=order.loan_method == "组合贷",
+    )
+    assert disbursement_amount is not None
     if (
         order.approval_amount is not None
-        and payload.disbursement_amount != order.approval_amount
+        and disbursement_amount != order.approval_amount
         and not (payload.disbursement_note or "").strip()
     ):
         raise AppError(
@@ -666,7 +686,9 @@ def register_disbursement(
     before = {**order_snapshot(order), "finance_status": finance.status}
     order.stage = "disbursed"
     order.disbursement_date = payload.disbursement_date
-    order.disbursement_amount = payload.disbursement_amount
+    order.disbursement_amount = disbursement_amount
+    order.disbursement_commercial_amount = disbursement_commercial
+    order.disbursement_fund_amount = disbursement_fund
     order.disbursement_note = payload.disbursement_note
     order.disbursed_at = now
     order.updated_by = current.id
@@ -680,7 +702,7 @@ def register_disbursement(
         order,
         "disbursed",
         "放款登记",
-        description=f"放款金额 {payload.disbursement_amount} 元",
+        description=f"放款金额 {disbursement_amount} 元",
         actor=current,
     )
     record_order_audit(
@@ -694,7 +716,7 @@ def register_disbursement(
         after={
             **order_snapshot(order),
             "finance_status": finance.status,
-            "disbursement_amount": str(payload.disbursement_amount),
+            "disbursement_amount": str(disbursement_amount),
         },
     )
     db.commit()

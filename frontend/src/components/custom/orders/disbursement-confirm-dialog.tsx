@@ -26,10 +26,22 @@ export function DisbursementConfirmDialog({
   const { toast } = useToast();
   const [date, setDate] = useState(todayISO());
   const [checked, setChecked] = useState(false);
+  const [commercial, setCommercial] = useState(
+    order?.approvalCommercialAmount ? String(order.approvalCommercialAmount) : "",
+  );
+  const [fund, setFund] = useState(
+    order?.approvalFundAmount ? String(order.approvalFundAmount) : "",
+  );
   const { submitting, run } = useSubmission();
   const approved = order ? (order.approvedAmount ?? order.approval?.amount ?? 0) : 0;
   const approvalDate = order?.approval?.date ?? "";
   const invalidDate = !date || date > todayISO() || Boolean(approvalDate && date < approvalDate);
+  const isCombo = order?.loanMethod === "组合贷";
+  const commercialValue = Number(commercial) || 0;
+  const fundValue = Number(fund) || 0;
+  const amountValue = isCombo ? commercialValue + fundValue : approved;
+  const comboInvalid =
+    isCombo && (commercialValue <= 0 || fundValue <= 0 || Math.abs(amountValue - approved) > 0.009);
 
   async function submit() {
     if (!order || !order.id || submitting) return;
@@ -42,10 +54,12 @@ export function DisbursementConfirmDialog({
       toast({ title: "缺少批复金额", description: "请先在登记审批中补充批复金额。", variant: "error" });
       return;
     }
-    if (!checked) return;
+    if (!checked || comboInvalid) return;
     const payload: ApiOrderDisbursement = {
       disbursement_date: date,
-      disbursement_amount: toYuan(approved),
+      disbursement_amount: toYuan(amountValue),
+      disbursement_commercial_amount: isCombo ? toYuan(commercialValue) : null,
+      disbursement_fund_amount: isCombo ? toYuan(fundValue) : null,
       disbursement_note: null,
     };
     const result = await run(() => disbursementRequest(orderId, payload));
@@ -75,7 +89,10 @@ export function DisbursementConfirmDialog({
           <ActionButton variant="secondary" onClick={() => onOpenChange(false)} disabled={submitting}>
             返回
           </ActionButton>
-          <ActionButton onClick={() => void submit()} disabled={submitting || !checked || invalidDate || approved <= 0}>
+          <ActionButton
+            onClick={() => void submit()}
+            disabled={submitting || !checked || invalidDate || approved <= 0 || comboInvalid}
+          >
             {submitting ? "提交中…" : "确认放款"}
           </ActionButton>
         </>
@@ -100,6 +117,37 @@ export function DisbursementConfirmDialog({
               <span className="font-semibold text-foreground">{formatWan(approved)} 万</span>
             </p>
           </div>
+          {isCombo ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="商贷放款金额（万元）" htmlFor="list-commercial" required>
+                <Input
+                  id="list-commercial"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={commercial}
+                  placeholder={order.approvalCommercialAmount ? String(order.approvalCommercialAmount) : "0"}
+                  onChange={(event) => setCommercial(event.target.value)}
+                  aria-invalid={commercialValue <= 0}
+                />
+              </Field>
+              <Field label="公积金放款金额（万元）" htmlFor="list-fund" required>
+                <Input
+                  id="list-fund"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={fund}
+                  placeholder={order.approvalFundAmount ? String(order.approvalFundAmount) : "0"}
+                  onChange={(event) => setFund(event.target.value)}
+                  aria-invalid={fundValue <= 0}
+                />
+              </Field>
+              <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                合计 {formatWan(amountValue)} 万，需与批复金额 {formatWan(approved)} 万一致
+              </p>
+            </div>
+          ) : null}
           <Field label="放款日期" htmlFor="list-disbursement-date" required>
             <Input
               id="list-disbursement-date"

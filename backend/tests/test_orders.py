@@ -898,6 +898,59 @@ def test_sign_confirm_accepts_negative_cost(client, order_env):
     assert finance.other_cost == Decimal("-5000.00")
 
 
+def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            loan_method="组合贷",
+            loan_amount="2500000.00",
+            commercial_loan_amount="1800000.00",
+            fund_loan_amount="700000.00",
+        ),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(
+            approval_amount="2500000.00",
+            approval_commercial_amount="1800000.00",
+            approval_fund_amount="700000.00",
+        ),
+        headers=ORIGIN,
+    )
+    assert approved.status_code == 200, approved.text
+    approved_data = approved.json()
+    assert approved_data["approval_amount"] == "2500000.00"
+    assert approved_data["approval_commercial_amount"] == "1800000.00"
+    assert approved_data["approval_fund_amount"] == "700000.00"
+
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2500000.00",
+            "disbursement_commercial_amount": "1800000.00",
+            "disbursement_fund_amount": "700000.00",
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    disbursed_data = disbursed.json()
+    assert disbursed_data["disbursement_amount"] == "2500000.00"
+    assert disbursed_data["disbursement_commercial_amount"] == "1800000.00"
+    assert disbursed_data["disbursement_fund_amount"] == "700000.00"
+
+
 def test_sign_confirm_combo_requires_split(client, order_env):
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)

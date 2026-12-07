@@ -2354,6 +2354,10 @@ export interface components {
             disbursement_date: string;
             /** Disbursement Amount */
             disbursement_amount: number | string;
+            /** Disbursement Commercial Amount */
+            disbursement_commercial_amount?: number | string | null;
+            /** Disbursement Fund Amount */
+            disbursement_fund_amount?: number | string | null;
             /** Disbursement Note */
             disbursement_note?: string | null;
         };

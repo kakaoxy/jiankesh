@@ -30,7 +30,9 @@ import { useSubmission } from "@/lib/orders/use-submission";
 import type { Order } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
-type FieldErrors = Partial<Record<"date" | "amount" | "checklist" | "note", string>>;
+type FieldErrors = Partial<
+  Record<"date" | "amount" | "commercialAmount" | "fundAmount" | "checklist" | "note", string>
+>;
 
 const DISBURSED_SLOTS = ATTACHMENT_CATEGORIES.disbursed.map((category) => ({
   stage: "disbursed" as const,
@@ -40,6 +42,8 @@ const DISBURSED_SLOTS = ATTACHMENT_CATEGORIES.disbursed.map((category) => ({
 type FormState = {
   date: string;
   amount: string;
+  commercialAmount: string;
+  fundAmount: string;
   note: string;
   checklist: [boolean, boolean, boolean];
 };
@@ -47,6 +51,8 @@ type FormState = {
 const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
   disbursement_date: "date",
   disbursement_amount: "amount",
+  disbursement_commercial_amount: "commercialAmount",
+  disbursement_fund_amount: "fundAmount",
   disbursement_note: "note",
 };
 
@@ -55,6 +61,20 @@ function initialForm(order: Order): FormState {
   return {
     date: order.disbursement?.date ?? todayISO(),
     amount: String(order.disbursement?.amount ?? approved),
+    commercialAmount: order.disbursementCommercialAmount
+      ? String(order.disbursementCommercialAmount)
+      : order.approvalCommercialAmount
+        ? String(order.approvalCommercialAmount)
+        : order.commercialAmount
+          ? String(order.commercialAmount)
+          : "",
+    fundAmount: order.disbursementFundAmount
+      ? String(order.disbursementFundAmount)
+      : order.approvalFundAmount
+        ? String(order.approvalFundAmount)
+        : order.fundAmount
+          ? String(order.fundAmount)
+          : "",
     note: order.disbursement?.note ?? "",
     checklist: order.disbursement?.checklist ?? [false, false, false],
   };
@@ -113,7 +133,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const patch = (next: Partial<FormState>) =>
     setDraft({ key: order.key, form: { ...form, ...next } });
 
-  const amountValue = Number(form.amount) || 0;
+  const isCombo = order.loanMethod === "组合贷";
+  const commercialValue = Number(form.commercialAmount) || 0;
+  const fundValue = Number(form.fundAmount) || 0;
+  const amountValue = isCombo ? commercialValue + fundValue : Number(form.amount) || 0;
   const diff = amountValue - approved;
   const mismatch = amountValue > 0 && Math.abs(diff) > 0.009;
 
@@ -122,8 +145,15 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     if (!form.date) next.date = "请选择放款日期";
     else if (form.date > todayISO()) next.date = "放款日期不得晚于今天";
     else if (approvalDate && form.date < approvalDate) next.date = "放款日期不得早于审批通过日期";
-    if (!form.amount || amountValue <= 0) next.amount = "放款金额必须大于 0";
-    else if (mismatch) next.amount = "放款金额需与批复金额一致";
+    if (isCombo) {
+      if (commercialValue <= 0) next.commercialAmount = "商贷放款金额必须大于 0";
+      if (fundValue <= 0) next.fundAmount = "公积金放款金额必须大于 0";
+      if (mismatch) next.commercialAmount = "商贷与公积金合计需与批复金额一致";
+    } else if (!form.amount || amountValue <= 0) {
+      next.amount = "放款金额必须大于 0";
+    } else if (mismatch) {
+      next.amount = "放款金额需与批复金额一致";
+    }
     if (!mismatch && !form.checklist[2]) next.checklist = "请勾选“放款金额与批复金额一致”后再提交";
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -134,6 +164,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     const payload: ApiOrderDisbursement = {
       disbursement_date: form.date,
       disbursement_amount: toYuan(amountValue),
+      disbursement_commercial_amount: isCombo ? toYuan(commercialValue) : null,
+      disbursement_fund_amount: isCombo ? toYuan(fundValue) : null,
       disbursement_note: form.note || null,
     };
     const result = await run(() =>
@@ -297,26 +329,72 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 <p className="mb-1.5 text-[11px] font-medium text-foreground">
                   实际放款金额 <span className="text-primary-text">*</span>
                 </p>
-                <div className="flex items-stretch">
-                  <Input
-                    id="disbursement-amount"
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={form.amount}
-                    disabled={locked}
-                    onChange={(event) => {
-                      patch({ amount: event.target.value });
-                      setErrors((current) => ({ ...current, amount: undefined, note: undefined }));
-                    }}
-                    aria-label="实际放款金额（万元）"
-                    aria-invalid={Boolean(errors.amount)}
-                    className="h-12 rounded-r-none text-[20px] font-semibold"
-                  />
-                  <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[12px] font-medium text-muted-foreground">
-                    万
-                  </span>
-                </div>
+                {isCombo ? (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="商贷放款金额（万元）" htmlFor="disbursement-commercial" error={errors.commercialAmount}>
+                      <Input
+                        id="disbursement-commercial"
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={form.commercialAmount}
+                        disabled={locked}
+                        onChange={(event) => {
+                          patch({ commercialAmount: event.target.value });
+                          setErrors((current) => ({
+                            ...current,
+                            commercialAmount: undefined,
+                            note: undefined,
+                          }));
+                        }}
+                        aria-invalid={Boolean(errors.commercialAmount)}
+                      />
+                    </Field>
+                    <Field label="公积金放款金额（万元）" htmlFor="disbursement-fund" error={errors.fundAmount}>
+                      <Input
+                        id="disbursement-fund"
+                        type="number"
+                        min={0}
+                        step={1}
+                        value={form.fundAmount}
+                        disabled={locked}
+                        onChange={(event) => {
+                          patch({ fundAmount: event.target.value });
+                          setErrors((current) => ({
+                            ...current,
+                            fundAmount: undefined,
+                            note: undefined,
+                          }));
+                        }}
+                        aria-invalid={Boolean(errors.fundAmount)}
+                      />
+                    </Field>
+                    <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                      合计 {formatWan(amountValue)} 万，放款总额自动生成
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-stretch">
+                    <Input
+                      id="disbursement-amount"
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={form.amount}
+                      disabled={locked}
+                      onChange={(event) => {
+                        patch({ amount: event.target.value });
+                        setErrors((current) => ({ ...current, amount: undefined, note: undefined }));
+                      }}
+                      aria-label="实际放款金额（万元）"
+                      aria-invalid={Boolean(errors.amount)}
+                      className="h-12 rounded-r-none text-[20px] font-semibold"
+                    />
+                    <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[12px] font-medium text-muted-foreground">
+                      万
+                    </span>
+                  </div>
+                )}
                 {errors.amount ? <p className="mt-1 text-[11px] text-destructive">{errors.amount}</p> : null}
                 <div className="mt-2 rounded-[8px] bg-[#fbf9f7] px-3 py-2.5">
                   <InfoGrid

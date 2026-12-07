@@ -286,6 +286,10 @@ class OrderDisbursement(OrderRequest):
 
     disbursement_date: date
     disbursement_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    disbursement_commercial_amount: Decimal | None = Field(
+        None, ge=0, max_digits=14, decimal_places=2
+    )
+    disbursement_fund_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     disbursement_note: str | None = Field(None, max_length=200)
 
 
