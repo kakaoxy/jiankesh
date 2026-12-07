@@ -92,3 +92,11 @@
 - `docs/Base/` 为深读区，索引见 `docs/Base/项目基础信息.md`；`docs/To-do/` 只放当前需求；`docs/Done/` 只归档不读。
 - 新增文档必须入索引；引用业务规则用文档链接，引用技术规则用 `C#`/`FE-xx`/`BE-xx`/`MP-xx`，禁止按"第 X 节"引用。
 - 本文件控制在 110 行以内：新增一条必须删除等量冗余；废止 ID 永不复用。
+
+## 8. 校验一致性（新增/改校验必读）
+
+- **单一来源**：必填/长度/枚举/日期边界以 `docs/Base/字段清单-*.md` 为准；Zod、Pydantic、Service 三层同值，禁止各写一套。
+- **错误契约**：422 必须返回 `code`、中文 `message`、`fieldErrors`（及 `detail`）；前端字段错误优先读 `fieldErrors`，禁止把校验失败提示成“网络异常”。
+- **日期/金额**：业务日统一 `today_shanghai()`（前端固定 Asia/Shanghai）；金额 Decimal/分，禁止 `date.today()`、整数四舍五入。
+- **搜索/URL**：搜索框 `maxLength` 与后端 `max_length` 同值；URL 枚举/日期非法必须丢弃或提示，禁止透传后整页 422。
+- **同步验证**：改校验必须同批更新 Zod + Pydantic + Service + 测试；只改一端视为未完成。
