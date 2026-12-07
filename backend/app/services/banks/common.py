@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -83,14 +83,29 @@ def normalize_phone(raw: str) -> str:
         area_length = 3 if digits.startswith(("010", "02")) else 4
         parts = [digits[:area_length], digits[area_length:]]
     if len(parts) not in (2, 3):
-        raise AppError(ERR_PHONE_INVALID, code=42215, status_code=422)
+        raise AppError(
+            ERR_PHONE_INVALID,
+            code=42215,
+            status_code=422,
+            field_errors={"phone": ERR_PHONE_INVALID},
+        )
 
     area, number = parts[0], parts[1]
     extension = parts[2] if len(parts) == 3 else ""
     if not _AREA_RE.fullmatch(area) or not _NUMBER_RE.fullmatch(number):
-        raise AppError(ERR_PHONE_INVALID, code=42215, status_code=422)
+        raise AppError(
+            ERR_PHONE_INVALID,
+            code=42215,
+            status_code=422,
+            field_errors={"phone": ERR_PHONE_INVALID},
+        )
     if extension and not _EXT_RE.fullmatch(extension):
-        raise AppError(ERR_PHONE_INVALID, code=42215, status_code=422)
+        raise AppError(
+            ERR_PHONE_INVALID,
+            code=42215,
+            status_code=422,
+            field_errors={"phone": ERR_PHONE_INVALID},
+        )
     return f"{area}-{number}" + (f"-{extension}" if extension else "")
 
 
@@ -99,28 +114,43 @@ def validate_rates(*rates: Decimal | None) -> None:
         if rate is None:
             continue
         if not rate.is_finite() or rate <= 0 or rate > RATE_MAX:
-            raise AppError(ERR_POLICY_RATE, code=42214, status_code=422)
+            raise AppError(
+                ERR_POLICY_RATE,
+                code=42214,
+                status_code=422,
+                field_errors={"rates": ERR_POLICY_RATE},
+            )
         exponent = rate.normalize().as_tuple().exponent
         if not isinstance(exponent, int) or exponent < -1:
-            raise AppError(ERR_POLICY_RATE, code=42214, status_code=422)
+            raise AppError(
+                ERR_POLICY_RATE,
+                code=42214,
+                status_code=422,
+                field_errors={"rates": ERR_POLICY_RATE},
+            )
 
 
 def _validate_policy_value(label: str, mode: str | None, value: Decimal | None) -> None:
     """阶段/特别政策：方式与数值必须同进同退，按方式校验数值范围。"""
+    field = "stage_value" if label.startswith("阶段") else "special_value"
+
+    def fail(message: str) -> None:
+        raise AppError(message, code=42213, status_code=422, field_errors={field: message})
+
     if mode is None and value is None:
         return
     if mode is None or value is None:
-        raise AppError(f"{label}需同时填写方式与数值", code=42213, status_code=422)
+        fail(f"{label}需同时填写方式与数值")
     if not value.is_finite() or value <= 0:
-        raise AppError(f"{label}数值需大于 0", code=42213, status_code=422)
+        fail(f"{label}数值需大于 0")
     exponent = value.normalize().as_tuple().exponent
     decimals = 1 if mode == "ratio" else 2
     if not isinstance(exponent, int) or exponent < -decimals:
-        raise AppError(f"{label}最多 {decimals} 位小数", code=42213, status_code=422)
+        fail(f"{label}最多 {decimals} 位小数")
     if mode == "ratio" and value > RATE_MAX:
-        raise AppError(f"{label}比例需在 0–30‰ 之间", code=42213, status_code=422)
+        fail(f"{label}比例需在 0–30‰ 之间")
     if mode == "amount" and value > POLICY_AMOUNT_MAX:
-        raise AppError(f"{label}金额需在 0–10 亿元之间", code=42213, status_code=422)
+        fail(f"{label}金额需在 0–10 亿元之间")
 
 
 def validate_policy_terms(
@@ -141,16 +171,28 @@ def validate_policy_terms(
         and stage_mode is None
         and special_mode is None
     ):
-        raise AppError(ERR_POLICY_EMPTY, code=42213, status_code=422)
+        raise AppError(
+            ERR_POLICY_EMPTY, code=42213, status_code=422, field_errors={"rates": ERR_POLICY_EMPTY}
+        )
     validate_rates(*flat_rates)
 
 
 def validate_min_amount(amount: Decimal) -> None:
     if not amount.is_finite() or amount < 0 or amount > AMOUNT_MAX:
-        raise AppError(ERR_AMOUNT_INVALID, code=42222, status_code=422)
+        raise AppError(
+            ERR_AMOUNT_INVALID,
+            code=42222,
+            status_code=422,
+            field_errors={"min_amount": ERR_AMOUNT_INVALID},
+        )
     exponent = amount.normalize().as_tuple().exponent
     if not isinstance(exponent, int) or exponent < -2:
-        raise AppError(ERR_AMOUNT_INVALID, code=42222, status_code=422)
+        raise AppError(
+            ERR_AMOUNT_INVALID,
+            code=42222,
+            status_code=422,
+            field_errors={"min_amount": ERR_AMOUNT_INVALID},
+        )
 
 
 def validate_rate_tiers(
@@ -160,7 +202,12 @@ def validate_rate_tiers(
     if not tiers:
         return []
     if len(tiers) > MAX_RATE_TIERS or any(rate is not None for rate in flat_rates):
-        raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
+        raise AppError(
+            ERR_POLICY_TIER_MODE,
+            code=42220,
+            status_code=422,
+            field_errors={"tiers": ERR_POLICY_TIER_MODE},
+        )
     ordered = sorted(tiers, key=lambda tier: tier.min_amount)
     previous: Decimal | None = None
     for tier in ordered:
@@ -173,7 +220,12 @@ def validate_rate_tiers(
             and tier.company_pri_rate is None
             and tier.company_sub_rate is None
         ):
-            raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
+            raise AppError(
+                ERR_POLICY_TIER_MODE,
+                code=42220,
+                status_code=422,
+                field_errors={"tiers": ERR_POLICY_TIER_MODE},
+            )
         validate_rates(
             tier.pub_rate,
             tier.pri_rate,
@@ -183,7 +235,12 @@ def validate_rate_tiers(
             tier.company_sub_rate,
         )
         if previous is not None and tier.min_amount <= previous:
-            raise AppError(ERR_POLICY_TIER_MODE, code=42220, status_code=422)
+            raise AppError(
+                ERR_POLICY_TIER_MODE,
+                code=42220,
+                status_code=422,
+                field_errors={"tiers": ERR_POLICY_TIER_MODE},
+            )
         previous = tier.min_amount
     return ordered
 
@@ -295,12 +352,23 @@ def policy_summary(
     )
 
 
-def current_policy(db: Session, branch_id: int) -> BankPolicyVersion | None:
+def current_policy(
+    db: Session, branch_id: int, on_date: date | None = None
+) -> BankPolicyVersion | None:
+    """取指定日期实际生效的版本；未来版本 is_current=True 但不算现行。"""
+    day = on_date or today_shanghai()
     return db.scalar(
-        select(BankPolicyVersion).where(
+        select(BankPolicyVersion)
+        .where(
             BankPolicyVersion.branch_id == branch_id,
-            BankPolicyVersion.is_current.is_(True),
+            BankPolicyVersion.effective_from <= day,
+            or_(
+                BankPolicyVersion.effective_to.is_(None),
+                BankPolicyVersion.effective_to >= day,
+            ),
         )
+        .order_by(BankPolicyVersion.effective_from.desc())
+        .limit(1)
     )
 
 

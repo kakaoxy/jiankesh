@@ -71,7 +71,12 @@ def create_bank(
     db: Session, current: CurrentUser, payload: BankCreate, request: Request | None = None
 ) -> BankResponse:
     if _short_name_taken(db, payload.short_name):
-        raise AppError("银行简称已存在", code=40920, status_code=409)
+        raise AppError(
+            "银行简称已存在",
+            code=40920,
+            status_code=409,
+            field_errors={"short_name": "银行简称已存在"},
+        )
     bank = Bank(
         name=payload.name,
         short_name=payload.short_name,
@@ -85,7 +90,12 @@ def create_bank(
         db.flush()
     except IntegrityError:
         db.rollback()
-        raise AppError("银行简称已存在", code=40920, status_code=409) from None
+        raise AppError(
+            "银行简称已存在",
+            code=40920,
+            status_code=409,
+            field_errors={"short_name": "银行简称已存在"},
+        ) from None
     record_audit(
         db,
         request,
@@ -102,7 +112,12 @@ def create_bank(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError("银行简称已存在", code=40920, status_code=409) from None
+        raise AppError(
+            "银行简称已存在",
+            code=40920,
+            status_code=409,
+            field_errors={"short_name": "银行简称已存在"},
+        ) from None
     db.refresh(bank)
     return build_bank_response(db, bank)
 
@@ -125,7 +140,12 @@ def update_bank(
         and short_name != bank.short_name
         and _short_name_taken(db, short_name)
     ):
-        raise AppError("银行简称已存在", code=40920, status_code=409)
+        raise AppError(
+            "银行简称已存在",
+            code=40920,
+            status_code=409,
+            field_errors={"short_name": "银行简称已存在"},
+        )
     before = _bank_snapshot(bank)
     for field, value in updates.items():
         setattr(bank, field, value)
@@ -149,7 +169,12 @@ def update_bank(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError("银行简称已存在", code=40920, status_code=409) from None
+        raise AppError(
+            "银行简称已存在",
+            code=40920,
+            status_code=409,
+            field_errors={"short_name": "银行简称已存在"},
+        ) from None
     db.refresh(bank)
     return build_bank_response(db, bank)
 
@@ -159,7 +184,12 @@ def create_branch(
 ) -> BranchDetailResponse:
     bank = bank_or_404(db, payload.bank_id)
     if _branch_name_taken(db, bank.id, payload.name):
-        raise AppError(ERR_BRANCH_DUPLICATE, code=40921, status_code=409)
+        raise AppError(
+            ERR_BRANCH_DUPLICATE,
+            code=40921,
+            status_code=409,
+            field_errors={"name": ERR_BRANCH_DUPLICATE},
+        )
     phone = normalize_phone(payload.phone)
     max_sort = (
         db.scalar(select(func.max(BankBranch.sort_order)).where(BankBranch.bank_id == bank.id)) or 0
@@ -188,7 +218,12 @@ def create_branch(
         db.flush()
     except IntegrityError:
         db.rollback()
-        raise AppError(ERR_BRANCH_DUPLICATE, code=40921, status_code=409) from None
+        raise AppError(
+            ERR_BRANCH_DUPLICATE,
+            code=40921,
+            status_code=409,
+            field_errors={"name": ERR_BRANCH_DUPLICATE},
+        ) from None
     record_audit(
         db,
         request,
@@ -205,7 +240,12 @@ def create_branch(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError(ERR_BRANCH_DUPLICATE, code=40921, status_code=409) from None
+        raise AppError(
+            ERR_BRANCH_DUPLICATE,
+            code=40921,
+            status_code=409,
+            field_errors={"name": ERR_BRANCH_DUPLICATE},
+        ) from None
     db.refresh(branch)
     return get_branch(db, branch.id)
 
@@ -228,12 +268,22 @@ def update_branch(
         and name != branch.name
         and _branch_name_taken(db, branch.bank_id, name, branch.id)
     ):
-        raise AppError(ERR_BRANCH_DUPLICATE, code=40921, status_code=409)
+        raise AppError(
+            ERR_BRANCH_DUPLICATE,
+            code=40921,
+            status_code=409,
+            field_errors={"name": ERR_BRANCH_DUPLICATE},
+        )
     before = _branch_snapshot(branch)
     if "phone" in updates:
         phone = updates.pop("phone")
         if not phone:
-            raise AppError("请输入有效的联系电话", code=42215, status_code=422)
+            raise AppError(
+                "请输入有效的联系电话",
+                code=42215,
+                status_code=422,
+                field_errors={"phone": "请输入有效的联系电话"},
+            )
         normalized = normalize_phone(phone)
         if normalized != branch.phone:
             updates["phone"] = normalized
@@ -260,6 +310,11 @@ def update_branch(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError(ERR_BRANCH_DUPLICATE, code=40921, status_code=409) from None
+        raise AppError(
+            ERR_BRANCH_DUPLICATE,
+            code=40921,
+            status_code=409,
+            field_errors={"name": ERR_BRANCH_DUPLICATE},
+        ) from None
     db.refresh(branch)
     return get_branch(db, branch.id)

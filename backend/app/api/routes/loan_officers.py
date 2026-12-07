@@ -48,8 +48,15 @@ def list_officers(
 
 
 @router.get("/loan-officers/stats", response_model=LoanOfficerStats, dependencies=VIEW)
-def get_officer_stats(db: DbDep, branch_id: int | None = None) -> LoanOfficerStats:
-    return officer_service.officer_stats(db, LoanOfficerFilter(branch_id=branch_id))
+def get_officer_stats(
+    db: DbDep,
+    q: Annotated[str | None, Query(max_length=64)] = None,
+    bank_id: int | None = None,
+    branch_id: int | None = None,
+) -> LoanOfficerStats:
+    return officer_service.officer_stats(
+        db, LoanOfficerFilter(q=q, bank_id=bank_id, branch_id=branch_id)
+    )
 
 
 @router.get("/loan-officers/{officer_id}", response_model=LoanOfficerResponse, dependencies=VIEW)

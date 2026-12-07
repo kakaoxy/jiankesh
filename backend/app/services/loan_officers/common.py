@@ -27,17 +27,42 @@ def ensure_branch_accepts_officer(db: Session, branch_id: int) -> BankBranch:
     # 锁住机构行：并发停用必须等本事务结束，避免 check-then-act 竞态。
     branch = db.scalar(select(BankBranch).where(BankBranch.id == branch_id).with_for_update())
     if branch is None:
-        raise AppError("银行机构不存在", code=42216, status_code=422)
+        raise AppError(
+            "银行机构不存在",
+            code=42216,
+            status_code=422,
+            field_errors={"branch_id": "银行机构不存在"},
+        )
     if branch.status != "active":
-        raise AppError(ERR_BRANCH_DISABLED, code=42216, status_code=422)
+        raise AppError(
+            ERR_BRANCH_DISABLED,
+            code=42216,
+            status_code=422,
+            field_errors={"branch_id": ERR_BRANCH_DISABLED},
+        )
     return branch
 
 
 def validate_leave_date(status: str, leave_date: date | None) -> None:
     if status == "left":
         if leave_date is None:
-            raise AppError("离职时必须填写离职日期", code=42201, status_code=422)
+            raise AppError(
+                "离职时必须填写离职日期",
+                code=42201,
+                status_code=422,
+                field_errors={"leave_date": "离职时必须填写离职日期"},
+            )
         if leave_date > today_shanghai():
-            raise AppError(ERR_LEAVE_FUTURE, code=42217, status_code=422)
+            raise AppError(
+                ERR_LEAVE_FUTURE,
+                code=42217,
+                status_code=422,
+                field_errors={"leave_date": ERR_LEAVE_FUTURE},
+            )
     elif leave_date is not None:
-        raise AppError("在职信贷员离职日期必须为空", code=42201, status_code=422)
+        raise AppError(
+            "在职信贷员离职日期必须为空",
+            code=42201,
+            status_code=422,
+            field_errors={"leave_date": "在职信贷员离职日期必须为空"},
+        )

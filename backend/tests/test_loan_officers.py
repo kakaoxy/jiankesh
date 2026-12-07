@@ -161,14 +161,14 @@ def test_create_officer_phone_and_leave_rules(client: TestClient, bank_env: Sess
         OFFICERS,
         json={
             "branch_id": 2,
-            "name": "在职忽略日期",
+            "name": "在职带日期",
             "phone": "13800138004",
             "status": "active",
             "leave_date": "2026-01-01",
         },
     )
-    assert response.status_code == 201
-    assert response.json()["leave_date"] is None
+    assert response.status_code == 422
+    assert response.json()["code"] == 42217
 
 
 def test_create_officer_on_missing_branch_uses_42216(client: TestClient, bank_env: Session) -> None:
@@ -227,6 +227,10 @@ def test_update_officer_leave_and_restore(client: TestClient, bank_env: Session)
     assert body["leave_date"] == "2026-11-30"
 
     response = client.patch(f"{OFFICERS}/1", json={"status": "active", "leave_date": "2026-11-30"})
+    assert response.status_code == 422
+    assert response.json()["code"] == 42217
+
+    response = client.patch(f"{OFFICERS}/1", json={"status": "active"})
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "active"

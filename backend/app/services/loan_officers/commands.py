@@ -66,8 +66,20 @@ def create_officer(
     ensure_branch_accepts_officer(db, payload.branch_id)
     phone = normalize_phone(payload.phone)
     if _phone_taken(db, payload.branch_id, phone):
-        raise AppError(ERR_PHONE_DUPLICATE, code=40923, status_code=409)
+        raise AppError(
+            ERR_PHONE_DUPLICATE,
+            code=40923,
+            status_code=409,
+            field_errors={"phone": ERR_PHONE_DUPLICATE},
+        )
     status = payload.status
+    if status == "active" and payload.leave_date is not None:
+        raise AppError(
+            "在职信贷员不能填写离职日期",
+            code=42217,
+            status_code=422,
+            field_errors={"leave_date": "在职信贷员不能填写离职日期"},
+        )
     leave_date = payload.leave_date if status == "left" else None
     validate_leave_date(status, leave_date)
 
@@ -87,7 +99,12 @@ def create_officer(
         db.flush()
     except IntegrityError:
         db.rollback()
-        raise AppError(ERR_PHONE_DUPLICATE, code=40923, status_code=409) from None
+        raise AppError(
+            ERR_PHONE_DUPLICATE,
+            code=40923,
+            status_code=409,
+            field_errors={"phone": ERR_PHONE_DUPLICATE},
+        ) from None
     record_audit(
         db,
         request,
@@ -104,7 +121,12 @@ def create_officer(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError(ERR_PHONE_DUPLICATE, code=40923, status_code=409) from None
+        raise AppError(
+            ERR_PHONE_DUPLICATE,
+            code=40923,
+            status_code=409,
+            field_errors={"phone": ERR_PHONE_DUPLICATE},
+        ) from None
     db.refresh(officer)
     return get_officer(db, officer.id)
 
@@ -130,7 +152,12 @@ def update_officer(
     phone_provided = "phone" in updates
     phone = updates.pop("phone", None)
     if phone_provided and not phone:
-        raise AppError("请输入有效的联系电话", code=42215, status_code=422)
+        raise AppError(
+            "请输入有效的联系电话",
+            code=42215,
+            status_code=422,
+            field_errors={"phone": "请输入有效的联系电话"},
+        )
     normalized_phone = normalize_phone(phone) if phone else None
     candidate_phone = normalized_phone if normalized_phone is not None else officer.phone
     if (phone_provided or branch_changed) and _phone_taken(
@@ -139,13 +166,26 @@ def update_officer(
         candidate_phone,
         officer.id,
     ):
-        raise AppError(ERR_PHONE_DUPLICATE, code=40923, status_code=409)
+        raise AppError(
+            ERR_PHONE_DUPLICATE,
+            code=40923,
+            status_code=409,
+            field_errors={"phone": ERR_PHONE_DUPLICATE},
+        )
 
     requested_status = updates.pop("status", None)
+    leave_date_provided = "leave_date" in updates
     leave_date = updates.pop("leave_date", officer.leave_date)
     status = requested_status or officer.status
-    if requested_status is None and leave_date is not None:
+    if requested_status is None and leave_date_provided and leave_date is not None:
         status = "left"
+    if requested_status == "active" and leave_date_provided and leave_date is not None:
+        raise AppError(
+            "在职信贷员不能填写离职日期",
+            code=42217,
+            status_code=422,
+            field_errors={"leave_date": "在职信贷员不能填写离职日期"},
+        )
     if status == "active":
         leave_date = None
     validate_leave_date(status, leave_date)
@@ -181,6 +221,11 @@ def update_officer(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError(ERR_PHONE_DUPLICATE, code=40923, status_code=409) from None
+        raise AppError(
+            ERR_PHONE_DUPLICATE,
+            code=40923,
+            status_code=409,
+            field_errors={"phone": ERR_PHONE_DUPLICATE},
+        ) from None
     db.refresh(officer)
     return get_officer(db, officer.id)

@@ -137,7 +137,12 @@ def publish_policy(
     branch = branch_or_404(db, branch_id)
     created_on = branch.created_at.astimezone(SHANGHAI).date()
     if payload.effective_from < created_on:
-        raise AppError(ERR_POLICY_BEFORE_BRANCH, code=42212, status_code=422)
+        raise AppError(
+            ERR_POLICY_BEFORE_BRANCH,
+            code=42212,
+            status_code=422,
+            field_errors={"effective_from": ERR_POLICY_BEFORE_BRANCH},
+        )
 
     branch = db.scalar(select(BankBranch).where(BankBranch.id == branch_id).with_for_update())
     if branch is None:
@@ -153,7 +158,12 @@ def publish_policy(
     previous_tiers = _version_tiers(db, previous.id) if previous is not None else []
     before = _policy_snapshot(previous, previous_tiers)
     if previous is not None and payload.effective_from <= previous.effective_from:
-        raise AppError(ERR_POLICY_DATE_ORDER, code=42211, status_code=422)
+        raise AppError(
+            ERR_POLICY_DATE_ORDER,
+            code=42211,
+            status_code=422,
+            field_errors={"effective_from": ERR_POLICY_DATE_ORDER},
+        )
 
     version_no = previous.version_no + 1 if previous else 1
     if previous is not None:

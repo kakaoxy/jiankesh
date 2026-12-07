@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -29,6 +29,7 @@ from app.services.banks.common import (
     current_policy,
     load_rate_tiers,
     policy_summary,
+    today_shanghai,
 )
 
 
@@ -189,10 +190,19 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
     ).all()
     branch_ids = [branch.id for branch, _ in rows]
     counts = _officer_counts(db, branch_ids)
+    today = today_shanghai()
     policies = {
         version.branch_id: version
         for version in db.scalars(
-            select(BankPolicyVersion).where(BankPolicyVersion.is_current.is_(True))
+            select(BankPolicyVersion)
+            .where(
+                BankPolicyVersion.effective_from <= today,
+                or_(
+                    BankPolicyVersion.effective_to.is_(None),
+                    BankPolicyVersion.effective_to >= today,
+                ),
+            )
+            .order_by(BankPolicyVersion.branch_id, BankPolicyVersion.effective_from)
         )
     }
     tiers_by_policy = load_rate_tiers(db, [policy.id for policy in policies.values()])
