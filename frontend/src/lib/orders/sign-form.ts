@@ -94,6 +94,15 @@ export type SignPolicyForm = {
   specialApplied: boolean;
 };
 
+/** 政策面板向签单屏回报的解析状态；amount/label 供侧栏实时返点与政策文案使用。 */
+export type SignPolicyStatus = {
+  ready: boolean;
+  hint: string;
+  amount?: number;
+  label?: string;
+  versionNo?: number;
+};
+
 export const SERVER_FIELDS: Record<string, FieldErrorKey> = {
   sign_date: "date",
   sign_address: "address",

@@ -37,6 +37,7 @@ import {
   type FieldErrors,
   type SignFormState,
   type SignPolicyForm,
+  type SignPolicyStatus,
 } from "@/lib/orders/sign-form";
 import { buildSignConfirmPayload } from "@/lib/orders/sign-payload";
 
@@ -78,11 +79,16 @@ export function SignConfirmScreen({
     stageApplied: false,
     specialApplied: false,
   });
-  const [policyStatus, setPolicyStatus] = useState({ ready: false, hint: "请先读取销售政策" });
+  const [policyStatus, setPolicyStatus] = useState<SignPolicyStatus>({ ready: false, hint: "请先读取销售政策" });
   const initializedKey = useRef<string | null>(null);
 
-  const handlePolicyStatus = useCallback((next: { ready: boolean; hint: string }) => {
+  const handlePolicyStatus = useCallback((next: SignPolicyStatus) => {
     setPolicyStatus(next);
+  }, []);
+
+  const updatePolicy = useCallback((next: Partial<SignPolicyForm>) => {
+    setPolicyForm((current) => ({ ...current, ...next }));
+    setErrors((current) => ({ ...current, policy: undefined }));
   }, []);
 
   const savedOrderNo = order?.orderNo ?? "";
@@ -483,14 +489,10 @@ export function SignConfirmScreen({
 
           <SignConfirmPolicyCostPanel
             key={`${bankBranchId ?? "none"}-${form.signDate}-${policyBaseValue.toFixed(2)}`}
-            order={currentOrder}
             branchId={bankBranchId}
             policyDate={form.signDate}
             policyForm={policyForm}
-            onPolicyChange={(next) => {
-              setPolicyForm((current) => ({ ...current, ...next }));
-              setErrors((current) => ({ ...current, policy: undefined }));
-            }}
+            onPolicyChange={updatePolicy}
             policyError={errors.policy}
             onStatus={handlePolicyStatus}
             form={form}
@@ -517,8 +519,8 @@ export function SignConfirmScreen({
           order={currentOrder}
           orderNo={displayOrderNo}
           financeNo={financeNo}
-          policy={policy}
-          rebate={rebate}
+          policy={policyStatus.label ?? policy}
+          rebate={policyStatus.amount !== undefined ? policyStatus.amount : rebate}
           signDate={form.signDate}
           costIncurred={form.costIncurred}
           costValue={costValue}

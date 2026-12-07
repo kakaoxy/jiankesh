@@ -107,3 +107,35 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
     page.getByRole("heading", { name: "提交签单确认并生成订单编号？", exact: true }),
   ).toHaveCount(0);
 });
+
+/**
+ * 021 回归：只读态「政策与成本」按当前机构 + 签单日期实时展示；
+ * 未填签单日期时按今天预览；切换签单机构后重新匹配并更新政策版本/费率/合计。
+ */
+test("政策与成本随签单机构实时重算", async ({ page }) => {
+  await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
+  await page.goto("/orders/A-1082/sign-confirm");
+
+  const policyHeading = page.getByRole("heading", { name: "政策与成本", exact: true });
+  const missing = page.getByText("订单不存在");
+  await expect(policyHeading.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await policyHeading.count()) === 0) {
+    test.skip(true, "演示库没有 A-1082 订单");
+  }
+
+  // 未选签单日期：按今天预览中信总行当前政策 V5（对私 6‰，100 万基数 → 0.6 万）。
+  await expect(page.getByText("对私 6‰", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("0.6 万", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("V5", { exact: true }).first()).toBeVisible();
+  // 右侧「政策快照」同步显示实时政策与预计返点（100 万 × 6‰ = 6000 元）。
+  await expect(page.getByText("6,000.00 元", { exact: true })).toBeVisible();
+
+  // 切换签单机构到兴业静安：V3 对私 7.5‰ → 0.75 万，切换后无需重新打开政策区块即可看到。
+  await page.getByRole("button", { name: "修改签单机构" }).click();
+  await page.locator("#sign-bank").selectOption("1");
+  await page.getByRole("button", { name: "完成修改签单机构" }).click();
+  await expect(page.getByText("对私 7.5‰", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("0.75 万", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("V3", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("7,500.00 元", { exact: true })).toBeVisible();
+});

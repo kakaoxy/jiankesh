@@ -9,13 +9,11 @@ import { InfoGrid } from "@/components/custom/orders/order-ui";
 import { MoneyField, Segment } from "@/components/custom/orders/order-form-fields";
 import { SignConfirmSection } from "@/components/custom/orders/sign-confirm-section";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
-import { formatMoney, formatRate, formatWan } from "@/lib/orders/presentation";
-import type { FieldErrors, SignFormState, SignPolicyForm } from "@/lib/orders/sign-form";
-import type { Order } from "@/lib/orders/types";
+import { formatMoney, formatRate, formatWan, salesPolicyBreakdown, todayISO } from "@/lib/orders/presentation";
+import type { FieldErrors, SignFormState, SignPolicyForm, SignPolicyStatus } from "@/lib/orders/sign-form";
 import { cn } from "@/lib/utils";
 
 export function SignConfirmPolicyCostPanel({
-  order,
   branchId,
   policyDate,
   policyForm,
@@ -33,13 +31,12 @@ export function SignConfirmPolicyCostPanel({
   patch,
   clearError,
 }: {
-  order: Order;
   branchId: number | null;
   policyDate: string;
   policyForm: SignPolicyForm;
   onPolicyChange: (next: Partial<SignPolicyForm>) => void;
   policyError?: string;
-  onStatus: (status: { ready: boolean; hint: string }) => void;
+  onStatus: (status: SignPolicyStatus) => void;
   form: SignFormState;
   errors: FieldErrors;
   editing: boolean;
@@ -54,15 +51,18 @@ export function SignConfirmPolicyCostPanel({
   const [state, setState] = useState<
     { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
   >({ status: "loading" });
+  // 未填签单日期时按今天预览，避免只读态一片「—」；提交时仍以签单日期锁定政策。
+  const effectivePolicyDate = policyDate || todayISO();
+  const previewing = !policyDate;
 
   useEffect(() => {
-    if (!branchId || !policyDate) {
-      onStatus({ ready: false, hint: "请先选择签单机构与签单日期" });
+    if (!branchId) {
+      onStatus({ ready: false, hint: "请先选择签单机构" });
       return;
     }
     const controller = new AbortController();
     onStatus({ ready: false, hint: "正在读取该机构在签单日期的政策…" });
-    void resolvePolicy(branchId, policyDate, String(Math.round(baseAmountWan * 10000)))
+    void resolvePolicy(branchId, effectivePolicyDate, String(Math.round(baseAmountWan * 10000)))
       .then((data) => {
         if (controller.signal.aborted) return;
         setState({ status: "ready", data });
@@ -81,7 +81,7 @@ export function SignConfirmPolicyCostPanel({
         onStatus({ ready: false, hint: message });
       });
     return () => controller.abort();
-  }, [branchId, policyDate, baseAmountWan, onStatus]);
+  }, [branchId, effectivePolicyDate, baseAmountWan, onStatus]);
 
   const resolved = state.status === "ready" ? state.data : null;
   const matched = resolved?.matched ?? null;
@@ -95,6 +95,25 @@ export function SignConfirmPolicyCostPanel({
   const specialValue = matched?.special_value ? Number(matched.special_value) : null;
   const stageEnabled = stageMode !== null && stageValue !== null;
   const specialEnabled = specialMode !== null && specialValue !== null;
+
+  // 换机构后旧机构的选择可能失效：自动落到可用的一侧并清掉不可用的补贴/阶段/特别选项。
+  useEffect(() => {
+    if (!matched) return;
+    const next: Partial<SignPolicyForm> = {};
+    if (policyForm.side === "pri" && priRate === null && pubRate !== null) {
+      next.side = "pub";
+      next.pubSubsidy = false;
+    } else if (policyForm.side === "pub" && pubRate === null && priRate !== null) {
+      next.side = "pri";
+      next.pubSubsidy = false;
+    }
+    if (!stageEnabled && policyForm.stageApplied) next.stageApplied = false;
+    if (!specialEnabled && policyForm.specialApplied) next.specialApplied = false;
+    if (policyForm.pubSubsidy && (subRate === null || policyForm.side !== "pub")) {
+      next.pubSubsidy = false;
+    }
+    if (Object.keys(next).length > 0) onPolicyChange(next);
+  }, [matched, priRate, pubRate, subRate, stageEnabled, specialEnabled, policyForm, onPolicyChange]);
   const hint =
     state.status === "loading"
       ? "正在读取该机构在签单日期的政策…"
@@ -104,8 +123,50 @@ export function SignConfirmPolicyCostPanel({
           ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
           : !pubRate && !priRate
             ? "该机构政策未配置对公/对私返点，暂不能签单。"
-            : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万`;
+            : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${previewing ? " · 未选签单日期，按今天预览" : ""}`;
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
+  const breakdown =
+    matched && rate !== null
+      ? salesPolicyBreakdown(baseAmountWan, {
+          side: policyForm.side,
+          rate,
+          pubSubsidy: policyForm.side === "pub" && policyForm.pubSubsidy,
+          pubSubsidyRate: subRate,
+          stageMode: policyForm.stageApplied ? stageMode : null,
+          stageValue: policyForm.stageApplied ? stageValue : null,
+          specialMode: policyForm.specialApplied ? specialMode : null,
+          specialValue: policyForm.specialApplied ? specialValue : null,
+        })
+      : null;
+  const totalYuan = breakdown
+    ? breakdown.base + breakdown.subsidy + breakdown.stage + breakdown.special
+    : null;
+  const policyLabel =
+    matched && rate !== null ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}` : undefined;
+
+  useEffect(() => {
+    if (state.status !== "ready" || !matched || rate === null || totalYuan === null) return;
+    onStatus({ ready: true, hint: "", amount: totalYuan, label: policyLabel, versionNo: matched.version_no });
+  }, [state.status, matched, rate, totalYuan, policyLabel, onStatus]);
+
+  const readOnlyHint =
+    state.status === "loading"
+      ? "正在读取该机构政策…"
+      : state.status === "error"
+        ? state.message
+        : !branchId
+          ? "请先选择签单机构，政策读取后会自动带出。"
+          : !matched
+            ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
+            : !rate
+              ? "该机构政策未配置当前政策类型，请切换对公/对私。"
+              : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${previewing ? " · 未选签单日期，暂按今天预览，选定日期后重新计算" : ""}`;
+  const readOnlyTone =
+    state.status === "ready" && matched && rate
+      ? "text-muted-foreground"
+      : state.status === "error" || (state.status === "ready" && !matched)
+        ? "text-destructive"
+        : "text-[#8a5300]";
 
   return (
     <SignConfirmSection
@@ -275,17 +336,27 @@ export function SignConfirmPolicyCostPanel({
           <InfoGrid
             columns={3}
             items={[
-              { label: "给销售政策", value: order.salesPolicy ?? "—" },
+              {
+                label: "给销售政策",
+                value:
+                  matched && rate !== null
+                    ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}`
+                    : "—",
+              },
               {
                 label: "政策合计",
-                value: order.salesPolicyDetail ? `${formatWan(order.salesPolicyDetail.amount)} 万` : "—",
+                value:
+                  matched && rate !== null && breakdown
+                    ? `${formatWan((breakdown.base + breakdown.subsidy + breakdown.stage + breakdown.special) / 10000)} 万`
+                    : "—",
               },
               {
                 label: "政策版本",
-                value: order.salesPolicyDetail?.versionNo ? `V${order.salesPolicyDetail.versionNo}` : "—",
+                value: matched ? `V${matched.version_no}` : "—",
               },
             ]}
           />
+          <p className={cn("text-[10px] leading-[1.6]", readOnlyTone)}>{readOnlyHint}</p>
           <div className="border-t border-divider-users pt-3">
             <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">成本</p>
             <InfoGrid
