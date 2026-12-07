@@ -48,7 +48,12 @@ def request_reassignment(
     assert_action(db, order, OrderAction.REQUEST_REASSIGN)
     branch, bank, officer = resolve_branch_officer(db, payload.to_branch_id, payload.to_officer_id)
     if branch.id == order.bank_branch_id and officer.id == order.officer_id:
-        raise AppError("改派目标与当前机构/信贷员一致", code=42237, status_code=422)
+        raise AppError(
+            "改派目标与当前机构/信贷员一致",
+            code=42237,
+            status_code=422,
+            field_errors={"target_branch_id": "改派目标不能与当前机构/信贷员一致"},
+        )
     if has_pending_reassignment(db, order.id):
         raise AppError(MSG_PENDING_REASSIGNMENT, code=40932, status_code=409)
 

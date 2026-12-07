@@ -81,10 +81,10 @@ class OrderCreate(OrderRequest):
     store_name: str | None = Field(None, max_length=30)
     agent_id: int | None = Field(None, ge=1)
     agent_name: str | None = Field(None, max_length=20)
-    contract_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
-    loan_method: LoanMethod
-    loan_amount: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
-    loan_count: LoanCount
+    contract_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_method: LoanMethod | None = None
+    loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount | None = None
     multi_child: bool = False
     intention_bank_id: int | None = Field(None, ge=1)
     intention_bank_name: str | None = Field(None, max_length=100)
@@ -108,7 +108,12 @@ class OrderCreate(OrderRequest):
 
     @model_validator(mode="after")
     def _validate_amounts(self) -> "OrderCreate":
-        if self.contract_amount > 0 and self.loan_amount > self.contract_amount:
+        if (
+            self.contract_amount is not None
+            and self.loan_amount is not None
+            and self.contract_amount > 0
+            and self.loan_amount > self.contract_amount
+        ):
             raise ValueError("按揭金额不能大于合同价")
         _validate_supervision_fields(
             self.supervision, self.supervision_agency, self.supervision_agency_name
@@ -239,7 +244,7 @@ class OrderApproval(OrderRequest):
     approval_bank_short: str | None = Field(None, max_length=20)
     approval_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     disbursement_condition: DisbursementCondition | None = None
-    approval_note: str | None = Field(None, max_length=500)
+    approval_note: str | None = Field(None, max_length=200)
 
     @model_validator(mode="after")
     def _validate_approval(self) -> "OrderApproval":
@@ -248,6 +253,8 @@ class OrderApproval(OrderRequest):
                 raise ValueError("审批通过时审批银行必填")
             if self.approval_amount is None:
                 raise ValueError("审批通过时审批金额必填")
+            if self.approval_amount <= 0:
+                raise ValueError("审批通过时审批金额必须大于 0")
             if self.disbursement_condition is None:
                 raise ValueError("审批通过时放款条件必填")
         return self
@@ -257,7 +264,12 @@ class OrderBusinessConfirm(OrderRequest):
     """销售业务确认：驳回必须填写原因。"""
 
     result: Literal["confirmed", "rejected", "pending"]
-    reason: str | None = Field(None, max_length=500)
+    reason: str | None = Field(None, max_length=200)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
 
     @model_validator(mode="after")
     def _validate_reason(self) -> "OrderBusinessConfirm":
@@ -271,7 +283,7 @@ class OrderDisbursement(OrderRequest):
 
     disbursement_date: date
     disbursement_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
-    disbursement_note: str | None = Field(None, max_length=500)
+    disbursement_note: str | None = Field(None, max_length=200)
 
 
 class OrderReassignmentCreate(OrderRequest):
@@ -279,7 +291,12 @@ class OrderReassignmentCreate(OrderRequest):
 
     to_branch_id: int = Field(ge=1)
     to_officer_id: int = Field(ge=1)
-    reason: str = Field(min_length=2, max_length=500)
+    reason: str = Field(min_length=2, max_length=200)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
 
 
 class OrderReassignmentReview(OrderRequest):
@@ -547,7 +564,7 @@ class OrderFilter(BaseModel):
     needs_confirm: bool = False
     scope: Literal["all", "sales"] | None = None
     page: int = Field(1, ge=1)
-    page_size: int = Field(10, ge=1, le=100)
+    page_size: int = Field(8, ge=1, le=100)
 
 
 TAB_STAGE: dict[str, str] = {

@@ -54,7 +54,12 @@ def _side_rate(summary: PolicySummary, tier: PolicyRateTier | None, side: str) -
     value = summary.pub_rate if side == "pub" else summary.pri_rate
     if value is None:
         label = "对公" if side == "pub" else "对私"
-        raise AppError(f"该机构未配置{label}费率", code=42241, status_code=422)
+        raise AppError(
+            f"该机构未配置{label}费率",
+            code=42241,
+            status_code=422,
+            field_errors={"sales_policy_side": f"该机构未配置{label}费率"},
+        )
     return value
 
 
@@ -112,27 +117,52 @@ def resolve_sales_policy(
     """解析派单日政策并校验选项；失败抛 42233/42241，调用前不写订单。"""
     result = resolve_policy(db, branch_id, policy_date, loan_amount)
     if result.matched is None:
-        raise AppError(f"未匹配到银行政策：{result.message}", code=42233, status_code=422)
+        raise AppError(
+            f"未匹配到银行政策：{result.message}",
+            code=42233,
+            status_code=422,
+            field_errors={"sales_policy_side": "未匹配到银行政策"},
+        )
     summary = result.matched
     rate = _side_rate(summary, result.matched_tier, side)
 
     subsidy_rate: Decimal | None = None
     if pub_subsidy:
         if side != "pub":
-            raise AppError("对公补贴仅适用于对公政策", code=42241, status_code=422)
+            raise AppError(
+                "对公补贴仅适用于对公政策",
+                code=42241,
+                status_code=422,
+                field_errors={"sales_policy_side": "对公补贴仅适用于对公政策"},
+            )
         subsidy_rate = _subsidy_rate(summary, result.matched_tier)
         if subsidy_rate is None:
-            raise AppError("该机构未配置对公补贴费率", code=42241, status_code=422)
+            raise AppError(
+                "该机构未配置对公补贴费率",
+                code=42241,
+                status_code=422,
+                field_errors={"sales_policy_side": "该机构未配置对公补贴费率"},
+            )
 
     stage_mode = summary.stage_mode
     stage_value = summary.stage_value
     if stage_applied and (stage_mode is None or stage_value is None):
-        raise AppError("该机构当前政策未配置阶段政策", code=42241, status_code=422)
+        raise AppError(
+            "该机构当前政策未配置阶段政策",
+            code=42241,
+            status_code=422,
+            field_errors={"sales_policy_side": "该机构当前政策未配置阶段政策"},
+        )
 
     special_mode = summary.special_mode
     special_value = summary.special_value
     if special_applied and (special_mode is None or special_value is None):
-        raise AppError("该机构当前政策未配置特别政策", code=42241, status_code=422)
+        raise AppError(
+            "该机构当前政策未配置特别政策",
+            code=42241,
+            status_code=422,
+            field_errors={"sales_policy_side": "该机构当前政策未配置特别政策"},
+        )
 
     amount = compute_sales_policy_amount(
         loan_amount,

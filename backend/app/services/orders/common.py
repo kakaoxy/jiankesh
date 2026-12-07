@@ -155,9 +155,13 @@ def resolve_store(
         return None, fallback_name or "未分配门店"
     store = db.get(MerchantStore, store_id)
     if store is None:
-        raise AppError("门店不存在", code=40425, status_code=404)
+        raise AppError(
+            "门店不存在", code=40425, status_code=404, field_errors={"store_id": "门店不存在"}
+        )
     if store.status != "active":
-        raise AppError("门店已停用", code=42230, status_code=422)
+        raise AppError(
+            "门店已停用", code=42230, status_code=422, field_errors={"store_id": "门店已停用"}
+        )
     return store.id, store.name
 
 
@@ -166,20 +170,37 @@ def resolve_agent(db: Session, agent_id: int | None, store_id: int | None) -> Me
         return None
     agent = db.get(MerchantAgent, agent_id)
     if agent is None:
-        raise AppError("经纪人不存在", code=40426, status_code=404)
+        raise AppError(
+            "经纪人不存在", code=40426, status_code=404, field_errors={"agent_id": "经纪人不存在"}
+        )
     if agent.status != "active":
-        raise AppError("经纪人已停用", code=42230, status_code=422)
+        raise AppError(
+            "经纪人已停用", code=42230, status_code=422, field_errors={"agent_id": "经纪人已停用"}
+        )
     if store_id is not None and agent.store_id != store_id:
-        raise AppError("经纪人不在所选门店", code=42231, status_code=422)
+        raise AppError(
+            "经纪人不在所选门店",
+            code=42231,
+            status_code=422,
+            field_errors={"agent_id": "经纪人不在所选门店"},
+        )
     return agent
 
 
-def resolve_user_name(db: Session, user_id: int | None, label: str) -> tuple[int, str]:
+def resolve_user_name(
+    db: Session, user_id: int | None, label: str, field: str | None = None
+) -> tuple[int, str]:
+    field_errors = {field: f"{label}必填"} if field else None
     if user_id is None:
-        raise AppError(f"{label}必填", code=42230, status_code=422)
+        raise AppError(f"{label}必填", code=42230, status_code=422, field_errors=field_errors)
     user = db.get(User, user_id)
     if user is None or user.status != "active":
-        raise AppError(f"{label}不存在或已停用", code=42230, status_code=422)
+        raise AppError(
+            f"{label}不存在或已停用",
+            code=42230,
+            status_code=422,
+            field_errors={field: f"{label}不存在或已停用"} if field else None,
+        )
     return user.id, user.name
 
 
@@ -202,9 +223,19 @@ def resolve_sales(db: Session, current: CurrentUser, sales_id: int | None) -> tu
         select(User.id, User.name, User.status, can_report).where(User.id == sales_id)
     ).first()
     if row is None or row.status != "active":
-        raise AppError("销售人不存在或已停用", code=42230, status_code=422)
+        raise AppError(
+            "销售人不存在或已停用",
+            code=42230,
+            status_code=422,
+            field_errors={"sales_id": "销售人不存在或已停用"},
+        )
     if not row.can_report:
-        raise AppError("所选销售人无报单权限", code=42231, status_code=422)
+        raise AppError(
+            "所选销售人无报单权限",
+            code=42231,
+            status_code=422,
+            field_errors={"sales_id": "所选销售人无报单权限"},
+        )
     return row.id, row.name
 
 
@@ -213,22 +244,51 @@ def resolve_branch_officer(
 ) -> tuple[BankBranch, Bank, LoanOfficer]:
     """解析机构、所属银行与在册信贷员，并校验归属关系。"""
     if branch_id is None:
-        raise AppError("签单机构必填", code=42230, status_code=422)
+        raise AppError(
+            "签单机构必填",
+            code=42230,
+            status_code=422,
+            field_errors={"bank_branch_id": "签单机构必填"},
+        )
     branch = db.get(BankBranch, branch_id)
     if branch is None:
-        raise AppError("银行机构不存在", code=40423, status_code=404)
+        raise AppError(
+            "银行机构不存在",
+            code=40423,
+            status_code=404,
+            field_errors={"bank_branch_id": "银行机构不存在"},
+        )
     bank = db.get(Bank, branch.bank_id)
     if bank is None:
-        raise AppError("合作银行不存在", code=40423, status_code=404)
+        raise AppError(
+            "合作银行不存在",
+            code=40423,
+            status_code=404,
+            field_errors={"bank_branch_id": "合作银行不存在"},
+        )
     if branch.status != "active" or bank.status != "active":
-        raise AppError("银行机构已停用", code=42234, status_code=422)
+        raise AppError(
+            "银行机构已停用",
+            code=42234,
+            status_code=422,
+            field_errors={"bank_branch_id": "银行机构已停用"},
+        )
     if officer_id is None:
-        raise AppError("信贷员必填", code=42230, status_code=422)
+        raise AppError(
+            "信贷员必填", code=42230, status_code=422, field_errors={"officer_id": "信贷员必填"}
+        )
     officer = db.get(LoanOfficer, officer_id)
     if officer is None or officer.branch_id != branch.id:
-        raise AppError("信贷员不属于该机构", code=40424, status_code=404)
+        raise AppError(
+            "信贷员不属于该机构",
+            code=40424,
+            status_code=404,
+            field_errors={"officer_id": "信贷员不属于该机构"},
+        )
     if officer.status != "active":
-        raise AppError("信贷员已离职", code=42235, status_code=422)
+        raise AppError(
+            "信贷员已离职", code=42235, status_code=422, field_errors={"officer_id": "信贷员已离职"}
+        )
     return branch, bank, officer
 
 
@@ -238,14 +298,24 @@ def resolve_policy_snapshot(
     """签单时解析政策并转成可落 JSONB 的快照；无匹配政策直接拦截。"""
     result = resolve_policy(db, branch_id, sign_date, loan_amount)
     if result.matched is None:
-        raise AppError(f"未匹配到银行政策：{result.message}", code=42233, status_code=422)
+        raise AppError(
+            f"未匹配到银行政策：{result.message}",
+            code=42233,
+            status_code=422,
+            field_errors={"bank_branch_id": "未匹配到银行政策"},
+        )
     return policy_snapshot_of(result)
 
 
 def policy_snapshot_of(result: PolicyResolveResponse) -> dict[str, Any]:
     summary = result.matched
     if summary is None:  # pragma: no cover - 调用前已校验
-        raise AppError("未匹配到银行政策", code=42233, status_code=422)
+        raise AppError(
+            "未匹配到银行政策",
+            code=42233,
+            status_code=422,
+            field_errors={"bank_branch_id": "未匹配到银行政策"},
+        )
     snapshot: dict[str, Any] = {
         "version_no": summary.version_no,
         "pub_rate": _decimal_text(summary.pub_rate),
@@ -348,8 +418,15 @@ def serialize_attachment(attachment: OrderAttachment) -> AttachmentResponse:
     )
 
 
+def is_sales_only(current: CurrentUser) -> bool:
+    """仅销售角色才自动收窄为本人订单；叠加任何其他角色都按合并后的权限处理。"""
+    codes = {role.code for role in current.roles}
+    return bool(codes) and codes == {"sales"}
+
+
 def can_view_full(current: CurrentUser) -> bool:
-    return "order.case.view" in current.permissions
+    """全量查看必须同时具备订单查看权限且不是纯销售身份。"""
+    return "order.case.view" in current.permissions and not is_sales_only(current)
 
 
 def ensure_view_permission(current: CurrentUser, *, sales_view: bool) -> None:
@@ -358,7 +435,11 @@ def ensure_view_permission(current: CurrentUser, *, sales_view: bool) -> None:
 
 
 def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
-    """返回是否按销售视图裁剪；无任何查看权限时 403，销售仅能看本人订单。"""
+    """返回是否按销售视图裁剪；销售（含仅销售角色）只能看本人订单。"""
+    if is_sales_only(current):
+        if "order.appointment.view" in current.permissions and order.sales_id == current.id:
+            return True
+        raise AppError("无访问权限", code=40301, status_code=403)
     if can_view_full(current):
         return False
     if "order.appointment.view" in current.permissions and order.sales_id == current.id:

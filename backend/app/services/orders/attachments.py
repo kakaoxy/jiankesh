@@ -66,19 +66,31 @@ def create_attachment(
     original_name = sanitize_filename(upload.filename or "")
     extension = Path(original_name).suffix.lstrip(".").lower()
     if extension not in ALLOWED_TYPES:
-        raise AppError("仅支持 jpg/jpeg/png/webp/pdf 附件", code=42235, status_code=422)
+        raise AppError(
+            "仅支持 jpg/jpeg/png/webp/pdf 附件",
+            code=42235,
+            status_code=422,
+            field_errors={"file": "仅支持 jpg/jpeg/png/webp/pdf 附件"},
+        )
     declared = (upload.content_type or "").lower()
     if (
         declared
         and declared != "application/octet-stream"
         and declared not in ALLOWED_TYPES.values()
     ):
-        raise AppError("附件类型不受支持", code=42235, status_code=422)
+        raise AppError(
+            "附件类型不受支持",
+            code=42235,
+            status_code=422,
+            field_errors={"file": "附件类型不受支持"},
+        )
 
     max_bytes = settings.order_attachment_max_bytes
     data = upload.file.read(max_bytes + 1)
     if not data:
-        raise AppError("附件不能为空", code=42236, status_code=422)
+        raise AppError(
+            "附件不能为空", code=42236, status_code=422, field_errors={"file": "附件不能为空"}
+        )
     if len(data) > max_bytes:
         raise AppError(
             f"附件大小不能超过 {max_bytes // (1024 * 1024)}MB",
@@ -87,7 +99,12 @@ def create_attachment(
         )
     content_type = _detect_type(extension, data)
     if content_type is None:
-        raise AppError("附件内容与扩展名不匹配", code=42235, status_code=422)
+        raise AppError(
+            "附件内容与扩展名不匹配",
+            code=42235,
+            status_code=422,
+            field_errors={"file": "附件内容与扩展名不匹配"},
+        )
 
     stored = attachment_storage.save_attachment(order.id, extension, data, content_type)
 

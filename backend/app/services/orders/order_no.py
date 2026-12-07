@@ -62,7 +62,12 @@ def validate_manual_order_no(db: Session, order: MortgageOrder, raw: str, year_m
             status_code=422,
         )
     if match.group("month") != year_month:
-        raise AppError("订单编号年月需与签单日期一致", code=42233, status_code=422)
+        raise AppError(
+            "订单编号年月需与签单日期一致",
+            code=42233,
+            status_code=422,
+            field_errors={"order_no": "订单编号年月需与签单日期一致"},
+        )
     occupied = db.scalar(
         select(MortgageOrder.id).where(
             MortgageOrder.order_no == normalized,
@@ -70,7 +75,12 @@ def validate_manual_order_no(db: Session, order: MortgageOrder, raw: str, year_m
         )
     )
     if occupied is not None:
-        raise AppError("订单编号已被占用，请更换", code=40932, status_code=409)
+        raise AppError(
+            "订单编号已被占用，请更换",
+            code=40932,
+            status_code=409,
+            field_errors={"order_no": "订单编号已被占用，请更换"},
+        )
     return normalized
 
 

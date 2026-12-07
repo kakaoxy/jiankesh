@@ -1,6 +1,6 @@
 """订单查询服务：列表裁剪、看板统计、详情、附件读取。Router 不直接查库。"""
 
-from datetime import date, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, or_, select
@@ -25,10 +25,12 @@ from app.schemas.order import (
     OrderStatsResponse,
 )
 from app.services.auth import CurrentUser
+from app.services.banks.common import today_shanghai
 from app.services.orders.common import (
     MSG_ATTACHMENT_NOT_FOUND,
     ensure_order_visible,
     ensure_view_permission,
+    is_sales_only,
     order_by_key,
     order_or_404,
     serialize_order,
@@ -96,7 +98,9 @@ def list_sales_options(db: Session) -> list[OrderOption]:
 
 def list_orders(db: Session, current: CurrentUser, filters: OrderFilter) -> OrderListResponse:
     """分页列表；`scope=sales` 强制仅本人并裁剪机构全称/信贷员电话。"""
-    sales_view = filters.scope == "sales"
+    if is_sales_only(current) and filters.scope == "all":
+        raise AppError("无权限查看全部订单", code=40301, status_code=403)
+    sales_view = filters.scope == "sales" or is_sales_only(current)
     ensure_view_permission(current, sales_view=sales_view)
     conditions = _conditions(current, filters, sales_view=sales_view)
 
@@ -143,7 +147,9 @@ def _confirm_count(db: Session, conditions: list, state: str) -> int:
 
 def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> OrderStatsResponse:
     """看板统计：与列表共用同一权限、scope 与筛选条件。"""
-    sales_view = filters.scope == "sales"
+    if is_sales_only(current) and filters.scope == "all":
+        raise AppError("无权限查看全部订单", code=40301, status_code=403)
+    sales_view = filters.scope == "sales" or is_sales_only(current)
     ensure_view_permission(current, sales_view=sales_view)
     conditions = _conditions(current, filters, sales_view=sales_view)
 
@@ -162,7 +168,7 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         *conditions,
         MortgageOrder.stage.in_(_SIGNED_STAGES),
         MortgageOrder.sign_date.is_not(None),
-        MortgageOrder.sign_date >= date.today() - timedelta(days=_SIGNED_WINDOW_DAYS - 1),
+        MortgageOrder.sign_date >= today_shanghai() - timedelta(days=_SIGNED_WINDOW_DAYS - 1),
     ]
     signed_sum = db.scalar(
         select(func.coalesce(func.sum(MortgageOrder.loan_amount), 0)).where(*signed_conditions)

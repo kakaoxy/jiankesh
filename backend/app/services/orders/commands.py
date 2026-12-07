@@ -27,6 +27,7 @@ from app.schemas.order import (
     OrderSignConfirm,
 )
 from app.services.auth import CurrentUser
+from app.services.banks.common import SHANGHAI, today_shanghai
 from app.services.orders.common import (
     add_event,
     can_view_full,
@@ -47,8 +48,8 @@ from app.services.orders.sales_policy import apply_sales_policy, resolve_sales_p
 
 
 def _local_date(value: datetime) -> date:
-    """订单时间戳转本地日期，与 date.today() 的判定口径保持一致。"""
-    return value.astimezone().date()
+    """订单时间戳转上海业务日，与 today_shanghai() 的判定口径保持一致。"""
+    return value.astimezone(SHANGHAI).date()
 
 
 def create_order(
@@ -62,10 +63,10 @@ def create_order(
     sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
     follow_up_name = None
     if payload.follow_up_id is not None:
-        _, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人")
+        _, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人", "follow_up_id")
     receiver_name = None
     if payload.receiver_id is not None:
-        _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人")
+        _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人", "receiver_id")
 
     intention_bank_name = payload.intention_bank_name
     intention_bank_short = payload.intention_bank_short
@@ -156,15 +157,17 @@ def dispatch_order(
     order = order_or_404(db, order_id, for_update=True)
     assert_action(db, order, OrderAction.DISPATCH)
     branch, bank, officer = resolve_branch_officer(db, payload.bank_branch_id, payload.officer_id)
-    follow_up_id, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人")
+    follow_up_id, follow_up_name = resolve_user_name(
+        db, payload.follow_up_id, "跟单人", "follow_up_id"
+    )
     receiver_name = order.receiver_name
     if payload.receiver_id is not None:
-        _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人")
+        _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人", "receiver_id")
 
     selection = resolve_sales_policy(
         db,
         branch_id=branch.id,
-        policy_date=order.appointment_date or date.today(),
+        policy_date=order.appointment_date or today_shanghai(),
         loan_amount=order.loan_amount or Decimal("0"),
         side=payload.sales_policy_side,
         pub_subsidy=payload.sales_pub_subsidy,
@@ -240,28 +243,45 @@ def sign_confirm_order(
     order = order_or_404(db, order_id, for_update=True)
     assert_action(db, order, OrderAction.SIGN_CONFIRM)
     existing_order_no = order.order_no
-    if payload.sign_date > date.today():
-        raise AppError("签单日期不能晚于今天", code=42231, status_code=422)
+    if payload.sign_date > today_shanghai():
+        raise AppError(
+            "签单日期不能晚于今天",
+            code=42231,
+            status_code=422,
+            field_errors={"sign_date": "签单日期不能晚于今天"},
+        )
     if payload.sign_date < _local_date(order.created_at):
-        raise AppError("签单日期不能早于订单创建日期", code=42239, status_code=422)
+        raise AppError(
+            "签单日期不能早于订单创建日期",
+            code=42239,
+            status_code=422,
+            field_errors={"sign_date": "签单日期不能早于订单创建日期"},
+        )
     if (
         order.contract_amount is not None
         and order.contract_amount > 0
         and payload.loan_amount > order.contract_amount
     ):
-        raise AppError("按揭金额不能大于合同价", code=42232, status_code=422)
+        raise AppError(
+            "按揭金额不能大于合同价",
+            code=42232,
+            status_code=422,
+            field_errors={"loan_amount": "按揭金额不能大于合同价"},
+        )
 
     branch_id = payload.bank_branch_id or order.bank_branch_id
     officer_id = payload.officer_id or order.officer_id
     branch, bank, officer = resolve_branch_officer(db, branch_id, officer_id)
     follow_up_id = payload.follow_up_id or order.follow_up_id
     if follow_up_id is None:
-        raise AppError("跟单人必填", code=42230, status_code=422)
-    _, follow_up_name = resolve_user_name(db, follow_up_id, "跟单人")
+        raise AppError(
+            "跟单人必填", code=42230, status_code=422, field_errors={"follow_up_id": "跟单人必填"}
+        )
+    _, follow_up_name = resolve_user_name(db, follow_up_id, "跟单人", "follow_up_id")
     receiver_id = payload.receiver_id or order.receiver_id
     receiver_name = order.receiver_name
     if receiver_id is not None and receiver_id != order.receiver_id:
-        _, receiver_name = resolve_user_name(db, receiver_id, "接待人")
+        _, receiver_name = resolve_user_name(db, receiver_id, "接待人", "receiver_id")
 
     snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, payload.loan_amount)
     year_month = payload.sign_date.strftime("%Y%m")
@@ -385,10 +405,32 @@ def register_approval(
     assert_action(db, order, OrderAction.REGISTER_APPROVAL)
     if order.approval_result == "approved":
         raise AppError("审批已登记通过，请勿重复提交", code=40930, status_code=409)
-    if payload.approval_date > date.today():
-        raise AppError("审批日期不能晚于今天", code=42231, status_code=422)
+    if payload.approval_date > today_shanghai():
+        raise AppError(
+            "审批日期不能晚于今天",
+            code=42231,
+            status_code=422,
+            field_errors={"approval_date": "审批日期不能晚于今天"},
+        )
     if order.sign_date is not None and payload.approval_date < order.sign_date:
-        raise AppError("审批日期不能早于签单日期", code=42240, status_code=422)
+        raise AppError(
+            "审批日期不能早于签单日期",
+            code=42240,
+            status_code=422,
+            field_errors={"approval_date": "审批日期不能早于签单日期"},
+        )
+    if (
+        payload.approval_result == "approved"
+        and order.contract_amount is not None
+        and payload.approval_amount is not None
+        and payload.approval_amount > order.contract_amount
+    ):
+        raise AppError(
+            "审批金额不能大于合同价",
+            code=42241,
+            status_code=422,
+            field_errors={"approval_amount": "审批金额不能大于合同价"},
+        )
 
     before = order_snapshot(order)
     order.approval_date = payload.approval_date
@@ -527,10 +569,31 @@ def register_disbursement(
     finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order.id))
     if finance is None:
         raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
-    if payload.disbursement_date > date.today():
-        raise AppError("放款日期不能晚于今天", code=42231, status_code=422)
+    if payload.disbursement_date > today_shanghai():
+        raise AppError(
+            "放款日期不能晚于今天",
+            code=42231,
+            status_code=422,
+            field_errors={"disbursement_date": "放款日期不能晚于今天"},
+        )
     if order.approval_date is not None and payload.disbursement_date < order.approval_date:
-        raise AppError("放款日期不能早于审批通过日期", code=42238, status_code=422)
+        raise AppError(
+            "放款日期不能早于审批通过日期",
+            code=42238,
+            status_code=422,
+            field_errors={"disbursement_date": "放款日期不能早于审批通过日期"},
+        )
+    if (
+        order.approval_amount is not None
+        and payload.disbursement_amount != order.approval_amount
+        and not (payload.disbursement_note or "").strip()
+    ):
+        raise AppError(
+            "放款金额与审批金额不一致时，备注必填",
+            code=42242,
+            status_code=422,
+            field_errors={"disbursement_note": "放款金额与审批金额不一致时，备注必填"},
+        )
 
     now = datetime.now(UTC)
     before = {**order_snapshot(order), "finance_status": finance.status}
