@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchOrderStats, fetchOrders, mapApiOrder, type ApiOrderStats } from "./api";
-import { toOrderListQuery, orderListStateKey, type OrderListState } from "./list-query";
+import {
+  toOrderListQuery,
+  toOrderStatsQuery,
+  orderListStateKey,
+  type OrderListState,
+} from "./list-query";
 import type { Order } from "./types";
 
 export type LoadStatus = "loading" | "ready" | "error";
@@ -84,7 +89,8 @@ export function useOrderList(state: OrderListState, scope?: "sales") {
 }
 
 /** 看板统计：与列表并行请求，失败不影响列表可用。 */
-export function useOrderStats(scope?: "sales") {
+export function useOrderStats(state: OrderListState, scope?: "sales") {
+  const queryKey = orderListStateKey(state, scope);
   const [stats, setStats] = useState<ApiOrderStats | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -97,7 +103,7 @@ export function useOrderStats(scope?: "sales") {
     let cancelled = false;
     async function run() {
       try {
-        const result = await fetchOrderStats(scope);
+        const result = await fetchOrderStats(toOrderStatsQuery(state, scope));
         if (cancelled || current !== seq.current) return;
         setStats(result);
         setError(null);
@@ -111,13 +117,15 @@ export function useOrderStats(scope?: "sales") {
       cancelled = true;
       seq.current += 1;
     };
-  }, [scope]);
+    // queryKey 已包含全部筛选值；state 每次渲染都是新对象。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryKey, scope]);
 
   const refresh = useCallback(async () => {
     const current = ++seq.current;
     setRefreshing(true);
     try {
-      const result = await fetchOrderStats(scope);
+      const result = await fetchOrderStats(toOrderStatsQuery(state, scope));
       if (current !== seq.current) return;
       setStats(result);
       setError(null);
@@ -127,7 +135,9 @@ export function useOrderStats(scope?: "sales") {
     } finally {
       if (current === seq.current) setRefreshing(false);
     }
-  }, [scope]);
+    // queryKey 已包含全部筛选值；state 每次渲染都是新对象。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryKey, scope]);
 
   return { stats, status, error, refreshing, refresh };
 }

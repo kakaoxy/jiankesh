@@ -99,7 +99,7 @@ export function SignConfirmCostPanel({
             <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 120 字 · ${form.costNote.length}/120`}>
               <Textarea
                 id="sign-cost-note"
-                maxLength={120}
+                maxLength={200}
                 rows={2}
                 value={form.costNote}
                 onChange={(event) => patch({ costNote: event.target.value })}

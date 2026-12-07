@@ -48,7 +48,7 @@ export function SalesOrdersList() {
     [paramsString],
   );
   const list = useOrderList(state, "sales");
-  const statsState = useOrderStats("sales");
+  const statsState = useOrderStats(state, "sales");
   const tab = tabOf(state);
   const { keywordDraft, setKeywordDraft, update } = useOrderListUrlState(state);
 

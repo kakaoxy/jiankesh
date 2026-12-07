@@ -1,5 +1,6 @@
 "use client";
 
+import { toWan, toYuan } from "./money";
 import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
 import type {
@@ -9,7 +10,7 @@ import type {
   SalesPolicyDetail,
   TimelineItem,
 } from "./types";
-import type { OrderListQueryInput } from "./list-query";
+import type { OrderListQueryInput, OrderStatsQueryInput } from "./list-query";
 
 export type ApiOrder = components["schemas"]["OrderResponse"];
 export type ApiOrderList = components["schemas"]["OrderListResponse"];
@@ -64,13 +65,11 @@ function toSalesPolicyDetail(api: ApiOrder): SalesPolicyDetail | undefined {
   };
 }
 
-function toWan(value: string | number | null | undefined): number {
-  if (value === null || value === undefined || value === "") return 0;
-  return Number(value) / 10000;
-}
-
-function toYuan(value: number): string {
-  return String(Math.round(value * 10000));
+function shanghaiDay(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.slice(0, 10);
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
 }
 
 function shortTime(value: string | null | undefined): string {
@@ -158,6 +157,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     })),
     updatedAt: shortTime(api.updated_at) || "—",
     createdAt: shortTime(api.created_at) || "—",
+    createdOn: shanghaiDay(api.created_at),
     completedAt: shortTime(api.completed_at) || undefined,
     cancelledAt: shortTime(api.cancelled_at) || undefined,
     cancelReason: api.cancel_reason ?? undefined,
@@ -204,8 +204,8 @@ export async function fetchOrders(params: OrderListQueryInput = {}): Promise<Api
   return apiFetch<ApiOrderList>(`/orders${query(params)}`);
 }
 
-export async function fetchOrderStats(scope?: "sales"): Promise<ApiOrderStats> {
-  return apiFetch<ApiOrderStats>(`/orders/stats${query(scope ? { scope } : {})}`);
+export async function fetchOrderStats(params: OrderStatsQueryInput = {}): Promise<ApiOrderStats> {
+  return apiFetch<ApiOrderStats>(`/orders/stats${query(params)}`);
 }
 
 export function cancelOrder(id: number, reason: string): Promise<ApiOrder> {
@@ -253,7 +253,7 @@ export function businessConfirmRequest(id: number, payload: ApiOrderBusinessConf
   return apiFetch<ApiOrder>(`/orders/${id}/business-confirm`, { method: "POST", body: payload });
 }
 
-export { toWan, toYuan };
+export { toWan, toYuan } from "./money";
 
 
 export async function uploadAttachmentRequest(orderId: number, file: File): Promise<void> {

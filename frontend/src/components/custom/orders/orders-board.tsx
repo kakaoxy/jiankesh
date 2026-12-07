@@ -30,7 +30,7 @@ const TABS: TabDef[] = [
   { key: "cancelled", label: "已取消" },
 ];
 
-export function OrdersBoard() {
+export function OrdersBoard({ scope }: { scope?: "sales" }) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
   const state = useMemo(
@@ -38,8 +38,8 @@ export function OrdersBoard() {
     [paramsString],
   );
 
-  const list = useOrderList(state);
-  const statsState = useOrderStats();
+  const list = useOrderList(state, scope);
+  const statsState = useOrderStats(state, scope);
   const { stats } = statsState;
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);

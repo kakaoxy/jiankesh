@@ -175,18 +175,15 @@ export function NewOrderScreen({
     const next: FieldErrors = {};
     const contractAmount = Number(form.contractAmount);
     const loanAmount = Number(form.amount);
-    if (!form.storeId) next.storeId = "请选择报单门店";
-    if (!form.agentId) next.agentId = "请选择对接经纪人";
     if (!form.salesId) next.salesId = "请选择销售人";
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
-    if (!form.address.trim()) next.address = "请填写签单地址";
-    if (!form.contractAmount.trim()) next.contractAmount = "请填写合同价";
-    else if (!Number.isFinite(contractAmount) || contractAmount <= 0) next.contractAmount = "合同价必须大于 0";
-    if (!form.amount.trim()) next.amount = "请填写贷款金额";
-    else if (!Number.isFinite(loanAmount) || loanAmount <= 0) next.amount = "贷款金额必须大于 0";
-    if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
-    if (!form.loanCount) next.loanCount = "请选择贷款套数";
+    if (form.contractAmount.trim() && (!Number.isFinite(contractAmount) || contractAmount <= 0)) {
+      next.contractAmount = "合同价必须大于 0";
+    }
+    if (form.amount.trim() && (!Number.isFinite(loanAmount) || loanAmount <= 0)) {
+      next.amount = "贷款金额必须大于 0";
+    }
     const name = form.clientName.trim();
     if (name && name.length < 2) next.clientName = "姓名至少 2 个字";
     else if (name.length > 50) next.clientName = "姓名不能超过 50 个字";
@@ -194,7 +191,7 @@ export function NewOrderScreen({
     if (idCard && !isValidIdCard(idCard)) next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     const phone = form.clientPhone.trim();
     if (phone && !isValidPhone(phone)) next.clientPhone = "请填写正确的手机号或固话";
-    if (!next.contractAmount && !next.amount && loanAmount > contractAmount) {
+    if (form.contractAmount.trim() && form.amount.trim() && loanAmount > contractAmount) {
       next.amount = "贷款金额不能超过合同价";
     }
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
@@ -208,7 +205,7 @@ export function NewOrderScreen({
     const payload: ApiOrderCreate = {
       appointment_date: form.signDate,
       appointment_time: form.signTime,
-      appointment_address: form.address.trim(),
+      appointment_address: form.address.trim() || null,
       sales_id: form.salesId,
       customer_name: form.clientName.trim() || null,
       customer_phone: form.clientPhone.trim() || null,
@@ -220,10 +217,10 @@ export function NewOrderScreen({
       store_name: store?.name ?? null,
       agent_id: form.agentId,
       agent_name: agent?.name ?? null,
-      contract_amount: toYuan(contractAmount),
-      loan_method: form.loanMethod as LoanMethod,
-      loan_amount: toYuan(loanAmount),
-      loan_count: form.loanCount as LoanCount,
+      contract_amount: form.contractAmount.trim() ? toYuan(contractAmount) : null,
+      loan_method: (form.loanMethod || null) as LoanMethod | null,
+      loan_amount: form.amount.trim() ? toYuan(loanAmount) : null,
+      loan_count: (form.loanCount || null) as LoanCount | null,
       multi_child: form.multiChild,
       intention_bank_id: form.intentBankId ? Number(form.intentBankId) : null,
       merchant_policy: null,
@@ -292,7 +289,7 @@ export function NewOrderScreen({
                 <Input id="new-sign-time" type="time" value={form.signTime} onChange={(event) => update("signTime", event.target.value)} aria-invalid={Boolean(errors.signTime)} />
               </Field>
             </div>
-            <Field label="签单地址" htmlFor="new-address" required error={errors.address}>
+            <Field label="签单地址" htmlFor="new-address" error={errors.address}>
               <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} placeholder="填写物业地址或签约地址" aria-invalid={Boolean(errors.address)} />
             </Field>
             {lookupFailed ? (
@@ -301,7 +298,7 @@ export function NewOrderScreen({
               </p>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="报单门店" htmlFor="new-store" required error={errors.storeId}>
+              <Field label="报单门店" htmlFor="new-store" error={errors.storeId}>
                 <div className="flex items-stretch gap-2">
                   <div className="min-w-0 flex-1">
                     <StoreCombobox
@@ -344,7 +341,7 @@ export function NewOrderScreen({
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="对接经纪人" htmlFor="new-agent" description="按门店联动" required error={errors.agentId}>
+              <Field label="对接经纪人" htmlFor="new-agent" description="按门店联动" error={errors.agentId}>
                 <div className="flex items-stretch gap-2">
                   <div className="min-w-0 flex-1">
                     <Select id="new-agent" controlSize="form" value={form.agentId ?? ""} onChange={(event) => changeAgent(event.target.value)} aria-invalid={Boolean(errors.agentId)}>
@@ -369,13 +366,13 @@ export function NewOrderScreen({
 
           <FormSection index={2} title="按揭需求" hint="金额为万元">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="合同价（万元）" htmlFor="new-contract" required error={errors.contractAmount}>
+              <Field label="合同价（万元）" htmlFor="new-contract" error={errors.contractAmount}>
                 <div className="flex items-stretch">
                   <Input id="new-contract" type="number" min={0} value={form.contractAmount} onChange={(event) => update("contractAmount", event.target.value)} className="rounded-r-none" aria-invalid={Boolean(errors.contractAmount)} />
                   <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>
                 </div>
               </Field>
-              <Field label="贷款金额（万元）" htmlFor="new-amount" required error={errors.amount}>
+              <Field label="贷款金额（万元）" htmlFor="new-amount" error={errors.amount}>
                 <div className="flex items-stretch">
                   <Input id="new-amount" type="number" min={0} value={form.amount} onChange={(event) => update("amount", event.target.value)} className="rounded-r-none" aria-invalid={Boolean(errors.amount)} />
                   <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>

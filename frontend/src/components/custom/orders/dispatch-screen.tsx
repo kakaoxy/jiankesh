@@ -48,7 +48,9 @@ export type DispatchBranch = {
   region: string;
   pubRate: string | null;
   priRate: string | null;
-  officers: { id: string; name: string; phone: string }[];
+  status: string;
+  bankStatus: string;
+  officers: { id: string; name: string; phone: string; status: string }[];
 };
 
 export type DispatchUnassignedBank = {
@@ -482,7 +484,11 @@ export function DispatchScreen({
   async function submit() {
     const next: FieldErrors = {};
     if (!org) next.org = "请选择签单机构";
+    else if (org.status !== "active" || org.bankStatus !== "active") {
+      next.org = "机构或所属银行已停用，请刷新名册后重试";
+    }
     if (!officer) next.officer = org.officers.length > 0 ? "请选择信贷员" : "该机构暂无在册信贷员，请先在信贷员名册新增";
+    else if (officer.status !== "active") next.officer = "信贷员已离职，请刷新名册后重试";
     if (!policyReady) next.policy = policyHint || "请选择有效的给销售政策";
     if (!assign.owner) next.owner = "请选择跟单人";
     else if (!ownerOptions.some((item) => item.name === assign.owner)) {

@@ -100,13 +100,14 @@ export function SignInfoPanel({
   return (
     <OrderPanel>
       <div className="flex flex-col gap-4">
-        <SectionTitle index={1} title="签单信息" hint="带 * 为必填 · 日期不得晚于今天" />
+        <SectionTitle index={1} title="签单信息" hint="带 * 为必填 · 日期不得早于报单、晚于今天" />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Field label="签单日期" htmlFor="sign-date" required error={errors.date}>
             <Input
               id="sign-date"
               type="date"
               value={form.signDate}
+              min={order.createdOn || undefined}
               max={todayISO()}
               onChange={(event) => {
                 patch({ signDate: event.target.value });
@@ -133,7 +134,7 @@ export function SignInfoPanel({
           <Field
             label="订单编号"
             htmlFor="sign-order-no"
-            required
+            required={false}
             error={errors.orderNo}
             description={
               form.signDate

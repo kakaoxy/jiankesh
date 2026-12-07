@@ -129,8 +129,8 @@ export function OrderDetailScreen({
   }
 
   async function submitReassign() {
-    if (!targetBranch || !targetOfficer || !reason.trim()) {
-      toast({ title: "请选择新机构、新信贷员并填写原因", variant: "error" });
+    if (!targetBranch || !targetOfficer || reason.trim().length < 2) {
+      toast({ title: "请选择新机构、新信贷员，并填写至少 2 个字的原因", variant: "error" });
       return;
     }
     setReassigning(true);
@@ -185,6 +185,16 @@ export function OrderDetailScreen({
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: "附件不能超过 10MB", variant: "error" });
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) {
+      toast({ title: "仅支持 JPG/PNG/WebP/PDF", variant: "error" });
+      if (fileRef.current) fileRef.current.value = "";
+      return;
+    }
     setUploading(true);
     try {
       await uploadAttachmentRequest(currentOrderId, file);
@@ -707,7 +717,7 @@ export function OrderDetailScreen({
             <textarea
               className="min-h-20 w-full rounded-[7px] border border-border bg-card px-2 py-2 text-[10px]"
               value={reason}
-              maxLength={500}
+              maxLength={200}
               onChange={(event) => setReason(event.target.value)}
               placeholder="说明改派原因，提交后由跟单主管审批。"
             />

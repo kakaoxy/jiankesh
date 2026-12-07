@@ -19,7 +19,7 @@ import {
 } from "@/components/custom/orders/order-ui";
 import { APPROVAL_CONDITIONS } from "@/lib/orders/options";
 import { approvalRequest, toYuan, type ApiOrderApproval } from "@/lib/orders/api";
-import { bankName, calculateRebate, formatWan } from "@/lib/orders/presentation";
+import { bankName, calculateRebate, formatWan, todayISO } from "@/lib/orders/presentation";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { ApprovalRail } from "@/components/custom/orders/approval-rail";
@@ -97,6 +97,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
   const orderId = order.id;
   const orderBankShort = order.bankShort;
+  const orderSignDate = order.signDate;
   const contractAmount = order.contractAmount;
   const salesName = order.sales;
   const bankDefault = order.bankFull ?? "";
@@ -104,6 +105,8 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!form.date) next.date = "请选择审批通过日期";
+    else if (form.date > todayISO()) next.date = "审批日期不得晚于今天";
+    else if (orderSignDate && form.date < orderSignDate) next.date = "审批日期不得早于签单日期";
     if (form.passed && !form.bank) next.bank = "请填写再次确认银行";
     if (form.passed && (!form.amount || Number(form.amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
     if (form.passed && Number(form.amount) > contractAmount) next.amount = "审批金额不得超过合同价";
@@ -282,6 +285,8 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                     id="approval-date"
                     type="date"
                     value={form.date}
+                    min={order.signDate || undefined}
+                    max={todayISO()}
                     disabled={!canRegister}
                     onChange={(event) => {
                       patch({ date: event.target.value });

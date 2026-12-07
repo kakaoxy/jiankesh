@@ -163,9 +163,15 @@ export function salesPolicyOptionLabel(
   return mode === "amount" ? `${formatMoney(value)} 元/单` : formatRate(value);
 }
 
-/** 浏览器本地时区的今天（yyyy-mm-dd），避免 toISOString 的 UTC 跨日偏差。 */
+/** 业务日今天（yyyy-mm-dd），固定按 Asia/Shanghai 取日，与后端 today_shanghai() 对齐。 */
 export function todayISO(): string {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return local.toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: "year" | "month" | "day") =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }

@@ -39,9 +39,16 @@ export default async function DispatchDetailPage({ params }: { params: Promise<{
           region: [item.city, item.district].filter(Boolean).join(" · ") || "未填写",
           pubRate: item.pub_rate,
           priRate: item.pri_rate,
+          status: item.status,
+          bankStatus: item.bank_status,
           officers: officers
             .filter((officer) => officer.branch_id === item.branch_id)
-            .map((officer) => ({ id: String(officer.id), name: officer.name, phone: officer.phone })),
+            .map((officer) => ({
+              id: String(officer.id),
+              name: officer.name,
+              phone: officer.phone,
+              status: officer.status,
+            })),
         }))
     : [];
 

@@ -81,6 +81,8 @@ export type OrderListQueryInput = {
   scope?: "sales";
 };
 
+export type OrderStatsQueryInput = Omit<OrderListQueryInput, "page" | "page_size">;
+
 /** 后端只接受单个 stage；tab=all 时不下发 stage。 */
 export function toOrderListQuery(state: OrderListState, scope?: "sales"): OrderListQueryInput {
   return {
@@ -94,4 +96,15 @@ export function toOrderListQuery(state: OrderListState, scope?: "sales"): OrderL
     page_size: ORDER_PAGE_SIZE,
     scope,
   };
+}
+
+/** 统计与列表共用同一组筛选，但不分页；否则看板数字和列表结果对不上。 */
+export function toOrderStatsQuery(
+  state: OrderListState,
+  scope?: "sales",
+): OrderStatsQueryInput {
+  const query = toOrderListQuery(state, scope);
+  delete query.page;
+  delete query.page_size;
+  return query;
 }

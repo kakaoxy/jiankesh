@@ -27,10 +27,15 @@ function BoardFallback() {
 
 export default async function OrdersPage() {
   const session = await getCurrentUser();
-  if (!session?.user.permissions.includes("order.case.view")) return <ForbiddenState />;
+  const permissions = session?.user.permissions ?? [];
+  if (!permissions.includes("order.case.view") && !permissions.includes("order.appointment.view")) {
+    return <ForbiddenState />;
+  }
+  const roles = session?.user.roles ?? [];
+  const salesOnly = roles.length > 0 && roles.every((role) => role.code === "sales");
   return (
     <Suspense fallback={<BoardFallback />}>
-      <OrdersBoard />
+      <OrdersBoard scope={salesOnly ? "sales" : undefined} />
     </Suspense>
   );
 }

@@ -160,17 +160,19 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     );
   }
 
+  const orderCreatedOn = order.createdOn;
+
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!form.signDate) next.date = "请选择签单日期";
     else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
+    else if (orderCreatedOn && form.signDate < orderCreatedOn) next.date = "签单日期不得早于报单日期";
     if (!form.signTime) next.time = "请选择签单时间";
     if (!form.address.trim()) next.address = "请填写签单地址";
     const orderNoValue = form.orderNo.trim().toUpperCase();
-    if (!orderNoValue) next.orderNo = "请填写订单编号";
-    else if (!isOrderNo(orderNoValue)) {
+    if (orderNoValue && !isOrderNo(orderNoValue)) {
       next.orderNo = "订单编号格式不正确，应为 JK+签单年月+至少 3 位序号";
-    } else if (orderNoMonth(orderNoValue) !== yearMonthOf(form.signDate)) {
+    } else if (orderNoValue && orderNoMonth(orderNoValue) !== yearMonthOf(form.signDate)) {
       next.orderNo = "订单编号年月需与签单日期一致";
     }
     const name = form.clientName.trim();

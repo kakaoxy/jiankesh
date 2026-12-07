@@ -134,6 +134,7 @@ export type Order = {
   }[];
   updatedAt: string;
   createdAt: string;
+  createdOn: string;
   completedAt?: string;
   cancelledAt?: string;
   cancelReason?: string;

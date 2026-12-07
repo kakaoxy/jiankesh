@@ -36,6 +36,7 @@ function makeOrder(overrides: Partial<Order>): Order {
     supervision: "不监管",
     updatedAt: "12-05 10:00",
     createdAt: "12-01 10:00",
+    createdOn: "2026-12-01",
     timeline: [],
     reassignments: [],
     ...overrides,
