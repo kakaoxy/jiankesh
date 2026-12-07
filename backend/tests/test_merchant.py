@@ -232,6 +232,26 @@ def test_agent_crud_and_phone_masking(client: TestClient, merchant_env: Session)
     assert client.get(f"{AGENTS}/{agent['id']}").status_code == 404
 
 
+def test_agent_in_disabled_store_can_still_be_edited(
+    client: TestClient, merchant_env: Session
+) -> None:
+    store = _create_store(client)
+    agent = _create_agent(client, store["id"], "王骁")
+    assert client.patch(f"{STORES}/{store['id']}", json={"status": "disabled"}).status_code == 200
+
+    # 前端整表提交会带未变更的 store_id，不能被“门店已停用”拦截。
+    updated = client.patch(
+        f"{AGENTS}/{agent['id']}", json={"store_id": store["id"], "name": "王骁骁"}
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["name"] == "王骁骁"
+
+    other = _create_store(client, owner_id=5, name="徐家汇门店", status="disabled")
+    moved = client.patch(f"{AGENTS}/{agent['id']}", json={"store_id": other["id"]})
+    assert moved.status_code == 422
+    assert moved.json()["fieldErrors"]["store_id"] == "门店已停用，不能转入经纪人"
+
+
 def test_pagination_filters_and_sorting(client: TestClient, merchant_env: Session) -> None:
     created: list[int] = []
     for index in range(12):

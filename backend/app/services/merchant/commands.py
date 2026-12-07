@@ -268,14 +268,15 @@ def update_agent(
                 status_code=422,
                 field_errors={"store_id": "请选择所属门店"},
             )
-        store = store_or_404(db, current, store_id, for_update=True)
-        if store.status != "active":
-            raise AppError(
-                "门店已停用，不能转入经纪人",
-                code=42223,
-                status_code=422,
-                field_errors={"store_id": "门店已停用，不能转入经纪人"},
-            )
+        if store_id != agent.store_id:
+            store = store_or_404(db, current, store_id, for_update=True)
+            if store.status != "active":
+                raise AppError(
+                    "门店已停用，不能转入经纪人",
+                    code=42223,
+                    status_code=422,
+                    field_errors={"store_id": "门店已停用，不能转入经纪人"},
+                )
     if "phone" in updates:
         updates["phone"] = ensure_phone(updates["phone"])
 
