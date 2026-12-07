@@ -237,11 +237,15 @@ def sign_confirm_order(
             status_code=422,
             field_errors={"sign_date": "签单日期不能晚于今天"},
         )
-    if (
-        order.contract_amount is not None
-        and order.contract_amount > 0
-        and payload.loan_amount > order.contract_amount
-    ):
+    contract_amount = payload.contract_amount or order.contract_amount
+    if contract_amount is None or contract_amount <= 0:
+        raise AppError(
+            "合同价必须大于 0",
+            code=42232,
+            status_code=422,
+            field_errors={"contract_amount": "合同价必须大于 0"},
+        )
+    if payload.loan_amount > contract_amount:
         raise AppError(
             "按揭金额不能大于合同价",
             code=42232,
@@ -282,6 +286,7 @@ def sign_confirm_order(
     order.business_confirm_reason = None
     order.sign_date = payload.sign_date
     order.sign_address = payload.sign_address
+    order.contract_amount = contract_amount
     order.loan_method = payload.loan_method
     order.loan_amount = payload.loan_amount
     order.loan_count = payload.loan_count

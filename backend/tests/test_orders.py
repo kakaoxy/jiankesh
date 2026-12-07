@@ -849,6 +849,41 @@ def test_sign_confirm_persists_all_customer_fields(client, order_env):
     assert cleared_data["special_note"] == "演示假数据"
 
 
+def test_sign_confirm_updates_contract_and_loan_fields(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            contract_amount="3200000.00",
+            loan_method="组合贷",
+            loan_amount="2500000.00",
+            loan_count="二套",
+            multi_child=True,
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["contract_amount"] == "3200000.00"
+    assert data["loan_method"] == "组合贷"
+    assert data["loan_amount"] == "2500000.00"
+    assert data["loan_count"] == "二套"
+    assert data["multi_child"] is True
+
+
+def test_sign_confirm_rejects_loan_above_contract(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(contract_amount="2000000.00", loan_amount="2500000.00"),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == 42232
+
+
 def test_sign_confirm_clears_optional_customer_fields(client, order_env):
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)

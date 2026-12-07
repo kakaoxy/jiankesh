@@ -6,10 +6,10 @@ import { Field, Input, Select, Textarea } from "@/components/custom/form-control
 import { InfoGrid, OrderPanel, SectionTitle } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentSlots } from "@/components/custom/orders/order-attachment-slots";
 import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
-import { AGENCIES, MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
+import { AGENCIES, LOAN_COUNTS, LOAN_METHODS, MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
 import { MISSING_CLIENT_NAME } from "@/lib/orders/api";
 import { formatWan, todayISO } from "@/lib/orders/presentation";
-import type { Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
+import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
 
 export type FieldErrors = Partial<
   Record<
@@ -21,7 +21,11 @@ export type FieldErrors = Partial<
     | "supervision"
     | "clientName"
     | "clientPhone"
-    | "clientIdCard",
+    | "clientIdCard"
+    | "contractAmount"
+    | "loanMethod"
+    | "loanCount"
+    | "loanAmount",
     string
   >
 >;
@@ -42,6 +46,11 @@ export type FormState = {
   marriage: Marriage | "";
   work: WorkType | "";
   specialNote: string;
+  contractAmount: string;
+  loanMethod: LoanMethod | "";
+  loanCount: LoanCount | "";
+  loanAmount: string;
+  multiChild: boolean;
 };
 
 export const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
@@ -55,6 +64,10 @@ export const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
   customer_name: "clientName",
   customer_phone: "clientPhone",
   customer_id_card: "clientIdCard",
+  contract_amount: "contractAmount",
+  loan_method: "loanMethod",
+  loan_count: "loanCount",
+  loan_amount: "loanAmount",
 };
 
 export function initialForm(order: Order): FormState {
@@ -77,6 +90,11 @@ export function initialForm(order: Order): FormState {
     marriage: order.clientMarriage ?? "",
     work: order.clientWork ?? "",
     specialNote: order.specialNote ?? "",
+    contractAmount: order.contractAmount ? String(order.contractAmount) : "",
+    loanMethod: order.loanMethod ?? "",
+    loanCount: order.loanCount ?? "",
+    loanAmount: order.amount ? String(order.amount) : "",
+    multiChild: order.multiChild ?? false,
   };
 }
 
@@ -108,13 +126,17 @@ export function SignInfoPanel({
               { label: "订单编号", value: form.orderNo || "提交时生成" },
               { label: "签单地址", value: form.address || "—", full: true },
               { label: "销售人", value: order.sales || "—" },
-              { label: "贷款方式", value: order.loanMethod ?? "—" },
-              { label: "贷款套数", value: order.loanCount ?? "—" },
-              { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-              { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+              { label: "贷款方式", value: form.loanMethod || "—" },
+              { label: "贷款套数", value: form.loanCount || "—" },
+              { label: "合同价", value: `${formatWan(Number(form.contractAmount))} 万` },
+              { label: "申请金额", value: `${formatWan(Number(form.loanAmount))} 万` },
               {
                 label: "首付比例",
-                value: `${Math.round(((order.contractAmount - order.amount) / order.contractAmount) * 100)}%`,
+                value: `${
+                  Number(form.contractAmount) > 0
+                    ? Math.round(((Number(form.contractAmount) - Number(form.loanAmount)) / Number(form.contractAmount)) * 100)
+                    : 0
+                }%`,
               },
             ]}
           />
@@ -188,6 +210,86 @@ export function SignInfoPanel({
             aria-invalid={Boolean(errors.address)}
           />
         </Field>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Field label="合同价（万元）" htmlFor="sign-contract" required error={errors.contractAmount}>
+            <Input
+              id="sign-contract"
+              type="number"
+              min={0}
+              step={1}
+              value={form.contractAmount}
+              onChange={(event) => {
+                patch({ contractAmount: event.target.value });
+                clearError("contractAmount");
+              }}
+              aria-invalid={Boolean(errors.contractAmount)}
+            />
+          </Field>
+          <Field label="贷款方式" htmlFor="sign-loan-method" required error={errors.loanMethod}>
+            <Select
+              id="sign-loan-method"
+              controlSize="form"
+              value={form.loanMethod}
+              onChange={(event) => {
+                patch({ loanMethod: event.target.value as LoanMethod | "" });
+                clearError("loanMethod");
+              }}
+              aria-invalid={Boolean(errors.loanMethod)}
+            >
+              <option value="">请选择</option>
+              {LOAN_METHODS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="贷款套数" htmlFor="sign-loan-count" required error={errors.loanCount}>
+            <Select
+              id="sign-loan-count"
+              controlSize="form"
+              value={form.loanCount}
+              onChange={(event) => {
+                patch({ loanCount: event.target.value as LoanCount | "" });
+                clearError("loanCount");
+              }}
+              aria-invalid={Boolean(errors.loanCount)}
+            >
+              <option value="">请选择</option>
+              {LOAN_COUNTS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="申请金额（万元）" htmlFor="sign-loan-amount" required error={errors.loanAmount}>
+            <Input
+              id="sign-loan-amount"
+              type="number"
+              min={0}
+              step={1}
+              value={form.loanAmount}
+              onChange={(event) => {
+                patch({ loanAmount: event.target.value });
+                clearError("loanAmount");
+              }}
+              aria-invalid={Boolean(errors.loanAmount)}
+            />
+          </Field>
+          <Field label="是否多孩家庭" htmlFor="sign-multi-child" description="影响公积金贷款额度，可按实际调整">
+            <Select
+              id="sign-multi-child"
+              controlSize="form"
+              value={form.multiChild ? "true" : "false"}
+              onChange={(event) => patch({ multiChild: event.target.value === "true" })}
+            >
+              <option value="false">否</option>
+              <option value="true">是</option>
+            </Select>
+          </Field>
+        </div>
 
         <div className="rounded-[8px] bg-[#fbf9f7] px-3.5 py-3">
           <InfoGrid

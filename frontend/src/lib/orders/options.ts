@@ -1,7 +1,9 @@
 // 订单枚举常量：仅保留与后端枚举一致、与机构/门店/人员主数据无关的选项。
-import type { ApprovalCondition, LoanMethod, Marriage, Supervision, WorkType } from "./types";
+import type { ApprovalCondition, LoanCount, LoanMethod, Marriage, Supervision, WorkType } from "./types";
 
 export const LOAN_METHODS: LoanMethod[] = ["组合贷", "商贷", "公积金"];
+
+export const LOAN_COUNTS: LoanCount[] = ["首套", "二套"];
 
 export const MARRIAGES: Marriage[] = ["已婚", "未婚", "离异"];
 

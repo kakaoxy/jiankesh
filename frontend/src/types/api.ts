@@ -2708,6 +2708,8 @@ export interface components {
             sign_address: string;
             /** Order No */
             order_no?: string | null;
+            /** Contract Amount */
+            contract_amount?: number | string | null;
             /**
              * Loan Method
              * @enum {string}

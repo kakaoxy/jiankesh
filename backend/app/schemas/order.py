@@ -148,6 +148,7 @@ class OrderSignConfirm(OrderRequest):
     sign_date: date
     sign_address: str = Field(min_length=2, max_length=200)
     order_no: str | None = Field(None, max_length=20)
+    contract_amount: Decimal | None = Field(None, gt=0, max_digits=14, decimal_places=2)
     loan_method: LoanMethod
     loan_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
     loan_count: LoanCount

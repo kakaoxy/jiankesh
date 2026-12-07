@@ -126,6 +126,8 @@ export function mapApiOrder(api: ApiOrder): Order {
     loanCount: api.loan_count ?? undefined,
     contractAmount: toWan(api.contract_amount),
     amount: toWan(api.loan_amount),
+    multiChild: api.multi_child,
+
     approvedAmount: api.approval_amount ? toWan(api.approval_amount) : undefined,
     costAmount: api.cost_amount ? Number(api.cost_amount) : 0,
     costIncurred: api.has_cost,

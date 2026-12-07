@@ -23,6 +23,7 @@ export function SignConfirmAside({
   address,
   supervision,
   agency,
+  loanAmount,
   editable = false,
 }: {
   order: Order;
@@ -36,6 +37,7 @@ export function SignConfirmAside({
   address: string;
   supervision: string;
   agency: string;
+  loanAmount?: number;
   editable?: boolean;
 }) {
   const focusOrderNo = () => {
@@ -106,7 +108,7 @@ export function SignConfirmAside({
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">贷款金额</span>
-                <span className="font-semibold text-foreground">{formatWan(order.amount)} 万</span>
+                <span className="font-semibold text-foreground">{formatWan(loanAmount ?? order.amount)} 万</span>
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">成本</span>

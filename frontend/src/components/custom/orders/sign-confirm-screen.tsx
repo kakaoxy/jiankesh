@@ -107,9 +107,10 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
   const rebate =
     order.salesPolicyDetail?.amount ?? calculateRebate(order.amount, order.salesPolicy);
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
+  const contractValue = Number(form.contractAmount) || 0;
+  const loanValue = Number(form.loanAmount) || 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = order.id;
-  const orderAmount = order.amount;
   const bankBranchId = order.bankBranchId ?? null;
   const officerId = order.officerId ?? null;
   const salesPolicy = order.salesPolicy ?? null;
@@ -170,6 +171,16 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
     if (!form.address.trim()) next.address = "请填写签单地址";
     else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
+    if (!form.contractAmount.trim() || !Number.isFinite(contractValue) || contractValue <= 0) {
+      next.contractAmount = "合同价必须大于 0";
+    }
+    if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
+    if (!form.loanCount) next.loanCount = "请选择贷款套数";
+    if (!form.loanAmount.trim() || !Number.isFinite(loanValue) || loanValue <= 0) {
+      next.loanAmount = "申请金额必须大于 0";
+    } else if (contractValue > 0 && loanValue > contractValue) {
+      next.loanAmount = "申请金额不能大于合同价";
+    }
     const orderNoValue = form.orderNo.trim().toUpperCase();
     if (orderNoValue && !isOrderNo(orderNoValue)) {
       next.orderNo = "订单编号格式不正确，应为 JK+签单年月+至少 3 位序号";
@@ -198,9 +209,17 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
         ? "sign-date"
         : next.address
           ? "sign-address"
-            : next.orderNo
-              ? "sign-order-no"
-              : next.clientName
+            : next.contractAmount
+              ? "sign-contract"
+              : next.loanMethod
+                ? "sign-loan-method"
+                : next.loanCount
+                  ? "sign-loan-count"
+                  : next.loanAmount
+                    ? "sign-loan-amount"
+                    : next.orderNo
+                      ? "sign-order-no"
+                      : next.clientName
                 ? "sign-client"
                 : next.clientPhone
                   ? "sign-client-phone"
@@ -219,23 +238,13 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
     return true;
   }
 
-  const orderLoanMethod = order.loanMethod;
-  const orderLoanCount = order.loanCount;
-
   function openConfirm() {
     if (editing) return;
-    if (!orderLoanMethod || !orderLoanCount) {
-      toast({ title: "订单缺少贷款方式或套数", description: "请先在订单详情补充后再签单。", variant: "error" });
-      return;
-    }
     if (validate()) setConfirmOpen(true);
   }
 
   async function confirmSign() {
-    if (!orderLoanMethod || !orderLoanCount) {
-      toast({ title: "订单缺少贷款方式或套数", description: "请先在订单详情补充后再签单。", variant: "error" });
-      return;
-    }
+    if (!form.loanMethod || !form.loanCount) return;
     if (!form.supervision) {
       setErrors((current) => ({ ...current, supervision: "请选择监管情况" }));
       window.setTimeout(() => document.getElementById("sign-supervision")?.focus(), 0);
@@ -245,9 +254,11 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       order_no: form.orderNo.trim().toUpperCase() || null,
       sign_date: form.signDate,
       sign_address: form.address.trim(),
-      loan_method: orderLoanMethod,
-      loan_amount: toYuan(orderAmount),
-      loan_count: orderLoanCount,
+      contract_amount: toYuan(contractValue),
+      loan_method: form.loanMethod,
+      loan_amount: toYuan(loanValue),
+      loan_count: form.loanCount,
+      multi_child: form.multiChild,
       customer_name: form.clientName.trim(),
       customer_phone: form.clientPhone.trim() || null,
       customer_id_card: form.clientIdCard.trim().toUpperCase() || null,
@@ -466,6 +477,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
           address={form.address}
           supervision={supervisionLabel}
           agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : ""}
+          loanAmount={loanValue}
           editable={editing && !order.orderNo}
         />
       </div>

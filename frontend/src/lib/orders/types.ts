@@ -109,6 +109,7 @@ export type Order = {
   loanCount?: LoanCount;
   contractAmount: number;
   amount: number;
+  multiChild?: boolean;
   approvedAmount?: number;
   costAmount?: number;
   costIncurred?: boolean;
