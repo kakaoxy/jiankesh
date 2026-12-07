@@ -142,6 +142,42 @@ export function SectionTitle({ index, title, hint }: { index: number; title: str
   );
 }
 
+/**
+ * 可编辑区块外壳：报单与签单确认共用，标题带序号，右侧放区块级动作。
+ * 视觉与报单页原 FormSection 一致；只读展示页继续用 OrderPanel。
+ */
+export function OrderSection({
+  index,
+  title,
+  hint,
+  action,
+  children,
+  className,
+}: {
+  index: number;
+  title: string;
+  hint?: React.ReactNode;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("rounded-[10px] border border-divider bg-card", className)}>
+      <header className="flex flex-wrap items-center gap-2 border-b border-divider px-4 py-3">
+        <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[9px] font-semibold text-primary-text">
+          {index}
+        </span>
+        <h2 className="text-[12px] font-semibold text-foreground">{title}</h2>
+        {hint ? (
+          <span className={cn("text-[9px] text-muted-foreground", !action && "ml-auto")}>{hint}</span>
+        ) : null}
+        {action ? <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div> : null}
+      </header>
+      <div className="flex flex-col gap-3 px-4 py-3.5">{children}</div>
+    </section>
+  );
+}
+
 export function InfoGrid({
   items,
   columns = 3,

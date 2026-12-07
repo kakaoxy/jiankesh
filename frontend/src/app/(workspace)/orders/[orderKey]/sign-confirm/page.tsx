@@ -8,6 +8,7 @@ import type { PaginatedLoanOfficers } from "@/lib/api/loan-officers";
 import type { components } from "@/types/api";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+import { toAgentOption, toStoreOption } from "@/lib/orders/store-options";
 
 type StoreList = components["schemas"]["PaginatedMerchantStores"];
 type AgentList = components["schemas"]["PaginatedMerchantAgents"];
@@ -56,12 +57,8 @@ export default async function SignConfirmPage({ params }: { params: Promise<{ or
             })),
         }))
     : [];
-  const stores = storesResult.ok
-    ? storesResult.data.items.map((item) => ({ id: item.id, name: item.name }))
-    : [];
-  const agents = agentsResult.ok
-    ? agentsResult.data.items.map((item) => ({ id: item.id, name: item.name, storeId: item.store_id }))
-    : [];
+  const stores = storesResult.ok ? storesResult.data.items.map(toStoreOption) : [];
+  const agents = agentsResult.ok ? agentsResult.data.items.map(toAgentOption) : [];
   const salesOptions = salesResult.ok
     ? salesResult.data.map((item) => ({ id: item.id, name: item.name }))
     : [];

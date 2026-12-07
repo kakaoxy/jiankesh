@@ -1,0 +1,307 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CircleAlert, Loader2 } from "lucide-react";
+
+import { Checkbox, Field, Textarea } from "@/components/custom/form-controls";
+import { InfoGrid } from "@/components/custom/orders/order-ui";
+import { MoneyField, Segment } from "@/components/custom/orders/order-form-fields";
+import { SignConfirmSection } from "@/components/custom/orders/sign-confirm-section";
+import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
+import { formatMoney, formatRate, formatWan } from "@/lib/orders/presentation";
+import type { FieldErrors, SignFormState, SignPolicyForm } from "@/lib/orders/sign-form";
+import type { Order } from "@/lib/orders/types";
+import { cn } from "@/lib/utils";
+
+export function SignConfirmPolicyCostPanel({
+  order,
+  branchId,
+  policyDate,
+  policyForm,
+  onPolicyChange,
+  policyError,
+  onStatus,
+  form,
+  errors,
+  editing,
+  onEdit,
+  onCancel,
+  onSave,
+  disabled,
+  baseAmountWan,
+  patch,
+  clearError,
+}: {
+  order: Order;
+  branchId: number | null;
+  policyDate: string;
+  policyForm: SignPolicyForm;
+  onPolicyChange: (next: Partial<SignPolicyForm>) => void;
+  policyError?: string;
+  onStatus: (status: { ready: boolean; hint: string }) => void;
+  form: SignFormState;
+  errors: FieldErrors;
+  editing: boolean;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSave: () => void;
+  disabled: boolean;
+  baseAmountWan: number;
+  patch: (next: Partial<SignFormState>) => void;
+  clearError: (key: keyof FieldErrors) => void;
+}) {
+  const [state, setState] = useState<
+    { status: "loading" } | { status: "ready"; data: PolicyResolveResponse } | { status: "error"; message: string }
+  >({ status: "loading" });
+
+  useEffect(() => {
+    if (!branchId || !policyDate) {
+      onStatus({ ready: false, hint: "请先选择签单机构与签单日期" });
+      return;
+    }
+    const controller = new AbortController();
+    onStatus({ ready: false, hint: "正在读取该机构在签单日期的政策…" });
+    void resolvePolicy(branchId, policyDate, String(Math.round(baseAmountWan * 10000)))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setState({ status: "ready", data });
+        if (!data.matched) {
+          onStatus({ ready: false, hint: data.message || "该机构在签单日期暂无可用的给销售政策。" });
+        } else if (!data.matched.pub_rate && !data.matched.pri_rate) {
+          onStatus({ ready: false, hint: "该机构政策未配置对公/对私返点，暂不能签单。" });
+        } else {
+          onStatus({ ready: true, hint: "" });
+        }
+      })
+      .catch((reason: unknown) => {
+        if (controller.signal.aborted) return;
+        const message = reason instanceof Error ? reason.message : "政策读取失败";
+        setState({ status: "error", message });
+        onStatus({ ready: false, hint: message });
+      });
+    return () => controller.abort();
+  }, [branchId, policyDate, baseAmountWan, onStatus]);
+
+  const resolved = state.status === "ready" ? state.data : null;
+  const matched = resolved?.matched ?? null;
+  const pubRate = matched?.pub_rate ? Number(matched.pub_rate) : null;
+  const priRate = matched?.pri_rate ? Number(matched.pri_rate) : null;
+  const subRate = matched?.sub_rate ? Number(matched.sub_rate) : null;
+  const rate = policyForm.side === "pub" ? pubRate : priRate;
+  const stageMode = matched?.stage_mode ?? null;
+  const stageValue = matched?.stage_value ? Number(matched.stage_value) : null;
+  const specialMode = matched?.special_mode ?? null;
+  const specialValue = matched?.special_value ? Number(matched.special_value) : null;
+  const stageEnabled = stageMode !== null && stageValue !== null;
+  const specialEnabled = specialMode !== null && specialValue !== null;
+  const hint =
+    state.status === "loading"
+      ? "正在读取该机构在签单日期的政策…"
+      : state.status === "error"
+        ? state.message
+        : !matched
+          ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
+          : !pubRate && !priRate
+            ? "该机构政策未配置对公/对私返点，暂不能签单。"
+            : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万`;
+  const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
+
+  return (
+    <SignConfirmSection
+      block="policy"
+      hint="政策决定返点 · 成本不参与返点计算"
+      editing={editing}
+      disabled={disabled}
+      onEdit={onEdit}
+      onCancel={onCancel}
+      onSave={onSave}
+    >
+      {editing ? (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <p className="text-[11px] font-medium text-foreground">
+              政策类型 <span className="text-destructive">*</span>
+            </p>
+            <Segment
+              id="sign-policy-side"
+              ariaLabel="销售政策类型"
+              options={[
+                { value: "pri", label: priRate !== null ? `对私 ${formatRate(priRate)}` : "对私 未配置", disabled: priRate === null },
+                { value: "pub", label: pubRate !== null ? `对公 ${formatRate(pubRate)}` : "对公 未配置", disabled: pubRate === null },
+              ]}
+              value={policyForm.side}
+              onChange={(next) => {
+                const side = next as SignPolicyForm["side"];
+                onPolicyChange({ side, pubSubsidy: side === "pub" ? policyForm.pubSubsidy : false });
+              }}
+            />
+            {policyError ? <p className="mt-1 text-[11px] text-destructive">{policyError}</p> : null}
+          </div>
+          <div className="rounded-[8px] bg-secondary px-3.5 py-2.5 text-[10px] leading-[1.7] text-muted-foreground">
+            <p>
+              政策费率：
+              <span className="font-semibold text-foreground">{rate !== null ? formatRate(rate) : "—"}</span>
+            </p>
+            <p>
+              计算基数：<span className="font-semibold text-foreground">{formatWan(baseAmountWan)} 万</span>
+            </p>
+            <p className={state.status === "ready" && matched ? "text-[#8a5300]" : "text-destructive"}>{hint}</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label
+              className={cn(
+                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
+                (!subRate || policyForm.side !== "pub") && "opacity-60",
+              )}
+            >
+              <Checkbox
+                checked={policyForm.pubSubsidy && policyForm.side === "pub"}
+                disabled={!subRate || policyForm.side !== "pub"}
+                onChange={(event) => onPolicyChange({ pubSubsidy: event.target.checked })}
+              />
+              对公补贴{subRate ? ` ${formatRate(subRate)}` : " 未配置"}
+            </label>
+            <label
+              className={cn(
+                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
+                !stageEnabled && "opacity-60",
+              )}
+            >
+              <Checkbox
+                checked={policyForm.stageApplied && stageEnabled}
+                disabled={!stageEnabled}
+                onChange={(event) => onPolicyChange({ stageApplied: event.target.checked })}
+              />
+              阶段政策
+              {stageEnabled
+                ? ` ${stageMode === "amount" ? `${formatWan(stageValue ?? 0)} 万` : formatRate(stageValue ?? 0)}`
+                : " 未配置"}
+            </label>
+            <label
+              className={cn(
+                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
+                !specialEnabled && "opacity-60",
+              )}
+            >
+              <Checkbox
+                checked={policyForm.specialApplied && specialEnabled}
+                disabled={!specialEnabled}
+                onChange={(event) => onPolicyChange({ specialApplied: event.target.checked })}
+              />
+              特别政策
+              {specialEnabled
+                ? ` ${specialMode === "amount" ? `${formatWan(specialValue ?? 0)} 万` : formatRate(specialValue ?? 0)}`
+                : " 未配置"}
+            </label>
+          </div>
+          {!matched && state.status === "ready" ? (
+            <div className="flex items-start gap-2 rounded-[8px] border border-[#f0d9a8] bg-[#fdf8ec] px-3 py-2.5 text-[10px] leading-[1.6] text-[#8a5300]">
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+              <span>
+                未匹配到可用政策，签单会被阻断。请先到
+                <Link href={`/banks?branch=${branchId ?? ""}`} className="mx-1 font-semibold underline">
+                  银行政策
+                </Link>
+                配置该机构政策。
+              </span>
+            </div>
+          ) : null}
+          {state.status === "loading" ? (
+            <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <Loader2 aria-hidden="true" className="size-3 animate-spin" /> 读取政策中…
+            </p>
+          ) : null}
+
+          <div className="border-t border-divider-users pt-4">
+            <p className="mb-2 text-[10px] text-muted-foreground">
+              成本单笔计入财务订单「其他成本」，不参与返点计算，负数表示补贴或冲减。
+            </p>
+            <Segment
+              id="sign-cost-choice"
+              ariaLabel="是否有支出"
+              className="max-w-[280px]"
+              options={[
+                { value: "yes", label: "有支出" },
+                { value: "no", label: "无支出" },
+              ]}
+              value={form.costIncurred ? "yes" : "no"}
+              onChange={(next) => {
+                patch({ costIncurred: next === "yes" });
+                clearError("cost");
+              }}
+            />
+            {form.costIncurred ? (
+              <div className="mt-3 flex flex-col gap-3">
+                <div className="grid gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
+                  <MoneyField
+                    id="sign-cost"
+                    label="成本金额"
+                    value={form.costAmount}
+                    onChange={(value) => {
+                      patch({ costAmount: value });
+                      clearError("cost");
+                    }}
+                    error={errors.cost}
+                    required
+                    unit="元"
+                    step={0.01}
+                    allowNegative
+                  />
+                  <div className="flex items-end pb-2 text-[9.5px] leading-[1.5] text-muted-foreground">
+                    成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；可填负数表示补贴或冲减，不能为 0。
+                  </div>
+                </div>
+                <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 200 字 · ${form.costNote.length}/200`}>
+                  <Textarea
+                    id="sign-cost-note"
+                    maxLength={200}
+                    rows={2}
+                    value={form.costNote}
+                    onChange={(event) => patch({ costNote: event.target.value })}
+                    placeholder="列明成本构成，便于财务核对"
+                  />
+                </Field>
+              </div>
+            ) : (
+              <div className="mt-3 rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.5] text-muted-foreground">
+                选择“无支出”后成本金额记为 0，提交前检查会提示确认；如需补录请在审批前联系跟单主管。
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <InfoGrid
+            columns={3}
+            items={[
+              { label: "给销售政策", value: order.salesPolicy ?? "—" },
+              {
+                label: "政策合计",
+                value: order.salesPolicyDetail ? `${formatWan(order.salesPolicyDetail.amount)} 万` : "—",
+              },
+              {
+                label: "政策版本",
+                value: order.salesPolicyDetail?.versionNo ? `V${order.salesPolicyDetail.versionNo}` : "—",
+              },
+            ]}
+          />
+          <div className="border-t border-divider-users pt-3">
+            <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">成本</p>
+            <InfoGrid
+              columns={3}
+              items={[
+                { label: "是否有支出", value: form.costIncurred ? "有支出" : "无支出" },
+                {
+                  label: "成本金额",
+                  value: form.costIncurred ? `${formatMoney(costValue)} 元` : "0 元",
+                },
+                { label: "成本备注", value: form.costIncurred ? form.costNote || "—" : "—", full: true },
+              ]}
+            />
+          </div>
+        </div>
+      )}
+    </SignConfirmSection>
+  );
+}

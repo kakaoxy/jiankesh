@@ -6,6 +6,8 @@ import type {
   Supervision,
 } from "./types";
 
+export const MISSING_CLIENT_NAME = "未填写";
+
 export type PillTone = "amber" | "blue" | "violet" | "teal" | "green" | "grey" | "red" | "primary";
 
 export const STAGE_LABELS: Record<OrderStage, string> = {

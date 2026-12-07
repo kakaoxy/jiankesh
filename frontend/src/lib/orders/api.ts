@@ -1,6 +1,9 @@
 "use client";
 
 import { toWan } from "./money";
+import { MISSING_CLIENT_NAME } from "./presentation";
+
+export { MISSING_CLIENT_NAME };
 import { apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
 import type {
@@ -29,7 +32,6 @@ export type OrderListQuery = NonNullable<
 >;
 
 /** 后端客户姓名可空，列表与详情统一用该占位符展示；签单页据此判断需要补录。 */
-export const MISSING_CLIENT_NAME = "未填写";
 
 function policySnapshotLabel(
   value: Record<string, unknown> | null | undefined,

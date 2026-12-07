@@ -4,12 +4,8 @@ import Link from "next/link";
 import { Check, ChevronLeft } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { MARRIAGES, WORK_TYPES } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
-import type { Marriage, Order, WorkType } from "@/lib/orders/types";
-import { Field, Input, Select } from "@/components/custom/form-controls";
-import { OrderAttachmentSlots, type AttachmentSlot, type PendingAttachment } from "@/components/custom/orders/order-attachment-slots";
-import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
+import type { Order } from "@/lib/orders/types";
 
 export type NewOrderPreviewForm = {
   clientName: string;
@@ -81,11 +77,14 @@ export function NewOrderAside({
   form,
   storeName,
   salesName,
+  loanValue,
 }: {
   form: NewOrderPreviewForm;
   storeName: string;
   salesName: string;
+  loanValue?: number;
 }) {
+  const totalLoan = loanValue ?? Number(form.amount);
   return (
         <aside className="flex min-w-0 flex-col gap-3.5">
           <section className="rounded-[10px] border border-primary-border bg-card">
@@ -100,8 +99,8 @@ export function NewOrderAside({
                 <PreviewRow label="签单门店" value={storeName || "—"} />
                 <PreviewRow label="销售" value={salesName || "—"} />
                 <PreviewRow label="合同价" value={`${formatWan(Number(form.contractAmount))} 万`} />
-                <PreviewRow label="贷款" value={`${formatWan(Number(form.amount))} 万`} />
-                <PreviewRow label="首付" value={`${formatWan(Math.max(0, Number(form.contractAmount) - Number(form.amount)))} 万`} />
+                <PreviewRow label="贷款" value={`${formatWan(totalLoan)} 万`} />
+                <PreviewRow label="首付" value={`${formatWan(Math.max(0, Number(form.contractAmount) - totalLoan))} 万`} />
                 <PreviewRow label="贷款方式" value={form.loanMethod ? `${form.loanMethod} · ${form.loanCount || "—"}` : "—"} />
                 <PreviewRow label="意向银行" value={form.intentBank || "—"} />
                 <PreviewRow label="监管情况" value={form.supervision || "—"} />
@@ -172,115 +171,6 @@ export function NewOrderStages() {
           </div>
           {index < 4 ? <span className="h-px min-w-3 flex-1 bg-border" /> : null}
         </div>
-      ))}
-    </div>
-  );
-}
-
-export type CustomerInfoValues = {
-  clientName: string;
-  clientIdCard: string;
-  clientPhone: string;
-  marriage: Marriage | "";
-  work: WorkType | "";
-};
-
-const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
-  stage: "dispatch" as const,
-  category,
-}));
-
-export function CustomerInfoSection({
-  value,
-  errors,
-  onChange,
-  pending,
-  canUpload,
-  onPickPending,
-  onRemovePending,
-}: {
-  value: CustomerInfoValues;
-  errors: Partial<Record<keyof CustomerInfoValues, string>>;
-  onChange: (patch: Partial<CustomerInfoValues>) => void;
-  pending: PendingAttachment[];
-  canUpload: boolean;
-  onPickPending: (slot: AttachmentSlot, file: File) => void;
-  onRemovePending: (id: string) => void;
-}) {
-  return (
-    <FormSection index={3} title="客户信息" hint="选填 · 可在签单确认前补充">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="主贷人姓名" htmlFor="new-client" error={errors.clientName}>
-          <Input id="new-client" value={value.clientName} onChange={(event) => onChange({ clientName: event.target.value })} aria-invalid={Boolean(errors.clientName)} />
-        </Field>
-        <Field label="证件号码" htmlFor="new-idcard" error={errors.clientIdCard}>
-          <Input id="new-idcard" value={value.clientIdCard} onChange={(event) => onChange({ clientIdCard: event.target.value })} placeholder="310***********0000" aria-invalid={Boolean(errors.clientIdCard)} />
-        </Field>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="手机号" htmlFor="new-phone" error={errors.clientPhone}>
-          <Input id="new-phone" value={value.clientPhone} onChange={(event) => onChange({ clientPhone: event.target.value })} placeholder="139****0000" aria-invalid={Boolean(errors.clientPhone)} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="婚姻状况" htmlFor="new-marriage" error={errors.marriage}>
-            <Select id="new-marriage" controlSize="form" value={value.marriage} onChange={(event) => onChange({ marriage: event.target.value as Marriage | "" })} aria-invalid={Boolean(errors.marriage)}>
-              <option value="">请选择</option>
-              {MARRIAGES.map((item) => <option key={item} value={item}>{item}</option>)}
-            </Select>
-          </Field>
-          <Field label="工作性质" htmlFor="new-work" error={errors.work}>
-            <Select id="new-work" controlSize="form" value={value.work} onChange={(event) => onChange({ work: event.target.value as WorkType | "" })} aria-invalid={Boolean(errors.work)}>
-              <option value="">请选择</option>
-              {WORK_TYPES.map((item) => <option key={item} value={item}>{item}</option>)}
-            </Select>
-          </Field>
-        </div>
-      </div>
-      <div className="border-t border-divider-users pt-3">
-        <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">报单资料</p>
-        <OrderAttachmentSlots
-          groups={[{ slots: REPORT_SLOTS }]}
-          canUpload={canUpload}
-          pending={pending}
-          onPickPending={onPickPending}
-          onRemovePending={onRemovePending}
-          hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 10MB。未上传资料可后续由跟单在派单页补充。"
-        />
-      </div>
-    </FormSection>
-  );
-}
-
-export function FormSection({ index, title, hint, children }: { index: number; title: string; hint: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-[10px] border border-border bg-card">
-      <div className="flex items-center gap-2 border-b border-divider px-4 py-3">
-        <span className="flex size-5 items-center justify-center rounded-full bg-primary-soft text-[9px] font-semibold text-primary-text">{index}</span>
-        <h2 className="text-[12px] font-semibold text-foreground">{title}</h2>
-        <span className="ml-auto text-[9px] text-muted-foreground">{hint}</span>
-      </div>
-      <div className="flex flex-col gap-3 px-4 py-3.5">{children}</div>
-    </section>
-  );
-}
-
-export function Segment({ options, value, onChange }: { options: readonly string[]; value: string; onChange: (value: string) => void }) {
-  return (
-    <div className="flex rounded-[7px] bg-[#f7f4f1] p-0.5" role="radiogroup">
-      {options.map((item) => (
-        <button
-          key={item}
-          type="button"
-          role="radio"
-          aria-checked={value === item}
-          onClick={() => onChange(item)}
-          className={cn(
-            "h-8 flex-1 rounded-[6px] px-2 text-[10px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary-focus",
-            value === item ? "border border-primary-border bg-card font-semibold text-primary-text" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {item}
-        </button>
       ))}
     </div>
   );

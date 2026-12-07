@@ -7,7 +7,7 @@ import { Check, ChevronsUpDown, X } from "lucide-react";
 import { Input } from "@/components/custom/form-controls";
 import { cn } from "@/lib/utils";
 
-import type { StoreOption } from "@/components/custom/orders/use-new-order-quick-create";
+import type { StoreOption } from "@/lib/orders/store-options";
 
 type Props = {
   id: string;
@@ -16,10 +16,11 @@ type Props = {
   onChange: (id: number | null, store?: StoreOption) => void;
   disabled?: boolean;
   invalid?: boolean;
+  clearable?: boolean;
 };
 
 /** 门店过多时用输入匹配替代长下拉；键盘可操作，选项显示区/地址/归属销售。 */
-export function StoreCombobox({ id, stores, value, onChange, disabled, invalid }: Props) {
+export function StoreCombobox({ id, stores, value, onChange, disabled, invalid, clearable = true }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -136,7 +137,7 @@ export function StoreCombobox({ id, stores, value, onChange, disabled, invalid }
         }}
         onKeyDown={onKeyDown}
       />
-      {selected && !disabled ? (
+      {selected && !disabled && clearable ? (
         <button
           type="button"
           aria-label="清空门店"

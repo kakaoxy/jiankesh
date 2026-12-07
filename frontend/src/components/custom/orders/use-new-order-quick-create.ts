@@ -3,37 +3,15 @@
 import { useState } from "react";
 
 import { useToast } from "@/components/custom/toast";
-import type {
-  MerchantAgentResponse,
-  MerchantStoreOption,
-  MerchantStoreResponse,
-} from "@/lib/api/merchant";
+import type { MerchantAgentResponse, MerchantStoreResponse } from "@/lib/api/merchant";
+import {
+  toAgentOption,
+  toStoreOption,
+  type AgentOption,
+  type StoreOption,
+} from "@/lib/orders/store-options";
 
-export type StoreOption = MerchantStoreOption & {
-  district: string | null;
-  address: string | null;
-};
-
-export type AgentOption = {
-  id: number;
-  store_id: number;
-  name: string;
-  phone: string;
-};
-
-function toStoreOption(store: MerchantStoreResponse): StoreOption {
-  return {
-    id: store.id,
-    name: store.name,
-    district: store.district,
-    address: store.address,
-    owner_id: store.owner_id,
-    owner_name: store.owner_name,
-    status: store.status,
-    agent_total: store.agent_total,
-    agent_active: store.agent_active,
-  };
-}
+export type { AgentOption, StoreOption } from "@/lib/orders/store-options";
 
 /**
  * 报单页快速新建门店/经纪人：把新建记录并入下拉选项，并交给调用方决定选中逻辑。
@@ -72,12 +50,7 @@ export function useQuickCreateOptions({
       toast({ title: "经纪人已添加", description: `${message}。经纪人为停用状态，未加入本次报单选择。` });
       return;
     }
-    const next: AgentOption = {
-      id: created.id,
-      store_id: created.store_id,
-      name: created.name,
-      phone: created.phone ?? "",
-    };
+    const next = toAgentOption(created);
     setCreatedAgents((current) => [...current, next]);
     onSelectAgent(next.id);
     toast({ title: "经纪人已添加", description: `${message}，已自动选中。` });

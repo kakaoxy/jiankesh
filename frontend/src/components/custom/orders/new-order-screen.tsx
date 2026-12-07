@@ -4,32 +4,48 @@ import { useState } from "react";
 import { Info } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input, Select, Textarea } from "@/components/custom/form-controls";
+import { Field, Input, Select } from "@/components/custom/form-controls";
 import { useToast } from "@/components/custom/toast";
-import { LOAN_METHODS } from "@/lib/orders/options";
 import { formatWan } from "@/lib/orders/presentation";
 import { isValidIdCard, isValidPhone } from "@/lib/orders/order-no";
 import { createOrder, fetchOrder, mapApiOrder, toYuan, uploadAttachmentRequest, type ApiOrderCreate } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
+import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
+import type { AgentOption, StoreOption } from "@/lib/orders/store-options";
+import { useQuickCreateOptions } from "@/components/custom/orders/use-new-order-quick-create";
 import {
-  type AgentOption,
-  type StoreOption,
-  useQuickCreateOptions,
-} from "@/components/custom/orders/use-new-order-quick-create";
-import {
-  CustomerInfoSection,
-  FormSection,
   NewOrderAside,
   NewOrderHeader,
   NewOrderStages,
   NewOrderSuccess,
-  Segment,
-  type CustomerInfoValues,
 } from "@/components/custom/orders/new-order-parts";
 import { QuickCreateAgentButton, QuickCreateStoreButton } from "@/components/custom/orders/new-order-quick-create";
-import { StoreCombobox } from "@/components/custom/orders/new-order-store-combobox";
+import {
+  AddressField,
+  AgentField,
+  SalesField,
+  StoreField,
+} from "@/components/custom/orders/order-form-fields";
+import {
+  ContractAmountField,
+  LoanAmountFields,
+  LoanCountField,
+  LoanMethodField,
+  MultiChildField,
+} from "@/components/custom/orders/order-mortgage-fields";
+import {
+  CustomerFields,
+  SpecialNoteField,
+  NEW_CUSTOMER_IDS,
+  type CustomerInfoValue,
+} from "@/components/custom/orders/order-customer-fields";
+import { OrderSection } from "@/components/custom/orders/order-ui";
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
-import type { AttachmentSlot, PendingAttachment } from "@/components/custom/orders/order-attachment-slots";
+import {
+  OrderAttachmentSlots,
+  type AttachmentSlot,
+  type PendingAttachment,
+} from "@/components/custom/orders/order-attachment-slots";
 import type { LoanCount, LoanMethod, Marriage, Order, Supervision, WorkType } from "@/lib/orders/types";
 import type { MerchantOwnerOption } from "@/lib/api/merchant";
 
@@ -93,6 +109,11 @@ const INITIAL_FORM: FormState = {
   remark: "",
 };
 
+const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
+  stage: "dispatch" as const,
+  category,
+}));
+
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
 export function NewOrderScreen({
@@ -150,6 +171,10 @@ export function NewOrderScreen({
   const selectedAgent = agentOptions.find((item) => item.id === form.agentId) ?? null;
   const selectedSales = salesPeople.find((item) => item.id === form.salesId);
   const selectedBank = banks.find((item) => String(item.id) === form.intentBankId);
+  const isCombo = form.loanMethod === "组合贷";
+  const mortgageTotal = isCombo
+    ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0)
+    : Number(form.amount || 0);
 
   function selectStore(storeId: number | null, storeOverride?: StoreOption) {
     const nextStore = storeOverride ?? storeOptions.find((item) => item.id === storeId) ?? null;
@@ -163,13 +188,7 @@ export function NewOrderScreen({
     setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined }));
   }
 
-  function changeAgent(value: string) {
-    const agentId = Number(value) || null;
-    setForm((current) => ({ ...current, agentId }));
-    setErrors((current) => ({ ...current, agentId: undefined }));
-  }
-
-  function changeCustomer(patch: Partial<CustomerInfoValues>) {
+  function changeCustomer(patch: Partial<CustomerInfoValue>) {
     setForm((current) => ({ ...current, ...patch }));
     setErrors((current) => {
       const next = { ...current };
@@ -197,7 +216,6 @@ export function NewOrderScreen({
   async function submit() {
     const next: FieldErrors = {};
     const contractAmount = Number(form.contractAmount);
-    const isCombo = form.loanMethod === "组合贷";
     const commercialAmount = Number(form.commercialAmount || 0);
     const fundAmount = Number(form.fundAmount || 0);
     const loanAmount = isCombo ? commercialAmount + fundAmount : Number(form.amount);
@@ -358,7 +376,7 @@ export function NewOrderScreen({
               {submitError}
             </p>
           ) : null}
-          <FormSection index={1} title="签单基础" hint="预约信息与销售归属">
+          <OrderSection index={1} title="签单基础" hint="预约信息与销售归属">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="预计签单日期" htmlFor="new-sign-date" required error={errors.signDate}>
                 <Input id="new-sign-date" type="date" value={form.signDate} onChange={(event) => update("signDate", event.target.value)} aria-invalid={Boolean(errors.signDate)} />
@@ -367,27 +385,20 @@ export function NewOrderScreen({
                 <Input id="new-sign-time" type="time" value={form.signTime} onChange={(event) => update("signTime", event.target.value)} aria-invalid={Boolean(errors.signTime)} />
               </Field>
             </div>
-            <Field label="签单地址" htmlFor="new-address" error={errors.address}>
-              <Input id="new-address" value={form.address} onChange={(event) => update("address", event.target.value)} maxLength={200} placeholder="填写预约签单的详细地址" aria-invalid={Boolean(errors.address)} />
-            </Field>
             {lookupFailed ? (
               <p className="rounded-[7px] border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-[10px] text-status-danger">
                 商户门店/经纪人数据加载失败，暂不能提交报单，请刷新后重试。
               </p>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="签单门店" htmlFor="new-store" error={errors.storeId}>
-                <div className="flex items-stretch gap-2">
-                  <div className="min-w-0 flex-1">
-                    <StoreCombobox
-                      id="new-store"
-                      stores={storeOptions}
-                      value={form.storeId}
-                      onChange={selectStore}
-                      invalid={Boolean(errors.storeId)}
-                    />
-                  </div>
-                  {canCreateStore ? (
+              <StoreField
+                id="new-store"
+                stores={storeOptions}
+                value={form.storeId}
+                onChange={selectStore}
+                error={errors.storeId}
+                action={
+                  canCreateStore ? (
                     <QuickCreateStoreButton
                       currentUserId={salesId}
                       currentUserName={salesName}
@@ -396,100 +407,97 @@ export function NewOrderScreen({
                       disabled={lookupFailed}
                       onCreated={handleStoreCreated}
                     />
-                  ) : null}
-                </div>
-              </Field>
-              <Field
-                label="销售人"
-                htmlFor="new-sales"
-                required
+                  ) : null
+                }
+              />
+              <SalesField
+                id="new-sales"
+                options={salesPeople}
+                value={form.salesId}
+                onChange={(nextSalesId) => update("salesId", nextSalesId)}
                 error={errors.salesId}
                 description={salesOptionsFailed ? "员工列表加载失败，仅可选择本人" : "默认本人，可选择其他有报单权限的员工"}
-              >
-                <Select
-                  id="new-sales"
-                  controlSize="form"
-                  value={form.salesId ?? ""}
-                  onChange={(event) => update("salesId", Number(event.target.value) || null)}
-                  aria-invalid={Boolean(errors.salesId)}
-                >
-                  {salesPeople.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                </Select>
-              </Field>
+                required
+              />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="对接经纪人" htmlFor="new-agent" description="按门店联动" error={errors.agentId}>
-                <div className="flex items-stretch gap-2">
-                  <div className="min-w-0 flex-1">
-                    <Select id="new-agent" controlSize="form" value={form.agentId ?? ""} onChange={(event) => changeAgent(event.target.value)} aria-invalid={Boolean(errors.agentId)}>
-                      <option value="">{form.storeId === null ? "请先选择签单门店" : "请选择经纪人"}</option>
-                      {storeAgents.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-                    </Select>
-                  </div>
-                  {canCreateAgent ? (
-                    <QuickCreateAgentButton
-                      store={store ?? null}
-                      disabled={lookupFailed}
-                      onCreated={handleAgentCreated}
-                    />
-                  ) : null}
-                </div>
-              </Field>
+              <AgentField
+                id="new-agent"
+                agents={storeAgents}
+                value={form.agentId}
+                onChange={(agentId) => update("agentId", agentId)}
+                placeholder={form.storeId === null ? "请先选择签单门店" : "请选择经纪人"}
+                description="按门店联动"
+                error={errors.agentId}
+                action={
+                  canCreateAgent ? (
+                    <QuickCreateAgentButton store={store ?? null} disabled={lookupFailed} onCreated={handleAgentCreated} />
+                  ) : null
+                }
+              />
               <Field label="对接人电话" htmlFor="new-agent-phone" description="随经纪人档案自动更新">
                 <Input id="new-agent-phone" value={selectedAgent?.phone ?? ""} placeholder={form.agentId ? "经纪人未维护电话" : "选择经纪人后带出"} readOnly aria-readonly />
               </Field>
             </div>
-          </FormSection>
+            <AddressField
+              id="new-address"
+              value={form.address}
+              onChange={(value) => update("address", value)}
+              error={errors.address}
+              placeholder="填写预约签单的详细地址"
+              description="选择签单门店后，地址为空时自动带出门店地址"
+            />
+          </OrderSection>
 
-          <FormSection index={2} title="按揭需求" hint="金额为万元">
+          <OrderSection index={2} title="按揭需求" hint="金额为万元">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="合同价（万元）" htmlFor="new-contract" error={errors.contractAmount}>
-                <div className="flex items-stretch">
-                  <Input id="new-contract" type="number" min={0} value={form.contractAmount} onChange={(event) => update("contractAmount", event.target.value)} className="rounded-r-none" aria-invalid={Boolean(errors.contractAmount)} />
-                  <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>
-                </div>
-              </Field>
-              {form.loanMethod === "组合贷" ? (
-                <>
-                  <Field label="商贷金额（万元）" htmlFor="new-commercial" error={errors.commercialAmount}>
-                    <Input
-                      id="new-commercial"
-                      type="number"
-                      min={0}
-                      value={form.commercialAmount}
-                      onChange={(event) => update("commercialAmount", event.target.value)}
-                      aria-invalid={Boolean(errors.commercialAmount)}
-                    />
-                  </Field>
-                  <Field label="公积金金额（万元）" htmlFor="new-fund" error={errors.fundAmount}>
-                    <Input
-                      id="new-fund"
-                      type="number"
-                      min={0}
-                      value={form.fundAmount}
-                      onChange={(event) => update("fundAmount", event.target.value)}
-                      aria-invalid={Boolean(errors.fundAmount)}
-                    />
-                  </Field>
-                  <p className="text-[10px] text-muted-foreground sm:col-span-2">
-                    合计 {formatWan(Number(form.commercialAmount || 0) + Number(form.fundAmount || 0))} 万，自动生成贷款总额
-                  </p>
-                </>
-              ) : (
-                <Field label="贷款金额（万元）" htmlFor="new-amount" error={errors.amount}>
-                  <div className="flex items-stretch">
-                    <Input id="new-amount" type="number" min={0} value={form.amount} onChange={(event) => update("amount", event.target.value)} className="rounded-r-none" aria-invalid={Boolean(errors.amount)} />
-                    <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">万</span>
-                  </div>
-                </Field>
-              )}
+              <ContractAmountField
+                idPrefix="new"
+                value={form.contractAmount}
+                onChange={(value) => update("contractAmount", value)}
+                error={errors.contractAmount}
+              />
+              <LoanMethodField
+                idPrefix="new"
+                value={form.loanMethod}
+                onChange={(value) => update("loanMethod", value)}
+                error={errors.loanMethod}
+              />
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <LoanCountField
+                idPrefix="new"
+                value={form.loanCount}
+                onChange={(value) => update("loanCount", value)}
+                error={errors.loanCount}
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <LoanAmountFields
+                idPrefix="new"
+                isCombo={isCombo}
+                amount={form.amount}
+                commercialAmount={form.commercialAmount}
+                fundAmount={form.fundAmount}
+                onAmountChange={(value) => update("amount", value)}
+                onCommercialChange={(value) => update("commercialAmount", value)}
+                onFundChange={(value) => update("fundAmount", value)}
+                amountError={errors.amount}
+                commercialError={errors.commercialAmount}
+                fundError={errors.fundAmount}
+              />
+            </div>
+            {isCombo ? (
+              <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                合计 {formatWan(mortgageTotal)} 万，自动生成贷款总额
+              </p>
+            ) : null}
             <div className="flex items-center justify-between gap-2 rounded-[8px] bg-[#fbf9f7] px-3 py-2 text-[10px]">
               <span className="text-muted-foreground">首付测算</span>
               <span className="font-semibold text-foreground">
-                {formatWan(Math.max(0, Number(form.contractAmount) - (form.loanMethod === "组合贷" ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0) : Number(form.amount))))} 万 ·{" "}
-                {Number(form.contractAmount) > 0 ? (((Number(form.contractAmount) - (form.loanMethod === "组合贷" ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0) : Number(form.amount))) / Number(form.contractAmount)) * 100).toFixed(1) : "0.0"}%
+                {formatWan(Math.max(0, Number(form.contractAmount) - mortgageTotal))} 万 ·{" "}
+                {Number(form.contractAmount) > 0 ? (((Number(form.contractAmount) - mortgageTotal) / Number(form.contractAmount)) * 100).toFixed(1) : "0.0"}%
               </span>
             </div>
             <p className="flex items-start gap-1.5 text-[9px] text-muted-foreground">
@@ -498,22 +506,7 @@ export function NewOrderScreen({
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <p className="mb-1.5 text-[11px] font-medium text-foreground">贷款方式</p>
-                <Segment options={LOAN_METHODS} value={form.loanMethod} onChange={(value) => update("loanMethod", value as LoanMethod)} />
-                {errors.loanMethod ? <p className="mt-1 text-[9px] text-status-danger">{errors.loanMethod}</p> : null}
-              </div>
-              <div>
-                <p className="mb-1.5 text-[11px] font-medium text-foreground">贷款套数</p>
-                <Segment options={["首套", "二套"]} value={form.loanCount} onChange={(value) => update("loanCount", value as LoanCount)} />
-                {errors.loanCount ? <p className="mt-1 text-[9px] text-status-danger">{errors.loanCount}</p> : null}
-              </div>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <p className="mb-1.5 text-[11px] font-medium text-foreground">多孩家庭</p>
-                <Segment options={["是", "否"]} value={form.multiChild ? "是" : "否"} onChange={(value) => update("multiChild", value === "是")} />
-              </div>
+              <MultiChildField idPrefix="new" value={form.multiChild} onChange={(value) => update("multiChild", value)} />
               <Field
                 label="意向银行"
                 htmlFor="new-intent"
@@ -553,29 +546,43 @@ export function NewOrderScreen({
               }}
               hint="监管情况可在签单确认前补充；选择「纯监管」或「带押过户」后需指定监管机构。"
             />
-          </FormSection>
+          </OrderSection>
 
-          <CustomerInfoSection
-            value={{
-              clientName: form.clientName,
-              clientIdCard: form.clientIdCard,
-              clientPhone: form.clientPhone,
-              marriage: form.marriage,
-              work: form.work,
-            }}
-            errors={errors}
-            onChange={changeCustomer}
-            pending={pendingAttachments}
-            canUpload={canAttach}
-            onPickPending={pickPending}
-            onRemovePending={removePending}
-          />
+          <OrderSection index={3} title="客户信息" hint="选填 · 可在签单确认前补充">
+            <CustomerFields
+              ids={NEW_CUSTOMER_IDS}
+              value={{
+                clientName: form.clientName,
+                clientIdCard: form.clientIdCard,
+                clientPhone: form.clientPhone,
+                marriage: form.marriage,
+                work: form.work,
+              }}
+              errors={errors}
+              onChange={changeCustomer}
+            />
+            <div className="border-t border-divider-users pt-3">
+              <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">报单资料</p>
+              <OrderAttachmentSlots
+                groups={[{ slots: REPORT_SLOTS }]}
+                canUpload={canAttach}
+                pending={pendingAttachments}
+                onPickPending={pickPending}
+                onRemovePending={removePending}
+                hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 10MB。未上传资料可后续由跟单在派单页补充。"
+              />
+            </div>
+          </OrderSection>
 
-          <FormSection index={4} title="备注" hint="选填">
-            <Field label="特殊情况备注" htmlFor="new-remark" description={`选填 · ${form.remark.length}/200`}>
-              <Textarea id="new-remark" maxLength={200} rows={3} value={form.remark} onChange={(event) => update("remark", event.target.value)} placeholder="例如：客户希望周末签约，或需要提前准备特定材料。" />
-            </Field>
-          </FormSection>
+          <OrderSection index={4} title="备注" hint="选填">
+            <SpecialNoteField
+              id="new-remark"
+              value={form.remark}
+              onChange={(value) => update("remark", value)}
+              maxLength={200}
+              placeholder="例如：客户希望周末签约，或需要提前准备特定材料。"
+            />
+          </OrderSection>
 
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
             <p className="text-[10px] text-muted-foreground">提交后生成预约单，不生成正式订单编号；签单确认后才生成。</p>
@@ -597,6 +604,7 @@ export function NewOrderScreen({
           }}
           storeName={store?.name ?? ""}
           salesName={selectedSales?.name ?? salesName}
+          loanValue={mortgageTotal}
         />
       </div>
     </div>

@@ -37,7 +37,7 @@ test("报单页门店输入匹配、按揭需求含监管、银行库选意向�
   await expect(intent).toHaveValue("");
   await expect(intent.locator('option[value="2"]')).toHaveText("中信");
 
-  await page.locator("#new-address").fill("");
+  await expect(page.locator("#new-address")).toHaveValue("");
   await page.locator("#new-store").click();
   await page.locator("#new-store").fill("金桥");
   const storeListbox = page.locator("#new-store-listbox");
@@ -61,8 +61,8 @@ test("报单页门店输入匹配、按揭需求含监管、银行库选意向�
   await selectStore(page, "金桥门店");
   await sales.selectOption("2");
   await page.locator("#new-contract").fill("500");
-  await page.locator("#new-amount").fill("300");
   await mortgage.getByRole("radio", { name: "商贷" }).click();
+  await page.locator("#new-amount").fill("300");
   await mortgage.getByRole("radio", { name: "首套" }).click();
   await mortgage.getByRole("radio", { name: "否" }).click();
   await intent.selectOption("2");
@@ -128,8 +128,8 @@ test("报单页可快速新建门店与经纪人，客户信息留空可提交",
   await page.locator("#new-sign-time").fill("10:00");
   await page.locator("#new-address").fill("测试签单地址");
   await page.locator("#new-contract").fill("500");
-  await page.locator("#new-amount").fill("300");
   await mortgage.getByRole("radio", { name: "商贷" }).click();
+  await page.locator("#new-amount").fill("300");
   await mortgage.getByRole("radio", { name: "首套" }).click();
   await mortgage.getByRole("radio", { name: "否" }).click();
 
