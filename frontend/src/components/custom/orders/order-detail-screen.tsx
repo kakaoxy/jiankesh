@@ -721,7 +721,7 @@ export function OrderDetailScreen({
         }
       >
         <p className="text-[11px] leading-[1.7] text-muted-foreground">
-          仅已放款且业务确认通过的订单可完结。完结后订单进入终态，不能再修改审批、放款或业务确认；如需补充材料，仍可在附件区上传。
+          仅已放款且业务确认通过的订单可完结。完结后订单进入终态，不能再修改审批、放款、业务确认或上传附件。
         </p>
       </OverlayPanel>
     </div>

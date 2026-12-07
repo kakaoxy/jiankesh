@@ -136,6 +136,8 @@ export function DispatchScreen({
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
   const ownerOptions = owners;
   const dispatchable = order ? canPerform(order, "dispatch") : false;
+  // 已完结/已取消订单不能再上传附件（后端 assert_action 会 40930），入口一并隐藏。
+  const uploadAllowed = canUpload && order !== null && canPerform(order, "upload_attachment");
   const filteredOrgs = branches.filter((item) => {
     const keyword = orgQuery.trim().toLowerCase();
     if (!keyword) return true;
@@ -258,7 +260,7 @@ export function DispatchScreen({
                     orderId={order.id}
                     attachments={order.attachments}
                     groups={[{ title: "报单资料", slots: REPORT_SLOTS }]}
-                    canUpload={canUpload}
+                    canUpload={uploadAllowed}
                     onUploaded={() => {
                       void refresh();
                     }}
@@ -493,7 +495,7 @@ export function DispatchScreen({
                   orderId={order.id}
                   attachments={order.attachments}
                   groups={[{ title: "报单资料", slots: REPORT_SLOTS }]}
-                  canUpload={canUpload}
+                  canUpload={uploadAllowed}
                   onUploaded={() => {
                     void refresh();
                   }}
@@ -730,7 +732,7 @@ export function DispatchScreen({
               <CheckRow
                 ok={(order.attachments?.length ?? 0) > 0}
                 label={`已上传附件 ${order.attachments?.length ?? 0} 份`}
-                hint={(order.attachments?.length ?? 0) > 0 ? "可在本页报单资料查看" : canUpload ? "可在本页报单资料补充" : "可在订单详情查看"}
+                hint={(order.attachments?.length ?? 0) > 0 ? "可在本页报单资料查看" : uploadAllowed ? "可在本页报单资料补充" : "可在订单详情查看"}
               />
             </ul>
           </RailCard>
