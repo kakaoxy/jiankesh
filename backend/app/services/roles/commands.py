@@ -67,7 +67,12 @@ def create_role(
     if payload.copy_from_role_id is not None:
         source = db.get(Role, payload.copy_from_role_id)
         if source is None:
-            raise AppError("复制来源角色不存在", code=42201, status_code=422)
+            raise AppError(
+                "复制来源角色不存在",
+                code=42201,
+                status_code=422,
+                field_errors={"copy_from_role_id": "复制来源角色不存在"},
+            )
 
     # 复制时继承来源角色的数据范围；未复制时用请求值（默认 self）（§3.9）。
     role = Role(
@@ -75,7 +80,11 @@ def create_role(
         name=payload.name.strip(),
         description=payload.description.strip() if payload.description else None,
         is_builtin=False,
-        data_scope=source.data_scope if source is not None else payload.data_scope.value,
+        data_scope=(
+            source.data_scope
+            if source is not None
+            else (payload.data_scope.value if payload.data_scope is not None else "self")
+        ),
         updated_by=current.id,
     )
     db.add(role)
@@ -254,7 +263,12 @@ def remove_member(
     if link is None:
         raise AppError(MSG_MEMBER_NOT_FOUND, code=40401, status_code=404)
     if user.id == current.id:
-        raise AppError("不能移除自己的角色", code=42201, status_code=422)
+        raise AppError(
+            "不能移除自己的角色",
+            code=42201,
+            status_code=422,
+            field_errors={"user_id": "不能移除自己的角色"},
+        )
 
     if role.code == ADMIN_CODE:
         _assert_last_admin_survives(db, removed_user_id=user.id)

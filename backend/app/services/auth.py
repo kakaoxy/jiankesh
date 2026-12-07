@@ -458,13 +458,25 @@ def change_password(
     if user is None or user.status != "active":
         raise AppError("未登录或登录已过期", code=40101, status_code=401)
     if not verify_password(current_password, user.password_hash):
-        raise AppError("当前密码不正确", code=42201, status_code=422)
+        raise AppError(
+            "当前密码不正确",
+            code=42201,
+            status_code=422,
+            field_errors={"current_password": "当前密码不正确"},
+        )
 
     rule_error = validate_password(new_password, user.account)
     if rule_error:
-        raise AppError(rule_error, code=42201, status_code=422)
+        raise AppError(
+            rule_error, code=42201, status_code=422, field_errors={"new_password": rule_error}
+        )
     if verify_password(new_password, user.password_hash):
-        raise AppError("新密码不能与当前密码相同", code=42201, status_code=422)
+        raise AppError(
+            "新密码不能与当前密码相同",
+            code=42201,
+            status_code=422,
+            field_errors={"new_password": "新密码不能与当前密码相同"},
+        )
 
     now = datetime.now(UTC)
     user.password_hash = hash_password(new_password)
@@ -514,9 +526,19 @@ def change_phone(
     if user is None or user.status != "active":
         raise AppError("未登录或登录已过期", code=40101, status_code=401)
     if user.phone == phone:
-        raise AppError("新手机号不能与当前手机号相同", code=42201, status_code=422)
+        raise AppError(
+            "新手机号不能与当前手机号相同",
+            code=42201,
+            status_code=422,
+            field_errors={"phone": "新手机号不能与当前手机号相同"},
+        )
     if db.scalar(select(User.id).where(User.phone == phone, User.id != user.id)) is not None:
-        raise AppError("该手机号已被使用", code=40902, status_code=409)
+        raise AppError(
+            "该手机号已被使用",
+            code=40902,
+            status_code=409,
+            field_errors={"phone": "该手机号已被使用"},
+        )
 
     before_phone = mask_phone(user.phone)
     user.phone = phone
@@ -537,7 +559,12 @@ def change_phone(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError("该手机号已被使用", code=40902, status_code=409) from None
+        raise AppError(
+            "该手机号已被使用",
+            code=40902,
+            status_code=409,
+            field_errors={"phone": "该手机号已被使用"},
+        ) from None
     return ChangePhoneResponse(ok=True)
 
 

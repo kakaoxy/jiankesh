@@ -49,7 +49,9 @@ def create_user(
     roles = _resolve_roles(db, current, payload.role_ids)
     rule_error = validate_password(payload.initial_password, account)
     if rule_error:
-        raise AppError(rule_error, code=42201, status_code=422)
+        raise AppError(
+            rule_error, code=42201, status_code=422, field_errors={"initial_password": rule_error}
+        )
 
     user = User(
         name=name,
@@ -88,7 +90,12 @@ def create_user(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError("账号或手机号已存在", code=40902, status_code=409) from None
+        raise AppError(
+            "账号或手机号已存在",
+            code=40902,
+            status_code=409,
+            field_errors={"account": "账号或手机号已存在"},
+        ) from None
     db.refresh(user)
     return _single_response(db, user)
 
@@ -102,7 +109,12 @@ def update_user(
 ) -> UserResponse:
     extra = payload.model_extra or {}
     if "account" in extra:
-        raise AppError("登录账号不可修改", code=42201, status_code=422)
+        raise AppError(
+            "登录账号不可修改",
+            code=42201,
+            status_code=422,
+            field_errors={"account": "登录账号不可修改"},
+        )
     user = _user_or_404(db, user_id)
     assert_user_in_scope(db, current, user)
     before: dict[str, object] = {}
@@ -123,7 +135,12 @@ def update_user(
             user.phone = phone
     if payload.department_id is not None and payload.department_id != user.department_id:
         if user.id == current.id:
-            raise AppError(MSG_SELF_ROLE_OR_DEPT, code=42201, status_code=422)
+            raise AppError(
+                MSG_SELF_ROLE_OR_DEPT,
+                code=42201,
+                status_code=422,
+                field_errors={"department_id": MSG_SELF_ROLE_OR_DEPT},
+            )
         _resolve_department(db, payload.department_id)
         assert_department_in_scope(db, current, payload.department_id)
         before["department_id"] = user.department_id
@@ -137,6 +154,27 @@ def update_user(
             before["remark"] = user.remark
             after["remark"] = remark
             user.remark = remark
+    if payload.role_ids is not None:
+        if user.id == current.id:
+            raise AppError(
+                MSG_SELF_ROLE_OR_DEPT,
+                code=42201,
+                status_code=422,
+                field_errors={"department_id": MSG_SELF_ROLE_OR_DEPT},
+            )
+        assert_user_in_scope(db, current, user)
+        roles = _resolve_roles(db, current, payload.role_ids)
+        previous = _roles_map(db, [user.id]).get(user.id, [])
+        next_codes = [role.code for role in roles]
+        previous_codes = [role.code for role in previous]
+        if "admin" in previous_codes and "admin" not in next_codes:
+            _assert_last_admin_survives(db, removed_user_id=user.id)
+        if sorted(previous_codes) != sorted(next_codes):
+            db.execute(delete(UserRole).where(UserRole.user_id == user.id))
+            db.add_all([UserRole(user_id=user.id, role_id=role.id) for role in roles])
+            _revoke_sessions(db, user.id)
+            before["roles"] = previous_codes
+            after["roles"] = next_codes
 
     if after:
         record_audit(
@@ -156,7 +194,9 @@ def update_user(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise AppError("手机号已被使用", code=40902, status_code=409) from None
+        raise AppError(
+            "手机号已被使用", code=40902, status_code=409, field_errors={"phone": "手机号已被使用"}
+        ) from None
     db.refresh(user)
     return _single_response(db, user)
 
@@ -170,7 +210,12 @@ def update_user_roles(
 ) -> UserResponse:
     user = _user_or_404(db, user_id)
     if user.id == current.id:
-        raise AppError(MSG_SELF_ROLE_OR_DEPT, code=42201, status_code=422)
+        raise AppError(
+            MSG_SELF_ROLE_OR_DEPT,
+            code=42201,
+            status_code=422,
+            field_errors={"department_id": MSG_SELF_ROLE_OR_DEPT},
+        )
     roles = _resolve_roles(db, current, role_ids)
     previous = _roles_map(db, [user.id]).get(user.id, [])
     next_codes = [role.code for role in roles]

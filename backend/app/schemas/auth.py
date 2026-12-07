@@ -43,6 +43,8 @@ class LoginResponse(BaseModel):
     user: LoginUser
     expires_at: datetime
     must_change_password: bool
+    # 小程序通过 X-Client: miniapp 登录时返回 Bearer token；Web 继续依赖 HttpOnly Cookie。
+    access_token: str | None = None
 
 
 class MeResponse(BaseModel):

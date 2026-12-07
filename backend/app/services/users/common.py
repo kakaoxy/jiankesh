@@ -124,30 +124,57 @@ def _assert_phone_available(db: Session, phone: str, *, exclude_id: int | None =
     if exclude_id is not None:
         condition.append(User.id != exclude_id)
     if db.scalar(select(User.id).where(*condition)) is not None:
-        raise AppError("该手机号已被使用", code=40902, status_code=409)
+        raise AppError(
+            "该手机号已被使用",
+            code=40902,
+            status_code=409,
+            field_errors={"phone": "该手机号已被使用"},
+        )
 
 
 def _assert_account_available(db: Session, account: str) -> None:
     if db.scalar(select(User.id).where(User.account == account)) is not None:
-        raise AppError("该登录账号已存在", code=40901, status_code=409)
+        raise AppError(
+            "该登录账号已存在",
+            code=40901,
+            status_code=409,
+            field_errors={"account": "该登录账号已存在"},
+        )
 
 
 def _resolve_roles(db: Session, current: CurrentUser, role_ids: list[int]) -> list[Role]:
     unique_ids = list(dict.fromkeys(role_ids))
     if not unique_ids:
-        raise AppError("请至少选择一个角色", code=42201, status_code=422)
+        raise AppError(
+            "请至少选择一个角色",
+            code=42201,
+            status_code=422,
+            field_errors={"role_ids": "请至少选择一个角色"},
+        )
     roles = list(db.scalars(select(Role).where(Role.id.in_(unique_ids))).all())
     if len(roles) != len(unique_ids):
-        raise AppError("角色不存在", code=42201, status_code=422)
+        raise AppError(
+            "角色不存在", code=42201, status_code=422, field_errors={"role_ids": "角色不存在"}
+        )
     if any(role.code == "admin" for role in roles) and "admin" not in current.role_codes:
-        raise AppError("无权分配管理员角色", code=42201, status_code=422)
+        raise AppError(
+            "无权分配管理员角色",
+            code=42201,
+            status_code=422,
+            field_errors={"role_ids": "无权分配管理员角色"},
+        )
     return sorted(roles, key=lambda role: role.id)
 
 
 def _resolve_department(db: Session, department_id: int) -> Department:
     department = db.get(Department, department_id)
     if department is None or not department.enabled:
-        raise AppError("请选择有效的归属部门", code=42201, status_code=422)
+        raise AppError(
+            "请选择有效的归属部门",
+            code=42201,
+            status_code=422,
+            field_errors={"department_id": "请选择有效的归属部门"},
+        )
     return department
 
 
@@ -276,7 +303,12 @@ def _apply_filters(query: Select, filters: UserFilter) -> Select:
         query = query.where(User.id.in_(member_ids))
     if filters.status:
         if filters.status not in VALID_STATUSES:
-            raise AppError("状态筛选值不合法", code=42201, status_code=422)
+            raise AppError(
+                "状态筛选值不合法",
+                code=42201,
+                status_code=422,
+                field_errors={"status": "状态筛选值不合法"},
+            )
         query = query.where(User.status == filters.status)
     if filters.department is not None:
         query = query.where(User.department_id == filters.department)

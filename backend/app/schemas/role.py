@@ -78,7 +78,7 @@ class RoleCreate(BaseModel):
     name: str = Field(min_length=2, max_length=20)
     code: str = Field(pattern=r"^[a-z0-9_]{3,32}$")
     description: str | None = Field(default=None, max_length=100)
-    data_scope: DataScope = DataScope.SELF
+    data_scope: DataScope | None = None
     copy_from_role_id: int | None = None
 
     _validate_name = field_validator("name", mode="before")(_strip_name)

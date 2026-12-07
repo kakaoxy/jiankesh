@@ -115,10 +115,17 @@ def _permission_states(db: Session, role: Role) -> list[RolePermissionState]:
 def _validate_granted_keys(raw_keys: list[str]) -> set[str]:
     """校验并规范化 granted_keys：去重、未知/不适用拒绝、缺 view 自动补齐（§4.3）。"""
     if len(set(raw_keys)) != len(raw_keys):
-        raise AppError("权限键重复", code=42201, status_code=422)
+        raise AppError(
+            "权限键重复", code=42201, status_code=422, field_errors={"granted_keys": "权限键重复"}
+        )
     unknown = [key for key in raw_keys if key not in APPLICABLE_KEYS]
     if unknown:
-        raise AppError(f"{MSG_PERMISSION_INVALID}：{unknown[0]}", code=42201, status_code=422)
+        raise AppError(
+            f"{MSG_PERMISSION_INVALID}：{unknown[0]}",
+            code=42201,
+            status_code=422,
+            field_errors={"granted_keys": f"{MSG_PERMISSION_INVALID}：{unknown[0]}"},
+        )
     keys = set(raw_keys)
     for key in list(keys):
         resource, _, action = key.rpartition(".")

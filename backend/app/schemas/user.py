@@ -11,6 +11,7 @@ NAME_RULE_MESSAGE = "请输入 2–20 位姓名"
 PHONE_RULE_MESSAGE = "请输入有效的 11 位手机号"
 ROLE_RULE_MESSAGE = "请至少选择一个角色"
 PHONE_PATTERN = re.compile(r"^1[3-9]\d{9}$")
+NAME_PATTERN = re.compile(r"^[\u4e00-\u9fa5a-zA-Z·\s]+$")
 
 
 def _check_name(value: object) -> object:
@@ -18,7 +19,7 @@ def _check_name(value: object) -> object:
     if not isinstance(value, str):
         return value
     trimmed = value.strip()
-    if not 2 <= len(trimmed) <= 20:
+    if not 2 <= len(trimmed) <= 20 or not NAME_PATTERN.match(trimmed):
         raise PydanticCustomError("name_invalid", NAME_RULE_MESSAGE)
     return trimmed
 
@@ -103,13 +104,17 @@ class UserCreate(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    """不含 account/initial_password/role_ids/enabled；多传 account 由 Service 拒绝。"""
+    """不含 account/initial_password/enabled。
+
+    role_ids 为空表示不改角色；多传 account 由 Service 拒绝。
+    """
 
     model_config = ConfigDict(extra="allow")
 
     name: str | None = Field(default=None, min_length=2, max_length=20)
     phone: str | None = None
     department_id: int | None = None
+    role_ids: list[int] | None = Field(default=None, min_length=1)
     remark: str | None = Field(default=None, max_length=200)
 
     # 编辑时手机号留空表示不修改（§4.6），非空则按 11 位校验。
@@ -117,6 +122,7 @@ class UserUpdate(BaseModel):
     _validate_phone = field_validator("phone", mode="before")(
         lambda value: _check_phone(value, blank_as_none=True)
     )
+    _validate_role_ids = field_validator("role_ids", mode="before")(_check_role_ids)
 
 
 class UserRolesUpdate(BaseModel):
