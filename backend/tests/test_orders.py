@@ -849,6 +849,28 @@ def test_sign_confirm_persists_all_customer_fields(client, order_env):
     assert cleared_data["special_note"] == "演示假数据"
 
 
+def test_sign_confirm_accepts_negative_cost(client, order_env):
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            has_cost=True,
+            cost_amount="-5000.00",
+            cost_note="渠道补贴",
+            order_no=f"JK{TODAY:%Y%m}{uuid4().int % 900_000 + 100_000}",
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["cost_amount"] == "-5000.00"
+    finance = order_env["db"].scalar(
+        select(FinanceOrder).where(FinanceOrder.order_id == order["id"])
+    )
+    assert finance is not None
+    assert finance.other_cost == Decimal("-5000.00")
+
+
 def test_sign_confirm_updates_contract_and_loan_fields(client, order_env):
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)

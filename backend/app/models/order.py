@@ -75,9 +75,8 @@ class MortgageOrder(Base):
         ),
         CheckConstraint("contract_amount IS NULL OR contract_amount >= 0", name="contract_amount"),
         CheckConstraint("loan_amount IS NULL OR loan_amount >= 0", name="loan_amount"),
-        CheckConstraint("cost_amount >= 0", name="cost_amount"),
         CheckConstraint(
-            "(has_cost AND cost_amount > 0) OR (NOT has_cost AND cost_amount = 0)",
+            "(has_cost AND cost_amount <> 0) OR (NOT has_cost AND cost_amount = 0)",
             name="cost_rule",
         ),
         CheckConstraint(
@@ -408,7 +407,6 @@ class FinanceOrder(Base):
     __tablename__ = "finance_orders"
     __table_args__ = (
         CheckConstraint("status IN ('pending', 'disbursed')", name="status"),
-        CheckConstraint("other_cost >= 0", name="other_cost"),
         Index("ix_finance_orders_status", "status"),
     )
 

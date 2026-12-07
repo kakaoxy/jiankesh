@@ -198,7 +198,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
     }
     if (!form.supervision) next.supervision = "请选择监管情况";
-    if (form.costIncurred && costValue <= 0) next.cost = "有支出时成本金额必须大于 0";
+    if (form.costIncurred && costValue === 0) next.cost = "有支出时成本金额不能为 0";
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
     if (needsAgency && form.agency === "其他机构" && !form.otherAgency.trim()) {
       next.agency = "请填写监管机构名称";
@@ -273,7 +273,7 @@ export function SignConfirmScreen({ orderKey }: { orderKey: string }) {
       supervision_agency_name:
         needsAgency && form.agency === "其他机构" ? form.otherAgency.trim() : null,
       has_cost: form.costIncurred,
-      cost_amount: form.costIncurred ? String(Math.round(costValue)) : "0",
+      cost_amount: form.costIncurred ? form.costAmount : "0",
       cost_note: form.costIncurred ? form.costNote || null : null,
     };
     const result = await run(() =>

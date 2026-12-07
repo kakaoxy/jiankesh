@@ -167,7 +167,7 @@ class OrderSignConfirm(OrderRequest):
     supervision_agency: SupervisionAgency | None = None
     supervision_agency_name: str | None = Field(None, max_length=50)
     has_cost: bool
-    cost_amount: Decimal | None = Field(None, ge=0, max_digits=12, decimal_places=2)
+    cost_amount: Decimal | None = Field(None, max_digits=12, decimal_places=2)
     cost_note: str | None = Field(None, max_length=200)
     multi_child: bool | None = None
 
@@ -206,8 +206,8 @@ class OrderSignConfirm(OrderRequest):
             self.supervision, self.supervision_agency, self.supervision_agency_name
         )
         if self.has_cost:
-            if self.cost_amount is None or self.cost_amount <= 0:
-                raise ValueError("有支出时成本金额必须大于 0")
+            if self.cost_amount is None or self.cost_amount == 0:
+                raise ValueError("有支出时成本金额不能为 0")
         elif self.cost_amount not in (None, Decimal("0")):
             raise ValueError("无支出时成本金额必须为 0")
         return self

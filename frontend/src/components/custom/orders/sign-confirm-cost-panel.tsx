@@ -55,7 +55,7 @@ export function SignConfirmCostPanel({
         ) : (
           <>
             <p className="text-[9px] leading-[1.6] text-muted-foreground">
-              给销售政策在派单时锁定并计算合计，签单确认不再重算；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
+              给销售政策在派单时锁定并计算合计，签单确认不再重算；成本单笔计入财务订单「其他成本」，不参与返点计算，负数表示补贴或冲减。两者共同构成销售利益分配口径，政策快照按签单日期锁定。
             </p>
             <div className="inline-flex w-full max-w-[280px] rounded-[7px] bg-[#f7f4f1] p-0.5" role="tablist" aria-label="是否有支出">
               {[
@@ -90,8 +90,7 @@ export function SignConfirmCostPanel({
                       <Input
                         id="sign-cost"
                         type="number"
-                        min={0}
-                        step={100}
+                        step={0.01}
                         value={form.costAmount}
                         onChange={(event) => {
                           patch({ costAmount: event.target.value });
@@ -106,7 +105,7 @@ export function SignConfirmCostPanel({
                     </div>
                   </Field>
                   <div className="flex items-end pb-2 text-[9.5px] leading-[1.5] text-muted-foreground">
-                    成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；金额必须大于 0。
+                    成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；可填负数表示补贴或冲减，不能为 0。
                   </div>
                 </div>
                 <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 200 字 · ${form.costNote.length}/200`}>
