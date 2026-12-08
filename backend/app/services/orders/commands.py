@@ -121,11 +121,13 @@ def create_order(
     db: Session, current: CurrentUser, payload: OrderCreate, request: Request
 ) -> OrderResponse:
     """新建预约单；销售人默认登录人，可指定其他有报单权限的员工。"""
-    store_id, store_name = resolve_store(db, payload.store_id, payload.store_name)
+    sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
+    store_id, store_name = resolve_store(
+        db, payload.store_id, payload.store_name, sales_id=sales_id
+    )
     agent = resolve_agent(db, payload.agent_id, store_id)
     agent_id = agent.id if agent is not None else None
     agent_name = agent.name if agent is not None else (payload.agent_name or "未分配经纪人")
-    sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
     follow_up_name = None
     if payload.follow_up_id is not None:
         _, follow_up_name = resolve_user_name(db, payload.follow_up_id, "跟单人", "follow_up_id")
@@ -407,15 +409,22 @@ def sign_confirm_order(
     agent_name = order.agent_name
     sales_id = order.sales_id
     sales_name = order.sales_name
+    if payload.sales_id is not None and payload.sales_id != order.sales_id:
+        sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
     if payload.store_id is not None and payload.store_id != order.store_id:
-        store_id, store_name = resolve_store(db, payload.store_id, None)
+        store_id, store_name = resolve_store(db, payload.store_id, None, sales_id=sales_id)
         agent_id, agent_name = None, None
+    elif store_id is not None:
+        # 未改门店也要按最终销售人重校验“启用 + 归属”，避免历史不一致订单绕过。
+        store_id, store_name = resolve_store(db, store_id, store_name, sales_id=sales_id)
     if payload.agent_id is not None:
         agent = resolve_agent(db, payload.agent_id, store_id)
         assert agent is not None
         agent_id, agent_name = agent.id, agent.name
-    if payload.sales_id is not None and payload.sales_id != order.sales_id:
-        sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
+    elif agent_id is not None:
+        agent = resolve_agent(db, agent_id, store_id)
+        assert agent is not None
+        agent_id, agent_name = agent.id, agent.name
 
     missing: list[tuple[str, str]] = []
     if store_id is None:

@@ -156,7 +156,11 @@ def record_order_audit(
 
 
 def resolve_store(
-    db: Session, store_id: int | None, fallback_name: str | None
+    db: Session,
+    store_id: int | None,
+    fallback_name: str | None,
+    *,
+    sales_id: int | None = None,
 ) -> tuple[int | None, str]:
     if store_id is None:
         return None, fallback_name or "未分配门店"
@@ -168,6 +172,13 @@ def resolve_store(
     if store.status != "active":
         raise AppError(
             "门店已停用", code=42230, status_code=422, field_errors={"store_id": "门店已停用"}
+        )
+    if sales_id is not None and store.owner_id != sales_id:
+        raise AppError(
+            "门店须为所选销售人本人维护",
+            code=42243,
+            status_code=422,
+            field_errors={"store_id": "门店须为所选销售人本人维护"},
         )
     return store.id, store.name
 

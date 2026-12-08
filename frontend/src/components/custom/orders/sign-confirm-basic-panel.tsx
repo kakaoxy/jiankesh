@@ -47,9 +47,13 @@ export function SignConfirmBasicPanel({
   const storeName = stores.find((store) => store.id === form.storeId)?.name ?? "—";
   const agent = agents.find((item) => item.id === form.agentId);
   const salesName = salesOptions.find((option) => option.id === form.salesId)?.name ?? "—";
+  // 签单门店同样跟订单销售人走，避免选到他人维护的门店后提交才报错。
+  const visibleStores = form.salesId
+    ? stores.filter((store) => store.owner_id === form.salesId)
+    : [];
   const storeAgents = form.storeId
     ? agents.filter((agent) => agent.store_id === form.storeId)
-    : agents;
+    : [];
 
   return (
     <SignConfirmSection
@@ -88,7 +92,7 @@ export function SignConfirmBasicPanel({
                 id="sign-store"
                 required
                 clearable={false}
-                stores={stores}
+                stores={visibleStores}
                 value={form.storeId || null}
                 onChange={(storeId) => {
                   patch({ storeId: storeId ?? 0, agentId: 0 });
@@ -96,7 +100,8 @@ export function SignConfirmBasicPanel({
                   clearError("agent");
                 }}
                 error={errors.store}
-                description="默认带出报单门店，可更换；换门店后请重新选择经纪人"
+                emptyText={form.salesId ? "该销售人暂无启用门店" : "请先选择销售人"}
+                description="默认带出报单门店，可更换；门店须由所选销售人本人维护"
               />
             </div>
           </div>
@@ -121,11 +126,20 @@ export function SignConfirmBasicPanel({
               options={salesOptions}
               value={form.salesId || null}
               onChange={(salesId) => {
-                patch({ salesId: salesId ?? 0 });
+                const nextSalesId = salesId ?? 0;
+                const currentStore = stores.find((store) => store.id === form.storeId);
+                // 原门店不属于新销售人时一并清空，避免保留一个必然被后端拒绝的组合。
+                const keepStore = currentStore?.owner_id === nextSalesId;
+                patch({
+                  salesId: nextSalesId,
+                  ...(keepStore ? {} : { storeId: 0, agentId: 0 }),
+                });
                 clearError("sales");
+                clearError("store");
+                clearError("agent");
               }}
               placeholder="请选择销售人"
-              description="默认报单销售，修改后按新销售人归属；签单确认必填"
+              description="默认报单销售；门店须由所选销售人本人维护，签单确认必填"
               error={errors.sales}
             />
           </div>

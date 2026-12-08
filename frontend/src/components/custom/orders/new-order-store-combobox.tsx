@@ -17,10 +17,20 @@ type Props = {
   disabled?: boolean;
   invalid?: boolean;
   clearable?: boolean;
+  emptyText?: string;
 };
 
 /** 门店过多时用输入匹配替代长下拉；键盘可操作，选项显示区/地址/归属销售。 */
-export function StoreCombobox({ id, stores, value, onChange, disabled, invalid, clearable = true }: Props) {
+export function StoreCombobox({
+  id,
+  stores,
+  value,
+  onChange,
+  disabled,
+  invalid,
+  clearable = true,
+  emptyText,
+}: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -29,6 +39,7 @@ export function StoreCombobox({ id, stores, value, onChange, disabled, invalid, 
   const listRef = useRef<HTMLUListElement>(null);
 
   const selected = stores.find((store) => store.id === value) ?? null;
+  const emptyLabel = stores.length === 0 && emptyText ? emptyText : "未找到匹配门店";
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = useMemo(() => {
     if (!normalizedQuery) return stores;
@@ -154,7 +165,7 @@ export function StoreCombobox({ id, stores, value, onChange, disabled, invalid, 
         <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-[8px] border border-border bg-card shadow-raised">
           <ul ref={listRef} id={listId} role="listbox" aria-label="门店选项" className="max-h-64 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-[11px] text-text-faint">未找到匹配门店</li>
+              <li className="px-3 py-2 text-[11px] text-text-faint">{emptyLabel}</li>
             ) : (
               filtered.map((store, index) => {
                 const isSelected = store.id === value;

@@ -159,6 +159,7 @@ export function StoreField({
   description,
   disabled = false,
   clearable = true,
+  emptyText,
   action,
 }: {
   id: string;
@@ -171,6 +172,7 @@ export function StoreField({
   description?: string;
   disabled?: boolean;
   clearable?: boolean;
+  emptyText?: string;
   action?: ReactNode;
 }) {
   return (
@@ -185,6 +187,7 @@ export function StoreField({
             disabled={disabled}
             invalid={Boolean(error)}
             clearable={clearable}
+            emptyText={emptyText}
           />
         </div>
         {action}

@@ -240,6 +240,22 @@ def _signed_order(client, env: dict) -> dict:
     return response.json()
 
 
+def _store_with_agent(
+    db: Session, owner_id: int, store_name: str, agent_name: str
+) -> tuple[MerchantStore, MerchantAgent]:
+    """建一家指定销售人维护的启用门店与启用经纪人，名称加后缀避免用例间冲突。"""
+    suffix = uuid4().hex[:6]
+    store = MerchantStore(owner_id=owner_id, name=f"{store_name}{suffix}", status="active")
+    db.add(store)
+    db.flush()
+    agent = MerchantAgent(
+        store_id=store.id, name=f"{agent_name}{suffix}", phone="13800005555", status="active"
+    )
+    db.add(agent)
+    db.commit()
+    return store, agent
+
+
 def test_agent_contact_is_reference(client, order_env):
     """对接人姓名/电话不落订单快照：新建单只存 agent_id，读时取经纪人当前档案。"""
     db: Session = order_env["db"]
@@ -278,6 +294,26 @@ def test_agent_contact_is_reference(client, order_env):
     found = client.get(f"{ORDERS}?keyword=测试经纪人乙", headers=ORIGIN)
     assert found.status_code == 200, found.text
     assert any(item["id"] == order["id"] for item in found.json()["items"])
+
+
+def test_create_order_rejects_store_not_owned_by_sales(client, order_env):
+    """报单门店必须由订单销售人本人维护；管理员不能替他人选自己的门店。"""
+    response = client.post(ORDERS, json=_order_payload(sales_id=2), headers=ORIGIN)
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42243
+    assert body["fieldErrors"]["store_id"] == "门店须为所选销售人本人维护"
+
+
+def test_create_order_accepts_store_owned_by_sales(client, order_env):
+    """销售人本人维护的门店可正常报单，门店/经纪人快照来自所选档案。"""
+    store, agent = _store_with_agent(order_env["db"], 2, "销售二门店", "销售二经纪人")
+    order = _create_order(client, sales_id=2, store_id=store.id, agent_id=agent.id)
+    assert order["store_id"] == store.id
+    assert order["store_name"] == store.name
+    assert order["agent_id"] == agent.id
+    assert order["agent_name"] == agent.name
+    assert order["sales_id"] == 2
 
 
 def test_create_order_splits_combo_loan_amount(client, order_env):
@@ -418,7 +454,7 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
 
 def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     _login(client, "viewer", "Viewer@12345")
-    own = _create_order(client)
+    own = _create_order(client, store_id=None, agent_id=None)
     assert own["sales_name"] == "李四"
     _login(client)
     _dispatch(client, own["id"], order_env)
@@ -545,7 +581,7 @@ def test_attachment_stage_archive_and_sales_upload(client, order_env, tmp_path, 
     monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
     png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
 
-    order = _create_order(client, sales_id=2)
+    order = _create_order(client, sales_id=2, store_id=None, agent_id=None)
     uploaded = client.post(
         f"{ORDERS}/{order['id']}/attachments",
         files={"file": ("产调.png", png, "image/png")},
@@ -1003,14 +1039,8 @@ def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
 
 def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
     db: Session = order_env["db"]
-    store = MerchantStore(owner_id=1, name="签单门店", status="active")
-    db.add(store)
-    db.flush()
-    agent = MerchantAgent(
-        store_id=store.id, name="签单经纪人", phone="13800006666", status="active"
-    )
-    db.add(agent)
-    db.commit()
+    # 门店归新销售人所有，签单同时更换销售人、门店与经纪人才能通过归属校验。
+    store, agent = _store_with_agent(db, 2, "签单门店", "签单经纪人")
 
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)
@@ -1022,9 +1052,9 @@ def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["store_id"] == store.id
-    assert body["store_name"] == "签单门店"
+    assert body["store_name"] == store.name
     assert body["agent_id"] == agent.id
-    assert body["agent_name"] == "签单经纪人"
+    assert body["agent_name"] == agent.name
     assert body["sales_id"] == 2
 
     # 归属变更是提成口径变更，审计必须记录门店/经纪人/销售人的前后值。
@@ -1036,6 +1066,94 @@ def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
     assert after_json["store_id"] == store.id
     assert after_json["agent_id"] == agent.id
     assert after_json["sales_id"] == 2
+
+
+def test_sign_confirm_rejects_store_not_owned_by_new_sales(client, order_env):
+    """只改销售人、不改门店时，门店必须归新销售人所有。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            store_id=order_env["store_id"],
+            agent_id=order_env["agent_id"],
+            sales_id=2,
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42243
+    assert body["fieldErrors"]["store_id"] == "门店须为所选销售人本人维护"
+
+
+def test_sign_confirm_rejects_legacy_store_sales_mismatch(client, order_env):
+    """历史订单销售人与门店归属不一致时，签单确认不得放行。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    db: Session = order_env["db"]
+    db.execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id == order["id"])
+        .values(sales_id=2, sales_name="李四")
+    )
+    db.commit()
+
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42243
+    assert body["fieldErrors"]["store_id"] == "门店须为所选销售人本人维护"
+
+
+def test_sign_confirm_rejects_disabled_store_after_dispatch(client, order_env):
+    """门店在派单后被停用，未改门店的签单确认也必须重新校验状态。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    db: Session = order_env["db"]
+    db.execute(
+        update(MerchantStore)
+        .where(MerchantStore.id == order_env["store_id"])
+        .values(status="disabled")
+    )
+    db.commit()
+
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42230
+    assert body["fieldErrors"]["store_id"] == "门店已停用"
+
+
+def test_sign_confirm_rejects_disabled_agent_after_dispatch(client, order_env):
+    """经纪人在派单后被停用，未改经纪人的签单确认也必须重新校验状态。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    db: Session = order_env["db"]
+    db.execute(
+        update(MerchantAgent)
+        .where(MerchantAgent.id == order_env["agent_id"])
+        .values(status="disabled")
+    )
+    db.commit()
+
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42230
+    assert body["fieldErrors"]["agent_id"] == "经纪人已停用"
 
 
 def test_combo_policy_uses_commercial_amount(client, order_env):
@@ -1948,7 +2066,9 @@ def test_create_order_sales_id_and_bank_snapshot(client, order_env):
     assert inactive.json()["code"] == 42230
 
     missing_bank = client.post(
-        ORDERS, json=_order_payload(intention_bank_id=99999999), headers=ORIGIN
+        ORDERS,
+        json=_order_payload(store_id=None, agent_id=None, intention_bank_id=99999999),
+        headers=ORIGIN,
     )
     assert missing_bank.status_code == 404
     assert missing_bank.json()["code"] == 40423
@@ -2036,8 +2156,9 @@ def test_supervision_requires_agency_matrix(client, order_env):
 
 
 def test_sales_view_includes_cost(client, order_env):
+    store, agent = _store_with_agent(order_env["db"], 2, "销售视图门店", "销售视图经纪人")
     _login(client, "viewer", "Viewer@12345")
-    own = _create_order(client)
+    own = _create_order(client, store_id=store.id, agent_id=agent.id)
     _login(client)
     _dispatch(client, own["id"], order_env)
     signed = client.post(f"{ORDERS}/{own['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN)

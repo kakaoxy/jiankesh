@@ -169,6 +169,9 @@ export function NewOrderScreen({
   });
 
   const storeAgents = form.storeId === null ? [] : agentOptions.filter((item) => item.store_id === form.storeId);
+  // 门店归属跟随销售人：只展示“所选销售人本人维护”的门店，切换销售人时清空旧门店/经纪人。
+  const visibleStores =
+    form.salesId === null ? [] : storeOptions.filter((item) => item.owner_id === form.salesId);
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const store = storeOptions.find((item) => item.id === form.storeId);
   const selectedAgent = agentOptions.find((item) => item.id === form.agentId) ?? null;
@@ -198,6 +201,24 @@ export function NewOrderScreen({
       address: current.address.trim() === "" ? (nextStore?.address ?? "") : current.address,
     }));
     setErrors((current) => ({ ...current, storeId: undefined, agentId: undefined }));
+  }
+
+  function selectSales(nextSalesId: number | null) {
+    if (form.salesId === nextSalesId) return;
+    setForm((current) => ({
+      ...current,
+      salesId: nextSalesId,
+      // 门店归属随销售人变化，旧门店/经纪人与新销售人可能不一致，直接清空重选。
+      storeId: null,
+      agentId: null,
+      address: "",
+    }));
+    setErrors((current) => ({
+      ...current,
+      salesId: undefined,
+      storeId: undefined,
+      agentId: undefined,
+    }));
   }
 
   function changeCustomer(patch: Partial<CustomerInfoValue>) {
@@ -411,12 +432,13 @@ export function NewOrderScreen({
             <div className="grid gap-3 sm:grid-cols-2">
               <StoreField
                 id="new-store"
-                stores={storeOptions}
+                stores={visibleStores}
                 value={form.storeId}
                 onChange={selectStore}
                 error={errors.storeId}
+                emptyText={form.salesId === null ? "请先选择销售人" : "该销售人暂无启用门店"}
                 action={
-                  canCreateStore ? (
+                  canCreateStore && canAttach ? (
                     <QuickCreateStoreButton
                       currentUserId={salesId}
                       currentUserName={salesName}
@@ -432,7 +454,7 @@ export function NewOrderScreen({
                 id="new-sales"
                 options={salesPeople}
                 value={form.salesId}
-                onChange={(nextSalesId) => update("salesId", nextSalesId)}
+                onChange={selectSales}
                 error={errors.salesId}
                 description={salesOptionsFailed ? "员工列表加载失败，仅可选择本人" : "默认本人，可选择其他有报单权限的员工"}
                 required
@@ -445,7 +467,13 @@ export function NewOrderScreen({
                 agents={storeAgents}
                 value={form.agentId}
                 onChange={(agentId) => update("agentId", agentId)}
-                placeholder={form.storeId === null ? "请先选择签单门店" : "请选择经纪人"}
+                placeholder={
+                  form.storeId === null
+                    ? form.salesId === null
+                      ? "请先选择销售人"
+                      : "请先选择签单门店"
+                    : "请选择经纪人"
+                }
                 description="按门店联动"
                 error={errors.agentId}
                 action={

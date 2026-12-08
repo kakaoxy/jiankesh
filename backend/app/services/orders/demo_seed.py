@@ -1,6 +1,7 @@
 """本地演示数据：18 条按揭订单，覆盖派单/待签单/审批/已放款与三种业务确认。
 
-用法：`cd backend && .venv/bin/python -m app.services.orders.demo_seed`
+销售人、门店与经纪人取自本地演示商户主数据中“启用且归属一致”的组合，避免订单出现
+门店销售归属为空的演示数据。用法：`cd backend && .venv/bin/python -m app.services.orders.demo_seed`
 仅 `ENVIRONMENT=local|dev|development` 可执行；以 `special_note="DEMO_SEED"` 做幂等标记，
 重复执行会直接跳过。数据全部为虚构客户，禁止用于生产或真实业务演示。
 """
@@ -20,8 +21,11 @@ from app.models import (
     BankPolicyVersion,
     FinanceOrder,
     LoanOfficer,
+    MerchantAgent,
+    MerchantStore,
     MortgageOrder,
     OrderEvent,
+    User,
 )
 from app.services.banks import resolve_policy
 from app.services.banks.common import today_shanghai
@@ -93,6 +97,29 @@ def _ensure_bank(db: Session) -> tuple[Bank, BankBranch, LoanOfficer, BankPolicy
     return bank, branch, officer, policy
 
 
+def _resolve_sales_identity(db: Session) -> tuple[int, str, int, str, int, str]:
+    """取一套启用的销售人/门店/经纪人组合；没有则失败并提示先灌商户演示数据。"""
+    row = db.execute(
+        select(MerchantStore, User, MerchantAgent)
+        .join(User, User.id == MerchantStore.owner_id)
+        .join(MerchantAgent, MerchantAgent.store_id == MerchantStore.id)
+        .where(
+            MerchantStore.status == "active",
+            User.status == "active",
+            MerchantAgent.status == "active",
+        )
+        .order_by(MerchantStore.id, MerchantAgent.id)
+    ).first()
+    if row is None:
+        raise RuntimeError(
+            "演示订单缺少可用的销售人/启用门店/启用经纪人。请先在 backend 目录执行 "
+            "`./.venv/bin/python scripts/seed_merchant_demo.py`，并确认门店归属销售人、"
+            "经纪人均为启用状态后重试。"
+        )
+    store, sales, agent = row
+    return sales.id, sales.name, store.id, store.name, agent.id, agent.name
+
+
 def _build_order(
     index: int,
     stage: str,
@@ -101,6 +128,7 @@ def _build_order(
     officer: LoanOfficer,
     sign_date: date | None,
     order_no: str | None,
+    sales_identity: tuple[int, str, int, str, int, str],
 ) -> MortgageOrder:
     today = today_shanghai()
     confirmed = stage == "disbursed"
@@ -108,6 +136,7 @@ def _build_order(
         confirmed = index % 5 == 0
     business_confirm = "confirmed" if confirmed else ("rejected" if index % 5 == 1 else "pending")
     loan_amount = Decimal("1000000") + Decimal(index) * Decimal("50000")
+    sales_id, sales_name, store_id, store_name, agent_id, agent_name = sales_identity
     order = MortgageOrder(
         appointment_no=f"A-DEMO{index:02d}",
         stage=stage,
@@ -121,10 +150,12 @@ def _build_order(
         marriage="已婚" if index % 2 else "未婚",
         work_type="上班族" if index % 3 else "企业主",
         special_note=MARKER,
-        store_name="演示门店",
-        agent_name="演示经纪人",
-        sales_id=1,
-        sales_name="演示销售",
+        store_id=store_id,
+        store_name=store_name,
+        agent_id=agent_id,
+        agent_name=agent_name,
+        sales_id=sales_id,
+        sales_name=sales_name,
         follow_up_id=1,
         follow_up_name="演示跟单",
         contact_name="演示联系人",
@@ -136,8 +167,8 @@ def _build_order(
         multi_child=index % 4 == 0,
         merchant_policy="演示给商户政策",
         supervision="不监管",
-        created_by=1,
-        created_by_name="演示销售",
+        created_by=sales_id,
+        created_by_name=sales_name,
         updated_by=1,
         updated_by_name="演示跟单",
         created_at=datetime.now(UTC) - timedelta(days=index),
@@ -169,7 +200,7 @@ def _build_order(
         order.policy_snapshot = None
     if stage == "approval":
         order.business_confirmed_at = datetime.now(UTC) - timedelta(days=1)
-        order.business_confirmed_by_name = "演示销售"
+        order.business_confirmed_by_name = sales_name
     if stage == "disbursed":
         order.disbursed_at = datetime.now(UTC) - timedelta(days=1)
         order.disbursement_date = today - timedelta(days=1)
@@ -187,6 +218,8 @@ def seed(session: Session) -> int:
         return 0
 
     bank, branch, officer, _ = _ensure_bank(session)
+    sales_identity = _resolve_sales_identity(session)
+    sales_name = sales_identity[1]
     today = today_shanghai()
     created = 0
     index = 1
@@ -196,7 +229,9 @@ def seed(session: Session) -> int:
             order_no = None
             if stage != "dispatch":
                 order_no = next_order_no(session, sign_date.strftime("%Y%m"))
-            order = _build_order(index, stage, bank, branch, officer, sign_date, order_no)
+            order = _build_order(
+                index, stage, bank, branch, officer, sign_date, order_no, sales_identity
+            )
             session.add(order)
             session.flush()
             if stage != "dispatch" and order.order_no is not None:
@@ -223,7 +258,7 @@ def seed(session: Session) -> int:
                     event_type="created",
                     title="创建预约单",
                     description=f"演示数据 #{index}",
-                    actor_name="演示销售",
+                    actor_name=sales_name,
                 )
             )
             if stage != "dispatch":
