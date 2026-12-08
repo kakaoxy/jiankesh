@@ -343,8 +343,14 @@ export function SignConfirmScreen({
   }
 
   async function confirmSign() {
-    if (!currentOrder.id) return;
-    if (!form.loanMethod || !form.loanCount) return;
+    if (!currentOrder.id) {
+      toast({ title: "无法提交", description: "订单内部编号缺失，请刷新后重试。" });
+      return;
+    }
+    if (!form.loanMethod || !form.loanCount) {
+      toast({ title: "请先补全按揭需求", description: "贷款方式与贷款套数必填。" });
+      return;
+    }
     const payload = buildSignConfirmPayload({
       order: currentOrder,
       form,
@@ -373,7 +379,10 @@ export function SignConfirmScreen({
       });
       return;
     }
-    if (result.reason === "busy") return;
+    if (result.reason === "busy") {
+      toast({ title: "正在提交，请稍候" });
+      return;
+    }
     setConfirmOpen(false);
     if (result.fieldErrors) {
       const mapped: FieldErrors = {};
@@ -382,8 +391,16 @@ export function SignConfirmScreen({
         if (local) mapped[local] = message;
       }
       setErrors(mapped);
-      openErrorBlock(mapped);
+      if (Object.keys(mapped).length > 0) {
+        openErrorBlock(mapped);
+        return;
+      }
     }
+    // 40931（订单编号冲突）等非字段错误此前只写页面顶部横幅，弹窗关闭后容易被当成“没反应”。
+    toast({
+      title: "签单确认未提交",
+      description: result.message || "请稍后重试，或刷新页面后再提交。",
+    });
   }
 
   if (phase === "cancelled") {
