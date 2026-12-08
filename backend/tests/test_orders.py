@@ -1027,6 +1027,16 @@ def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
     assert body["agent_name"] == "签单经纪人"
     assert body["sales_id"] == 2
 
+    # 归属变更是提成口径变更，审计必须记录门店/经纪人/销售人的前后值。
+    audit = _audit_logs(db, "order.sign_confirm")[-1]
+    before_json, after_json = audit.before_json, audit.after_json
+    assert {"store_id", "agent_id", "sales_id"} <= set(before_json)
+    assert {"store_id", "agent_id", "sales_id"} <= set(after_json)
+    assert before_json["store_id"] != store.id
+    assert after_json["store_id"] == store.id
+    assert after_json["agent_id"] == agent.id
+    assert after_json["sales_id"] == 2
+
 
 def test_combo_policy_uses_commercial_amount(client, order_env):
     order = _create_order(

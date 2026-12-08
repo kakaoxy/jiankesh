@@ -467,7 +467,13 @@ def sign_confirm_order(
         else next_order_no(db, year_month)
     )
     cost_amount = payload.cost_amount or Decimal("0")
-    before = order_snapshot(order)
+    # 门店/经纪人/销售人可在签单确认修正，归属变更必须进审计，故单独并入快照。
+    before = {
+        **order_snapshot(order),
+        "store_id": order.store_id,
+        "agent_id": order.agent_id,
+        "sales_id": order.sales_id,
+    }
 
     order.order_no = order_no
     order.finance_order_no = order.finance_order_no or f"FD-{order_no}"
@@ -558,6 +564,9 @@ def sign_confirm_order(
             **order_snapshot(order),
             "bank_branch_id": branch.id,
             "officer_id": officer.id,
+            "store_id": order.store_id,
+            "agent_id": order.agent_id,
+            "sales_id": order.sales_id,
             "cost_amount": str(cost_amount),
         },
     )
