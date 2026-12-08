@@ -228,7 +228,15 @@ function blockMissing(
   form: SignFormState,
   ctx: { branchId: number | null; officerId: number | null },
 ): boolean {
-  if (block === "basic") return !form.signDate || !form.address.trim();
+  if (block === "basic") {
+    return (
+      !form.signDate ||
+      !form.address.trim() ||
+      !form.storeId ||
+      !form.agentId ||
+      !form.salesId
+    );
+  }
   if (block === "loan") {
     const combo = form.loanMethod === "组合贷";
     const loanIncomplete = combo

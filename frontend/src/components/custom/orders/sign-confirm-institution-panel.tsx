@@ -95,7 +95,6 @@ export function SignConfirmInstitutionPanel({
             <BranchCombobox
               id="sign-bank"
               branches={branches}
-              clearable={false}
               value={branchId ? String(branchId) : null}
               onChange={(next) => {
                 onBranchChange(next);
@@ -134,6 +133,10 @@ export function SignConfirmInstitutionPanel({
           机构或信贷员列表加载失败，暂时无法换行。可在银行配置页确认支行与信贷员状态后重试。
         </WarningBanner>
       ) : null}
+
+      <p className="text-[9px] text-muted-foreground">
+        跟单人/接待人由派单确定，签单确认不可修改。
+      </p>
 
       <InfoGrid
         columns={3}

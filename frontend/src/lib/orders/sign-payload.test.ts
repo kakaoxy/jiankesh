@@ -65,6 +65,8 @@ test("归属未变化时不提交 store_id/agent_id/sales_id，避免后端重�
   assert.equal(payload.store_id, null);
   assert.equal(payload.agent_id, null);
   assert.equal(payload.sales_id, null);
+  assert.equal("follow_up_id" in payload, false);
+  assert.equal("receiver_id" in payload, false);
 });
 
 test("换门店时同时提交新门店与经纪人，后端会先清空再重建归属", () => {

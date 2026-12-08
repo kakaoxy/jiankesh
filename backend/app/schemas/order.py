@@ -125,7 +125,7 @@ class OrderCreate(OrderRequest):
 
 
 class OrderDispatch(OrderRequest):
-    """派单（配单）：机构、信贷员、跟单人必填；销售政策在签单确认时填写。"""
+    """派单（配单）：预约信息、机构、信贷员、跟单人必填；销售政策在签单确认时填写。"""
 
     bank_branch_id: int = Field(ge=1)
     officer_id: int = Field(ge=1)
@@ -134,7 +134,10 @@ class OrderDispatch(OrderRequest):
     supervision: Supervision | None = None
     supervision_agency: SupervisionAgency | None = None
     supervision_agency_name: str | None = Field(None, max_length=50)
+    appointment_date: date | None = None
     appointment_time: time | None = None
+    appointment_address: str | None = Field(None, max_length=200)
+    sales_id: int | None = Field(None, ge=1)
 
     @model_validator(mode="after")
     def _validate_supervision(self) -> "OrderDispatch":
@@ -167,8 +170,6 @@ class OrderSignConfirm(OrderRequest):
     store_id: int | None = Field(None, ge=1)
     agent_id: int | None = Field(None, ge=1)
     sales_id: int | None = Field(None, ge=1)
-    follow_up_id: int | None = Field(None, ge=1)
-    receiver_id: int | None = Field(None, ge=1)
     sales_policy_side: SalesPolicySide
     sales_pub_subsidy: bool = False
     sales_stage_applied: bool = False

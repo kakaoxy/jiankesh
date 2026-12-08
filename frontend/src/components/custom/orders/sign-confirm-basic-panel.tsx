@@ -86,6 +86,7 @@ export function SignConfirmBasicPanel({
             <div>
               <StoreField
                 id="sign-store"
+                required
                 clearable={false}
                 stores={stores}
                 value={form.storeId || null}
@@ -102,27 +103,29 @@ export function SignConfirmBasicPanel({
           <div className="grid gap-3 sm:grid-cols-2">
             <AgentField
               id="sign-agent"
+              required
               agents={storeAgents}
               value={form.agentId || null}
               onChange={(agentId) => {
                 patch({ agentId: agentId ?? 0 });
                 clearError("agent");
               }}
-              placeholder={form.storeId ? "不指定经纪人" : "请先选择门店"}
-              description="按所选门店筛选；留空表示不修改原经纪人"
+              placeholder={form.storeId ? "请选择对接经纪人" : "请先选择门店"}
+              description="按所选门店筛选；签单确认必填"
               allowEmpty={false}
               error={errors.agent}
             />
             <SalesField
               id="sign-sales"
+              required
               options={salesOptions}
               value={form.salesId || null}
               onChange={(salesId) => {
                 patch({ salesId: salesId ?? 0 });
                 clearError("sales");
               }}
-              placeholder="未指定销售人"
-              description="默认报单销售，修改后按新销售人归属；留空表示不修改"
+              placeholder="请选择销售人"
+              description="默认报单销售，修改后按新销售人归属；签单确认必填"
               error={errors.sales}
             />
           </div>

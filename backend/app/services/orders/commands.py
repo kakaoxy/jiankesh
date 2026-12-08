@@ -250,11 +250,43 @@ def dispatch_order(
     if payload.receiver_id is not None:
         _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人", "receiver_id")
 
+    appointment_date = payload.appointment_date or order.appointment_date
+    appointment_time = payload.appointment_time or order.appointment_time
+    appointment_address = (
+        payload.appointment_address.strip()
+        if payload.appointment_address is not None
+        else order.appointment_address
+    )
+    sales_id, sales_name = order.sales_id, order.sales_name
+    if payload.sales_id is not None and payload.sales_id != order.sales_id:
+        sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
+
+    missing: list[tuple[str, str]] = []
+    if appointment_date is None:
+        missing.append(("appointment_date", "预约签单日期"))
+    if appointment_time is None:
+        missing.append(("appointment_time", "预约签单时间"))
+    if not appointment_address or len(appointment_address.strip()) < 2:
+        missing.append(("appointment_address", "签单地址"))
+    if sales_id is None:
+        missing.append(("sales_id", "销售人"))
+    if missing:
+        raise AppError(
+            f"派单前请补全：{'、'.join(label for _, label in missing)}",
+            code=42230,
+            status_code=422,
+            field_errors={key: f"{label}必填" for key, label in missing},
+        )
+
     before = {
         **order_snapshot(order),
         "bank_branch_id": order.bank_branch_id,
         "officer_id": order.officer_id,
         "follow_up_id": order.follow_up_id,
+        "appointment_date": order.appointment_date.isoformat() if order.appointment_date else None,
+        "appointment_time": order.appointment_time.isoformat() if order.appointment_time else None,
+        "appointment_address": order.appointment_address,
+        "sales_id": order.sales_id,
     }
     order.bank_branch_id = branch.id
     order.bank_branch_name = branch.name
@@ -272,8 +304,11 @@ def dispatch_order(
         order.supervision = payload.supervision
         order.supervision_agency = payload.supervision_agency
         order.supervision_agency_name = payload.supervision_agency_name
-    if payload.appointment_time is not None:
-        order.appointment_time = payload.appointment_time
+    order.appointment_date = appointment_date
+    order.appointment_time = appointment_time
+    order.appointment_address = appointment_address
+    order.sales_id = sales_id
+    order.sales_name = sales_name
     order.stage = "sign"
     order.updated_by = current.id
     order.updated_by_name = current.name
@@ -299,6 +334,14 @@ def dispatch_order(
             "bank_branch_id": order.bank_branch_id,
             "officer_id": order.officer_id,
             "follow_up_id": order.follow_up_id,
+            "appointment_date": order.appointment_date.isoformat()
+            if order.appointment_date
+            else None,
+            "appointment_time": order.appointment_time.isoformat()
+            if order.appointment_time
+            else None,
+            "appointment_address": order.appointment_address,
+            "sales_id": order.sales_id,
         },
     )
     db.commit()
@@ -351,16 +394,12 @@ def sign_confirm_order(
     branch_id = payload.bank_branch_id or order.bank_branch_id
     officer_id = payload.officer_id or order.officer_id
     branch, bank, officer = resolve_branch_officer(db, branch_id, officer_id)
-    follow_up_id = payload.follow_up_id or order.follow_up_id
-    if follow_up_id is None:
+    # 跟单人/接待人由派单确定，签单确认不可修改；这里只校验跟单人仍存在。
+    if order.follow_up_id is None:
         raise AppError(
             "跟单人必填", code=42230, status_code=422, field_errors={"follow_up_id": "跟单人必填"}
         )
-    _, follow_up_name = resolve_user_name(db, follow_up_id, "跟单人", "follow_up_id")
-    receiver_id = payload.receiver_id or order.receiver_id
-    receiver_name = order.receiver_name
-    if receiver_id is not None and receiver_id != order.receiver_id:
-        _, receiver_name = resolve_user_name(db, receiver_id, "接待人", "receiver_id")
+    _, follow_up_name = resolve_user_name(db, order.follow_up_id, "跟单人", "follow_up_id")
 
     store_id = order.store_id
     store_name = order.store_name
@@ -377,6 +416,21 @@ def sign_confirm_order(
         agent_id, agent_name = agent.id, agent.name
     if payload.sales_id is not None and payload.sales_id != order.sales_id:
         sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
+
+    missing: list[tuple[str, str]] = []
+    if store_id is None:
+        missing.append(("store_id", "签单门店"))
+    if agent_id is None:
+        missing.append(("agent_id", "对接经纪人"))
+    if sales_id is None:
+        missing.append(("sales_id", "销售人"))
+    if missing:
+        raise AppError(
+            f"签单前请补全：{'、'.join(label for _, label in missing)}",
+            code=42230,
+            status_code=422,
+            field_errors={key: f"{label}必填" for key, label in missing},
+        )
 
     # 销售政策在签单确认时解析并锁定：基数取商贷金额；纯公积金没有商贷金额，基数按 0，
     # 阶段/特别政策为按单固定金额，同样不参与，故纯公积金政策合计为 0。
@@ -455,10 +509,7 @@ def sign_confirm_order(
     order.officer_id = officer.id
     order.officer_name = officer.name
     order.officer_phone = officer.phone
-    order.follow_up_id = follow_up_id
     order.follow_up_name = follow_up_name
-    order.receiver_id = receiver_id
-    order.receiver_name = receiver_name
     order.supervision = payload.supervision
     order.supervision_agency = payload.supervision_agency
     order.supervision_agency_name = payload.supervision_agency_name

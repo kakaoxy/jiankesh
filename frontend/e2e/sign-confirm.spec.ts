@@ -5,6 +5,31 @@ import { ACCOUNTS, login } from "./helpers";
 const BLOCK_TITLES = ["签单基础", "按揭需求", "客户信息", "签单机构", "政策与成本"] as const;
 
 /**
+ * 023：签单基础新增门店/经纪人/销售人必填。演示库订单只存了姓名快照、没有关联 ID，
+ * 这里按门店名册补选；名册为空时返回 false，由用例显式跳过，避免伪造通过。
+ */
+async function fillBasicIdentity(page: import("@playwright/test").Page): Promise<boolean> {
+  const store = page.locator("#sign-store");
+  if ((await store.count()) > 0 && !(await store.inputValue()).trim()) {
+    await store.click();
+    const option = page.locator("#sign-store-listbox [role=option]").first();
+    if ((await option.count()) === 0) return false;
+    await option.click();
+  }
+  for (const selector of ["#sign-agent", "#sign-sales"]) {
+    const select = page.locator(selector);
+    if ((await select.count()) === 0) continue;
+    if (await select.inputValue()) continue;
+    const first = await select.locator("option").evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value).filter(Boolean)[0],
+    );
+    if (!first) return false;
+    await select.selectOption(first);
+  }
+  return true;
+}
+
+/**
  * 021 回归：签单确认按 5 区块排列，且一次只编辑一个区块。
  * 演示库没有签单阶段订单时显式跳过（⚠️ 未覆盖），避免伪造通过。
  */
@@ -64,6 +89,9 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
   await page.getByRole("button", { name: "修改签单基础" }).click();
   await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("E2E 临时签单地址");
+  if (!(await fillBasicIdentity(page))) {
+    test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+  }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-address")).toHaveCount(0);
   await expect(page.getByText("E2E 临时签单地址").first()).toBeVisible();
@@ -112,6 +140,9 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
   }
   await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("E2E 只读提交验证地址");
+  if (!(await fillBasicIdentity(page))) {
+    test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+  }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
 
   // 只读态下直接提交：政策解析若未完成，会被校验拦住而打不开确认弹窗。
@@ -250,6 +281,9 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
 
   // 补齐地址后完成：基础收起为只读。
   await page.locator("#sign-address").fill("E2E 必填校验地址");
+  if (!(await fillBasicIdentity(page))) {
+    test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+  }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-date")).toHaveCount(0);
   await expect(page.getByText("E2E 必填校验地址").first()).toBeVisible();
@@ -262,9 +296,21 @@ test("完成一块后自动跳到下一块缺填区块", async ({ page }) => {
   await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
   await page.goto("/orders/A-1082/sign-confirm");
 
-  // A-1082 签单日期默认当天、地址已填，自动展开的是缺贷款套数的「按揭需求」。
-  const loanEditing = page.getByRole("button", { name: "取消修改按揭需求" });
   const missing = page.getByText("订单不存在");
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  // 023 后 A-1082 可能先自动展开缺门店/经纪人/销售人的签单基础，补齐后再进入按揭需求。
+  const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
+  if ((await basicEditing.count()) > 0) {
+    await page.locator("#sign-date").fill(today);
+    if (!(await page.locator("#sign-address").inputValue()).trim()) {
+      await page.locator("#sign-address").fill("E2E 连续补填地址");
+    }
+    if (!(await fillBasicIdentity(page))) {
+      test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+    }
+    await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  }
+  const loanEditing = page.getByRole("button", { name: "取消修改按揭需求" });
   await expect(loanEditing.or(missing)).toBeVisible({ timeout: 20_000 });
   if ((await loanEditing.count()) === 0) {
     test.skip(true, "演示库没有 A-1082 或按揭需求未自动展开，无法验证连续补填");

@@ -219,6 +219,9 @@ export function SignConfirmScreen({
       else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
       if (!form.address.trim()) next.address = "请填写签单地址";
       else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
+      if (!form.storeId) next.store = "请选择签单门店";
+      if (!form.agentId) next.agent = "请选择对接经纪人";
+      if (!form.salesId) next.sales = "请选择销售人";
       const orderNoValue = form.orderNo.trim().toUpperCase();
       if (orderNoValue && !isOrderNo(orderNoValue)) {
         next.orderNo = "订单编号格式不正确，应为 JK+签单年月+至少 3 位序号";

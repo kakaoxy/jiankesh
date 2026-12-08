@@ -48,6 +48,12 @@ CREATE = [Depends(require_permission("order.appointment.create"))]
 DISPATCH = [Depends(require_permission("order.dispatch.update"))]
 CASE_UPDATE = [Depends(require_permission("order.case.update"))]
 APPOINTMENT_UPDATE = [Depends(require_permission("order.appointment.update"))]
+# 销售人候选：报单、派单、签单都需要读取，不能只依赖报单权限。
+SALES_OPTIONS = [
+    Depends(
+        require_permission("order.appointment.create", "order.dispatch.update", "order.case.update")
+    )
+]
 # 资料上传：跟单/办理角色，或本人在报单页补传；服务层再校验订单归属。
 ATTACHMENT_UPLOAD = [Depends(require_permission("order.case.update", "order.appointment.create"))]
 
@@ -125,9 +131,9 @@ def list_orders(
     return order_service.list_orders(db, current, filters)
 
 
-@router.get("/sales-options", response_model=list[OrderOption], dependencies=CREATE)
+@router.get("/sales-options", response_model=list[OrderOption], dependencies=SALES_OPTIONS)
 def list_sales_options(db: DbDep) -> list[OrderOption]:
-    """报单销售人候选；必须注册在 `/{key}` 之前。"""
+    """预约/派单/签单共用的销售人候选；必须注册在 `/{key}` 之前。"""
     return order_service.list_sales_options(db)
 
 

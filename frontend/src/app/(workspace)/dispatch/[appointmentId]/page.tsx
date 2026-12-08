@@ -5,8 +5,11 @@ import { DispatchScreen, type DispatchBranch, type DispatchUnassignedBank } from
 import type { BankRosterResponse } from "@/lib/api/banks";
 import type { PaginatedLoanOfficers } from "@/lib/api/loan-officers";
 import type { PaginatedUsers } from "@/lib/api/users";
+import type { components } from "@/types/api";
 import { getCurrentUser } from "@/lib/session";
 import { serverGet } from "@/lib/server-api";
+
+type SalesOption = components["schemas"]["OrderOption"];
 
 export const instant = false;
 
@@ -17,10 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ appointme
 
 export default async function DispatchDetailPage({ params }: { params: Promise<{ appointmentId: string }> }) {
   const { appointmentId } = await params;
-  const [rosterResult, officersResult, usersResult, session] = await Promise.all([
+  const [rosterResult, officersResult, usersResult, salesResult, session] = await Promise.all([
     serverGet<BankRosterResponse>("/banks/roster"),
     serverGet<PaginatedLoanOfficers>("/loan-officers?status=active&page_size=100"),
     serverGet<PaginatedUsers>("/users?status=active&page_size=100"),
+    serverGet<SalesOption[]>("/orders/sales-options"),
     getCurrentUser(),
   ]);
 
@@ -77,6 +81,8 @@ export default async function DispatchDetailPage({ params }: { params: Promise<{
       currentUserName={session?.user.name ?? ""}
       owners={owners}
       receivers={owners}
+      salesOptions={salesResult.ok ? salesResult.data : []}
+      identityError={!salesResult.ok}
       canUpload={session?.user.permissions.includes("order.case.update") ?? false}
     />
   );

@@ -37,6 +37,7 @@ BANK_OPTIONS = "/api/v1/banks/options"
 SALES_OPTIONS = f"{ORDERS}/sales-options"
 
 TODAY = date.today()
+_DEFAULT_STORE: dict[str, int | None] = {"store_id": None, "agent_id": None}
 
 ORDER_PERMISSIONS = (
     "order.case.view",
@@ -98,6 +99,15 @@ def order_env(client, db: Session):
         phone="13800009999",
         status="active",
     )
+    store = MerchantStore(owner_id=1, name=f"测试报单门店{suffix}", status="active")
+    db.add(store)
+    db.flush()
+    agent = MerchantAgent(
+        store_id=store.id,
+        name=f"测试报单经纪人{suffix}",
+        phone="13800007777",
+        status="active",
+    )
     policy = BankPolicyVersion(
         branch_id=branch.id,
         version_no=1,
@@ -116,17 +126,25 @@ def order_env(client, db: Session):
         effective_from=TODAY - timedelta(days=30),
         is_current=True,
     )
-    db.add_all([officer, policy])
+    db.add_all([officer, agent, policy])
     db.commit()
+    _DEFAULT_STORE.update(store_id=store.id, agent_id=agent.id)
     client.headers["origin"] = settings.app_origin
     _login(client)
-    yield {"db": db, "branch_id": branch.id, "officer_id": officer.id}
+    yield {
+        "db": db,
+        "branch_id": branch.id,
+        "officer_id": officer.id,
+        "store_id": store.id,
+        "agent_id": agent.id,
+    }
 
 
 def _order_payload(**overrides) -> dict:
     data = {
         "appointment_date": TODAY.isoformat(),
         "appointment_time": "14:30",
+        "appointment_address": "上海市浦东新区测试路 1 号",
         "customer_name": "测试客户甲",
         "customer_phone": "13800001111",
         "customer_id_card": "310101199001011234",
@@ -141,6 +159,9 @@ def _order_payload(**overrides) -> dict:
         "multi_child": False,
         "special_note": "演示假数据",
     }
+    if _DEFAULT_STORE["store_id"] is not None:
+        data["store_id"] = _DEFAULT_STORE["store_id"]
+        data["agent_id"] = _DEFAULT_STORE["agent_id"]
     data.update(overrides)
     return data
 
@@ -150,6 +171,9 @@ def _dispatch_payload(env: dict, **overrides) -> dict:
         "bank_branch_id": env["branch_id"],
         "officer_id": env["officer_id"],
         "follow_up_id": 1,
+        "appointment_date": TODAY.isoformat(),
+        "appointment_time": "09:30",
+        "appointment_address": "上海市浦东新区测试路 1 号",
         "supervision": "不监管",
     }
     data.update(overrides)
@@ -1661,6 +1685,132 @@ def test_dispatch_only_from_dispatch_stage(client, order_env):
     )
     assert repeat.status_code == 409
     assert repeat.json()["code"] == 40930
+
+
+@pytest.mark.parametrize(
+    ("column", "payload_key"),
+    [
+        ("appointment_time", "appointment_time"),
+        ("appointment_address", "appointment_address"),
+        ("sales_id", "sales_id"),
+    ],
+)
+def test_dispatch_requires_appointment_fields(client, order_env, column, payload_key):
+    """派单必须补齐时间/地址/销售人，缺一项返回 42230；日期在库中非空。"""
+    order = _create_order(client)
+    order_env["db"].execute(
+        update(MortgageOrder).where(MortgageOrder.id == order["id"]).values({column: None})
+    )
+    order_env["db"].commit()
+    payload = _dispatch_payload(order_env)
+    payload.pop(payload_key, None)
+
+    response = client.patch(
+        f"{ORDERS}/{order['id']}/dispatch",
+        json=payload,
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42230
+    assert payload_key in body["fieldErrors"]
+
+
+def test_dispatch_updates_appointment_and_sales(client, order_env):
+    """派单页可补录/修改预约信息与销售人，并同步姓名快照。"""
+    order = _create_order(client)
+    next_day = TODAY + timedelta(days=1)
+    dispatched = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        appointment_date=next_day.isoformat(),
+        appointment_time="10:15",
+        appointment_address="上海市浦东新区新地址 88 号",
+        sales_id=2,
+    )
+    assert dispatched["appointment_date"] == next_day.isoformat()
+    assert dispatched["appointment_time"].startswith("10:15")
+    assert dispatched["appointment_address"] == "上海市浦东新区新地址 88 号"
+    assert dispatched["sales_id"] == 2
+    assert dispatched["sales_name"] == "李四"
+
+    fetched = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN)
+    assert fetched.status_code == 200, fetched.text
+    body = fetched.json()
+    assert body["appointment_date"] == next_day.isoformat()
+    assert body["appointment_address"] == "上海市浦东新区新地址 88 号"
+    assert body["sales_id"] == 2
+
+
+def test_sign_confirm_requires_store_agent(client, order_env):
+    """签单确认必须补全门店与对接经纪人；补齐后成功。"""
+    order = _create_order(
+        client,
+        store_id=None,
+        agent_id=None,
+        store_name="待补门店",
+        agent_name="待补经纪人",
+    )
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42230
+    assert "store_id" in body["fieldErrors"]
+    assert "agent_id" in body["fieldErrors"]
+
+    completed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            store_id=order_env["store_id"],
+            agent_id=order_env["agent_id"],
+        ),
+        headers=ORIGIN,
+    )
+    assert completed.status_code == 200, completed.text
+    assert completed.json()["store_id"] == order_env["store_id"]
+    assert completed.json()["agent_id"] == order_env["agent_id"]
+
+
+def test_sign_confirm_requires_sales(client, order_env):
+    """签单确认必须带销售人；派单后历史数据缺销售也要拦住。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    order_env["db"].execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id == order["id"])
+        .values(sales_id=None, sales_name=None)
+    )
+    order_env["db"].commit()
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42230
+    assert "sales_id" in body["fieldErrors"]
+
+
+@pytest.mark.parametrize("field", ["follow_up_id", "receiver_id"])
+def test_sign_confirm_rejects_handover_fields(client, order_env, field):
+    """跟单人/接待人由派单确定，签单确认请求不接受这两个字段。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(**{field: 1}),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42201
+    assert field in response.json()["fieldErrors"]
 
 
 def test_intention_bank_options_visible_to_sales(client, order_env):

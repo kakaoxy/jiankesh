@@ -155,6 +155,7 @@ export function StoreField({
   value,
   onChange,
   error,
+  required = false,
   description,
   disabled = false,
   clearable = true,
@@ -166,13 +167,14 @@ export function StoreField({
   value: number | null;
   onChange: (id: number | null, store?: StoreOption) => void;
   error?: string;
+  required?: boolean;
   description?: string;
   disabled?: boolean;
   clearable?: boolean;
   action?: ReactNode;
 }) {
   return (
-    <Field label={label} htmlFor={id} error={error} description={description}>
+    <Field label={label} htmlFor={id} required={required} error={error} description={description}>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <StoreCombobox
@@ -198,6 +200,7 @@ export function AgentField({
   value,
   onChange,
   error,
+  required = false,
   description,
   placeholder = "请选择经纪人",
   allowEmpty = true,
@@ -210,6 +213,7 @@ export function AgentField({
   value: number | null;
   onChange: (value: number | null) => void;
   error?: string;
+  required?: boolean;
   description?: string;
   placeholder?: string;
   allowEmpty?: boolean;
@@ -217,7 +221,7 @@ export function AgentField({
   action?: ReactNode;
 }) {
   return (
-    <Field label={label} htmlFor={id} error={error} description={description}>
+    <Field label={label} htmlFor={id} required={required} error={error} description={description}>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <Select

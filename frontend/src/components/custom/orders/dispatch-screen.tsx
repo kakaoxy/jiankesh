@@ -6,6 +6,10 @@ import { ArrowRight, CheckCircle2, CircleAlert, Phone } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, SearchInput, Select } from "@/components/custom/form-controls";
+import {
+  AddressField,
+  SalesField,
+} from "@/components/custom/orders/order-form-fields";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -33,7 +37,19 @@ import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import type { Order, Supervision } from "@/lib/orders/types";
 
-type FieldErrors = Partial<Record<"org" | "officer" | "owner" | "agency", string>>;
+type FieldErrors = Partial<
+  Record<
+    | "org"
+    | "officer"
+    | "owner"
+    | "agency"
+    | "appointmentDate"
+    | "appointmentTime"
+    | "address"
+    | "sales",
+    string
+  >
+>;
 
 const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
   stage: "dispatch" as const,
@@ -68,6 +84,13 @@ type AssignDraft = {
   agencyName: string;
 };
 
+type AppointmentDraft = {
+  date: string;
+  time: string;
+  address: string;
+  salesId: number;
+};
+
 function initialAssign(
   order: Order,
   owners: { id: number; name: string }[],
@@ -98,6 +121,8 @@ export function DispatchScreen({
   currentUserName = "",
   owners = [],
   receivers = [],
+  salesOptions = [],
+  identityError = false,
   canUpload = false,
 }: {
   appointmentId: string;
@@ -107,6 +132,8 @@ export function DispatchScreen({
   currentUserName?: string;
   owners?: { id: number; name: string }[];
   receivers?: { id: number; name: string }[];
+  salesOptions?: { id: number; name: string }[];
+  identityError?: boolean;
   canUpload?: boolean;
 }) {
   const { status, order, error, refresh } = useOrderDetail(appointmentId);
@@ -117,6 +144,10 @@ export function DispatchScreen({
   const [orgId, setOrgId] = useState<string | null>(null);
   const [officerId, setOfficerId] = useState<string | null>(null);
   const [assignDraft, setAssignDraft] = useState<{ key: string; value: AssignDraft } | null>(null);
+  const [appointmentDraft, setAppointmentDraft] = useState<{
+    key: string;
+    value: AppointmentDraft;
+  } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dispatched, setDispatched] = useState(false);
 
@@ -133,6 +164,13 @@ export function DispatchScreen({
     () => branches.find((item) => item.id === orgId) ?? intentDefaultBranch ?? branches[0],
     [branches, orgId, intentDefaultBranch],
   );
+  const salesChoices = useMemo(() => {
+    if (!order) return salesOptions;
+    if (order.salesId && !salesOptions.some((item) => item.id === order.salesId)) {
+      return [...salesOptions, { id: order.salesId, name: order.sales }];
+    }
+    return salesOptions;
+  }, [order, salesOptions]);
   const officer = org?.officers.find((item) => item.id === officerId) ?? org?.officers[0];
   const ownerOptions = owners;
   const dispatchable = order ? canPerform(order, "dispatch") : false;
@@ -159,7 +197,17 @@ export function DispatchScreen({
   }
 
   const orderId = order.id;
-  const appointmentTime = order.appointmentTime ?? null;
+  const appointment: AppointmentDraft =
+    appointmentDraft && appointmentDraft.key === order.key
+      ? appointmentDraft.value
+      : {
+          date: order.appointmentDate ?? "",
+          time: order.appointmentTime ?? "",
+          address: order.address ?? "",
+          salesId: order.salesId ?? 0,
+        };
+  const setAppointment = (next: Partial<AppointmentDraft>) =>
+    setAppointmentDraft({ key: order.key, value: { ...appointment, ...next } });
   const assign: AssignDraft =
     assignDraft && assignDraft.key === order.key
       ? assignDraft.value
@@ -397,6 +445,12 @@ export function DispatchScreen({
     }
     if (needsAgency && !assign.agency) next.agency = "请选择监管机构";
     if (needsAgency && assign.agency === "其他" && !assign.agencyName.trim()) next.agency = "请填写监管机构名称";
+    if (!appointment.date) next.appointmentDate = "请选择预约日期";
+    if (!appointment.time) next.appointmentTime = "请选择预约时间";
+    const address = appointment.address.trim();
+    if (!address) next.address = "请填写签单地址";
+    else if (address.length < 2) next.address = "签单地址至少 2 个字";
+    if (!appointment.salesId) next.sales = "请选择销售人";
     setErrors(next);
     if (Object.keys(next).length > 0 || !org || !officer) return;
 
@@ -418,7 +472,10 @@ export function DispatchScreen({
         : null,
       supervision_agency_name:
         needsAgency && assign.agency !== "置业担保" && assign.agency !== "同策" ? assign.agencyName.trim() : null,
-      appointment_time: appointmentTime,
+      appointment_date: appointment.date,
+      appointment_time: appointment.time,
+      appointment_address: address,
+      sales_id: appointment.salesId,
     };
     const result = await run(() =>
       orderId ? dispatchOrderRequest(orderId, payload) : Promise.reject(new Error("预约单缺少内部编号，请刷新后重试。")),
@@ -436,6 +493,10 @@ export function DispatchScreen({
         if (field === "bank_branch_id") mapped.org = message;
         else if (field === "officer_id") mapped.officer = message;
         else if (field === "follow_up_id") mapped.owner = message;
+        else if (field === "appointment_date") mapped.appointmentDate = message;
+        else if (field === "appointment_time") mapped.appointmentTime = message;
+        else if (field === "appointment_address") mapped.address = message;
+        else if (field === "sales_id") mapped.sales = message;
         else if (field.startsWith("supervision")) mapped.agency = message;
       }
       setErrors(mapped);
@@ -453,7 +514,7 @@ export function DispatchScreen({
             <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
           </>
         }
-        description="选择签单机构、信贷员与内部交接人，分配后销售端即时可见；销售政策在签单确认时填写。"
+        description="先确认预约日期、时间、地址与销售人，再选择签单机构、信贷员与内部交接人；分配后销售端即时可见。"
         meta={
           <>
             <span>{order.sales}</span>
@@ -507,8 +568,93 @@ export function DispatchScreen({
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
+              <SectionTitle index={2} title="预约信息" hint="与客户确认后必填" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field
+                  label="预约日期"
+                  htmlFor="dispatch-appointment-date"
+                  required
+                  error={errors.appointmentDate}
+                >
+                  <Input
+                    id="dispatch-appointment-date"
+                    type="date"
+                    value={appointment.date}
+                    onChange={(event) => {
+                      setAppointment({ date: event.target.value });
+                      setErrors((current) => ({ ...current, appointmentDate: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.appointmentDate)}
+                  />
+                </Field>
+                <Field
+                  label="预约时间"
+                  htmlFor="dispatch-appointment-time"
+                  required
+                  error={errors.appointmentTime}
+                >
+                  <Input
+                    id="dispatch-appointment-time"
+                    type="time"
+                    value={appointment.time}
+                    onChange={(event) => {
+                      setAppointment({ time: event.target.value });
+                      setErrors((current) => ({ ...current, appointmentTime: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.appointmentTime)}
+                  />
+                </Field>
+                <AddressField
+                  id="dispatch-address"
+                  value={appointment.address}
+                  onChange={(value) => {
+                    setAppointment({ address: value });
+                    setErrors((current) => ({ ...current, address: undefined }));
+                  }}
+                  error={errors.address}
+                  required
+                  description="报单地址有误时可在此修正"
+                />
+                {salesChoices.length === 0 ? (
+                  <Field
+                    label="销售人"
+                    htmlFor="dispatch-sales"
+                    required
+                    error={errors.sales}
+                    description="销售名册加载失败，暂不能修改"
+                  >
+                    <Input id="dispatch-sales" value={order.sales} readOnly />
+                  </Field>
+                ) : (
+                  <SalesField
+                    id="dispatch-sales"
+                    options={salesChoices}
+                    value={appointment.salesId || null}
+                    onChange={(salesId) => {
+                      setAppointment({ salesId: salesId ?? 0 });
+                      setErrors((current) => ({ ...current, sales: undefined }));
+                    }}
+                    error={errors.sales}
+                    required
+                    description="默认带出报单销售，可更换"
+                  />
+                )}
+              </div>
+              {identityError ? (
+                <WarningBanner>
+                  销售人名册加载失败，当前仅展示报单销售；请检查权限后刷新，或先在签单确认时补选销售人。
+                </WarningBanner>
+              ) : null}
+              <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
+                预约日期、时间与地址随派单写入订单，销售端同步可见；签单确认仍可调整。
+              </p>
+            </div>
+          </OrderPanel>
+
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <SectionTitle index={2} title="签单机构" hint="直接选择机构" />
+                <SectionTitle index={3} title="签单机构" hint="直接选择机构" />
                 <SearchInput
                   label="搜索签单机构"
                   value={orgQuery}
@@ -650,7 +796,7 @@ export function DispatchScreen({
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="内部交接" hint="只填跟单人与接待人" />
+              <SectionTitle index={4} title="内部交接" hint="只填跟单人与接待人" />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="跟单人" htmlFor="dispatch-owner" required error={errors.owner}>
                   <Select
@@ -725,9 +871,31 @@ export function DispatchScreen({
           <RailCard title="派单检查">
             <ul className="space-y-2">
               <CheckRow
-                ok={Boolean(order.appointmentDate)}
-                label={order.appointmentDate ? "已登记预约时间" : "尚未登记预约时间"}
-                hint={order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "请先与客户确认"}
+                ok={Boolean(appointment.date && appointment.time)}
+                label={
+                  appointment.date && appointment.time
+                    ? "已登记预约日期与时间"
+                    : "预约日期或时间未填"
+                }
+                hint={
+                  appointment.date || appointment.time
+                    ? `${appointment.date} ${appointment.time}`.trim()
+                    : "请先与客户确认"
+                }
+              />
+              <CheckRow
+                ok={appointment.address.trim().length >= 2}
+                label={appointment.address.trim() ? "已填写签单地址" : "签单地址未填"}
+                hint={appointment.address.trim() || "请填写客户签单地址"}
+              />
+              <CheckRow
+                ok={Boolean(appointment.salesId)}
+                label={appointment.salesId ? "已指定销售人" : "销售人未指定"}
+                hint={
+                  salesChoices.find((item) => item.id === appointment.salesId)?.name ??
+                  order.sales ??
+                  "请选择报单销售"
+                }
               />
               <CheckRow
                 ok={(order.attachments?.length ?? 0) > 0}
@@ -757,7 +925,7 @@ export function DispatchScreen({
                 </p>
                 <p className="flex justify-between gap-2">
                   <span>预约时间</span>
-                  <span className="font-medium text-foreground">{order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "待确认"}</span>
+                  <span className="font-medium text-foreground">{appointment.date ? `${appointment.date} ${appointment.time}`.trim() : "待确认"}</span>
                 </p>
                 <p className="flex justify-between gap-2">
                   <span>跟单人</span>

@@ -11,6 +11,9 @@ function makeOrder(overrides: Partial<Order>): Order {
     clientPhone: "13800000000",
     clientIdCard: "110101199001010000",
     store: "测试门店",
+    storeId: 11,
+    agentId: 22,
+    salesId: 33,
     sales: "测试销售",
     owner: "测试跟单",
     stage: "sign",
@@ -70,6 +73,9 @@ test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/�
 
   assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, address: " " }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, storeId: 0 }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, agentId: 0 }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, salesId: 0 }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, loanAmount: "" }, ctx), "loan");
   assert.equal(firstIncompleteBlock({ ...complete, loanMethod: "" }, ctx), "loan");
   assert.equal(

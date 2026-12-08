@@ -2368,7 +2368,7 @@ export interface components {
         };
         /**
          * OrderDispatch
-         * @description 派单（配单）：机构、信贷员、跟单人必填；销售政策在签单确认时填写。
+         * @description 派单（配单）：预约信息、机构、信贷员、跟单人必填；销售政策在签单确认时填写。
          */
         OrderDispatch: {
             /** Bank Branch Id */
@@ -2385,8 +2385,14 @@ export interface components {
             supervision_agency?: ("置业担保" | "同策" | "其他") | null;
             /** Supervision Agency Name */
             supervision_agency_name?: string | null;
+            /** Appointment Date */
+            appointment_date?: string | null;
             /** Appointment Time */
             appointment_time?: string | null;
+            /** Appointment Address */
+            appointment_address?: string | null;
+            /** Sales Id */
+            sales_id?: number | null;
         };
         /**
          * OrderEventResponse
@@ -2777,10 +2783,6 @@ export interface components {
             agent_id?: number | null;
             /** Sales Id */
             sales_id?: number | null;
-            /** Follow Up Id */
-            follow_up_id?: number | null;
-            /** Receiver Id */
-            receiver_id?: number | null;
             /**
              * Sales Policy Side
              * @enum {string}
