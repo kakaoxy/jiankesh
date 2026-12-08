@@ -321,7 +321,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                     id="disbursement-condition"
                     className="flex h-[38px] items-center rounded-[6px] border border-border bg-secondary px-3 text-xs text-foreground"
                   >
-                    {condition ?? "未登记"} {condition === "收件收据放款" ? "" : condition === "新产证放款" ? "· 需取得新产证并完成抵押登记" : "· 以审批登记为准"}
+                    {condition ?? "未登记"} {condition === "收件收据放款" ? "· 需核验收件收据编号" : condition === "新产证放款" ? "· 需取得新产证并完成抵押登记" : "· 以审批登记为准"}
                   </div>
                 </Field>
               </div>
