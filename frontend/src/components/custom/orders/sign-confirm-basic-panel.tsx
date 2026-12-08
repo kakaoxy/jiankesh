@@ -131,7 +131,7 @@ export function SignConfirmBasicPanel({
           </div>
           {identityError ? (
             <WarningBanner>
-              门店、经纪人或销售人列表加载失败，暂不能修改归属信息；可先完成其他修改。
+              门店、经纪人或销售人列表加载失败，暂不能修改归属信息；这三项为签单必填，请检查权限后刷新页面再提交。
             </WarningBanner>
           ) : null}
           <AddressField

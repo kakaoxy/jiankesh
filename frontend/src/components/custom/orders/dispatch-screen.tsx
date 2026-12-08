@@ -642,7 +642,7 @@ export function DispatchScreen({
               </div>
               {identityError ? (
                 <WarningBanner>
-                  销售人名册加载失败，当前仅展示报单销售；请检查权限后刷新，或先在签单确认时补选销售人。
+                  销售人名册加载失败，当前仅展示报单销售且不能修改；请检查权限后刷新页面，仍未恢复请联系管理员。
                 </WarningBanner>
               ) : null}
               <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
