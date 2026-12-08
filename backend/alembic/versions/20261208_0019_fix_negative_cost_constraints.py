@@ -43,13 +43,22 @@ def upgrade() -> None:
 def downgrade() -> None:
     """恢复非负约束；负数成本数据需先清理。"""
     op.execute(
+        'ALTER TABLE mortgage_orders DROP CONSTRAINT IF EXISTS "ck_mortgage_orders_cost_amount"'
+    )
+    op.execute(
         'ALTER TABLE mortgage_orders ADD CONSTRAINT "ck_mortgage_orders_cost_amount" '
         "CHECK (cost_amount >= 0)"
     )
     op.execute('ALTER TABLE mortgage_orders DROP CONSTRAINT IF EXISTS "cost_rule"')
     op.execute(
+        'ALTER TABLE mortgage_orders DROP CONSTRAINT IF EXISTS "ck_mortgage_orders_cost_rule"'
+    )
+    op.execute(
         'ALTER TABLE mortgage_orders ADD CONSTRAINT "ck_mortgage_orders_cost_rule" '
         "CHECK (has_cost AND cost_amount > 0 OR NOT has_cost AND cost_amount = 0)"
+    )
+    op.execute(
+        'ALTER TABLE finance_orders DROP CONSTRAINT IF EXISTS "ck_finance_orders_other_cost"'
     )
     op.execute(
         'ALTER TABLE finance_orders ADD CONSTRAINT "ck_finance_orders_other_cost" '
