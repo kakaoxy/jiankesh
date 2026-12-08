@@ -106,6 +106,9 @@ def _zh_validation_message(error: dict[str, Any]) -> str:
         return "日期或时间格式不正确"
     if kind in {"enum", "literal_error"}:
         return "取值不合法"
+    if kind == "extra_forbidden":
+        # extra="forbid" 的请求体字段（如已下线的 follow_up_id/receiver_id）需明确告知客户端。
+        return "不支持该字段"
     if kind == "string_pattern_mismatch":
         return "格式不正确"
     if kind == "value_error":
