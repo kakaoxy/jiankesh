@@ -5,7 +5,7 @@ import { CircleAlert } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { cn } from "@/lib/utils";
-import { formatWan } from "@/lib/orders/presentation";
+import { formatMoney, formatRate, formatWan, salesPolicyOptionLabel, salesPolicySideLabel } from "@/lib/orders/presentation";
 import { ModalRow } from "@/components/custom/orders/sales-review-parts";
 import type { Order } from "@/lib/orders/types";
 
@@ -66,6 +66,35 @@ export function SalesReviewDialogs({
           <ModalRow label="实际审批金额" value={`${formatWan(approved)} 万`} strong />
           <ModalRow label="放款条件" value={condition} />
           <ModalRow label="成本金额" value={`${formatWan(cost)} 元`} />
+        </div>
+        <div className="mt-3 border-t border-divider-users/70 pt-2.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="text-[10px] font-semibold text-foreground">给销售政策</p>
+            <p className="text-[8.5px] text-muted-foreground">签单确认锁定 · 只读，不随本次确认改变</p>
+          </div>
+          {order.salesPolicyDetail ? (
+            <div className="mt-1">
+              <ModalRow
+                label="政策类型"
+                value={`${salesPolicySideLabel(order.salesPolicyDetail.side)} ${formatRate(order.salesPolicyDetail.rate)}${
+                  order.salesPolicyDetail.pubSubsidy && order.salesPolicyDetail.pubSubsidyRate !== null
+                    ? ` · 含对公补贴 ${formatRate(order.salesPolicyDetail.pubSubsidyRate)}`
+                    : ""
+                }`}
+              />
+              <ModalRow
+                label="阶段政策"
+                value={salesPolicyOptionLabel(order.salesPolicyDetail.stageMode, order.salesPolicyDetail.stageValue)}
+              />
+              <ModalRow
+                label="特别政策"
+                value={salesPolicyOptionLabel(order.salesPolicyDetail.specialMode, order.salesPolicyDetail.specialValue)}
+              />
+              <ModalRow label="销售政策合计" value={`${formatMoney(order.salesPolicyDetail.amount)} 元`} strong />
+            </div>
+          ) : (
+            <p className="mt-1 text-[10.5px] font-medium text-foreground">{order.salesPolicy?.trim() || "待补充"}</p>
+          )}
         </div>
         {submitError ? <p className="mt-2 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[10px] leading-[1.55] text-[#990000]">{submitError}</p> : null}
         <div className="mt-3 flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[9px] leading-[1.55] text-[#8a5300]">

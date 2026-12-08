@@ -3,6 +3,7 @@ import type {
   BusinessConfirmStatus,
   OrderStage,
   SalesPolicyChoice,
+  SalesPolicySide,
   Supervision,
 } from "./types";
 
@@ -154,6 +155,11 @@ export function salesPolicyBreakdown(
 export function salesPolicyTotal(loanAmountWan: number, choice: SalesPolicyChoice): number {
   const parts = salesPolicyBreakdown(loanAmountWan, choice);
   return roundMoney(parts.base + parts.subsidy + parts.stage + parts.special);
+}
+
+/** 销售政策对公/对私文案。 */
+export function salesPolicySideLabel(side: SalesPolicySide): string {
+  return side === "pub" ? "对公" : "对私";
 }
 
 /** 阶段/特别政策展示：按单金额或按比例；未选返回“不享受”。 */

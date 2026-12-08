@@ -1,10 +1,8 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { formatMoney, formatRate, salesPolicyOptionLabel } from "@/lib/orders/presentation";
-import type { SalesPolicyDetail, SalesPolicyMode, SalesPolicySide } from "@/lib/orders/types";
-
-const SIDE_LABELS: Record<SalesPolicySide, string> = { pub: "对公", pri: "对私" };
+import { formatMoney, formatRate, salesPolicyOptionLabel, salesPolicySideLabel } from "@/lib/orders/presentation";
+import type { SalesPolicyDetail, SalesPolicyMode } from "@/lib/orders/types";
 
 function modeHint(mode: SalesPolicyMode | null): string {
   if (mode === "amount") return "按单固定金额";
@@ -28,14 +26,14 @@ export function SalesPolicySummary({
   return (
     <section className={cn("border-t border-divider-users/70 pt-2.5", className)} aria-label="给销售政策">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-[9px] font-medium text-muted-foreground">给销售政策</p>
+        <p className="text-[9px] font-medium text-muted-foreground">销售政策</p>
         <p className="text-[8.5px] text-muted-foreground">签单确认锁定 · 只读</p>
       </div>
       {detail ? (
         <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
           <PolicyCell
             label="政策类型"
-            value={`${SIDE_LABELS[detail.side]} ${formatRate(detail.rate)}`}
+            value={`${salesPolicySideLabel(detail.side)} ${formatRate(detail.rate)}`}
             hint={
               detail.pubSubsidy && detail.pubSubsidyRate !== null
                 ? `含对公补贴 ${formatRate(detail.pubSubsidyRate)}`
