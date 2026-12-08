@@ -11,7 +11,7 @@ function modeHint(mode: SalesPolicyMode | null): string {
 }
 
 /**
- * 业务确认卡内的只读「给销售政策」信息条：内部订单详情与销售端复核页共用。
+ * 业务确认卡内的只读「销售政策」信息条：内部订单详情与销售端复核页共用。
  * 合计取签单确认锁定的 sales_policy_amount，不按审批金额重算（024）。
  */
 export function SalesPolicySummary({
@@ -24,7 +24,7 @@ export function SalesPolicySummary({
   className?: string;
 }) {
   return (
-    <section className={cn("border-t border-divider-users/70 pt-2.5", className)} aria-label="给销售政策">
+    <section className={cn("border-t border-divider-users/70 pt-2.5", className)} aria-label="销售政策">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-[9px] font-medium text-muted-foreground">销售政策</p>
         <p className="text-[8.5px] text-muted-foreground">签单确认锁定 · 只读</p>

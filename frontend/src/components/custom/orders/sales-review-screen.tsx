@@ -57,7 +57,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
         <p className="mt-1 text-[11px] text-muted-foreground">
           {order.approvalResult === "rejected"
             ? "当前审批结果为未通过，需跟单人重新登记为审批通过后才能复核业务确认。"
-            : "贷款合同审批通过后，这里会显示银行批复金额、放款条件、成本与给销售政策，供您确认。"}
+            : "贷款合同审批通过后，这里会显示银行批复金额、放款条件、成本与销售政策，供您确认。"}
         </p>
         <Link href="/sales/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
           返回我的订单

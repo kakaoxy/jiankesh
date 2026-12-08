@@ -16,7 +16,7 @@ test("销售政策费率支持千分号与百分号", () => {
   assert.equal(salesPolicyRate("对私 7.5‰"), 0.0075);
   assert.equal(salesPolicyRate("对公 6.3‰"), 0.0063);
   assert.equal(salesPolicyRate("对公 0.63%"), 0.0063);
-  assert.equal(salesPolicyRate("演示给销售政策"), 0);
+  assert.equal(salesPolicyRate("演示销售政策"), 0);
   assert.equal(salesPolicyRate(undefined), 0);
 });
 

@@ -58,7 +58,7 @@ export function ApprovalRail({
           <RailCard title="政策与返点">
             <div className="space-y-0">
               <KV label="政策快照">{order.salesPolicy ? "签单时已锁定" : "未锁定"}</KV>
-              <KV label="给销售政策">{order.salesPolicy ?? "待补充"}</KV>
+              <KV label="销售政策">{order.salesPolicy ?? "待补充"}</KV>
               <KV label="测算基数">{formatWan(approvedTotal)} 万</KV>
               <KV label="预计返点">{formatWan(rebate)} 元</KV>
             </div>

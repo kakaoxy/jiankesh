@@ -129,7 +129,7 @@ export function SignConfirmPolicyCostPanel({
       : state.status === "error"
         ? state.message
         : !matched
-          ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
+          ? resolved?.message || "该机构在签单日期暂无可用的销售政策。"
           : !pubRate && !priRate
             ? "该机构政策未配置对公/对私返点，暂不能签单。"
             : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，按今天预览" : ""}`;
@@ -170,7 +170,7 @@ export function SignConfirmPolicyCostPanel({
       return;
     }
     if (!matched) {
-      onStatus({ ready: false, hint: state.data.message || "该机构在签单日期暂无可用的给销售政策。" });
+      onStatus({ ready: false, hint: state.data.message || "该机构在签单日期暂无可用的销售政策。" });
       return;
     }
     if (!pubRate && !priRate) {
@@ -202,7 +202,7 @@ export function SignConfirmPolicyCostPanel({
         : !branchId
           ? "请先选择签单机构，政策读取后会自动带出。"
           : !matched
-            ? resolved?.message || "该机构在签单日期暂无可用的给销售政策。"
+            ? resolved?.message || "该机构在签单日期暂无可用的销售政策。"
             : !rate
               ? "该机构政策未配置当前政策类型，请切换对公/对私。"
               : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，暂按今天预览，选定日期后重新计算" : ""}`;
@@ -387,7 +387,7 @@ export function SignConfirmPolicyCostPanel({
             columns={3}
             items={[
               {
-                label: "给销售政策",
+                label: "销售政策",
                 value:
                   matched && rate !== null
                     ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}`

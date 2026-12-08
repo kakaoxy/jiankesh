@@ -83,7 +83,7 @@ export function SignConfirmAside({
                 <span className="font-semibold text-foreground">{policyEditing ? "提交后重算" : "签单后锁定"}</span>
               </p>
               <p className="flex justify-between gap-2">
-                <span className="text-muted-foreground">给销售政策</span>
+                <span className="text-muted-foreground">销售政策</span>
                 <span className="font-semibold text-primary-text">{policyEditing ? "按新机构重算" : policy}</span>
               </p>
               <p className="flex justify-between gap-2">

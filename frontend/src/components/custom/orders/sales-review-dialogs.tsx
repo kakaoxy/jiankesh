@@ -69,7 +69,7 @@ export function SalesReviewDialogs({
         </div>
         <div className="mt-3 border-t border-divider-users/70 pt-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-[10px] font-semibold text-foreground">给销售政策</p>
+            <p className="text-[10px] font-semibold text-foreground">销售政策</p>
             <p className="text-[8.5px] text-muted-foreground">签单确认锁定 · 只读，不随本次确认改变</p>
           </div>
           {order.salesPolicyDetail ? (

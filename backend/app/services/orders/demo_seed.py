@@ -152,7 +152,7 @@ def _build_order(
         order.officer_id = officer.id
         order.officer_name = officer.name
         order.officer_phone = officer.phone
-        order.sales_policy = "演示给销售政策"
+        order.sales_policy = "演示销售政策"
         order.sign_date = sign_date
         order.sign_time = time(10, 0)
         order.sign_address = "演示路 1 号演示大厦"

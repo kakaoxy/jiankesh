@@ -558,10 +558,10 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           <section class="sec">
             <div class="sec-h"><span class="idx">4</span>政策与成本 <span class="n">销售政策 · 成本归集</span></div>
             <div class="grid2">
-              <div class="field"><span class="label">给销售政策</span><input class="input" type="text" value="标准政策 · 0.12%" readonly></div>
+              <div class="field"><span class="label">销售政策</span><input class="input" type="text" value="标准政策 · 0.12%" readonly></div>
               <div class="field"><span class="label">政策快照</span><input class="input" type="text" value="签单后生成" readonly></div>
             </div>
-            <span class="hint">给销售政策决定返点比率；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。</span>
+            <span class="hint">销售政策决定返点比率；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定。</span>
             <div class="chkgroup-h"><span>政策符合情况</span><span class="n">勾选结果写入政策快照，财务按勾选项结算</span></div>
             <div class="checklist">
               <sc-for list="{{ policyChecks }}" as="c" hint-placeholder-count="2">
@@ -640,7 +640,7 @@ select.input{appearance:none;padding-right:28px;cursor:pointer}
           <div class="rsec">
             <div class="rhead">政策快照 <span class="n">2026-12 · V3</span></div>
             <div class="kv"><span>匹配依据</span><b>签单日期 {{ signDateText }}</b></div>
-            <div class="kv"><span>给销售政策</span><b class="mono">标准 0.12%</b></div>
+            <div class="kv"><span>销售政策</span><b class="mono">标准 0.12%</b></div>
             <div class="kv"><span>阶段性政策</span><b>{{ stageText }}</b></div>
             <div class="kv"><span>特别政策</span><b>{{ specialText }}</b></div>
             <div class="kv"><span>预计销售返点</span><b class="mono">{{ rebateText }} 元</b></div>
