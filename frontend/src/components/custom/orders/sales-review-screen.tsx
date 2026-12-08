@@ -16,8 +16,9 @@ import {
 import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { bankName, calculateRebate, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatWan, salesPolicyRateLabel } from "@/lib/orders/presentation";
+import { bankName, calculateRebate, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatMoney, formatWan, salesPolicyRateLabel } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
+import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
 import { OrderLoadState, Pill } from "@/components/custom/orders/order-ui";
 import { businessConfirmRequest } from "@/lib/orders/api";
@@ -56,7 +57,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
         <p className="mt-1 text-[11px] text-muted-foreground">
           {order.approvalResult === "rejected"
             ? "当前审批结果为未通过，需跟单人重新登记为审批通过后才能复核业务确认。"
-            : "贷款合同审批通过后，这里会显示银行批复金额、放款条件与成本，供您确认。"}
+            : "贷款合同审批通过后，这里会显示银行批复金额、放款条件、成本与给销售政策，供您确认。"}
         </p>
         <Link href="/sales/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
           返回我的订单
@@ -241,6 +242,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 <ReviewItem label="放款条件" value={condition} hint={condition === "收件收据放款" ? "放款前需补齐收件收据" : "放款前需取得新产证"} />
                 <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
               </div>
+              <SalesPolicySummary className="mt-3" detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
               {status === "rejected" ? (
                 <div className="mt-3 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[9.5px] leading-[1.55] text-[#990000]">
                   已驳回：请跟单人核对银行批复金额、放款条件与成本后重新提交。
@@ -262,6 +264,12 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 <span>实际审批 {formatWan(approved)} 万</span>
                 <span>·</span>
                 <span>成本 {formatWan(cost)} 元</span>
+                {order.salesPolicyDetail ? (
+                  <>
+                    <span>·</span>
+                    <span>政策 {formatMoney(order.salesPolicyDetail.amount)} 元</span>
+                  </>
+                ) : null}
               </p>
               <div className="flex gap-2">
                 {status === "pending" && canConfirm ? (

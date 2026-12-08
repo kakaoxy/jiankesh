@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
+import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -836,18 +837,22 @@ function BusinessConfirmCard({
         <ReviewCell label="放款条件" value={order.approval?.condition ?? "—"} hint="以银行批复为准" />
         <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>
+      <div className="px-[15px] pb-3">
+        <SalesPolicySummary detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
+      </div>
       <div className="mx-[15px] rounded-[7px] bg-[#fff7f7] px-3 py-2 text-[9.5px] leading-[1.55] text-[#7a4b00]">
         {confirmed
           ? "业务确认已确认，归档、结算与绩效已解锁。"
           : rejected
             ? "驳回后不取消订单、不阻塞放款；跟单人修正后重新提交，销售需再次确认。"
-            : "业务确认未完成不阻塞放款，但会阻塞归档、结算与绩效；销售端仅展示银行简称、实际审批金额、放款条件与成本。"}
+            : "业务确认未完成不阻塞放款，但会阻塞归档、结算与绩效；销售端仅展示银行简称、实际审批金额、放款条件、给销售政策与成本。"}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-[15px] py-2.5">
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-muted-foreground">
           <span>销售可见：{bankName(order.bankShort)}</span>
           <span>实际 {formatWan(approved)} 万</span>
           <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
+          {order.salesPolicyDetail ? <span>政策 {formatMoney(order.salesPolicyDetail.amount)} 元</span> : null}
         </div>
         <div className="flex gap-2">
           {canBusinessConfirm ? (
