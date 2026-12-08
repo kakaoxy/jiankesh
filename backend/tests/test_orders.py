@@ -1726,6 +1726,23 @@ def test_dispatch_requires_appointment_fields(client, order_env, column, payload
     assert payload_key in body["fieldErrors"]
 
 
+def test_dispatch_rejects_short_address(client, order_env):
+    """字段清单-配单.md 要求派单签单地址 ≥2 字，后端需同值校验。"""
+    order = _create_order(client)
+    payload = _dispatch_payload(order_env)
+    payload["appointment_address"] = "沪"
+
+    response = client.patch(
+        f"{ORDERS}/{order['id']}/dispatch",
+        json=payload,
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    body = response.json()
+    assert body["code"] == 42201
+    assert body["fieldErrors"]["appointment_address"] == "长度不能少于 2 个字符"
+
+
 def test_dispatch_updates_appointment_and_sales(client, order_env):
     """派单页可补录/修改预约信息与销售人，并同步姓名快照。"""
     order = _create_order(client)

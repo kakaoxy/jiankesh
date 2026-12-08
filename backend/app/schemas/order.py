@@ -136,7 +136,8 @@ class OrderDispatch(OrderRequest):
     supervision_agency_name: str | None = Field(None, max_length=50)
     appointment_date: date | None = None
     appointment_time: time | None = None
-    appointment_address: str | None = Field(None, max_length=200)
+    # 字段清单-配单.md：派单时签单地址必填且 ≥2 字，与签单确认的 sign_address 同值。
+    appointment_address: str | None = Field(None, min_length=2, max_length=200)
     sales_id: int | None = Field(None, ge=1)
 
     @model_validator(mode="after")
