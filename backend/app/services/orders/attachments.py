@@ -33,6 +33,18 @@ from app.services.orders.common import (
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
 
+# 026：过户资料维护的五类资料位各只允许一份；同分类重复上传按 409/42246 拒绝。
+_SINGLE_SLOT_CATEGORIES = frozenset(
+    {
+        "receipt",
+        "new_property",
+        "property_survey",
+        "mortgage_certificate",
+        "release_property_survey",
+    }
+)
+MSG_SLOT_OCCUPIED = "该资料位已有文件，请先移除后再上传"
+
 ALLOWED_TYPES: dict[str, str] = {
     "jpg": "image/jpeg",
     "jpeg": "image/jpeg",
@@ -87,7 +99,7 @@ def create_attachment(
     request: Request,
 ) -> OrderAttachment:
     """写入附件：先校验阶段分类与文件，再落盘，最后写库；失败清理半成品文件。"""
-    order = order_or_404(db, order_id)
+    order = order_or_404(db, order_id, for_update=True)
     ensure_upload_permission(order, current, stage)
     slot_error = attachment_slot_error(stage, category)
     if slot_error is not None:
@@ -99,6 +111,24 @@ def create_attachment(
             field_errors={field: slot_error},
         )
     assert_action(db, order, OrderAction.UPLOAD_ATTACHMENT)
+    if stage == "disbursed" and category in _SINGLE_SLOT_CATEGORIES:
+        # 订单行已加锁（order_or_404 前置于 create_attachment），并发第二个请求在此被拒。
+        occupied = db.scalar(
+            select(OrderAttachment.id)
+            .where(
+                OrderAttachment.order_id == order.id,
+                OrderAttachment.attachment_stage == "disbursed",
+                OrderAttachment.category == category,
+            )
+            .limit(1)
+        )
+        if occupied is not None:
+            raise AppError(
+                MSG_SLOT_OCCUPIED,
+                code=42246,
+                status_code=409,
+                field_errors={"file": MSG_SLOT_OCCUPIED},
+            )
     original_name = sanitize_filename(upload.filename or "")
     extension = Path(original_name).suffix.lstrip(".").lower()
     if extension not in ALLOWED_TYPES:
@@ -128,10 +158,12 @@ def create_attachment(
             "附件不能为空", code=42236, status_code=422, field_errors={"file": "附件不能为空"}
         )
     if len(data) > max_bytes:
+        message = f"附件不能超过 {max_bytes // (1024 * 1024)}MB"
         raise AppError(
-            f"附件大小不能超过 {max_bytes // (1024 * 1024)}MB",
+            message,
             code=42236,
             status_code=422,
+            field_errors={"file": message},
         )
     content_type = _detect_type(extension, data)
     if content_type is None:

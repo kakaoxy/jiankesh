@@ -54,7 +54,34 @@ export type OrderAttachment = {
   fileName: string;
   contentType: string;
   sizeBytes: number;
+  /** ISO8601（Asia/Shanghai）；历史数据可能为空。 */
+  uploadedAt?: string;
+  uploadedByName?: string;
   downloadUrl: string;
+};
+
+/** 026 过户资料维护：三组状态与设计稿 JS 一致（done = 日期 + 该组至少一份材料）。 */
+export type MaintenanceState = "done" | "partial" | "none";
+
+export type TransferGroupKey = "transfer" | "certificate" | "release";
+
+export type TransferMaintenanceGroup = {
+  key: TransferGroupKey;
+  name: string;
+  state: MaintenanceState;
+  /** YYYY-MM-DD；空字符串表示未填。 */
+  date: string;
+  /** MM-DD HH:mm；空字符串表示尚未维护。 */
+  savedAt: string;
+  savedByName: string;
+  /** 资料位分类 → 已上传文件（同分类多条取最新一条）。 */
+  slots: Partial<Record<string, OrderAttachment>>;
+};
+
+/** 订单详情 `transfer_maintenance` 的前端视图；后端未实现前由本地 fallback 派生。 */
+export type TransferMaintenance = {
+  maintainedCount: number;
+  groups: TransferMaintenanceGroup[];
 };
 
 export type TimelineItem = {
@@ -144,6 +171,8 @@ export type Order = {
   businessConfirmedAt?: string;
   businessConfirmedByName?: string;
   attachments?: OrderAttachment[];
+  /** 026 过户资料维护；后端 `OrderResponse.transfer_maintenance` 落地前由本地 fallback 派生。 */
+  transferMaintenance?: TransferMaintenance;
   reassignments?: {
     id: number;
     status: "pending" | "approved" | "rejected";

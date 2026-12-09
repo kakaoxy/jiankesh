@@ -16,7 +16,7 @@ export const ATTACHMENT_STAGE_HINTS: Record<Exclude<AttachmentStage, "unknown">,
   dispatch: "身份证、产证、产调、征信、交金信息",
   sign: "买卖合同、收入证明",
   approval: "登记证书、贷款合同",
-  disbursed: "收件收据、新产证、产调、抵押证",
+  disbursed: "收件收据、新产证、产调、抵押证、撤押产调",
   done: "完结后只读归档",
 };
 
@@ -24,7 +24,7 @@ export const ATTACHMENT_CATEGORIES: Record<Exclude<AttachmentStage, "unknown">, 
   dispatch: ["id_card", "property", "property_survey", "credit", "social_security", "other"],
   sign: ["contract", "income_proof", "other"],
   approval: ["mortgage_application", "loan_contract", "other"],
-  disbursed: ["receipt", "new_property", "property_survey", "mortgage_certificate", "other"],
+  disbursed: ["receipt", "new_property", "property_survey", "mortgage_certificate", "release_property_survey", "other"],
   done: [],
 };
 
@@ -42,6 +42,7 @@ export const ATTACHMENT_CATEGORY_LABELS: Record<string, string> = {
   receipt: "收件收据",
   new_property: "新产证",
   mortgage_certificate: "抵押证",
+  release_property_survey: "撤押产调",
 };
 
 export const ATTACHMENT_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";

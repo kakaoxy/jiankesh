@@ -2361,10 +2361,10 @@ def test_attachment_delete_stage_guard_and_upload_audit(client, order_env, tmp_p
     )
     assert blocked_upload.status_code == 409
 
-    # 已放款订单：删除附件 409。
+    # 已放款订单：026 起允许删除附件（放款后仍可补/换过户资料）。
     disbursed = _disbursed_order(client, order_env)
     disbursed_attachment = _upload(disbursed["id"], "disbursed", "receipt")
-    assert client.delete(disbursed_attachment["download_url"], headers=ORIGIN).status_code == 409
+    assert client.delete(disbursed_attachment["download_url"], headers=ORIGIN).status_code == 204
 
     # 已完结订单：删除附件 409。
     done_order = _disbursed_order(client, order_env)

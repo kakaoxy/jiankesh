@@ -36,6 +36,7 @@ class OrderAction(StrEnum):
     COMPLETE = "complete"
     UPLOAD_ATTACHMENT = "upload_attachment"
     DELETE_ATTACHMENT = "delete_attachment"
+    MAINTAIN_TRANSFER = "maintain_transfer"
 
 
 # 终态：不再允许任何改变业务字段的转换，只能查看。
@@ -56,7 +57,11 @@ STAGE_RULES: dict[OrderAction, frozenset[str]] = {
     OrderAction.UPLOAD_ATTACHMENT: frozenset(
         {STAGE_DISPATCH, STAGE_SIGN, STAGE_APPROVAL, STAGE_DISBURSED}
     ),
-    OrderAction.DELETE_ATTACHMENT: frozenset({STAGE_DISPATCH, STAGE_SIGN, STAGE_APPROVAL}),
+    OrderAction.DELETE_ATTACHMENT: frozenset(
+        {STAGE_DISPATCH, STAGE_SIGN, STAGE_APPROVAL, STAGE_DISBURSED}
+    ),
+    # 026：过户资料维护（选填），放款后仍可维护；完结/取消只读。
+    OrderAction.MAINTAIN_TRANSFER: frozenset({STAGE_APPROVAL, STAGE_DISBURSED}),
 }
 
 _ACTION_MESSAGES: dict[OrderAction, str] = {
@@ -71,7 +76,8 @@ _ACTION_MESSAGES: dict[OrderAction, str] = {
     OrderAction.CANCEL: "仅待签单或已派单订单可取消",
     OrderAction.COMPLETE: "仅已放款订单可完结",
     OrderAction.UPLOAD_ATTACHMENT: "已取消订单不能上传附件",
-    OrderAction.DELETE_ATTACHMENT: "已放款/已完结/已取消订单不能删除附件",
+    OrderAction.DELETE_ATTACHMENT: "已完结/已取消订单不能删除附件",
+    OrderAction.MAINTAIN_TRANSFER: "当前订单阶段不能维护过户资料",
 }
 
 MSG_PENDING_REASSIGNMENT = "该订单已有待审批的改派申请"

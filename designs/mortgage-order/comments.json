@@ -480,6 +480,105 @@
         "via": "wait",
         "repliedAt": "2026-12-05T05:22:00.854Z"
       }
+    },
+    {
+      "id": "c_8b0c0e5533",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"Disbursement.dc.html\",\"tid\":304,\"path\":[1,1,1,2,0,1,0],\"fx\":0.259,\"fy\":0.024,\"rect\":{\"x\":289,\"y\":941.5,\"w\":762,\"h\":537.7},\"tag\":\"div\",\"text\":\"过户资料维护 选填 已维护 {{ maintDone }}/3 · 独立保存 过户、新产证、撤押信息均为选填维护项：不…\"}",
+      "label": "登记放款 · 金额核对 › div \"过户资料维护 选填 已维护 {{ maintDone }}…\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "Disbursement.dc.html",
+        "element": "Disbursement.dc.html#304:1/1/1/2/0/1/0",
+        "pageName": "跟单作业"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-08T13:47:04.046Z",
+      "updatedAt": "2026-12-08T14:27:39.702Z",
+      "messages": [
+        {
+          "id": "m_2c9cf24cb6",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "为什么没对齐",
+          "at": "2026-12-08T13:47:04.046Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_c841a543f5",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "根因是每组内日期输入框和上传区底边没对齐（上传区固定 52px，比输入框底边高 3.5px），标题行本身没偏。已改为等高分栏，三组底边对齐。",
+          "at": "2026-12-08T14:27:39.702Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-08T13:47:04.070Z",
+        "deliveredAt": "2026-12-08T13:47:05.599Z",
+        "via": "hook",
+        "repliedAt": "2026-12-08T14:27:39.702Z"
+      },
+      "resolvedAt": "2026-12-08T14:27:39.702Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_07704e5350",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"Disbursement.dc.html\",\"tid\":326,\"path\":[1,1,1,2,0,1,0,2,0,1],\"fx\":0.5670000000000001,\"fy\":0.973,\"rect\":{\"x\":308,\"y\":1058.1,\"w\":724,\"h\":75.5},\"tag\":\"div\",\"text\":\"过户日期\"}",
+      "label": "登记放款 · 金额核对 › div \"过户日期\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "Disbursement.dc.html",
+        "pageName": "跟单作业"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-08T14:20:19.120Z",
+      "updatedAt": "2026-12-08T14:27:39.685Z",
+      "messages": [
+        {
+          "id": "m_b6dd386bcd",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "时间窗口和上传组件应该要底部对齐，不然看起来很奇怪，新产证/撤押信息均是如此",
+          "at": "2026-12-08T14:20:19.120Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_ab5dd51123",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已修复：三组分栏改成等高（上传区撑满日期字段高度），输入框与上传条底边对齐——之前上传区固定 52px、比 36px 输入框底边高 3.5px，所以看起来错位。顺带把放款画板高度补到 1670，画布内底部不再被裁。",
+          "at": "2026-12-08T14:27:39.685Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-08T14:20:19.142Z",
+        "deliveredAt": "2026-12-08T14:20:20.665Z",
+        "via": "hook",
+        "repliedAt": "2026-12-08T14:27:39.685Z"
+      },
+      "resolvedAt": "2026-12-08T14:27:39.685Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
     }
   ]
 }

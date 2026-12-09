@@ -9,6 +9,7 @@ import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
+import { TransferMaintenanceEntry } from "@/components/custom/orders/transfer-maintenance-entry";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -344,6 +345,7 @@ export function OrderDetailScreen({
                   尚未登记审批结果；签单确认后由跟单人登记。
                 </p>
               )}
+              <TransferMaintenanceEntry order={order} canUpdate={canUpdate} onRefresh={refresh} />
             </div>
           </OrderPanel>
 

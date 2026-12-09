@@ -10,9 +10,12 @@ import type {
   ApprovalResult,
   AttachmentStage,
   Order,
+  OrderAttachment,
   OrderStage,
   SalesPolicyDetail,
   TimelineItem,
+  TransferGroupKey,
+  TransferMaintenance,
 } from "./types";
 import type { OrderListQueryInput, OrderStatsQueryInput } from "./list-query";
 
@@ -27,6 +30,9 @@ export type ApiOrderNumberPreview = components["schemas"]["OrderNumberPreview"];
 export type ApiOrderApproval = components["schemas"]["OrderApproval"];
 export type ApiOrderDisbursement = components["schemas"]["OrderDisbursement"];
 export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfirm"];
+export type ApiAttachment = components["schemas"]["AttachmentResponse"];
+/** 026 §5.3.1：`OrderResponse.transfer_maintenance`（仅详情带关系时返回）。 */
+export type ApiTransferMaintenance = NonNullable<ApiOrder["transfer_maintenance"]>;
 export type OrderListQuery = NonNullable<
   operations["list_orders_api_v1_orders_get"]["parameters"]["query"]
 >;
@@ -90,6 +96,46 @@ function hhmm(value: string | null | undefined): string {
   if (!value) return "";
   const [hour = "", minute = ""] = value.split(":");
   return `${hour}:${minute}`;
+}
+
+function mapAttachment(item: ApiAttachment): OrderAttachment {
+  return {
+    id: item.id,
+    stage: item.stage,
+    category: item.category,
+    fileName: item.original_name,
+    contentType: item.content_type,
+    sizeBytes: item.size_bytes,
+    uploadedAt: item.uploaded_at,
+    uploadedByName: item.uploaded_by_name ?? undefined,
+    downloadUrl: item.download_url,
+  };
+}
+
+/** 026 §5.3.1：把接口快照（详情内嵌或 PUT 返回）转成卡片视图，服务端字段一一对应。 */
+function mapTransferMaintenanceSnapshot(raw: ApiTransferMaintenance): TransferMaintenance {
+  return {
+    maintainedCount: raw.maintained_count,
+    groups: raw.groups.map((group) => {
+      const slots: TransferMaintenance["groups"][number]["slots"] = {};
+      for (const [category, attachment] of Object.entries(group.slots ?? {})) {
+        if (attachment) slots[category] = mapAttachment(attachment);
+      }
+      return {
+        key: group.key,
+        name: group.name,
+        state: group.state,
+        date: group.date ?? "",
+        savedAt: shortTime(group.saved_at) || "",
+        savedByName: group.saved_by_name ?? "",
+        slots,
+      };
+    }),
+  };
+}
+
+function mapTransferMaintenance(api: ApiOrder): TransferMaintenance | undefined {
+  return api.transfer_maintenance ? mapTransferMaintenanceSnapshot(api.transfer_maintenance) : undefined;
 }
 
 export function mapApiOrder(api: ApiOrder): Order {
@@ -169,15 +215,8 @@ export function mapApiOrder(api: ApiOrder): Order {
     financeOrderNo: api.finance_order_no ?? undefined,
     businessConfirmedAt: shortTime(api.business_confirmed_at) || undefined,
     businessConfirmedByName: api.business_confirmed_by_name ?? undefined,
-    attachments: (api.attachments ?? []).map((item) => ({
-      id: item.id,
-      stage: item.stage,
-      category: item.category,
-      fileName: item.original_name,
-      contentType: item.content_type,
-      sizeBytes: item.size_bytes,
-      downloadUrl: item.download_url,
-    })),
+    attachments: (api.attachments ?? []).map(mapAttachment),
+    transferMaintenance: mapTransferMaintenance(api),
     updatedAt: shortTime(api.updated_at) || "—",
     createdAt: shortTime(api.created_at) || "—",
     createdOn: shanghaiDay(api.created_at),
@@ -307,6 +346,30 @@ export async function uploadAttachmentRequest(
     }
     throw new Error(message);
   }
+}
+
+/**
+ * 保存单组过户资料日期（026 §5.3.2）：`PUT` 覆盖式更新，返回整份维护快照。
+ * 失败时 `ApiError.fieldErrors?.date` 携带 42245 的中文文案，由卡片提示到日期字段。
+ */
+export async function saveTransferMaintenanceRequest(
+  orderId: number,
+  group: TransferGroupKey,
+  payload: { date: string | null },
+): Promise<TransferMaintenance> {
+  const snapshot = await apiFetch<components["schemas"]["TransferMaintenanceResponse"]>(
+    `/orders/${orderId}/transfer-maintenance/${group}`,
+    { method: "PUT", body: payload },
+  );
+  return mapTransferMaintenanceSnapshot(snapshot);
+}
+
+/** 移除资料（026 §5.3.4 复用既有接口；后端需把 DELETE 允许阶段扩展到 disbursed）。 */
+export async function deleteAttachmentRequest(
+  orderId: number,
+  attachmentId: number,
+): Promise<void> {
+  await apiFetch(`/orders/${orderId}/attachments/${attachmentId}`, { method: "DELETE" });
 }
 
 export async function requestReassignmentRequest(

@@ -232,6 +232,38 @@ h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em
   .form-foot .spacer{display:none}
   .form-foot .btn{flex:1;justify-content:center}
 }
+
+/* 过户资料维护（放款阶段 · 选填） */
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:#faf8f6;color:var(--muted);font-size:9px;font-weight:550;white-space:nowrap}
+.idx .ic{width:11px;height:11px}
+.mgroup{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.mg-h{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fdfbf9;border-bottom:1px solid #f1ede9}
+.mg-h .gi{width:22px;height:22px;border-radius:6px;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;flex:none}
+.mg-h .gi .ic{width:13px;height:13px}
+.mg-h .mgt{min-width:0}
+.mg-h .mgt b{display:block;font-size:11px;font-weight:650;line-height:1.35}
+.mg-h .mgt span{display:block;font-size:8.5px;color:var(--muted);line-height:1.35}
+.mg-h .pill{margin-left:auto;height:20px;padding:0 7px;font-size:9px}
+.mg-h .btn{height:26px;padding:0 9px;font-size:9.5px;flex:none}
+.mg-body{display:grid;grid-template-columns:196px minmax(0,1fr);gap:12px;padding:10px 12px;align-items:stretch}
+.mg-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.mg-files.one{grid-template-columns:minmax(0,1fr)}
+.tile{display:flex;align-items:center;gap:8px;min-height:52px;border:1px dashed #d9d3cc;border-radius:8px;background:#fbf9f7;padding:7px 9px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.tile:hover{border-color:var(--red-border);background:#fff}
+.tile .ti{width:26px;height:26px;border-radius:6px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--muted)}
+.tile .ti .ic{width:13px;height:13px}
+.tile:hover .ti{color:var(--red);border-color:var(--red-border)}
+.tile .tt{display:block;min-width:0;flex:1;overflow:hidden}
+.tile .tt b{display:block;font-size:9.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tt span{display:block;font-size:8.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on{cursor:default;background:#fff;border-style:solid;border-color:var(--line)}
+.tile.on .ti{background:var(--red-soft);border-color:var(--red-border);color:var(--red-text)}
+.tile .rm{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:2px;flex:none;border-radius:4px}
+.tile .rm:hover{color:var(--red);background:var(--red-soft)}
+.mg-meta{font-size:8.5px;color:var(--muted);padding:0 12px 9px;line-height:1.45}
+.mg-meta.dirty{color:#a15c00}
+.groups{display:flex;flex-direction:column;gap:10px}
+@media(max-width:640px){.mg-body{grid-template-columns:1fr}.mg-files{grid-template-columns:1fr}}
 </style>
 </helmet>
 <div class="page">
@@ -512,6 +544,139 @@ h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em
               </sc-if>
             </div>
           </section>
+
+          <section class="panel" aria-label="过户资料维护">
+            <div class="sec">
+              <div class="sec-h">
+                <span class="idx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></span>
+                过户资料维护
+                <span class="tag">选填</span>
+                <span class="n">已维护 {{ maintDone }}/3 · 独立保存</span>
+              </div>
+              <div class="hint">过户、新产证、撤押信息均为选填维护项：不填写不影响放款登记、订单流转与归档，放款登记后仍可继续补充。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。</div>
+
+              <div class="groups">
+                <div class="mgroup">
+                  <div class="mg-h">
+                    <span class="gi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></span>
+                    <div class="mgt"><b>过户信息</b><span>过户日期与收件收据</span></div>
+                    <span class="pill {{ g1Pill }}">{{ g1Text }}</span>
+                    <button type="button" class="btn" onClick="{{ onSaveTransfer }}">保存</button>
+                  </div>
+                  <div class="mg-body">
+                    <div class="field">
+                      <label class="label" for="transferDate">过户日期</label>
+                      <input class="input" id="transferDate" type="date" value="{{ transferDate }}" onChange="{{ onTransferDate }}">
+                    </div>
+                    <div class="mg-files one">
+                      <sc-if value="{{ receiptFile }}" hint-placeholder-val="{{ false }}">
+                        <div class="tile on">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg></span>
+                          <span class="tt"><b>收件收据.jpg</b><span>860 KB · 12-05 18:12 上传</span></span>
+                          <button type="button" class="rm" aria-label="移除收件收据" onClick="{{ onRemoveReceipt }}">×</button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ noReceiptFile }}" hint-placeholder-val="{{ true }}">
+                        <button type="button" class="tile" onClick="{{ onUploadReceipt }}">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+                          <span class="tt"><b>收件收据</b><span>点击上传</span></span>
+                        </button>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <div class="mg-meta {{ m1Cls }}">{{ m1Text }}</div>
+                </div>
+
+                <div class="mgroup">
+                  <div class="mg-h">
+                    <span class="gi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6"/></svg></span>
+                    <div class="mgt"><b>新产证信息</b><span>出产证日期与产证材料</span></div>
+                    <span class="pill {{ g2Pill }}">{{ g2Text }}</span>
+                    <button type="button" class="btn" onClick="{{ onSaveCert }}">保存</button>
+                  </div>
+                  <div class="mg-body">
+                    <div class="field">
+                      <label class="label" for="certDate">出产证日期</label>
+                      <input class="input" id="certDate" type="date" value="{{ certDate }}" onChange="{{ onCertDate }}">
+                    </div>
+                    <div class="mg-files">
+                      <sc-if value="{{ certFile }}" hint-placeholder-val="{{ false }}">
+                        <div class="tile on">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg></span>
+                          <span class="tt"><b>不动产权证.jpg</b><span>2.1 MB</span></span>
+                          <button type="button" class="rm" aria-label="移除不动产权证" onClick="{{ onRemoveCert }}">×</button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ noCertFile }}" hint-placeholder-val="{{ true }}">
+                        <button type="button" class="tile" onClick="{{ onUploadCert }}">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+                          <span class="tt"><b>产证</b><span>点击上传</span></span>
+                        </button>
+                      </sc-if>
+                      <sc-if value="{{ surveyFile }}" hint-placeholder-val="{{ false }}">
+                        <div class="tile on">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></span>
+                          <span class="tt"><b>产调.pdf</b><span>480 KB</span></span>
+                          <button type="button" class="rm" aria-label="移除产调" onClick="{{ onRemoveSurvey }}">×</button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ noSurveyFile }}" hint-placeholder-val="{{ true }}">
+                        <button type="button" class="tile" onClick="{{ onUploadSurvey }}">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+                          <span class="tt"><b>产调</b><span>点击上传</span></span>
+                        </button>
+                      </sc-if>
+                      <sc-if value="{{ mortgageFile }}" hint-placeholder-val="{{ false }}">
+                        <div class="tile on">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></span>
+                          <span class="tt"><b>抵押证.pdf</b><span>320 KB</span></span>
+                          <button type="button" class="rm" aria-label="移除抵押证" onClick="{{ onRemoveMortgage }}">×</button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ noMortgageFile }}" hint-placeholder-val="{{ true }}">
+                        <button type="button" class="tile" onClick="{{ onUploadMortgage }}">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+                          <span class="tt"><b>抵押证</b><span>点击上传</span></span>
+                        </button>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <div class="mg-meta {{ m2Cls }}">{{ m2Text }}</div>
+                </div>
+
+                <div class="mgroup">
+                  <div class="mg-h">
+                    <span class="gi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-1.8"/></svg></span>
+                    <div class="mgt"><b>撤押信息</b><span>撤押日期与产调</span></div>
+                    <span class="pill {{ g3Pill }}">{{ g3Text }}</span>
+                    <button type="button" class="btn" onClick="{{ onSaveRelease }}">保存</button>
+                  </div>
+                  <div class="mg-body">
+                    <div class="field">
+                      <label class="label" for="releaseDate">撤押日期</label>
+                      <input class="input" id="releaseDate" type="date" value="{{ releaseDate }}" onChange="{{ onReleaseDate }}">
+                    </div>
+                    <div class="mg-files one">
+                      <sc-if value="{{ releaseSurvey }}" hint-placeholder-val="{{ false }}">
+                        <div class="tile on">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></span>
+                          <span class="tt"><b>产调.pdf</b><span>510 KB</span></span>
+                          <button type="button" class="rm" aria-label="移除撤押产调" onClick="{{ onRemoveRelease }}">×</button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ noReleaseSurvey }}" hint-placeholder-val="{{ true }}">
+                        <button type="button" class="tile" onClick="{{ onUploadRelease }}">
+                          <span class="ti"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+                          <span class="tt"><b>产调</b><span>点击上传</span></span>
+                        </button>
+                      </sc-if>
+                    </div>
+                  </div>
+                  <div class="mg-meta {{ m3Cls }}">{{ m3Text }}</div>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
 
         <aside class="rail" aria-label="放款侧栏">
@@ -553,6 +718,10 @@ h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
               <div><b>归档仍锁定</b><span>需业务确认完成后开放</span></div>
             </div>
+            <div class="impact">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>
+              <div><b>过户资料</b><span>选填维护，独立保存，不参与放款校验</span></div>
+            </div>
           </div>
 
           <div class="rsec">
@@ -583,7 +752,7 @@ h1{margin:0;font-size:25px;line-height:1.2;font-weight:650;letter-spacing:-.01em
   </div>
 </sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1670}}'>
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -595,6 +764,20 @@ class Component extends DCLogic {
       receipt: true,
       amountCheck: true,
       submitted: false,
+      transferDate: '2026-12-05',
+      receiptFile: true,
+      g1Dirty: false,
+      g1SavedAt: '12-05 18:20',
+      certDate: '',
+      certFile: false,
+      surveyFile: false,
+      mortgageFile: false,
+      g2Dirty: false,
+      g2SavedAt: '',
+      releaseDate: '',
+      releaseSurvey: false,
+      g3Dirty: false,
+      g3SavedAt: '',
       errors: {},
       toast: ''
     };
@@ -632,6 +815,19 @@ class Component extends DCLogic {
     const noteLabel = mismatch ? '金额不一致时必填' : '选填';
     const railWarnCls = st.submitted ? '' : 'warn';
     const submitStateText = st.submitted ? '已登记 · 待归档' : '未登记';
+
+    const g1State = st.transferDate && st.receiptFile ? 'done' : (st.transferDate || st.receiptFile ? 'part' : 'none');
+    const g2Has = st.certDate && (st.certFile || st.surveyFile || st.mortgageFile);
+    const g2Some = st.certDate || st.certFile || st.surveyFile || st.mortgageFile;
+    const g2State = g2Has ? 'done' : (g2Some ? 'part' : 'none');
+    const g3State = st.releaseDate && st.releaseSurvey ? 'done' : (st.releaseDate || st.releaseSurvey ? 'part' : 'none');
+    const pillOf = (s) => (s === 'done' ? 'green' : (s === 'part' ? 'amber' : 'grey'));
+    const textOf = (s) => (s === 'done' ? '已维护' : (s === 'part' ? '待补齐' : '未维护'));
+    const metaOf = (dirty, savedAt) => (dirty ? ['有未保存修改', 'dirty'] : (savedAt ? ['最近维护 唐思远 · ' + savedAt, ''] : ['尚未维护', '']));
+    const m1 = metaOf(st.g1Dirty, st.g1SavedAt);
+    const m2 = metaOf(st.g2Dirty, st.g2SavedAt);
+    const m3 = metaOf(st.g3Dirty, st.g3SavedAt);
+    const maintDone = [g1State, g2State, g3State].filter((s) => s === 'done').length;
 
     return {
       submitted: st.submitted,
@@ -672,6 +868,32 @@ class Component extends DCLogic {
       statusLabel: st.submitted ? '已放款 · 待归档' : '待登记放款',
       step5Cls: st.submitted ? 'done' : 'on',
       step5Sub: st.submitted ? dateText + ' · ' + actual + ' 万' : '待登记',
+      maintDone,
+      transferDate: st.transferDate,
+      certDate: st.certDate,
+      releaseDate: st.releaseDate,
+      receiptFile: st.receiptFile,
+      noReceiptFile: !st.receiptFile,
+      certFile: st.certFile,
+      noCertFile: !st.certFile,
+      surveyFile: st.surveyFile,
+      noSurveyFile: !st.surveyFile,
+      mortgageFile: st.mortgageFile,
+      noMortgageFile: !st.mortgageFile,
+      releaseSurvey: st.releaseSurvey,
+      noReleaseSurvey: !st.releaseSurvey,
+      g1Pill: pillOf(g1State),
+      g1Text: textOf(g1State),
+      g2Pill: pillOf(g2State),
+      g2Text: textOf(g2State),
+      g3Pill: pillOf(g3State),
+      g3Text: textOf(g3State),
+      m1Text: m1[0],
+      m1Cls: m1[1],
+      m2Text: m2[0],
+      m2Cls: m2[1],
+      m3Text: m3[0],
+      m3Cls: m3[1],
 
       onDate: (e) => this.setState({ date: e.target.value, errors: Object.assign({}, st.errors, { date: '' }), submitted: false }),
       onAmount: (e) => {
@@ -696,6 +918,49 @@ class Component extends DCLogic {
       onUpload: () => this.flash('已选择文件：银行回单补充.pdf（演示）'),
       onRemoveFile: () => this.flash('放款回单已移除（演示）'),
       onBell: () => this.flash('3 条新通知：2 笔待业务确认 · 1 笔放款到账'),
+      onTransferDate: (e) => this.setState({ transferDate: e.target.value, g1Dirty: true }),
+      onUploadReceipt: () => {
+        this.setState({ receiptFile: true, g1Dirty: true });
+        this.flash('已选择 收件收据.jpg（演示）');
+      },
+      onRemoveReceipt: () => {
+        this.setState({ receiptFile: false, g1Dirty: true });
+        this.flash('已移除收件收据');
+      },
+      onSaveTransfer: () => {
+        this.setState({ g1Dirty: false, g1SavedAt: '12-05 18:26' });
+        this.flash('过户信息已保存');
+      },
+      onCertDate: (e) => this.setState({ certDate: e.target.value, g2Dirty: true }),
+      onUploadCert: () => {
+        this.setState({ certFile: true, g2Dirty: true });
+        this.flash('已选择 不动产权证.jpg（演示）');
+      },
+      onRemoveCert: () => this.setState({ certFile: false, g2Dirty: true }),
+      onUploadSurvey: () => {
+        this.setState({ surveyFile: true, g2Dirty: true });
+        this.flash('已选择 产调.pdf（演示）');
+      },
+      onRemoveSurvey: () => this.setState({ surveyFile: false, g2Dirty: true }),
+      onUploadMortgage: () => {
+        this.setState({ mortgageFile: true, g2Dirty: true });
+        this.flash('已选择 抵押证.pdf（演示）');
+      },
+      onRemoveMortgage: () => this.setState({ mortgageFile: false, g2Dirty: true }),
+      onSaveCert: () => {
+        this.setState({ g2Dirty: false, g2SavedAt: '12-05 18:26' });
+        this.flash('新产证信息已保存');
+      },
+      onReleaseDate: (e) => this.setState({ releaseDate: e.target.value, g3Dirty: true }),
+      onUploadRelease: () => {
+        this.setState({ releaseSurvey: true, g3Dirty: true });
+        this.flash('已选择 产调.pdf（演示）');
+      },
+      onRemoveRelease: () => this.setState({ releaseSurvey: false, g3Dirty: true }),
+      onSaveRelease: () => {
+        this.setState({ g3Dirty: false, g3SavedAt: '12-05 18:26' });
+        this.flash('撤押信息已保存');
+      },
       onSave: () => this.flash('放款登记草稿已保存'),
       onEdit: () => this.setState({ submitted: false, toast: '已解锁编辑，修改后需重新提交' }),
       onSubmit: () => {

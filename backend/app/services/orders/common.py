@@ -416,6 +416,9 @@ def serialize_order(
         .where(OrderReassignmentRequest.order_id == order.id)
         .order_by(OrderReassignmentRequest.requested_at, OrderReassignmentRequest.id)
     ).all()
+    # 局部导入避免 common ↔ maintenance 循环依赖。
+    from app.services.orders.maintenance import get_or_serialize_maintenance
+
     return response.model_copy(
         update={
             "events": [OrderEventResponse.model_validate(item) for item in events],
@@ -423,6 +426,10 @@ def serialize_order(
             "reassignments": [
                 OrderReassignmentResponse.model_validate(item) for item in reassignments
             ],
+            # 026：与上面同一批附件构造，不再额外查询。
+            "transfer_maintenance": get_or_serialize_maintenance(
+                db, order, attachments=attachments
+            ),
         }
     )
 

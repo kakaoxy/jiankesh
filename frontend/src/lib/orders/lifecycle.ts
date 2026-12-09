@@ -35,7 +35,8 @@ export type OrderAction =
   | "review_reassignment"
   | "cancel"
   | "complete"
-  | "upload_attachment";
+  | "upload_attachment"
+  | "maintain_transfer";
 
 export type PhaseTone =
   | "amber"
@@ -156,6 +157,9 @@ export function canPerform(
       return order.stage === "disbursed" && order.businessConfirm === "confirmed";
     case "upload_attachment":
       return ["dispatch", "sign", "approval", "disbursed"].includes(order.stage);
+    // 026：过户资料维护独立于放款登记，approval/disbursed 可写，done/cancelled 只读。
+    case "maintain_transfer":
+      return order.stage === "approval" || order.stage === "disbursed";
     default:
       return false;
   }

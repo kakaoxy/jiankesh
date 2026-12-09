@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
@@ -335,7 +336,7 @@ class OrderAttachment(Base):
             "category IN ('id_card', 'property', 'property_survey', 'credit', "
             "'social_security', 'other', 'contract', 'income_proof', "
             "'mortgage_application', 'loan_contract', 'receipt', 'new_property', "
-            "'mortgage_certificate')",
+            "'mortgage_certificate', 'release_property_survey')",
             name="category",
         ),
         CheckConstraint(
@@ -409,6 +410,48 @@ class OrderReassignmentRequest(Base):
     reviewed_by_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     review_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+
+class OrderTransferMaintenance(Base):
+    """过户资料维护（026）：一行一单，三组业务日期与各组最近维护人/时间。
+
+    组状态（已维护/待补齐/未维护）由「日期 + 该组附件」派生，不落库；
+    附件继续落 order_attachments（attachment_stage='disbursed'）。
+    """
+
+    __tablename__ = "order_transfer_maintenance"
+    __table_args__ = (
+        Index(
+            "uq_order_transfer_maintenance_order_id",
+            "order_id",
+            unique=True,
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    order_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    transfer_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    cert_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    release_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    transfer_saved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    cert_saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    release_saved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    transfer_saved_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cert_saved_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    release_saved_by_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    transfer_saved_by_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    cert_saved_by_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    release_saved_by_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
 
 
 class FinanceOrder(Base):

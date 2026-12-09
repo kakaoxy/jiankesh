@@ -4,6 +4,7 @@
 响应统一 snake_case，金额/日期/时间按前端现有格式序列化。
 """
 
+import datetime as dt
 import re
 from datetime import date, datetime, time
 from decimal import Decimal
@@ -359,6 +360,45 @@ class AttachmentSummaryResponse(BaseModel):
     stages: list[AttachmentStageSummary] = []
 
 
+MaintenanceGroupKey = Literal["transfer", "certificate", "release"]
+MaintenanceState = Literal["done", "partial", "none"]
+
+
+class TransferMaintenanceGroup(BaseModel):
+    """过户资料维护单组：日期 + 该组每个资料位的最新附件 + 派生状态。"""
+
+    key: MaintenanceGroupKey
+    name: str
+    state: MaintenanceState
+    date: dt.date | None = None
+    saved_at: datetime | None = None
+    saved_by_name: str | None = None
+    slots: dict[str, AttachmentResponse | None] = {}
+
+    @field_serializer("date", when_used="json")
+    def _serialize_date(self, value: dt.date | None) -> str | None:
+        return value.isoformat() if value else None
+
+    @field_serializer("saved_at", when_used="json")
+    def _serialize_saved_at(self, value: datetime | None) -> str | None:
+        return _iso_cn(value) if value else None
+
+
+class TransferMaintenanceResponse(BaseModel):
+    """过户资料维护快照：随订单详情返回，保存接口也返回整份快照。"""
+
+    maintained_count: int = 0
+    groups: list[TransferMaintenanceGroup] = []
+
+
+class TransferMaintenanceUpdate(BaseModel):
+    """保存单组日期；`date=null` 表示清空（状态按剩余材料回退）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    date: dt.date | None = None
+
+
 class OrderEventResponse(BaseModel):
     """时间线条目。"""
 
@@ -507,6 +547,7 @@ class OrderResponse(BaseModel):
     events: list[OrderEventResponse] = []
     attachments: list[AttachmentResponse] = []
     reassignments: list[OrderReassignmentResponse] = []
+    transfer_maintenance: TransferMaintenanceResponse | None = None
 
     @field_serializer("appointment_time", "sign_time", when_used="json")
     def _serialize_time(self, value: time | None) -> str | None:

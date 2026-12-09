@@ -46,6 +46,9 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "order.attachment.delete": AuditActionMeta(
         label="删除附件", sensitive=False, module="按揭订单"
     ),
+    "order.transfer_maintenance.update": AuditActionMeta(
+        label="维护过户资料", sensitive=False, module="按揭订单"
+    ),
     "finance.payment.import": AuditActionMeta(label="导入回款", sensitive=False, module="财务订单"),
     "finance.statement.export": AuditActionMeta(
         label="导出对账单", sensitive=False, module="财务订单"

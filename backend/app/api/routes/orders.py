@@ -37,6 +37,8 @@ from app.schemas.order import (
     OrderResponse,
     OrderSignConfirm,
     OrderStatsResponse,
+    TransferMaintenanceResponse,
+    TransferMaintenanceUpdate,
 )
 from app.services import orders as order_service
 
@@ -392,3 +394,20 @@ def delete_attachment(
     db: DbDep,
 ) -> None:
     order_service.remove_attachment(db, current, order_id, attachment_id, request)
+
+
+@router.put(
+    "/{order_id}/transfer-maintenance/{group}",
+    response_model=TransferMaintenanceResponse,
+    dependencies=CASE_UPDATE,
+)
+def save_transfer_maintenance(
+    order_id: int,
+    group: str,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+    payload: TransferMaintenanceUpdate,
+) -> TransferMaintenanceResponse:
+    """保存单组日期并返回完整维护快照；非法分组由服务层返回 422/42244。"""
+    return order_service.save_group_date(db, current, order_id, group, payload, request)

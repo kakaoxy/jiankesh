@@ -883,7 +883,7 @@ export interface paths {
         };
         /**
          * List Sales Options
-         * @description 报单销售人候选；必须注册在 `/{key}` 之前。
+         * @description 预约/派单/签单共用的销售人候选；必须注册在 `/{key}` 之前。
          */
         get: operations["list_sales_options_api_v1_orders_sales_options_get"];
         put?: never;
@@ -1157,6 +1157,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/transfer-maintenance/{group}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Transfer Maintenance
+         * @description 保存单组日期并返回完整维护快照；非法分组由服务层返回 422/42244。
+         */
+        put: operations["save_transfer_maintenance_api_v1_orders__order_id__transfer_maintenance__group__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1192,7 +1212,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate";
+            category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate" | "release_property_survey";
             /** Original Name */
             original_name: string;
             /** Content Type */
@@ -1628,7 +1648,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate";
+            category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate" | "release_property_survey";
         };
         /** BranchCreate */
         BranchCreate: {
@@ -2728,6 +2748,7 @@ export interface components {
              * @default []
              */
             reassignments: components["schemas"]["OrderReassignmentResponse"][];
+            transfer_maintenance?: components["schemas"]["TransferMaintenanceResponse"] | null;
         };
         /**
          * OrderSignConfirm
@@ -3308,6 +3329,61 @@ export interface components {
             name?: string | null;
             /** Description */
             description?: string | null;
+        };
+        /**
+         * TransferMaintenanceGroup
+         * @description 过户资料维护单组：日期 + 该组每个资料位的最新附件 + 派生状态。
+         */
+        TransferMaintenanceGroup: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "transfer" | "certificate" | "release";
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "partial" | "none";
+            /** Date */
+            date?: string | null;
+            /** Saved At */
+            saved_at?: string | null;
+            /** Saved By Name */
+            saved_by_name?: string | null;
+            /**
+             * Slots
+             * @default {}
+             */
+            slots: {
+                [key: string]: components["schemas"]["AttachmentResponse"] | null;
+            };
+        };
+        /**
+         * TransferMaintenanceResponse
+         * @description 过户资料维护快照：随订单详情返回，保存接口也返回整份快照。
+         */
+        TransferMaintenanceResponse: {
+            /**
+             * Maintained Count
+             * @default 0
+             */
+            maintained_count: number;
+            /**
+             * Groups
+             * @default []
+             */
+            groups: components["schemas"]["TransferMaintenanceGroup"][];
+        };
+        /**
+         * TransferMaintenanceUpdate
+         * @description 保存单组日期；`date=null` 表示清空（状态按剩余材料回退）。
+         */
+        TransferMaintenanceUpdate: {
+            /** Date */
+            date?: string | null;
         };
         /** UserCreate */
         UserCreate: {
@@ -6113,6 +6189,42 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_transfer_maintenance_api_v1_orders__order_id__transfer_maintenance__group__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+                group: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferMaintenanceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferMaintenanceResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

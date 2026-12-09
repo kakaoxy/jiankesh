@@ -21,6 +21,7 @@ AttachmentCategory = Literal[
     "receipt",
     "new_property",
     "mortgage_certificate",
+    "release_property_survey",
 ]
 
 ATTACHMENT_STAGE_ORDER: tuple[AttachmentStage, ...] = get_args(AttachmentStage)
@@ -48,6 +49,7 @@ ATTACHMENT_CATEGORY_LABELS: dict[AttachmentCategory, str] = {
     "receipt": "收件收据",
     "new_property": "新产证",
     "mortgage_certificate": "抵押证",
+    "release_property_survey": "撤押产调",
 }
 
 _DISPATCH_CATEGORIES: tuple[AttachmentCategory, ...] = (
@@ -69,6 +71,7 @@ _DISBURSED_CATEGORIES: tuple[AttachmentCategory, ...] = (
     "new_property",
     "property_survey",
     "mortgage_certificate",
+    "release_property_survey",
     "other",
 )
 

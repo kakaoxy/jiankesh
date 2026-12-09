@@ -16,6 +16,7 @@ from app.models.order import (
     OrderEvent,
     OrderNumberSequence,
     OrderReassignmentRequest,
+    OrderTransferMaintenance,
 )
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
@@ -41,6 +42,7 @@ __all__ = [
     "OrderEvent",
     "OrderNumberSequence",
     "OrderReassignmentRequest",
+    "OrderTransferMaintenance",
     "Role",
     "RolePermission",
     "User",

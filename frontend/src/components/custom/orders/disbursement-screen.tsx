@@ -21,10 +21,10 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentSlots, OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
+import { TransferMaintenanceCard } from "@/components/custom/orders/transfer-maintenance-card";
 import { disbursementRequest, toYuan, type ApiOrderDisbursement } from "@/lib/orders/api";
 import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan, todayISO } from "@/lib/orders/presentation";
 import { canPerform, hasPendingReassignment, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
-import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import type { Order } from "@/lib/orders/types";
@@ -34,10 +34,8 @@ type FieldErrors = Partial<
   Record<"date" | "amount" | "commercialAmount" | "fundAmount" | "checklist" | "note", string>
 >;
 
-const DISBURSED_SLOTS = ATTACHMENT_CATEGORIES.disbursed.map((category) => ({
-  stage: "disbursed" as const,
-  category,
-}));
+/** 026 §10 Q4：收件收据/新产证/产调/抵押证移入「过户资料维护」，客户信息面板只留其他材料。 */
+const OTHER_DISBURSED_SLOTS = [{ stage: "disbursed" as const, category: "other" }];
 
 type FormState = {
   date: string;
@@ -286,12 +284,12 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 <OrderAttachmentSlots
                   orderId={order.id}
                   attachments={order.attachments}
-                  groups={[{ title: "放款资料", slots: DISBURSED_SLOTS }]}
+                  groups={[{ title: "放款资料", slots: OTHER_DISBURSED_SLOTS }]}
                   canUpload={canPerform(order, "upload_attachment")}
                   onUploaded={() => {
                     void refresh();
                   }}
-                  hint="支持收件收据、新产证、产调、抵押证及其他材料；单文件不超过 10MB。"
+                  hint="收件收据、新产证、产调、抵押证请在本页「过户资料维护」中维护；此处仅保留其他材料，单文件不超过 10MB。"
                 />
               </div>
             </div>
@@ -493,6 +491,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               </ActionButton>
             </div>
           </div>
+
+          <TransferMaintenanceCard order={order} onRefresh={refresh} />
         </div>
 
         <aside className="flex min-w-0 flex-col gap-3.5">
@@ -552,6 +552,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
                 归档与结算仍取决于销售业务确认结果。
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
+                过户资料 · 选填维护，独立保存，不参与放款校验。
               </li>
             </ol>
           </RailCard>

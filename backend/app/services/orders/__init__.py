@@ -18,6 +18,7 @@ from app.services.orders.commands import (
     register_disbursement,
     sign_confirm_order,
 )
+from app.services.orders.maintenance import save_group_date
 from app.services.orders.order_no import peek_order_no
 from app.services.orders.queries import (
     get_attachment_for_download,
@@ -49,6 +50,7 @@ __all__ = [
     "remove_attachment",
     "request_reassignment",
     "review_reassignment",
+    "save_group_date",
     "sign_confirm_order",
     "summarize_attachments",
 ]

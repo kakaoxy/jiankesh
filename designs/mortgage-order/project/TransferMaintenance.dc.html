@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按揭订单 · 过户资料维护</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{
+  --bg:#fcfaf7;--ink:#423d38;--muted:#797067;--line:#e3e0dd;--red:#cc0000;--red-dark:#8f0000;
+  --red-text:#990000;--red-soft:#fff1f1;--red-soft2:#fff7f6;--red-border:#f5b5b5;--ok:#016630;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:12px;line-height:1.55}
+a{color:inherit}
+a:hover{color:var(--red-text)}
+button{font:inherit;color:inherit}
+.sheet{width:1120px;max-width:1120px;margin:0 auto;padding:30px 32px 34px;min-height:100vh}
+.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--red);font-weight:600}
+h1{margin:5px 0 0;font-size:22px;line-height:1.25;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lede{margin:6px 0 0;font-size:11px;color:var(--muted);max-width:880px;line-height:1.6}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 7px;border-radius:999px;border:1px solid var(--line);background:#faf8f6;color:var(--muted);font-size:9px;font-weight:550;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;border:1px solid var(--line);font-size:9px;font-weight:550;white-space:nowrap}
+.pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.pill.green{color:var(--ok);background:#f1fbf5;border-color:#bfe8cf}
+.pill.amber{color:#a15c00;background:#fff8ef;border-color:#f0d59a}
+.pill.grey{color:var(--muted);background:#faf8f6;border-color:var(--line)}
+.groups{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.mgroup{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.mg-h{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#fdfbf9;border-bottom:1px solid #f1ede9}
+.mg-h .gi{width:22px;height:22px;border-radius:6px;background:var(--red-soft);color:var(--red-text);display:grid;place-items:center;flex:none}
+.mg-h .gi .ic{width:13px;height:13px}
+.mg-h .mgt{min-width:0}
+.mg-h .mgt b{display:block;font-size:11px;font-weight:650;line-height:1.35}
+.mg-h .mgt span{display:block;font-size:8.5px;color:var(--muted);line-height:1.35}
+.mg-h .pill{margin-left:auto}
+.mg-h .btn{height:26px;padding:0 9px;font-size:9.5px;flex:none}
+.mg-body{display:grid;grid-template-columns:196px minmax(0,1fr);gap:12px;padding:10px 12px;align-items:stretch}
+.mg-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0}
+.mg-files.one{grid-template-columns:minmax(0,1fr)}
+.tile{display:flex;align-items:center;gap:8px;min-height:52px;border:1px dashed #d9d3cc;border-radius:8px;background:#fbf9f7;padding:7px 9px;text-align:left;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.tile:hover{border-color:var(--red-border);background:#fff}
+.tile .ti{width:26px;height:26px;border-radius:6px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--muted)}
+.tile .ti .ic{width:13px;height:13px}
+.tile:hover .ti{color:var(--red);border-color:var(--red-border)}
+.tile .tt{display:block;min-width:0;flex:1;overflow:hidden}
+.tile .tt b{display:block;font-size:9.5px;font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tt span{display:block;font-size:8.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.on{cursor:default;background:#fff;border-style:solid;border-color:var(--line)}
+.tile.on .ti{background:var(--red-soft);border-color:var(--red-border);color:var(--red-text)}
+.tile .rm{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:2px;flex:none;border-radius:4px}
+.tile .rm:hover{color:var(--red);background:var(--red-soft)}
+.mg-meta{font-size:8.5px;color:var(--muted);padding:0 12px 9px;line-height:1.45}
+.foot{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:9px;color:var(--muted)}
+.foot .sep{width:1px;height:10px;background:var(--line)}
+.label{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
+.input{width:100%;height:36px;border:1px solid #d9d3cc;border-radius:8px;background:#fff;padding:0 10px;font:inherit;font-size:11px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:10.5px;font-weight:550;cursor:pointer}
+.btn:hover{border-color:#c8c1b9}
+.ic{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div class="sheet">
+  <div class="eyebrow">MAINTENANCE · 放款阶段</div>
+  <h1>过户资料维护 · 三组状态 <span class="tag">选填</span></h1>
+  <p class="lede">放款阶段选填维护：过户、新产证、撤押三组信息各自独立保存，不填写不影响放款登记、订单流转与归档。状态：已维护（日期 + 至少一份材料）、待补齐（只填了一部分）、未维护。</p>
+
+  <div class="groups">
+    <div class="mgroup">
+      <div class="mg-h">
+        <span class="gi"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></span>
+        <div class="mgt"><b>过户信息</b><span>过户日期与收件收据</span></div>
+        <span class="pill green">已维护</span>
+        <button type="button" class="btn">保存</button>
+      </div>
+      <div class="mg-body">
+        <div>
+          <span class="label">过户日期</span>
+          <input class="input" type="date" value="2026-12-05" aria-label="过户日期">
+        </div>
+        <div class="mg-files one">
+          <div class="tile on">
+            <span class="ti"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg></span>
+            <span class="tt"><b>收件收据.jpg</b><span>860 KB · 12-05 18:12 上传</span></span>
+            <button type="button" class="rm" aria-label="移除收件收据">×</button>
+          </div>
+        </div>
+      </div>
+      <div class="mg-meta">最近维护 唐思远 · 12-05 18:20</div>
+    </div>
+
+    <div class="mgroup">
+      <div class="mg-h">
+        <span class="gi"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/><path d="M9 13h6"/></svg></span>
+        <div class="mgt"><b>新产证信息</b><span>出产证日期与产证材料</span></div>
+        <span class="pill amber">待补齐</span>
+        <button type="button" class="btn">保存</button>
+      </div>
+      <div class="mg-body">
+        <div>
+          <span class="label">出产证日期</span>
+          <input class="input" type="date" value="2026-12-06" aria-label="出产证日期">
+        </div>
+        <div class="mg-files">
+          <div class="tile on">
+            <span class="ti"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg></span>
+            <span class="tt"><b>不动产权证.jpg</b><span>2.1 MB</span></span>
+            <button type="button" class="rm" aria-label="移除不动产权证">×</button>
+          </div>
+          <div class="tile on">
+            <span class="ti"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5"/></svg></span>
+            <span class="tt"><b>产调.pdf</b><span>480 KB</span></span>
+            <button type="button" class="rm" aria-label="移除产调">×</button>
+          </div>
+          <button type="button" class="tile">
+            <span class="ti"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+            <span class="tt"><b>抵押证</b><span>点击上传</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="mg-meta">最近维护 唐思远 · 12-06 09:40</div>
+    </div>
+
+    <div class="mgroup">
+      <div class="mg-h">
+        <span class="gi"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-1.8"/></svg></span>
+        <div class="mgt"><b>撤押信息</b><span>撤押日期与产调</span></div>
+        <span class="pill grey">未维护</span>
+        <button type="button" class="btn">保存</button>
+      </div>
+      <div class="mg-body">
+        <div>
+          <span class="label">撤押日期</span>
+          <input class="input" type="date" aria-label="撤押日期">
+        </div>
+        <div class="mg-files one">
+          <button type="button" class="tile">
+            <span class="ti"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg></span>
+            <span class="tt"><b>产调</b><span>点击上传</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="mg-meta">尚未维护</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>支持 JPG / PNG / WebP / PDF · 单文件 ≤ 10MB</span>
+    <span class="sep"></span>
+    <span>三组均为选填，独立保存，互不影响；放款登记后仍可继续补充</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":650}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
