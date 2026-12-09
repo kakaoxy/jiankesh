@@ -199,9 +199,19 @@ def test_save_date_boundaries_and_bad_group(client, order_env):
     lower_bound = _put(client, order["id"], "release", {"date": "2000-01-01"})
     assert lower_bound.status_code == 200, lower_bound.text
 
+    # 格式非法由 Pydantic 兜底 → 42201（中文 message + fieldErrors.date，满足 BE-05）；
+    # 范围越界才是 42245。见 026 §5.3.5。
     bad_format = _put(client, order["id"], "transfer", {"date": "2026/12/01"})
     assert bad_format.status_code == 422
-    assert "date" in bad_format.json()["fieldErrors"]
+    assert bad_format.json()["code"] == 42201
+    assert bad_format.json()["message"] == "日期或时间格式不正确"
+    assert bad_format.json()["fieldErrors"]["date"] == "日期或时间格式不正确"
+
+    # 请求体缺省 date 按覆盖式 PUT 语义清空（026 §5.3.2），不是部分更新。
+    assert _put(client, order["id"], "transfer", {"date": "2000-01-02"}).status_code == 200
+    cleared = _put(client, order["id"], "transfer", {})
+    assert cleared.status_code == 200, cleared.text
+    assert _groups(_detail(client, order["id"]))["transfer"]["date"] is None
 
     bad_group = _put(client, order["id"], "cargo", {"date": today_shanghai().isoformat()})
     assert bad_group.status_code == 422
@@ -313,6 +323,22 @@ def test_single_slot_guard_409_and_other_categories_unaffected(client, order_env
     _dispatch(client, dispatch_order["id"], order_env)
     assert _upload(client, dispatch_order["id"], "dispatch", "property_survey").status_code == 201
     assert _upload(client, dispatch_order["id"], "dispatch", "property_survey").status_code == 201
+
+
+def test_disbursed_delete_limited_to_disbursed_stage(client, order_env):
+    """026：放款后只放开「放款阶段资料」移除，报单/签单/审批资料仍锁定（不扩大既有保护）。"""
+    order = _disbursed_order(client, order_env)
+
+    historical = _upload(client, order["id"], "sign", "contract", name="买卖合同.png")
+    assert historical.status_code == 201, historical.text
+    blocked = client.delete(historical.json()["download_url"], headers=ORIGIN)
+    assert blocked.status_code == 409
+    assert blocked.json()["code"] == 40930
+    assert blocked.json()["message"] == "已放款订单只能移除放款阶段资料"
+
+    current = _upload(client, order["id"], "disbursed", "receipt")
+    assert current.status_code == 201, current.text
+    assert client.delete(current.json()["download_url"], headers=ORIGIN).status_code == 204
 
 
 def test_stage_and_permission_guards(client, order_env, tmp_path):

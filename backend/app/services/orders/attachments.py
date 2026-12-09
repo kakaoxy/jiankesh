@@ -25,6 +25,7 @@ from app.services.auth import CurrentUser
 from app.services.orders import attachment_storage
 from app.services.orders.attachment_storage import OpenedObject
 from app.services.orders.common import (
+    STAGE_DISBURSED,
     add_event,
     ensure_order_visible,
     order_or_404,
@@ -44,6 +45,8 @@ _SINGLE_SLOT_CATEGORIES = frozenset(
     }
 )
 MSG_SLOT_OCCUPIED = "该资料位已有文件，请先移除后再上传"
+# 026：放款阶段只放开本阶段资料的移除，报单/签单/审批资料在放款后仍按原口径锁定。
+MSG_DISBURSED_DELETE_LIMIT = "已放款订单只能移除放款阶段资料"
 
 ALLOWED_TYPES: dict[str, str] = {
     "jpg": "image/jpeg",
@@ -99,7 +102,10 @@ def create_attachment(
     request: Request,
 ) -> OrderAttachment:
     """写入附件：先校验阶段分类与文件，再落盘，最后写库；失败清理半成品文件。"""
-    order = order_or_404(db, order_id, for_update=True)
+    # 026：只有「五分类单资料位」需要订单行锁串行化占用判定；其余上传保持既有不加锁行为，
+    # 避免文件读取/落盘 I/O（生产为 OSS）期间锁住订单行，阻塞同订单其它写操作。
+    needs_slot_guard = stage == "disbursed" and category in _SINGLE_SLOT_CATEGORIES
+    order = order_or_404(db, order_id, for_update=needs_slot_guard)
     ensure_upload_permission(order, current, stage)
     slot_error = attachment_slot_error(stage, category)
     if slot_error is not None:
@@ -111,8 +117,8 @@ def create_attachment(
             field_errors={field: slot_error},
         )
     assert_action(db, order, OrderAction.UPLOAD_ATTACHMENT)
-    if stage == "disbursed" and category in _SINGLE_SLOT_CATEGORIES:
-        # 订单行已加锁（order_or_404 前置于 create_attachment），并发第二个请求在此被拒。
+    if needs_slot_guard:
+        # 订单行已加锁，并发第二个请求在此被拒。
         occupied = db.scalar(
             select(OrderAttachment.id)
             .where(
@@ -133,10 +139,10 @@ def create_attachment(
     extension = Path(original_name).suffix.lstrip(".").lower()
     if extension not in ALLOWED_TYPES:
         raise AppError(
-            "仅支持 jpg/jpeg/png/webp/pdf 附件",
+            "仅支持 JPG/PNG/WebP/PDF",
             code=42235,
             status_code=422,
-            field_errors={"file": "仅支持 jpg/jpeg/png/webp/pdf 附件"},
+            field_errors={"file": "仅支持 JPG/PNG/WebP/PDF"},
         )
     declared = (upload.content_type or "").lower()
     if (
@@ -274,6 +280,8 @@ def delete_attachment(
     storage = attachment.attachment_storage
     key = attachment.stored_path
     assert_action(db, order, OrderAction.DELETE_ATTACHMENT)
+    if order.stage == STAGE_DISBURSED and attachment.attachment_stage != STAGE_DISBURSED:
+        raise AppError(MSG_DISBURSED_DELETE_LIMIT, code=40930, status_code=409)
     db.delete(attachment)
     db.flush()
     add_event(
