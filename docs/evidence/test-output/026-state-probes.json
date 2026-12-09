@@ -1,0 +1,76 @@
+{
+  "done": {
+    "hasCard": true,
+    "note": "当前订单阶段不可编辑，过户资料仅供查看。",
+    "count": "已维护 0/3 · 独立保存",
+    "groups": [
+      {
+        "name": "过户信息",
+        "meta": "尚未维护",
+        "save": "<button type=\"button\" class=\"inline-flex items-center justify-center gap-[7px] whitespace-nowrap rounded-[6px] font-semi",
+        "saveDisabled": true,
+        "dateDisabled": true,
+        "uploads": [
+          {
+            "aria": "上传收件收据",
+            "disabled": true
+          }
+        ],
+        "removes": [],
+        "pills": [
+          "未维护"
+        ]
+      },
+      {
+        "name": "新产证信息",
+        "meta": "尚未维护",
+        "save": "<button type=\"button\" class=\"inline-flex items-center justify-center gap-[7px] whitespace-nowrap rounded-[6px] font-semi",
+        "saveDisabled": true,
+        "dateDisabled": true,
+        "uploads": [
+          {
+            "aria": "上传产证",
+            "disabled": true
+          },
+          {
+            "aria": "上传产调",
+            "disabled": true
+          },
+          {
+            "aria": "上传抵押证",
+            "disabled": true
+          }
+        ],
+        "removes": [],
+        "pills": [
+          "未维护"
+        ]
+      },
+      {
+        "name": "撤押信息",
+        "meta": "尚未维护",
+        "save": "<button type=\"button\" class=\"inline-flex items-center justify-center gap-[7px] whitespace-nowrap rounded-[6px] font-semi",
+        "saveDisabled": true,
+        "dateDisabled": true,
+        "uploads": [
+          {
+            "aria": "上传撤押产调",
+            "disabled": true
+          }
+        ],
+        "removes": [],
+        "pills": [
+          "未维护"
+        ]
+      }
+    ]
+  },
+  "cancelled": {
+    "hasCard": false,
+    "forbidden": false,
+    "bodyHead": "间客权证\nEVREGHEN · OPS\n\n总览\n\n工作台\n\n业务\n\n按揭订单\n销售报单\n我的订单\n\n基础数据\n\n合作银行\n信贷员名册\n\n商户门店\n\n门店名册\n经纪人名册\n\n财务与绩效\n\n财务订单\n回款导入\n绩效佣金\n\n系统管理\n\n用户管理\n角色权限\n操作日志\n业务\n/\n按揭订单\nADMIN\n⌘K\n陈\n\n尚无审批通过记录\n\n请先登记贷款合同审批通过结果，再登记银行放款。\n\n前往签单确认"
+  },
+  "rail": {
+    "text": "提交后影响\n订单状态更新为“已放款”，销售端“放款与完结”节点变为已完成。\n财务订单记录实际放款金额与日期，用于回款匹配。\n放款金额必须与审批金额一致；银行实收差额请线下核对后按审批金额登记。\n归档与结算仍取决于销售业务确认结果。\n过户资料：选填维护，独立保存，不参与放款校验。"
+  }
+}

@@ -59,7 +59,7 @@ GET ...&min_loan_amount=-1
 
 ## UI 证据
 
-`acceptance/screenshots/`：`tier-01-detail-before.png`、`tier-02-drawer-flat.png`、`tier-03-drawer-filled.png`、`tier-04-detail-after.png`、`tier-05-drawer-history.png`、`tier-06-policy-matrix.png`、`tier-07-roster.png`、`tier-08-drawer-tier-section.png`、`tier-09-drawer-validation.png`。
+`docs/evidence/screenshots/`：`tier-01-detail-before.png`、`tier-02-drawer-flat.png`、`tier-03-drawer-filled.png`、`tier-04-detail-after.png`、`tier-05-drawer-history.png`、`tier-06-policy-matrix.png`、`tier-07-roster.png`、`tier-08-drawer-tier-section.png`、`tier-09-drawer-validation.png`。
 
 ## 未覆盖 / 说明
 

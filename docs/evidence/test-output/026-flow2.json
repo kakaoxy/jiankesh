@@ -1,0 +1,891 @@
+{
+  "AC-17": {
+    "before": {
+      "countText": "已维护 0/3 · 独立保存",
+      "hasReadonlyNote": false,
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传收件收据",
+              "text": "收件收据|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存过户信息",
+            "上传收件收据"
+          ],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传产证",
+              "text": "产证|点击上传"
+            },
+            {
+              "aria": "上传产调",
+              "text": "产调|点击上传"
+            },
+            {
+              "aria": "上传抵押证",
+              "text": "抵押证|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存新产证信息",
+            "上传产证",
+            "上传产调",
+            "上传抵押证"
+          ],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传撤押产调",
+              "text": "产调|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存撤押信息",
+            "上传撤押产调"
+          ],
+          "meta": "尚未维护"
+        }
+      ]
+    },
+    "submitBtn": {
+      "disabledBeforeCheck": true,
+      "disabledAfterCheck": false
+    },
+    "submit": {
+      "status": 200
+    },
+    "toast": "放款已登记 |  | 销售端与财务已同步，订单进入已放款状态。",
+    "after": {
+      "status": 200,
+      "body": {
+        "id": 29,
+        "appointment_no": "A-1029",
+        "order_no": "JK202612999",
+        "stage": "disbursed",
+        "business_confirm": "pending",
+        "appointment_date": "2026-12-11",
+        "appointment_time": "10:30",
+        "appointment_address": "验收测试地址",
+        "customer_name": "验收客户甲",
+        "customer_phone": "13900001111",
+        "customer_id_card": "310101199001011234",
+        "marriage": "离异",
+        "work_type": "灵活就业",
+        "special_note": "015 验收：客户信息全量编辑",
+        "store_id": 10,
+        "store_name": "莘庄门店",
+        "agent_id": 22,
+        "agent_name": "邓超",
+        "sales_id": 1,
+        "sales_name": "陈知行",
+        "follow_up_id": 52,
+        "follow_up_name": "间客",
+        "receiver_id": null,
+        "receiver_name": null,
+        "contact_name": "邓超",
+        "contact_phone": "13800009910",
+        "contract_amount": "5000000.00",
+        "loan_method": "商贷",
+        "loan_amount": "3000000.00",
+        "commercial_loan_amount": null,
+        "fund_loan_amount": null,
+        "loan_count": "首套",
+        "multi_child": false,
+        "intention_bank_id": null,
+        "intention_bank_name": null,
+        "intention_bank_short": null,
+        "merchant_policy": null,
+        "bank_branch_id": 1,
+        "bank_branch_name": "静安",
+        "bank_full_name": "兴业银行股份有限公司上海静安支行",
+        "bank_short_name": "兴业",
+        "bank_id": 1,
+        "officer_id": 1,
+        "officer_name": "张岚",
+        "officer_phone": "13800000001",
+        "sales_policy": "对私 7.5‰",
+        "sales_policy_side": null,
+        "sales_policy_rate": null,
+        "sales_pub_subsidy": false,
+        "sales_pub_subsidy_rate": null,
+        "sales_stage_mode": null,
+        "sales_stage_value": null,
+        "sales_special_mode": null,
+        "sales_special_value": null,
+        "sales_policy_amount": null,
+        "sales_policy_version_no": null,
+        "policy_snapshot": {
+          "pri_rate": "7.500",
+          "pub_rate": null,
+          "sub_rate": null,
+          "stage_mode": "ratio",
+          "stage_note": "元旦后放款，元旦前无费用",
+          "version_no": 3,
+          "stage_value": "0.50",
+          "special_mode": null,
+          "special_note": null,
+          "special_value": null,
+          "effective_from": "2026-12-01",
+          "company_pri_rate": "7.300",
+          "company_pub_rate": null,
+          "company_sub_rate": null
+        },
+        "supervision": "纯监管",
+        "supervision_agency": "置业担保",
+        "supervision_agency_name": null,
+        "has_cost": false,
+        "cost_amount": "0.00",
+        "cost_note": null,
+        "sign_date": "2026-12-07",
+        "sign_time": "11:00",
+        "sign_address": "静安区验收路 9 号",
+        "approval_date": "2026-12-08",
+        "approval_result": "approved",
+        "approval_bank_branch_id": null,
+        "approval_bank_name": "兴业银行股份有限公司上海静安支行",
+        "approval_bank_short": "兴业",
+        "approval_amount": "3000000.00",
+        "approval_commercial_amount": null,
+        "approval_fund_amount": null,
+        "disbursement_condition": "收件收据放款",
+        "approval_note": null,
+        "business_confirm_reason": null,
+        "business_confirmed_by_name": null,
+        "business_confirmed_at": null,
+        "disbursement_date": "2026-12-09",
+        "disbursement_amount": "3000000.00",
+        "disbursement_commercial_amount": null,
+        "disbursement_fund_amount": null,
+        "disbursement_note": null,
+        "disbursed_at": "2026-12-09T01:07:08+08:00",
+        "finance_order_no": "FD-JK202612999",
+        "cancelled_at": null,
+        "cancel_reason": null,
+        "completed_at": null,
+        "created_by_name": "陈知行",
+        "created_at": "2026-12-06T14:47:00+08:00",
+        "updated_at": "2026-12-09T01:07:08+08:00",
+        "events": [
+          {
+            "id": 76,
+            "event_type": "created",
+            "title": "创建预约单",
+            "description": "预约日期 2026-12-11",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-06T14:47:00+08:00"
+          },
+          {
+            "id": 77,
+            "event_type": "dispatched",
+            "title": "派单",
+            "description": "分配至 兴业·静安，信贷员 张岚",
+            "actor_id": 52,
+            "actor_name": "间客",
+            "created_at": "2026-12-06T15:11:53+08:00"
+          },
+          {
+            "id": 117,
+            "event_type": "signed",
+            "title": "签单确认",
+            "description": "确认订单号 JK202612999，财务订单 FD-JK202612999",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-07T07:48:02+08:00"
+          },
+          {
+            "id": 229,
+            "event_type": "approval",
+            "title": "审批通过",
+            "description": null,
+            "actor_id": 52,
+            "actor_name": "间客",
+            "created_at": "2026-12-08T09:46:23+08:00"
+          },
+          {
+            "id": 391,
+            "event_type": "disbursed",
+            "title": "放款登记",
+            "description": "放款金额 3000000.00 元",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:05:01+08:00"
+          },
+          {
+            "id": 392,
+            "event_type": "attachment_uploaded",
+            "title": "上传附件",
+            "description": "放款·mortgage.pdf",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:05:06+08:00"
+          },
+          {
+            "id": 393,
+            "event_type": "transfer_maintenance_saved",
+            "title": "过户资料维护",
+            "description": "过户资料维护 · 撤押信息已保存",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:05:10+08:00"
+          },
+          {
+            "id": 394,
+            "event_type": "disbursed",
+            "title": "放款登记",
+            "description": "放款金额 3000000.00 元",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:07:08+08:00"
+          }
+        ],
+        "attachments": [],
+        "reassignments": [],
+        "transfer_maintenance": {
+          "maintained_count": 0,
+          "groups": [
+            {
+              "key": "transfer",
+              "name": "过户信息",
+              "state": "none",
+              "date": null,
+              "saved_at": null,
+              "saved_by_name": null,
+              "slots": {
+                "receipt": null
+              }
+            },
+            {
+              "key": "certificate",
+              "name": "新产证信息",
+              "state": "none",
+              "date": null,
+              "saved_at": null,
+              "saved_by_name": null,
+              "slots": {
+                "new_property": null,
+                "property_survey": null,
+                "mortgage_certificate": null
+              }
+            },
+            {
+              "key": "release",
+              "name": "撤押信息",
+              "state": "none",
+              "date": null,
+              "saved_at": null,
+              "saved_by_name": null,
+              "slots": {
+                "release_property_survey": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    "stage": "disbursed",
+    "cardAfter": {
+      "countText": "已维护 0/3 · 独立保存",
+      "hasReadonlyNote": false,
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传收件收据",
+              "text": "收件收据|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存过户信息",
+            "上传收件收据"
+          ],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传产证",
+              "text": "产证|点击上传"
+            },
+            {
+              "aria": "上传产调",
+              "text": "产调|点击上传"
+            },
+            {
+              "aria": "上传抵押证",
+              "text": "抵押证|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存新产证信息",
+            "上传产证",
+            "上传产调",
+            "上传抵押证"
+          ],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传撤押产调",
+              "text": "产调|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存撤押信息",
+            "上传撤押产调"
+          ],
+          "meta": "尚未维护"
+        }
+      ]
+    }
+  },
+  "AC-18": {
+    "upload": {
+      "status": 201
+    },
+    "toast": "撤押产调已上传 |  | mortgage.pdf · 撤押信息",
+    "save": {
+      "status": 200
+    },
+    "toast2": "撤押信息已保存 |  | 日期已更新，不影响订单流转与归档。",
+    "card": {
+      "countText": "已维护 1/3 · 独立保存",
+      "hasReadonlyNote": false,
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传收件收据",
+              "text": "收件收据|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存过户信息",
+            "上传收件收据"
+          ],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": "上传产证",
+              "text": "产证|点击上传"
+            },
+            {
+              "aria": "上传产调",
+              "text": "产调|点击上传"
+            },
+            {
+              "aria": "上传抵押证",
+              "text": "抵押证|点击上传"
+            }
+          ],
+          "buttons": [
+            "保存新产证信息",
+            "上传产证",
+            "上传产调",
+            "上传抵押证"
+          ],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "已维护",
+          "date": "2026-12-06",
+          "dateDisabled": false,
+          "tiles": [
+            {
+              "aria": null,
+              "text": "mortgage.pdf|193 B · 12-09 01:07 上传"
+            },
+            {
+              "aria": "预览撤押产调",
+              "text": "mortgage.pdf|193 B · 12-09 01:07 上传"
+            }
+          ],
+          "buttons": [
+            "保存撤押信息",
+            "预览撤押产调",
+            "移除撤押产调"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 01:07"
+        }
+      ]
+    },
+    "order": {
+      "status": 200,
+      "body": {
+        "id": 29,
+        "appointment_no": "A-1029",
+        "order_no": "JK202612999",
+        "stage": "disbursed",
+        "business_confirm": "pending",
+        "appointment_date": "2026-12-11",
+        "appointment_time": "10:30",
+        "appointment_address": "验收测试地址",
+        "customer_name": "验收客户甲",
+        "customer_phone": "13900001111",
+        "customer_id_card": "310101199001011234",
+        "marriage": "离异",
+        "work_type": "灵活就业",
+        "special_note": "015 验收：客户信息全量编辑",
+        "store_id": 10,
+        "store_name": "莘庄门店",
+        "agent_id": 22,
+        "agent_name": "邓超",
+        "sales_id": 1,
+        "sales_name": "陈知行",
+        "follow_up_id": 52,
+        "follow_up_name": "间客",
+        "receiver_id": null,
+        "receiver_name": null,
+        "contact_name": "邓超",
+        "contact_phone": "13800009910",
+        "contract_amount": "5000000.00",
+        "loan_method": "商贷",
+        "loan_amount": "3000000.00",
+        "commercial_loan_amount": null,
+        "fund_loan_amount": null,
+        "loan_count": "首套",
+        "multi_child": false,
+        "intention_bank_id": null,
+        "intention_bank_name": null,
+        "intention_bank_short": null,
+        "merchant_policy": null,
+        "bank_branch_id": 1,
+        "bank_branch_name": "静安",
+        "bank_full_name": "兴业银行股份有限公司上海静安支行",
+        "bank_short_name": "兴业",
+        "bank_id": 1,
+        "officer_id": 1,
+        "officer_name": "张岚",
+        "officer_phone": "13800000001",
+        "sales_policy": "对私 7.5‰",
+        "sales_policy_side": null,
+        "sales_policy_rate": null,
+        "sales_pub_subsidy": false,
+        "sales_pub_subsidy_rate": null,
+        "sales_stage_mode": null,
+        "sales_stage_value": null,
+        "sales_special_mode": null,
+        "sales_special_value": null,
+        "sales_policy_amount": null,
+        "sales_policy_version_no": null,
+        "policy_snapshot": {
+          "pri_rate": "7.500",
+          "pub_rate": null,
+          "sub_rate": null,
+          "stage_mode": "ratio",
+          "stage_note": "元旦后放款，元旦前无费用",
+          "version_no": 3,
+          "stage_value": "0.50",
+          "special_mode": null,
+          "special_note": null,
+          "special_value": null,
+          "effective_from": "2026-12-01",
+          "company_pri_rate": "7.300",
+          "company_pub_rate": null,
+          "company_sub_rate": null
+        },
+        "supervision": "纯监管",
+        "supervision_agency": "置业担保",
+        "supervision_agency_name": null,
+        "has_cost": false,
+        "cost_amount": "0.00",
+        "cost_note": null,
+        "sign_date": "2026-12-07",
+        "sign_time": "11:00",
+        "sign_address": "静安区验收路 9 号",
+        "approval_date": "2026-12-08",
+        "approval_result": "approved",
+        "approval_bank_branch_id": null,
+        "approval_bank_name": "兴业银行股份有限公司上海静安支行",
+        "approval_bank_short": "兴业",
+        "approval_amount": "3000000.00",
+        "approval_commercial_amount": null,
+        "approval_fund_amount": null,
+        "disbursement_condition": "收件收据放款",
+        "approval_note": null,
+        "business_confirm_reason": null,
+        "business_confirmed_by_name": null,
+        "business_confirmed_at": null,
+        "disbursement_date": "2026-12-09",
+        "disbursement_amount": "3000000.00",
+        "disbursement_commercial_amount": null,
+        "disbursement_fund_amount": null,
+        "disbursement_note": null,
+        "disbursed_at": "2026-12-09T01:07:08+08:00",
+        "finance_order_no": "FD-JK202612999",
+        "cancelled_at": null,
+        "cancel_reason": null,
+        "completed_at": null,
+        "created_by_name": "陈知行",
+        "created_at": "2026-12-06T14:47:00+08:00",
+        "updated_at": "2026-12-09T01:07:08+08:00",
+        "events": [
+          {
+            "id": 76,
+            "event_type": "created",
+            "title": "创建预约单",
+            "description": "预约日期 2026-12-11",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-06T14:47:00+08:00"
+          },
+          {
+            "id": 77,
+            "event_type": "dispatched",
+            "title": "派单",
+            "description": "分配至 兴业·静安，信贷员 张岚",
+            "actor_id": 52,
+            "actor_name": "间客",
+            "created_at": "2026-12-06T15:11:53+08:00"
+          },
+          {
+            "id": 117,
+            "event_type": "signed",
+            "title": "签单确认",
+            "description": "确认订单号 JK202612999，财务订单 FD-JK202612999",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-07T07:48:02+08:00"
+          },
+          {
+            "id": 229,
+            "event_type": "approval",
+            "title": "审批通过",
+            "description": null,
+            "actor_id": 52,
+            "actor_name": "间客",
+            "created_at": "2026-12-08T09:46:23+08:00"
+          },
+          {
+            "id": 391,
+            "event_type": "disbursed",
+            "title": "放款登记",
+            "description": "放款金额 3000000.00 元",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:05:01+08:00"
+          },
+          {
+            "id": 392,
+            "event_type": "attachment_uploaded",
+            "title": "上传附件",
+            "description": "放款·mortgage.pdf",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:05:06+08:00"
+          },
+          {
+            "id": 393,
+            "event_type": "transfer_maintenance_saved",
+            "title": "过户资料维护",
+            "description": "过户资料维护 · 撤押信息已保存",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:05:10+08:00"
+          },
+          {
+            "id": 394,
+            "event_type": "disbursed",
+            "title": "放款登记",
+            "description": "放款金额 3000000.00 元",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:07:08+08:00"
+          },
+          {
+            "id": 395,
+            "event_type": "attachment_uploaded",
+            "title": "上传附件",
+            "description": "放款·mortgage.pdf",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:07:12+08:00"
+          },
+          {
+            "id": 396,
+            "event_type": "transfer_maintenance_saved",
+            "title": "过户资料维护",
+            "description": "过户资料维护 · 撤押信息已保存",
+            "actor_id": 1,
+            "actor_name": "陈知行",
+            "created_at": "2026-12-09T01:07:17+08:00"
+          }
+        ],
+        "attachments": [
+          {
+            "id": 63,
+            "order_id": 29,
+            "stage": "disbursed",
+            "category": "release_property_survey",
+            "original_name": "mortgage.pdf",
+            "content_type": "application/pdf",
+            "size_bytes": 193,
+            "uploaded_by": 1,
+            "uploaded_by_name": "陈知行",
+            "uploaded_at": "2026-12-09T01:07:12+08:00",
+            "download_url": "/api/v1/orders/29/attachments/63"
+          }
+        ],
+        "reassignments": [],
+        "transfer_maintenance": {
+          "maintained_count": 1,
+          "groups": [
+            {
+              "key": "transfer",
+              "name": "过户信息",
+              "state": "none",
+              "date": null,
+              "saved_at": null,
+              "saved_by_name": null,
+              "slots": {
+                "receipt": null
+              }
+            },
+            {
+              "key": "certificate",
+              "name": "新产证信息",
+              "state": "none",
+              "date": null,
+              "saved_at": null,
+              "saved_by_name": null,
+              "slots": {
+                "new_property": null,
+                "property_survey": null,
+                "mortgage_certificate": null
+              }
+            },
+            {
+              "key": "release",
+              "name": "撤押信息",
+              "state": "done",
+              "date": "2026-12-06",
+              "saved_at": "2026-12-09T01:07:17+08:00",
+              "saved_by_name": "陈知行",
+              "slots": {
+                "release_property_survey": {
+                  "id": 63,
+                  "order_id": 29,
+                  "stage": "disbursed",
+                  "category": "release_property_survey",
+                  "original_name": "mortgage.pdf",
+                  "content_type": "application/pdf",
+                  "size_bytes": 193,
+                  "uploaded_by": 1,
+                  "uploaded_by_name": "陈知行",
+                  "uploaded_at": "2026-12-09T01:07:12+08:00",
+                  "download_url": "/api/v1/orders/29/attachments/63"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "stage": "disbursed"
+  },
+  "AC-19": {
+    "state": {
+      "countText": "已维护 1/3 · 独立保存",
+      "hasReadonlyNote": true,
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": true,
+          "tiles": [
+            {
+              "aria": null,
+              "text": "收件收据|未上传"
+            }
+          ],
+          "buttons": [],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "date": "",
+          "dateDisabled": true,
+          "tiles": [
+            {
+              "aria": null,
+              "text": "产证|未上传"
+            },
+            {
+              "aria": null,
+              "text": "产调|未上传"
+            },
+            {
+              "aria": null,
+              "text": "抵押证|未上传"
+            }
+          ],
+          "buttons": [],
+          "meta": "尚未维护"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "已维护",
+          "date": "2026-12-06",
+          "dateDisabled": true,
+          "tiles": [
+            {
+              "aria": null,
+              "text": "mortgage.pdf|193 B · 12-09 01:02 上传"
+            },
+            {
+              "aria": "预览撤押产调",
+              "text": "mortgage.pdf|193 B · 12-09 01:02 上传"
+            }
+          ],
+          "buttons": [
+            "预览撤押产调"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 01:02"
+        }
+      ]
+    },
+    "order": "done",
+    "orderId": 15
+  },
+  "AC-01rail": {
+    "items": [
+      "1\n\n报单\n\n预约已提交",
+      "2\n\n派单\n\n机构已分配",
+      "3\n\n签单确认\n\n订单已成立",
+      "4\n\n贷款合同审批\n\n审批已通过",
+      "5\n\n放款\n\n登记中",
+      "6\n\n完结归档\n\n待业务确认",
+      "receipt-1mb.jpg\n收件收据 · 1.6 MB\n预览\n下载",
+      "订单状态更新为“已放款”，销售端“放款与完结”节点变为已完成。",
+      "财务订单记录实际放款金额与日期，用于回款匹配。",
+      "放款金额必须与审批金额一致；银行实收差额请线下核对后按审批金额登记。",
+      "归档与结算仍取决于销售业务确认结果。",
+      "过户资料 · 选填维护，独立保存，不参与放款校验。",
+      "· 放款日期不得晚于今天，不得早于审批通过日期。",
+      "· 金额以银行回单为准，精确到元，页面以万元展示。",
+      "· 收件收据放款必须在放款前核验收件编号。",
+      "· 待审批的改派申请会阻塞放款登记；改派通过后需重新签单确认。"
+    ],
+    "last": "· 待审批的改派申请会阻塞放款登记；改派通过后需重新签单确认。",
+    "text": "返回订单详情 |  | DISBURSEMENT · 登记放款 |  | 登记放款 | 待业务确认 | 待登记放款 | JK2026121012 |  | 验证客户乙 · 实际审批 300 万 · 放款条件 收件收据放款 · 跟单 陈知行 |  | 查看订单详情 | 1 |  | 报单 |  | 预约已提交 |  | 2 |  | 派单 |  | 机构已分配 |  | 3 |  | 签单确认 |  | 订单已成立 |  | 4 |  | 贷款合同审批 |  | 审批已通过 |  | 5 |  | 放款 |  | 登记中 |  | 6 |  | 完结归档 |  | 待业务确认 |  | 1 | 客户信息 | 核对客户身份 · 补充放款材料 | 主贷人 | 验证客户乙 | 证件号码 | 未登记 | 手机号码 | 13800002222 |  | 放款资料 |  | 其他 |  | 上传 |  | 未上传，可在此补充 |  | 收件收据、新产证、产调、抵押证请在本页「过户资料维护」中维护；此处仅保留其他材料，单文件不超过 10MB。 |  | 2 | 放款信息 | 以银行回单为准 | 放款日期* | 放款条件 | 收件收据放款 · 需核验收件收据编号 |  | 来自审批登记 · 只读 |  | 实际放款金额 * |  | 万 | 审批金额 | 300 万 | 实际放款 | 300 万 | 差额 | 0 万 |  | 与审批一致 |  | 3 | 放款核对 | 确认金额一致后才能提交 | 放款金额与批复金额一致 | 已核对银行回单 | 4 | 备注 | 选填 · 销售与财务可见 | 放"
+  },
+  "AC-27": {
+    "initialAmount": "300",
+    "submitDisabledOnMismatch": true,
+    "mismatchText": "放款金额与批复金额不一致：请先与银行核对，将金额调整为与批复金额一致后再确认放款。",
+    "restoredAmount": "300",
+    "submitDisabledWithoutCheck": true,
+    "mismatchGone": true,
+    "submitEnabledAfterCheck": true,
+    "customerPanel": {
+      "text": "1 | 客户信息 | 核对客户身份 · 补充放款材料 | 主贷人 | 验证客户乙 | 证件号码 | 未登记 | 手机号码 | 13800002222 |  | 放款资料 |  | 其他 |  | 上传 |  | 未上传，可在此补充 |  | 收件收据、新产证、产调、抵押证请在本页「过户资料维护」中维护；此处仅保留其他材料，单文件不超过 10MB。",
+      "fileInputs": 1
+    },
+    "badType": {
+      "status": null,
+      "toast": null
+    },
+    "otherUpload": {
+      "status": 201,
+      "toast": "资料已上传 |  | survey-small.jpg · 放款 · 其他"
+    },
+    "previewBtns": 4,
+    "previewOpen": {
+      "dialog": true,
+      "text": true
+    },
+    "rail": "间客权证 | EVREGHEN · OPS |  | 总览 |  | 工作台 |  | 业务 |  | 按揭订单 | 销售报单 | 我的订单 |  | 基础数据 |  | 合作银行 | 信贷员名册 |  | 商户门店 |  | 门店名册 | 经纪人名册 |  | 财务与绩效 |  | 财务订单 | 回款导入 | 绩效佣金 |  | 系统管理 |  | 用户管理 | 角色权限 | 操作日志 | 业务 | / | 按揭订单 | ADMIN | ⌘K | 陈 | 返回订单详情 |  | DISBURSEMENT · 登记放款 |  | 登记放款 | 待业务确认 | 待登记放款 | JK2026121012 |  | 验证客户乙 · 实际审批 300 万 · 放款条件 收件收据放款 · 跟单 陈知行 |  | 查看订单详情 | 1 |  | 报单 |  | 预约已提交 |  | 2 |  | 派单",
+    "cleanup": []
+  },
+  "dark": {
+    "cardBg": "rgb(74, 66, 58)",
+    "groupHeaderBg": "rgb(69, 60, 53)",
+    "tagBg": "rgb(74, 66, 58)",
+    "tileBg": "rgb(74, 66, 58)",
+    "headingColor": "rgb(250, 250, 249)",
+    "hintColor": "rgb(185, 179, 172)",
+    "cardBorder": "rgba(250, 250, 249, 0.12)"
+  },
+  "AC-16": {
+    "dispatch": {
+      "status": 409,
+      "body": {
+        "code": 40930,
+        "message": "当前订单阶段不能维护过户资料",
+        "request_id": "req_b25b35a66ae4452a8a40e6407770e904"
+      }
+    },
+    "sign": {
+      "status": 409,
+      "body": {
+        "code": 40930,
+        "message": "当前订单阶段不能维护过户资料",
+        "request_id": "req_5f3a596289bc46aeba9fa0d990c626ed"
+      }
+    },
+    "cancelledPage": {
+      "hasCard": false,
+      "text": "间客权证\nEVREGHEN · OPS\n\n总览\n\n工作台\n\n业务\n\n按揭订单\n销售报单\n我的订单\n\n基础数据\n\n合作银行\n信贷员名册\n\n商户门店\n\n门店名册\n经纪人名册\n\n财务与绩效\n\n财务订单\n回款导入\n绩效佣金\n\n系统管理\n\n用户管理\n角色权限\n操作日志\n业务\n/\n按揭订单\nADMIN\n⌘K\n陈\n\n尚无审批通过记录"
+    }
+  },
+  "AC-15": {
+    "page": {
+      "hasCard": false,
+      "text": "间客权证\nEVREGHEN · OPS\n\n总览\n\n工作台\n\n业务\n\n按揭订单\n我的订单\n\n商户门店\n\n门店名册\n经纪人名册\n\n财务与绩效\n\n财务订单\n回款导入\n绩效佣金\n业务\n/\n按揭订单\n⌘K\n周\n无访问权限\n\n当前账号无权访问该页面，请联系系统管理员调整角色与权限。"
+    },
+    "put": {
+      "status": 403,
+      "body": {
+        "code": 40301,
+        "message": "无访问权限",
+        "request_id": "req_6d906751f86e480fbb853ed1a6d1dc11"
+      }
+    }
+  }
+}

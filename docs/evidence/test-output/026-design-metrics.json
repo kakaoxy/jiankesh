@@ -1,0 +1,554 @@
+{
+  "card": {
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bottom": 0
+    },
+    "borderRadius": "10px",
+    "borderColor": "rgb(227, 224, 221)",
+    "borderWidth": "1px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "padding": "0px"
+  },
+  "header": {
+    "text": " |                  |                 过户资料维护 |                 选填 |                 已维护 {{ maintDone }}/3 · 独立保存 |               ",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bottom": 0
+    },
+    "title": {
+      "fontSize": "12px",
+      "fontWeight": "650",
+      "color": "rgb(66, 61, 56)",
+      "gap": "8px"
+    }
+  },
+  "tag": {
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bottom": 0
+    },
+    "fontSize": "9px",
+    "fontWeight": "550",
+    "height": "18px",
+    "borderRadius": "999px",
+    "backgroundColor": "rgb(250, 248, 246)",
+    "color": "rgb(121, 112, 103)",
+    "borderColor": "rgb(227, 224, 221)",
+    "padding": "0px 7px"
+  },
+  "count": {
+    "text": "已维护 {{ maintDone }}/3 · 独立保存",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bottom": 0
+    },
+    "fontSize": "9.5px",
+    "fontWeight": "500",
+    "color": "rgb(121, 112, 103)"
+  },
+  "hint": {
+    "text": "过户、新产证、撤押信息均为选填维护项：不填写不影响放款登记、订单流转与归档，放款登记后仍可继续补充。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。",
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0,
+      "bottom": 0
+    },
+    "fontSize": "9.5px",
+    "lineHeight": "14.725px",
+    "color": "rgb(121, 112, 103)"
+  },
+  "groups": [
+    {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "title": "过户信息",
+      "sub": "过户日期与收件收据",
+      "pill": {
+        "text": "{{ g1Text }}",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "9px",
+        "fontWeight": "600",
+        "height": "20px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(66, 61, 56)",
+        "borderRadius": "999px",
+        "padding": "0px 7px"
+      },
+      "save": {
+        "text": "保存",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "9.5px",
+        "fontWeight": "550",
+        "height": "26px",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "borderColor": "rgb(227, 224, 221)",
+        "borderRadius": "7px",
+        "padding": "0px 9px",
+        "color": "rgb(66, 61, 56)"
+      },
+      "label": {
+        "text": "过户日期",
+        "fontSize": "10px",
+        "fontWeight": "550",
+        "color": "rgb(95, 88, 81)"
+      },
+      "input": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "11px",
+        "height": "36px",
+        "borderRadius": "7px",
+        "borderColor": "rgb(217, 211, 204)",
+        "padding": "0px 10px",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "filesRect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "filesGrid": "minmax(0px, 1fr)",
+      "bodyGrid": "196px minmax(0px, 1fr)",
+      "bodyPadding": "10px 12px",
+      "bodyAlign": "stretch",
+      "tiles": [
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile on",
+          "text": "|                          |                          收件收据.jpg860 KB · 12-05 18:12 上传|                          ×|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(227, 224, 221)",
+          "borderStyle": "solid",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile",
+          "text": "|                          |                          收件收据点击上传|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(217, 211, 204)",
+          "borderStyle": "dashed",
+          "backgroundColor": "rgb(251, 249, 247)",
+          "padding": "7px 9px"
+        }
+      ],
+      "meta": {
+        "text": "{{ m1Text }}",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "8.5px",
+        "color": "rgb(121, 112, 103)"
+      }
+    },
+    {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "title": "新产证信息",
+      "sub": "出产证日期与产证材料",
+      "pill": {
+        "text": "{{ g2Text }}",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "9px",
+        "fontWeight": "600",
+        "height": "20px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(66, 61, 56)",
+        "borderRadius": "999px",
+        "padding": "0px 7px"
+      },
+      "save": {
+        "text": "保存",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "9.5px",
+        "fontWeight": "550",
+        "height": "26px",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "borderColor": "rgb(227, 224, 221)",
+        "borderRadius": "7px",
+        "padding": "0px 9px",
+        "color": "rgb(66, 61, 56)"
+      },
+      "label": {
+        "text": "出产证日期",
+        "fontSize": "10px",
+        "fontWeight": "550",
+        "color": "rgb(95, 88, 81)"
+      },
+      "input": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "11px",
+        "height": "36px",
+        "borderRadius": "7px",
+        "borderColor": "rgb(217, 211, 204)",
+        "padding": "0px 10px",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "filesRect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "filesGrid": "repeat(3, minmax(0px, 1fr))",
+      "bodyGrid": "196px minmax(0px, 1fr)",
+      "bodyPadding": "10px 12px",
+      "bodyAlign": "stretch",
+      "tiles": [
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile on",
+          "text": "|                          |                          不动产权证.jpg2.1 MB|                          ×|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(227, 224, 221)",
+          "borderStyle": "solid",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile",
+          "text": "|                          |                          产证点击上传|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(217, 211, 204)",
+          "borderStyle": "dashed",
+          "backgroundColor": "rgb(251, 249, 247)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile on",
+          "text": "|                          |                          产调.pdf480 KB|                          ×|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(227, 224, 221)",
+          "borderStyle": "solid",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile",
+          "text": "|                          |                          产调点击上传|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(217, 211, 204)",
+          "borderStyle": "dashed",
+          "backgroundColor": "rgb(251, 249, 247)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile on",
+          "text": "|                          |                          抵押证.pdf320 KB|                          ×|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(227, 224, 221)",
+          "borderStyle": "solid",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile",
+          "text": "|                          |                          抵押证点击上传|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(217, 211, 204)",
+          "borderStyle": "dashed",
+          "backgroundColor": "rgb(251, 249, 247)",
+          "padding": "7px 9px"
+        }
+      ],
+      "meta": {
+        "text": "{{ m2Text }}",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "8.5px",
+        "color": "rgb(121, 112, 103)"
+      }
+    },
+    {
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "headerRect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "title": "撤押信息",
+      "sub": "撤押日期与产调",
+      "pill": {
+        "text": "{{ g3Text }}",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "9px",
+        "fontWeight": "600",
+        "height": "20px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "color": "rgb(66, 61, 56)",
+        "borderRadius": "999px",
+        "padding": "0px 7px"
+      },
+      "save": {
+        "text": "保存",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "9.5px",
+        "fontWeight": "550",
+        "height": "26px",
+        "backgroundColor": "rgb(255, 255, 255)",
+        "borderColor": "rgb(227, 224, 221)",
+        "borderRadius": "7px",
+        "padding": "0px 9px",
+        "color": "rgb(66, 61, 56)"
+      },
+      "label": {
+        "text": "撤押日期",
+        "fontSize": "10px",
+        "fontWeight": "550",
+        "color": "rgb(95, 88, 81)"
+      },
+      "input": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "11px",
+        "height": "36px",
+        "borderRadius": "7px",
+        "borderColor": "rgb(217, 211, 204)",
+        "padding": "0px 10px",
+        "backgroundColor": "rgb(255, 255, 255)"
+      },
+      "filesRect": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0,
+        "bottom": 0
+      },
+      "filesGrid": "minmax(0px, 1fr)",
+      "bodyGrid": "196px minmax(0px, 1fr)",
+      "bodyPadding": "10px 12px",
+      "bodyAlign": "stretch",
+      "tiles": [
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile on",
+          "text": "|                          |                          产调.pdf510 KB|                          ×|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(227, 224, 221)",
+          "borderStyle": "solid",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "padding": "7px 9px"
+        },
+        {
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "bottom": 0
+          },
+          "cls": "tile",
+          "text": "|                          |                          产调点击上传|                        ",
+          "fontSize": "12px",
+          "minHeight": "52px",
+          "borderRadius": "8px",
+          "borderColor": "rgb(217, 211, 204)",
+          "borderStyle": "dashed",
+          "backgroundColor": "rgb(251, 249, 247)",
+          "padding": "7px 9px"
+        }
+      ],
+      "meta": {
+        "text": "{{ m3Text }}",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "bottom": 0
+        },
+        "fontSize": "8.5px",
+        "color": "rgb(121, 112, 103)"
+      }
+    }
+  ]
+}

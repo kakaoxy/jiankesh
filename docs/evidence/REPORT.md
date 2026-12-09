@@ -100,7 +100,7 @@
 | 验收 UI | `playwright test -c playwright.config.ts ui/core.spec.ts ui/responsive.spec.ts` | 32 passed | `test-output/core-responsive-final.txt` |
 | 变更 UI | 先 seed --reset，再 `ui/mutations.spec.ts` | 5 passed | `test-output/mutations-final.txt` |
 | 响应式 | `ui/responsive.spec.ts` | 13 passed | `screenshots/*-{1920,1024,390}.png` |
-| API | `backend/.venv/bin/python acceptance/api_check.py` | 23/23，ALL PASS | `test-output/api-check-full.txt` |
+| API | `backend/.venv/bin/python docs/evidence/api_check.py` | 23/23，ALL PASS | `test-output/api-check-full.txt` |
 | 只读 API | A1–A4 脚本 | ⚠️ 未取得有效产物（运行报 AttributeError） | `test-output/api-readonly.txt` |
 | D2/D3 | 逐行核对脚本 | 0 差异 | `test-output/d2-rows.txt` |
 
@@ -122,8 +122,8 @@
 cd backend && .venv/bin/python scripts/seed_bank_demo.py --reset
 
 # 2) 临时恢复依赖解析（验收目录不提交 node_modules）
-ln -s ../frontend/node_modules acceptance/node_modules
-ln -s ../../frontend/node_modules acceptance/ui/node_modules
+ln -s ../frontend/node_modules docs/evidence/node_modules
+ln -s ../../frontend/node_modules docs/evidence/ui/node_modules
 
 # 3) 逐套执行
 cd acceptance && ../frontend/node_modules/.bin/playwright test -c playwright.config.ts ui/core.spec.ts
@@ -131,7 +131,7 @@ cd acceptance && ../frontend/node_modules/.bin/playwright test -c playwright.con
 cd ../backend && .venv/bin/python scripts/seed_bank_demo.py --reset
 cd ../acceptance && ../frontend/node_modules/.bin/playwright test -c playwright.config.ts ui/mutations.spec.ts
 cd ../backend && .venv/bin/python scripts/seed_bank_demo.py --reset
-cd .. && backend/.venv/bin/python acceptance/api_check.py
+cd .. && backend/.venv/bin/python docs/evidence/api_check.py
 ```
 
 ## 建议后续
@@ -152,7 +152,7 @@ cd .. && backend/.venv/bin/python acceptance/api_check.py
 
 - 触发：用户要求用 Computer Use 对 `http://localhost:3000/banks` 银行模块逐项操作，覆盖新增银行/新增机构/更新政策等，确认功能正常。
 - 方式：有头 Chrome（Playwright 驱动真实浏览器，1440×900）逐项点击、填写、提交、刷新，并在 390px 复验；不是 mock 或只调接口。
-- 代码：`fc7b006`（工作区新增 `acceptance/ui/full-functional.spec.ts`，未提交）。
+- 代码：`fc7b006`（工作区新增 `docs/evidence/ui/full-functional.spec.ts`，未提交）。
 - 结论：**通过**。主流程、校验、权限、落库与页面联动均正常，本轮未发现产品功能缺陷。
 
 ### 本轮结果

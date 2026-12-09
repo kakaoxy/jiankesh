@@ -1,0 +1,1328 @@
+{
+  "AC-01": {
+    "cardText": "过户资料维护\n选填\n已维护 0/3 · 独立保存\n\n过户、新产证、撤押信息均为选填维护项：不填写不影响放款登记、订单流转与归档，放款登记后仍可继续补充。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。\n\n过户信息\n\n过户日期与收件收据\n\n未维护\n保存\n过户日期\n收件收据\n点击上传\n\n尚未维护\n\n新产证信息\n\n出产证日期与产证材料\n\n未维护\n保存\n出产证日期\n产证\n点击上传\n产调\n点击上传\n抵押证\n点击上传\n\n尚未维护\n\n撤押信息\n\n撤押日期与产调\n\n未维护\n保存\n撤押日期\n产调\n点击上传\n\n尚未维护",
+    "title": "过户资料维护",
+    "iconPresent": true,
+    "tag": {
+      "text": "选填",
+      "h": 18
+    },
+    "count": "已维护 0/3 · 独立保存",
+    "afterSubmitButton": true,
+    "rail": {
+      "items": []
+    }
+  },
+  "AC-02": {
+    "unique": [
+      "过户资料维护",
+      "选填",
+      "已维护 0/3 · 独立保存",
+      "过户、新产证、撤押信息均为选填维护项：不填写不影响放款登记、订单流转与归档，放款登记后仍可继续补充。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。",
+      "过户信息",
+      "过户日期与收件收据",
+      "未维护",
+      "保存",
+      "过户日期",
+      "收件收据点击上传",
+      "收件收据",
+      "点击上传",
+      "尚未维护",
+      "新产证信息",
+      "出产证日期与产证材料",
+      "出产证日期",
+      "产证点击上传",
+      "产证",
+      "产调点击上传",
+      "产调",
+      "抵押证点击上传",
+      "抵押证",
+      "撤押信息",
+      "撤押日期与产调",
+      "撤押日期"
+    ]
+  },
+  "AC-03": {
+    "countText": "已维护 0/3 · 独立保存",
+    "groups": [
+      {
+        "name": "过户信息",
+        "pill": "未维护",
+        "pillBg": "rgb(244, 242, 240)",
+        "saveText": "保存",
+        "saveAria": "保存过户信息",
+        "saveDisabled": false,
+        "dateValue": "",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "收件收据|点击上传"
+        ],
+        "fileNames": [],
+        "removeArias": [],
+        "meta": "尚未维护",
+        "metaColor": "rgb(121, 112, 103)"
+      },
+      {
+        "name": "新产证信息",
+        "pill": "未维护",
+        "pillBg": "rgb(244, 242, 240)",
+        "saveText": "保存",
+        "saveAria": "保存新产证信息",
+        "saveDisabled": false,
+        "dateValue": "",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "产证|点击上传",
+          "产调|点击上传",
+          "抵押证|点击上传"
+        ],
+        "fileNames": [],
+        "removeArias": [],
+        "meta": "尚未维护",
+        "metaColor": "rgb(121, 112, 103)"
+      },
+      {
+        "name": "撤押信息",
+        "pill": "未维护",
+        "pillBg": "rgb(244, 242, 240)",
+        "saveText": "保存",
+        "saveAria": "保存撤押信息",
+        "saveDisabled": false,
+        "dateValue": "",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "产调|点击上传"
+        ],
+        "fileNames": [],
+        "removeArias": [],
+        "meta": "尚未维护",
+        "metaColor": "rgb(121, 112, 103)"
+      }
+    ]
+  },
+  "evidence": [
+    "after-AC-01-04-empty-card.png",
+    "after-AC-06-receipt-uploaded.png",
+    "after-AC-07-saved.png",
+    "after-AC-09-dirty-saved.png",
+    "after-AC-10-refresh-persist.png",
+    "after-AC-11-three-uploaded.png",
+    "after-AC-11-after-removes.png",
+    "after-AC-14-removed.png",
+    "after-AC-25-preview-dialog.png",
+    "after-AC-24-responsive-390.png",
+    "after-AC-24-responsive-375.png",
+    "after-AC-24-responsive-768.png",
+    "after-AC-25-focus.png",
+    "after-dark-1440-card.png"
+  ],
+  "AC-06": {
+    "upload": {
+      "status": 201,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments"
+    },
+    "toast": "收件收据已上传 |  | receipt-1mb.jpg · 过户信息",
+    "state": {
+      "countText": "已维护 0/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    }
+  },
+  "AC-07": {
+    "save": {
+      "status": 200,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/transfer-maintenance/transfer"
+    },
+    "toast": "过户信息已保存 |  | 日期已更新，不影响订单流转与归档。",
+    "state": {
+      "countText": "已维护 1/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-05",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    }
+  },
+  "AC-08": {
+    "before": {
+      "countText": "已维护 1/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-05",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    },
+    "uploadCert": {
+      "status": 201,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments"
+    },
+    "afterUpload": {
+      "countText": "已维护 1/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-05",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "mortgage.pdf|193 B · 12-09 00:59 上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [
+            "mortgage.pdf",
+            "193 B · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除产调"
+          ],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    },
+    "isolation": {
+      "group1Unchanged": true,
+      "group3Unchanged": true
+    }
+  },
+  "AC-09": {
+    "dirty": {
+      "countText": "已维护 1/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "有未保存修改",
+          "metaColor": "rgb(161, 92, 0)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "mortgage.pdf|193 B · 12-09 00:59 上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [
+            "mortgage.pdf",
+            "193 B · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除产调"
+          ],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    },
+    "saveRestore": {
+      "status": 200,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/transfer-maintenance/transfer"
+    },
+    "toast": "过户信息已保存 |  | 日期已更新，不影响订单流转与归档。",
+    "restored": {
+      "countText": "已维护 1/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "mortgage.pdf|193 B · 12-09 00:59 上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [
+            "mortgage.pdf",
+            "193 B · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除产调"
+          ],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    }
+  },
+  "AC-10": {
+    "countText": "已维护 1/3 · 独立保存",
+    "groups": [
+      {
+        "name": "过户信息",
+        "pill": "已维护",
+        "pillBg": "rgb(231, 248, 236)",
+        "saveText": "保存",
+        "saveAria": "保存过户信息",
+        "saveDisabled": false,
+        "dateValue": "2026-12-06",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+        ],
+        "fileNames": [
+          "receipt-1mb.jpg",
+          "1.6 MB · 12-09 00:58 上传"
+        ],
+        "removeArias": [
+          "移除收件收据"
+        ],
+        "meta": "最近维护 陈知行 · 12-09 00:59",
+        "metaColor": "rgb(121, 112, 103)"
+      },
+      {
+        "name": "新产证信息",
+        "pill": "待补齐",
+        "pillBg": "rgb(253, 243, 223)",
+        "saveText": "保存",
+        "saveAria": "保存新产证信息",
+        "saveDisabled": false,
+        "dateValue": "",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "产证|点击上传",
+          "mortgage.pdf|193 B · 12-09 00:59 上传",
+          "抵押证|点击上传"
+        ],
+        "fileNames": [
+          "mortgage.pdf",
+          "193 B · 12-09 00:59 上传"
+        ],
+        "removeArias": [
+          "移除产调"
+        ],
+        "meta": "尚未维护",
+        "metaColor": "rgb(121, 112, 103)"
+      },
+      {
+        "name": "撤押信息",
+        "pill": "未维护",
+        "pillBg": "rgb(244, 242, 240)",
+        "saveText": "保存",
+        "saveAria": "保存撤押信息",
+        "saveDisabled": false,
+        "dateValue": "",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "产调|点击上传"
+        ],
+        "fileNames": [],
+        "removeArias": [],
+        "meta": "尚未维护",
+        "metaColor": "rgb(121, 112, 103)"
+      }
+    ]
+  },
+  "AC-11": {
+    "steps": [
+      {
+        "label": "产证",
+        "upload": {
+          "status": 201,
+          "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments"
+        },
+        "toast": "产证已上传 |  | survey-small.jpg · 新产证信息",
+        "state": {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "survey-small.jpg|213 KB · 12-09 00:59 上传",
+            "mortgage.pdf|193 B · 12-09 00:59 上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [
+            "survey-small.jpg",
+            "213 KB · 12-09 00:59 上传",
+            "mortgage.pdf",
+            "193 B · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除产证",
+            "移除产调"
+          ],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      },
+      {
+        "label": "抵押证",
+        "upload": {
+          "status": 201,
+          "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments"
+        },
+        "toast": "抵押证已上传 |  | mortgage.pdf · 新产证信息",
+        "state": {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "survey-small.jpg|213 KB · 12-09 00:59 上传",
+            "mortgage.pdf|193 B · 12-09 00:59 上传",
+            "mortgage.pdf|193 B · 12-09 00:59 上传"
+          ],
+          "fileNames": [
+            "survey-small.jpg",
+            "213 KB · 12-09 00:59 上传",
+            "mortgage.pdf",
+            "193 B · 12-09 00:59 上传",
+            "mortgage.pdf",
+            "193 B · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除产证",
+            "移除产调",
+            "移除抵押证"
+          ],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      }
+    ],
+    "saveCert": {
+      "status": 200,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/transfer-maintenance/certificate"
+    },
+    "afterDate": {
+      "name": "新产证信息",
+      "pill": "已维护",
+      "pillBg": "rgb(231, 248, 236)",
+      "saveText": "保存",
+      "saveAria": "保存新产证信息",
+      "saveDisabled": false,
+      "dateValue": "2026-12-06",
+      "dateVisible": true,
+      "dateDisabled": false,
+      "tiles": [
+        "survey-small.jpg|213 KB · 12-09 00:59 上传",
+        "mortgage.pdf|193 B · 12-09 00:59 上传",
+        "mortgage.pdf|193 B · 12-09 00:59 上传"
+      ],
+      "fileNames": [
+        "survey-small.jpg",
+        "213 KB · 12-09 00:59 上传",
+        "mortgage.pdf",
+        "193 B · 12-09 00:59 上传",
+        "mortgage.pdf",
+        "193 B · 12-09 00:59 上传"
+      ],
+      "removeArias": [
+        "移除产证",
+        "移除产调",
+        "移除抵押证"
+      ],
+      "meta": "最近维护 陈知行 · 12-09 00:59",
+      "metaColor": "rgb(121, 112, 103)"
+    },
+    "removeFirst": {
+      "res": {
+        "status": 204,
+        "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments/57"
+      },
+      "toast": "产调已移除 |  | mortgage.pdf",
+      "state": {
+        "name": "新产证信息",
+        "pill": "已维护",
+        "pillBg": "rgb(231, 248, 236)",
+        "saveText": "保存",
+        "saveAria": "保存新产证信息",
+        "saveDisabled": false,
+        "dateValue": "2026-12-06",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "survey-small.jpg|213 KB · 12-09 00:59 上传",
+          "产调|点击上传",
+          "mortgage.pdf|193 B · 12-09 00:59 上传"
+        ],
+        "fileNames": [
+          "survey-small.jpg",
+          "213 KB · 12-09 00:59 上传",
+          "mortgage.pdf",
+          "193 B · 12-09 00:59 上传"
+        ],
+        "removeArias": [
+          "移除产证",
+          "移除抵押证"
+        ],
+        "meta": "最近维护 陈知行 · 12-09 00:59",
+        "metaColor": "rgb(121, 112, 103)"
+      }
+    },
+    "removeSecond": {
+      "res": {
+        "status": 204,
+        "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments/59"
+      },
+      "toast": "抵押证已移除 |  | mortgage.pdf",
+      "state": {
+        "name": "新产证信息",
+        "pill": "已维护",
+        "pillBg": "rgb(231, 248, 236)",
+        "saveText": "保存",
+        "saveAria": "保存新产证信息",
+        "saveDisabled": false,
+        "dateValue": "2026-12-06",
+        "dateVisible": true,
+        "dateDisabled": false,
+        "tiles": [
+          "survey-small.jpg|213 KB · 12-09 00:59 上传",
+          "产调|点击上传",
+          "抵押证|点击上传"
+        ],
+        "fileNames": [
+          "survey-small.jpg",
+          "213 KB · 12-09 00:59 上传"
+        ],
+        "removeArias": [
+          "移除产证"
+        ],
+        "meta": "最近维护 陈知行 · 12-09 00:59",
+        "metaColor": "rgb(121, 112, 103)"
+      }
+    },
+    "removeLast": {
+      "res": {
+        "status": 204,
+        "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments/58"
+      },
+      "toast": "产证已移除 |  | survey-small.jpg",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:58 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:58 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    }
+  },
+  "AC-14": {
+    "res": {
+      "status": 204,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments/56"
+    },
+    "toast": "收件收据已移除 |  | receipt-1mb.jpg",
+    "state": {
+      "countText": "已维护 0/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "收件收据|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    },
+    "railCount": {
+      "before": "1",
+      "after": "0"
+    },
+    "url": "http://127.0.0.1:3200/orders/113/disbursement"
+  },
+  "AC-12-setup": {
+    "status": 201,
+    "url": "http://127.0.0.1:3200/api/v1/orders/113/attachments"
+  },
+  "AC-09b": {
+    "cleared": {
+      "countText": "已维护 0/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:59 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "有未保存修改",
+          "metaColor": "rgb(161, 92, 0)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    },
+    "restoredDraft": {
+      "countText": "已维护 1/3 · 独立保存",
+      "groups": [
+        {
+          "name": "过户信息",
+          "pill": "已维护",
+          "pillBg": "rgb(231, 248, 236)",
+          "saveText": "保存",
+          "saveAria": "保存过户信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "receipt-1mb.jpg|1.6 MB · 12-09 00:59 上传"
+          ],
+          "fileNames": [
+            "receipt-1mb.jpg",
+            "1.6 MB · 12-09 00:59 上传"
+          ],
+          "removeArias": [
+            "移除收件收据"
+          ],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "新产证信息",
+          "pill": "待补齐",
+          "pillBg": "rgb(253, 243, 223)",
+          "saveText": "保存",
+          "saveAria": "保存新产证信息",
+          "saveDisabled": false,
+          "dateValue": "2026-12-06",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产证|点击上传",
+            "产调|点击上传",
+            "抵押证|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "最近维护 陈知行 · 12-09 00:59",
+          "metaColor": "rgb(121, 112, 103)"
+        },
+        {
+          "name": "撤押信息",
+          "pill": "未维护",
+          "pillBg": "rgb(244, 242, 240)",
+          "saveText": "保存",
+          "saveAria": "保存撤押信息",
+          "saveDisabled": false,
+          "dateValue": "",
+          "dateVisible": true,
+          "dateDisabled": false,
+          "tiles": [
+            "产调|点击上传"
+          ],
+          "fileNames": [],
+          "removeArias": [],
+          "meta": "尚未维护",
+          "metaColor": "rgb(121, 112, 103)"
+        }
+      ]
+    },
+    "save": {
+      "status": 200,
+      "url": "http://127.0.0.1:3200/api/v1/orders/113/transfer-maintenance/transfer"
+    },
+    "toast": "过户信息已保存 |  | 日期已更新，不影响订单流转与归档。"
+  },
+  "AC-25b": {
+    "focusOutline": {
+      "aria": "预览收件收据",
+      "outlineStyle": "none",
+      "outlineWidth": "3px",
+      "outlineColor": "oklab(0.449293 0.160896 0.0900491 / 0.5)"
+    },
+    "previewOpen": {
+      "dialog": true,
+      "text": true
+    },
+    "saveFocus": {
+      "aria": "保存新产证信息",
+      "outlineStyle": "solid",
+      "outlineWidth": "2px"
+    },
+    "keyboardSave": {
+      "status": 200
+    }
+  },
+  "AC-24": {
+    "375": {
+      "scrollWidth": 375,
+      "clientWidth": 375,
+      "bodyGrid": "271px",
+      "tileWidths": [
+        271,
+        271,
+        271
+      ],
+      "tileTops": [
+        1194,
+        1254,
+        1314
+      ],
+      "dateTop": 1146,
+      "dateBottom": 1182,
+      "filesTop": 1194
+    },
+    "390": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "bodyGrid": "286px",
+      "tileWidths": [
+        286,
+        286,
+        286
+      ],
+      "tileTops": [
+        1194,
+        1254,
+        1314
+      ],
+      "dateTop": 1146,
+      "dateBottom": 1182,
+      "filesTop": 1194
+    },
+    "768": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "bodyGrid": "196px 456px",
+      "tileWidths": [
+        147,
+        147,
+        147
+      ],
+      "tileTops": [
+        939,
+        939,
+        939
+      ],
+      "dateTop": 958,
+      "dateBottom": 994,
+      "filesTop": 939
+    }
+  },
+  "AC-25": {
+    "btns": [
+      {
+        "aria": "保存过户信息",
+        "text": "保存",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "预览收件收据",
+        "text": "receipt-1mb.jpg1.6 MB · 12-09 00:59 上传",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "移除收件收据",
+        "text": "",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "保存新产证信息",
+        "text": "保存",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "上传产证",
+        "text": "产证点击上传",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "上传产调",
+        "text": "产调点击上传",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "上传抵押证",
+        "text": "抵押证点击上传",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "保存撤押信息",
+        "text": "保存",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      },
+      {
+        "aria": "上传撤押产调",
+        "text": "产调点击上传",
+        "tabIndex": 0,
+        "disabled": false,
+        "focusOutline": "none"
+      }
+    ],
+    "focusSeq": [
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-certificate-date"
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-certificate-date"
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-certificate-date"
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-certificate-date"
+      },
+      {
+        "tag": "BUTTON",
+        "aria": "上传产证",
+        "text": "产证点击上传",
+        "id": ""
+      },
+      {
+        "tag": "BUTTON",
+        "aria": "上传产调",
+        "text": "产调点击上传",
+        "id": ""
+      },
+      {
+        "tag": "BUTTON",
+        "aria": "上传抵押证",
+        "text": "抵押证点击上传",
+        "id": ""
+      },
+      {
+        "tag": "BUTTON",
+        "aria": "保存撤押信息",
+        "text": "保存",
+        "id": ""
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-release-date"
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-release-date"
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-release-date"
+      },
+      {
+        "tag": "INPUT",
+        "aria": null,
+        "text": "",
+        "id": "_r_0_-release-date"
+      }
+    ]
+  },
+  "dark": {
+    "styles": {
+      "cardBg": "rgb(74, 66, 58)",
+      "groupHeaderBg": "rgb(253, 251, 249)",
+      "tileBg": "rgb(74, 66, 58)",
+      "hintColor": "rgb(185, 179, 172)"
+    }
+  },
+  "consoleErrors": []
+}

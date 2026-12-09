@@ -46,8 +46,6 @@ logs/
 tmp/
 
 # 测试证据：截图/录屏/trace 只留本地 tmp/，仓库只提交文本证据
-acceptance/screenshots/
-acceptance/recordings/
 **/evidence/**/*.png
 **/evidence/**/*.jpg
 **/evidence/**/*.jpeg
@@ -75,3 +73,7 @@ docker-compose.override.yml
 
 # 本地订单附件（开发环境运行时数据）
 backend/var/
+
+# Open Artifacts 设计画布本地运行文件（不随画布入库）
+/designs/*/.artifact.json
+/designs/*/_agent/

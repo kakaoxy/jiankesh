@@ -1,0 +1,20 @@
+# 验收证据与报告（docs/evidence）
+
+所有验收报告、问题清单、命令行证据统一存放于此；项目根目录不再保留 `acceptance/`。
+截图/录屏属于运行时产物，仍放 `tmp/acceptance-screenshots/`、`tmp/acceptance-recordings/`（不入库）。
+
+## 目录约定
+
+- `REPORT-<日期>-<模块>.md`：验收报告（结论、AC 结果表、证据索引、修复记录、阻塞项）。
+- `findings-<日期>-<模块>.md`：问题清单（缺陷、严重级、修复与复验记录）。
+- `test-output/`：命令输出与结构化结果（pytest/ruff/tsc/lint、curl/psql、Playwright JSON 等）。
+- `ui/`：本仓库历史验收用 Playwright 用例（只读归档）。
+- `api_check.py`、`playwright.config.ts`：历史验收脚本/配置（只读归档）。
+
+## 现有报告
+
+- [REPORT.md](REPORT.md)：合作银行模块（2026-12-05 迭代，历史归档）
+- [REPORT-20261205-bank-policy-tiers.md](REPORT-20261205-bank-policy-tiers.md)：银行返点档位
+- [REPORT-20261205-mortgage-order-e2e.md](REPORT-20261205-mortgage-order-e2e.md)：按揭订单 E2E
+- [REPORT-20261209-026-transfer-maintenance.md](REPORT-20261209-026-transfer-maintenance.md)：放款过户资料维护（026）
+- [findings-026-transfer-maintenance.md](findings-026-transfer-maintenance.md)：026 问题清单

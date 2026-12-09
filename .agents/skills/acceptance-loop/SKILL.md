@@ -42,15 +42,15 @@ whenToUse: 用户说“验收一下这个功能”“按文档跑一遍给我看
 ### 1.1 后台启动
 
 ```bash
-mkdir -p acceptance
-# 后台启动全部（db + backend + frontend），日志落到 acceptance/
-nohup ./dev-start.sh up > acceptance/dev-start.log 2>&1 &
+mkdir -p tmp docs/evidence
+# 后台启动全部（db + backend + frontend），日志落到 tmp/acceptance-dev-start.log
+nohup ./dev-start.sh up > tmp/acceptance-dev-start.log 2>&1 &
 DEVPID=$!
-echo "$DEVPID" > acceptance/dev-start.pid
+echo "$DEVPID" > tmp/acceptance-dev-start.pid
 echo "dev-start PID: $DEVPID"
 ```
 
-端口默认 `BACKEND_PORT=8000`、`FRONTEND_PORT=3000`；如果项目 `.env` 或环境变量改过，以 `acceptance/dev-start.log` 里打印的 `启动后端: http://127.0.0.1:<port>` / `启动前端: http://127.0.0.1:<port>` 为准，别硬编码。
+端口默认 `BACKEND_PORT=8000`、`FRONTEND_PORT=3000`；如果项目 `.env` 或环境变量改过，以 `tmp/acceptance-dev-start.log` 里打印的 `启动后端: http://127.0.0.1:<port>` / `启动前端: http://127.0.0.1:<port>` 为准，别硬编码。
 
 ### 1.2 轮询就绪（最多 90s）
 
@@ -68,17 +68,17 @@ for i in $(seq 1 45); do
   sleep 2
 done
 if [ "$ready" != "1" ]; then
-  echo "❌ 环境 90s 内未就绪，查看 acceptance/dev-start.log 末尾："
-  tail -60 acceptance/dev-start.log
+  echo "❌ 环境 90s 内未就绪，查看 tmp/acceptance-dev-start.log 末尾："
+  tail -60 tmp/acceptance-dev-start.log
   exit 1
 fi
 ```
 
-从 `acceptance/dev-start.log` 中提取 `✅ PostgreSQL 已就绪: postgresql+psycopg://...@127.0.0.1:<port>/...` 这一行，记录 `POSTGRES_PORT`，后面用 `psql` 校验落表时会用到。
+从 `tmp/acceptance-dev-start.log` 中提取 `✅ PostgreSQL 已就绪: postgresql+psycopg://...@127.0.0.1:<port>/...` 这一行，记录 `POSTGRES_PORT`，后面用 `psql` 校验落表时会用到。
 
 ### 1.3 启动失败时的排查顺序
 
-1. `tail -80 acceptance/dev-start.log`：脚本对端口占用、Docker 未启动、pnpm/uv 缺失都打印了明确 `❌` 提示，先按提示处理。
+1. `tail -80 tmp/acceptance-dev-start.log`：脚本对端口占用、Docker 未启动、pnpm/uv 缺失都打印了明确 `❌` 提示，先按提示处理。
 2. `./dev-start.sh status`：确认容器和端口占用。
 3. `./dev-start.sh logs`：数据库日志；如果只是容器在但迁移失败，日志里会有 alembic 报错。
 4. **不要反复重试同一个命令**，也不要绕过脚本改成手动 `uvicorn` / `next dev`。如果脚本本身有 bug，记录到 findings，按“范围外问题”处理，不擅自改脚本。
@@ -89,8 +89,8 @@ fi
 
 ```bash
 # 1) 杀掉 dev-start.sh 主进程，触发其 trap 清理前后端子进程
-if [ -f acceptance/dev-start.pid ]; then
-  kill "$(cat acceptance/dev-start.pid)" 2>/dev/null || true
+if [ -f tmp/acceptance-dev-start.pid ]; then
+  kill "$(cat tmp/acceptance-dev-start.pid)" 2>/dev/null || true
   sleep 3
 fi
 # 2) 校验 8000/3000 端口确实释放
@@ -108,7 +108,7 @@ done
 
 - 对照文档列出接口验收项：方法、路径、鉴权、请求体、状态码、响应关键字段。
 - 先跑项目自带测试，再用 `curl` 或 `httpx` 对文档中的关键路径做**真实调用**（`curl` 同样加 `--noproxy '*'`）。
-- 数据库相关功能必须验证写入和读取：从 `acceptance/dev-start.log` 里拿到 `POSTGRES_PORT`，用 `psql` 或测试接口确认数据落表，不要只看 HTTP 200。
+- 数据库相关功能必须验证写入和读取：从 `tmp/acceptance-dev-start.log` 里拿到 `POSTGRES_PORT`，用 `psql` 或测试接口确认数据落表，不要只看 HTTP 200。
 
 ```bash
 # 本机直跑的后端（dev-start.sh 方式），在后端 venv 里跑
@@ -167,11 +167,11 @@ wechatide -c CodeBuddy -t automation_viewport_action \
 
 ## 阶段 3：修复闭环
 
-1. 把阶段 2 的失败项写入 `acceptance/findings.md`，每项包含：验收项、预期、实际、证据路径、严重级别（阻塞/高/中/低）。
+1. 把阶段 2 的失败项写入 `docs/evidence/findings.md`，每项包含：验收项、预期、实际、证据路径、严重级别（阻塞/高/中/低）。
 2. 按严重级别修复：先修阻塞和高，再修中。**低优先级如果属于原有问题而非本次改动引入，可以标注“已记录，不在本次验收范围”**，不要擅自扩大改动。
 3. 修复后执行对应验证，**用新截图/新测试输出替换旧证据**，并在 findings 中把状态改为“已修复，已复验”。
 4. 修复触及后端接口或数据库时，必须重跑该接口的测试和前端相关流程；修复涉及表结构或迁移时，重跑 `(cd backend && .venv/bin/alembic upgrade head)` 并确认脚本日志里没有迁移报错。**不要重启整套 dev-start.sh 来“碰运气”**；`--reload` 已经会热更，只有依赖变更或进程挂了才需要重启。
-5. 如果修复过程中 dev-start.sh 的某个进程死了（`curl` 突然失败），先看 `acceptance/dev-start.log` 末尾，再决定是否重启脚本；重启后要重跑受影响的所有验收项，旧证据作废。
+5. 如果修复过程中 dev-start.sh 的某个进程死了（`curl` 突然失败），先看 `tmp/acceptance-dev-start.log` 末尾，再决定是否重启脚本；重启后要重跑受影响的所有验收项，旧证据作废。
 
 修复循环的退出条件：
 
@@ -184,11 +184,11 @@ wechatide -c CodeBuddy -t automation_viewport_action \
 
 ### 4.1 报告
 
-在 `acceptance/` 下生成 `REPORT.md`，必须包含：
+在 `docs/evidence/` 下生成 `REPORT-<日期>-<模块>.md`（同日多模块并存时必需；单模块可用 `REPORT.md`），必须包含：
 
 - **验收范围**：输入文档路径（`docs/Done/<name>.md` 或 `docs/To-do/<name>.md`）、改动文件清单（`git diff --stat`）、环境模式（`dev-start.sh up`，附 `POSTGRES_PORT` / 前端端口）、工具版本（Playwright/微信开发者工具）。
 - **验收清单与结果表**：每项一行，结果用 `通过 / 失败 / 已修复 / 阻塞 / 范围外`。
-- **证据索引**：截图路径、录屏路径、pytest 输出路径、关键 curl 响应、`acceptance/dev-start.log` 关键片段（尤其 PostgreSQL 就绪那行）。
+- **证据索引**：截图路径、录屏路径、pytest 输出路径、关键 curl 响应、`tmp/acceptance-dev-start.log` 关键片段（尤其 PostgreSQL 就绪那行）。
 - **修复记录**：修了什么文件、原因、复验证据。
 - **未通过项与阻塞项**：明确列出，不要埋没在正文里。
 - **结论**：一句话说明“按文档是否可交付”，以及剩余风险。
@@ -196,11 +196,9 @@ wechatide -c CodeBuddy -t automation_viewport_action \
 目录结构示例：
 
 ```
-acceptance/
-  REPORT.md
-  findings.md
-  dev-start.log
-  dev-start.pid
+docs/evidence/
+  REPORT-<日期>-<模块>.md
+  findings-<日期>-<模块>.md
   test-output/
 ```
 
@@ -211,7 +209,7 @@ acceptance/
 如果验收文档来自 `docs/To-do/<name>.md` 且**全部验收项通过（无失败、无阻塞）**：
 
 1. 向用户确认后再执行 `git mv docs/To-do/<name>.md docs/Done/<name>.md`（或普通 `mv`，视仓库是否要求 `git mv`）。
-2. 在 `REPORT.md` 的“结论”下追加一行：`已归档：docs/To-do/<name>.md → docs/Done/<name>.md`。
+2. 在报告“结论”下追加一行：`已归档：docs/To-do/<name>.md → docs/Done/<name>.md`。
 3. 如果存在“已修复”的项但仍有阻塞项，**不要移动**，在报告中说明“存在阻塞项，未归档”，由用户决定。
 
 如果验收文档本来就在 `docs/Done/`，跳过本步，报告里注明“文档已在 Done 目录”。
@@ -221,7 +219,7 @@ acceptance/
 - **`./dev-start.sh up` 前台阻塞**：不能在主对话里同步执行，必须 `nohup ... &` + PID 文件；否则会话卡死。
 - **kill 主进程后端口仍占用**：正常情况 trap 会清理前后端子进程；如果 `exec` 替换后的进程没被回收，用 `lsof -ti:<port>` 兜底 kill，并记录到报告。
 - **Agent 自己的 curl 走了代理**：脚本 export 的 `NO_PROXY` 不传递到 Agent 的 shell，所有 curl 显式加 `--noproxy '*'`。
-- **POSTGRES_PORT 不是 5432**：脚本会优先从 `.env` 读，再读 `backend/.env` 的 `DATABASE_URL`，最后默认 5432。不要硬编码 5432 去做 `psql` 校验，从 `acceptance/dev-start.log` 的就绪行里取实际端口。
+- **POSTGRES_PORT 不是 5432**：脚本会优先从 `.env` 读，再读 `backend/.env` 的 `DATABASE_URL`，最后默认 5432。不要硬编码 5432 去做 `psql` 校验，从 `tmp/acceptance-dev-start.log` 的就绪行里取实际端口。
 - **Playwright 截到 loading 画面**：截图前必须 `waitForLoadState` 或等待业务选择器；否则证据没有意义。
 - **只截桌面不截移动**：shadcn 的响应式问题在窄视口才暴露，至少覆盖一个移动视口。
 - **小程序只跑模拟器就下结论**：如果功能依赖真机能力（支付、扫码、定位），在报告中注明验证边界，不要伪装成完整通过。
@@ -234,4 +232,4 @@ acceptance/
 
 > 功能已经开发完了，文档在 `docs/To-do/checkout.md`。请按文档验收，用 `./dev-start.sh` 起环境，Browser Use 跑前端、pytest 跑后端、微信开发者工具跑小程序端，截图和报告给我。发现问题直接修。全部通过后把文档归档到 Done。
 
-Agent 应加载本 Skill，先命中 `docs/To-do/checkout.md`、输出验收清单让用户确认，再按阶段 1（`nohup ./dev-start.sh up` + 轮询）→ 2 → 3 → 4 执行，最终交付 `acceptance/REPORT.md`、证据目录，并在用户确认后执行 `docs/To-do/checkout.md → docs/Done/checkout.md` 的归档。
+Agent 应加载本 Skill，先命中 `docs/To-do/checkout.md`、输出验收清单让用户确认，再按阶段 1（`nohup ./dev-start.sh up` + 轮询）→ 2 → 3 → 4 执行，最终交付 `docs/evidence/REPORT-<日期>-<模块>.md`、证据目录，并在用户确认后执行 `docs/To-do/checkout.md → docs/Done/checkout.md` 的归档。
