@@ -53,6 +53,29 @@ export function redirectToLogin(): void {
   window.location.assign(`/login?returnTo=${encodeURIComponent(returnTo)}&reason=expired`);
 }
 
+/** 把非 2xx 响应转成 ApiError（含 code/中文 message/fieldErrors），供表单与上传复用。 */
+export async function apiErrorFromResponse(response: Response): Promise<ApiError> {
+  let payload: ApiErrorPayload = { code: response.status, message: "请求失败，请稍后重试。" };
+  try {
+    const json = (await response.json()) as {
+      code?: number;
+      message?: string;
+      detail?: unknown;
+      fieldErrors?: unknown;
+    };
+    payload = {
+      code: typeof json.code === "number" ? json.code : response.status,
+      message:
+        json.message ??
+        (response.status === 401 ? "登录状态已失效，请重新登录。" : "请求失败，请稍后重试。"),
+      fieldErrors: normalizeFieldErrors(json.fieldErrors) ?? toFieldErrors(json.detail),
+    };
+  } catch {
+    // 保留默认安全文案，禁止展示后端异常原文。
+  }
+  return new ApiError(payload, response.status);
+}
+
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
   const { body, redirectOn401 = true, headers, ...rest } = options;
   const response = await fetch(`/api/v1${path}`, {
@@ -66,26 +89,11 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   });
 
   if (!response.ok) {
-    let payload: ApiErrorPayload = { code: response.status, message: "请求失败，请稍后重试。" };
-    try {
-      const json = (await response.json()) as {
-        code?: number;
-        message?: string;
-        detail?: unknown;
-        fieldErrors?: unknown;
-      };
-      payload = {
-        code: typeof json.code === "number" ? json.code : response.status,
-        message: json.message ?? (response.status === 401 ? "登录状态已失效，请重新登录。" : "请求失败，请稍后重试。"),
-        fieldErrors: normalizeFieldErrors(json.fieldErrors) ?? toFieldErrors(json.detail),
-      };
-    } catch {
-      // 保留默认安全文案，禁止展示后端异常原文。
-    }
+    const error = await apiErrorFromResponse(response);
     if (response.status === 401 && redirectOn401) {
       redirectToLogin();
     }
-    throw new ApiError(payload, response.status);
+    throw error;
   }
 
   if (response.status === 204) return undefined as T;

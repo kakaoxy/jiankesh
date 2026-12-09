@@ -63,15 +63,13 @@ export const TRANSFER_MAINTENANCE_GROUPS: readonly TransferGroupDefinition[] = [
   },
 ];
 
-export type TransferDateDrafts = Record<TransferGroupKey, string>;
+/**
+ * 本地未保存的日期草稿：**只记录用户实际编辑过的组**。
+ * 未编辑的组始终回退服务端值，避免「挂载时快照」被当成草稿覆盖他人已保存的日期（026 §4.2）。
+ */
+export type TransferDateDrafts = Partial<Record<TransferGroupKey, string>>;
 
 export type TransferMaintenanceView = TransferMaintenance;
-
-function groupDefinition(key: TransferGroupKey): TransferGroupDefinition {
-  const definition = TRANSFER_MAINTENANCE_GROUPS.find((item) => item.key === key);
-  if (!definition) throw new Error(`未知的过户资料分组：${key}`);
-  return definition;
-}
 
 export function maintenanceState(
   date: string,
@@ -92,14 +90,22 @@ export function serverGroup(
   return server?.groups.find((group) => group.key === key);
 }
 
-export function initialTransferDates(
+/** 该组当前生效日期：有草稿取草稿，无草稿取服务端值（026 §4.2「编辑态优先」）。 */
+export function effectiveTransferDate(
   server: TransferMaintenance | undefined,
-): TransferDateDrafts {
-  const dates = {} as TransferDateDrafts;
-  for (const definition of TRANSFER_MAINTENANCE_GROUPS) {
-    dates[definition.key] = serverGroup(server, definition.key)?.date ?? "";
-  }
-  return dates;
+  key: TransferGroupKey,
+  drafts: TransferDateDrafts,
+): string {
+  return drafts[key] ?? serverGroup(server, key)?.date ?? "";
+}
+
+/** 该组是否有未保存修改：只比较用户真正编辑过的组。 */
+export function isTransferGroupDirty(
+  server: TransferMaintenance | undefined,
+  key: TransferGroupKey,
+  drafts: TransferDateDrafts,
+): boolean {
+  return key in drafts && drafts[key] !== (serverGroup(server, key)?.date ?? "");
 }
 
 /**
@@ -108,7 +114,7 @@ export function initialTransferDates(
  */
 export function buildTransferMaintenance(
   server: TransferMaintenance | undefined,
-  drafts: Partial<TransferDateDrafts> = {},
+  drafts: TransferDateDrafts = {},
 ): TransferMaintenanceView {
   const groups: TransferMaintenanceGroup[] = TRANSFER_MAINTENANCE_GROUPS.map((definition) => {
     const snapshot = serverGroup(server, definition.key);
@@ -144,10 +150,6 @@ export function findViewGroup(
   const group = view.groups.find((item) => item.key === key);
   if (!group) throw new Error(`视图缺少过户资料分组：${key}`);
   return group;
-}
-
-export function transferGroupName(key: TransferGroupKey): string {
-  return groupDefinition(key).name;
 }
 
 /** 日期边界（026 §6）：2000-01-01 ≤ d ≤ 今天（Asia/Shanghai）。 */

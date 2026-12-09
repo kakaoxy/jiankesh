@@ -55,8 +55,12 @@ export function submissionError(state: SubmissionState): string | null {
   return state.status === "error" ? state.error : null;
 }
 
-/** 统一错误文案：后端 message 已做安全处理，兜底不展示异常原文。 */
+/** 统一错误文案：后端 message 已做安全处理；网络级失败固定中文，兜底不展示异常原文。 */
 export function messageForError(cause: unknown): string {
+  // fetch 在网络不可达/被中止时抛 TypeError("Failed to fetch")，不能当业务文案展示。
+  if (cause instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(cause.message)) {
+    return "网络异常，请稍后重试。";
+  }
   if (cause instanceof Error && cause.message.trim()) return cause.message;
   return "提交失败，请稍后重试。";
 }

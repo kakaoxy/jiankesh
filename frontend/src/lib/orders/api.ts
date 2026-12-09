@@ -2,9 +2,10 @@
 
 import { toWan } from "./money";
 import { MISSING_CLIENT_NAME } from "./presentation";
+import { formatSavedAt } from "./transfer-maintenance.ts";
 
 export { MISSING_CLIENT_NAME };
-import { apiFetch, redirectToLogin } from "@/lib/api-client";
+import { apiErrorFromResponse, apiFetch, redirectToLogin } from "@/lib/api-client";
 import type { components, operations } from "@/types/api";
 import type {
   ApprovalResult,
@@ -107,7 +108,6 @@ function mapAttachment(item: ApiAttachment): OrderAttachment {
     contentType: item.content_type,
     sizeBytes: item.size_bytes,
     uploadedAt: item.uploaded_at,
-    uploadedByName: item.uploaded_by_name ?? undefined,
     downloadUrl: item.download_url,
   };
 }
@@ -126,7 +126,7 @@ function mapTransferMaintenanceSnapshot(raw: ApiTransferMaintenance): TransferMa
         name: group.name,
         state: group.state,
         date: group.date ?? "",
-        savedAt: shortTime(group.saved_at) || "",
+        savedAt: formatSavedAt(group.saved_at ?? ""),
         savedByName: group.saved_by_name ?? "",
         slots,
       };
@@ -334,17 +334,11 @@ export async function uploadAttachmentRequest(
     credentials: "same-origin",
   });
   if (!response.ok) {
+    const error = await apiErrorFromResponse(response);
     if (response.status === 401) {
       redirectToLogin();
     }
-    let message = "附件上传失败";
-    try {
-      const payload = (await response.json()) as { message?: string };
-      message = payload.message ?? message;
-    } catch {
-      // keep fallback
-    }
-    throw new Error(message);
+    throw error;
   }
 }
 

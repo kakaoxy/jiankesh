@@ -18,15 +18,18 @@ import {
 } from "@/lib/orders/api";
 import { validateAttachmentFile } from "@/lib/orders/attachments";
 import { canPerform } from "@/lib/orders/lifecycle";
+import { messageForError } from "@/lib/orders/submission";
 import {
   TRANSFER_MAINTENANCE_GROUPS,
   buildTransferMaintenance,
+  effectiveTransferDate,
   findViewGroup,
-  initialTransferDates,
+  isTransferGroupDirty,
   maintenanceState,
   serverGroup,
   toSaveDate,
   transferDateError,
+  type TransferDateDrafts,
   type TransferGroupDefinition,
   type TransferSlotDefinition,
 } from "@/lib/orders/transfer-maintenance";
@@ -60,13 +63,15 @@ const GROUP_ICONS: Record<TransferGroupKey, typeof FileText> = {
 type TransferMaintenanceCardProps = {
   order: Order;
   /** 上传/移除/保存后重新拉取订单详情（FE-01：由父级并发取数，本卡片只触发刷新）。 */
-  onRefresh: () => Promise<unknown>;
+  onRefresh: () => Promise<Order | undefined>;
   /** 只读展示：阶段可维护也强制不可编辑（详情页「查看过户资料」用）。 */
   readOnly?: boolean;
   /** 嵌入弹层：不套 OrderPanel、不渲染卡片自带标题/说明，只渲染三组内容。 */
   embedded?: boolean;
   /** 未保存日期草稿变化时通知父级（弹层关闭前确认用）。 */
   onDirtyChange?: (dirty: boolean) => void;
+  /** 编辑态「已维护 n/3」变化时通知父级（弹层头部计数与组内 pill 同口径）。 */
+  onMaintainedCountChange?: (count: number) => void;
 };
 
 /**
@@ -82,10 +87,12 @@ export function TransferMaintenanceCard({
   readOnly = false,
   embedded = false,
   onDirtyChange,
+  onMaintainedCountChange,
 }: TransferMaintenanceCardProps) {
   const { toast } = useToast();
   const idPrefix = useId();
-  const [dates, setDates] = useState(() => initialTransferDates(order.transferMaintenance));
+  // 只记录用户编辑过的组；未编辑组始终取服务端值，避免旧快照被当成草稿覆盖他人保存（H1）。
+  const [dates, setDates] = useState<TransferDateDrafts>({});
   // 保存接口返回的服务端快照：在 onRefresh 落地前先用它渲染，订单 props 刷新后自动让位。
   const [savedSnapshot, setSavedSnapshot] = useState<{
     base: Order["transferMaintenance"];
@@ -103,44 +110,54 @@ export function TransferMaintenanceCard({
       ? savedSnapshot.value
       : order.transferMaintenance;
   const view = buildTransferMaintenance(server, dates);
-  const groupDirty = (key: TransferGroupKey) =>
-    dates[key] !== (serverGroup(server, key)?.date ?? "");
+  const groupDirty = (key: TransferGroupKey) => isTransferGroupDirty(server, key, dates);
   const dirty = TRANSFER_MAINTENANCE_GROUPS.some((definition) => groupDirty(definition.key));
 
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
 
-  async function refreshAfterChange() {
-    try {
-      await onRefresh();
-    } catch {
-      // 写入已成功，刷新失败不能报成“保存失败”，否则会被重复提交。
-      toast({ title: "已保存，但页面刷新失败，请手动刷新", variant: "error" });
+  useEffect(() => {
+    onMaintainedCountChange?.(view.maintainedCount);
+  }, [view.maintainedCount, onMaintainedCountChange]);
+
+  /**
+   * 写入成功后刷新详情；`useOrderDetail.refresh` 失败时返回 undefined（不抛错），
+   * 必须显式提示，否则界面停在旧数据上却没有任何反馈（M1）。
+   */
+  async function refreshAfterChange(doneLabel: string) {
+    const updated = await onRefresh();
+    if (updated === undefined) {
+      toast({ title: `${doneLabel}，但页面刷新失败，请手动刷新`, variant: "error" });
     }
   }
 
   async function saveGroup(definition: TransferGroupDefinition) {
     if (!canEdit || savingGroup || orderId === undefined) return;
-    const date = dates[definition.key];
+    const date = effectiveTransferDate(server, definition.key, dates);
     const error = transferDateError(date);
     if (error) {
       setDateErrors((current) => ({ ...current, [definition.key]: error }));
       return;
     }
+    const serverDate = serverGroup(server, definition.key)?.date ?? "";
     setSavingGroup(definition.key);
     try {
       const snapshot = await saveTransferMaintenanceRequest(orderId, definition.key, {
         date: toSaveDate(date),
       });
       setSavedSnapshot({ base: order.transferMaintenance, value: snapshot });
-      setDates((current) => ({
-        ...current,
-        [definition.key]: serverGroup(snapshot, definition.key)?.date ?? "",
-      }));
+      // 保存期间用户又改了该组日期时保留新草稿，不被回包覆盖（L3）。
+      setDates((current) => {
+        const submitted = current[definition.key] ?? serverDate;
+        if (submitted !== date || !(definition.key in current)) return current;
+        const next = { ...current };
+        delete next[definition.key];
+        return next;
+      });
       setDateErrors((current) => ({ ...current, [definition.key]: "" }));
       toast({ title: `${definition.name}已保存`, description: "日期已更新，不影响订单流转与归档。" });
-      await refreshAfterChange();
+      await refreshAfterChange("已保存");
     } catch (cause) {
       const fieldError =
         cause instanceof ApiError ? cause.fieldErrors?.date : undefined;
@@ -149,7 +166,7 @@ export function TransferMaintenanceCard({
         setDateErrors((current) => ({ ...current, [definition.key]: fieldError }));
         toast({ title: cause.message, variant: "error" });
       } else {
-        toast({ title: cause instanceof Error ? cause.message : "保存失败，请重试", variant: "error" });
+        toast({ title: messageForError(cause), variant: "error" });
       }
     } finally {
       setSavingGroup(null);
@@ -173,9 +190,13 @@ export function TransferMaintenanceCard({
     try {
       await uploadAttachmentRequest(orderId, file, "disbursed", slot.category);
       toast({ title: `${slot.ariaLabel}已上传`, description: `${file.name} · ${definition.name}` });
-      await refreshAfterChange();
+      await refreshAfterChange("已上传");
     } catch (cause) {
-      toast({ title: cause instanceof Error ? cause.message : "附件上传失败", variant: "error" });
+      toast({ title: messageForError(cause), variant: "error" });
+      // 42246：该资料位已被占用（历史数据或他人已上传），刷新让已有文件立即可见可移除。
+      if (cause instanceof ApiError && cause.status === 409) {
+        await refreshAfterChange("资料位已存在");
+      }
     } finally {
       setBusySlot(null);
       if (input) input.value = "";
@@ -188,9 +209,9 @@ export function TransferMaintenanceCard({
     try {
       await deleteAttachmentRequest(orderId, attachment.id);
       toast({ title: `${slot.ariaLabel}已移除`, description: attachment.fileName });
-      await refreshAfterChange();
+      await refreshAfterChange("已移除");
     } catch (cause) {
-      toast({ title: cause instanceof Error ? cause.message : "附件移除失败", variant: "error" });
+      toast({ title: messageForError(cause), variant: "error" });
     } finally {
       setBusySlot(null);
     }
@@ -210,9 +231,10 @@ export function TransferMaintenanceCard({
             key={definition.key}
             definition={definition}
             state={state}
-            date={dates[definition.key]}
+            date={effectiveTransferDate(server, definition.key, dates)}
             canEdit={canEdit}
             saving={savingGroup === definition.key}
+            savingAny={savingGroup !== null}
             dateError={dateErrors[definition.key] || undefined}
             meta={
               groupIsDirty
@@ -231,7 +253,14 @@ export function TransferMaintenanceCard({
               attachment: group.slots[slot.category],
             }))}
             onDateChange={(value) => {
-              setDates((current) => ({ ...current, [definition.key]: value }));
+              const serverDate = serverGroup(server, definition.key)?.date ?? "";
+              setDates((current) => {
+                const next = { ...current };
+                // 改回与服务端一致时丢弃草稿，避免“未编辑却被判脏”（H1）。
+                if (value === serverDate) delete next[definition.key];
+                else next[definition.key] = value;
+                return next;
+              });
               if (dateErrors[definition.key]) {
                 setDateErrors((current) => ({ ...current, [definition.key]: "" }));
               }
@@ -306,6 +335,7 @@ function GroupCard({
   date,
   canEdit,
   saving,
+  savingAny,
   dateError,
   meta,
   idPrefix,
@@ -322,6 +352,8 @@ function GroupCard({
   date: string;
   canEdit: boolean;
   saving: boolean;
+  /** 任一组保存中：其余组的「保存」一并禁用，避免点击被静默丢弃（L2）。 */
+  savingAny: boolean;
   dateError?: string;
   meta: { text: string; dirty: boolean };
   idPrefix: string;
@@ -360,7 +392,7 @@ function GroupCard({
             variant="secondary"
             size="xs"
             onClick={onSave}
-            disabled={saving}
+            disabled={saving || savingAny}
             aria-label={`保存${definition.name}`}
             className="h-[26px] px-[9px] text-[9.5px]"
           >

@@ -31,12 +31,15 @@ export function TransferMaintenanceEntry({
 }: {
   order: Order;
   canUpdate: boolean;
-  onRefresh: () => Promise<unknown>;
+  onRefresh: () => Promise<Order | undefined>;
 }) {
   const [open, setOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
+  // 弹层打开期间以卡片上报的编辑态计数为准，避免头部与组内 pill 同屏矛盾（M2）。
+  const [draftCount, setDraftCount] = useState<number | null>(null);
 
   const view = buildTransferMaintenance(order.transferMaintenance);
+  const maintainedCount = draftCount ?? view.maintainedCount;
   const canEdit = canUpdate && canPerform(order, "maintain_transfer");
   const reachedDisbursement =
     order.stage !== "cancelled" &&
@@ -48,12 +51,16 @@ export function TransferMaintenanceEntry({
 
   function openPanel() {
     setDirty(false);
+    setDraftCount(null);
     setOpen(true);
   }
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
-    if (!next) setDirty(false);
+    if (!next) {
+      setDirty(false);
+      setDraftCount(null);
+    }
   }
 
   return (
@@ -63,7 +70,7 @@ export function TransferMaintenanceEntry({
           <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-foreground">
             过户资料
             <span className="text-[9.5px] font-medium text-muted-foreground">
-              已维护 {view.maintainedCount}/3
+              已维护 {maintainedCount}/3
             </span>
           </p>
           <p className="mt-1 text-[9.5px] leading-[1.5] text-muted-foreground">
@@ -86,7 +93,7 @@ export function TransferMaintenanceEntry({
         open={open}
         onOpenChange={handleOpenChange}
         title="过户资料维护"
-        description={`已维护 ${view.maintainedCount}/3 · 独立保存，不参与放款校验。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。`}
+        description={`已维护 ${maintainedCount}/3 · 独立保存，不参与放款校验。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。`}
         widthClassName="w-[min(860px,calc(100vw-32px))]"
         dirty={dirty}
         footer={(requestClose) => (
@@ -101,6 +108,7 @@ export function TransferMaintenanceEntry({
           embedded
           readOnly={!canEdit}
           onDirtyChange={setDirty}
+          onMaintainedCountChange={setDraftCount}
         />
       </OverlayPanel>
     </>

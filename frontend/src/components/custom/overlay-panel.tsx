@@ -48,6 +48,10 @@ export function OverlayPanel({
   layer = "base",
 }: OverlayPanelProps) {
   const { toast } = useToast();
+  // 弹层可嵌套（如维护弹层内再开附件预览），标题/描述 id 必须唯一（L4）。
+  const panelId = React.useId();
+  const titleId = `${panelId}-title`;
+  const descriptionId = `${panelId}-description`;
   const [discardOpen, setDiscardOpen] = React.useState(false);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const titleRef = React.useRef<HTMLHeadingElement>(null);
@@ -85,7 +89,7 @@ export function OverlayPanel({
           <DialogPrimitive.Content
             ref={contentRef}
             aria-modal="true"
-            aria-labelledby={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+            aria-labelledby={variant === "drawer" ? "drawer-title" : titleId}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               returnFocusRef.current?.focus();
@@ -105,7 +109,7 @@ export function OverlayPanel({
                 : "overlay-panel-drawer top-0 right-0 flex h-full max-w-full flex-col",
               widthClassName,
             )}
-            aria-describedby={description ? "overlay-panel-description" : undefined}
+            aria-describedby={description ? descriptionId : undefined}
           >
             <div
               className={cn(
@@ -137,7 +141,7 @@ export function OverlayPanel({
                 <div className="min-w-0 flex-1">
                   <DialogPrimitive.Title
                     ref={titleRef}
-                    id={variant === "drawer" ? "drawer-title" : "overlay-panel-title"}
+                    id={variant === "drawer" ? "drawer-title" : titleId}
                     tabIndex={-1}
                     className={cn(
                       "m-0 font-bold text-foreground focus:outline-none",
@@ -150,7 +154,7 @@ export function OverlayPanel({
                   </DialogPrimitive.Title>
                   {description ? (
                     <DialogPrimitive.Description
-                      id="overlay-panel-description"
+                      id={descriptionId}
                       className={cn(
                         "mt-[6px] leading-[1.6] text-muted-foreground",
                         variant === "modal" ? "text-[12.5px]" : "text-[11px]",

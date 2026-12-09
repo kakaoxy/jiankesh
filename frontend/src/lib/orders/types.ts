@@ -56,7 +56,6 @@ export type OrderAttachment = {
   sizeBytes: number;
   /** ISO8601（Asia/Shanghai）；历史数据可能为空。 */
   uploadedAt?: string;
-  uploadedByName?: string;
   downloadUrl: string;
 };
 
