@@ -1,0 +1,86 @@
+{
+  "steps": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "H1 初始日期为空",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H1 refresh 后日期跟随服务端",
+      "ok": true,
+      "detail": "2026-12-09"
+    },
+    {
+      "name": "H1 不再误报「有未保存修改」",
+      "ok": true,
+      "detail": "过户信息\n\n过户日期与收件收据\n\n已维护\n保存\n过户日期\n收件收据.png\n2.0 KB · 12-09 08:54 上传\n\n最近维护 陈知行 · 12-09 "
+    },
+    {
+      "name": "H1 保存提交服务端值而非 null",
+      "ok": true,
+      "detail": {
+        "date": "2026-12-09"
+      }
+    },
+    {
+      "name": "M2 弹层头部计数随草稿变化 0→1",
+      "ok": true,
+      "detail": {
+        "before": "0",
+        "afterDraft": "1"
+      }
+    },
+    {
+      "name": "M2 组内 pill 已维护与头部一致",
+      "ok": true,
+      "detail": "过户信息\n\n过户日期与收件收据\n\n已维护\n保存\n过户日期\n收件收据.png\n2.0 KB · 12-09 08:54 上传\n\n有未保存修改"
+    },
+    {
+      "name": "UTC 会话登录",
+      "ok": true,
+      "detail": 200
+    },
+    {
+      "name": "M3 最近维护固定上海时区（12-09 08:54）",
+      "ok": true,
+      "detail": "过户信息\n\n过户日期与收件收据\n\n已维护\n保存\n过户日期\n收件收据.png\n2.0 KB · 12-09 08:54 上传\n\n最近维护 陈知行 · 12-09 08:54"
+    },
+    {
+      "name": "M1 刷新失败有显式提示",
+      "ok": true,
+      "detail": "与放款校验。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。\n\n过户信息\n\n过户日期与收件收据\n\n未维护\n保存\n过户日期\n收件收据\n点击上传\n\n尚未维护\n\n新产证信息\n\n出产证日期与产证材料\n\n未维护\n保存\n出产证日期\n产证\n点击上传\n产调\n点击上传\n抵押证\n点击上传\n\n尚未维护\n\n撤押信息\n\n撤押日期与产调\n\n未维护\n保存\n撤押日期\n产调\n点击上传\n\n尚未维护\n\n关闭"
+    },
+    {
+      "name": "L2 保存中其它组按钮禁用",
+      "ok": true,
+      "detail": [
+        true,
+        true
+      ]
+    },
+    {
+      "name": "L4 无重复 DOM id",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "putPayloads": [
+    {
+      "date": "2026-12-09"
+    },
+    {
+      "date": "2026-12-07"
+    }
+  ],
+  "m2": {
+    "before": "0",
+    "afterDraft": "1",
+    "pillBefore": "过户信息\n\n过户日期与收件收据\n\n待补齐\n保存\n过户日期\n收件收据.png\n2.0 KB · 12-09 08:54 上",
+    "pillAfter": "过户信息\n\n过户日期与收件收据\n\n已维护\n保存\n过户日期\n收件收据.png\n2.0 KB · 12-09 08:54 上"
+  }
+}

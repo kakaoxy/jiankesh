@@ -18,3 +18,4 @@
 - [REPORT-20261205-mortgage-order-e2e.md](REPORT-20261205-mortgage-order-e2e.md)：按揭订单 E2E
 - [REPORT-20261209-026-transfer-maintenance.md](REPORT-20261209-026-transfer-maintenance.md)：放款过户资料维护（026）
 - [findings-026-transfer-maintenance.md](findings-026-transfer-maintenance.md)：026 问题清单
+- [REPORT-20261209-post-iteration-review.md](REPORT-20261209-post-iteration-review.md)：迭代后全维度代码审查（2026-12-09，含修复提交与 UI/命令行复验证据）
