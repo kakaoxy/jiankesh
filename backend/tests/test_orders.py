@@ -2383,6 +2383,42 @@ def test_create_order_requires_loan_method(client, order_env):
     assert "loan_method" in response.json()["fieldErrors"]
 
 
+def test_dispatch_fills_legacy_order_without_loan_method(client, order_env):
+    """030：存量「未选贷款方式」订单仍可在派单补选方式与金额（业务规范 14）。
+
+    报单已改为必选方式，存量数据只能直接造库模拟；该路径的旧用例随需求变更被替换，
+    这里补回存量数据的回归覆盖。
+    """
+    order = _create_order(client)
+    db = order_env["db"]
+    db.execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id == order["id"])
+        .values(
+            loan_method=None,
+            loan_amount=None,
+            commercial_loan_amount=None,
+            fund_loan_amount=None,
+        )
+    )
+    db.commit()
+
+    dispatched = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        loan_method="商贷",
+        commercial_loan_amount="2000000.00",
+    )
+    assert dispatched["loan_method"] == "商贷"
+    assert dispatched["loan_amount"] == "2000000.00"
+    assert dispatched["commercial_loan_amount"] == "2000000.00"
+    assert Decimal(dispatched["fund_loan_amount"]) == Decimal("0")
+
+    audit = _audit_logs(order_env["db"], "order.dispatch")[-1]
+    assert audit.after_json["loan_method"] == "商贷"
+
+
 def test_dispatch_changes_loan_method(client, order_env):
     """派单可把纯商贷改为纯公积金，并按原总额补全新方式拆分。"""
     order = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
