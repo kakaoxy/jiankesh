@@ -10,7 +10,7 @@
 
 | # | 验收内容 | 结果 | 证据 |
 |---|---|---|---|
-| AC-01 | 报单未选贷款方式：前端「请选择贷款方式」、不提交；后端 422 + `fieldErrors.loan_method`。纯商贷不填商贷金额：前端「商贷金额必须大于 0」、字段 aria-invalid、不提交；后端 422 + `fieldErrors.commercial_loan_amount` | 通过 | `030-report-method-required.png`、`030-report-pure-required.png`、`030-api.txt`、`030-e2e.txt` |
+| AC-01 | 报单默认商贷，进入页面即显示「商贷金额（万元）」且必填；未填提交提示「商贷金额必须大于 0」。未选贷款方式的 API 调用：后端 422 + `fieldErrors.loan_method`。纯商贷不填商贷金额：前端「商贷金额必须大于 0」、字段 aria-invalid、不提交；后端 422 + `fieldErrors.commercial_loan_amount` | 通过 | `030-report-default-commercial.png`、`030-report-method-required.png`、`030-report-pure-required.png`、`030-api.txt`、`030-e2e.txt` |
 | AC-02 | 组合贷缺商贷/公积金：前端字段错误；后端 42234 两个字段错误 | 通过 | `030-report-combo-required.png`、`030-api.txt`、`030-e2e.txt` |
 | AC-03 | 报单必选贷款方式；纯公积金可提交且商贷为 0、公积金金额维持选填；纯商贷显式落库 | 通过 | `030-db.txt`、`030-browser.txt`（纯公积金详情） |
 | AC-04 | 仅 `order.appointment.view` 的报单人签单后仍可打开本人 `/orders/[key]`；他人订单 403 | 通过 | `030-no-case-view.txt` |
@@ -47,8 +47,8 @@
 ## 2026-12-10 验收反馈修复：贷款方式必填
 
 - **问题**：报单页默认未选贷款方式，商贷金额输入项不出现，仍可直接提交，绕过「报单必须有商贷金额」。
-- **修复**：报单贷款方式改为必填（前端必填星号 + 「请选择贷款方式」；后端 `POST /orders` 缺失 `loan_method` 返回 42234 + `fieldErrors.loan_method`）；选择商贷/组合贷后仍要求商贷金额。纯公积金商贷为 0、公积金金额维持选填；未选方式的历史订单展示不变。
-- **复验**：`030-api.txt`（未选方式 422）、`030-browser.txt`（METHOD_ERROR/REQUIRED true）、`030-e2e.txt`（报单相关 6 passed）、`tmp/030-report-method-required.png`。
+- **修复**：报单贷款方式改为默认「商贷」且必填（进入页面即可看到商贷金额字段；前端必填星号 + 「请选择贷款方式」；后端 `POST /orders` 缺失 `loan_method` 返回 42234 + `fieldErrors.loan_method`）；选择商贷/组合贷后仍要求商贷金额。纯公积金商贷为 0、公积金金额维持选填；未选方式的历史订单展示不变。
+- **复验**：`030-api.txt`（未选方式 422）、`030-browser.txt`（DEFAULT_COMMERCIAL/AMOUNT_LABEL/AMOUNT_ERROR true）、`030-e2e.txt`（报单相关 6 passed，含默认商贷用例）、`tmp/030-report-default-commercial.png`、`tmp/030-report-method-required.png`。
 
 ## 未覆盖/已知问题
 

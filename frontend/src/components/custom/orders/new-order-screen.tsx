@@ -96,7 +96,7 @@ const INITIAL_FORM: FormState = {
   amount: "",
   commercialAmount: "",
   fundAmount: "",
-  loanMethod: "",
+  loanMethod: "商贷",
   loanCount: "",
   multiChild: false,
   intentBankId: "",

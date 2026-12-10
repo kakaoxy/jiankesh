@@ -24,15 +24,18 @@ test("报单未选签单门店不能提交", async ({ page }) => {
 });
 
 /**
- * 030：报单必须选择贷款方式，避免默认未选方式时绕过商贷金额必填。
+ * 030：报单默认商贷，进入页面即可看到商贷金额字段；金额未填不能提交。
  */
-test("报单未选贷款方式不能提交", async ({ page }) => {
+test("报单默认商贷并显示商贷金额", async ({ page }) => {
   await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
   await page.goto("/sales/new");
 
+  const mortgage = page.locator("section").filter({ has: page.getByRole("heading", { name: "按揭需求" }) });
+  await expect(mortgage.getByRole("radio", { name: "商贷" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator('label[for="new-amount"]')).toContainText("商贷金额");
+
   await page.getByRole("button", { name: "提交报单" }).click();
-  await expect(page.getByText("请选择贷款方式", { exact: true })).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole("radiogroup", { name: "贷款方式" })).toBeVisible();
+  await expect(page.getByText("商贷金额必须大于 0", { exact: true })).toBeVisible({ timeout: 10_000 });
 });
 
 /**

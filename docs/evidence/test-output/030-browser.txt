@@ -23,3 +23,6 @@ PLACEHOLDER_DETAIL_LINK /orders/A-1127
 /sales/new { doc: 390, client: 390, body: 390, inner: 390 } OK
 REPORT_METHOD_ERROR true
 REPORT_METHOD_REQUIRED true
+DEFAULT_COMMERCIAL true
+AMOUNT_LABEL 商贷金额（万元）*
+AMOUNT_ERROR true
