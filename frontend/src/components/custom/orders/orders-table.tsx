@@ -54,6 +54,7 @@ function actionFor(
   order: Order,
   canUpdate: boolean,
   canDispatch: boolean,
+  canConfirm: boolean,
 ): { href: string; label: string; strong: boolean } {
   if (order.stage === "dispatch") {
     return canDispatch
@@ -68,7 +69,8 @@ function actionFor(
   if (canUpdate && canPerform(order, "register_approval")) {
     return { href: `/orders/${order.orderNo ?? order.key}/approval`, label: "登记审批", strong: true };
   }
-  if (order.approvalResult === "approved" && canPerform(order, "business_confirm")) {
+  // 030：无 order.appointment.update 时不能给「去确认」入口（进入后无法操作）。
+  if (canConfirm && order.approvalResult === "approved" && canPerform(order, "business_confirm")) {
     return { href: detailHref(order), label: "去确认", strong: false };
   }
   return { href: detailHref(order), label: "详情", strong: false };
@@ -143,12 +145,15 @@ export function OrdersTable({
   onRefresh,
   canUpdate,
   canDispatch = false,
+  canConfirm = false,
 }: {
   orders: Order[];
   /** 是否具备 order.case.update：放款登记等写操作必须叠加权限门，避免按钮点了必 403。 */
   canUpdate: boolean;
   /** 是否具备 order.dispatch.update：派单入口按权限收敛。 */
   canDispatch?: boolean;
+  /** 是否具备 order.appointment.update：业务确认入口按权限收敛。 */
+  canConfirm?: boolean;
   total: number;
   page: number;
   status: LoadStatus;
@@ -218,7 +223,7 @@ export function OrdersTable({
             ) : null}
             {!loading && status === "ready"
               ? orders.map((order) => {
-                  const action = actionFor(order, canUpdate, canDispatch);
+                  const action = actionFor(order, canUpdate, canDispatch, canConfirm);
                   const isAppointment = order.key.startsWith("A-");
                   return (
                     <tr

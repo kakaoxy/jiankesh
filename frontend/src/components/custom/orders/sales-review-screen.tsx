@@ -519,10 +519,15 @@ export function SalesReviewScreen({
                   <span className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-muted-foreground">
                     已驳回 · 等待跟单人修正
                   </span>
-                ) : (
+                ) : status === "confirmed" ? (
                   <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-[#e7f8ec] px-2.5 text-[10px] font-semibold text-[#016630]">
                     <CheckCircle2 aria-hidden="true" className="size-3" />
                     已确认 · {order.stage === "done" ? "已完结" : order.stage === "disbursed" ? "已放款" : "待放款"}
+                  </span>
+                ) : (
+                  // 无 order.appointment.update 的只读角色：待确认不得渲染成「已确认」。
+                  <span className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-muted-foreground">
+                    待确认 · 无确认权限
                   </span>
                 )}
               </div>

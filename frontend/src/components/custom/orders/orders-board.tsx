@@ -34,10 +34,12 @@ export function OrdersBoard({
   scope,
   canUpdate = false,
   canDispatch = false,
+  canConfirm = false,
 }: {
   scope?: "sales";
   canUpdate?: boolean;
   canDispatch?: boolean;
+  canConfirm?: boolean;
 }) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
@@ -335,6 +337,7 @@ export function OrdersBoard({
           onRefresh={() => void refreshAll()}
           canUpdate={canUpdate}
           canDispatch={canDispatch}
+          canConfirm={canConfirm}
         />
       </section>
 
