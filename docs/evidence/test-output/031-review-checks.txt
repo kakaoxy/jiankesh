@@ -1,0 +1,41 @@
+031 迭代后审查（2026-12-10）命令行基线
+环境：本地开发栈 前端 3000 / 后端 8000；演示假数据。
+
+== 审查范围 ==
+476474a 2026-12-10 22:24 docs: 登记 031 销售政策全链路突出显示与验收证据
+762b68f 2026-12-10 22:24 feat(order): 销售政策全链路标签化并在签单确认弹窗展示
+== 修复前基线（提交 762b68f 上的既有证据）==
+docs/evidence/test-output/031-e2e.txt：3 passed / 3 skipped（弹窗用例 skip，031 新增断言未执行）
+
+== 修复后 ==
+$ pnpm tsc --noEmit
+exit=0
+
+$ pnpm lint
+✖ 6 problems (0 errors, 6 warnings)
+
+exit=0
+
+$ pnpm test
+ℹ tests 72
+ℹ pass 72
+ℹ fail 0
+ℹ skipped 0
+exit=0
+
+$ pnpm exec playwright test e2e/sign-confirm.spec.ts --reporter=list
+Running 6 tests using 1 worker
+(node:10302) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/sign-confirm.spec.ts:70:1 › 签单确认按区块顺序展示并支持单区块编辑 (5.2s)
+  ✓  2 e2e/sign-confirm.spec.ts:158:1 › 只读态政策已解析，提交前检查可直接打开 (2.0s)
+  ✓  3 e2e/sign-confirm.spec.ts:207:1 › 政策与成本随签单机构实时重算 (1.9s)
+  ✓  4 e2e/sign-confirm.spec.ts:268:1 › 签单机构组合框关闭时保留未选中的搜索词 (1.4s)
+  -  5 e2e/sign-confirm.spec.ts:305:1 › 必填缺失的区块自动进入编辑，未填完不能完成
+  -  6 e2e/sign-confirm.spec.ts:359:1 › 完成一块后自动跳到下一块缺填区块
+  2 skipped
+  4 passed (13.6s)
+
+$ cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check .
+All checks passed!
+152 files already formatted

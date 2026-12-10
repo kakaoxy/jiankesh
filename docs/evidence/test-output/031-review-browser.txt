@@ -1,0 +1,44 @@
+031 迭代后审查（2026-12-10）浏览器/数据证据
+环境：本地开发栈 前端 127.0.0.1:3000 / 后端 127.0.0.1:8000 / PostgreSQL 5433；演示假数据。
+脚本：tmp/probe-031-*.mjs（临时探针，运行后删除，不入库）。
+
+== R2 金额口径：前端公式 vs 后端落库值（演示库全量 23 张已锁政策订单）==
+orders_with_policy: 23
+mismatches: 0 []
+说明：演示数据基数均为整万、费率 1–2 位小数，舍入路径差异未显现；3 位费率 + 非整万基数见单测用例
+（`salesPolicyTotal(100.0002, 6.235‰ + 1.111‰ + 0.333‰ + 0.777‰)`）：
+分项各自舍入相加 = 8,456.01，后端口径一次舍入 = 8,456.02。
+
+== O3 签单政策未解析时侧栏合计（修复前）==
+对 `/banks/branches/*/policies/resolve` 延迟 7s，取消自动展开的缺填区块后读取「政策快照」卡：
+T0 total="0.00 元" tags=4
+T1 total="0.00 元" tags=4
+T2 total="0.00 元" tags=4
+T3 total="0.00 元" tags=4
+READY total="18,000.00 元" tags=7
+问题：政策尚未解析（ready=false）时把未知合计当 0 元展示，与 028「不把未知当 0」相悖。
+
+== O3 修复后（同一脚本同一条订单 A-1145）==
+T0 total="—" tags=4
+T1 total="—" tags=4
+T2 total="—" tags=4
+T3 total="—" tags=4
+READY total="18,000.00 元" tags=7
+
+== R1/R3 签单确认弹窗（A-1145，修复后）==
+DIALOG_OPEN true
+DIALOG_GROUPS 1
+DIALOG_TAGS ["对私 6‰","阶段政策 不享受","特别政策 不享受"]
+DIALOG_YUAN_MATCHES ["18,000.00 元"]
+合计锚定「销售政策合计」行：成本金额行排在政策区之前，旧断言 `.first()` 会先命中成本行。
+
+== 展示面抽查（修复后，角色 admin）==
+detail-152 /orders/JK2026121022 groups=1 tags=["对公 5‰","对公补贴 1‰","阶段政策 500.00 元/单","特别政策 0.7‰"] overflow=0
+approval-152 /orders/JK2026121022/approval groups=1 tags 同上 overflow=0
+detail-purefund /orders/JK2026121019 tags=["对私 6‰","阶段政策 不享受","特别政策 不享受"] 业务确认卡合计 0.00 元
+legacy /orders/JK202612999 文本兜底「对私 7.5‰」，政策区无标签、无合计 0 元；approval 同
+390px：/orders/JK2026121022 overflow=0；/sales/orders/JK2026121022 overflow=0
+
+== 说明 ==
+- 前端政策合计口径修改后，演示库 23 张订单展示值不变（整万基数下两种路径同值）。
+- 修复前侧栏 0.00 元的观察来自本次审查重跑（延迟政策接口 7s），非引用历史证据。
