@@ -530,6 +530,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 <span className="font-mono">{order.orderNo}</span>
               </KV>
               <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
+              <KV label="物业地址">{order.propertyAddress || "—"}</KV>
               <KV label="签单机构">{bankBranchLabel(order.bankShort, order.branch) || "未登记"}</KV>
               <KV label="申请 / 审批">{formatWan(order.amount)} / {formatWan(approved)} 万</KV>
               <KV label="放款条件">{condition ?? "—"}</KV>

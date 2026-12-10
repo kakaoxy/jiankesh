@@ -15,6 +15,7 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
                 <span className="font-mono">{order.orderNo}</span>
               </KV>
               <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
+              <KV label="物业地址">{order.propertyAddress || "—"}</KV>
               <KV label="签单机构">{defaultBank || "未登记"}</KV>
               <KV label="申请金额">{formatWan(order.amount)} 万</KV>
               <KV label="签单日期">{order.signDate || "未登记"}</KV>

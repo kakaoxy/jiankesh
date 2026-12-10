@@ -15,7 +15,7 @@
 | AC-03 | 提交后数据库落库 `property_address`；详情/列表接口返回；审计 before/after 含该字段 | 通过 | `029-db-verify.txt`、`029-browser-sign-flow.txt` |
 | AC-04 | 修改态可改、取消回滚、再完成显示新值；提交后锁定 | 通过 | `029-browser-required.txt`（取消回滚）+ 浏览器签单成功页 |
 | AC-05 | `/orders` 名册新增「物业地址」列；长地址截断，空值“—” | 通过 | `029-browser-display.txt`、`029-browser-historical.txt`、`tmp/029-orders-list.png` |
-| AC-06 | 订单详情页头与「签单信息」、销售端业务确认详情、签单成功页展示 | 通过 | `029-browser-display.txt`、`tmp/029-order-detail.png`、`tmp/029-sign-success.png` |
+| AC-06 | 订单详情页头与「签单信息」、审批页/放款页「订单摘要」、销售端业务确认详情、签单成功页展示 | 通过 | `029-browser-display.txt`、`029-browser-summary.txt`、`tmp/029-order-detail.png`、`tmp/029-sign-success.png`、`tmp/029-approval-summary.png`、`tmp/029-disbursement-summary.png` |
 | AC-07 | 历史已签单订单显示“—”，不阻塞操作；签单阶段存量订单缺该字段时自动展开签单基础 | 通过 | `029-browser-historical.txt`、`029-browser-required.txt`（自动展开） |
 | AC-08 | ruff/pytest/lint/typecheck/test/build/E2E/迁移幂等/生成类型无漂移 | 通过 | 下方自动化与迁移证据 |
 
@@ -37,8 +37,9 @@
 
 - **签单流程**：`A-1129` 进入签单确认 → 自动展开签单基础（缺物业地址）→ 填签单日期/物业地址/合同价 → 选“不监管” → 提交并生成编号 → `JK2026121020` 成立，成功页显示物业地址。
 - **名册与详情**：`/orders` 表头 11 列含「物业地址」，`JK2026121020` 行显示“验收物业地址 029 号 101 室”；订单详情页头与「签单信息」均显示该地址。
+- **订单摘要（2026-12-10 追加需求）**：审批页与放款页右栏「订单摘要」均在“主贷人”之后显示「物业地址」；`JK2026121020` 两页均显示“验收物业地址 029 号 101 室”（放款页验证前已通过审批页登记审批通过）。
 - **历史订单**：`JK2026121018`（029 之前签单、无物业地址）详情显示「物业地址 —」，名册对应单元格“—”，不阻塞任何操作。
-- 截图（运行时产物，不入库）：`tmp/029-required-error.png`、`tmp/029-min-length-error.png`、`tmp/029-orders-list.png`、`tmp/029-order-detail.png`、`tmp/029-sign-success.png`、`tmp/029-historical-detail.png`、`tmp/029-historical-list.png`。
+- 截图（运行时产物，不入库）：`tmp/029-required-error.png`、`tmp/029-min-length-error.png`、`tmp/029-orders-list.png`、`tmp/029-order-detail.png`、`tmp/029-sign-success.png`、`tmp/029-historical-detail.png`、`tmp/029-historical-list.png`、`tmp/029-approval-summary.png`、`tmp/029-disbursement-summary.png`。
 
 ## E2E
 
