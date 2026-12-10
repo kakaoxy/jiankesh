@@ -106,6 +106,27 @@ export function formatSplitSummary(split: SplitAmounts, total: number | undefine
   return `商贷 ${formatWan(split.commercial ?? 0)} 万 / 公积金 ${formatWan(split.fund ?? 0)} 万（合计 ${formatWan(sum)} 万）`;
 }
 
+/** 切换为纯贷时按当前总额重新归集，避免组合贷切换丢掉另一侧金额。 */
+export function pureLoanAmounts(
+  method: "商贷" | "公积金",
+  commercial: number,
+  fund: number,
+  fallbackTotal?: number,
+): { commercialAmount: string; fundAmount: string } {
+  const currentTotal = commercial + fund;
+  const total = currentTotal > 0 ? currentTotal : fallbackTotal;
+  if (method === "商贷") {
+    return {
+      commercialAmount: total === undefined ? "" : String(total),
+      fundAmount: "0",
+    };
+  }
+  return {
+    commercialAmount: "0",
+    fundAmount: total === undefined ? "" : String(total),
+  };
+}
+
 /** 费率展示：6.5‰ / 0.5‰，去掉无意义尾零。 */
 export function formatRate(value: number): string {
   if (!Number.isFinite(value)) return "—";

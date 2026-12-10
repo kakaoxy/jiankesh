@@ -2089,6 +2089,49 @@ def test_dispatch_changes_loan_method(client, order_env):
     assert combo_dispatched["fund_loan_amount"] == "500000.00"
 
 
+def test_dispatch_method_change_without_split_keeps_total(client, order_env):
+    """方式变更且未提交拆分时按总额补全，不丢另一侧金额、不误报 422（027 反馈）。"""
+    for target, commercial, fund in (
+        ("商贷", "2000000.00", "0"),
+        ("公积金", "0", "2000000.00"),
+    ):
+        order = _create_order(
+            client,
+            loan_method="组合贷",
+            loan_amount="2000000.00",
+            commercial_loan_amount="1500000.00",
+            fund_loan_amount="500000.00",
+        )
+        dispatched = _dispatch(client, order["id"], order_env, loan_method=target)
+        assert dispatched["loan_method"] == target
+        assert dispatched["loan_amount"] == "2000000.00"
+        assert Decimal(dispatched["commercial_loan_amount"]) == Decimal(commercial)
+        assert Decimal(dispatched["fund_loan_amount"]) == Decimal(fund)
+
+
+def test_dispatch_method_change_with_explicit_pure_amount(client, order_env):
+    """前端切换纯贷后提交归集后的总额：总额与商贷金额均应保留 200 万。"""
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2000000.00",
+        commercial_loan_amount="1500000.00",
+        fund_loan_amount="500000.00",
+    )
+    dispatched = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        loan_method="商贷",
+        commercial_loan_amount="2000000.00",
+        fund_loan_amount=None,
+    )
+    assert dispatched["loan_method"] == "商贷"
+    assert dispatched["loan_amount"] == "2000000.00"
+    assert dispatched["commercial_loan_amount"] == "2000000.00"
+    assert Decimal(dispatched["fund_loan_amount"]) == Decimal("0")
+
+
 def test_dispatch_combo_blank_split_keeps_existing(client, order_env):
     """派单两项都留空表示沿用现值，不能清空组合贷已有拆分。"""
     order = _create_order(

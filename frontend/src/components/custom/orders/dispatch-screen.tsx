@@ -33,9 +33,11 @@ import {
   bankBranchLabel,
   formatSplitSummary,
   formatWan,
+  pureLoanAmounts,
   resolveSplitAmounts,
 } from "@/lib/orders/presentation";
-import { dispatchOrderRequest, toYuan, type ApiOrderDispatch } from "@/lib/orders/api";
+import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
+import { optionalYuan } from "@/lib/orders/money";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
@@ -272,30 +274,18 @@ export function DispatchScreen({
   const orderAmount = order.amount;
 
   function changeLoanMethod(next: LoanMethod) {
-    const fallbackTotal = orderAmount > 0 ? orderAmount : undefined;
-    if (next === "商贷") {
-      const amount =
-        commercialValue > 0
-          ? commercialValue
-          : fundValue > 0
-            ? fundValue
-            : fallbackTotal;
-      setLoan({
-        loanMethod: next,
-        commercialAmount: amount === undefined ? "" : String(amount),
-        fundAmount: "0",
-      });
-    } else if (next === "公积金") {
-      const amount =
-        fundValue > 0 ? fundValue : commercialValue > 0 ? commercialValue : fallbackTotal;
-      setLoan({
-        loanMethod: next,
-        commercialAmount: "0",
-        fundAmount: amount === undefined ? "" : String(amount),
-      });
-    } else {
+    if (next === "组合贷") {
       // 组合贷保留当前两项，由用户继续拆分；只有一项时另一项需补填。
       setLoan({ loanMethod: next });
+    } else {
+      // 切换纯贷时把当前两项合计归入目标方式，避免丢掉另一侧的金额。
+      const amounts = pureLoanAmounts(
+        next,
+        commercialValue,
+        fundValue,
+        orderAmount > 0 ? orderAmount : undefined,
+      );
+      setLoan({ loanMethod: next, ...amounts });
     }
     setErrors((current) => ({
       ...current,
@@ -586,14 +576,8 @@ export function DispatchScreen({
       appointment_address: address,
       sales_id: appointment.salesId,
       loan_method: loan.loanMethod || null,
-      commercial_loan_amount:
-        (isCombo || isCommercial) && loan.commercialAmount.trim()
-          ? toYuan(Number(loan.commercialAmount))
-          : null,
-      fund_loan_amount:
-        (isCombo || isFund) && loan.fundAmount.trim()
-          ? toYuan(Number(loan.fundAmount))
-          : null,
+      commercial_loan_amount: optionalYuan(loan.commercialAmount, isCombo || isCommercial),
+      fund_loan_amount: optionalYuan(loan.fundAmount, isCombo || isFund),
     };
     const result = await run(() =>
       orderId ? dispatchOrderRequest(orderId, payload) : Promise.reject(new Error("预约单缺少内部编号，请刷新后重试。")),

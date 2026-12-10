@@ -2,127 +2,129 @@
 > frontend@0.1.0 test /Users/bugco/Desktop/jiankesh/frontend
 > node --experimental-strip-types --test "src/lib/*.test.ts" "src/lib/orders/*.test.ts"
 
-(node:19526) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/audit.test.ts is not specified and it doesn't parse as CommonJS.
+(node:25648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/audit.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 筛选：空条件不写 URL，翻页与自定义范围可还原 (0.379167ms)
-✔ 筛选：URL 参数解析忽略空值与非法页码 (9.827333ms)
-✔ 日期范围：预设换算与反推一致，跨预设回退自定义 (0.386667ms)
-✔ 日期范围：闭区间天数含首尾，180 天边界 (0.059208ms)
-✔ 日期范围：统一 Asia/Shanghai 口径，UTC 日界与加减天数不偏移 (8.815375ms)
-✔ 分页：248 条 9 条一页为 28 页，末页 5 条 (0.180875ms)
-✔ 分页：超过 7 页时首末常显、中段省略号 (0.171167ms)
-✔ diff：字段名用后端标签，未知键回退原始 key，敏感值为 *** (0.247625ms)
-✔ 导出轮询：完成/失败/超时三分支 (0.189125ms)
-(node:19527) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/api.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 筛选：空条件不写 URL，翻页与自定义范围可还原 (0.408917ms)
+✔ 筛选：URL 参数解析忽略空值与非法页码 (13.260833ms)
+✔ 日期范围：预设换算与反推一致，跨预设回退自定义 (0.750916ms)
+✔ 日期范围：闭区间天数含首尾，180 天边界 (0.116875ms)
+✔ 日期范围：统一 Asia/Shanghai 口径，UTC 日界与加减天数不偏移 (12.127708ms)
+✔ 分页：248 条 9 条一页为 28 页，末页 5 条 (0.173541ms)
+✔ 分页：超过 7 页时首末常显、中段省略号 (0.159875ms)
+✔ diff：字段名用后端标签，未知键回退原始 key，敏感值为 *** (0.324ms)
+✔ 导出轮询：完成/失败/超时三分支 (0.197417ms)
+(node:25649) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/api.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ toYuan 保留分，不按整数元四舍五入 (0.563833ms)
-(node:19528) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/attachments.test.ts is not specified and it doesn't parse as CommonJS.
+✔ toYuan 保留分，不按整数元四舍五入 (0.445958ms)
+✔ 金额字段适用且为 0 时显式提交 0.00，空串才提交 null (0.0735ms)
+(node:25650) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/attachments.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 阶段目录：四阶段顺序固定，分类值都有中文标签 (1.161875ms)
-✔ 分类标签：未知分类回退为其他 (1.499083ms)
-✔ 预览地址：下载地址追加 inline=1，已有查询串用 & 连接 (0.159125ms)
-✔ 附件校验：10MB 边界与允许类型 (0.133833ms)
-✔ 类型判断：图片与 PDF 只认明确的 content type (0.104167ms)
-✔ 文件大小：B/KB/MB 展示 (0.098417ms)
-(node:19529) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/lifecycle.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 阶段目录：四阶段顺序固定，分类值都有中文标签 (0.63525ms)
+✔ 分类标签：未知分类回退为其他 (0.073ms)
+✔ 预览地址：下载地址追加 inline=1，已有查询串用 & 连接 (0.051125ms)
+✔ 附件校验：10MB 边界与允许类型 (0.065417ms)
+✔ 类型判断：图片与 PDF 只认明确的 content type (0.051042ms)
+✔ 文件大小：B/KB/MB 展示 (0.046792ms)
+(node:25651) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/lifecycle.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 阶段归一：stage + approval_result + business_confirm 映射为互斥阶段 (5.800291ms)
-✔ 阶段文案：驳回态不得显示审批通过，确认态与放款态分开 (0.071292ms)
-✔ 动作准入：派单/签单/审批/业务确认/放款互斥 (0.1105ms)
-✔ 动作准入：待审批改派阻止放款，完结必须已放款且业务已确认 (0.058041ms)
-✔ 只读判定：无可写动作的终态/审批后页面必须只读 (0.055667ms)
-✔ 提交状态机：提交中拒绝再次提交，成功/失败只能从提交中进入 (0.074875ms)
-✔ 错误解析：只读 ApiError.fieldErrors，忽略非法结构 (0.773667ms)
-✔ 动作集合完整性：未知动作返回 false (0.094416ms)
-(node:19530) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/list-query.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 阶段归一：stage + approval_result + business_confirm 映射为互斥阶段 (1.946334ms)
+✔ 阶段文案：驳回态不得显示审批通过，确认态与放款态分开 (0.125167ms)
+✔ 动作准入：派单/签单/审批/业务确认/放款互斥 (0.210375ms)
+✔ 动作准入：待审批改派阻止放款，完结必须已放款且业务已确认 (0.108209ms)
+✔ 只读判定：无可写动作的终态/审批后页面必须只读 (0.103667ms)
+✔ 提交状态机：提交中拒绝再次提交，成功/失败只能从提交中进入 (0.136791ms)
+✔ 错误解析：只读 ApiError.fieldErrors，忽略非法结构 (0.728041ms)
+✔ 动作集合完整性：未知动作返回 false (0.087917ms)
+(node:25652) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/list-query.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 ▶ 订单列表 URL 状态机
-  ✔ 空 URL 解析为默认状态 (0.334958ms)
-  ✔ 旧 tab 名称归一化，未知 tab 回落到全部 (0.047375ms)
-  ✔ 页码与 id 只接受正整数 (0.056583ms)
-  ✔ 关键词截断到 64 字符 (0.047ms)
-  ✔ 序列化只写非默认值且可往返 (0.326625ms)
-  ✔ 请求键随任一筛选项变化，同值稳定 (0.072875ms)
-  ✔ tab=all 不下发 stage，其余筛选按下发字段映射 (0.063792ms)
-✔ 订单列表 URL 状态机 (2.01475ms)
-(node:19531) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/order-no.test.ts is not specified and it doesn't parse as CommonJS.
+  ✔ 空 URL 解析为默认状态 (0.327917ms)
+  ✔ 旧 tab 名称归一化，未知 tab 回落到全部 (0.046875ms)
+  ✔ 页码与 id 只接受正整数 (0.052083ms)
+  ✔ 关键词截断到 64 字符 (0.050792ms)
+  ✔ 序列化只写非默认值且可往返 (0.321792ms)
+  ✔ 请求键随任一筛选项变化，同值稳定 (1.126875ms)
+  ✔ tab=all 不下发 stage，其余筛选按下发字段映射 (0.174917ms)
+✔ 订单列表 URL 状态机 (2.651ms)
+(node:25653) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/order-no.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 订单编号支持 3 位及以上序号 (0.365875ms)
-✔ 订单编号年月与签单日期年月提取 (0.057708ms)
-✔ 手机号校验与后端一致：手机/固话/脱敏号 (0.105417ms)
-✔ 身份证校验与后端一致：15/18 位/脱敏号 (0.077416ms)
-✔ 身份证只去首尾空白：中间空格/连字符前后端一致拒绝 (0.038292ms)
-(node:19532) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/presentation.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 订单编号支持 3 位及以上序号 (0.377875ms)
+✔ 订单编号年月与签单日期年月提取 (0.060625ms)
+✔ 手机号校验与后端一致：手机/固话/脱敏号 (0.108291ms)
+✔ 身份证校验与后端一致：15/18 位/脱敏号 (0.072875ms)
+✔ 身份证只去首尾空白：中间空格/连字符前后端一致拒绝 (0.036542ms)
+(node:25654) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/presentation.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 销售政策费率支持千分号与百分号 (0.408417ms)
-✔ 费率展示保留派单时的口径 (0.054791ms)
-✔ 返佣按审批金额（万元）× 政策费率测算，保留 2 位小数 (0.053417ms)
-✔ 返佣金额无效输入归零 (0.037583ms)
-✔ 销售政策分项与合计按用户示例计算 (8.10175ms)
-✔ 对公补贴与比例阶段政策计入合计 (0.08925ms)
-✔ 纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回 (0.082875ms)
-✔ 拆分文案统一为商贷/公积金/合计，无拆分退回总额 (0.121583ms)
-(node:19533) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sign-form.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 销售政策费率支持千分号与百分号 (0.431042ms)
+✔ 费率展示保留派单时的口径 (0.056084ms)
+✔ 返佣按审批金额（万元）× 政策费率测算，保留 2 位小数 (0.058125ms)
+✔ 返佣金额无效输入归零 (0.04475ms)
+✔ 销售政策分项与合计按用户示例计算 (10.934625ms)
+✔ 对公补贴与比例阶段政策计入合计 (0.0885ms)
+✔ 纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回 (0.094584ms)
+✔ 切换纯贷时保留当前总额，不丢另一侧金额 (0.072291ms)
+✔ 拆分文案统一为商贷/公积金/合计，无拆分退回总额 (0.155292ms)
+(node:25655) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sign-form.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 签单表单初始化：暂不确定/未填写归空，未知监管机构转其他机构 (17.9525ms)
-✔ 签单区块顺序与报单表单一致，错误键都有归属区块 (0.347375ms)
-✔ 缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/政策 (0.139625ms)
-✔ 连续补填：after 只返回其后的缺填区块，不往回跳 (0.062625ms)
-✔ 签单日期默认带报单预约日期，未填预约日期时退回上海业务日 (0.141417ms)
-(node:19534) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sign-payload.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 签单表单初始化：暂不确定/未填写归空，未知监管机构转其他机构 (10.691708ms)
+✔ 签单区块顺序与报单表单一致，错误键都有归属区块 (0.362875ms)
+✔ 缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/政策 (0.140459ms)
+✔ 连续补填：after 只返回其后的缺填区块，不往回跳 (0.067417ms)
+✔ 签单日期默认带报单预约日期，未填预约日期时退回上海业务日 (0.157208ms)
+(node:25656) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sign-payload.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 归属未变化时不提交 store_id/agent_id/sales_id，避免后端重复校验停用经纪人 (8.012584ms)
-✔ 换门店时同时提交新门店与经纪人，后端会先清空再重建归属 (0.12ms)
-✔ 只换经纪人/销售人时仅提交变化项 (0.091292ms)
-✔ 组合贷拆分按分转元，非组合贷清空拆分字段 (0.140792ms)
-✔ 负成本与监管机构别名原样提交 (0.083125ms)
-✔ 纯公积金没有商贷金额：政策基数 0，阶段/特别/对公补贴一律不提交 (0.081375ms)
-(node:19537) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/transfer-maintenance.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 归属未变化时不提交 store_id/agent_id/sales_id，避免后端重复校验停用经纪人 (20.560041ms)
+✔ 换门店时同时提交新门店与经纪人，后端会先清空再重建归属 (0.143209ms)
+✔ 只换经纪人/销售人时仅提交变化项 (0.093666ms)
+✔ 组合贷拆分按分转元，非组合贷清空拆分字段 (0.13825ms)
+✔ 负成本与监管机构别名原样提交 (0.102333ms)
+✔ 纯公积金没有商贷金额：政策基数 0，阶段/特别/对公补贴一律不提交 (0.08ms)
+(node:25657) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/transfer-maintenance.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ 状态三档：日期 + 至少一份材料 = done；只其一 = partial；全空 = none (0.357583ms)
-✔ 未编辑的组永远取服务端值，不会被挂载时的旧快照当成草稿（H1） (0.091791ms)
-✔ 草稿只影响被编辑的组：日期清空是有效草稿，其它组仍取服务端 (0.095833ms)
-✔ 草稿与服务端同值不算未保存修改 (0.053042ms)
-✔ 视图派生：草稿参与编辑态计数，文件与保存人取服务端 (0.137958ms)
-✔ 日期边界：2000-01-01 ≤ d ≤ 今天（Asia/Shanghai） (7.363459ms)
-✔ 保存载荷：空串按契约传 null（清空），其余原样 (0.061209ms)
-✔ 最近维护/上传时间统一按 Asia/Shanghai 格式化为 MM-DD HH:mm (2.266542ms)
-✔ 服务端快照缺组时返回 undefined，视图仍补齐三组空态 (0.346625ms)
-(node:19538) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/return-to.test.ts is not specified and it doesn't parse as CommonJS.
+✔ 状态三档：日期 + 至少一份材料 = done；只其一 = partial；全空 = none (0.747792ms)
+✔ 未编辑的组永远取服务端值，不会被挂载时的旧快照当成草稿（H1） (0.111167ms)
+✔ 草稿只影响被编辑的组：日期清空是有效草稿，其它组仍取服务端 (0.049542ms)
+✔ 草稿与服务端同值不算未保存修改 (0.064792ms)
+✔ 视图派生：草稿参与编辑态计数，文件与保存人取服务端 (0.130541ms)
+✔ 日期边界：2000-01-01 ≤ d ≤ 今天（Asia/Shanghai） (7.609208ms)
+✔ 保存载荷：空串按契约传 null（清空），其余原样 (0.057792ms)
+✔ 最近维护/上传时间统一按 Asia/Shanghai 格式化为 MM-DD HH:mm (0.160625ms)
+✔ 服务端快照缺组时返回 undefined，视图仍补齐三组空态 (0.337166ms)
+(node:25658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/return-to.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ returnTo：保留合法站内路径、查询串与锚点 (0.349208ms)
-✔ returnTo：拒绝外部地址、协议相对地址与反斜杠 (0.046584ms)
-✔ returnTo：拒绝 TAB/换行等 C0 控制字符绕过 (0.042208ms)
-✔ returnTo：循环解码最多 3 次，覆盖多重编码绕过 (0.039ms)
-✔ returnTo：非法百分号编码回退首页 (0.037875ms)
-ℹ tests 69
+✔ returnTo：保留合法站内路径、查询串与锚点 (0.355ms)
+✔ returnTo：拒绝外部地址、协议相对地址与反斜杠 (0.049292ms)
+✔ returnTo：拒绝 TAB/换行等 C0 控制字符绕过 (0.043958ms)
+✔ returnTo：循环解码最多 3 次，覆盖多重编码绕过 (0.042792ms)
+✔ returnTo：非法百分号编码回退首页 (0.071667ms)
+ℹ tests 71
 ℹ suites 1
-ℹ pass 69
+ℹ pass 71
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 202.313125
+ℹ duration_ms 213.062583
 test exit=0

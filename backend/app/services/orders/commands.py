@@ -325,6 +325,8 @@ def dispatch_order(
     # 派单页可修正贷款方式与商贷/公积金金额：留空沿用订单现值，修改后重算总额并写审计。
     method_changed = payload.loan_method is not None and payload.loan_method != order.loan_method
     next_loan_method = payload.loan_method if payload.loan_method is not None else order.loan_method
+    # 方式变更且未显式提交拆分时，不沿用旧拆分（组合贷的公积金对纯商贷会冲突）；
+    # 交给 resolve_loan_split 用订单总额补全，既保留总额，也避免误报 422。
     commercial_input = (
         payload.commercial_loan_amount
         if "commercial_loan_amount" in payload.model_fields_set

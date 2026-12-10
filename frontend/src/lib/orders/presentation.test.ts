@@ -6,6 +6,7 @@ import {
   formatMoney,
   formatRate,
   formatSplitSummary,
+  pureLoanAmounts,
   resolveSplitAmounts,
   salesPolicyBreakdown,
   salesPolicyRate,
@@ -105,6 +106,33 @@ test("纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回"
   assert.deepEqual(resolveSplitAmounts(undefined, 200, undefined, undefined), {
     commercial: undefined,
     fund: undefined,
+  });
+});
+
+test("切换纯贷时保留当前总额，不丢另一侧金额", () => {
+  assert.deepEqual(pureLoanAmounts("商贷", 150, 50), {
+    commercialAmount: "200",
+    fundAmount: "0",
+  });
+  assert.deepEqual(pureLoanAmounts("公积金", 150, 50), {
+    commercialAmount: "0",
+    fundAmount: "200",
+  });
+  assert.deepEqual(pureLoanAmounts("商贷", 0, 50), {
+    commercialAmount: "50",
+    fundAmount: "0",
+  });
+  assert.deepEqual(pureLoanAmounts("公积金", 300, 0), {
+    commercialAmount: "0",
+    fundAmount: "300",
+  });
+  assert.deepEqual(pureLoanAmounts("商贷", 0, 0, 300), {
+    commercialAmount: "300",
+    fundAmount: "0",
+  });
+  assert.deepEqual(pureLoanAmounts("商贷", 0, 0), {
+    commercialAmount: "",
+    fundAmount: "0",
   });
 });
 
