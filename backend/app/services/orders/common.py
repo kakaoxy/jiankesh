@@ -83,6 +83,7 @@ def order_snapshot(order: MortgageOrder) -> dict[str, Any]:
         "business_confirm": order.business_confirm,
         "approval_result": order.approval_result,
         "order_no": order.order_no,
+        "property_address": order.property_address,
         "loan_method": order.loan_method,
         "loan_amount": _decimal_text(order.loan_amount),
         "commercial_loan_amount": _decimal_text(order.commercial_loan_amount),

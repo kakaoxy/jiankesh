@@ -20,6 +20,7 @@ function makeOrder(overrides: Partial<Order>): Order {
     businessConfirm: "pending",
     contractAmount: 500,
     amount: 300,
+    propertyAddress: "上海市浦东新区测试路 1 号 101 室",
     supervision: "不监管",
     updatedAt: "12-05 10:00",
     createdAt: "12-01 10:00",
@@ -65,6 +66,7 @@ test("归属未变化时不提交 store_id/agent_id/sales_id，避免后端重�
   assert.equal(payload.store_id, null);
   assert.equal(payload.agent_id, null);
   assert.equal(payload.sales_id, null);
+  assert.equal(payload.property_address, "上海市浦东新区测试路 1 号 101 室");
   assert.equal("follow_up_id" in payload, false);
   assert.equal("receiver_id" in payload, false);
 });

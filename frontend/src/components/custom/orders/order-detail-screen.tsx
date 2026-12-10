@@ -236,7 +236,9 @@ export function OrderDetailScreen({
         }
         description={
           <>
-            {phaseHint(order)} · {order.clientName} · {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请{" "}
+            {phaseHint(order)} · {order.clientName}
+            {order.propertyAddress ? <> · 物业 {order.propertyAddress}</> : null} ·{" "}
+            {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请{" "}
             {formatWan(order.amount)} 万 · {approvalSummary}
           </>
         }
@@ -364,6 +366,12 @@ export function OrderDetailScreen({
               <InfoGrid
                 columns={3}
                 items={[
+                  {
+                    label: "物业地址",
+                    value: order.propertyAddress ?? "—",
+                    hint: order.orderNo ? undefined : "签单确认时必填",
+                    full: true,
+                  },
                   { label: "签单日期", value: order.signDate || "未登记" },
                   { label: "签单地址", value: order.address ?? "—" },
                   { label: "签单门店", value: order.store || "—" },

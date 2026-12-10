@@ -46,6 +46,7 @@ export function buildSignConfirmPayload({
     order_no: form.orderNo.trim().toUpperCase() || null,
     sign_date: form.signDate,
     sign_address: form.address.trim(),
+    property_address: form.propertyAddress.trim(),
     contract_amount: toYuan(contractValue),
     // validate() 已保证贷款方式/套数/监管情况必选。
     loan_method: form.loanMethod as LoanMethod,

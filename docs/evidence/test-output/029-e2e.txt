@@ -1,0 +1,15 @@
+
+Running 7 tests using 1 worker
+
+(node:84215) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/orders-table.spec.ts:5:1 › 订单名册展示报单人与预约签单 (2.9s)
+  ✓  2 e2e/sign-confirm.spec.ts:48:1 › 签单确认按区块顺序展示并支持单区块编辑 (2.2s)
+  -  3 e2e/sign-confirm.spec.ts:136:1 › 只读态政策已解析，提交前检查可直接打开
+  ✓  4 e2e/sign-confirm.spec.ts:176:1 › 政策与成本随签单机构实时重算 (1.8s)
+  ✓  5 e2e/sign-confirm.spec.ts:237:1 › 签单机构组合框关闭时保留未选中的搜索词 (1.4s)
+  -  6 e2e/sign-confirm.spec.ts:274:1 › 必填缺失的区块自动进入编辑，未填完不能完成
+  -  7 e2e/sign-confirm.spec.ts:328:1 › 完成一块后自动跳到下一块缺填区块
+
+  3 skipped
+  4 passed (12.3s)

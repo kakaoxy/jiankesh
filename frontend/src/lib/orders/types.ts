@@ -153,6 +153,8 @@ export type Order = {
   signDate?: string;
   signTime?: string;
   address?: string;
+  /** 029 物业地址：按揭房屋所在地址；历史已签单订单为空。 */
+  propertyAddress?: string;
   bankShort?: string;
   branch?: string;
   bankFull?: string;

@@ -558,6 +558,7 @@ def sign_confirm_order(
     order.business_confirm_reason = None
     order.sign_date = payload.sign_date
     order.sign_address = payload.sign_address
+    order.property_address = payload.property_address
     order.contract_amount = contract_amount
     order.store_id = store_id
     order.store_name = store_name

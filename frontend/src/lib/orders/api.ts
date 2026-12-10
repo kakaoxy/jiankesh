@@ -199,6 +199,7 @@ export function mapApiOrder(api: ApiOrder): Order {
     signDate: api.sign_date ?? undefined,
     signTime: hhmm(api.sign_time) || undefined,
     address: api.appointment_address ?? api.sign_address ?? undefined,
+    propertyAddress: api.property_address ?? undefined,
     bankShort: api.bank_short_name ?? undefined,
     branch: api.bank_branch_name ?? undefined,
     bankFull: api.bank_full_name ?? undefined,

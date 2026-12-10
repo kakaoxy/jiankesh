@@ -503,6 +503,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   { label: "申请金额", value: formatSplitSummary(appliedSplit, order.amount) },
                   { label: "首付", value: `${formatWan(order.contractAmount - order.amount)} 万 · ${downPayment === null ? "—" : `${downPayment.toFixed(1)}%`}` },
                   { label: "当前状态", value: phaseLabel(order) },
+                  { label: "物业地址", value: order.propertyAddress ?? "未提供", full: true },
                   { label: "签单地址", value: order.address ?? "未提供", full: true },
                 ]}
               />

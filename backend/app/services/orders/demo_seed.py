@@ -187,6 +187,7 @@ def _build_order(
         order.sign_date = sign_date
         order.sign_time = time(10, 0)
         order.sign_address = "演示路 1 号演示大厦"
+        order.property_address = f"演示路 {index} 号演示小区 {index} 号楼 {index} 室"
         order.has_cost = True
         order.cost_amount = Decimal("5000") + Decimal(index) * Decimal("100")
         order.cost_note = "演示成本"

@@ -1,0 +1,5 @@
+auto-open ok, property empty
+required error ok
+min length error ok
+cancel rollback ok
+VERIFY_OK

@@ -1,0 +1,5 @@
+detail has 物业地址: true
+detail shows dash for property: true
+row cells: ["JK2026121018\n\n金桥门店","验收客户3004\n\n首套 · 商","—","已完结\n\n已完结归档","沈嘉禾","12-10 10:00","兴业静安\n\n完结 12-10","300 万\n\n放款金额","陈知行","12-10 11:42","详情"]
+historical property cell: "已完结\n\n已完结归档"
+VERIFY_OK

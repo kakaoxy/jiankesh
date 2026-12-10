@@ -2691,6 +2691,8 @@ export interface components {
             sign_time: string | null;
             /** Sign Address */
             sign_address: string | null;
+            /** Property Address */
+            property_address: string | null;
             /** Approval Date */
             approval_date: string | null;
             /**
@@ -2775,6 +2777,8 @@ export interface components {
             sign_date: string;
             /** Sign Address */
             sign_address: string;
+            /** Property Address */
+            property_address: string;
             /** Order No */
             order_no?: string | null;
             /** Contract Amount */

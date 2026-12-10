@@ -247,6 +247,8 @@ class MortgageOrder(Base):
     sign_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     sign_time: Mapped[time | None] = mapped_column(Time, nullable=True)
     sign_address: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    # 物业地址：按揭房屋所在地址，签单确认必填；历史已签单订单为空。
+    property_address: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
     # 审批
     approval_date: Mapped[date | None] = mapped_column(Date, nullable=True)

@@ -184,6 +184,7 @@ def _sign_payload(**overrides) -> dict:
     data = {
         "sign_date": TODAY.isoformat(),
         "sign_address": "测试路 1 号测试大厦",
+        "property_address": "上海市浦东新区测试路 1 号 101 室",
         "loan_method": "商贷",
         "loan_amount": "2000000.00",
         "loan_count": "首套",
@@ -993,6 +994,64 @@ def test_sign_confirm_persists_all_customer_fields(client, order_env):
     cleared_data = cleared_detail.json()
     assert cleared_data["customer_phone"] == "13800001111"
     assert cleared_data["special_note"] == "演示假数据"
+
+
+def test_sign_confirm_requires_property_address(client, order_env):
+    """029：物业地址签单确认必填，缺失/空白/过短/过长均返回 422。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    endpoint = f"{ORDERS}/{order['id']}/sign-confirm"
+
+    missing = _sign_payload()
+    missing.pop("property_address")
+    response = client.post(endpoint, json=missing, headers=ORIGIN)
+    assert response.status_code == 422, response.text
+    assert response.json()["fieldErrors"]["property_address"] == "该字段为必填项"
+
+    blank = client.post(endpoint, json=_sign_payload(property_address="   "), headers=ORIGIN)
+    assert blank.status_code == 422, blank.text
+    assert blank.json()["fieldErrors"]["property_address"] == "长度不能少于 2 个字符"
+
+    short = client.post(endpoint, json=_sign_payload(property_address="沪"), headers=ORIGIN)
+    assert short.status_code == 422, short.text
+    assert short.json()["fieldErrors"]["property_address"] == "长度不能少于 2 个字符"
+
+    long = client.post(endpoint, json=_sign_payload(property_address="沪" * 201), headers=ORIGIN)
+    assert long.status_code == 422, long.text
+    assert long.json()["fieldErrors"]["property_address"] == "长度不能超过 200 个字符"
+
+
+def test_sign_confirm_persists_property_address(client, order_env):
+    """029：物业地址 trim 后落库，详情/列表/审计快照均可读到。"""
+    db: Session = order_env["db"]
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(property_address="  上海市浦东新区测试路 1 号 101 室  "),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    signed = response.json()
+    assert signed["property_address"] == "上海市浦东新区测试路 1 号 101 室"
+
+    db.expire_all()
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None
+    assert stored.property_address == "上海市浦东新区测试路 1 号 101 室"
+
+    detail = client.get(f"{ORDERS}/{signed['order_no']}", headers=ORIGIN)
+    assert detail.status_code == 200, detail.text
+    assert detail.json()["property_address"] == "上海市浦东新区测试路 1 号 101 室"
+
+    listed = client.get(f"{ORDERS}?page_size=100", headers=ORIGIN)
+    assert listed.status_code == 200, listed.text
+    item = next(item for item in listed.json()["items"] if item["id"] == order["id"])
+    assert item["property_address"] == "上海市浦东新区测试路 1 号 101 室"
+
+    audit = _audit_logs(db, "order.sign_confirm")[-1]
+    assert audit.before_json["property_address"] is None
+    assert audit.after_json["property_address"] == "上海市浦东新区测试路 1 号 101 室"
 
 
 def test_sign_confirm_accepts_negative_cost(client, order_env):

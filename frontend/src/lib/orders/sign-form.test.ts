@@ -21,6 +21,7 @@ function makeOrder(overrides: Partial<Order>): Order {
     businessConfirm: "pending",
     contractAmount: 500,
     amount: 300,
+    propertyAddress: "测试物业地址",
     supervision: "暂不确定",
     updatedAt: "12-05 10:00",
     createdAt: "12-01 10:00",
@@ -42,6 +43,7 @@ test("签单表单初始化：暂不确定/未填写归空，未知监管机构�
   assert.equal(form.storeId, 11);
   assert.equal(form.agentId, 22);
   assert.equal(form.salesId, 33);
+  assert.equal(form.propertyAddress, "测试物业地址");
   assert.equal(form.loanAmount, "300");
 });
 
@@ -73,6 +75,7 @@ test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/�
 
   assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, address: " " }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, propertyAddress: " " }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, storeId: 0 }, ctx), "basic");
   // 028：对接经纪人选填，缺失不再触发签单基础自动展开。
   assert.equal(firstIncompleteBlock({ ...complete, agentId: 0 }, ctx), null);

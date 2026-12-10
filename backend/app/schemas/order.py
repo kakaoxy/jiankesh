@@ -160,6 +160,8 @@ class OrderSignConfirm(OrderRequest):
 
     sign_date: date
     sign_address: str = Field(min_length=2, max_length=200)
+    # 029：物业地址为按揭房屋所在地址，与签单地址（本次签约地点）区分；签单确认必填。
+    property_address: str = Field(min_length=2, max_length=200)
     order_no: str | None = Field(None, max_length=20)
     contract_amount: Decimal | None = Field(None, gt=0, max_digits=14, decimal_places=2)
     loan_method: LoanMethod
@@ -525,6 +527,7 @@ class OrderResponse(BaseModel):
     sign_date: date | None
     sign_time: time | None
     sign_address: str | None
+    property_address: str | None
     approval_date: date | None
     approval_result: ApprovalResult
     approval_bank_branch_id: int | None

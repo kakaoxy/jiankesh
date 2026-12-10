@@ -1,0 +1,8 @@
+[step] order detail
+detail contains property: true
+[step] order list
+headers: ["订单 / 签单门店","客户","物业地址","状态","报单人","预约签单","签单机构","金额（万）","跟单人","更新","操作"]
+row text: JK2026121020 |  | 金桥门店 |  | 	 |  | 切换验证客户 |  | 首套 · 商 |  | 	 |  | 验收物业地址 029 号 101 室 |  | 	 | 待登记审批 |  | 已签单 · 待登记审批结果 |  | 	 |  | 沈嘉禾 |  | 	 |  | 12-22 10:00 |  | 	 |  | 兴业静安 |  | 签单 12-10 |  | 	 |  | 200 万 |  | 审批金额 |  | 	 |  | 陈知行 |  | 	12-10 15:40	登记审批
+[step] sign success view
+sign success contains property: true
+VERIFY_OK

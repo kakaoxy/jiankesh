@@ -218,6 +218,10 @@ export function SignConfirmScreen({
       else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
       if (!form.address.trim()) next.address = "请填写签单地址";
       else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
+      if (!form.propertyAddress.trim()) next.propertyAddress = "请填写物业地址";
+      else if (form.propertyAddress.trim().length < 2) {
+        next.propertyAddress = "物业地址至少 2 个字";
+      }
       if (!form.storeId) next.store = "请选择签单门店";
       if (!form.salesId) next.sales = "请选择销售人";
       const orderNoValue = form.orderNo.trim().toUpperCase();
@@ -425,6 +429,7 @@ export function SignConfirmScreen({
         costIncurred={currentOrder.costIncurred ?? form.costIncurred}
         costValue={currentOrder.costAmount ?? costValue}
         address={currentOrder.address ?? form.address}
+        propertyAddress={currentOrder.propertyAddress ?? form.propertyAddress}
         supervision={currentOrder.supervision ?? form.supervision}
         agency={currentOrder.agency ?? form.agency}
         otherAgency={form.otherAgency}
@@ -585,6 +590,7 @@ export function SignConfirmScreen({
           costIncurred={form.costIncurred}
           costValue={costValue}
           address={form.address}
+          propertyAddress={form.propertyAddress}
           supervision={supervisionLabel}
           agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : ""}
           loanAmount={loanValue}
@@ -603,6 +609,7 @@ export function SignConfirmScreen({
         order={currentOrder}
         orderNo={displayOrderNo}
         signDate={form.signDate}
+        propertyAddress={form.propertyAddress}
         clientName={form.clientName}
         costIncurred={form.costIncurred}
         costValue={costValue}

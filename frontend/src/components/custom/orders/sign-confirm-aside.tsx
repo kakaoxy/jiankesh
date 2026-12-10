@@ -21,6 +21,7 @@ export function SignConfirmAside({
   costIncurred,
   costValue,
   address,
+  propertyAddress,
   supervision,
   agency,
   loanAmount,
@@ -37,6 +38,7 @@ export function SignConfirmAside({
   costIncurred: boolean;
   costValue: number;
   address: string;
+  propertyAddress: string;
   supervision: string;
   agency: string;
   loanAmount?: number;
@@ -44,6 +46,11 @@ export function SignConfirmAside({
   policyEditing?: boolean;
   onEditOrderNo?: () => void;
 }) {
+  const missingBasic = [
+    !signDate && "签单日期",
+    !propertyAddress.trim() && "物业地址",
+    !address.trim() && "签约地址",
+  ].filter(Boolean) as string[];
 
   return (
         <aside className="flex min-w-0 flex-col gap-3.5">
@@ -120,16 +127,12 @@ export function SignConfirmAside({
           <RailCard title="提交前检查">
             <ul className="space-y-2">
               <CheckLine
-                ok={Boolean(signDate) && Boolean(address.trim())}
+                ok={missingBasic.length === 0}
                 label="签单信息完整"
                 hint={
-                  !signDate && !address.trim()
-                    ? "需补签单日期与签约地址"
-                    : !signDate
-                      ? "需补签单日期"
-                      : !address.trim()
-                        ? "需补签约地址"
-                        : "日期与签约地址"
+                  missingBasic.length > 0
+                    ? `需补${missingBasic.join("、")}`
+                    : "日期、物业地址与签约地址"
                 }
               />
               <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`资料 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在本页签单资料查看" : "暂无资料，可在本页补充"} />
@@ -157,6 +160,7 @@ export function SignConfirmDialog({
   order,
   orderNo,
   signDate,
+  propertyAddress,
   clientName,
   costIncurred,
   costValue,
@@ -169,6 +173,7 @@ export function SignConfirmDialog({
   order: Order;
   orderNo: string;
   signDate: string;
+  propertyAddress: string;
   clientName: string;
   costIncurred: boolean;
   costValue: number;
@@ -197,6 +202,7 @@ export function SignConfirmDialog({
         <div className="space-y-2 text-[12px]">
           <Row label="主贷人 / 机构" value={`${clientName || "未填写"} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
           <Row label="签单日期" value={signDate} />
+          <Row label="物业地址" value={propertyAddress || "—"} />
           <Row label="申请金额" value={`${formatWan(loanAmount ?? order.amount)} 万`} />
           <Row label="成本金额" value={costIncurred ? `${formatMoney(costValue)} 元` : "无支出"} />
           <Row label="将生成编号" value={<span className="font-mono font-semibold text-primary-text">{orderNo}</span>} />

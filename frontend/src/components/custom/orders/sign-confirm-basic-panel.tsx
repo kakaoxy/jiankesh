@@ -148,6 +148,19 @@ export function SignConfirmBasicPanel({
             </WarningBanner>
           ) : null}
           <AddressField
+            id="sign-property-address"
+            label="物业地址"
+            value={form.propertyAddress}
+            onChange={(value) => {
+              patch({ propertyAddress: value });
+              clearError("propertyAddress");
+            }}
+            error={errors.propertyAddress}
+            required
+            placeholder="填写按揭房屋所在地址（如：XX区XX路XX弄X号X室）"
+            description="按揭房屋（抵押物）所在地址，与签单地址不同"
+          />
+          <AddressField
             id="sign-address"
             value={form.address}
             onChange={(value) => {
@@ -199,6 +212,7 @@ export function SignConfirmBasicPanel({
             { label: "签单门店", value: storeName },
             { label: "经纪人", value: agent?.name ?? "—", hint: agent ? "选填 · 业务确认可补充" : "选填 · 待业务确认补充" },
             { label: "订单编号", value: form.orderNo || "提交时按最新编号生成" },
+            { label: "物业地址", value: form.propertyAddress || "—", full: true },
             { label: "签单地址", value: form.address || "—", full: true },
             { label: "销售人", value: salesName },
           ]}

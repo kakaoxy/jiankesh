@@ -33,6 +33,11 @@ async function fillBasicIdentity(page: import("@playwright/test").Page): Promise
     );
     if (first) await agent.selectOption(first);
   }
+  // 029：物业地址签单确认必填；演示/存量订单可能为空，这里补一个虚构地址。
+  const property = page.locator("#sign-property-address");
+  if ((await property.count()) > 0 && !(await property.inputValue()).trim()) {
+    await property.fill("E2E 物业地址 1 号 101 室");
+  }
   return true;
 }
 
@@ -82,6 +87,7 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
   await page.getByRole("button", { name: "修改签单基础" }).click();
   await expect(page.locator("#sign-date")).toBeVisible();
   await expect(page.locator("#sign-address")).toBeVisible();
+  await expect(page.locator("#sign-property-address")).toBeVisible();
   await expect(page.locator("#sign-contract")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "修改按揭需求" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "修改客户信息" })).toBeDisabled();
@@ -188,6 +194,10 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
   // 固定签单日期为 2026-12-07：中信 V5 对私 6‰、静安 V3 对私 7.5‰。
   await page.getByRole("button", { name: "修改签单基础" }).click();
   await page.locator("#sign-date").fill("2026-12-07");
+  // 029：物业地址为签单基础新增必填项，演示订单可能为空。
+  if (!(await page.locator("#sign-property-address").inputValue()).trim()) {
+    await page.locator("#sign-property-address").fill("E2E 物业地址 2 号 202 室");
+  }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   const chained = page.getByRole("button", { name: /^取消修改/ });
   if ((await chained.count()) > 0) await chained.first().click();
@@ -282,6 +292,13 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
   await expect(page.locator("#sign-date")).toBeVisible();
   await expect(page.locator("#sign-date")).toHaveValue(defaultDate);
 
+  // 029：物业地址必填；清空后完成应留在编辑态并提示。
+  await page.locator("#sign-property-address").fill("");
+  await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  await expect(page.getByText("请填写物业地址", { exact: true })).toBeVisible();
+  await expect(page.locator("#sign-property-address")).toBeVisible();
+  await page.locator("#sign-property-address").fill("E2E 物业地址 3 号 303 室");
+
   // 清空签单日期点完成：留在编辑态并提示。
   await page.locator("#sign-date").fill("");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
@@ -314,7 +331,13 @@ test("完成一块后自动跳到下一块缺填区块", async ({ page }) => {
 
   const missing = page.getByText("订单不存在");
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
-  // 023 后 A-1082 可能先自动展开缺门店/经纪人/销售人的签单基础，补齐后再进入按揭需求。
+  // 等“缺必填自动展开”生效：A-1082 至少缺门店/物业地址，必然展开一个编辑块。
+  const openedEditor = page.getByRole("button", { name: /^取消修改/ });
+  await expect(openedEditor.or(missing)).toBeVisible({ timeout: 20_000 });
+  if ((await missing.count()) > 0) {
+    test.skip(true, "演示库没有 A-1082 订单");
+  }
+  // 023/029 后 A-1082 可能先自动展开缺门店/物业地址的签单基础，补齐后再进入按揭需求。
   const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
   if ((await basicEditing.count()) > 0) {
     await page.locator("#sign-date").fill(today);

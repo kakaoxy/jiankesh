@@ -24,6 +24,7 @@ export function SignSuccess({
   costIncurred,
   costValue,
   address,
+  propertyAddress,
   supervision,
   agency,
   otherAgency,
@@ -37,6 +38,7 @@ export function SignSuccess({
   costIncurred: boolean;
   costValue: number;
   address: string;
+  propertyAddress: string;
   supervision: string;
   agency: string;
   otherAgency: string;
@@ -87,12 +89,15 @@ export function SignSuccess({
                   { label: "订单编号", value: <span className="font-mono">{orderNo}</span> },
                   { label: "签单日期", value: signDate || "未登记" },
                   { label: "主贷人", value: order.clientName },
+                  { label: "物业地址", value: propertyAddress || "—", full: true },
                   { label: "签单机构", value: `${order.bankShort || "未登记"}${order.branch ? ` · ${order.branch}` : ""}` },
                   { label: "申请金额", value: `${formatWan(order.amount)} 万` },
                   { label: "成本金额", value: costIncurred ? `${formatWan(costValue)} 元` : "无支出" },
                 ]}
               />
               <div className="rounded-[8px] border border-border bg-[#fbf9f7] p-3 text-[10px] text-muted-foreground">
+                物业地址：{propertyAddress || "—"}
+                <br />
                 签单地址：{address}
                 <br />
                 监管：{supervision}

@@ -91,7 +91,7 @@ function SkeletonRows() {
     <>
       {Array.from({ length: 6 }, (_, index) => (
         <tr key={index} className="h-[58px] border-b border-divider-users last:border-b-0">
-          <td colSpan={10} className="px-3">
+          <td colSpan={11} className="px-3">
             <div className="h-8 w-full animate-pulse rounded-[4px] bg-[#f4f2f0]" />
           </td>
         </tr>
@@ -136,21 +136,23 @@ export function OrdersTable({
       <div className="overflow-x-auto" tabIndex={0} aria-label="订单名册表格，可横向滚动">
         <table className="w-full min-w-[1080px] table-fixed border-collapse">
           <colgroup>
-            <col className="w-[16%]" />
-            <col className="w-[9%]" />
-            <col className="w-[12%]" />
-            <col className="w-[8%]" />
-            <col className="w-[10%]" />
             <col className="w-[13%]" />
             <col className="w-[8%]" />
+            <col className="w-[14%]" />
+            <col className="w-[10%]" />
+            <col className="w-[7%]" />
+            <col className="w-[9%]" />
+            <col className="w-[11%]" />
+            <col className="w-[7%]" />
+            <col className="w-[6%]" />
             <col className="w-[7%]" />
             <col className="w-[8%]" />
-            <col className="w-[9%]" />
           </colgroup>
           <thead>
             <tr className="h-12 bg-primary/5 text-left text-[9px] font-semibold tracking-[0.08em] text-primary-text uppercase">
               <th className="px-3 font-semibold">订单 / 签单门店</th>
               <th className="px-3 font-semibold">客户</th>
+              <th className="px-3 font-semibold">物业地址</th>
               <th className="px-3 font-semibold">状态</th>
               <th className="px-3 font-semibold">报单人</th>
               <th className="px-3 font-semibold">预约签单</th>
@@ -165,7 +167,7 @@ export function OrdersTable({
             {loading ? <SkeletonRows /> : null}
             {!loading && status === "error" ? (
               <tr>
-                <td colSpan={10}>
+                <td colSpan={11}>
                   <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
                     <p className="text-[12px] font-semibold text-foreground">订单加载失败</p>
                     <p className="text-[10px] text-muted-foreground">{error ?? "请稍后重试。"}</p>
@@ -218,6 +220,18 @@ export function OrdersTable({
                         <p className="mt-0.5 truncate text-[9.5px] text-muted-foreground">
                           {order.loanCount ?? "—"} · {order.loanMethod?.replace("贷", "") ?? "—"}
                         </p>
+                      </td>
+                      <td className="px-3 py-2">
+                        {order.propertyAddress ? (
+                          <p
+                            className="truncate text-[10.5px] text-foreground"
+                            title={order.propertyAddress}
+                          >
+                            {order.propertyAddress}
+                          </p>
+                        ) : (
+                          <p className="text-[10.5px] text-muted-foreground">—</p>
+                        )}
                       </td>
                       <td className="px-3 py-2">
                         <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
