@@ -191,39 +191,57 @@ export function salesPolicyRebate(detail?: SalesPolicyDetail): number | null {
   return detail?.amount ?? null;
 }
 
-/** 销售政策分项（元）：基础、对公补贴、阶段、特别；与后端同公式。 */
-export function salesPolicyBreakdown(
+/**
+ * 销售政策分项原始值（元，未舍入）。基数与后端一致取整数元（签单确认按
+ * `Math.round(万 × 10000)` 传参），合计必须按原始值求和后一次舍入，
+ * 与后端 compute_sales_policy_amount 的 ROUND_HALF_UP 同口径（031 审查 R2）。
+ */
+function salesPolicyRawParts(
   loanAmountWan: number,
   choice: SalesPolicyChoice,
 ): { base: number; subsidy: number; stage: number; special: number } {
   if (!Number.isFinite(loanAmountWan) || loanAmountWan <= 0) {
     return { base: 0, subsidy: 0, stage: 0, special: 0 };
   }
-  const yuan = loanAmountWan * 10000;
-  const base = roundMoney((yuan * choice.rate) / 1000);
+  const yuan = Math.round(loanAmountWan * 10000);
+  const base = (yuan * choice.rate) / 1000;
   const subsidy =
     choice.pubSubsidy && choice.pubSubsidyRate !== null
-      ? roundMoney((yuan * choice.pubSubsidyRate) / 1000)
+      ? (yuan * choice.pubSubsidyRate) / 1000
       : 0;
   const stage =
     choice.stageMode === "amount"
       ? (choice.stageValue ?? 0)
       : choice.stageMode === "ratio"
-        ? roundMoney((yuan * (choice.stageValue ?? 0)) / 1000)
+        ? (yuan * (choice.stageValue ?? 0)) / 1000
         : 0;
   const special =
     choice.specialMode === "amount"
       ? (choice.specialValue ?? 0)
       : choice.specialMode === "ratio"
-        ? roundMoney((yuan * (choice.specialValue ?? 0)) / 1000)
+        ? (yuan * (choice.specialValue ?? 0)) / 1000
         : 0;
   return { base, subsidy, stage, special };
 }
 
-/** 销售政策合计（元）；分项先各自 2 位小数，再求和。 */
+/** 销售政策分项（元，仅供展示）；合计一律用 salesPolicyTotal，不能把舍入后的分项相加。 */
+export function salesPolicyBreakdown(
+  loanAmountWan: number,
+  choice: SalesPolicyChoice,
+): { base: number; subsidy: number; stage: number; special: number } {
+  const raw = salesPolicyRawParts(loanAmountWan, choice);
+  return {
+    base: roundMoney(raw.base),
+    subsidy: roundMoney(raw.subsidy),
+    stage: roundMoney(raw.stage),
+    special: roundMoney(raw.special),
+  };
+}
+
+/** 销售政策合计（元）：原始分项求和后一次 2 位小数舍入，与后端落库值同口径。 */
 export function salesPolicyTotal(loanAmountWan: number, choice: SalesPolicyChoice): number {
-  const parts = salesPolicyBreakdown(loanAmountWan, choice);
-  return roundMoney(parts.base + parts.subsidy + parts.stage + parts.special);
+  const raw = salesPolicyRawParts(loanAmountWan, choice);
+  return roundMoney(raw.base + raw.subsidy + raw.stage + raw.special);
 }
 
 /** 销售政策对公/对私文案。 */

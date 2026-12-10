@@ -10,9 +10,16 @@ import { MoneyField, Segment } from "@/components/custom/orders/order-form-field
 import { SignConfirmSection } from "@/components/custom/orders/sign-confirm-section";
 import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
-import { formatMoney, formatRate, formatWan, salesPolicyBreakdown, salesPolicyOptionLabel, todayISO } from "@/lib/orders/presentation";
+import {
+  formatMoney,
+  formatRate,
+  formatWan,
+  salesPolicyOptionLabel,
+  salesPolicyTotal,
+  todayISO,
+} from "@/lib/orders/presentation";
 import type { FieldErrors, SignFormState, SignPolicyForm, SignPolicyStatus } from "@/lib/orders/sign-form";
-import type { SalesPolicyDetail } from "@/lib/orders/types";
+import type { SalesPolicyChoice, SalesPolicyDetail } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 export function SignConfirmPolicyCostPanel({
@@ -136,29 +143,9 @@ export function SignConfirmPolicyCostPanel({
             ? "该机构政策未配置对公/对私返点，暂不能签单。"
             : `V${matched.version_no} · 商贷基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，按今天预览" : ""}`;
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
-  const breakdown =
-    matched && rate !== null
-      ? salesPolicyBreakdown(baseAmountWan, {
-          side: policyForm.side,
-          rate,
-          pubSubsidy: subsidyAvailable && policyForm.pubSubsidy,
-          pubSubsidyRate: subRate,
-          stageMode: stageAvailable && policyForm.stageApplied ? stageMode : null,
-          stageValue: stageAvailable && policyForm.stageApplied ? stageValue : null,
-          specialMode: specialAvailable && policyForm.specialApplied ? specialMode : null,
-          specialValue: specialAvailable && policyForm.specialApplied ? specialValue : null,
-        })
-      : null;
-  const totalYuan = breakdown
-    ? breakdown.base + breakdown.subsidy + breakdown.stage + breakdown.special
-    : null;
-  const policyLabel =
-    matched && rate !== null ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}` : undefined;
-
-  // 031：本次提交将锁定的政策明细，只读块、侧栏与确认弹窗共用同一份实时值。
-  // 必须 memo：它同时是下面 onStatus effect 的依赖，每次渲染新建对象会让父级反复 setState。
-  const liveDetail = useMemo<SalesPolicyDetail | undefined>(() => {
-    if (!matched || rate === null || totalYuan === null) return undefined;
+  // 031：本次提交将锁定的政策选择（不可用的补贴/阶段/特别在这里收敛掉）。
+  const policyChoice = useMemo<SalesPolicyChoice | null>(() => {
+    if (!matched || rate === null) return null;
     const stageApplied = stageAvailable && policyForm.stageApplied;
     const specialApplied = specialAvailable && policyForm.specialApplied;
     return {
@@ -170,13 +157,10 @@ export function SignConfirmPolicyCostPanel({
       stageValue: stageApplied ? stageValue : null,
       specialMode: specialApplied ? specialMode : null,
       specialValue: specialApplied ? specialValue : null,
-      amount: totalYuan,
-      versionNo: matched.version_no,
     };
   }, [
     matched,
     rate,
-    totalYuan,
     policyForm.side,
     policyForm.pubSubsidy,
     policyForm.stageApplied,
@@ -190,6 +174,17 @@ export function SignConfirmPolicyCostPanel({
     specialMode,
     specialValue,
   ]);
+  // 合计与后端同口径（原始分项求和后一次舍入），不能把舍入后的分项相加。
+  const totalYuan = policyChoice ? salesPolicyTotal(baseAmountWan, policyChoice) : null;
+  const policyLabel =
+    matched && rate !== null ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}` : undefined;
+
+  // 031：本次提交将锁定的政策明细，只读块、侧栏与确认弹窗共用同一份实时值。
+  // 必须 memo：它同时是下面 onStatus effect 的依赖，每次渲染新建对象会让父级反复 setState。
+  const liveDetail = useMemo<SalesPolicyDetail | undefined>(() => {
+    if (!policyChoice || totalYuan === null) return undefined;
+    return { ...policyChoice, amount: totalYuan, versionNo: matched?.version_no ?? null };
+  }, [policyChoice, totalYuan, matched]);
 
   // 政策状态统一出口：读取结果与失败原因的 onStatus 只在这里写，避免异步回调与渲染 effect
   // 两处写同一状态而互相覆盖（曾出现切换机构后中间态残留）。
@@ -432,10 +427,7 @@ export function SignConfirmPolicyCostPanel({
             items={[
               {
                 label: "政策合计",
-                value:
-                  matched && rate !== null && breakdown
-                    ? `${formatWan((breakdown.base + breakdown.subsidy + breakdown.stage + breakdown.special) / 10000)} 万`
-                    : "—",
+                value: totalYuan === null ? "—" : `${formatWan(totalYuan / 10000)} 万`,
               },
               {
                 label: "政策版本",

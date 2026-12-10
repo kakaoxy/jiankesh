@@ -80,6 +80,27 @@ test("对公补贴与比例阶段政策计入合计", () => {
   assert.equal(salesPolicyTotal(200, choice), 15_200);
 });
 
+test("销售政策合计按原始分项一次舍入，与后端落库口径一致", () => {
+  // 基数 100.0002 万 = 1,000,002 元；3 位小数费率使分项出现厘级尾数。
+  // 后端 compute_sales_policy_amount 先把原始分项求和再 ROUND_HALF_UP 一次 → 8,456.02。
+  const choice = {
+    side: "pub",
+    rate: 6.235,
+    pubSubsidy: true,
+    pubSubsidyRate: 1.111,
+    stageMode: "ratio",
+    stageValue: 0.333,
+    specialMode: "ratio",
+    specialValue: 0.777,
+  } satisfies SalesPolicyChoice;
+
+  const parts = salesPolicyBreakdown(100.0002, choice);
+  assert.deepEqual(parts, { base: 6_235.01, subsidy: 1_111, stage: 333, special: 777 });
+  // 分项各自舍入后相加是 8,456.01，与后端差 1 分；合计必须用 salesPolicyTotal。
+  assert.equal(parts.base + parts.subsidy + parts.stage + parts.special, 8_456.01);
+  assert.equal(salesPolicyTotal(100.0002, choice), 8_456.02);
+});
+
 test("纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回", () => {
   assert.deepEqual(resolveSplitAmounts("商贷", 200, undefined, undefined), {
     commercial: 200,

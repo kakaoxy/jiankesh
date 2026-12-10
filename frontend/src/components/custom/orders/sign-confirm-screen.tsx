@@ -200,8 +200,6 @@ export function SignConfirmScreen({
         : "申请金额";
   // 销售政策以商贷金额为基数；纯公积金没有商贷金额，基数按 0（政策合计为 0）。
   const policyBaseValue = form.loanMethod === "公积金" ? 0 : isCombo ? commercialValue : loanValue;
-  // 028：返佣取签单锁定的销售政策合计；草稿态用政策面板实时金额，未解析时回退锁定值。
-  const policyTotal = currentOrder.salesPolicyDetail?.amount ?? 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = currentOrder.id;
   const bankBranchId = selectedBranchId ? Number(selectedBranchId) : (currentOrder.bankBranchId ?? null);
@@ -605,7 +603,7 @@ export function SignConfirmScreen({
           orderNo={displayOrderNo}
           financeNo={financeNo}
           policy={policyStatus.label ?? policy}
-          policyTotal={policyStatus.amount !== undefined ? policyStatus.amount : policyTotal}
+          policyTotal={policyStatus.ready ? policyStatus.amount : undefined}
           policyDetail={policyStatus.detail}
           signDate={form.signDate}
           costIncurred={form.costIncurred}

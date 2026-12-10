@@ -37,7 +37,8 @@ export function SignConfirmAside({
   orderNo: string;
   financeNo: string;
   policy: string;
-  policyTotal: number;
+  /** 政策未解析完成（ready=false）时传 undefined，显示「—」而不是伪造 0 元。 */
+  policyTotal?: number;
   policyDetail?: SalesPolicyDetail;
   signDate: string;
   costIncurred: boolean;
@@ -104,7 +105,7 @@ export function SignConfirmAside({
               </div>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">销售政策合计</span>
-                <span className="font-semibold text-foreground">{policyEditing ? "—" : `${formatMoney(policyTotal)} 元`}</span>
+                <span className="font-semibold text-foreground">{policyEditing || policyTotal === undefined ? "—" : `${formatMoney(policyTotal)} 元`}</span>
               </p>
               <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
                 <CheckCircle2 aria-hidden="true" className="size-3" />
