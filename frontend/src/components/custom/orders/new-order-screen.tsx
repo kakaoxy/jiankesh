@@ -9,6 +9,7 @@ import { useToast } from "@/components/custom/toast";
 import { bankName, formatWan } from "@/lib/orders/presentation";
 import { isValidIdCard, isValidPhone } from "@/lib/orders/order-no";
 import { createOrder, fetchOrder, mapApiOrder, toYuan, uploadAttachmentRequest, type ApiOrderCreate } from "@/lib/orders/api";
+import { optionalYuan } from "@/lib/orders/money";
 import { useSubmission } from "@/lib/orders/use-submission";
 import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import type { AgentOption, StoreOption } from "@/lib/orders/store-options";
@@ -334,12 +335,18 @@ export function NewOrderScreen({
       agent_name: agent?.name ?? null,
       contract_amount: form.contractAmount.trim() ? toYuan(contractAmount) : null,
       loan_method: (form.loanMethod || null) as LoanMethod | null,
-      loan_amount: isCombo || form.amount.trim() ? toYuan(loanAmount) : null,
-      commercial_loan_amount:
-        isCombo || isCommercial
-          ? toYuan(isCombo ? commercialAmount : loanAmount)
+      // 030：金额选填时留空必须提交 null；提交 0.00 会被后端当成「金额为 0」而误拒（纯公积金）。
+      loan_amount: isCombo ? toYuan(loanAmount) : optionalYuan(form.amount, true),
+      commercial_loan_amount: isCombo
+        ? toYuan(commercialAmount)
+        : isCommercial
+          ? optionalYuan(form.amount, true)
           : null,
-      fund_loan_amount: isCombo || isFund ? toYuan(isCombo ? fundAmount : loanAmount) : null,
+      fund_loan_amount: isCombo
+        ? toYuan(fundAmount)
+        : isFund
+          ? optionalYuan(form.amount, true)
+          : null,
       loan_count: (form.loanCount || null) as LoanCount | null,
       multi_child: form.multiChild,
       intention_bank_id: form.intentBankId ? Number(form.intentBankId) : null,

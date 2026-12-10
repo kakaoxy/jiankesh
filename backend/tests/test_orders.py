@@ -364,6 +364,34 @@ def test_create_order_pure_loan_splits(client, order_env):
     assert fund["fund_loan_amount"] == "2000000.00"
 
 
+def test_create_order_pure_fund_keeps_amount_optional(client, order_env):
+    """030：纯公积金金额仍选填；前端清空金额提交 0.00、直连 API 提交 null 都必须落单。
+
+    回归：resolve_loan_split 曾把显式 0.00 当成「金额为 0」，整单被 42234 误拒。
+    """
+    zero = _create_order(
+        client,
+        loan_method="公积金",
+        loan_amount=None,
+        commercial_loan_amount=None,
+        fund_loan_amount="0.00",
+    )
+    assert zero["loan_method"] == "公积金"
+    assert zero["loan_amount"] is None
+    assert zero["commercial_loan_amount"] is None
+    assert zero["fund_loan_amount"] is None
+
+    empty = _create_order(
+        client,
+        loan_method="公积金",
+        loan_amount=None,
+        commercial_loan_amount=None,
+        fund_loan_amount=None,
+    )
+    assert empty["loan_amount"] is None
+    assert empty["fund_loan_amount"] is None
+
+
 def test_create_order_requires_commercial_amount_for_pure_commercial(client, order_env):
     """030：纯商贷报单不再允许只传总额、由后端补商贷拆分。"""
     response = client.post(

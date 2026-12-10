@@ -67,6 +67,48 @@ test("报单组合贷必须分别填写商贷与公积金", async ({ page }) => 
 });
 
 /**
+ * 030 回归：纯公积金金额维持选填。留空时必须提交 null（不是 "0.00"），
+ * 否则后端会把 0 当成「金额为 0」而 42234 误拒整单。
+ */
+test("报单纯公积金留空金额可提交且金额传 null", async ({ page }) => {
+  await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
+  await page.goto("/sales/new");
+
+  const stamp = Date.now();
+  const storeName = `纯公积金门店${stamp}`;
+  await page.getByRole("button", { name: "快速新建门店" }).click();
+  await page.locator("#store-name").fill(storeName);
+  await page.getByRole("button", { name: "创建门店" }).click();
+  await expect(page.getByRole("heading", { name: "新建门店" })).toBeHidden({ timeout: 15_000 });
+
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
+  await page.locator("#new-sign-date").fill(today);
+  await page.locator("#new-sign-time").fill("10:00");
+
+  const mortgage = page.locator("section").filter({ has: page.getByRole("heading", { name: "按揭需求" }) });
+  await mortgage.getByRole("radio", { name: "公积金" }).click();
+  await expect(page.locator('label[for="new-amount"]')).toContainText("公积金金额");
+  await expect(page.locator("#new-amount")).toHaveValue("");
+  await mortgage.getByRole("radio", { name: "首套" }).click();
+  await mortgage.getByRole("radio", { name: "否" }).click();
+
+  let payload: Record<string, unknown> | null = null;
+  await page.route("**/api/v1/orders", async (route) => {
+    if (route.request().method() === "POST") payload = route.request().postDataJSON();
+    await route.continue();
+  });
+
+  await page.getByRole("button", { name: "提交报单" }).click();
+  await expect(page.getByRole("heading", { name: "报单已提交" })).toBeVisible({ timeout: 15_000 });
+  expect(payload).toMatchObject({
+    loan_method: "公积金",
+    loan_amount: null,
+    commercial_loan_amount: null,
+    fund_loan_amount: null,
+  });
+});
+
+/**
  * 012 回归：监管归入按揭需求；意向银行取银行库；销售人可选有报单权限员工；
  * 门店地址仅在签单地址为空时回填。
  */

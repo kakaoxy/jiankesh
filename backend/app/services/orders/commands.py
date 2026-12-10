@@ -61,6 +61,12 @@ def resolve_loan_split(
     保证报单/签单/审批/放款全链路拆分口径一致。金额为空时不生成 0/0 拆分。
     """
     if loan_method in ("商贷", "公积金"):
+        # 030：纯贷金额选填，显式 0 与未传等价（前端清空金额时会提交 0.00），
+        # 否则纯公积金留空会被下方 total<=0 误判为「贷款金额必须大于 0」。
+        if commercial_amount == 0:
+            commercial_amount = None
+        if fund_amount == 0:
+            fund_amount = None
         # 纯贷未填金额且未传拆分时保持“金额选填”的旧行为，不把空金额写成 0/0。
         if (
             commercial_amount is None
