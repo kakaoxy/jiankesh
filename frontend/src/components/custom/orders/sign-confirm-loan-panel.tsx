@@ -82,6 +82,7 @@ export function SignConfirmLoanPanel({
                 clearError("loanMethod");
               }}
               error={errors.loanMethod}
+              required
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">

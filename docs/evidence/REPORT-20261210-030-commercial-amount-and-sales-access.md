@@ -10,9 +10,9 @@
 
 | # | 验收内容 | 结果 | 证据 |
 |---|---|---|---|
-| AC-01 | 报单纯商贷不填商贷金额：前端「商贷金额必须大于 0」、字段 aria-invalid、不提交；后端 422 + `fieldErrors.commercial_loan_amount` | 通过 | `030-report-pure-required.png`、`030-api.txt`、`030-e2e.txt` |
+| AC-01 | 报单未选贷款方式：前端「请选择贷款方式」、不提交；后端 422 + `fieldErrors.loan_method`。纯商贷不填商贷金额：前端「商贷金额必须大于 0」、字段 aria-invalid、不提交；后端 422 + `fieldErrors.commercial_loan_amount` | 通过 | `030-report-method-required.png`、`030-report-pure-required.png`、`030-api.txt`、`030-e2e.txt` |
 | AC-02 | 组合贷缺商贷/公积金：前端字段错误；后端 42234 两个字段错误 | 通过 | `030-report-combo-required.png`、`030-api.txt`、`030-e2e.txt` |
-| AC-03 | 纯公积金、未选贷款方式仍可提交；纯公积金商贷为 0；纯商贷显式落库 | 通过 | `030-db.txt`、`030-browser.txt`（纯公积金详情） |
+| AC-03 | 报单必选贷款方式；纯公积金可提交且商贷为 0、公积金金额维持选填；纯商贷显式落库 | 通过 | `030-db.txt`、`030-browser.txt`（纯公积金详情） |
 | AC-04 | 仅 `order.appointment.view` 的报单人签单后仍可打开本人 `/orders/[key]`；他人订单 403 | 通过 | `030-no-case-view.txt` |
 | AC-05 | 我的订单订单号/查看在预约、签单、审批、放款、完结、取消各阶段进入订单详情；待复核保留复核 | 通过 | `030-browser.txt`、`030-e2e.txt`、`030-sales-orders.png` |
 | AC-06 | 报单人详情只读：无签单确认/登记审批/登记放款/申请改派/取消按钮 | 通过 | `030-no-case-view.txt`、`030-sales-no-case-view-detail.png` |
@@ -34,15 +34,21 @@
 | 前端 `pnpm typecheck` / `pnpm lint` | 通过；lint 0 error / 6 个既有 warning | `030-frontend-static.txt` |
 | 前端 `pnpm test` | 69 passed | `030-frontend-test.txt` |
 | 前端 `pnpm build` | 成功 | `030-build.txt` |
-| E2E | 报单相关 5 passed；名册/我的订单/派单/签单确认 6 passed、3 skipped | `030-e2e.txt` |
+| E2E | 报单相关 6 passed；名册/我的订单/派单/签单确认 6 passed、3 skipped | `030-e2e.txt` |
 | 生成类型 | 无漂移 | `030-type-drift.txt` |
 
 ## 接口/数据库/浏览器证据
 
-- 接口：`030-api.txt`（纯商贷缺金额、组合贷缺拆分的 422 字段错误；stats `signed_amount_30d=75,850,000.00`，页面 7,585 万）。
+- 接口：`030-api.txt`（未选方式、纯商贷缺金额、组合贷缺拆分的 422 字段错误；stats `signed_amount_30d=75,850,000.00`，页面 7,585 万）。
 - 数据库：`030-db.txt`（新纯商贷 `loan_amount=commercial_loan_amount=3,000,000.00`、`fund_loan_amount=0`；组合贷 JK2026121021 三项金额；KPI 与商贷合计交叉核对）。
 - 浏览器：`030-browser.txt`（列表表头、详情/业务确认/审批/放款/签单/派单主金额、我的订单详情跳转、销售视角银行简称）；`030-no-case-view.txt`（无 case.view 本人详情 200、写按钮 0、他人订单 403）；`030-viewonly-confirm.txt`（无 appointment.update 业务确认页无确认/驳回/经纪人选择器）。
 - 截图（`tmp/`，不入库）：`030-final-*.png`、`030-report-pure-required.png`、`030-report-combo-required.png`、`030-sales-no-case-view-detail.png`、`030-sales-viewonly-confirm.png`、`030-pure-fund-detail.png`。
+
+## 2026-12-10 验收反馈修复：贷款方式必填
+
+- **问题**：报单页默认未选贷款方式，商贷金额输入项不出现，仍可直接提交，绕过「报单必须有商贷金额」。
+- **修复**：报单贷款方式改为必填（前端必填星号 + 「请选择贷款方式」；后端 `POST /orders` 缺失 `loan_method` 返回 42234 + `fieldErrors.loan_method`）；选择商贷/组合贷后仍要求商贷金额。纯公积金商贷为 0、公积金金额维持选填；未选方式的历史订单展示不变。
+- **复验**：`030-api.txt`（未选方式 422）、`030-browser.txt`（METHOD_ERROR/REQUIRED true）、`030-e2e.txt`（报单相关 6 passed）、`tmp/030-report-method-required.png`。
 
 ## 未覆盖/已知问题
 

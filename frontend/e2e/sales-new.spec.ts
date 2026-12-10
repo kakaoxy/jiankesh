@@ -24,6 +24,18 @@ test("报单未选签单门店不能提交", async ({ page }) => {
 });
 
 /**
+ * 030：报单必须选择贷款方式，避免默认未选方式时绕过商贷金额必填。
+ */
+test("报单未选贷款方式不能提交", async ({ page }) => {
+  await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
+  await page.goto("/sales/new");
+
+  await page.getByRole("button", { name: "提交报单" }).click();
+  await expect(page.getByText("请选择贷款方式", { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("radiogroup", { name: "贷款方式" })).toBeVisible();
+});
+
+/**
  * 030：报单纯商贷必须填写商贷金额，组合贷商贷/公积金均必填。
  */
 test("报单纯商贷不填商贷金额不能提交", async ({ page }) => {

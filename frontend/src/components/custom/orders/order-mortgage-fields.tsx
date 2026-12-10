@@ -34,15 +34,24 @@ export function LoanMethodField({
   value,
   onChange,
   error,
+  required = false,
 }: {
   idPrefix?: string;
   value: LoanMethod | "";
   onChange: (value: LoanMethod) => void;
   error?: string;
+  required?: boolean;
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-medium text-foreground">贷款方式</p>
+      <p className="mb-1.5 text-[11px] font-medium text-foreground">
+        贷款方式
+        {required ? (
+          <span aria-hidden="true" className="ml-[2px] text-primary">
+            *
+          </span>
+        ) : null}
+      </p>
       <Segment
         id={`${idPrefix}-loan-method`}
         ariaLabel="贷款方式"

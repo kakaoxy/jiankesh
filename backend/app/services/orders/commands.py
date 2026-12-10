@@ -176,8 +176,15 @@ def create_order(
         intention_bank_name = bank.name
         intention_bank_short = bank.short_name
 
-    # 030：报单商贷金额对商贷/组合贷必填；纯公积金商贷为 0；未选贷款方式仍允许不填。
+    # 030：报单必须选择贷款方式；商贷/组合贷的商贷金额必填，纯公积金商贷为 0。
     # 组合贷的商贷/公积金两项由 resolve_loan_split 统一要求，避免直连 API 绕过前端校验。
+    if payload.loan_method is None:
+        raise AppError(
+            "请选择贷款方式",
+            code=42234,
+            status_code=422,
+            field_errors={"loan_method": "请选择贷款方式"},
+        )
     if payload.loan_method == "商贷" and (
         payload.commercial_loan_amount is None or payload.commercial_loan_amount <= 0
     ):

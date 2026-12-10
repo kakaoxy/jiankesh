@@ -1,8 +1,11 @@
+== missing loan_method ==
+{"code":42234,"message":"请选择贷款方式","fieldErrors":{"loan_method":"请选择贷款方式"},"detail":[{"loc":["body","loan_method"],"msg":"请选择贷款方式","type":"value_error"}],"request_id":"req_d2c7159f323f458c84765111571c3a57"}
+HTTP:422
 == missing commercial (pure commercial) ==
-{"code":42234,"message":"商贷金额必须大于 0","fieldErrors":{"commercial_loan_amount":"商贷金额必须大于 0"},"detail":[{"loc":["body","commercial_loan_amount"],"msg":"商贷金额必须大于 0","type":"value_error"}],"request_id":"req_2c18d7d781ba4b16bf816cd6d7f872db"}
+{"code":42234,"message":"商贷金额必须大于 0","fieldErrors":{"commercial_loan_amount":"商贷金额必须大于 0"},"detail":[{"loc":["body","commercial_loan_amount"],"msg":"商贷金额必须大于 0","type":"value_error"}],"request_id":"req_d3993a6394b743168f5c450b9ed60435"}
 HTTP:422
 == missing combo split ==
-{"code":42234,"message":"组合贷需分别填写商贷和公积金金额","fieldErrors":{"commercial_loan_amount":"组合贷需填写商贷金额","fund_loan_amount":"组合贷需填写公积金金额"},"detail":[{"loc":["body","commercial_loan_amount"],"msg":"组合贷需填写商贷金额","type":"value_error"},{"loc":["body","fund_loan_amount"],"msg":"组合贷需填写公积金金额","type":"value_error"}],"request_id":"req_a8c9489a6b3a4972873d9816cd2b35b4"}
+{"code":42234,"message":"组合贷需分别填写商贷和公积金金额","fieldErrors":{"commercial_loan_amount":"组合贷需填写商贷金额","fund_loan_amount":"组合贷需填写公积金金额"},"detail":[{"loc":["body","commercial_loan_amount"],"msg":"组合贷需填写商贷金额","type":"value_error"},{"loc":["body","fund_loan_amount"],"msg":"组合贷需填写公积金金额","type":"value_error"}],"request_id":"req_37e58f7df8e948509b66b1b252ccb72e"}
 HTTP:422
 == stats KPI ==
 signed_amount_30d 75850000.00 signed_count_30d 31

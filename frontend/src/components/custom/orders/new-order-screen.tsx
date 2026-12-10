@@ -273,6 +273,7 @@ export function NewOrderScreen({
     const storeId = form.storeId;
     if (!form.salesId) next.salesId = "请选择销售人";
     if (!storeId) next.storeId = "请选择签单门店";
+    if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
     if (form.contractAmount.trim() && (!Number.isFinite(contractAmount) || contractAmount <= 0)) {
@@ -540,6 +541,7 @@ export function NewOrderScreen({
                 value={form.loanMethod}
                 onChange={(value) => update("loanMethod", value)}
                 error={errors.loanMethod}
+                required
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

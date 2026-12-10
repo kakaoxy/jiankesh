@@ -21,3 +21,5 @@ PLACEHOLDER_DETAIL_LINK /orders/A-1127
 /orders/JK2026121013/disbursement { doc: 390, client: 390, body: 390, inner: 390 } OK
 /sales/orders/JK2026121021 { doc: 390, client: 390, body: 390, inner: 390 } OK
 /sales/new { doc: 390, client: 390, body: 390, inner: 390 } OK
+REPORT_METHOD_ERROR true
+REPORT_METHOD_REQUIRED true

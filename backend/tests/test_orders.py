@@ -2343,26 +2343,16 @@ def test_dispatch_combo_split_requires_both_when_edited(client, order_env):
     assert "fund_loan_amount" in response.json()["fieldErrors"]
 
 
-def test_dispatch_sets_loan_method_when_report_missing(client, order_env):
-    """报单未填贷款方式/金额时，派单页可补选方式与金额并推进（027）。"""
-    order = _create_order(client, loan_method=None, loan_amount=None)
-    assert order["loan_method"] is None
-    assert order["loan_amount"] is None
-
-    dispatched = _dispatch(
-        client,
-        order["id"],
-        order_env,
-        loan_method="商贷",
-        commercial_loan_amount="2000000.00",
+def test_create_order_requires_loan_method(client, order_env):
+    """030：报单必须选择贷款方式，避免未选方式时绕过商贷金额必填。"""
+    response = client.post(
+        ORDERS,
+        json=_order_payload(loan_method=None, loan_amount=None),
+        headers=ORIGIN,
     )
-    assert dispatched["loan_method"] == "商贷"
-    assert dispatched["loan_amount"] == "2000000.00"
-    assert dispatched["commercial_loan_amount"] == "2000000.00"
-    assert Decimal(dispatched["fund_loan_amount"]) == Decimal("0")
-
-    audit = _audit_logs(order_env["db"], "order.dispatch")[-1]
-    assert audit.after_json["loan_method"] == "商贷"
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42234
+    assert "loan_method" in response.json()["fieldErrors"]
 
 
 def test_dispatch_changes_loan_method(client, order_env):
