@@ -108,15 +108,14 @@ export function SignConfirmBasicPanel({
           <div className="grid gap-3 sm:grid-cols-2">
             <AgentField
               id="sign-agent"
-              required
               agents={storeAgents}
               value={form.agentId || null}
               onChange={(agentId) => {
                 patch({ agentId: agentId ?? 0 });
                 clearError("agent");
               }}
-              placeholder={form.storeId ? "请选择对接经纪人" : "请先选择门店"}
-              description="按所选门店筛选；签单确认必填"
+              placeholder={form.storeId ? "请选择对接经纪人（选填）" : "请先选择门店"}
+              description="按所选门店筛选；选填，缺失由销售在业务确认补充"
               allowEmpty={false}
               error={errors.agent}
             />
@@ -145,7 +144,7 @@ export function SignConfirmBasicPanel({
           </div>
           {identityError ? (
             <WarningBanner>
-              门店、经纪人或销售人列表加载失败，暂不能修改归属信息；这三项为签单必填，请检查权限后刷新页面再提交。
+              门店、经纪人或销售人列表加载失败，暂不能修改归属信息；门店与销售人为签单必填，请检查权限后刷新页面再提交。对接经纪人选填，可在业务确认补充。
             </WarningBanner>
           ) : null}
           <AddressField
@@ -198,7 +197,7 @@ export function SignConfirmBasicPanel({
           items={[
             { label: "签单日期", value: form.signDate || "—" },
             { label: "签单门店", value: storeName },
-            { label: "经纪人", value: agent?.name ?? "—" },
+            { label: "经纪人", value: agent?.name ?? "—", hint: agent ? "选填 · 业务确认可补充" : "选填 · 待业务确认补充" },
             { label: "订单编号", value: form.orderNo || "提交时按最新编号生成" },
             { label: "签单地址", value: form.address || "—", full: true },
             { label: "销售人", value: salesName },

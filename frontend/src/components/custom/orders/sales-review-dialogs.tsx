@@ -16,6 +16,8 @@ export function SalesReviewDialogs({
   approved,
   condition,
   cost,
+  agentLabel,
+  agentPhone,
   confirmOpen,
   setConfirmOpen,
   rejectOpen,
@@ -33,6 +35,8 @@ export function SalesReviewDialogs({
   approved: number;
   condition: string;
   cost: number;
+  agentLabel: string;
+  agentPhone?: string;
   confirmOpen: boolean;
   setConfirmOpen: (open: boolean) => void;
   rejectOpen: boolean;
@@ -58,7 +62,7 @@ export function SalesReviewDialogs({
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="确认业务确认？"
-        description="确认后以下三项将锁定，并解锁归档、结算与绩效。"
+        description="确认后以下四项将锁定，并解锁归档、结算与绩效。"
         showClose
         footer={
           <div className="flex justify-end gap-2">
@@ -86,6 +90,7 @@ export function SalesReviewDialogs({
           <ModalRow label="实际审批总额" value={`${formatWan(approved)} 万`} strong />
           <ModalRow label="放款条件" value={condition} />
           <ModalRow label="成本金额" value={`${formatWan(cost)} 元`} />
+          <ModalRow label="对接经纪人" value={agentPhone ? `${agentLabel} · ${agentPhone}` : agentLabel} strong />
         </div>
         <div className="mt-3 border-t border-divider-users/70 pt-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -119,7 +124,7 @@ export function SalesReviewDialogs({
         {submitError ? <p className="mt-2 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[10px] leading-[1.55] text-[#990000]">{submitError}</p> : null}
         <div className="mt-3 flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[9px] leading-[1.55] text-[#8a5300]">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-          确认后将锁定实际审批金额、放款条件与成本，并解锁归档、结算与绩效；如需修改，请联系跟单人更正登记。
+          确认后将锁定实际审批金额、放款条件、成本与对接经纪人，并解锁归档、结算与绩效；如需修改，请联系跟单人更正登记。
         </div>
       </OverlayPanel>
 

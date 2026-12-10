@@ -74,7 +74,8 @@ test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/�
   assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, address: " " }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, storeId: 0 }, ctx), "basic");
-  assert.equal(firstIncompleteBlock({ ...complete, agentId: 0 }, ctx), "basic");
+  // 028：对接经纪人选填，缺失不再触发签单基础自动展开。
+  assert.equal(firstIncompleteBlock({ ...complete, agentId: 0 }, ctx), null);
   assert.equal(firstIncompleteBlock({ ...complete, salesId: 0 }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, loanAmount: "" }, ctx), "loan");
   assert.equal(firstIncompleteBlock({ ...complete, loanMethod: "" }, ctx), "loan");

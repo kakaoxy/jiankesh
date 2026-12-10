@@ -5,8 +5,10 @@ import { ACCOUNTS, login } from "./helpers";
 const BLOCK_TITLES = ["签单基础", "按揭需求", "客户信息", "签单机构", "政策与成本"] as const;
 
 /**
- * 023：签单基础新增门店/经纪人/销售人必填。演示库订单只存了姓名快照、没有关联 ID，
- * 这里按门店名册补选；名册为空时返回 false，由用例显式跳过，避免伪造通过。
+ * 023/028：签单基础的门店与销售人必填；对接经纪人自 028 起选填。
+ * 演示库订单只存了姓名快照、没有关联 ID，这里按门店名册补选门店/销售人；
+ * 经纪人有名册选项时顺手选中，保证演示订单归属完整；门店/销售人名册为空时返回 false，
+ * 由用例显式跳过，避免伪造通过。
  */
 async function fillBasicIdentity(page: import("@playwright/test").Page): Promise<boolean> {
   const store = page.locator("#sign-store");
@@ -16,15 +18,20 @@ async function fillBasicIdentity(page: import("@playwright/test").Page): Promise
     if ((await option.count()) === 0) return false;
     await option.click();
   }
-  for (const selector of ["#sign-agent", "#sign-sales"]) {
-    const select = page.locator(selector);
-    if ((await select.count()) === 0) continue;
-    if (await select.inputValue()) continue;
-    const first = await select.locator("option").evaluateAll((options) =>
+  const sales = page.locator("#sign-sales");
+  if ((await sales.count()) > 0 && !(await sales.inputValue())) {
+    const first = await sales.locator("option").evaluateAll((options) =>
       options.map((option) => (option as HTMLOptionElement).value).filter(Boolean)[0],
     );
     if (!first) return false;
-    await select.selectOption(first);
+    await sales.selectOption(first);
+  }
+  const agent = page.locator("#sign-agent");
+  if ((await agent.count()) > 0 && !(await agent.inputValue())) {
+    const first = await agent.locator("option").evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value).filter(Boolean)[0],
+    );
+    if (first) await agent.selectOption(first);
   }
   return true;
 }
@@ -90,7 +97,7 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
   await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("E2E 临时签单地址");
   if (!(await fillBasicIdentity(page))) {
-    test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+    test.skip(true, "演示库门店/销售人名册不可用或归属不一致，无法补齐签单基础");
   }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-address")).toHaveCount(0);
@@ -141,7 +148,7 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
   await page.locator("#sign-date").fill(today);
   await page.locator("#sign-address").fill("E2E 只读提交验证地址");
   if (!(await fillBasicIdentity(page))) {
-    test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+    test.skip(true, "演示库门店/销售人名册不可用或归属不一致，无法补齐签单基础");
   }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
 
@@ -176,11 +183,20 @@ test("政策与成本随签单机构实时重算", async ({ page }) => {
   const autoCancel = page.getByRole("button", { name: /^取消修改/ });
   if ((await autoCancel.count()) > 0) await autoCancel.first().click();
 
-  // 签单日期默认当天，按当天匹配中信总行当前政策 V5（对私 6‰，100 万基数 → 0.6 万）。
+  // 演示数据会随系统日期导致政策版本漂移：A-1082 预约日期为 2026-12-08，
+  // 静安 2026-12-08 起已是 V4（6.0‰），而本用例要验证 V3（7.5‰）。
+  // 固定签单日期为 2026-12-07：中信 V5 对私 6‰、静安 V3 对私 7.5‰。
+  await page.getByRole("button", { name: "修改签单基础" }).click();
+  await page.locator("#sign-date").fill("2026-12-07");
+  await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  const chained = page.getByRole("button", { name: /^取消修改/ });
+  if ((await chained.count()) > 0) await chained.first().click();
+
+  // 中信总行 V5（对私 6‰，100 万基数 → 0.6 万）。
   await expect(page.getByText("对私 6‰", { exact: true }).first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("0.6 万", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("V5", { exact: true }).first()).toBeVisible();
-  // 右侧「政策快照」同步显示实时政策与预计返点（100 万 × 6‰ = 6000 元）。
+  // 右侧「政策快照」同步显示实时政策与预计返佣（100 万 × 6‰ = 6000 元）。
   await expect(page.getByText("6,000.00 元", { exact: true })).toBeVisible();
 
   // 切换签单机构到兴业静安：V3 对私 7.5‰ → 0.75 万，切换后无需重新打开政策区块即可看到。
@@ -261,10 +277,10 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
   if ((await autoCancel.count()) > 0) await autoCancel.first().click();
   await page.getByRole("button", { name: "修改签单基础" }).click();
 
-  // 签单日期默认当天，直接可见且已带出。
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
+  // 未提交签单时默认带出预约日期（A-1082 固定为 2026-12-08）；不依赖系统当天，避免日期漂移。
+  const defaultDate = "2026-12-08";
   await expect(page.locator("#sign-date")).toBeVisible();
-  await expect(page.locator("#sign-date")).toHaveValue(today);
+  await expect(page.locator("#sign-date")).toHaveValue(defaultDate);
 
   // 清空签单日期点完成：留在编辑态并提示。
   await page.locator("#sign-date").fill("");
@@ -273,7 +289,7 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
   await expect(page.locator("#sign-date")).toBeVisible();
 
   // 补回日期、清空地址再完成：仍会提示签单地址缺失。
-  await page.locator("#sign-date").fill(today);
+  await page.locator("#sign-date").fill(defaultDate);
   await page.locator("#sign-address").fill("");
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.getByText("请填写签单地址", { exact: true })).toBeVisible();
@@ -282,7 +298,7 @@ test("必填缺失的区块自动进入编辑，未填完不能完成", async ({
   // 补齐地址后完成：基础收起为只读。
   await page.locator("#sign-address").fill("E2E 必填校验地址");
   if (!(await fillBasicIdentity(page))) {
-    test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+    test.skip(true, "演示库门店/销售人名册不可用或归属不一致，无法补齐签单基础");
   }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
   await expect(page.locator("#sign-date")).toHaveCount(0);
@@ -306,7 +322,7 @@ test("完成一块后自动跳到下一块缺填区块", async ({ page }) => {
       await page.locator("#sign-address").fill("E2E 连续补填地址");
     }
     if (!(await fillBasicIdentity(page))) {
-      test.skip(true, "演示库缺少可用的门店/经纪人/销售人名册，无法补齐签单基础");
+      test.skip(true, "演示库门店/销售人名册不可用或归属不一致，无法补齐签单基础");
     }
     await page.getByRole("button", { name: "完成修改签单基础" }).click();
   }

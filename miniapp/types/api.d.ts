@@ -2268,7 +2268,7 @@ export interface components {
         };
         /**
          * OrderBusinessConfirm
-         * @description 销售业务确认：驳回必须填写原因。
+         * @description 销售业务确认：确认时对接经纪人必填，可由销售在此补充/更换；驳回必须填写原因。
          */
         OrderBusinessConfirm: {
             /**
@@ -2278,6 +2278,11 @@ export interface components {
             result: "confirmed" | "rejected" | "pending";
             /** Reason */
             reason?: string | null;
+            /**
+             * Agent Id
+             * @description 对接经纪人；业务确认时可补充或更换
+             */
+            agent_id?: number | null;
         };
         /**
          * OrderCancelRequest

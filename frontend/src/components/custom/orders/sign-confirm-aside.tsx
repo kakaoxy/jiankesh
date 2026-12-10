@@ -16,7 +16,7 @@ export function SignConfirmAside({
   orderNo,
   financeNo,
   policy,
-  rebate,
+  policyTotal,
   signDate,
   costIncurred,
   costValue,
@@ -32,7 +32,7 @@ export function SignConfirmAside({
   orderNo: string;
   financeNo: string;
   policy: string;
-  rebate: number;
+  policyTotal: number;
   signDate: string;
   costIncurred: boolean;
   costValue: number;
@@ -88,7 +88,7 @@ export function SignConfirmAside({
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">销售政策合计</span>
-                <span className="font-semibold text-foreground">{policyEditing ? "—" : `${formatMoney(rebate)} 元`}</span>
+                <span className="font-semibold text-foreground">{policyEditing ? "—" : `${formatMoney(policyTotal)} 元`}</span>
               </p>
               <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
                 <CheckCircle2 aria-hidden="true" className="size-3" />

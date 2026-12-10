@@ -21,7 +21,7 @@ import {
 import { OrderAttachmentSlots } from "@/components/custom/orders/order-attachment-slots";
 import { APPROVAL_CONDITIONS } from "@/lib/orders/options";
 import { approvalRequest, toYuan, type ApiOrderApproval } from "@/lib/orders/api";
-import { bankName, calculateRebate, formatWan, todayISO } from "@/lib/orders/presentation";
+import { bankName, formatWan, todayISO } from "@/lib/orders/presentation";
 import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
@@ -116,8 +116,6 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const amountValue = form.passed ? (isCombo ? commercialValue + fundValue : Number(form.amount)) : 0;
   const diff = amountValue - order.amount;
   const diffPercent = order.amount > 0 ? (diff / order.amount) * 100 : 0;
-  const approvedTotal = form.passed ? amountValue : 0;
-  const rebate = calculateRebate(approvedTotal, order.salesPolicy);
   const quickAmounts = [order.amount - 80, order.amount - 30, order.amount].filter(
     (amount) => amount > 0,
   );
@@ -487,7 +485,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
               </div>
               <p className="flex items-start gap-1.5 text-[9px] leading-[1.5] text-muted-foreground">
                 <Calculator aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-                实际审批金额以银行批复为准；与申请金额的差额仅用于业务确认与返点测算，不修改原申请金额。
+                实际审批金额以银行批复为准；与申请金额的差额仅用于业务确认，不修改原申请金额，也不改变签单锁定的销售政策与返佣。
               </p>
             </div>
           </OrderPanel>
@@ -569,12 +567,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
             </div>
           </div>
         </div>
-        <ApprovalRail
-          order={order}
-          approvedTotal={approvedTotal}
-          rebate={rebate}
-          defaultBank={bankDefault}
-        />
+        <ApprovalRail order={order} defaultBank={bankDefault} />
       </div>
     </div>
   );

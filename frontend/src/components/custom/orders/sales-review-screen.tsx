@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BadgePercent,
   CheckCircle2,
@@ -16,12 +16,15 @@ import {
 import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { bankName, calculateRebate, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatMoney, formatSplitSummary, formatWan, resolveSplitAmounts, salesPolicyRateLabel } from "@/lib/orders/presentation";
+import { bankName, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatMoney, formatRate, formatSplitSummary, formatWan, resolveSplitAmounts, salesPolicyOptionLabel, salesPolicyRebate } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
+import { AgentField } from "@/components/custom/orders/order-form-fields";
 import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
 import { OrderLoadState, Pill } from "@/components/custom/orders/order-ui";
+import { fetchAgents } from "@/lib/api/merchant";
 import { businessConfirmRequest } from "@/lib/orders/api";
+import { toAgentOption, type AgentOption } from "@/lib/orders/store-options";
 import { canPerform, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
@@ -36,6 +39,40 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState("");
+  const [agentDraft, setAgentDraft] = useState<{ key: string; agentId: number | null } | null>(null);
+  const [agents, setAgents] = useState<AgentOption[]>([]);
+  const [agentsStatus, setAgentsStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [agentError, setAgentError] = useState("");
+
+  useEffect(() => {
+    const storeId = order?.storeId;
+    let active = true;
+    async function loadAgents() {
+      // 先让出一次微任务，避免在 effect 体内同步 setState 触发级联渲染。
+      await Promise.resolve();
+      if (!active) return;
+      if (!storeId) {
+        setAgents([]);
+        setAgentsStatus("ready");
+        return;
+      }
+      setAgentsStatus("loading");
+      try {
+        const data = await fetchAgents({ store_id: storeId, status: "active", page_size: 100 });
+        if (!active) return;
+        setAgents(data.items.map(toAgentOption));
+        setAgentsStatus("ready");
+      } catch {
+        if (!active) return;
+        setAgents([]);
+        setAgentsStatus("error");
+      }
+    }
+    void loadAgents();
+    return () => {
+      active = false;
+    };
+  }, [order?.storeId]);
 
   if (loadStatus !== "ready" || !order) {
     return (
@@ -85,26 +122,96 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const condition = order.approval.condition ?? "—";
   const cost = order.costAmount ?? 0;
   const financeNo = order.financeOrderNo ?? "—";
-  const rebate = calculateRebate(approved, order.salesPolicy);
-  const rebateRate = salesPolicyRateLabel(order.salesPolicy);
+  const rebate = salesPolicyRebate(order.salesPolicyDetail);
+  const policyDetail = order.salesPolicyDetail;
+  const signedCommercial = appliedSplit.commercial ?? 0;
+  const policyBasis = (() => {
+    if (!policyDetail) return "政策待补充";
+    if (order.loanMethod === "公积金" || signedCommercial <= 0) return "纯公积金 · 不参与返佣";
+    const parts = [`商贷 ${formatWan(signedCommercial)} 万 × ${formatRate(policyDetail.rate)}`];
+    if (policyDetail.pubSubsidy && policyDetail.pubSubsidyRate !== null) {
+      parts.push(`对公补贴 ${formatRate(policyDetail.pubSubsidyRate)}`);
+    }
+    if (policyDetail.stageMode !== null) {
+      parts.push(`阶段 ${salesPolicyOptionLabel(policyDetail.stageMode, policyDetail.stageValue)}`);
+    }
+    if (policyDetail.specialMode !== null) {
+      parts.push(`特别 ${salesPolicyOptionLabel(policyDetail.specialMode, policyDetail.specialValue)}`);
+    }
+    return `签单锁定 · ${parts.join(" + ")}`;
+  })();
+  const draftAgentId = agentDraft?.key === order.key ? agentDraft.agentId : (order.agentId ?? null);
+  const selectedAgentId =
+    agentsStatus === "ready" && draftAgentId !== null && !agents.some((agent) => agent.id === draftAgentId)
+      ? null
+      : draftAgentId;
+  const staleAgent = agentsStatus === "ready" && draftAgentId !== null && selectedAgentId === null;
+  const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? null;
+  const agentName = selectedAgent?.name ?? (selectedAgentId !== null ? order.agentName : undefined);
+  const agentPhone = selectedAgent?.phone ?? (selectedAgentId !== null ? order.contactPhone : undefined);
+  const agentLabel = agentName || "待补充";
+  const canEditAgent = status === "pending" && canConfirm;
+  const showAgentEditor = canEditAgent && agentsStatus === "ready" && agents.length > 0;
+  const agentPlaceholder =
+    agentsStatus === "loading"
+      ? "正在加载经纪人…"
+      : agents.length === 0
+        ? "该门店暂无启用经纪人"
+        : "请选择对接经纪人";
   const difference = order.amount - approved;
   const differenceLabel = difference === 0 ? "0" : difference > 0 ? `-${formatWan(difference)}` : `+${formatWan(-difference)}`;
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const disbursementLabel = order.stage === "disbursed" || order.stage === "done" ? "已放款" : "放款待登记";
+  const currentOrderKey = order.key;
+
+  function selectAgent(next: number | null) {
+    setAgentDraft({ key: currentOrderKey, agentId: next });
+    setAgentError("");
+  }
+
+  function openConfirm() {
+    if (!selectedAgentId) {
+      setAgentError(
+        agentsStatus === "loading"
+          ? "经纪人名册加载中，请稍候"
+          : agentsStatus === "error"
+            ? "经纪人名册加载失败，请刷新后重试"
+            : agents.length === 0
+              ? "该门店暂无启用经纪人，请先在经纪人名册添加"
+              : "请选择对接经纪人",
+      );
+      window.setTimeout(() => document.getElementById("business-confirm-agent")?.focus(), 0);
+      return;
+    }
+    setAgentError("");
+    setConfirmOpen(true);
+  }
 
   async function confirm() {
+    if (!selectedAgentId) {
+      setAgentError("请选择对接经纪人");
+      return;
+    }
     const result = await run(() =>
       orderId
-        ? businessConfirmRequest(orderId, { result: "confirmed" })
+        ? businessConfirmRequest(orderId, { result: "confirmed", agent_id: selectedAgentId })
         : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
     );
     if (result.ok) {
       setConfirmOpen(false);
       await refresh();
+      setAgentDraft(null);
+      setAgentError("");
       toast({ title: "业务确认已确认", description: "归档、结算与绩效已解锁；订单状态保持已放款/审批通过。" });
       return;
     }
     if (result.reason === "busy") return;
+    const agentFieldError = result.fieldErrors?.agent_id;
+    if (agentFieldError) {
+      setConfirmOpen(false);
+      setAgentError(agentFieldError);
+      window.setTimeout(() => document.getElementById("business-confirm-agent")?.focus(), 0);
+    }
   }
 
   async function reject() {
@@ -120,6 +227,8 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
     if (result.ok) {
       setRejectOpen(false);
       setRejectError("");
+      setAgentDraft(null);
+      setAgentError("");
       await refresh();
       toast({ title: "业务确认已驳回", description: "订单不会取消，放款登记不受影响；请跟单人修正后重新提交。" });
       return;
@@ -136,6 +245,8 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
         : Promise.reject(new Error("订单缺少内部编号，请刷新后重试。")),
     );
     if (result.ok) {
+      setAgentDraft(null);
+      setAgentError("");
       await refresh();
       toast({ title: "已撤销驳回", description: "业务确认回到待复核状态。" });
     }
@@ -171,7 +282,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
             </div>
             <p className="mt-2 text-[11px] leading-[1.55] text-muted-foreground">
               实际审批 <strong className="font-semibold text-foreground">{formatSplitSummary(approvalSplit, approved)}</strong> · {condition} · 成本{" "}
-              <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>。请确认银行批复口径与成本，确认后归档、结算与绩效解锁。
+              <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>。请确认银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
               <span>{order.clientName}</span>
@@ -187,7 +298,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {status === "pending" && canConfirm ? (
-              <ActionButton onClick={() => setConfirmOpen(true)}>确认无误</ActionButton>
+              <ActionButton onClick={openConfirm}>确认无误</ActionButton>
             ) : null}
           </div>
         </div>
@@ -230,7 +341,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   </h2>
                   <p className="mt-0.5 text-[9.5px] text-muted-foreground">
                     {status === "pending"
-                      ? `待 ${order.sales} 复核实际审批金额、放款条件与成本`
+                      ? `待 ${order.sales} 复核实际审批金额、放款条件、成本与对接经纪人`
                       : status === "confirmed"
                         ? `已于 ${order.businessConfirmedAt ?? "—"} 确认 · 归档、结算与绩效已解锁`
                         : "已驳回 · 等待跟单人修正后重新提交"}
@@ -254,6 +365,51 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 <ReviewItem label="放款条件" value={condition} hint={condition === "收件收据放款" ? "放款前需补齐收件收据" : "放款前需取得新产证"} />
                 <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
               </div>
+              <div className="mt-3 rounded-[7px] border border-border bg-[#fbf9f7] px-3 py-2.5">
+                {showAgentEditor ? (
+                  <AgentField
+                    id="business-confirm-agent"
+                    required
+                    agents={agents}
+                    value={selectedAgentId}
+                    onChange={selectAgent}
+                    error={agentError}
+                    placeholder={agentPlaceholder}
+                    description="业务确认必填 · 签单确认未填时在此补充，确认后锁定"
+                    disabled={submitting}
+                  />
+                ) : (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[9px] text-muted-foreground">对接经纪人</p>
+                      <p className="mt-0.5 text-[12px] font-semibold text-foreground">{agentLabel}</p>
+                    </div>
+                    <p className="text-[8.5px] text-muted-foreground">
+                      {agentPhone ||
+                        (agentsStatus === "loading"
+                          ? "经纪人名册加载中…"
+                          : agentsStatus === "error"
+                            ? "经纪人名册加载失败"
+                            : status === "confirmed"
+                              ? "已随业务确认锁定"
+                              : status === "rejected"
+                                ? "撤销驳回后可补充"
+                                : agents.length === 0
+                                  ? "该门店暂无启用经纪人"
+                                  : "业务确认必填")}
+                    </p>
+                  </div>
+                )}
+                {staleAgent ? (
+                  <p className="mt-1 text-[10px] text-destructive">原对接经纪人已停用或不在本门店，请重新选择。</p>
+                ) : null}
+                {agentsStatus === "error" ? (
+                  <p className="mt-1 text-[10px] text-destructive">经纪人名册加载失败，请刷新页面重试。</p>
+                ) : null}
+                {agentsStatus === "ready" && agents.length === 0 ? (
+                  <p className="mt-1 text-[10px] text-muted-foreground">该门店暂无启用经纪人，请先在「经纪人名册」添加。</p>
+                ) : null}
+              </div>
               <SalesPolicySummary className="mt-3" detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
               {status === "rejected" ? (
                 <div className="mt-3 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[9.5px] leading-[1.55] text-[#990000]">
@@ -261,7 +417,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 </div>
               ) : null}
               <p className="mt-3 border-t border-divider-users pt-2.5 text-[9px] leading-[1.6] text-muted-foreground">
-                确认后以上三项锁定，订单进入可归档、结算与绩效计算；驳回需说明原因，订单不会取消，放款登记不受影响。
+                确认后实际审批金额、放款条件、成本金额与对接经纪人锁定，订单进入可归档、结算与绩效计算；驳回需说明原因，订单不会取消，放款登记不受影响。
               </p>
             </div>
 
@@ -276,6 +432,8 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 <span>实际审批 {formatSplitSummary(approvalSplit, approved)}</span>
                 <span>·</span>
                 <span>成本 {formatWan(cost)} 元</span>
+                <span>·</span>
+                <span>对接人 {agentLabel}</span>
                 {order.salesPolicyDetail ? (
                   <>
                     <span>·</span>
@@ -295,7 +453,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setConfirmOpen(true)}
+                      onClick={openConfirm}
                       className="inline-flex h-[30px] items-center rounded-[6px] bg-primary px-2.5 text-[10px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
                     >
                       确认无误
@@ -410,15 +568,17 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
               </div>
               <div className="px-4 py-3.5">
                 <p className="text-[8.5px] text-muted-foreground">预计返佣</p>
-                <p className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-primary-text">{formatWan(rebate)} <span className="text-[10px] font-medium">元</span></p>
+                <p className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-primary-text">
+                  {rebate === null ? "—" : <>{formatMoney(rebate)} <span className="text-[10px] font-medium">元</span></>}
+                </p>
                 <div className="mt-2 space-y-1 text-[9.5px] text-muted-foreground">
-                  <p className="flex justify-between"><span>测算口径</span><span className="text-foreground">{rebateRate ? `实际审批 ${formatWan(approved)} 万 × ${rebateRate}` : "政策待补充"}</span></p>
+                  <p className="flex justify-between gap-3"><span className="shrink-0">计算口径</span><span className="text-right text-foreground">{policyBasis}</span></p>
                   <p className="flex justify-between"><span>结算节点</span><span className="text-foreground">放款后计入 · 归档后结算</span></p>
                   <p className="flex justify-between"><span>财务订单</span><span className="font-mono text-foreground">{financeNo}</span></p>
                 </div>
                 <p className="mt-2 flex items-start gap-1 border-t border-divider pt-2 text-[8.5px] leading-[1.5] text-muted-foreground">
                   <BadgePercent aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-                  业务确认未完成前返佣冻结，最终金额以回款与财务结算为准。
+                  按签单确认锁定的销售政策合计计算；业务确认未完成前返佣冻结，最终金额以回款与财务结算为准。
                 </p>
               </div>
             </section>
@@ -435,7 +595,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-[7px] bg-secondary px-2.5 py-2 text-[9px] text-muted-foreground">
               <Clock3 aria-hidden="true" className="size-3 shrink-0" />
-              {status === "pending" ? "待您复核实际审批金额、放款条件与成本。" : "确认结果已同步跟单人与财务。"}
+              {status === "pending" ? "待您复核实际审批金额、放款条件、成本与对接经纪人。" : "确认结果已同步跟单人与财务。"}
             </div>
             <p className="mt-2 text-[8.5px] leading-[1.5] text-muted-foreground">
               销售端不展示机构全称、信贷员与内部政策；如需调整签单机构，请联系跟单人发起改派。
@@ -467,6 +627,8 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
         approved={approved}
         condition={condition}
         cost={cost}
+        agentLabel={agentLabel}
+        agentPhone={agentPhone}
         confirmOpen={confirmOpen}
         setConfirmOpen={setConfirmOpen}
         rejectOpen={rejectOpen}

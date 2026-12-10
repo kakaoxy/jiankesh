@@ -26,12 +26,12 @@ import {
 import {
   bankBranchLabel,
   bankName,
-  calculateRebate,
   downPaymentPercent,
   formatMoney,
   formatSplitSummary,
   formatWan,
   resolveSplitAmounts,
+  salesPolicyRebate,
 } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest } from "@/lib/orders/api";
@@ -98,6 +98,7 @@ export function OrderDetailScreen({
   );
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const financeNo = order.financeOrderNo ?? "—";
+  const rebate = salesPolicyRebate(order.salesPolicyDetail);
   const confirmStatus = order.businessConfirm ?? "pending";
   const approvalPassed = order.approvalResult === "approved";
   const approvalRejected = order.approvalResult === "rejected";
@@ -474,8 +475,8 @@ export function OrderDetailScreen({
                   },
                   { label: "政策快照", value: order.policySnapshot ?? "未生成" },
                   {
-                    label: "测算返点",
-                    value: approvalPassed ? `${formatWan(calculateRebate(approved, order.salesPolicy))} 元` : "—",
+                    label: "预计返佣",
+                    value: rebate === null ? "—" : `${formatMoney(rebate)} 元`,
                   },
                   { label: "是否有支出", value: order.costIncurred === false ? "无支出" : "有支出" },
                   { label: "成本金额", value: `${formatWan(order.costAmount ?? 0)} 元` },
@@ -485,7 +486,7 @@ export function OrderDetailScreen({
                 ]}
               />
               <p className="text-[9px] leading-[1.6] text-muted-foreground">
-                销售政策决定返点比率，返点按实际审批金额测算；成本单笔计入财务订单「其他成本」，不参与返点计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定，最终以回款与归档结果结算。
+                预计返佣取签单确认锁定的销售政策合计，不按审批金额重算；成本单笔计入财务订单「其他成本」，不参与返佣计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定，最终以回款与归档结果结算。
               </p>
             </div>
           </OrderPanel>
@@ -846,10 +847,10 @@ function BusinessConfirmCard({
           </p>
           <p className="mt-1 text-[9.5px] text-muted-foreground">
             {confirmed
-              ? "销售已确认实际审批金额、放款条件与成本金额。"
+              ? "销售已确认实际审批金额、放款条件、成本金额与对接经纪人。"
               : rejected
                 ? "销售已驳回，等待跟单人修正后重新提交。"
-                : `待 ${order.sales} 复核实际审批金额、放款条件与成本`}
+                : `待 ${order.sales} 复核实际审批金额、放款条件、成本与对接经纪人`}
           </p>
         </div>
         <Pill tone={confirmed ? "green" : rejected ? "red" : "red"}>{confirmed ? "已确认" : rejected ? "已驳回" : "待确认"}</Pill>
@@ -859,6 +860,15 @@ function BusinessConfirmCard({
         <ReviewCell label="放款条件" value={order.approval?.condition ?? "—"} hint="以银行批复为准" />
         <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>
+      <div className="mx-[15px] mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-border bg-card px-3 py-2">
+        <div>
+          <p className="text-[9px] text-muted-foreground">对接经纪人</p>
+          <p className="mt-0.5 text-[12px] font-semibold text-foreground">{order.agentId ? order.agentName || "—" : "待补充"}</p>
+        </div>
+        <p className="text-[8.5px] text-muted-foreground">
+          {order.agentId ? order.contactPhone || "未维护电话" : "业务确认时由销售补充"}
+        </p>
+      </div>
       <div className="px-[15px] pb-3">
         <SalesPolicySummary detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
       </div>
@@ -867,13 +877,14 @@ function BusinessConfirmCard({
           ? "业务确认已确认，归档、结算与绩效已解锁。"
           : rejected
             ? "驳回后不取消订单、不阻塞放款；跟单人修正后重新提交，销售需再次确认。"
-            : "业务确认未完成不阻塞放款，但会阻塞归档、结算与绩效；销售端仅展示银行简称、实际审批金额、放款条件、销售政策与成本。"}
+            : "业务确认未完成不阻塞放款，但会阻塞归档、结算与绩效；销售端仅展示银行简称、实际审批金额、放款条件、销售政策、成本与对接经纪人。"}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-[15px] py-2.5">
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-muted-foreground">
           <span>销售可见：{bankName(order.bankShort)}</span>
           <span>实际 {formatWan(approved)} 万</span>
           <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
+          <span>对接人 {order.agentId ? order.agentName || "—" : "待补充"}</span>
           {order.salesPolicyDetail ? <span>政策 {formatMoney(order.salesPolicyDetail.amount)} 元</span> : null}
         </div>
         <div className="flex gap-2">

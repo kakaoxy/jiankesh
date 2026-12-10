@@ -2,20 +2,11 @@
 
 import { KV, RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
-import { formatWan } from "@/lib/orders/presentation";
+import { formatMoney, formatWan, salesPolicyRebate } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
-export function ApprovalRail({
-  order,
-  approvedTotal,
-  rebate,
-  defaultBank,
-}: {
-  order: Order;
-  approvedTotal: number;
-  rebate: number;
-  defaultBank: string;
-}) {
+export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank: string }) {
+  const rebate = salesPolicyRebate(order.salesPolicyDetail);
   return (
         <aside className="flex min-w-0 flex-col gap-3.5">
           <RailCard title="订单摘要">
@@ -42,7 +33,7 @@ export function ApprovalRail({
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
-                销售端可复核实际审批金额、放款条件与成本。
+                销售端可复核实际审批金额、放款条件、成本与对接经纪人。
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
@@ -55,14 +46,14 @@ export function ApprovalRail({
             </ol>
           </RailCard>
 
-          <RailCard title="政策与返点">
+          <RailCard title="政策与返佣">
             <div className="space-y-0">
               <KV label="政策快照">{order.salesPolicy ? "签单时已锁定" : "未锁定"}</KV>
               <KV label="销售政策">{order.salesPolicy ?? "待补充"}</KV>
-              <KV label="测算基数">{formatWan(approvedTotal)} 万</KV>
-              <KV label="预计返点">{formatWan(rebate)} 元</KV>
+              <KV label="销售政策合计">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
+              <KV label="预计返佣">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">按实际审批金额 × 政策比例测算，最终以回款与归档为准。</p>
+            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">返佣取签单确认锁定的销售政策合计，不随审批金额重算；最终以回款与归档为准。</p>
           </RailCard>
 
           <RailCard title="登记口径">

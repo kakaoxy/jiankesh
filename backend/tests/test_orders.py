@@ -240,6 +240,18 @@ def _signed_order(client, env: dict) -> dict:
     return response.json()
 
 
+def _signed_order_without_agent(client, env: dict) -> dict:
+    """028：签单可选对接经纪人；用于业务确认补充经纪人的用例。"""
+    order = _create_order(client, agent_id=None)
+    _dispatch(client, order["id"], env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["agent_id"] is None
+    return response.json()
+
+
 def _store_with_agent(
     db: Session, owner_id: int, store_name: str, agent_name: str
 ) -> tuple[MerchantStore, MerchantAgent]:
@@ -1205,8 +1217,8 @@ def test_sign_confirm_rejects_disabled_store_after_dispatch(client, order_env):
     assert body["fieldErrors"]["store_id"] == "门店已停用"
 
 
-def test_sign_confirm_rejects_disabled_agent_after_dispatch(client, order_env):
-    """经纪人在派单后被停用，未改经纪人的签单确认也必须重新校验状态。"""
+def test_sign_confirm_allows_unchanged_disabled_agent(client, order_env):
+    """028：未改动的历史经纪人停用不再阻塞签单确认。"""
     order = _create_order(client)
     _dispatch(client, order["id"], order_env)
     db: Session = order_env["db"]
@@ -1220,6 +1232,27 @@ def test_sign_confirm_rejects_disabled_agent_after_dispatch(client, order_env):
     response = client.post(
         f"{ORDERS}/{order['id']}/sign-confirm",
         json=_sign_payload(),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["agent_id"] == order_env["agent_id"]
+
+
+def test_sign_confirm_rejects_explicit_disabled_agent(client, order_env):
+    """显式提交停用经纪人时仍按启用/门店归属校验返回 422。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    db: Session = order_env["db"]
+    db.execute(
+        update(MerchantAgent)
+        .where(MerchantAgent.id == order_env["agent_id"])
+        .values(status="disabled")
+    )
+    db.commit()
+
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(agent_id=order_env["agent_id"]),
         headers=ORIGIN,
     )
     assert response.status_code == 422, response.text
@@ -1530,6 +1563,134 @@ def test_business_confirm_requires_owner_and_valid_transition(client, order_env)
         ).status_code
         == 409
     )
+
+
+def test_business_confirm_requires_agent_and_allows_supplement(client, order_env):
+    """028：无经纪人可签单，但业务确认必须补充；驳回/撤销驳回不强制。"""
+    db: Session = order_env["db"]
+    order = _signed_order_without_agent(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+
+    missing = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert missing.status_code == 422, missing.text
+    assert missing.json()["code"] == 42230
+    assert missing.json()["fieldErrors"]["agent_id"] == "对接经纪人必填"
+
+    rejected = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "rejected", "reason": "资料不齐"},
+        headers=ORIGIN,
+    )
+    assert rejected.status_code == 200, rejected.text
+    revoked = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "pending"},
+        headers=ORIGIN,
+    )
+    assert revoked.status_code == 200, revoked.text
+
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed", "agent_id": order_env["agent_id"]},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    body = confirmed.json()
+    agent = db.get(MerchantAgent, order_env["agent_id"])
+    assert agent is not None
+    assert body["agent_id"] == agent.id
+    assert body["agent_name"] == agent.name
+
+    db.expire_all()
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None
+    assert stored.agent_id == agent.id
+    audit = _audit_logs(db, "order.business_confirm")[-1]
+    assert audit.before_json["agent_id"] is None
+    assert audit.after_json["agent_id"] == agent.id
+
+
+def test_business_confirm_can_change_agent(client, order_env):
+    """028：业务确认待确认时可将经纪人更换为本门店另一名启用经纪人。"""
+    db: Session = order_env["db"]
+    replacement = MerchantAgent(
+        store_id=order_env["store_id"],
+        name="业务确认替换经纪人",
+        phone="13800006666",
+        status="active",
+    )
+    db.add(replacement)
+    db.commit()
+    db.refresh(replacement)
+
+    order = _signed_order(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed", "agent_id": replacement.id},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    body = confirmed.json()
+    assert body["agent_id"] == replacement.id
+    assert body["agent_name"] == replacement.name
+
+    audit = _audit_logs(db, "order.business_confirm")[-1]
+    assert audit.before_json["agent_id"] == order_env["agent_id"]
+    assert audit.after_json["agent_id"] == replacement.id
+
+
+def test_business_confirm_rejects_agent_from_other_store(client, order_env):
+    """028：业务确认只能选订单门店下的经纪人。"""
+    db: Session = order_env["db"]
+    other_store, other_agent = _store_with_agent(db, 2, "业务确认其他门店", "业务确认其他经纪人")
+    assert other_store.id != order_env["store_id"]
+    order = _signed_order(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    response = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed", "agent_id": other_agent.id},
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["fieldErrors"]["agent_id"] == "经纪人不在所选门店"
+
+
+def test_business_confirm_rejects_existing_disabled_agent(client, order_env):
+    """028：未重新选择时也要校验现有经纪人，停用档案不能确认通过。"""
+    db: Session = order_env["db"]
+    order = _signed_order(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    db.execute(
+        update(MerchantAgent)
+        .where(MerchantAgent.id == order_env["agent_id"])
+        .values(status="disabled")
+    )
+    db.commit()
+    response = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42230
+    assert response.json()["fieldErrors"]["agent_id"] == "经纪人已停用"
 
 
 def test_disbursement_date_must_be_between_approval_and_today(client, order_env):
@@ -2153,14 +2314,14 @@ def test_dispatch_combo_blank_split_keeps_existing(client, order_env):
     assert dispatched["fund_loan_amount"] == "700000.00"
 
 
-def test_sign_confirm_requires_store_agent(client, order_env):
-    """签单确认必须补全门店与对接经纪人；补齐后成功。"""
+def test_sign_confirm_requires_store_but_agent_optional(client, order_env):
+    """签单确认必须补全门店；对接经纪人自 028 起选填，缺失不阻塞。"""
     order = _create_order(
         client,
         store_name="待补门店",
         agent_name="待补经纪人",
     )
-    # 模拟历史订单：报单后门店/经纪人快照丢失，签单确认仍需补全。
+    # 模拟历史订单：报单后门店/经纪人快照丢失，签单确认只强制补门店。
     db: Session = order_env["db"]
     db.execute(
         update(MortgageOrder)
@@ -2178,19 +2339,16 @@ def test_sign_confirm_requires_store_agent(client, order_env):
     body = response.json()
     assert body["code"] == 42230
     assert "store_id" in body["fieldErrors"]
-    assert "agent_id" in body["fieldErrors"]
+    assert "agent_id" not in body["fieldErrors"]
 
     completed = client.post(
         f"{ORDERS}/{order['id']}/sign-confirm",
-        json=_sign_payload(
-            store_id=order_env["store_id"],
-            agent_id=order_env["agent_id"],
-        ),
+        json=_sign_payload(store_id=order_env["store_id"]),
         headers=ORIGIN,
     )
     assert completed.status_code == 200, completed.text
     assert completed.json()["store_id"] == order_env["store_id"]
-    assert completed.json()["agent_id"] == order_env["agent_id"]
+    assert completed.json()["agent_id"] is None
 
 
 def test_sign_confirm_requires_sales(client, order_env):

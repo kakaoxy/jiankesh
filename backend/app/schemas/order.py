@@ -280,10 +280,11 @@ class OrderApproval(OrderRequest):
 
 
 class OrderBusinessConfirm(OrderRequest):
-    """销售业务确认：驳回必须填写原因。"""
+    """销售业务确认：确认时对接经纪人必填，可由销售在此补充/更换；驳回必须填写原因。"""
 
     result: Literal["confirmed", "rejected", "pending"]
     reason: str | None = Field(None, max_length=200)
+    agent_id: int | None = Field(None, ge=1, description="对接经纪人；业务确认时可补充或更换")
 
     @field_validator("reason", mode="before")
     @classmethod

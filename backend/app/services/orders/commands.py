@@ -492,16 +492,12 @@ def sign_confirm_order(
         agent = resolve_agent(db, payload.agent_id, store_id)
         assert agent is not None
         agent_id, agent_name = agent.id, agent.name
-    elif agent_id is not None:
-        agent = resolve_agent(db, agent_id, store_id)
-        assert agent is not None
-        agent_id, agent_name = agent.id, agent.name
+    # 028：对接经纪人签单确认选填。未变化的现有经纪人不再重复校验停用/门店，
+    # 避免跟单人因报单带出的历史经纪人不可用而无法签单；业务确认会再校验并必填。
 
     missing: list[tuple[str, str]] = []
     if store_id is None:
         missing.append(("store_id", "签单门店"))
-    if agent_id is None:
-        missing.append(("agent_id", "对接经纪人"))
     if sales_id is None:
         missing.append(("sales_id", "销售人"))
     if missing:
@@ -775,11 +771,36 @@ def business_confirm_order(
     if finance is None:
         raise AppError("财务订单不存在，请检查签单确认", code=40930, status_code=409)
 
+    # 028：业务确认补充/确认对接经纪人。确认时必须有效；驳回/撤销驳回不强制。
+    agent_id = order.agent_id
+    agent_name = order.agent_name
+    if payload.agent_id is not None:
+        agent = resolve_agent(db, payload.agent_id, order.store_id)
+        assert agent is not None
+        agent_id, agent_name = agent.id, agent.name
+    elif payload.result == "confirmed":
+        if agent_id is None:
+            raise AppError(
+                "业务确认前请补充对接经纪人",
+                code=42230,
+                status_code=422,
+                field_errors={"agent_id": "对接经纪人必填"},
+            )
+        # 未重新选择也要确认现有经纪人仍启用且属于本门店，避免历史停用档案被带过。
+        agent = resolve_agent(db, agent_id, order.store_id)
+        assert agent is not None
+        agent_name = agent.name
+    agent_changed = agent_id != order.agent_id or agent_name != order.agent_name
+
     before = {
         **order_snapshot(order),
+        "agent_id": order.agent_id,
+        "agent_name": order.agent_name,
         "archive_ready": finance.archive_ready,
         "commission_locked": finance.commission_locked,
     }
+    order.agent_id = agent_id
+    order.agent_name = agent_name
     order.business_confirm = payload.result
     order.business_confirm_reason = payload.reason
     if payload.result == "pending":
@@ -805,12 +826,17 @@ def business_confirm_order(
     order.updated_by = current.id
     order.updated_by_name = current.name
 
+    description = payload.reason
+    if agent_changed:
+        agent_note = f"对接经纪人：{agent_name or '未指定'}"
+        description = f"{description}；{agent_note}" if description else agent_note
+
     add_event(
         db,
         order,
         "business_confirm",
         title,
-        description=payload.reason,
+        description=description,
         actor=current,
     )
     record_order_audit(
@@ -823,6 +849,8 @@ def business_confirm_order(
         before=before,
         after={
             **order_snapshot(order),
+            "agent_id": order.agent_id,
+            "agent_name": order.agent_name,
             "archive_ready": finance.archive_ready,
             "commission_locked": finance.commission_locked,
         },

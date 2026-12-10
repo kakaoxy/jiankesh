@@ -12,7 +12,7 @@ import {
   Pill,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { calculateRebate, todayISO } from "@/lib/orders/presentation";
+import { todayISO } from "@/lib/orders/presentation";
 import { fetchNextOrderNo, signConfirmRequest } from "@/lib/orders/api";
 import { isValidIdCard, isValidPhone, isOrderNo, orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
@@ -180,9 +180,8 @@ export function SignConfirmScreen({
   const loanValue = isCombo ? commercialValue + fundValue : Number(form.loanAmount) || 0;
   // 销售政策以商贷金额为基数；纯公积金没有商贷金额，基数按 0（政策合计为 0）。
   const policyBaseValue = form.loanMethod === "公积金" ? 0 : isCombo ? commercialValue : loanValue;
-  // 返点随草稿金额即时变化；政策文本缺少费率时回退到订单快照。
-  const draftRebate = calculateRebate(policyBaseValue, currentOrder.salesPolicy);
-  const rebate = draftRebate || currentOrder.salesPolicyDetail?.amount || 0;
+  // 028：返佣取签单锁定的销售政策合计；草稿态用政策面板实时金额，未解析时回退锁定值。
+  const policyTotal = currentOrder.salesPolicyDetail?.amount ?? 0;
   const needsAgency = form.supervision === "纯监管" || form.supervision === "带押过户";
   const orderId = currentOrder.id;
   const bankBranchId = selectedBranchId ? Number(selectedBranchId) : (currentOrder.bankBranchId ?? null);
@@ -220,7 +219,6 @@ export function SignConfirmScreen({
       if (!form.address.trim()) next.address = "请填写签单地址";
       else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
       if (!form.storeId) next.store = "请选择签单门店";
-      if (!form.agentId) next.agent = "请选择对接经纪人";
       if (!form.salesId) next.sales = "请选择销售人";
       const orderNoValue = form.orderNo.trim().toUpperCase();
       if (orderNoValue && !isOrderNo(orderNoValue)) {
@@ -582,7 +580,7 @@ export function SignConfirmScreen({
           orderNo={displayOrderNo}
           financeNo={financeNo}
           policy={policyStatus.label ?? policy}
-          rebate={policyStatus.amount !== undefined ? policyStatus.amount : rebate}
+          policyTotal={policyStatus.amount !== undefined ? policyStatus.amount : policyTotal}
           signDate={form.signDate}
           costIncurred={form.costIncurred}
           costValue={costValue}

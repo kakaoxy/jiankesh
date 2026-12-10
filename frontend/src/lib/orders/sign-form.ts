@@ -229,11 +229,11 @@ function blockMissing(
   ctx: { branchId: number | null; officerId: number | null },
 ): boolean {
   if (block === "basic") {
+    // 028：对接经纪人选填，缺失由销售在业务确认补充，不触发签单基础自动展开。
     return (
       !form.signDate ||
       !form.address.trim() ||
       !form.storeId ||
-      !form.agentId ||
       !form.salesId
     );
   }

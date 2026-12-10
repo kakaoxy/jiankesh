@@ -2,44 +2,35 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  calculateRebate,
   formatMoney,
   formatRate,
   formatSplitSummary,
   pureLoanAmounts,
   resolveSplitAmounts,
   salesPolicyBreakdown,
-  salesPolicyRate,
-  salesPolicyRateLabel,
+  salesPolicyRebate,
   salesPolicyTotal,
 } from "./presentation.ts";
-import type { SalesPolicyChoice } from "./types.ts";
+import type { SalesPolicyChoice, SalesPolicyDetail } from "./types.ts";
 
-test("销售政策费率支持千分号与百分号", () => {
-  assert.equal(salesPolicyRate("对私 7.5‰"), 0.0075);
-  assert.equal(salesPolicyRate("对公 6.3‰"), 0.0063);
-  assert.equal(salesPolicyRate("对公 0.63%"), 0.0063);
-  assert.equal(salesPolicyRate("演示销售政策"), 0);
-  assert.equal(salesPolicyRate(undefined), 0);
-});
+test("预计返佣取签单确认锁定的销售政策合计，不按基础费率另算", () => {
+  const detail = {
+    side: "pub",
+    rate: 5,
+    pubSubsidy: true,
+    pubSubsidyRate: 1,
+    stageMode: "amount",
+    stageValue: 500,
+    specialMode: "ratio",
+    specialValue: 0.7,
+    amount: 20_600,
+    versionNo: 5,
+  } satisfies SalesPolicyDetail;
 
-test("费率展示保留派单时的口径", () => {
-  assert.equal(salesPolicyRateLabel("对私 7.5‰"), "7.5‰");
-  assert.equal(salesPolicyRateLabel("对公 0.63%"), "0.63%");
-  assert.equal(salesPolicyRateLabel("待补充"), null);
-});
-
-test("返佣按审批金额（万元）× 政策费率测算，保留 2 位小数", () => {
-  assert.equal(calculateRebate(600, "对私 7.5‰"), 45_000);
-  assert.equal(calculateRebate(350, "对公 6.3‰"), 22_050);
-  assert.equal(calculateRebate(600, "对公 0.63%"), 37_800);
-  assert.equal(calculateRebate(333.33, "对私 7.5‰"), 24_999.75);
-});
-
-test("返佣金额无效输入归零", () => {
-  assert.equal(calculateRebate(0, "对私 7.5‰"), 0);
-  assert.equal(calculateRebate(600, undefined), 0);
-  assert.equal(calculateRebate(Number.NaN, "对私 7.5‰"), 0);
+  assert.equal(salesPolicyRebate(detail), 20_600);
+  assert.equal(salesPolicyRebate(undefined), null);
+  // 旧算法只按基础费率：300 万 × 5‰ = 15,000，与销售政策合计 20,600 不一致。
+  assert.equal(salesPolicyTotal(300, detail), 20_600);
 });
 
 test("销售政策分项与合计按用户示例计算", () => {
