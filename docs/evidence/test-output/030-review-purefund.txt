@@ -1,0 +1,25 @@
+== 缺陷复现（修复前，pytest TestClient / 前端现状 payload）==
+POST /api/v1/orders {"loan_method":"公积金","loan_amount":null,"commercial_loan_amount":null,"fund_loan_amount":"0.00"}
+HTTP:422
+{"code":42234,"message":"贷款金额必须大于 0","fieldErrors":{"loan_amount":"贷款金额必须大于 0"},"detail":[{"loc":["body","loan_amount"],"msg":"贷款金额必须大于 0","type":"value_error"}],"request_id":"req_91ab73aa32944af19c94ef3163fa11a0"}
+# 纯公积金金额选填（字段清单-报单 / 业务规范 23 / 030 D1）被误拒：整单无法提交。
+
+== 修复后（本地 :8000 真实 HTTP，销售 shenjh）==
+A. 纯公积金 + fund_loan_amount "0.00"（旧前端口径，后端显式 0 归一为未填）
+HTTP:201
+B. 纯公积金 + 三项金额全 null（新前端口径）
+HTTP:201
+{"id":150,"appointment_no":"A-1150","loan_method":"公积金","loan_amount":null,"commercial_loan_amount":null,"fund_loan_amount":null}
+
+== 后端回归（pytest）==
+tests/test_orders.py::test_create_order_pure_fund_keeps_amount_optional PASSED
+tests/test_orders.py::test_create_order_pure_loan_splits PASSED
+tests/test_orders.py::test_dispatch_fills_legacy_order_without_loan_method PASSED
+
+== 前端 E2E（Playwright）==
+修复后：  ✓ e2e/sales-new.spec.ts "报单纯公积金留空金额可提交且金额传 null" (3.4s)
+修复前（仅回退前端 payload 构造）：
+  Error: expect(received).toMatchObject(expected)
+  - Expected: {"loan_method": "公积金", "loan_amount": null, "commercial_loan_amount": null, "fund_loan_amount": null}
+  + Received: {..., "fund_loan_amount": "0.00"}
+  → 用例可区分旧/新口径。

@@ -1,0 +1,22 @@
+== 后端（backend/）==
+$ ./.venv/bin/python -m ruff check .
+All checks passed!
+$ ./.venv/bin/python -m ruff format --check .
+152 files already formatted
+$ ./.venv/bin/python -m pytest -q
+341 passed, 1 skipped, 1 warning in 225.85s
+
+== 前端（frontend/）==
+$ pnpm typecheck
+tsc --noEmit（无输出，0 error）
+$ pnpm lint
+✖ 6 problems (0 errors, 6 warnings)   # 均为既有 react-hooks/incompatible-library 警告
+$ pnpm test
+tests 69 / pass 69 / fail 0
+
+== E2E（order 相关）==
+$ pnpm exec playwright test e2e/sales-new.spec.ts e2e/sales-orders.spec.ts e2e/orders-table.spec.ts e2e/dispatch.spec.ts e2e/sign-confirm.spec.ts
+13 passed, 3 skipped, 1 failed（已知失败：非销售账号快速新建门店归属，030 §8.6 / 027 §8.6 记录，与本次修复无关）
+新增用例：e2e/sales-new.spec.ts › 报单纯公积金留空金额可提交且金额传 null → passed
+
+⚠️ 未覆盖：本轮未重跑 `pnpm build`，避免中断正在运行的 next dev（:3000）缓存；改动为组件条件渲染与 payload 构造，已由 typecheck/lint/test/e2e 覆盖。

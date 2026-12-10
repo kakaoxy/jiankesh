@@ -1,0 +1,27 @@
+== 场景 ==
+财务账号 zhouya（role=finance：有 order.appointment.view / order.case.view，无 order.appointment.update）
+打开待业务确认订单 JK2026121012（approval_result=approved、business_confirm=pending）。
+
+== 修复前（tmp/030-viewonly-status.png）==
+PAGE_OK true
+CONFIRM_BTN 0
+REJECT_BTN 0
+AGENT_SELECT 0
+HAS_CONFIRMED_PILL true      ← 状态胶囊渲染为「已确认 · 待放款」
+HAS_PENDING_READONLY false   ← 与页头「待业务确认 / 待确认」自相矛盾
+ORDERS_ROW_ACTION 去确认      ← /orders 名册给无 appointment.update 角色可点入口
+
+== 修复后 ==
+PAGE_OK true
+CONFIRM_BTN 0
+REJECT_BTN 0
+AGENT_SELECT 0
+HAS_CONFIRMED_PILL false
+HAS_PENDING_READONLY true    ← 「待确认 · 无确认权限」
+ORDERS_ROW_ACTION 详情        ← 无权限时回落到详情入口
+
+== 反向验证（跟单人 linwq，具备 order.appointment.update）==
+CONFIRM_BTN 2
+REJECT_BTN 1
+AGENT_SELECT 1
+CONFIRMED_PILL true（已确认单 JK2026121020 仍显示「已确认 · 已放款」）
