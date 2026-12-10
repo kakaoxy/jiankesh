@@ -11,13 +11,8 @@ const BLOCK_TITLES = ["签单基础", "按揭需求", "客户信息", "签单机
  * 由用例显式跳过，避免伪造通过。
  */
 async function fillBasicIdentity(page: import("@playwright/test").Page): Promise<boolean> {
-  const store = page.locator("#sign-store");
-  if ((await store.count()) > 0 && !(await store.inputValue()).trim()) {
-    await store.click();
-    const option = page.locator("#sign-store-listbox [role=option]").first();
-    if ((await option.count()) === 0) return false;
-    await option.click();
-  }
+  // 门店名册按所选销售人过滤（sign-confirm-basic-panel 的 visibleStores）：必须先选销售人，
+  // 否则门店下拉恒为空，helper 会误判“名册不可用”而跳过用例（031 审查 R1）。
   const sales = page.locator("#sign-sales");
   if ((await sales.count()) > 0 && !(await sales.inputValue())) {
     const first = await sales.locator("option").evaluateAll((options) =>
@@ -25,6 +20,13 @@ async function fillBasicIdentity(page: import("@playwright/test").Page): Promise
     );
     if (!first) return false;
     await sales.selectOption(first);
+  }
+  const store = page.locator("#sign-store");
+  if ((await store.count()) > 0 && !(await store.inputValue()).trim()) {
+    await store.click();
+    const option = page.locator("#sign-store-listbox [role=option]").first();
+    if ((await option.count()) === 0) return false;
+    await option.click();
   }
   const agent = page.locator("#sign-agent");
   if ((await agent.count()) > 0 && !(await agent.inputValue())) {
@@ -39,6 +41,26 @@ async function fillBasicIdentity(page: import("@playwright/test").Page): Promise
     await property.fill("E2E 物业地址 1 号 101 室");
   }
   return true;
+}
+
+/**
+ * 打开签单名册里第一张签单阶段订单。
+ * 演示库订单 id 随复位漂移，硬编码路径会让用例永久 skip（031 审查 R1：原用例写死 /orders/74）。
+ * 没有签单阶段订单时显式跳过，避免伪造通过。
+ */
+async function openFirstSignOrder(page: import("@playwright/test").Page) {
+  await page.goto("/orders?tab=sign");
+  const signLink = page.getByRole("link", { name: "签单确认" }).first();
+  const emptyState = page.getByText("暂无订单");
+  await expect(signLink.or(emptyState)).toBeVisible({ timeout: 20_000 });
+  if ((await signLink.count()) === 0) {
+    test.skip(true, "演示库没有处于签单阶段的订单，无法验证签单确认页");
+  }
+  await signLink.click();
+  await page.waitForURL(/\/sign-confirm$/);
+  await expect(page.getByRole("heading", { name: "政策与成本", exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 /**
@@ -131,20 +153,13 @@ test("签单确认按区块顺序展示并支持单区块编辑", async ({ page 
 
 /**
  * 021 回归：只读态也必须完成政策解析，提交前检查能直接打开（原缺陷：政策只在编辑态解析，
- * 只读提交被“请先读取销售政策”拦住）。演示订单 74 处于签单阶段且归属有效支行（policy 可解析）。
+ * 只读提交被“请先读取销售政策”拦住）。取签单名册第一张签单阶段订单（机构已分配、政策可解析）。
  */
 test("只读态政策已解析，提交前检查可直接打开", async ({ page }) => {
   await login(page, ACCOUNTS.admin.account, ACCOUNTS.admin.password);
-  await page.goto("/orders/74/sign-confirm");
+  await openFirstSignOrder(page);
 
-  const policyHeading = page.getByRole("heading", { name: "政策与成本", exact: true });
-  const missing = page.getByText("订单不存在");
-  await expect(policyHeading.or(missing)).toBeVisible({ timeout: 20_000 });
-  if ((await policyHeading.count()) === 0) {
-    test.skip(true, "演示库没有可用的签单阶段订单 74");
-  }
-
-  // 该订单预置了机构/客户/金额，只补签单日期（今天）与地址即可满足提交校验；
+  // 签单名册里的订单已预置机构/客户/金额，只补签单日期（今天）与地址即可满足提交校验；
   // 缺必填的基础区块进入页面时已自动展开，因此不再点“修改”。
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
   const basicEditing = page.getByRole("button", { name: "取消修改签单基础" });
@@ -157,6 +172,11 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
     test.skip(true, "演示库门店/销售人名册不可用或归属不一致，无法补齐签单基础");
   }
   await page.getByRole("button", { name: "完成修改签单基础" }).click();
+  // 政策解析是异步的：解析完成前 submit 会被 validate() 拦回政策区块编辑态而打不开弹窗。
+  // 侧栏 group 在兜底文案时也存在，必须等真正的标签（li）出现，避免用例靠时序侥幸通过。
+  await expect(
+    page.locator('aside [role="group"][aria-label="销售政策"] li').first(),
+  ).toBeVisible({ timeout: 20_000 });
 
   // 只读态下直接提交：政策解析若未完成，会被校验拦住而打不开确认弹窗。
   await page.getByRole("button", { name: "提交并生成编号" }).click();
@@ -170,8 +190,10 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
   await expect(policyGroup.getByText(/^对(公|私) /)).toBeVisible();
   await expect(policyGroup.getByText(/阶段政策/)).toBeVisible();
   await expect(policyGroup.getByText(/特别政策/)).toBeVisible();
-  await expect(dialog.getByText("销售政策合计")).toBeVisible();
-  await expect(dialog.getByText(/^\d{1,3}(,\d{3})*\.\d{2} 元$/).first()).toBeVisible();
+  // 合计必须锚定「销售政策合计」行：成本金额行排在政策区之前，全局 .first() 会命错元素（031 审查 R3）。
+  const totalRow = dialog.locator("p", { hasText: "销售政策合计" });
+  await expect(totalRow).toBeVisible();
+  await expect(totalRow.getByText(/^\d{1,3}(,\d{3})*\.\d{2} 元$/)).toBeVisible();
   await page.getByRole("button", { name: "返回检查" }).click();
   await expect(
     page.getByRole("heading", { name: "提交签单确认并生成订单编号？", exact: true }),
