@@ -163,6 +163,15 @@ test("只读态政策已解析，提交前检查可直接打开", async ({ page 
   await expect(
     page.getByRole("heading", { name: "提交签单确认并生成订单编号？", exact: true }),
   ).toBeVisible({ timeout: 15_000 });
+  // 031：确认弹窗必须展示本次将锁定的销售政策（对公/对私 + 阶段/特别 + 合计）。
+  const dialog = page.getByRole("dialog");
+  const policyGroup = dialog.getByRole("group", { name: "销售政策" });
+  await expect(policyGroup).toBeVisible();
+  await expect(policyGroup.getByText(/^对(公|私) /)).toBeVisible();
+  await expect(policyGroup.getByText(/阶段政策/)).toBeVisible();
+  await expect(policyGroup.getByText(/特别政策/)).toBeVisible();
+  await expect(dialog.getByText("销售政策合计")).toBeVisible();
+  await expect(dialog.getByText(/^\d{1,3}(,\d{3})*\.\d{2} 元$/).first()).toBeVisible();
   await page.getByRole("button", { name: "返回检查" }).click();
   await expect(
     page.getByRole("heading", { name: "提交签单确认并生成订单编号？", exact: true }),

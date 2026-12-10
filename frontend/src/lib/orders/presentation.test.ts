@@ -9,6 +9,7 @@ import {
   resolveSplitAmounts,
   salesPolicyBreakdown,
   salesPolicyRebate,
+  salesPolicyTags,
   salesPolicyTotal,
   secondaryLoanHint,
   sumWan,
@@ -158,4 +159,47 @@ test("万元求和按 1 元精度取整，避免浮点尾数进汇总文案", ()
   assert.equal(sumWan(168.11, 31.89), 200);
   assert.equal(sumWan(250), 250);
   assert.equal(sumWan(), 0);
+});
+
+test("销售政策标签：对公 + 补贴 + 阶段/特别全享受", () => {
+  const detail = {
+    side: "pub",
+    rate: 5,
+    pubSubsidy: true,
+    pubSubsidyRate: 1,
+    stageMode: "amount",
+    stageValue: 500,
+    specialMode: "ratio",
+    specialValue: 0.7,
+    amount: 20_600,
+    versionNo: 5,
+  } satisfies SalesPolicyDetail;
+
+  assert.deepEqual(salesPolicyTags(detail), [
+    { key: "side", label: "对公", value: "5‰", tone: "violet", applied: true },
+    { key: "subsidy", label: "对公补贴", value: "1‰", tone: "green", applied: true },
+    { key: "stage", label: "阶段政策", value: "500.00 元/单", tone: "green", applied: true },
+    { key: "special", label: "特别政策", value: "0.7‰", tone: "green", applied: true },
+  ]);
+});
+
+test("销售政策标签：对私仅基础时阶段/特别显示不享受且无补贴项", () => {
+  const detail = {
+    side: "pri",
+    rate: 6,
+    pubSubsidy: false,
+    pubSubsidyRate: null,
+    stageMode: null,
+    stageValue: null,
+    specialMode: null,
+    specialValue: null,
+    amount: 12_000,
+    versionNo: 4,
+  } satisfies SalesPolicyDetail;
+
+  assert.deepEqual(salesPolicyTags(detail), [
+    { key: "side", label: "对私", value: "6‰", tone: "blue", applied: true },
+    { key: "stage", label: "阶段政策", value: "不享受", tone: "grey", applied: false },
+    { key: "special", label: "特别政策", value: "不享受", tone: "grey", applied: false },
+  ]);
 });

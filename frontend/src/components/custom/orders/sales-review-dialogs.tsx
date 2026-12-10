@@ -5,8 +5,9 @@ import { CircleAlert } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { cn } from "@/lib/utils";
-import { formatMoney, formatRate, formatWan, resolveSplitAmounts, salesPolicyOptionLabel, salesPolicySideLabel } from "@/lib/orders/presentation";
+import { formatMoney, formatWan, resolveSplitAmounts } from "@/lib/orders/presentation";
 import { ModalRow } from "@/components/custom/orders/sales-review-parts";
+import { SalesPolicyTagList } from "@/components/custom/orders/sales-policy-tags";
 import type { Order } from "@/lib/orders/types";
 
 export const REVIEW_REASONS = ["实际金额不符", "成本金额有误", "放款条件需调整"];
@@ -99,25 +100,15 @@ export function SalesReviewDialogs({
             <p className="text-[8.5px] text-muted-foreground">签单确认锁定 · 只读，不随本次确认改变</p>
           </div>
           {order.salesPolicyDetail ? (
-            <div className="mt-1">
-              <ModalRow
-                label="政策类型"
-                value={`${salesPolicySideLabel(order.salesPolicyDetail.side)} ${formatRate(order.salesPolicyDetail.rate)}${
-                  order.salesPolicyDetail.pubSubsidy && order.salesPolicyDetail.pubSubsidyRate !== null
-                    ? ` · 含对公补贴 ${formatRate(order.salesPolicyDetail.pubSubsidyRate)}`
-                    : ""
-                }`}
-              />
-              <ModalRow
-                label="阶段政策"
-                value={salesPolicyOptionLabel(order.salesPolicyDetail.stageMode, order.salesPolicyDetail.stageValue)}
-              />
-              <ModalRow
-                label="特别政策"
-                value={salesPolicyOptionLabel(order.salesPolicyDetail.specialMode, order.salesPolicyDetail.specialValue)}
-              />
-              <ModalRow label="销售政策合计" value={`${formatMoney(order.salesPolicyDetail.amount)} 元`} strong />
-            </div>
+            <>
+              <SalesPolicyTagList detail={order.salesPolicyDetail} className="mt-1.5" />
+              <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-divider-users/70 pt-2">
+                <span className="text-[10px] text-muted-foreground">销售政策合计</span>
+                <strong className="text-[12px] font-semibold text-foreground">
+                  {formatMoney(order.salesPolicyDetail.amount)} 元
+                </strong>
+              </div>
+            </>
           ) : (
             <p className="mt-1 text-[10.5px] font-medium text-foreground">{order.salesPolicy?.trim() || "待补充"}</p>
           )}

@@ -2,6 +2,7 @@
 
 import { KV, RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
+import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
 import {
   formatMoney,
   formatWan,
@@ -72,7 +73,13 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
           <RailCard title="政策与返佣">
             <div className="space-y-0">
               <KV label="政策快照">{order.salesPolicy ? "签单时已锁定" : "未锁定"}</KV>
-              <KV label="销售政策">{order.salesPolicy ?? "待补充"}</KV>
+              <div className="border-b border-divider-users/70 py-[7px]">
+                <SalesPolicyTags
+                  detail={order.salesPolicyDetail}
+                  fallback={order.salesPolicy}
+                  hint={order.salesPolicyDetail ? "签单锁定" : undefined}
+                />
+              </div>
               <KV label="销售政策合计">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
               <KV label="预计返佣">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
             </div>

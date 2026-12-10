@@ -9,6 +9,7 @@ import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { BranchCombobox, type BranchOption } from "@/components/custom/orders/branch-combobox";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
+import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
 import { TransferMaintenanceEntry } from "@/components/custom/orders/transfer-maintenance-entry";
 import { useToast } from "@/components/custom/toast";
 import {
@@ -528,10 +529,16 @@ export function OrderDetailScreen({
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={4} title="政策与成本" hint="销售利益分配口径" />
+              <div className="rounded-[8px] border border-divider-users bg-[#fbf9f7] px-3 py-2.5">
+                <SalesPolicyTags
+                  detail={order.salesPolicyDetail}
+                  fallback={order.salesPolicy}
+                  hint={order.salesPolicyDetail ? "签单确认锁定 · 只读" : undefined}
+                />
+              </div>
               <InfoGrid
                 columns={3}
                 items={[
-                  { label: "销售政策", value: order.salesPolicy ?? "待补充" },
                   {
                     label: "销售政策合计",
                     value: order.salesPolicyDetail

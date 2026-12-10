@@ -5,6 +5,7 @@ import type {
   LoanMethod,
   Marriage,
   Order,
+  SalesPolicyDetail,
   SalesPolicySide,
   Supervision,
   WorkType,
@@ -103,6 +104,8 @@ export type SignPolicyStatus = {
   amount?: number;
   label?: string;
   versionNo?: number;
+  /** 031：本次提交将锁定的政策明细，供侧栏与确认弹窗展示；ready 时必有。 */
+  detail?: SalesPolicyDetail;
 };
 
 export const SERVER_FIELDS: Record<string, FieldErrorKey> = {

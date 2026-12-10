@@ -7,9 +7,10 @@ import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
+import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
 import { cn } from "@/lib/utils";
 import { formatMoney, formatWan } from "@/lib/orders/presentation";
-import type { Order } from "@/lib/orders/types";
+import type { Order, SalesPolicyDetail } from "@/lib/orders/types";
 
 export function SignConfirmAside({
   order,
@@ -17,6 +18,7 @@ export function SignConfirmAside({
   financeNo,
   policy,
   policyTotal,
+  policyDetail,
   signDate,
   costIncurred,
   costValue,
@@ -36,6 +38,7 @@ export function SignConfirmAside({
   financeNo: string;
   policy: string;
   policyTotal: number;
+  policyDetail?: SalesPolicyDetail;
   signDate: string;
   costIncurred: boolean;
   costValue: number;
@@ -93,10 +96,12 @@ export function SignConfirmAside({
                 <span className="text-muted-foreground">锁定状态</span>
                 <span className="font-semibold text-foreground">{policyEditing ? "提交后重算" : "签单后锁定"}</span>
               </p>
-              <p className="flex justify-between gap-2">
-                <span className="text-muted-foreground">销售政策</span>
-                <span className="font-semibold text-primary-text">{policyEditing ? "按新机构重算" : policy}</span>
-              </p>
+              <div className="border-t border-divider-users pt-2">
+                <SalesPolicyTags
+                  detail={policyEditing ? undefined : policyDetail}
+                  fallback={policyEditing ? "按新机构重算" : policy}
+                />
+              </div>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">销售政策合计</span>
                 <span className="font-semibold text-foreground">{policyEditing ? "—" : `${formatMoney(policyTotal)} 元`}</span>
@@ -185,6 +190,7 @@ export function SignConfirmDialog({
   loanAmount,
   commercialAmount,
   fundAmount,
+  policyDetail,
   onConfirm,
   submitting = false,
 }: {
@@ -200,6 +206,7 @@ export function SignConfirmDialog({
   loanAmount?: number;
   commercialAmount?: number;
   fundAmount?: number;
+  policyDetail?: SalesPolicyDetail;
   onConfirm: () => void;
   submitting?: boolean;
 }) {
@@ -237,6 +244,23 @@ export function SignConfirmDialog({
               </>
             }
           />
+          <div className="rounded-[8px] border border-divider-users bg-[#fbf9f7] px-3 py-2.5">
+            <SalesPolicyTags
+              detail={policyDetail}
+              fallback="政策待解析，请返回检查后重试"
+              hint={
+                policyDetail?.versionNo != null
+                  ? `签单确认锁定 · V${policyDetail.versionNo}`
+                  : "签单确认锁定"
+              }
+            />
+            <p className="mt-2 flex items-baseline justify-between gap-3 border-t border-divider-users pt-2 text-[11px]">
+              <span className="text-muted-foreground">销售政策合计</span>
+              <span className="font-semibold text-foreground">
+                {policyDetail ? `${formatMoney(policyDetail.amount)} 元` : "—"}
+              </span>
+            </p>
+          </div>
           <Row label="成本金额" value={costIncurred ? `${formatMoney(costValue)} 元` : "无支出"} />
           <Row label="将生成编号" value={<span className="font-mono font-semibold text-primary-text">{orderNo}</span>} />
         </div>

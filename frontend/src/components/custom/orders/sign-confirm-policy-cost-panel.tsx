@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CircleAlert, Loader2 } from "lucide-react";
 
@@ -8,9 +8,11 @@ import { Checkbox, Field, Textarea } from "@/components/custom/form-controls";
 import { InfoGrid } from "@/components/custom/orders/order-ui";
 import { MoneyField, Segment } from "@/components/custom/orders/order-form-fields";
 import { SignConfirmSection } from "@/components/custom/orders/sign-confirm-section";
+import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
 import { resolvePolicy, type PolicyResolveResponse } from "@/lib/api/banks";
-import { formatMoney, formatRate, formatWan, salesPolicyBreakdown, todayISO } from "@/lib/orders/presentation";
+import { formatMoney, formatRate, formatWan, salesPolicyBreakdown, salesPolicyOptionLabel, todayISO } from "@/lib/orders/presentation";
 import type { FieldErrors, SignFormState, SignPolicyForm, SignPolicyStatus } from "@/lib/orders/sign-form";
+import type { SalesPolicyDetail } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 export function SignConfirmPolicyCostPanel({
@@ -153,6 +155,42 @@ export function SignConfirmPolicyCostPanel({
   const policyLabel =
     matched && rate !== null ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}` : undefined;
 
+  // 031：本次提交将锁定的政策明细，只读块、侧栏与确认弹窗共用同一份实时值。
+  // 必须 memo：它同时是下面 onStatus effect 的依赖，每次渲染新建对象会让父级反复 setState。
+  const liveDetail = useMemo<SalesPolicyDetail | undefined>(() => {
+    if (!matched || rate === null || totalYuan === null) return undefined;
+    const stageApplied = stageAvailable && policyForm.stageApplied;
+    const specialApplied = specialAvailable && policyForm.specialApplied;
+    return {
+      side: policyForm.side,
+      rate,
+      pubSubsidy: subsidyAvailable && policyForm.pubSubsidy,
+      pubSubsidyRate: subRate,
+      stageMode: stageApplied ? stageMode : null,
+      stageValue: stageApplied ? stageValue : null,
+      specialMode: specialApplied ? specialMode : null,
+      specialValue: specialApplied ? specialValue : null,
+      amount: totalYuan,
+      versionNo: matched.version_no,
+    };
+  }, [
+    matched,
+    rate,
+    totalYuan,
+    policyForm.side,
+    policyForm.pubSubsidy,
+    policyForm.stageApplied,
+    policyForm.specialApplied,
+    subsidyAvailable,
+    stageAvailable,
+    specialAvailable,
+    subRate,
+    stageMode,
+    stageValue,
+    specialMode,
+    specialValue,
+  ]);
+
   // 政策状态统一出口：读取结果与失败原因的 onStatus 只在这里写，避免异步回调与渲染 effect
   // 两处写同一状态而互相覆盖（曾出现切换机构后中间态残留）。
   // 提示文案在 effect 内由 state 派生，依赖数组只放 state 本体，避免派生值散落成额外依赖。
@@ -181,7 +219,7 @@ export function SignConfirmPolicyCostPanel({
       onStatus({ ready: false, hint: "该机构政策未配置当前政策类型，请切换对公/对私。" });
       return;
     }
-    onStatus({ ready: true, hint: "", amount: totalYuan, label: policyLabel, versionNo: matched.version_no });
+    onStatus({ ready: true, hint: "", amount: totalYuan, label: policyLabel, versionNo: matched.version_no, detail: liveDetail });
   }, [
     branchId,
     state,
@@ -191,6 +229,7 @@ export function SignConfirmPolicyCostPanel({
     rate,
     totalYuan,
     policyLabel,
+    liveDetail,
     onStatus,
   ]);
 
@@ -282,7 +321,7 @@ export function SignConfirmPolicyCostPanel({
               />
               阶段政策
               {stageAvailable
-                ? ` ${stageMode === "amount" ? `${formatWan(stageValue ?? 0)} 万` : formatRate(stageValue ?? 0)}`
+                ? ` ${salesPolicyOptionLabel(stageMode, stageValue)}`
                 : baseIsZero
                   ? " · 不参与"
                   : " 未配置"}
@@ -300,7 +339,7 @@ export function SignConfirmPolicyCostPanel({
               />
               特别政策
               {specialAvailable
-                ? ` ${specialMode === "amount" ? `${formatWan(specialValue ?? 0)} 万` : formatRate(specialValue ?? 0)}`
+                ? ` ${salesPolicyOptionLabel(specialMode, specialValue)}`
                 : baseIsZero
                   ? " · 不参与"
                   : " 未配置"}
@@ -383,16 +422,14 @@ export function SignConfirmPolicyCostPanel({
         </div>
       ) : (
         <div className="flex flex-col gap-4">
+          {liveDetail ? (
+            <div className="rounded-[8px] border border-divider-users bg-[#fbf9f7] px-3 py-2.5">
+              <SalesPolicyTags detail={liveDetail} hint="签单确认锁定 · 只读" />
+            </div>
+          ) : null}
           <InfoGrid
-            columns={3}
+            columns={2}
             items={[
-              {
-                label: "销售政策",
-                value:
-                  matched && rate !== null
-                    ? `${policyForm.side === "pub" ? "对公" : "对私"} ${formatRate(rate)}`
-                    : "—",
-              },
               {
                 label: "政策合计",
                 value:

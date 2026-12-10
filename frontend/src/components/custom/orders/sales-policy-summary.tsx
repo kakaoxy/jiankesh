@@ -1,18 +1,14 @@
 "use client";
 
+import { SalesPolicyTagList } from "@/components/custom/orders/sales-policy-tags";
+import { formatMoney } from "@/lib/orders/presentation";
+import type { SalesPolicyDetail } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
-import { formatMoney, formatRate, salesPolicyOptionLabel, salesPolicySideLabel } from "@/lib/orders/presentation";
-import type { SalesPolicyDetail, SalesPolicyMode } from "@/lib/orders/types";
-
-function modeHint(mode: SalesPolicyMode | null): string {
-  if (mode === "amount") return "按单固定金额";
-  if (mode === "ratio") return "按商贷金额比例";
-  return "未享受";
-}
 
 /**
- * 业务确认卡内的只读「销售政策」信息条：内部订单详情与销售端复核页共用。
- * 合计取签单确认锁定的 sales_policy_amount，不按审批金额重算（024）。
+ * 业务确认卡内的只读「销售政策」信息条：内部订单详情与销售端复核页共用（024）。
+ * 031：政策构成改为标签行 + 独立合计，未享受项显示「不享受」；合计取签单确认锁定的
+ * sales_policy_amount，不按审批金额重算。
  */
 export function SalesPolicySummary({
   detail,
@@ -30,45 +26,18 @@ export function SalesPolicySummary({
         <p className="text-[8.5px] text-muted-foreground">签单确认锁定 · 只读</p>
       </div>
       {detail ? (
-        <dl className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
-          <PolicyCell
-            label="政策类型"
-            value={`${salesPolicySideLabel(detail.side)} ${formatRate(detail.rate)}`}
-            hint={
-              detail.pubSubsidy && detail.pubSubsidyRate !== null
-                ? `含对公补贴 ${formatRate(detail.pubSubsidyRate)}`
-                : "基础费率"
-            }
-          />
-          <PolicyCell
-            label="阶段政策"
-            value={salesPolicyOptionLabel(detail.stageMode, detail.stageValue)}
-            hint={modeHint(detail.stageMode)}
-          />
-          <PolicyCell
-            label="特别政策"
-            value={salesPolicyOptionLabel(detail.specialMode, detail.specialValue)}
-            hint={modeHint(detail.specialMode)}
-          />
-          <PolicyCell
-            label="销售政策合计"
-            value={`${formatMoney(detail.amount)} 元`}
-            hint={detail.versionNo !== null ? `签单锁定 · V${detail.versionNo}` : "签单锁定"}
-          />
-        </dl>
+        <div className="mt-1.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <SalesPolicyTagList detail={detail} />
+          <p className="flex items-baseline gap-1.5 whitespace-nowrap">
+            <span className="text-[9px] text-muted-foreground">销售政策合计</span>
+            <strong className="text-[13px] font-semibold text-foreground">
+              {formatMoney(detail.amount)} 元
+            </strong>
+          </p>
+        </div>
       ) : (
         <p className="mt-1 text-[10.5px] font-medium text-foreground">{fallback?.trim() || "待补充"}</p>
       )}
     </section>
-  );
-}
-
-function PolicyCell({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <div className="min-w-0">
-      <dt className="text-[9px] text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-[12px] font-semibold leading-[1.35] text-foreground">{value}</dd>
-      <dd className="mt-0.5 truncate text-[8.5px] text-muted-foreground">{hint}</dd>
-    </div>
   );
 }

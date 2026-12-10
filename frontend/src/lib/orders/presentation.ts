@@ -240,5 +240,58 @@ export function salesPolicyOptionLabel(
   return mode === "amount" ? `${formatMoney(value)} 元/单` : formatRate(value);
 }
 
+/** 单个销售政策标签：政策类型恒有，补贴仅享受时出现，阶段/特别用 applied 区分是否享受。 */
+export type SalesPolicyTagItem = {
+  key: "side" | "subsidy" | "stage" | "special";
+  label: string;
+  value: string;
+  tone: PillTone;
+  applied: boolean;
+};
+
+/**
+ * 销售政策标签（031）：各页面统一“对公/对私 + 补贴 + 阶段/特别”的展示与色调，
+ * 未享受的阶段/特别也输出灰色标签，回答“是否享受”，不靠颜色单独表达。
+ */
+export function salesPolicyTags(detail: SalesPolicyDetail): SalesPolicyTagItem[] {
+  const stageApplied = detail.stageMode !== null && detail.stageValue !== null;
+  const specialApplied = detail.specialMode !== null && detail.specialValue !== null;
+  const tags: SalesPolicyTagItem[] = [
+    {
+      key: "side",
+      label: salesPolicySideLabel(detail.side),
+      value: formatRate(detail.rate),
+      tone: detail.side === "pub" ? "violet" : "blue",
+      applied: true,
+    },
+  ];
+  if (detail.pubSubsidy && detail.pubSubsidyRate !== null) {
+    tags.push({
+      key: "subsidy",
+      label: "对公补贴",
+      value: formatRate(detail.pubSubsidyRate),
+      tone: "green",
+      applied: true,
+    });
+  }
+  tags.push(
+    {
+      key: "stage",
+      label: "阶段政策",
+      value: salesPolicyOptionLabel(detail.stageMode, detail.stageValue),
+      tone: stageApplied ? "green" : "grey",
+      applied: stageApplied,
+    },
+    {
+      key: "special",
+      label: "特别政策",
+      value: salesPolicyOptionLabel(detail.specialMode, detail.specialValue),
+      tone: specialApplied ? "green" : "grey",
+      applied: specialApplied,
+    },
+  );
+  return tags;
+}
+
 /** 业务日今天（yyyy-mm-dd），固定按 Asia/Shanghai 取日，与后端 today_shanghai() 对齐。 */
 export { todayISO } from "../date.ts";

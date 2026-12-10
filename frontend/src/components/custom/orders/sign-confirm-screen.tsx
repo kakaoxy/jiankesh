@@ -606,6 +606,7 @@ export function SignConfirmScreen({
           financeNo={financeNo}
           policy={policyStatus.label ?? policy}
           policyTotal={policyStatus.amount !== undefined ? policyStatus.amount : policyTotal}
+          policyDetail={policyStatus.detail}
           signDate={form.signDate}
           costIncurred={form.costIncurred}
           costValue={costValue}
@@ -638,6 +639,7 @@ export function SignConfirmScreen({
         loanAmount={loanValue}
         commercialAmount={signCommercialValue}
         fundAmount={signFundValue}
+        policyDetail={policyStatus.detail}
         onConfirm={confirmSign}
         submitting={submitting}
       />

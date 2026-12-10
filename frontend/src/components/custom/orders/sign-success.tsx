@@ -19,6 +19,7 @@ import {
   resolveSplitAmounts,
   secondaryLoanHint,
 } from "@/lib/orders/presentation";
+import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
 import type { Order } from "@/lib/orders/types";
 
 export function SignSuccess({
@@ -137,6 +138,13 @@ export function SignSuccess({
                   <span className="text-muted-foreground">锁定状态</span>
                   <span className="font-semibold text-[#016630]">已锁定</span>
                 </p>
+                <div className="border-t border-divider-users pt-2">
+                  <SalesPolicyTags
+                    detail={order.salesPolicyDetail}
+                    fallback={order.salesPolicy}
+                    hint="已锁定"
+                  />
+                </div>
               </div>
             </RailCard>
             <WarningBanner>订单编号已锁定；如需更正签单信息，请联系跟单主管走变更流程。</WarningBanner>

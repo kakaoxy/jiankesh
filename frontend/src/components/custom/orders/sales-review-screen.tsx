@@ -22,17 +22,16 @@ import {
   CONFIRM_TONES,
   downPaymentPercent,
   formatMoney,
-  formatRate,
   formatWan,
   primaryLoanAmount,
   resolveSplitAmounts,
-  salesPolicyOptionLabel,
   salesPolicyRebate,
   secondaryLoanHint,
 } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
 import { AgentField } from "@/components/custom/orders/order-form-fields";
 import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
+import { SalesPolicyTagList } from "@/components/custom/orders/sales-policy-tags";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
 import { OrderLoadState, Pill } from "@/components/custom/orders/order-ui";
 import { fetchAgents } from "@/lib/api/merchant";
@@ -154,20 +153,11 @@ export function SalesReviewScreen({
   const rebate = salesPolicyRebate(order.salesPolicyDetail);
   const policyDetail = order.salesPolicyDetail;
   const signedCommercial = appliedCommercial;
-  const policyBasis = (() => {
+  // 031：计算口径只保留基数/纯公积金提示，政策构成统一用标签展示。
+  const policyBase = (() => {
     if (!policyDetail) return "政策待补充";
     if (order.loanMethod === "公积金" || signedCommercial <= 0) return "纯公积金 · 不参与返佣";
-    const parts = [`商贷 ${formatWan(signedCommercial)} 万 × ${formatRate(policyDetail.rate)}`];
-    if (policyDetail.pubSubsidy && policyDetail.pubSubsidyRate !== null) {
-      parts.push(`对公补贴 ${formatRate(policyDetail.pubSubsidyRate)}`);
-    }
-    if (policyDetail.stageMode !== null) {
-      parts.push(`阶段 ${salesPolicyOptionLabel(policyDetail.stageMode, policyDetail.stageValue)}`);
-    }
-    if (policyDetail.specialMode !== null) {
-      parts.push(`特别 ${salesPolicyOptionLabel(policyDetail.specialMode, policyDetail.specialValue)}`);
-    }
-    return `签单锁定 · ${parts.join(" + ")}`;
+    return `签单锁定 · 商贷 ${formatWan(signedCommercial)} 万`;
   })();
   const draftAgentId = agentDraft?.key === order.key ? agentDraft.agentId : (order.agentId ?? null);
   const selectedAgentId =
@@ -638,7 +628,8 @@ export function SalesReviewScreen({
                   {rebate === null ? "—" : <>{formatMoney(rebate)} <span className="text-[10px] font-medium">元</span></>}
                 </p>
                 <div className="mt-2 space-y-1 text-[9.5px] text-muted-foreground">
-                  <p className="flex justify-between gap-3"><span className="shrink-0">计算口径</span><span className="text-right text-foreground">{policyBasis}</span></p>
+                  <p className="flex justify-between gap-3"><span className="shrink-0">计算口径</span><span className="text-right text-foreground">{policyBase}</span></p>
+                  {policyDetail ? <SalesPolicyTagList detail={policyDetail} className="mt-1.5" /> : null}
                   <p className="flex justify-between"><span>结算节点</span><span className="text-foreground">放款后计入 · 归档后结算</span></p>
                   <p className="flex justify-between"><span>财务订单</span><span className="font-mono text-foreground">{financeNo}</span></p>
                 </div>
