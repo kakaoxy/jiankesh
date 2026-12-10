@@ -35,6 +35,7 @@ import {
   formatWan,
   pureLoanAmounts,
   resolveSplitAmounts,
+  sumWan,
 } from "@/lib/orders/presentation";
 import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
 import { optionalYuan } from "@/lib/orders/money";
@@ -256,15 +257,6 @@ export function DispatchScreen({
   const isCommercial = loanMethod === "商贷";
   const isFund = loanMethod === "公积金";
   const loanEditable = editable;
-  const commercialValue = Number(loan.commercialAmount) || 0;
-  const fundValue = Number(loan.fundAmount) || 0;
-  const loanTotal = isCombo
-    ? commercialValue + fundValue
-    : isCommercial
-      ? commercialValue
-      : isFund
-        ? fundValue
-        : order.amount;
   const orderSplit = resolveSplitAmounts(
     order.loanMethod,
     order.amount,
@@ -272,6 +264,20 @@ export function DispatchScreen({
     order.fundAmount,
   );
   const orderAmount = order.amount;
+  const commercialValue = Number(loan.commercialAmount) || 0;
+  const fundValue = Number(loan.fundAmount) || 0;
+  // 金额留空表示沿用订单现值（后端按订单总额补全对应项），汇总展示必须一起回退，避免显示 0 万。
+  const draftCommercial = loan.commercialAmount.trim() === "" ? undefined : commercialValue;
+  const draftFund = loan.fundAmount.trim() === "" ? undefined : fundValue;
+  const loanTotal = isCombo
+    ? draftCommercial === undefined && draftFund === undefined
+      ? orderAmount
+      : sumWan(draftCommercial ?? orderSplit.commercial ?? 0, draftFund ?? orderSplit.fund ?? 0)
+    : isCommercial
+      ? (draftCommercial ?? orderAmount)
+      : isFund
+        ? (draftFund ?? orderAmount)
+        : orderAmount;
 
   function changeLoanMethod(next: LoanMethod) {
     if (next === "组合贷") {

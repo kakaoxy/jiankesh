@@ -10,6 +10,7 @@ import {
   salesPolicyBreakdown,
   salesPolicyRebate,
   salesPolicyTotal,
+  sumWan,
 } from "./presentation.ts";
 import type { SalesPolicyChoice, SalesPolicyDetail } from "./types.ts";
 
@@ -121,10 +122,30 @@ test("切换纯贷时保留当前总额，不丢另一侧金额", () => {
     commercialAmount: "300",
     fundAmount: "0",
   });
+  // 浮点尾数不得写进金额输入框（0.1+0.2 曾输出 0.30000000000000004）。
+  assert.deepEqual(pureLoanAmounts("公积金", 0.1, 0.2), {
+    commercialAmount: "0",
+    fundAmount: "0.3",
+  });
+  assert.deepEqual(pureLoanAmounts("商贷", 168.11, 31.89), {
+    commercialAmount: "200",
+    fundAmount: "0",
+  });
   assert.deepEqual(pureLoanAmounts("商贷", 0, 0), {
     commercialAmount: "",
     fundAmount: "0",
   });
+});
+
+test("万元求和按 1 元精度取整，避免浮点尾数进汇总文案", () => {
+  assert.equal(sumWan(0.1, 0.2), 0.3);
+  assert.equal(sumWan(168.11, 31.89), 200);
+  assert.equal(sumWan(250), 250);
+  assert.equal(sumWan(), 0);
+  assert.equal(
+    formatSplitSummary({ commercial: 0.1, fund: 0.2 }, undefined),
+    "商贷 0.1 万 / 公积金 0.2 万（合计 0.3 万）",
+  );
 });
 
 test("拆分文案统一为商贷/公积金/合计，无拆分退回总额", () => {

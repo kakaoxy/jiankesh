@@ -98,12 +98,17 @@ export function resolveSplitAmounts(
   return { commercial, fund };
 }
 
+/** 万元金额求和：按 1 元精度取整，避免 0.1+0.2 的浮点尾数写进输入框或汇总文案。 */
+export function sumWan(...values: number[]): number {
+  return Math.round(values.reduce((sum, value) => sum + value, 0) * 1_000_000) / 1_000_000;
+}
+
 /** 统一拆分文案；无拆分历史数据退回总额。 */
 export function formatSplitSummary(split: SplitAmounts, total: number | undefined): string {
   if (split.commercial === undefined && split.fund === undefined) {
     return total === undefined ? "—" : `${formatWan(total)} 万`;
   }
-  const sum = total ?? (split.commercial ?? 0) + (split.fund ?? 0);
+  const sum = total ?? sumWan(split.commercial ?? 0, split.fund ?? 0);
   return `商贷 ${formatWan(split.commercial ?? 0)} 万 / 公积金 ${formatWan(split.fund ?? 0)} 万（合计 ${formatWan(sum)} 万）`;
 }
 
@@ -114,7 +119,7 @@ export function pureLoanAmounts(
   fund: number,
   fallbackTotal?: number,
 ): { commercialAmount: string; fundAmount: string } {
-  const currentTotal = commercial + fund;
+  const currentTotal = sumWan(commercial, fund);
   const total = currentTotal > 0 ? currentTotal : fallbackTotal;
   if (method === "商贷") {
     return {
