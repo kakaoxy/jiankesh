@@ -22,5 +22,6 @@
 - [REPORT-20261210-027-required-only-flow.md](REPORT-20261210-027-required-only-flow.md)：报单门店必填与商贷/公积金拆分展示（027，只填必填全流程验收，2026-12-10）
 - [REPORT-20261210-029-property-address.md](REPORT-20261210-029-property-address.md)：签单确认新增物业地址（029，实施与验证，2026-12-10）
 - [REPORT-20261210-030-commercial-amount-and-sales-access.md](REPORT-20261210-030-commercial-amount-and-sales-access.md)：商贷必填、报单人详情访问与金额展示口径（030，实施与验证，2026-12-10）
+- [REPORT-20261210-031-policy-tags.md](REPORT-20261210-031-policy-tags.md)：销售政策全链路突出显示与签单弹窗补政策（031，实施与验证，2026-12-10）
 - [REPORT-20261210-post-iteration-review.md](REPORT-20261210-post-iteration-review.md)：迭代后全维度代码审查（2026-12-10，覆盖 027/028 四个提交，含 H1 修复、校验矩阵与 UI/命令行证据）
 - [REPORT-20261210-post-iteration-review-030.md](REPORT-20261210-post-iteration-review-030.md)：迭代后全维度代码审查（2026-12-10，覆盖 030 三个提交：纯公积金金额选填误拒、只读业务确认状态失真等 2 高 1 中低危修复，含校验矩阵与真实接口/浏览器证据）

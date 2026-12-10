@@ -1,0 +1,14 @@
+
+Running 6 tests using 1 worker
+
+(node:94331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/sign-confirm.spec.ts:48:1 › 签单确认按区块顺序展示并支持单区块编辑 (4.5s)
+  -  2 e2e/sign-confirm.spec.ts:136:1 › 只读态政策已解析，提交前检查可直接打开
+  ✓  3 e2e/sign-confirm.spec.ts:185:1 › 政策与成本随签单机构实时重算 (1.9s)
+  ✓  4 e2e/sign-confirm.spec.ts:246:1 › 签单机构组合框关闭时保留未选中的搜索词 (1.3s)
+  -  5 e2e/sign-confirm.spec.ts:283:1 › 必填缺失的区块自动进入编辑，未填完不能完成
+  -  6 e2e/sign-confirm.spec.ts:337:1 › 完成一块后自动跳到下一块缺填区块
+
+  3 skipped
+  3 passed (11.7s)

@@ -1,0 +1,72 @@
+
+> frontend@0.1.0 build /Users/bugco/Desktop/jiankesh/frontend
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 30ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 450ms
+  Running TypeScript ...
+  Finished TypeScript in 2.0s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/33) ...
+  Generating static pages using 9 workers (8/33) 
+  Generating static pages using 9 workers (16/33) 
+  Generating static pages using 9 workers (24/33) 
+✓ Generating static pages using 9 workers (33/33) in 242ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├   /[...slug]
+│ ├ ƒ /[...slug]
+│ ├ ƒ /orders
+│ ├ ƒ /merchants
+│ └ ƒ [+3 more paths]
+├ ƒ /account
+├ ƒ /banks
+├   /banks/[branchId]
+│ └ ◐ /banks/[branchId]
+├ ƒ /banks/policies
+├ ƒ /design-system
+├ ƒ /dispatch
+├   /dispatch/[appointmentId]
+│ └ ◐ /dispatch/[appointmentId]
+├ ○ /icon.png
+├ ƒ /login
+├ ƒ /merchant/agents
+├ ƒ /merchant/stores
+├   /merchant/stores/[storeId]
+│ └ ◐ /merchant/stores/[storeId]
+├ ƒ /officers
+├ ƒ /orders
+├   /orders/[orderKey]
+│ └ ◐ /orders/[orderKey]
+├   /orders/[orderKey]/approval
+│ └ ◐ /orders/[orderKey]/approval
+├   /orders/[orderKey]/disbursement
+│ └ ◐ /orders/[orderKey]/disbursement
+├   /orders/[orderKey]/sign-confirm
+│ └ ◐ /orders/[orderKey]/sign-confirm
+├ ƒ /sales
+├ ƒ /sales/new
+├ ƒ /sales/orders
+├   /sales/orders/[orderKey]
+│ └ ◐ /sales/orders/[orderKey]
+├ ƒ /system/audit
+├ ƒ /system/roles
+└ ƒ /system/users
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+

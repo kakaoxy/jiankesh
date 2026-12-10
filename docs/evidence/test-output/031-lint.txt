@@ -1,0 +1,80 @@
+
+> frontend@0.1.0 lint /Users/bugco/Desktop/jiankesh/frontend
+> eslint .
+
+
+/Users/bugco/Desktop/jiankesh/frontend/src/app/(auth)/login/force-password-dialog.tsx
+  123:6  warning  React Hook React.useMemo has a missing dependency: 'currentPassword'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/bank-drawer.tsx
+  239:47  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/bank-drawer.tsx:239:47
+  237 |   }
+  238 |
+> 239 |   const branchName = editing ? branch?.name : branchForm.watch("name");
+      |                                               ^^^^^^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  240 |   const selectedBankId = branchForm.watch("bank_id");
+  241 |   const selectedBank = options.find((item) => item.id === selectedBankId);
+  242 |  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/policy-drawer.tsx
+  179:25  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/policy-drawer.tsx:179:25
+  177 |   });
+  178 |
+> 179 |   const effectiveFrom = form.watch("effective_from");
+      |                         ^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  180 |   const stageMode = form.watch("stage_mode");
+  181 |   const specialMode = form.watch("special_mode");
+  182 |   const tiers = form.watch("rate_tiers");  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/agent-drawer.tsx
+  114:18  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/agent-drawer.tsx:114:18
+  112 |   }
+  113 |
+> 114 |   const status = watch("status");
+      |                  ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  115 |   const storeId = watch("store_id");
+  116 |   const editingStoreId = agent?.store_id ?? null;
+  117 |   const selectedStore = stores.find((store) => store.id === storeId) ?? null;  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/store-drawer.tsx
+  127:18  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/store-drawer.tsx:127:18
+  125 |   }
+  126 |
+> 127 |   const status = watch("status");
+      |                  ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  128 |
+  129 |   return (
+  130 |     <OverlayPanel  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/officers/officer-drawer.tsx
+  72:20  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/officers/officer-drawer.tsx:72:20
+  70 |   });
+  71 |
+> 72 |   const branchId = form.watch("branch_id");
+     |                    ^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  73 |   const status = form.watch("status");
+  74 |   const selectedBranch = branches.find((item) => item.branch_id === branchId) ?? null;
+  75 |  react-hooks/incompatible-library
+
+✖ 6 problems (0 errors, 6 warnings)
+
