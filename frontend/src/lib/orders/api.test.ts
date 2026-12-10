@@ -16,4 +16,6 @@ test("金额字段适用且为 0 时显式提交 0.00，空串才提交 null", (
   assert.equal(optionalYuan("", true), null);
   assert.equal(optionalYuan("0", false), null);
   assert.equal(optionalYuan("abc", true), null);
+  assert.equal(optionalYuan("-5", true), null);
+  assert.equal(optionalYuan("Infinity", true), null);
 });
