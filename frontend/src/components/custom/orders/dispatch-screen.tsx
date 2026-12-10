@@ -31,10 +31,11 @@ import { OrderAttachmentSlots, OrderAttachmentsRail } from "@/components/custom/
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import {
   bankBranchLabel,
-  formatSplitSummary,
   formatWan,
+  primaryLoanAmount,
   pureLoanAmounts,
   resolveSplitAmounts,
+  secondaryLoanHint,
   sumWan,
 } from "@/lib/orders/presentation";
 import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
@@ -263,6 +264,8 @@ export function DispatchScreen({
     order.commercialAmount,
     order.fundAmount,
   );
+  const orderAppliedCommercial = primaryLoanAmount(order.loanMethod, orderSplit, order.amount);
+  const orderAppliedHint = secondaryLoanHint(orderSplit, order.amount);
   const orderAmount = order.amount;
   const commercialValue = Number(loan.commercialAmount) || 0;
   const fundValue = Number(loan.fundAmount) || 0;
@@ -378,9 +381,13 @@ export function DispatchScreen({
                       { label: "签单门店", value: order.store || "—" },
                       { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
                       { label: "意向银行", value: order.intentBank || "待定" },
-                      { label: "申请金额", value: formatSplitSummary(orderSplit, order.amount) },
+                      {
+                        label: "申请商贷",
+                        value: `${formatWan(orderAppliedCommercial)} 万`,
+                        hint: orderAppliedHint || undefined,
+                      },
                       { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
-                      { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
+                      { label: "合同价", value: `${formatWan(order.contractAmount)} 万`, muted: true },
                       { label: "签单地址", value: order.address ?? "未提供" },
                       { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
                     ]}
@@ -654,9 +661,13 @@ export function DispatchScreen({
                     { label: "签单门店", value: order.store || "—" },
                     { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
                     { label: "意向银行", value: order.intentBank || "待定" },
-                    { label: "申请金额", value: formatSplitSummary(orderSplit, order.amount) },
+                    {
+                      label: "申请商贷",
+                      value: `${formatWan(orderAppliedCommercial)} 万`,
+                      hint: orderAppliedHint || undefined,
+                    },
                     { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
-                    { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
+                    { label: "合同价", value: `${formatWan(order.contractAmount)} 万`, muted: true },
                     { label: "签单地址", value: order.address ?? "未提供" },
                     { label: "监管情况", value: order.supervision + (order.agency ? ` · ${order.agency}` : "") },
                   ]}

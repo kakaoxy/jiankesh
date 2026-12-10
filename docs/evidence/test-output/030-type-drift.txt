@@ -1,0 +1,2 @@
+== git diff generated types ==
+NO_TYPE_DRIFT

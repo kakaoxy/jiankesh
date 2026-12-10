@@ -9,7 +9,7 @@ import { DisbursementConfirmDialog } from "@/components/custom/orders/disburseme
 import { cn } from "@/lib/utils";
 import { canPerform, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { ORDER_PAGE_SIZE } from "@/lib/orders/list-query";
-import { formatWan } from "@/lib/orders/presentation";
+import { formatWan, primaryLoanAmount, resolveSplitAmounts } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 import type { LoadStatus } from "@/lib/orders/use-order-list";
 
@@ -50,14 +50,22 @@ function hintTone(order: Order): string {
   return "text-muted-foreground";
 }
 
-function actionFor(order: Order): { href: string; label: string; strong: boolean } {
+function actionFor(
+  order: Order,
+  canUpdate: boolean,
+  canDispatch: boolean,
+): { href: string; label: string; strong: boolean } {
   if (order.stage === "dispatch") {
-    return { href: `/dispatch/${order.appointmentNo ?? order.key}`, label: "派单", strong: true };
+    return canDispatch
+      ? { href: `/dispatch/${order.appointmentNo ?? order.key}`, label: "派单", strong: true }
+      : { href: detailHref(order), label: "详情", strong: false };
   }
   if (order.stage === "sign") {
-    return { href: `/orders/${order.orderNo ?? order.key}/sign-confirm`, label: "签单确认", strong: true };
+    return canUpdate
+      ? { href: `/orders/${order.orderNo ?? order.key}/sign-confirm`, label: "签单确认", strong: true }
+      : { href: detailHref(order), label: "详情", strong: false };
   }
-  if (canPerform(order, "register_approval")) {
+  if (canUpdate && canPerform(order, "register_approval")) {
     return { href: `/orders/${order.orderNo ?? order.key}/approval`, label: "登记审批", strong: true };
   }
   if (order.approvalResult === "approved" && canPerform(order, "business_confirm")) {
@@ -66,17 +74,39 @@ function actionFor(order: Order): { href: string; label: string; strong: boolean
   return { href: detailHref(order), label: "详情", strong: false };
 }
 
-function amountMain(order: Order): number {
-  if (order.stage === "approval" || order.stage === "disbursed" || order.stage === "done") {
-    return order.approvedAmount ?? order.amount;
+/** 030：列表只显示商贷金额；审批/放款阶段取审批商贷，其余取申请商贷。 */
+function amountMain(order: Order): number | undefined {
+  const approvedStage =
+    order.stage === "approval" || order.stage === "disbursed" || order.stage === "done";
+  if (approvedStage) {
+    const total = order.approvedAmount ?? order.amount;
+    return primaryLoanAmount(
+      order.loanMethod,
+      resolveSplitAmounts(
+        order.loanMethod,
+        total,
+        order.approvalCommercialAmount,
+        order.approvalFundAmount,
+      ),
+      total,
+    );
   }
-  return order.amount;
+  return primaryLoanAmount(
+    order.loanMethod,
+    resolveSplitAmounts(order.loanMethod, order.amount, order.commercialAmount, order.fundAmount),
+    order.amount,
+  );
 }
 
 function amountHint(order: Order): string {
-  if (order.stage === "approval") return "审批金额";
-  if (order.stage === "disbursed" || order.stage === "done") return "放款金额";
-  return "申请金额";
+  const missing = amountMain(order) === undefined;
+  const stage =
+    order.stage === "approval"
+      ? "审批商贷"
+      : order.stage === "disbursed" || order.stage === "done"
+        ? "放款商贷"
+        : "申请商贷";
+  return missing ? `${stage} · 未拆分` : stage;
 }
 
 function pageWindow(current: number, total: number): number[] {
@@ -112,10 +142,13 @@ export function OrdersTable({
   onRetry,
   onRefresh,
   canUpdate,
+  canDispatch = false,
 }: {
   orders: Order[];
   /** 是否具备 order.case.update：放款登记等写操作必须叠加权限门，避免按钮点了必 403。 */
   canUpdate: boolean;
+  /** 是否具备 order.dispatch.update：派单入口按权限收敛。 */
+  canDispatch?: boolean;
   total: number;
   page: number;
   status: LoadStatus;
@@ -157,7 +190,7 @@ export function OrdersTable({
               <th className="px-3 font-semibold">报单人</th>
               <th className="px-3 font-semibold">预约签单</th>
               <th className="px-3 font-semibold">签单机构</th>
-              <th className="px-3 text-right font-semibold">金额（万）</th>
+              <th className="px-3 text-right font-semibold">商贷（万）</th>
               <th className="px-3 font-semibold">跟单人</th>
               <th className="px-3 font-semibold">更新</th>
               <th className="px-3 text-right font-semibold">操作</th>
@@ -185,7 +218,7 @@ export function OrdersTable({
             ) : null}
             {!loading && status === "ready"
               ? orders.map((order) => {
-                  const action = actionFor(order);
+                  const action = actionFor(order, canUpdate, canDispatch);
                   const isAppointment = order.key.startsWith("A-");
                   return (
                     <tr
@@ -255,7 +288,11 @@ export function OrdersTable({
                         <p className="mt-0.5 truncate text-[9px] text-muted-foreground">{bankSub(order)}</p>
                       </td>
                       <td className="px-3 py-2 text-right">
-                        <p className="text-[11.5px] font-semibold text-foreground">{formatWan(amountMain(order))} 万</p>
+                        <p className="text-[11.5px] font-semibold text-foreground">
+                          {amountMain(order) === undefined
+                            ? "—"
+                            : `${formatWan(amountMain(order))} 万`}
+                        </p>
                         <p className="mt-0.5 text-[9px] text-muted-foreground">{amountHint(order)}</p>
                       </td>
                       <td className="px-3 py-2">

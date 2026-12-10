@@ -123,7 +123,7 @@ export function DisbursementConfirmDialog({
             </p>
             <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
               <span className="text-muted-foreground">审批商贷</span>
-              <span className="font-medium text-foreground">
+              <span className="font-semibold text-foreground">
                 {approvalSplit.commercial === undefined
                   ? "—"
                   : `${formatWan(approvalSplit.commercial)} 万`}
@@ -131,13 +131,13 @@ export function DisbursementConfirmDialog({
             </p>
             <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
               <span className="text-muted-foreground">审批公积金</span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-muted-foreground">
                 {approvalSplit.fund === undefined ? "—" : `${formatWan(approvalSplit.fund)} 万`}
               </span>
             </p>
             <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
               <span className="text-muted-foreground">审批总额</span>
-              <span className="font-semibold text-foreground">{formatWan(approved)} 万</span>
+              <span className="font-medium text-muted-foreground">{formatWan(approved)} 万</span>
             </p>
           </div>
           {isCombo ? (

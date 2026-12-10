@@ -2,11 +2,26 @@
 
 import { KV, RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
-import { formatMoney, formatWan, salesPolicyRebate } from "@/lib/orders/presentation";
+import {
+  formatMoney,
+  formatWan,
+  primaryLoanAmount,
+  resolveSplitAmounts,
+  salesPolicyRebate,
+  secondaryLoanHint,
+} from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank: string }) {
   const rebate = salesPolicyRebate(order.salesPolicyDetail);
+  const appliedSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
+  const appliedCommercial = primaryLoanAmount(order.loanMethod, appliedSplit, order.amount);
+  const appliedHint = secondaryLoanHint(appliedSplit, order.amount);
   return (
         <aside className="flex min-w-0 flex-col gap-3.5">
           <RailCard title="订单摘要">
@@ -17,7 +32,14 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
               <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
               <KV label="物业地址">{order.propertyAddress || "—"}</KV>
               <KV label="签单机构">{defaultBank || "未登记"}</KV>
-              <KV label="申请金额">{formatWan(order.amount)} 万</KV>
+              <KV label="申请商贷">
+                {formatWan(appliedCommercial)} 万
+                {appliedHint ? (
+                  <span className="block text-[8.5px] font-normal text-muted-foreground">
+                    {appliedHint}
+                  </span>
+                ) : null}
+              </KV>
               <KV label="签单日期">{order.signDate || "未登记"}</KV>
               <KV label="跟单人">{order.owner || "未分配"}</KV>
               <KV label="业务确认">

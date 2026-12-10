@@ -176,12 +176,23 @@ def create_order(
         intention_bank_name = bank.name
         intention_bank_short = bank.short_name
 
+    # 030：报单商贷金额对商贷/组合贷必填；纯公积金商贷为 0；未选贷款方式仍允许不填。
+    # 组合贷的商贷/公积金两项由 resolve_loan_split 统一要求，避免直连 API 绕过前端校验。
+    if payload.loan_method == "商贷" and (
+        payload.commercial_loan_amount is None or payload.commercial_loan_amount <= 0
+    ):
+        raise AppError(
+            "商贷金额必须大于 0",
+            code=42234,
+            status_code=422,
+            field_errors={"commercial_loan_amount": "商贷金额必须大于 0"},
+        )
     loan_amount, commercial_amount, fund_amount = resolve_loan_split(
         payload.loan_method,
         payload.loan_amount,
         payload.commercial_loan_amount,
         payload.fund_loan_amount,
-        require_combo_split=False,
+        require_combo_split=True,
     )
     if (
         payload.contract_amount is not None

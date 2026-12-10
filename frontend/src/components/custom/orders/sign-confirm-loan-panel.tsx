@@ -9,7 +9,12 @@ import {
   MultiChildField,
 } from "@/components/custom/orders/order-mortgage-fields";
 import { SignConfirmSection } from "@/components/custom/orders/sign-confirm-section";
-import { formatWan } from "@/lib/orders/presentation";
+import {
+  formatWan,
+  primaryLoanAmount,
+  resolveSplitAmounts,
+  secondaryLoanHint,
+} from "@/lib/orders/presentation";
 import type { FieldErrors, SignFormState } from "@/lib/orders/sign-form";
 
 export function SignConfirmLoanPanel({
@@ -38,6 +43,14 @@ export function SignConfirmLoanPanel({
   const loanValue = isCombo
     ? (Number(form.commercialAmount) || 0) + (Number(form.fundAmount) || 0)
     : Number(form.loanAmount) || 0;
+  const split = resolveSplitAmounts(
+    form.loanMethod || undefined,
+    loanValue,
+    isCombo ? Number(form.commercialAmount) || 0 : undefined,
+    isCombo ? Number(form.fundAmount) || 0 : undefined,
+  );
+  const appliedCommercial = primaryLoanAmount(form.loanMethod || undefined, split, loanValue);
+  const appliedHint = secondaryLoanHint(split, loanValue);
 
   return (
     <SignConfirmSection
@@ -106,7 +119,16 @@ export function SignConfirmLoanPanel({
                 patch({ fundAmount: value });
                 clearError("fundAmount");
               }}
-              amountLabel="申请金额（万元）"
+              amountLabel={
+                form.loanMethod === "商贷"
+                  ? "商贷金额（万元）"
+                  : form.loanMethod === "公积金"
+                    ? "公积金金额（万元）"
+                    : "申请金额（万元）"
+              }
+              amountRequired={!isCombo}
+              commercialRequired={isCombo}
+              fundRequired={isCombo}
               amountError={errors.loanAmount}
               commercialError={errors.commercialAmount}
               fundError={errors.fundAmount}
@@ -122,16 +144,15 @@ export function SignConfirmLoanPanel({
         <InfoGrid
           columns={3}
           items={[
-            { label: "合同价", value: `${formatWan(contractValue)} 万` },
             { label: "贷款方式", value: form.loanMethod || "—" },
             { label: "贷款套数", value: form.loanCount || "—" },
             { label: "是否多孩家庭", value: form.multiChild ? "是" : "否" },
             {
-              label: "申请金额",
-              value: isCombo
-                ? `商贷 ${formatWan(Number(form.commercialAmount) || 0)} 万 / 公积金 ${formatWan(Number(form.fundAmount) || 0)} 万（合计 ${formatWan(loanValue)} 万）`
-                : `${formatWan(loanValue)} 万`,
+              label: "申请商贷",
+              value: `${formatWan(appliedCommercial)} 万`,
+              hint: appliedHint || undefined,
             },
+            { label: "合同价", value: `${formatWan(contractValue)} 万`, muted: true },
             {
               label: "首付比例",
               value: `${
@@ -139,6 +160,8 @@ export function SignConfirmLoanPanel({
                   ? Math.round(((contractValue - loanValue) / contractValue) * 100)
                   : 0
               }%`,
+              hint: "按合计贷款测算",
+              muted: true,
             },
           ]}
         />

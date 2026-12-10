@@ -1,0 +1,23 @@
+ORDERS_HEADERS 订单 / 签单门店 | 客户 | 物业地址 | 状态 | 报单人 | 预约签单 | 签单机构 | 商贷（万） | 跟单人 | 更新 | 操作
+KPI 近 30 天签单商贷金额
+DETAIL_HEAD 审批已通过 · 待业务确认 · 切换验证客户 · 物业 上海市枣庄路810弄 · 兴业银行股份有限公司上海静安支行 · 申请商贷 100 万 · 公积金 50 万 · 合计 150 万 · 审批商贷 100 万
+DETAIL_CARD 公积金 50 万 · 合计 150 万 · 申请商贷 100 万 · 商贷差额 0 万
+REVIEW_HEAD 审批商贷 100 万（公积金 50 万 · 合计 150 万） · 收件收据放款 · 成本 0 元。请确认银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。
+REVIEW_CARD 公积金 50 万 · 合计 150 万 · 申请商贷 100 万 · 商贷差额 0 万
+APPROVAL 商贷为主 · 与申请商贷对比 · 万元 | 申请商贷 | 审批商贷 | 商贷差额 | 申请商贷
+DISBURSEMENT 测试1号客户 · 审批商贷 150 万（公积金 50 万 · 合计 200 万） · 放款条件 收件收据放款 · 跟单 间客 | 审批商贷 | 实际放款商贷 | 商贷差额 | 申请 / 审批商贷
+SIGN_CONFIRM 申请商贷 | 公积金 50 万 · 合计 150 万
+SALES_HEADERS 订单 / 预约单 | 客户 | 状态 | 签单银行 | 商贷（万） | 业务确认 | 操作
+SALES_FIRST 预约单 | A-1137 · 测试门店1796896966493 | 	未填写	 | 待派单	未分配	300申请	 | 待确认	查看
+SALES_DETAIL_HREF /orders/A-1137
+SALES_DETAIL_URL http://127.0.0.1:3000/orders/A-1137
+SALES_DETAIL_HAS_TITLE true
+SALES_HEADER_SHORT 审批已通过 · 待业务确认 · 切换验证客户 · 物业 上海市枣庄路810弄 · 兴业银行 · 静安 · 申请商贷 100 万 · 公积金 50 万 · 合计 150 万 · 审批商贷 100 万
+PLACEHOLDER_TITLE true
+PLACEHOLDER_DETAIL_LINK /orders/A-1127
+/orders { doc: 390, client: 390, body: 390, inner: 390 } OK
+/orders/JK2026121021 { doc: 390, client: 390, body: 390, inner: 390 } OK
+/orders/JK2026121021/approval { doc: 390, client: 390, body: 390, inner: 390 } OK
+/orders/JK2026121013/disbursement { doc: 390, client: 390, body: 390, inner: 390 } OK
+/sales/orders/JK2026121021 { doc: 390, client: 390, body: 390, inner: 390 } OK
+/sales/new { doc: 390, client: 390, body: 390, inner: 390 } OK

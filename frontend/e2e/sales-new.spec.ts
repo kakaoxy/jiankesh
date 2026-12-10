@@ -24,6 +24,34 @@ test("报单未选签单门店不能提交", async ({ page }) => {
 });
 
 /**
+ * 030：报单纯商贷必须填写商贷金额，组合贷商贷/公积金均必填。
+ */
+test("报单纯商贷不填商贷金额不能提交", async ({ page }) => {
+  await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
+  await page.goto("/sales/new");
+
+  const mortgage = page.locator("section").filter({ has: page.getByRole("heading", { name: "按揭需求" }) });
+  await mortgage.getByRole("radio", { name: "商贷" }).click();
+  await page.getByRole("button", { name: "提交报单" }).click();
+
+  await expect(page.getByText("商贷金额必须大于 0", { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#new-amount")).toHaveAttribute("aria-invalid", "true");
+});
+
+test("报单组合贷必须分别填写商贷与公积金", async ({ page }) => {
+  await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
+  await page.goto("/sales/new");
+
+  const mortgage = page.locator("section").filter({ has: page.getByRole("heading", { name: "按揭需求" }) });
+  await mortgage.getByRole("radio", { name: "组合贷" }).click();
+  await page.locator("#new-fund").fill("50");
+  await page.getByRole("button", { name: "提交报单" }).click();
+
+  await expect(page.getByText("组合贷商贷金额必须大于 0", { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#new-commercial")).toHaveAttribute("aria-invalid", "true");
+});
+
+/**
  * 012 回归：监管归入按揭需求；意向银行取银行库；销售人可选有报单权限员工；
  * 门店地址仅在签单地址为空时回填。
  */
@@ -106,6 +134,8 @@ test("报单页门店输入匹配、按揭需求含监管、银行库选意向�
     sales_id: 4,
     intention_bank_id: 2,
     supervision: "暂不确定",
+    // 030：纯商贷显式提交商贷拆分。
+    commercial_loan_amount: "3000000.00",
   });
   expect(payload).not.toHaveProperty("intention_bank_name");
   expect(payload).not.toHaveProperty("intention_bank_short");

@@ -49,13 +49,38 @@ export function ReviewItem({ label, value, hint }: { label: string; value: strin
   );
 }
 
-export function SalesInfoGrid({ items, columns = 3 }: { items: { label: string; value: React.ReactNode; full?: boolean; mono?: boolean; accent?: boolean }[]; columns?: 2 | 3 }) {
+export function SalesInfoGrid({
+  items,
+  columns = 3,
+}: {
+  items: {
+    label: string;
+    value: React.ReactNode;
+    full?: boolean;
+    mono?: boolean;
+    accent?: boolean;
+    hint?: string;
+    /** 030：次要金额弱化展示。 */
+    muted?: boolean;
+  }[];
+  columns?: 2 | 3;
+}) {
   return (
     <dl className={cn("grid grid-cols-1 gap-x-4 gap-y-2.5", columns === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3")}>
       {items.map((item) => (
         <div key={item.label} className={cn("min-w-0", item.full && "sm:col-span-full")}>
           <dt className="text-[9px] text-muted-foreground">{item.label}</dt>
-          <dd className={cn("mt-0.5 text-[10.5px] font-medium text-foreground", item.mono && "font-mono", item.accent && "text-primary-text")}>{item.value}</dd>
+          <dd
+            className={cn(
+              "mt-0.5 text-[10.5px]",
+              item.muted ? "font-normal text-muted-foreground" : "font-medium text-foreground",
+              item.mono && "font-mono",
+              item.accent && "text-primary-text",
+            )}
+          >
+            {item.value}
+          </dd>
+          {item.hint ? <p className="mt-0.5 text-[8.5px] text-muted-foreground">{item.hint}</p> : null}
         </div>
       ))}
     </dl>

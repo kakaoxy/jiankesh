@@ -9,9 +9,17 @@ import { SearchInput } from "@/components/custom/form-controls";
 import { cn } from "@/lib/utils";
 import { phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { parseOrderListState, type OrderListState } from "@/lib/orders/list-query";
-import { CONFIRM_LABELS, CONFIRM_TONES, formatWan, orderRouteKey } from "@/lib/orders/presentation";
+import {
+  CONFIRM_LABELS,
+  CONFIRM_TONES,
+  formatWan,
+  orderRouteKey,
+  primaryLoanAmount,
+  resolveSplitAmounts,
+} from "@/lib/orders/presentation";
 import { useOrderList, useOrderStats } from "@/lib/orders/use-order-list";
 import { useOrderListUrlState } from "@/lib/orders/use-order-list-url";
+import type { Order } from "@/lib/orders/types";
 
 const TONE_CLASS: Record<string, string> = {
   amber: "bg-[#fdf3df] text-[#8a5300]",
@@ -34,13 +42,30 @@ const TABS = [
 
 type TabKey = (typeof TABS)[number]["key"];
 
+/** 030：我的订单金额只显示商贷；有审批金额时取审批商贷，否则取申请商贷。 */
+function commercialAmountOf(order: Order): number | undefined {
+  const total = order.approvedAmount ?? order.amount;
+  return primaryLoanAmount(
+    order.loanMethod,
+    order.approvedAmount !== undefined
+      ? resolveSplitAmounts(
+          order.loanMethod,
+          total,
+          order.approvalCommercialAmount,
+          order.approvalFundAmount,
+        )
+      : resolveSplitAmounts(order.loanMethod, total, order.commercialAmount, order.fundAmount),
+    total,
+  );
+}
+
 function tabOf(state: OrderListState): TabKey {
   if (state.needsConfirm) return "confirm";
   if (state.tab === "disbursed" || state.tab === "done" || state.tab === "dispatch") return state.tab;
   return "all";
 }
 
-export function SalesOrdersList() {
+export function SalesOrdersList({ canConfirm = true }: { canConfirm?: boolean }) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
   const state = useMemo(
@@ -141,7 +166,7 @@ export function SalesOrdersList() {
                 <th className="w-[110px] px-2 font-semibold">客户</th>
                 <th className="w-[130px] px-2 font-semibold">状态</th>
                 <th className="w-[140px] px-2 font-semibold">签单银行</th>
-                <th className="w-[100px] px-2 text-right font-semibold">金额（万）</th>
+                <th className="w-[100px] px-2 text-right font-semibold">商贷（万）</th>
                 <th className="w-[100px] px-2 font-semibold">业务确认</th>
                 <th className="w-[92px] px-3 font-semibold">操作</th>
               </tr>
@@ -161,9 +186,16 @@ export function SalesOrdersList() {
                     <tr key={order.key} className="h-[54px] border-b border-divider-users text-[10.5px] last:border-b-0 hover:bg-[#fffaf8]">
                       <td className="px-4">
                         <div className="flex flex-col gap-0.5">
-                          <span className={cn("truncate font-mono font-medium", order.orderNo ? "text-foreground" : "text-muted-foreground")}>
+                          <Link
+                            href={`/orders/${orderRouteKey(order)}`}
+                            aria-label={`查看订单详情 ${order.orderNo ?? order.appointmentNo ?? order.key}`}
+                            className={cn(
+                              "truncate font-mono font-medium hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus",
+                              order.orderNo ? "text-foreground" : "text-muted-foreground",
+                            )}
+                          >
                             {order.orderNo ?? "预约单"}
-                          </span>
+                          </Link>
                           <span className="truncate text-[9px] text-muted-foreground">
                             {order.appointmentNo} · {order.store}
                           </span>
@@ -180,8 +212,14 @@ export function SalesOrdersList() {
                         {order.bankShort ? `${order.bankShort}${order.branch ?? ""}` : "未分配"}
                       </td>
                       <td className="px-2 text-right">
-                        <span className="font-semibold text-foreground">{formatWan(order.approvedAmount ?? order.amount)}</span>
-                        <span className="ml-1 text-[8.5px] text-muted-foreground">{order.approvedAmount ? "审批" : "申请"}</span>
+                        <span className="font-semibold text-foreground">{formatWan(commercialAmountOf(order))}</span>
+                        <span className="ml-1 text-[8.5px] text-muted-foreground">
+                          {commercialAmountOf(order) === undefined
+                            ? "未拆分"
+                            : order.approvedAmount !== undefined
+                              ? "审批"
+                              : "申请"}
+                        </span>
                       </td>
                       <td className="px-2">
                         {order.businessConfirm ? (
@@ -194,16 +232,25 @@ export function SalesOrdersList() {
                         )}
                       </td>
                       <td className="px-3">
-                        {order.orderNo && (order.stage === "approval" || order.stage === "disbursed" || order.stage === "done") ? (
+                        {canConfirm &&
+                        order.orderNo &&
+                        order.approvalResult === "approved" &&
+                        order.businessConfirm !== "confirmed" ? (
                           <Link
                             href={`/sales/orders/${orderRouteKey(order)}`}
                             className="inline-flex h-7 items-center gap-0.5 rounded-[5px] border border-border-strong bg-card px-2 text-[9px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                           >
-                            {order.approvalResult === "approved" && order.businessConfirm === "pending" ? "复核" : "查看"}
+                            复核
                             <ArrowRight aria-hidden="true" className="size-2.5" />
                           </Link>
                         ) : (
-                          <span className="text-[9px] text-muted-foreground">{order.stage === "cancelled" ? "已取消" : "待更新"}</span>
+                          <Link
+                            href={`/orders/${orderRouteKey(order)}`}
+                            className="inline-flex h-7 items-center gap-0.5 rounded-[5px] border border-border-strong bg-card px-2 text-[9px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                          >
+                            查看
+                            <ArrowRight aria-hidden="true" className="size-2.5" />
+                          </Link>
                         )}
                       </td>
                     </tr>

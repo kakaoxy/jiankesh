@@ -28,10 +28,11 @@ import {
   bankName,
   downPaymentPercent,
   formatMoney,
-  formatSplitSummary,
   formatWan,
+  primaryLoanAmount,
   resolveSplitAmounts,
   salesPolicyRebate,
+  secondaryLoanHint,
 } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest } from "@/lib/orders/api";
@@ -47,10 +48,12 @@ export function OrderDetailScreen({
   orderKey,
   canUpdate = true,
   canDispatch = false,
+  canSalesConfirm = false,
 }: {
   orderKey: string;
   canUpdate?: boolean;
   canDispatch?: boolean;
+  canSalesConfirm?: boolean;
 }) {
   const { status, order, error, refreshing, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
@@ -90,12 +93,35 @@ export function OrderDetailScreen({
     region: [item.city, item.district].filter(Boolean).join(" · ") || "未填写",
   }));
   const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
+  const appliedSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
   const approvalSplit = resolveSplitAmounts(
     order.loanMethod,
     approved,
     order.approvalCommercialAmount,
     order.approvalFundAmount,
   );
+  const disbursementTotal = order.disbursement?.amount;
+  const disbursementSplit = resolveSplitAmounts(
+    order.loanMethod,
+    disbursementTotal,
+    order.disbursementCommercialAmount,
+    order.disbursementFundAmount,
+  );
+  const appliedCommercial = primaryLoanAmount(order.loanMethod, appliedSplit, order.amount);
+  const approvedCommercial = primaryLoanAmount(order.loanMethod, approvalSplit, approved);
+  const disbursedCommercial = primaryLoanAmount(
+    order.loanMethod,
+    disbursementSplit,
+    disbursementTotal,
+  );
+  const appliedHint = secondaryLoanHint(appliedSplit, order.amount);
+  const approvedHint = secondaryLoanHint(approvalSplit, approved);
+  const disbursedHint = secondaryLoanHint(disbursementSplit, disbursementTotal);
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const financeNo = order.financeOrderNo ?? "—";
   const rebate = salesPolicyRebate(order.salesPolicyDetail);
@@ -103,18 +129,18 @@ export function OrderDetailScreen({
   const approvalPassed = order.approvalResult === "approved";
   const approvalRejected = order.approvalResult === "rejected";
   const approvalSummary = approvalPassed
-    ? `审批 ${formatWan(approved)} 万`
+    ? `审批商贷 ${formatWan(approvedCommercial)} 万`
     : approvalRejected
       ? "审批驳回"
       : "审批待登记";
   const reassignmentPending = hasPendingReassignment(order);
-  const canSign = canPerform(order, "sign");
+  const canSign = canUpdate && canPerform(order, "sign");
   const canDispatchOrder = canDispatch && canPerform(order, "dispatch");
   const canRegisterApproval = canPerform(order, "register_approval");
   const canDisburse = canPerform(order, "disburse");
-  const canRequestReassign = canPerform(order, "request_reassignment");
-  const canReviewReassign = canPerform(order, "review_reassignment");
-  const canBusinessConfirm = canPerform(order, "business_confirm");
+  const canRequestReassign = canUpdate && canPerform(order, "request_reassignment");
+  const canReviewReassign = canDispatch && canPerform(order, "review_reassignment");
+  const canBusinessConfirm = canSalesConfirm && canPerform(order, "business_confirm");
   const canCancel = canPerform(order, "cancel");
   const canComplete = canPerform(order, "complete");
   const approvalActionLabel = approvalRejected ? "重新登记审批" : "登记审批";
@@ -238,8 +264,11 @@ export function OrderDetailScreen({
           <>
             {phaseHint(order)} · {order.clientName}
             {order.propertyAddress ? <> · 物业 {order.propertyAddress}</> : null} ·{" "}
-            {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请{" "}
-            {formatWan(order.amount)} 万 · {approvalSummary}
+            {order.bankFull || bankBranchLabel(order.bankShort, order.branch)} · 申请商贷{" "}
+            <strong className="font-semibold text-foreground">
+              {formatWan(appliedCommercial)} 万
+            </strong>
+            {appliedHint ? <> · {appliedHint}</> : null} · {approvalSummary}
           </>
         }
         meta={
@@ -342,10 +371,32 @@ export function OrderDetailScreen({
                       )}
                     </KV>
                     <KV label="再次确认银行">{order.approval.bank || "—"}</KV>
-                    <KV label="实际审批金额">{approvalPassed ? formatSplitSummary(approvalSplit, approved) : "—"}</KV>
+                    <KV label="实际审批商贷">
+                      {approvalPassed ? (
+                        <>
+                          {formatWan(approvedCommercial)} 万
+                          {approvedHint ? (
+                            <span className="block text-[8.5px] font-normal text-muted-foreground">
+                              {approvedHint}
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </KV>
                     <KV label="放款条件">{approvalPassed ? (order.approval.condition ?? "—") : "—"}</KV>
                     {order.disbursement ? <KV label="放款日期">{order.disbursement.date}</KV> : null}
-                    {order.disbursement ? <KV label="放款金额">{formatWan(order.disbursement.amount)} 万</KV> : null}
+                    {order.disbursement ? (
+                      <KV label="放款商贷">
+                        {formatWan(disbursedCommercial)} 万
+                        {disbursedHint ? (
+                          <span className="block text-[8.5px] font-normal text-muted-foreground">
+                            {disbursedHint}
+                          </span>
+                        ) : null}
+                      </KV>
+                    ) : null}
                     <div className="sm:col-span-2">
                       <KV label="备注">{order.approval.note || "—"}</KV>
                     </div>
@@ -379,11 +430,17 @@ export function OrderDetailScreen({
                   { label: "对接经纪人", value: order.agentName || "—" },
                   { label: "对接人电话", value: order.contactPhone || "—" },
                   { label: "贷款方式 · 套数", value: order.loanMethod ? `${order.loanMethod} · ${order.loanCount ?? "—"}` : "—" },
-                  { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-                  { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                  {
+                    label: "申请商贷",
+                    value: `${formatWan(appliedCommercial)} 万`,
+                    hint: appliedHint || undefined,
+                  },
+                  { label: "合同价", value: `${formatWan(order.contractAmount)} 万`, muted: true },
                   {
                     label: "首付比例",
                     value: downPayment === null ? "—" : `${Math.round(downPayment)}%`,
+                    hint: "按合计贷款测算",
+                    muted: true,
                   },
                   { label: "订单编号", value: <span className="font-mono">{orderNo}</span> },
                 ]}
@@ -822,7 +879,6 @@ function BusinessConfirmCard({
   canBusinessConfirm: boolean;
 }) {
   const status = order.businessConfirm;
-  const diff = approved - order.amount;
   const rejected = status === "rejected";
   const confirmed = status === "confirmed";
   const approvalSplit = resolveSplitAmounts(
@@ -837,6 +893,10 @@ function BusinessConfirmCard({
     order.commercialAmount,
     order.fundAmount,
   );
+  const approvedCommercial = primaryLoanAmount(order.loanMethod, approvalSplit, approved) ?? 0;
+  const appliedCommercial = primaryLoanAmount(order.loanMethod, appliedSplit, order.amount) ?? 0;
+  const diff = approvedCommercial - appliedCommercial;
+  const approvedHint = secondaryLoanHint(approvalSplit, approved);
 
   return (
     <section
@@ -864,7 +924,12 @@ function BusinessConfirmCard({
         <Pill tone={confirmed ? "green" : rejected ? "red" : "red"}>{confirmed ? "已确认" : rejected ? "已驳回" : "待确认"}</Pill>
       </div>
       <div className="grid gap-2 px-[15px] py-3 sm:grid-cols-3">
-        <ReviewCell label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`${formatSplitSummary(approvalSplit, approved)} · 申请 ${formatSplitSummary(appliedSplit, order.amount)} · 差额 ${diff > 0 ? "+" : ""}${formatWan(diff)}`} negative={diff < 0} />
+        <ReviewCell
+          label="实际审批商贷"
+          value={`${formatWan(approvedCommercial)} 万`}
+          hint={`${approvedHint} · 申请商贷 ${formatWan(appliedCommercial)} 万 · 商贷差额 ${diff > 0 ? "+" : ""}${formatWan(diff)} 万`}
+          negative={diff < 0}
+        />
         <ReviewCell label="放款条件" value={order.approval?.condition ?? "—"} hint="以银行批复为准" />
         <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>
@@ -890,7 +955,7 @@ function BusinessConfirmCard({
       <div className="flex flex-wrap items-center justify-between gap-2 px-[15px] py-2.5">
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-muted-foreground">
           <span>销售可见：{bankName(order.bankShort)}</span>
-          <span>实际 {formatWan(approved)} 万</span>
+          <span>实际商贷 {formatWan(approvedCommercial)} 万</span>
           <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
           <span>对接人 {order.agentId ? order.agentName || "—" : "待补充"}</span>
           {order.salesPolicyDetail ? <span>政策 {formatMoney(order.salesPolicyDetail.amount)} 元</span> : null}

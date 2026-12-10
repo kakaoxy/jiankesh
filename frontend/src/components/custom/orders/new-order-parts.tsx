@@ -4,7 +4,12 @@ import Link from "next/link";
 import { Check, ChevronLeft } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { formatWan } from "@/lib/orders/presentation";
+import {
+  formatWan,
+  primaryLoanAmount,
+  resolveSplitAmounts,
+  secondaryLoanHint,
+} from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export type NewOrderPreviewForm = {
@@ -26,6 +31,14 @@ export function NewOrderSuccess({
   intentBank: string;
   onReset: () => void;
 }) {
+  const split = resolveSplitAmounts(
+    submitted.loanMethod,
+    submitted.amount,
+    submitted.commercialAmount,
+    submitted.fundAmount,
+  );
+  const commercialAmount = primaryLoanAmount(submitted.loanMethod, split, submitted.amount);
+  const splitHint = secondaryLoanHint(split, submitted.amount);
   return (
       <div className="flex flex-col gap-4">
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
@@ -53,7 +66,10 @@ export function NewOrderSuccess({
           </div>
           <div className="mx-auto mt-4 grid max-w-[440px] grid-cols-2 gap-x-6 gap-y-2.5 text-left">
             <Summary label="主贷人" value={submitted.clientName} />
-            <Summary label="合同价 / 贷款" value={`${formatWan(submitted.contractAmount)} / ${formatWan(submitted.amount)} 万`} />
+            <Summary label="合同价 / 商贷" value={`${formatWan(submitted.contractAmount)} / ${formatWan(commercialAmount)} 万`} />
+            {splitHint ? (
+              <p className="col-span-2 text-[9px] text-muted-foreground">{splitHint}</p>
+            ) : null}
             <Summary label="意向银行" value={intentBank || "—"} />
             <Summary label="当前状态" value="待派单" />
           </div>
@@ -78,11 +94,15 @@ export function NewOrderAside({
   storeName,
   salesName,
   loanValue,
+  commercialValue,
+  fundValue,
 }: {
   form: NewOrderPreviewForm;
   storeName: string;
   salesName: string;
   loanValue?: number;
+  commercialValue?: number;
+  fundValue?: number;
 }) {
   const totalLoan = loanValue ?? Number(form.amount);
   return (
@@ -98,9 +118,13 @@ export function NewOrderAside({
                 <PreviewRow label="主贷人" value={form.clientName || "—"} />
                 <PreviewRow label="签单门店" value={storeName || "—"} />
                 <PreviewRow label="销售" value={salesName || "—"} />
-                <PreviewRow label="合同价" value={`${formatWan(Number(form.contractAmount))} 万`} />
-                <PreviewRow label="贷款" value={`${formatWan(totalLoan)} 万`} />
-                <PreviewRow label="首付" value={`${formatWan(Math.max(0, Number(form.contractAmount) - totalLoan))} 万`} />
+                <PreviewRow label="商贷" value={`${formatWan(commercialValue)} 万`} />
+                <PreviewRow label="贷款合计" value={`${formatWan(totalLoan)} 万`} muted />
+                {fundValue ? (
+                  <PreviewRow label="公积金" value={`${formatWan(fundValue)} 万`} muted />
+                ) : null}
+                <PreviewRow label="合同价" value={`${formatWan(Number(form.contractAmount))} 万`} muted />
+                <PreviewRow label="首付" value={`${formatWan(Math.max(0, Number(form.contractAmount) - totalLoan))} 万`} muted />
                 <PreviewRow label="贷款方式" value={form.loanMethod ? `${form.loanMethod} · ${form.loanCount || "—"}` : "—"} />
                 <PreviewRow label="意向银行" value={form.intentBank || "—"} />
                 <PreviewRow label="监管情况" value={form.supervision || "—"} />

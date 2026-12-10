@@ -21,7 +21,14 @@ import {
 import { OrderAttachmentSlots } from "@/components/custom/orders/order-attachment-slots";
 import { APPROVAL_CONDITIONS } from "@/lib/orders/options";
 import { approvalRequest, toYuan, type ApiOrderApproval } from "@/lib/orders/api";
-import { bankName, formatWan, todayISO } from "@/lib/orders/presentation";
+import {
+  bankName,
+  formatWan,
+  primaryLoanAmount,
+  resolveSplitAmounts,
+  secondaryLoanHint,
+  todayISO,
+} from "@/lib/orders/presentation";
 import { ATTACHMENT_CATEGORIES } from "@/lib/orders/attachments";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
@@ -114,9 +121,28 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const commercialValue = Number(form.commercialAmount) || 0;
   const fundValue = Number(form.fundAmount) || 0;
   const amountValue = form.passed ? (isCombo ? commercialValue + fundValue : Number(form.amount)) : 0;
-  const diff = amountValue - order.amount;
-  const diffPercent = order.amount > 0 ? (diff / order.amount) * 100 : 0;
-  const quickAmounts = [order.amount - 80, order.amount - 30, order.amount].filter(
+  const appliedSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
+  const appliedCommercial = primaryLoanAmount(order.loanMethod, appliedSplit, order.amount) ?? 0;
+  const approvalSplitForm = resolveSplitAmounts(
+    order.loanMethod,
+    amountValue,
+    isCombo ? commercialValue : undefined,
+    isCombo ? fundValue : undefined,
+  );
+  const approvalCommercial = form.passed
+    ? (primaryLoanAmount(order.loanMethod, approvalSplitForm, amountValue) ?? 0)
+    : 0;
+  const appliedHint = secondaryLoanHint(appliedSplit, order.amount);
+  const approvalHint = secondaryLoanHint(approvalSplitForm, amountValue);
+  const diff = approvalCommercial - appliedCommercial;
+  const diffPercent = appliedCommercial > 0 ? (diff / appliedCommercial) * 100 : 0;
+  const quickBase = order.loanMethod === "公积金" ? order.amount : appliedCommercial;
+  const quickAmounts = [quickBase - 80, quickBase - 30, quickBase].filter(
     (amount) => amount > 0,
   );
 
@@ -388,7 +414,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="实际审批金额" hint="与申请金额对比 · 万元" />
+              <SectionTitle index={3} title="实际审批金额" hint="商贷为主 · 与申请商贷对比 · 万元" />
               <div className={cn("grid gap-4", form.passed ? "sm:grid-cols-[minmax(0,1fr)_280px]" : "")}>
                 <div>
                   {isCombo ? (
@@ -440,7 +466,13 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                           patch({ amount: event.target.value });
                           setErrors((current) => ({ ...current, amount: undefined }));
                         }}
-                        aria-label="实际审批金额（万元）"
+                        aria-label={
+                          order.loanMethod === "商贷"
+                            ? "实际审批商贷（万元）"
+                            : order.loanMethod === "公积金"
+                              ? "实际审批公积金（万元）"
+                              : "实际审批金额（万元）"
+                        }
                         className="h-12 rounded-r-none text-[20px] font-semibold"
                         aria-invalid={Boolean(errors.amount)}
                       />
@@ -473,10 +505,20 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                   ) : null}
                 </div>
                 <div className="grid grid-cols-3 gap-2 rounded-[8px] bg-[#fbf9f7] p-3">
-                  <Compare label="申请金额" value={formatWan(order.amount)} tone="muted" />
-                  <Compare label="实际审批" value={form.passed ? formatWan(amountValue) : "0"} tone="strong" />
                   <Compare
-                    label="差额"
+                    label="申请商贷"
+                    value={formatWan(appliedCommercial)}
+                    tone="muted"
+                    hint={appliedHint || undefined}
+                  />
+                  <Compare
+                    label="审批商贷"
+                    value={form.passed ? formatWan(approvalCommercial) : "0"}
+                    tone="strong"
+                    hint={approvalHint || undefined}
+                  />
+                  <Compare
+                    label="商贷差额"
                     value={`${diff > 0 ? "+" : ""}${formatWan(diff)}`}
                     tone={diff < 0 ? "negative" : diff > 0 ? "positive" : "muted"}
                     hint={form.passed ? `${diffPercent > 0 ? "+" : ""}${diffPercent.toFixed(1)}%` : "未通过"}

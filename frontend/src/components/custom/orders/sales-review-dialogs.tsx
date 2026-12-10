@@ -80,6 +80,7 @@ export function SalesReviewDialogs({
                 ? "—"
                 : `${formatWan(approvalSplit.commercial)} 万`
             }
+            strong
           />
           <ModalRow
             label="实际审批公积金"
@@ -87,7 +88,7 @@ export function SalesReviewDialogs({
               approvalSplit.fund === undefined ? "—" : `${formatWan(approvalSplit.fund)} 万`
             }
           />
-          <ModalRow label="实际审批总额" value={`${formatWan(approved)} 万`} strong />
+          <ModalRow label="实际审批总额" value={`${formatWan(approved)} 万`} />
           <ModalRow label="放款条件" value={condition} />
           <ModalRow label="成本金额" value={`${formatWan(cost)} 元`} />
           <ModalRow label="对接经纪人" value={agentPhone ? `${agentLabel} · ${agentPhone}` : agentLabel} strong />

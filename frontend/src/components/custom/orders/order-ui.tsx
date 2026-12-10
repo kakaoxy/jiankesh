@@ -182,7 +182,14 @@ export function InfoGrid({
   items,
   columns = 3,
 }: {
-  items: { label: string; value: React.ReactNode; full?: boolean; hint?: string }[];
+  items: {
+    label: string;
+    value: React.ReactNode;
+    full?: boolean;
+    hint?: string;
+    /** 030：次要金额（合同价/公积金/合计）弱化展示。 */
+    muted?: boolean;
+  }[];
   columns?: 2 | 3 | 4;
 }) {
   const cols = columns === 4 ? "sm:grid-cols-4" : columns === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3";
@@ -191,7 +198,14 @@ export function InfoGrid({
       {items.map((item) => (
         <div key={item.label} className={cn("min-w-0", item.full && "sm:col-span-full")}>
           <dt className="text-[9.5px] text-muted-foreground">{item.label}</dt>
-          <dd className="mt-0.5 truncate text-[11px] font-medium text-foreground">{item.value}</dd>
+          <dd
+            className={cn(
+              "mt-0.5 truncate text-[11px]",
+              item.muted ? "font-normal text-muted-foreground" : "font-medium text-foreground",
+            )}
+          >
+            {item.value}
+          </dd>
           {item.hint ? <p className="mt-0.5 text-[8.5px] text-muted-foreground">{item.hint}</p> : null}
         </div>
       ))}

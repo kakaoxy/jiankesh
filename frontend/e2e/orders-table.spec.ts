@@ -10,6 +10,8 @@ test("订单名册展示报单人与预约签单", async ({ page }) => {
   await expect(page.getByRole("columnheader", { name: "物业地址" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "报单人" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "预约签单" })).toBeVisible();
+  // 030：列表只显示商贷金额。
+  await expect(page.getByRole("columnheader", { name: "商贷（万）" })).toBeVisible();
 
   const table = page.locator('div[aria-label="订单名册表格，可横向滚动"] table');
   const firstRow = table.locator("tbody tr").first();

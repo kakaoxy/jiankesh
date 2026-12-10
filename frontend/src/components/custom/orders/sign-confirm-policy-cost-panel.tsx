@@ -132,7 +132,7 @@ export function SignConfirmPolicyCostPanel({
           ? resolved?.message || "该机构在签单日期暂无可用的销售政策。"
           : !pubRate && !priRate
             ? "该机构政策未配置对公/对私返点，暂不能签单。"
-            : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，按今天预览" : ""}`;
+            : `V${matched.version_no} · 商贷基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，按今天预览" : ""}`;
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
   const breakdown =
     matched && rate !== null
@@ -205,7 +205,7 @@ export function SignConfirmPolicyCostPanel({
             ? resolved?.message || "该机构在签单日期暂无可用的销售政策。"
             : !rate
               ? "该机构政策未配置当前政策类型，请切换对公/对私。"
-              : `V${matched.version_no} · 基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，暂按今天预览，选定日期后重新计算" : ""}`;
+              : `V${matched.version_no} · 商贷基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，暂按今天预览，选定日期后重新计算" : ""}`;
   const readOnlyTone =
     state.status === "ready" && matched && rate
       ? "text-muted-foreground"
@@ -250,7 +250,7 @@ export function SignConfirmPolicyCostPanel({
               <span className="font-semibold text-foreground">{rate !== null ? formatRate(rate) : "—"}</span>
             </p>
             <p>
-              计算基数：<span className="font-semibold text-foreground">{formatWan(baseAmountWan)} 万</span>
+              商贷基数：<span className="font-semibold text-foreground">{formatWan(baseAmountWan)} 万</span>
             </p>
             <p className={state.status === "ready" && matched ? "text-[#8a5300]" : "text-destructive"}>{hint}</p>
           </div>

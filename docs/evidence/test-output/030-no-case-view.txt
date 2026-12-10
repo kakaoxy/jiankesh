@@ -1,0 +1,10 @@
+OWN_DETAIL_OK true
+FORBIDDEN false
+WRITE_BUTTONS { sign: 0, approval: 0, disburse: 0, reassign: 0, cancel: 0 }
+BOARD_OK true
+BOARD_HAS_DETAIL_ACTION true
+OTHER_FORBIDDEN true
+CONSOLE_ERRORS [
+  'Failed to load resource: the server responded with a status of 403 (Forbidden)',
+  'Failed to load resource: the server responded with a status of 403 (Forbidden)'
+]

@@ -103,13 +103,34 @@ export function sumWan(...values: number[]): number {
   return Math.round(values.reduce((sum, value) => sum + value, 0) * 1_000_000) / 1_000_000;
 }
 
-/** 统一拆分文案；无拆分历史数据退回总额。 */
-export function formatSplitSummary(split: SplitAmounts, total: number | undefined): string {
+/**
+ * 主展示贷款金额：商贷优先（030）。
+ * - 纯商贷缺拆分时 resolveSplitAmounts 已回退总额；
+ * - 组合贷/未选方式缺拆分返回 undefined，页面显示「—」，禁止把总额冒充商贷。
+ */
+export function primaryLoanAmount(
+  method: LoanMethod | undefined,
+  split: SplitAmounts,
+  total: number | undefined,
+): number | undefined {
+  if (split.commercial !== undefined) return split.commercial;
+  if (method === "商贷") return total;
+  return undefined;
+}
+
+/**
+ * 金额次要说明：公积金 + 合计（030）。
+ * 无拆分历史数据只显示合计并标注未拆分；无任何金额时返回空串，由页面决定不渲染。
+ */
+export function secondaryLoanHint(split: SplitAmounts, total: number | undefined): string {
+  const missing = split.commercial === undefined || split.fund === undefined;
   if (split.commercial === undefined && split.fund === undefined) {
-    return total === undefined ? "—" : `${formatWan(total)} 万`;
+    return total === undefined ? "" : `合计 ${formatWan(total)} 万（未拆分）`;
   }
+  const fund = split.fund === undefined ? "公积金 —" : `公积金 ${formatWan(split.fund)} 万`;
   const sum = total ?? sumWan(split.commercial ?? 0, split.fund ?? 0);
-  return `商贷 ${formatWan(split.commercial ?? 0)} 万 / 公积金 ${formatWan(split.fund ?? 0)} 万（合计 ${formatWan(sum)} 万）`;
+  const suffix = missing ? "（未完整拆分）" : "";
+  return `${fund} · 合计 ${formatWan(sum)} 万${suffix}`;
 }
 
 /** 切换为纯贷时按当前总额重新归集，避免组合贷切换丢掉另一侧金额。 */

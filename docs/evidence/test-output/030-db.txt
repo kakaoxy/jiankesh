@@ -1,0 +1,11 @@
+== latest reported orders ==
+(137, 'A-1137', '沈嘉禾', '商贷', Decimal('3000000.00'), Decimal('3000000.00'), Decimal('0.00'))
+(136, 'A-1136', '沈嘉禾', '商贷', Decimal('3000000.00'), Decimal('3000000.00'), Decimal('0.00'))
+(135, 'A-1135', '沈嘉禾', '商贷', Decimal('3000000.00'), Decimal('3000000.00'), Decimal('0.00'))
+(134, 'A-1134', '沈嘉禾', '商贷', Decimal('3000000.00'), Decimal('3000000.00'), Decimal('0.00'))
+(133, 'A-1133', '沈嘉禾', '商贷', Decimal('3000000.00'), Decimal('3000000.00'), Decimal('0.00'))
+== combo order used for display ==
+(114, 'JK2026121013', '组合贷', Decimal('2000000.00'), Decimal('1500000.00'), Decimal('500000.00'), Decimal('2000000.00'), Decimal('1500000.00'), Decimal('2000000.00'), Decimal('1500000.00'))
+(128, 'JK2026121021', '组合贷', Decimal('1500000.00'), Decimal('1000000.00'), Decimal('500000.00'), Decimal('1500000.00'), Decimal('1000000.00'), None, None)
+== KPI commercial sum cross-check ==
+commercial_sum/count (Decimal('75850000.00'), 31)

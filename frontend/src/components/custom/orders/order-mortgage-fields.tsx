@@ -94,6 +94,9 @@ export function LoanAmountFields({
   commercialError,
   fundError,
   amountLabel = "贷款金额（万元）",
+  amountRequired = false,
+  commercialRequired = false,
+  fundRequired = false,
 }: {
   idPrefix: string;
   isCombo: boolean;
@@ -107,6 +110,9 @@ export function LoanAmountFields({
   commercialError?: string;
   fundError?: string;
   amountLabel?: string;
+  amountRequired?: boolean;
+  commercialRequired?: boolean;
+  fundRequired?: boolean;
 }) {
   if (!isCombo) {
     return (
@@ -116,6 +122,7 @@ export function LoanAmountFields({
         value={amount}
         onChange={onAmountChange}
         error={amountError}
+        required={amountRequired}
       />
     );
   }
@@ -127,6 +134,7 @@ export function LoanAmountFields({
         value={commercialAmount}
         onChange={onCommercialChange}
         error={commercialError}
+        required={commercialRequired}
       />
       <MoneyField
         id={`${idPrefix}-fund`}
@@ -134,6 +142,7 @@ export function LoanAmountFields({
         value={fundAmount}
         onChange={onFundChange}
         error={fundError}
+        required={fundRequired}
       />
     </>
   );

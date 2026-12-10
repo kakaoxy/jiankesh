@@ -3,7 +3,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -38,7 +38,7 @@ from app.services.orders.common import (
 
 # 待业务确认的展示范围：审批通过后到放款后都算销售待确认窗口。
 _CONFIRM_STAGES = ("approval", "disbursed")
-# 近 30 天签单金额：仅统计已签单且仍有效的订单，金额取签单时的贷款金额。
+# 近 30 天签单金额：仅统计已签单且仍有效的订单，金额取签单时的商贷金额（030）。
 _SIGNED_STAGES = ("approval", "disbursed", "done")
 _SIGNED_WINDOW_DAYS = 30
 
@@ -170,8 +170,14 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         MortgageOrder.sign_date.is_not(None),
         MortgageOrder.sign_date >= today_shanghai() - timedelta(days=_SIGNED_WINDOW_DAYS - 1),
     ]
+    # 030：近 30 天签单金额按商贷金额合计；历史纯商贷缺拆分时按总额回退，
+    # 组合贷/纯公积金缺拆分不计，避免把总额或公积金算成商贷。
+    signed_commercial = func.coalesce(
+        MortgageOrder.commercial_loan_amount,
+        case((MortgageOrder.loan_method == "商贷", MortgageOrder.loan_amount), else_=0),
+    )
     signed_sum = db.scalar(
-        select(func.coalesce(func.sum(MortgageOrder.loan_amount), 0)).where(*signed_conditions)
+        select(func.coalesce(func.sum(signed_commercial), 0)).where(*signed_conditions)
     )
     signed_count = (
         db.scalar(select(func.count()).select_from(MortgageOrder).where(*signed_conditions)) or 0

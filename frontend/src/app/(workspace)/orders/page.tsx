@@ -38,6 +38,7 @@ export default async function OrdersPage() {
       <OrdersBoard
         scope={canViewCases ? undefined : "sales"}
         canUpdate={permissions.includes("order.case.update")}
+        canDispatch={permissions.includes("order.dispatch.update")}
       />
     </Suspense>
   );

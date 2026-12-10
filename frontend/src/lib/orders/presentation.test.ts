@@ -4,12 +4,13 @@ import { test } from "node:test";
 import {
   formatMoney,
   formatRate,
-  formatSplitSummary,
+  primaryLoanAmount,
   pureLoanAmounts,
   resolveSplitAmounts,
   salesPolicyBreakdown,
   salesPolicyRebate,
   salesPolicyTotal,
+  secondaryLoanHint,
   sumWan,
 } from "./presentation.ts";
 import type { SalesPolicyChoice, SalesPolicyDetail } from "./types.ts";
@@ -101,6 +102,21 @@ test("纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回"
   });
 });
 
+test("金额主展示取商贷，拆分缺失时如实退回或显示未拆分", () => {
+  assert.equal(primaryLoanAmount("商贷", { commercial: 200, fund: 0 }, 200), 200);
+  assert.equal(primaryLoanAmount("公积金", { commercial: 0, fund: 200 }, 200), 0);
+  assert.equal(primaryLoanAmount("组合贷", { commercial: 180, fund: 70 }, 250), 180);
+  assert.equal(primaryLoanAmount("组合贷", {}, 250), undefined);
+  assert.equal(primaryLoanAmount(undefined, {}, 250), undefined);
+
+  assert.equal(secondaryLoanHint({ commercial: 180, fund: 70 }, 250), "公积金 70 万 · 合计 250 万");
+  assert.equal(secondaryLoanHint({ commercial: 0, fund: 200 }, 200), "公积金 200 万 · 合计 200 万");
+  assert.equal(secondaryLoanHint({ commercial: 200, fund: 0 }, 200), "公积金 0 万 · 合计 200 万");
+  assert.equal(secondaryLoanHint({}, 250), "合计 250 万（未拆分）");
+  assert.equal(secondaryLoanHint({ commercial: 180 }, 250), "公积金 — · 合计 250 万（未完整拆分）");
+  assert.equal(secondaryLoanHint({}, undefined), "");
+});
+
 test("切换纯贷时保留当前总额，不丢另一侧金额", () => {
   assert.deepEqual(pureLoanAmounts("商贷", 150, 50), {
     commercialAmount: "200",
@@ -142,21 +158,4 @@ test("万元求和按 1 元精度取整，避免浮点尾数进汇总文案", ()
   assert.equal(sumWan(168.11, 31.89), 200);
   assert.equal(sumWan(250), 250);
   assert.equal(sumWan(), 0);
-  assert.equal(
-    formatSplitSummary({ commercial: 0.1, fund: 0.2 }, undefined),
-    "商贷 0.1 万 / 公积金 0.2 万（合计 0.3 万）",
-  );
-});
-
-test("拆分文案统一为商贷/公积金/合计，无拆分退回总额", () => {
-  assert.equal(
-    formatSplitSummary({ commercial: 180, fund: 70 }, 250),
-    "商贷 180 万 / 公积金 70 万（合计 250 万）",
-  );
-  assert.equal(
-    formatSplitSummary({ commercial: 200, fund: 0 }, 200),
-    "商贷 200 万 / 公积金 0 万（合计 200 万）",
-  );
-  assert.equal(formatSplitSummary({}, 250), "250 万");
-  assert.equal(formatSplitSummary({}, undefined), "—");
 });

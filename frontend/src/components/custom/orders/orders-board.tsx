@@ -30,7 +30,15 @@ const TABS: TabDef[] = [
   { key: "cancelled", label: "已取消" },
 ];
 
-export function OrdersBoard({ scope, canUpdate = false }: { scope?: "sales"; canUpdate?: boolean }) {
+export function OrdersBoard({
+  scope,
+  canUpdate = false,
+  canDispatch = false,
+}: {
+  scope?: "sales";
+  canUpdate?: boolean;
+  canDispatch?: boolean;
+}) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
   const state = useMemo(
@@ -187,7 +195,7 @@ export function OrdersBoard({ scope, canUpdate = false }: { scope?: "sales"; can
           onClick={() => update({ tab: "all", needsConfirm: true, page: 1 })}
         />
         <StatBlock
-          label="近 30 天签单金额"
+          label="近 30 天签单商贷金额"
           value={signedAmount}
           unit="万"
           hint={`近 30 天签单 ${signedCount} 笔`}
@@ -326,6 +334,7 @@ export function OrdersBoard({ scope, canUpdate = false }: { scope?: "sales"; can
           onRetry={() => void list.refresh()}
           onRefresh={() => void refreshAll()}
           canUpdate={canUpdate}
+          canDispatch={canDispatch}
         />
       </section>
 

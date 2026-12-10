@@ -25,6 +25,8 @@ export function SignConfirmAside({
   supervision,
   agency,
   loanAmount,
+  commercialAmount,
+  fundAmount,
   editable = false,
   policyEditing = false,
   onEditOrderNo,
@@ -42,6 +44,8 @@ export function SignConfirmAside({
   supervision: string;
   agency: string;
   loanAmount?: number;
+  commercialAmount?: number;
+  fundAmount?: number;
   editable?: boolean;
   policyEditing?: boolean;
   onEditOrderNo?: () => void;
@@ -111,8 +115,22 @@ export function SignConfirmAside({
                 <span className="font-mono font-semibold text-foreground">{financeNo}</span>
               </p>
               <p className="flex justify-between gap-2">
-                <span className="text-muted-foreground">贷款金额</span>
-                <span className="font-semibold text-foreground">{formatWan(loanAmount ?? order.amount)} 万</span>
+                <span className="text-muted-foreground">商贷金额</span>
+                <span className="font-semibold text-foreground">
+                  {formatWan(commercialAmount ?? 0)} 万
+                </span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">贷款合计</span>
+                <span className="font-medium text-muted-foreground">
+                  {formatWan(loanAmount ?? order.amount)} 万
+                </span>
+              </p>
+              <p className="flex justify-between gap-2">
+                <span className="text-muted-foreground">公积金</span>
+                <span className="font-medium text-muted-foreground">
+                  {formatWan(fundAmount ?? 0)} 万
+                </span>
               </p>
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">成本</span>
@@ -165,6 +183,8 @@ export function SignConfirmDialog({
   costIncurred,
   costValue,
   loanAmount,
+  commercialAmount,
+  fundAmount,
   onConfirm,
   submitting = false,
 }: {
@@ -178,6 +198,8 @@ export function SignConfirmDialog({
   costIncurred: boolean;
   costValue: number;
   loanAmount?: number;
+  commercialAmount?: number;
+  fundAmount?: number;
   onConfirm: () => void;
   submitting?: boolean;
 }) {
@@ -203,7 +225,18 @@ export function SignConfirmDialog({
           <Row label="主贷人 / 机构" value={`${clientName || "未填写"} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
           <Row label="签单日期" value={signDate} />
           <Row label="物业地址" value={propertyAddress || "—"} />
-          <Row label="申请金额" value={`${formatWan(loanAmount ?? order.amount)} 万`} />
+          <Row
+            label="申请商贷"
+            value={
+              <>
+                {commercialAmount === undefined ? "—" : `${formatWan(commercialAmount)} 万`}
+                <span className="block text-[9px] font-normal text-muted-foreground">
+                  公积金 {fundAmount === undefined ? "—" : `${formatWan(fundAmount)} 万`} · 合计{" "}
+                  {formatWan(loanAmount ?? order.amount)} 万
+                </span>
+              </>
+            }
+          />
           <Row label="成本金额" value={costIncurred ? `${formatMoney(costValue)} 元` : "无支出"} />
           <Row label="将生成编号" value={<span className="font-mono font-semibold text-primary-text">{orderNo}</span>} />
         </div>

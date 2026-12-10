@@ -27,9 +27,10 @@ import {
   bankBranchLabel,
   CONFIRM_LABELS,
   CONFIRM_TONES,
-  formatSplitSummary,
   formatWan,
+  primaryLoanAmount,
   resolveSplitAmounts,
+  secondaryLoanHint,
   todayISO,
 } from "@/lib/orders/presentation";
 import { canPerform, hasPendingReassignment, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
@@ -105,12 +106,21 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   }
 
   const approved = order.approvedAmount ?? order.approval?.amount ?? 0;
+  const appliedSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
   const approvalSplit = resolveSplitAmounts(
     order.loanMethod,
     approved,
     order.approvalCommercialAmount,
     order.approvalFundAmount,
   );
+  const appliedCommercial = primaryLoanAmount(order.loanMethod, appliedSplit, order.amount) ?? 0;
+  const approvalCommercial = primaryLoanAmount(order.loanMethod, approvalSplit, approved) ?? 0;
+  const approvalHint = secondaryLoanHint(approvalSplit, approved);
   const canDisburse = canPerform(order, "disburse");
   const approvedResult = order.approvalResult === "approved";
   const pendingReassignment = hasPendingReassignment(order);
@@ -149,6 +159,15 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const commercialValue = Number(form.commercialAmount) || 0;
   const fundValue = Number(form.fundAmount) || 0;
   const amountValue = isCombo ? commercialValue + fundValue : Number(form.amount) || 0;
+  const actualSplit = resolveSplitAmounts(
+    order.loanMethod,
+    amountValue,
+    isCombo ? commercialValue : undefined,
+    isCombo ? fundValue : undefined,
+  );
+  const actualCommercial = primaryLoanAmount(order.loanMethod, actualSplit, amountValue) ?? 0;
+  const actualHint = secondaryLoanHint(actualSplit, amountValue);
+  const commercialDiff = actualCommercial - approvalCommercial;
   const diff = amountValue - approved;
   const mismatch = amountValue > 0 && Math.abs(diff) > 0.009;
 
@@ -221,7 +240,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
-        description={`${order.clientName} · 实际审批 ${formatSplitSummary(approvalSplit, approved)} · 放款条件 ${condition ?? "—"} · 跟单 ${order.owner || "未分配"}`}
+        description={`${order.clientName} · 审批商贷 ${formatWan(approvalCommercial)} 万（${approvalHint}） · 放款条件 ${condition ?? "—"} · 跟单 ${order.owner || "未分配"}`}
         actions={
           <Link
             href={`/orders/${order.key}`}
@@ -259,7 +278,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               title="放款已登记 · 订单进入已放款"
               description={
                 <>
-                  ¥{formatWan(order.disbursement?.amount ?? amountValue)} 万已于 {order.disbursement?.date ?? form.date} 登记；销售端与财务已同步。
+                  ¥{formatWan(actualCommercial)} 万
+                  {actualHint ? `（${actualHint}）` : ""}已于 {order.disbursement?.date ?? form.date} 登记；销售端与财务已同步。
                   业务确认仍为<strong className="font-semibold">{confirmInfo}</strong>
                   {confirm === "pending" ? "，不阻塞放款，但会锁定归档、结算与绩效。" : "。"}
                 </>
@@ -340,7 +360,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
               <div>
                 <p className="mb-1.5 text-[11px] font-medium text-foreground">
-                  实际放款金额 <span className="text-primary-text">*</span>
+                  实际放款金额（商贷为主） <span className="text-primary-text">*</span>
                 </p>
                 {isCombo ? (
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -399,7 +419,13 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                         patch({ amount: event.target.value });
                         setErrors((current) => ({ ...current, amount: undefined, note: undefined }));
                       }}
-                      aria-label="实际放款金额（万元）"
+                      aria-label={
+                        order.loanMethod === "商贷"
+                          ? "实际放款商贷（万元）"
+                          : order.loanMethod === "公积金"
+                            ? "实际放款公积金（万元）"
+                            : "实际放款金额（万元）"
+                      }
                       aria-invalid={Boolean(errors.amount)}
                       className="h-12 rounded-r-none text-[20px] font-semibold"
                     />
@@ -413,12 +439,16 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   <InfoGrid
                     columns={3}
                     items={[
+                      { label: "审批商贷", value: `${formatWan(approvalCommercial)} 万` },
                       {
-                        label: "审批商贷",
-                        value:
-                          approvalSplit.commercial === undefined
-                            ? "—"
-                            : `${formatWan(approvalSplit.commercial)} 万`,
+                        label: "实际放款商贷",
+                        value: `${formatWan(actualCommercial)} 万`,
+                        hint: actualHint || undefined,
+                      },
+                      {
+                        label: "商贷差额",
+                        value: `${commercialDiff > 0 ? "+" : ""}${formatWan(commercialDiff)} 万`,
+                        hint: mismatch ? "总额不一致 · 不可提交" : "商贷与审批一致",
                       },
                       {
                         label: "审批公积金",
@@ -426,14 +456,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                           approvalSplit.fund === undefined
                             ? "—"
                             : `${formatWan(approvalSplit.fund)} 万`,
+                        muted: true,
                       },
-                      { label: "审批总额", value: `${formatWan(approved)} 万` },
-                      { label: "实际放款", value: `${formatWan(amountValue)} 万` },
-                      {
-                        label: "差额",
-                        value: `${diff > 0 ? "+" : ""}${formatWan(diff)} 万`,
-                        hint: mismatch ? "金额不一致 · 不可提交" : "与审批一致",
-                      },
+                      { label: "审批总额", value: `${formatWan(approved)} 万`, muted: true },
+                      { label: "实际放款总额", value: `${formatWan(amountValue)} 万`, muted: true },
                     ]}
                   />
                 </div>
@@ -532,7 +558,9 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               <KV label="主贷人">{order.clientName}{order.loanCount ? ` · ${order.loanCount}` : ""}</KV>
               <KV label="物业地址">{order.propertyAddress || "—"}</KV>
               <KV label="签单机构">{bankBranchLabel(order.bankShort, order.branch) || "未登记"}</KV>
-              <KV label="申请 / 审批">{formatWan(order.amount)} / {formatWan(approved)} 万</KV>
+              <KV label="申请 / 审批商贷">
+                {formatWan(appliedCommercial)} / {formatWan(approvalCommercial)} 万
+              </KV>
               <KV label="放款条件">{condition ?? "—"}</KV>
               <KV label="财务订单">
                 <span className="font-mono">{financeNo}</span>
@@ -553,7 +581,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[10px] font-medium text-foreground">复核人 {order.sales}</p>
-                <p className="mt-0.5 text-[9px] text-muted-foreground">实际审批 {formatWan(approved)} 万 · 成本 {formatWan(order.costAmount ?? 0)} 元</p>
+                <p className="mt-0.5 text-[9px] text-muted-foreground">实际审批商贷 {formatWan(approvalCommercial)} 万 · 成本 {formatWan(order.costAmount ?? 0)} 元</p>
               </div>
               <Pill tone={CONFIRM_TONES[confirm]}>{confirmInfo}</Pill>
             </div>

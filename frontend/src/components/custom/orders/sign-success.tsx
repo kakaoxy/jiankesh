@@ -13,7 +13,12 @@ import {
   SuccessBanner,
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
-import { formatWan } from "@/lib/orders/presentation";
+import {
+  formatWan,
+  primaryLoanAmount,
+  resolveSplitAmounts,
+  secondaryLoanHint,
+} from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export function SignSuccess({
@@ -45,6 +50,14 @@ export function SignSuccess({
   nextHref?: string;
   nextLabel?: string;
 }) {
+  const split = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
+  const commercialAmount = primaryLoanAmount(order.loanMethod, split, order.amount);
+  const splitHint = secondaryLoanHint(split, order.amount);
   return (
       <div className="flex flex-col gap-4">
         <OrderScreenHeader
@@ -91,7 +104,11 @@ export function SignSuccess({
                   { label: "主贷人", value: order.clientName },
                   { label: "物业地址", value: propertyAddress || "—", full: true },
                   { label: "签单机构", value: `${order.bankShort || "未登记"}${order.branch ? ` · ${order.branch}` : ""}` },
-                  { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                  {
+                    label: "申请商贷",
+                    value: `${formatWan(commercialAmount)} 万`,
+                    hint: splitHint || undefined,
+                  },
                   { label: "成本金额", value: costIncurred ? `${formatWan(costValue)} 元` : "无支出" },
                 ]}
               />

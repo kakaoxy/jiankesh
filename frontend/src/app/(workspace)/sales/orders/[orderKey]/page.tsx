@@ -15,5 +15,10 @@ export default async function SalesReviewPage({ params }: { params: Promise<{ or
   const session = await getCurrentUser();
   if (!session?.user.permissions.includes("order.appointment.view")) return <ForbiddenState />;
   const { orderKey } = await params;
-  return <SalesReviewScreen orderKey={decodeURIComponent(orderKey)} />;
+  return (
+    <SalesReviewScreen
+      orderKey={decodeURIComponent(orderKey)}
+      canConfirm={session.user.permissions.includes("order.appointment.update")}
+    />
+  );
 }

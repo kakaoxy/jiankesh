@@ -178,6 +178,26 @@ export function SignConfirmScreen({
   const commercialValue = Number(form.commercialAmount) || 0;
   const fundValue = Number(form.fundAmount) || 0;
   const loanValue = isCombo ? commercialValue + fundValue : Number(form.loanAmount) || 0;
+  const signCommercialValue = isCombo
+    ? commercialValue
+    : form.loanMethod === "商贷"
+      ? loanValue
+      : form.loanMethod === "公积金"
+        ? 0
+        : undefined;
+  const signFundValue = isCombo
+    ? fundValue
+    : form.loanMethod === "公积金"
+      ? loanValue
+      : form.loanMethod === "商贷"
+        ? 0
+        : undefined;
+  const nonComboAmountLabel =
+    form.loanMethod === "商贷"
+      ? "商贷金额"
+      : form.loanMethod === "公积金"
+        ? "公积金金额"
+        : "申请金额";
   // 销售政策以商贷金额为基数；纯公积金没有商贷金额，基数按 0（政策合计为 0）。
   const policyBaseValue = form.loanMethod === "公积金" ? 0 : isCombo ? commercialValue : loanValue;
   // 028：返佣取签单锁定的销售政策合计；草稿态用政策面板实时金额，未解析时回退锁定值。
@@ -248,9 +268,9 @@ export function SignConfirmScreen({
           next.commercialAmount = "商贷与公积金合计不能大于合同价";
         }
       } else if (!form.loanAmount.trim() || !Number.isFinite(loanValue) || loanValue <= 0) {
-        next.loanAmount = "申请金额必须大于 0";
+        next.loanAmount = `${nonComboAmountLabel}必须大于 0`;
       } else if (contractValue > 0 && loanValue > contractValue) {
-        next.loanAmount = "申请金额不能大于合同价";
+        next.loanAmount = `${nonComboAmountLabel}不能大于合同价`;
       }
     }
     if (block === "customer") {
@@ -594,6 +614,8 @@ export function SignConfirmScreen({
           supervision={supervisionLabel}
           agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : ""}
           loanAmount={loanValue}
+          commercialAmount={signCommercialValue}
+          fundAmount={signFundValue}
           editable={!currentOrder.orderNo}
           policyEditing={policyEditing}
           onEditOrderNo={() => {
@@ -614,6 +636,8 @@ export function SignConfirmScreen({
         costIncurred={form.costIncurred}
         costValue={costValue}
         loanAmount={loanValue}
+        commercialAmount={signCommercialValue}
+        fundAmount={signFundValue}
         onConfirm={confirmSign}
         submitting={submitting}
       />

@@ -13,13 +13,18 @@ export async function generateMetadata({ params }: { params: Promise<{ orderKey:
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ orderKey: string }> }) {
   const session = await getCurrentUser();
-  if (!session?.user.permissions.includes("order.case.view")) return <ForbiddenState />;
+  const permissions = session?.user.permissions ?? [];
+  // 030：报单人（order.appointment.view）可随时查看本人订单详情；订单归属与脱敏仍由后端 sales_id 数据范围校验。
+  if (!permissions.includes("order.case.view") && !permissions.includes("order.appointment.view")) {
+    return <ForbiddenState />;
+  }
   const { orderKey } = await params;
   return (
     <OrderDetailScreen
       orderKey={orderKey}
-      canUpdate={session.user.permissions.includes("order.case.update")}
-      canDispatch={session.user.permissions.includes("order.dispatch.update")}
+      canUpdate={permissions.includes("order.case.update")}
+      canDispatch={permissions.includes("order.dispatch.update")}
+      canSalesConfirm={permissions.includes("order.appointment.update")}
     />
   );
 }

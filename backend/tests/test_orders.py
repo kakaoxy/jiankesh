@@ -163,6 +163,10 @@ def _order_payload(**overrides) -> dict:
         data["store_id"] = _DEFAULT_STORE["store_id"]
         data["agent_id"] = _DEFAULT_STORE["agent_id"]
     data.update(overrides)
+    # 030：报单商贷/组合贷的商贷金额必填。未显式覆盖时按 loan_amount 补默认拆分，
+    # 保留既有用例使用 _order_payload(loan_method=...) 的写法；显式传 None 仍可测拦截。
+    if "commercial_loan_amount" not in overrides and data.get("loan_method") == "商贷":
+        data["commercial_loan_amount"] = data.get("loan_amount")
     return data
 
 
@@ -342,9 +346,14 @@ def test_create_order_splits_combo_loan_amount(client, order_env):
     assert order["fund_loan_amount"] == "700000.00"
 
 
-def test_create_order_pure_loan_fills_split(client, order_env):
-    """纯商贷/纯公积金未传拆分时，后端按贷款方式补全非适用项为 0（027）。"""
-    commercial = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
+def test_create_order_pure_loan_splits(client, order_env):
+    """030：纯商贷必须显式传商贷拆分；纯公积金缺拆分时后端按贷款方式补全。"""
+    commercial = _create_order(
+        client,
+        loan_method="商贷",
+        loan_amount="2000000.00",
+        commercial_loan_amount="2000000.00",
+    )
     assert commercial["loan_amount"] == "2000000.00"
     assert commercial["commercial_loan_amount"] == "2000000.00"
     assert Decimal(commercial["fund_loan_amount"]) == Decimal("0")
@@ -353,6 +362,40 @@ def test_create_order_pure_loan_fills_split(client, order_env):
     assert fund["loan_amount"] == "2000000.00"
     assert Decimal(fund["commercial_loan_amount"]) == Decimal("0")
     assert fund["fund_loan_amount"] == "2000000.00"
+
+
+def test_create_order_requires_commercial_amount_for_pure_commercial(client, order_env):
+    """030：纯商贷报单不再允许只传总额、由后端补商贷拆分。"""
+    response = client.post(
+        ORDERS,
+        json=_order_payload(
+            loan_method="商贷",
+            loan_amount="2000000.00",
+            commercial_loan_amount=None,
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42234
+    assert "commercial_loan_amount" in response.json()["fieldErrors"]
+
+
+def test_create_combo_requires_split_amounts(client, order_env):
+    """030：组合贷报单必须同时提交商贷/公积金拆分。"""
+    missing_both = client.post(
+        ORDERS,
+        json=_order_payload(
+            loan_method="组合贷",
+            loan_amount="2500000.00",
+            commercial_loan_amount=None,
+            fund_loan_amount=None,
+        ),
+        headers=ORIGIN,
+    )
+    assert missing_both.status_code == 422, missing_both.text
+    assert missing_both.json()["code"] == 42234
+    assert "commercial_loan_amount" in missing_both.json()["fieldErrors"]
+    assert "fund_loan_amount" in missing_both.json()["fieldErrors"]
 
 
 def test_create_order_requires_store(client, order_env):
@@ -528,6 +571,17 @@ def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     assert detail.status_code == 200
     assert detail.json()["bank_full_name"] is None
     assert detail.json()["officer_phone"] is None
+
+    # 030：签单确认后报单人（无 order.case.view）仍需能读本人订单详情。
+    _login(client)
+    signed = client.post(f"{ORDERS}/{own['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN)
+    assert signed.status_code == 200, signed.text
+    _login(client, "viewer", "Viewer@12345")
+    signed_detail = client.get(f"{ORDERS}/{own['id']}", headers=ORIGIN)
+    assert signed_detail.status_code == 200, signed_detail.text
+    assert signed_detail.json()["order_no"] is not None
+    assert signed_detail.json()["bank_full_name"] is None
+    assert signed_detail.json()["officer_phone"] is None
 
 
 def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypatch):
@@ -2774,6 +2828,36 @@ def test_pending_confirm_requires_approval(client, order_env):
     needs_confirm = client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN)
     assert needs_confirm.status_code == 200, needs_confirm.text
     assert needs_confirm.json()["total"] == 0
+
+
+def test_order_stats_signed_amount_uses_commercial(client, order_env):
+    """030：近 30 天签单金额只累计商贷，组合贷公积金不计入。"""
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            loan_method="组合贷",
+            loan_amount="2500000.00",
+            commercial_loan_amount="1800000.00",
+            fund_loan_amount="700000.00",
+        ),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+    assert signed.json()["stage"] == "approval"
+
+    stats = client.get(f"{ORDERS}/stats", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["signed_count_30d"] == 1
+    assert Decimal(body["signed_amount_30d"]) == Decimal("1800000.00")
 
 
 def test_sign_date_allows_past_but_not_future(client, order_env):

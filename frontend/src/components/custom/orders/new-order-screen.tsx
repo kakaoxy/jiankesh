@@ -187,9 +187,26 @@ export function NewOrderScreen({
     region: "",
   }));
   const isCombo = form.loanMethod === "组合贷";
+  const isCommercial = form.loanMethod === "商贷";
+  const isFund = form.loanMethod === "公积金";
+  const amountLabel = isCommercial
+    ? "商贷金额（万元）"
+    : isFund
+      ? "公积金金额（万元）"
+      : "贷款金额（万元）";
   const mortgageTotal = isCombo
     ? Number(form.commercialAmount || 0) + Number(form.fundAmount || 0)
     : Number(form.amount || 0);
+  const asideCommercial = isCombo
+    ? Number(form.commercialAmount || 0)
+    : isCommercial
+      ? Number(form.amount || 0)
+      : undefined;
+  const asideFund = isCombo
+    ? Number(form.fundAmount || 0)
+    : isFund
+      ? Number(form.amount || 0)
+      : undefined;
 
   function selectStore(storeId: number | null, storeOverride?: StoreOption) {
     const nextStore = storeOverride ?? storeOptions.find((item) => item.id === storeId) ?? null;
@@ -268,6 +285,8 @@ export function NewOrderScreen({
       if (!Number.isFinite(fundAmount) || fundAmount <= 0) {
         next.fundAmount = "组合贷公积金金额必须大于 0";
       }
+    } else if (isCommercial && (!Number.isFinite(loanAmount) || loanAmount <= 0)) {
+      next.amount = "商贷金额必须大于 0";
     } else if (form.amount.trim() && (!Number.isFinite(loanAmount) || loanAmount <= 0)) {
       next.amount = "贷款金额必须大于 0";
     }
@@ -280,6 +299,7 @@ export function NewOrderScreen({
     if (phone && !isValidPhone(phone)) next.clientPhone = "请填写正确的手机号或固话";
     if (form.contractAmount.trim() && loanAmount > contractAmount) {
       if (isCombo) next.commercialAmount = "商贷与公积金合计不能超过合同价";
+      else if (isCommercial) next.amount = "商贷金额不能超过合同价";
       else next.amount = "贷款金额不能超过合同价";
     }
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
@@ -314,8 +334,11 @@ export function NewOrderScreen({
       contract_amount: form.contractAmount.trim() ? toYuan(contractAmount) : null,
       loan_method: (form.loanMethod || null) as LoanMethod | null,
       loan_amount: isCombo || form.amount.trim() ? toYuan(loanAmount) : null,
-      commercial_loan_amount: isCombo ? toYuan(commercialAmount) : null,
-      fund_loan_amount: isCombo ? toYuan(fundAmount) : null,
+      commercial_loan_amount:
+        isCombo || isCommercial
+          ? toYuan(isCombo ? commercialAmount : loanAmount)
+          : null,
+      fund_loan_amount: isCombo || isFund ? toYuan(isCombo ? fundAmount : loanAmount) : null,
       loan_count: (form.loanCount || null) as LoanCount | null,
       multi_child: form.multiChild,
       intention_bank_id: form.intentBankId ? Number(form.intentBankId) : null,
@@ -376,10 +399,13 @@ export function NewOrderScreen({
       else if (field === "customer_phone") mapped.clientPhone = message;
       else if (field === "customer_id_card") mapped.clientIdCard = message;
       else if (field === "contract_amount") mapped.contractAmount = message;
-      else if (field === "commercial_loan_amount") mapped.commercialAmount = message;
-      else if (field === "fund_loan_amount") mapped.fundAmount = message;
-      else if (field === "loan_amount") mapped.amount = message;
-      else if (field === "appointment_date") mapped.signDate = message;
+      else if (field === "commercial_loan_amount") {
+        mapped[isCombo ? "commercialAmount" : "amount"] = message;
+      } else if (field === "fund_loan_amount") {
+        mapped[isCombo ? "fundAmount" : "amount"] = message;
+      } else if (field === "loan_amount") {
+        mapped.amount = message;
+      } else if (field === "appointment_date") mapped.signDate = message;
       else if (field === "appointment_time") mapped.signTime = message;
       else if (field === "appointment_address") mapped.address = message;
       else if (field === "store_id") mapped.storeId = message;
@@ -534,6 +560,10 @@ export function NewOrderScreen({
                 onAmountChange={(value) => update("amount", value)}
                 onCommercialChange={(value) => update("commercialAmount", value)}
                 onFundChange={(value) => update("fundAmount", value)}
+                amountLabel={amountLabel}
+                amountRequired={isCommercial}
+                commercialRequired={isCombo}
+                fundRequired={isCombo}
                 amountError={errors.amount}
                 commercialError={errors.commercialAmount}
                 fundError={errors.fundAmount}
@@ -657,6 +687,8 @@ export function NewOrderScreen({
           storeName={store?.name ?? ""}
           salesName={selectedSales?.name ?? salesName}
           loanValue={mortgageTotal}
+          commercialValue={asideCommercial}
+          fundValue={asideFund}
         />
       </div>
     </div>
