@@ -1,0 +1,5 @@
+
+> frontend@0.1.0 typecheck /Users/bugco/Desktop/jiankesh/frontend
+> tsc --noEmit
+
+typecheck exit=0

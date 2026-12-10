@@ -16,7 +16,7 @@ import {
 import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
 import { cn } from "@/lib/utils";
-import { bankName, calculateRebate, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatMoney, formatWan, salesPolicyRateLabel } from "@/lib/orders/presentation";
+import { bankName, calculateRebate, CONFIRM_LABELS, CONFIRM_TONES, downPaymentPercent, formatMoney, formatSplitSummary, formatWan, resolveSplitAmounts, salesPolicyRateLabel } from "@/lib/orders/presentation";
 import { SalesReviewDialogs } from "@/components/custom/orders/sales-review-dialogs";
 import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
 import { Rail, ReviewItem, SalesInfo, SalesInfoGrid, SalesSteps, StatusLine, Timeline } from "@/components/custom/orders/sales-review-parts";
@@ -70,6 +70,18 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const orderId = order.id;
   const canConfirm = canPerform(order, "business_confirm");
   const approved = order.approvedAmount ?? order.approval.amount;
+  const approvalSplit = resolveSplitAmounts(
+    order.loanMethod,
+    approved,
+    order.approvalCommercialAmount,
+    order.approvalFundAmount,
+  );
+  const appliedSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
   const condition = order.approval.condition ?? "—";
   const cost = order.costAmount ?? 0;
   const financeNo = order.financeOrderNo ?? "—";
@@ -158,7 +170,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
               </span>
             </div>
             <p className="mt-2 text-[11px] leading-[1.55] text-muted-foreground">
-              实际审批 <strong className="font-semibold text-foreground">{formatWan(approved)} 万</strong> · {condition} · 成本{" "}
+              实际审批 <strong className="font-semibold text-foreground">{formatSplitSummary(approvalSplit, approved)}</strong> · {condition} · 成本{" "}
               <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>。请确认银行批复口径与成本，确认后归档、结算与绩效解锁。
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
@@ -238,7 +250,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
 
             <div className="px-4 py-4">
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <ReviewItem label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`申请 ${formatWan(order.amount)} 万 · 差额 ${differenceLabel} 万`} />
+                <ReviewItem label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`${formatSplitSummary(approvalSplit, approved)} · 申请 ${formatWan(order.amount)} 万 · 差额 ${differenceLabel} 万`} />
                 <ReviewItem label="放款条件" value={condition} hint={condition === "收件收据放款" ? "放款前需补齐收件收据" : "放款前需取得新产证"} />
                 <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
               </div>
@@ -261,7 +273,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                 </span>
                 <span>{bankName(order.bankShort)}</span>
                 <span>·</span>
-                <span>实际审批 {formatWan(approved)} 万</span>
+                <span>实际审批 {formatSplitSummary(approvalSplit, approved)}</span>
                 <span>·</span>
                 <span>成本 {formatWan(cost)} 元</span>
                 {order.salesPolicyDetail ? (
@@ -322,7 +334,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   { label: "销售人", value: order.sales },
                   { label: "贷款方式", value: order.loanMethod ? `${order.loanMethod} · ${order.loanCount ?? "—"}` : "—" },
                   { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
-                  { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                  { label: "申请金额", value: formatSplitSummary(appliedSplit, order.amount) },
                   { label: "首付", value: `${formatWan(order.contractAmount - order.amount)} 万 · ${downPayment === null ? "—" : `${downPayment.toFixed(1)}%`}` },
                   { label: "当前状态", value: phaseLabel(order) },
                   { label: "签单地址", value: order.address ?? "未提供", full: true },
@@ -369,7 +381,21 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                   items={[
                     { label: "审批通过日期", value: order.approval.date },
                     { label: "再次确认银行", value: order.approval.bank || "—" },
-                    { label: "实际审批金额", value: `${formatWan(approved)} 万`, accent: true },
+                    {
+                      label: "审批商贷",
+                      value:
+                        approvalSplit.commercial === undefined
+                          ? "—"
+                          : `${formatWan(approvalSplit.commercial)} 万`,
+                    },
+                    {
+                      label: "审批公积金",
+                      value:
+                        approvalSplit.fund === undefined
+                          ? "—"
+                          : `${formatWan(approvalSplit.fund)} 万`,
+                    },
+                    { label: "实际审批总额", value: `${formatWan(approved)} 万`, accent: true },
                     { label: "放款条件", value: condition },
                     { label: "备注", value: order.approval.note || "—", full: true },
                   ]}

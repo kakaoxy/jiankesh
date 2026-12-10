@@ -74,6 +74,7 @@ export function MoneyField({
   min = 0,
   step,
   allowNegative = false,
+  disabled = false,
 }: {
   id: string;
   label: string;
@@ -88,6 +89,7 @@ export function MoneyField({
   min?: number;
   step?: number | string;
   allowNegative?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Field label={label} htmlFor={id} required={required} error={error} description={description}>
@@ -102,6 +104,7 @@ export function MoneyField({
           className={suffix ? "rounded-r-none" : undefined}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
+          disabled={disabled}
         />
         {suffix ? (
           <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">

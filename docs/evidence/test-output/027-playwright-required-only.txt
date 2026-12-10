@@ -1,0 +1,10 @@
+
+Running 1 test using 1 worker
+
+(node:18576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ACCEPTANCE_ORDER_NO=JK2026121017
+ACCEPTANCE_APPOINTMENT_NO=A-1126
+  ✓  1 e2e/tmp-accept-027-flow.spec.ts:81:1 › 027 只填必填：报单→派单→签单→审批→业务确认→放款→完结 (8.9s)
+
+  1 passed (9.5s)

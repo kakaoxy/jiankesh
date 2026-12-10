@@ -1,0 +1,6 @@
+NAME            IMAGE                COMMAND                  SERVICE   CREATED      STATUS                PORTS
+jiankesh-db-1   postgres:16-alpine   "docker-entrypoint.s…"   db        3 days ago   Up 3 days (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+
+本地端口占用:
+  8000: 已占用 (PID: 9491 90930 )
+  3000: 已占用 (PID: 38792 90940 )

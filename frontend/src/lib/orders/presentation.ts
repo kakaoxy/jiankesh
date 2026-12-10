@@ -1,6 +1,7 @@
 // 订单展示口径：状态文案/颜色映射与编号展示。
 import type {
   BusinessConfirmStatus,
+  LoanMethod,
   OrderStage,
   SalesPolicyChoice,
   SalesPolicySide,
@@ -71,6 +72,38 @@ export function bankBranchLabel(short?: string, branch?: string): string {
 export function formatWan(value: number | undefined): string {
   if (value === undefined || Number.isNaN(value)) return "—";
   return value.toLocaleString("zh-CN");
+}
+
+export type SplitAmounts = {
+  commercial?: number;
+  fund?: number;
+};
+
+/** 纯商贷/纯公积金按贷款方式补全拆分；组合贷原样返回，历史无拆分时保持空。 */
+export function resolveSplitAmounts(
+  method: LoanMethod | undefined,
+  total: number | undefined,
+  commercial: number | undefined,
+  fund: number | undefined,
+): SplitAmounts {
+  if (method === "商贷") {
+    const amount = commercial !== undefined && commercial > 0 ? commercial : total;
+    return { commercial: amount, fund: amount === undefined ? undefined : 0 };
+  }
+  if (method === "公积金") {
+    const amount = fund !== undefined && fund > 0 ? fund : total;
+    return { commercial: amount === undefined ? undefined : 0, fund: amount };
+  }
+  return { commercial, fund };
+}
+
+/** 统一拆分文案；无拆分历史数据退回总额。 */
+export function formatSplitSummary(split: SplitAmounts, total: number | undefined): string {
+  if (split.commercial === undefined && split.fund === undefined) {
+    return total === undefined ? "—" : `${formatWan(total)} 万`;
+  }
+  const sum = total ?? (split.commercial ?? 0) + (split.fund ?? 0);
+  return `商贷 ${formatWan(split.commercial ?? 0)} 万 / 公积金 ${formatWan(split.fund ?? 0)} 万（合计 ${formatWan(sum)} 万）`;
 }
 
 /** 费率展示：6.5‰ / 0.5‰，去掉无意义尾零。 */

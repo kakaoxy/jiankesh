@@ -253,7 +253,9 @@ export function NewOrderScreen({
     const commercialAmount = Number(form.commercialAmount || 0);
     const fundAmount = Number(form.fundAmount || 0);
     const loanAmount = isCombo ? commercialAmount + fundAmount : Number(form.amount);
+    const storeId = form.storeId;
     if (!form.salesId) next.salesId = "请选择销售人";
+    if (!storeId) next.storeId = "请选择签单门店";
     if (!form.signDate) next.signDate = "请填写签单日期";
     if (!form.signTime) next.signTime = "请填写签单时间";
     if (form.contractAmount.trim() && (!Number.isFinite(contractAmount) || contractAmount <= 0)) {
@@ -290,6 +292,8 @@ export function NewOrderScreen({
       toast({ title: "无法上传报单资料", description: "资料只能由当前登录的报单人上传，请清空资料或改回报单人。", variant: "error" });
       return;
     }
+    // 上面的必填校验已拦住空门店；这里收窄类型，避免 spec 生成后 store_id 必填类型报错。
+    if (storeId === null) return;
 
     const agent = agentOptions.find((item) => item.id === form.agentId);
     const payload: ApiOrderCreate = {
@@ -303,7 +307,7 @@ export function NewOrderScreen({
       marriage: form.marriage || null,
       work_type: form.work || null,
       special_note: form.remark.trim() || null,
-      store_id: form.storeId,
+      store_id: storeId,
       store_name: store?.name ?? null,
       agent_id: form.agentId,
       agent_name: agent?.name ?? null,
@@ -436,6 +440,7 @@ export function NewOrderScreen({
                 value={form.storeId}
                 onChange={selectStore}
                 error={errors.storeId}
+                required
                 emptyText={form.salesId === null ? "请先选择销售人" : "该销售人暂无启用门店"}
                 action={
                   canCreateStore && canAttach ? (

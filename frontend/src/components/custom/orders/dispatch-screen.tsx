@@ -8,8 +8,10 @@ import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, SearchInput, Select } from "@/components/custom/form-controls";
 import {
   AddressField,
+  MoneyField,
   SalesField,
 } from "@/components/custom/orders/order-form-fields";
+import { LoanMethodField } from "@/components/custom/orders/order-mortgage-fields";
 import { useToast } from "@/components/custom/toast";
 import {
   InfoGrid,
@@ -29,13 +31,15 @@ import { OrderAttachmentSlots, OrderAttachmentsRail } from "@/components/custom/
 import { SupervisionField } from "@/components/custom/orders/supervision-field";
 import {
   bankBranchLabel,
+  formatSplitSummary,
   formatWan,
+  resolveSplitAmounts,
 } from "@/lib/orders/presentation";
-import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
+import { dispatchOrderRequest, toYuan, type ApiOrderDispatch } from "@/lib/orders/api";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
-import type { Order, Supervision } from "@/lib/orders/types";
+import type { LoanMethod, Order, Supervision } from "@/lib/orders/types";
 
 type FieldErrors = Partial<
   Record<
@@ -46,7 +50,10 @@ type FieldErrors = Partial<
     | "appointmentDate"
     | "appointmentTime"
     | "address"
-    | "sales",
+    | "sales"
+    | "loanMethod"
+    | "commercialAmount"
+    | "fundAmount",
     string
   >
 >;
@@ -90,6 +97,26 @@ type AppointmentDraft = {
   address: string;
   salesId: number;
 };
+
+type LoanDraft = {
+  loanMethod: LoanMethod | "";
+  commercialAmount: string;
+  fundAmount: string;
+};
+
+function initialLoan(order: Order): LoanDraft {
+  const split = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
+  return {
+    loanMethod: order.loanMethod ?? "",
+    commercialAmount: split.commercial === undefined ? "" : String(split.commercial),
+    fundAmount: split.fund === undefined ? "" : String(split.fund),
+  };
+}
 
 function initialAssign(
   order: Order,
@@ -148,6 +175,7 @@ export function DispatchScreen({
     key: string;
     value: AppointmentDraft;
   } | null>(null);
+  const [loanDraft, setLoanDraft] = useState<{ key: string; value: LoanDraft } | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dispatched, setDispatched] = useState(false);
 
@@ -217,6 +245,65 @@ export function DispatchScreen({
   const needsAgency = assign.supervision === "纯监管" || assign.supervision === "带押过户";
 
   const editable = dispatchable && !dispatched;
+  const loan: LoanDraft =
+    loanDraft && loanDraft.key === order.key ? loanDraft.value : initialLoan(order);
+  const setLoan = (next: Partial<LoanDraft>) =>
+    setLoanDraft({ key: order.key, value: { ...loan, ...next } });
+  const loanMethod = loan.loanMethod;
+  const isCombo = loanMethod === "组合贷";
+  const isCommercial = loanMethod === "商贷";
+  const isFund = loanMethod === "公积金";
+  const loanEditable = editable;
+  const commercialValue = Number(loan.commercialAmount) || 0;
+  const fundValue = Number(loan.fundAmount) || 0;
+  const loanTotal = isCombo
+    ? commercialValue + fundValue
+    : isCommercial
+      ? commercialValue
+      : isFund
+        ? fundValue
+        : order.amount;
+  const orderSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
+  const orderAmount = order.amount;
+
+  function changeLoanMethod(next: LoanMethod) {
+    const fallbackTotal = orderAmount > 0 ? orderAmount : undefined;
+    if (next === "商贷") {
+      const amount =
+        commercialValue > 0
+          ? commercialValue
+          : fundValue > 0
+            ? fundValue
+            : fallbackTotal;
+      setLoan({
+        loanMethod: next,
+        commercialAmount: amount === undefined ? "" : String(amount),
+        fundAmount: "0",
+      });
+    } else if (next === "公积金") {
+      const amount =
+        fundValue > 0 ? fundValue : commercialValue > 0 ? commercialValue : fallbackTotal;
+      setLoan({
+        loanMethod: next,
+        commercialAmount: "0",
+        fundAmount: amount === undefined ? "" : String(amount),
+      });
+    } else {
+      // 组合贷保留当前两项，由用户继续拆分；只有一项时另一项需补填。
+      setLoan({ loanMethod: next });
+    }
+    setErrors((current) => ({
+      ...current,
+      loanMethod: undefined,
+      commercialAmount: undefined,
+      fundAmount: undefined,
+    }));
+  }
   const lockedHint =
     order.stage === "cancelled"
       ? "该预约单已取消，派单信息只读。"
@@ -295,7 +382,7 @@ export function DispatchScreen({
                       { label: "签单门店", value: order.store || "—" },
                       { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
                       { label: "意向银行", value: order.intentBank || "待定" },
-                      { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                      { label: "申请金额", value: formatSplitSummary(orderSplit, order.amount) },
                       { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
                       { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                       { label: "签单地址", value: order.address ?? "未提供" },
@@ -451,6 +538,28 @@ export function DispatchScreen({
     if (!address) next.address = "请填写签单地址";
     else if (address.length < 2) next.address = "签单地址至少 2 个字";
     if (!appointment.salesId) next.sales = "请选择销售人";
+    if (loanMethod === "组合贷") {
+      const hasAny = loan.commercialAmount.trim() !== "" || loan.fundAmount.trim() !== "";
+      if (hasAny) {
+        if (!Number.isFinite(commercialValue) || commercialValue <= 0) {
+          next.commercialAmount = "组合贷商贷金额必须大于 0";
+        }
+        if (!Number.isFinite(fundValue) || fundValue <= 0) {
+          next.fundAmount = "组合贷公积金金额必须大于 0";
+        }
+      }
+    } else if (loanMethod === "商贷") {
+      if (
+        loan.commercialAmount.trim() &&
+        (!Number.isFinite(commercialValue) || commercialValue <= 0)
+      ) {
+        next.commercialAmount = "商贷金额必须大于 0";
+      }
+    } else if (loanMethod === "公积金") {
+      if (loan.fundAmount.trim() && (!Number.isFinite(fundValue) || fundValue <= 0)) {
+        next.fundAmount = "公积金金额必须大于 0";
+      }
+    }
     setErrors(next);
     if (Object.keys(next).length > 0 || !org || !officer) return;
 
@@ -476,6 +585,15 @@ export function DispatchScreen({
       appointment_time: appointment.time,
       appointment_address: address,
       sales_id: appointment.salesId,
+      loan_method: loan.loanMethod || null,
+      commercial_loan_amount:
+        (isCombo || isCommercial) && loan.commercialAmount.trim()
+          ? toYuan(Number(loan.commercialAmount))
+          : null,
+      fund_loan_amount:
+        (isCombo || isFund) && loan.fundAmount.trim()
+          ? toYuan(Number(loan.fundAmount))
+          : null,
     };
     const result = await run(() =>
       orderId ? dispatchOrderRequest(orderId, payload) : Promise.reject(new Error("预约单缺少内部编号，请刷新后重试。")),
@@ -497,6 +615,9 @@ export function DispatchScreen({
         else if (field === "appointment_time") mapped.appointmentTime = message;
         else if (field === "appointment_address") mapped.address = message;
         else if (field === "sales_id") mapped.sales = message;
+        else if (field === "commercial_loan_amount") mapped.commercialAmount = message;
+        else if (field === "fund_loan_amount") mapped.fundAmount = message;
+        else if (field === "loan_method") mapped.loanMethod = message;
         else if (field.startsWith("supervision")) mapped.agency = message;
       }
       setErrors(mapped);
@@ -543,7 +664,7 @@ export function DispatchScreen({
                     { label: "签单门店", value: order.store || "—" },
                     { label: "销售 / 联系电话", value: `${order.sales} · ${order.clientPhone}` },
                     { label: "意向银行", value: order.intentBank || "待定" },
-                    { label: "申请金额", value: `${formatWan(order.amount)} 万` },
+                    { label: "申请金额", value: formatSplitSummary(orderSplit, order.amount) },
                     { label: "预约签单", value: order.appointmentDate ? `${order.appointmentDate} ${order.appointmentTime ?? ""}` : "未预约" },
                     { label: "合同价", value: `${formatWan(order.contractAmount)} 万` },
                     { label: "签单地址", value: order.address ?? "未提供" },
@@ -653,8 +774,69 @@ export function DispatchScreen({
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
+              <SectionTitle index={3} title="贷款金额" hint="商贷与公积金分别登记 · 万元" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <LoanMethodField
+                  idPrefix="dispatch"
+                  value={loan.loanMethod}
+                  onChange={changeLoanMethod}
+                  error={errors.loanMethod}
+                />
+                <MoneyField
+                  id="dispatch-commercial"
+                  label="商贷金额（万元）"
+                  value={loan.commercialAmount}
+                  onChange={(value) => {
+                    setLoan({ commercialAmount: value });
+                    setErrors((current) => ({
+                      ...current,
+                      commercialAmount: undefined,
+                      loanMethod: undefined,
+                    }));
+                  }}
+                  error={errors.commercialAmount}
+                  disabled={!loanEditable || !loanMethod || isFund}
+                />
+                <MoneyField
+                  id="dispatch-fund"
+                  label="公积金金额（万元）"
+                  value={loan.fundAmount}
+                  onChange={(value) => {
+                    setLoan({ fundAmount: value });
+                    setErrors((current) => ({
+                      ...current,
+                      fundAmount: undefined,
+                      loanMethod: undefined,
+                    }));
+                  }}
+                  error={errors.fundAmount}
+                  disabled={!loanEditable || !loanMethod || isCommercial}
+                />
+              </div>
+              <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
+                贷款方式来自报单，可在派单页修正；未选择时也可在本页补选，不选仍可派单，签单确认会要求补齐。
+              </p>
+              <div className="rounded-[8px] bg-[#fbf9f7] px-3 py-2.5 text-[9.5px] leading-[1.6] text-muted-foreground">
+                {loanMethod ? (
+                  <>
+                    <p className="font-semibold text-foreground">
+                      贷款总额 {formatWan(loanTotal)} 万（自动汇总）
+                    </p>
+                    <p className="mt-1">
+                      金额留空表示沿用报单金额；销售政策在签单确认时按商贷金额重算。
+                    </p>
+                  </>
+                ) : (
+                  <>选择贷款方式后可分别填写商贷/公积金金额；未选择时金额输入暂不启用。</>
+                )}
+              </div>
+            </div>
+          </OrderPanel>
+
+          <OrderPanel>
+            <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <SectionTitle index={3} title="签单机构" hint="直接选择机构" />
+                <SectionTitle index={4} title="签单机构" hint="直接选择机构" />
                 <SearchInput
                   label="搜索签单机构"
                   value={orgQuery}
@@ -796,7 +978,7 @@ export function DispatchScreen({
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={4} title="内部交接" hint="只填跟单人与接待人" />
+              <SectionTitle index={5} title="内部交接" hint="只填跟单人与接待人" />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="跟单人" htmlFor="dispatch-owner" required error={errors.owner}>
                   <Select

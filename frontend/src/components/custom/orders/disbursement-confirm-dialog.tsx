@@ -9,7 +9,7 @@ import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { useToast } from "@/components/custom/toast";
 import { disbursementRequest, toYuan, type ApiOrderDisbursement } from "@/lib/orders/api";
 import { useSubmission } from "@/lib/orders/use-submission";
-import { formatWan, todayISO } from "@/lib/orders/presentation";
+import { formatWan, resolveSplitAmounts, todayISO } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export function DisbursementConfirmDialog({
@@ -34,6 +34,14 @@ export function DisbursementConfirmDialog({
   );
   const { submitting, run } = useSubmission();
   const approved = order ? (order.approvedAmount ?? order.approval?.amount ?? 0) : 0;
+  const approvalSplit = order
+    ? resolveSplitAmounts(
+        order.loanMethod,
+        approved,
+        order.approvalCommercialAmount,
+        order.approvalFundAmount,
+      )
+    : {};
   const approvalDate = order?.approval?.date ?? "";
   const invalidDate = !date || date > todayISO() || Boolean(approvalDate && date < approvalDate);
   const isCombo = order?.loanMethod === "组合贷";
@@ -114,7 +122,21 @@ export function DisbursementConfirmDialog({
               </span>
             </p>
             <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
-              <span className="text-muted-foreground">批复金额</span>
+              <span className="text-muted-foreground">审批商贷</span>
+              <span className="font-medium text-foreground">
+                {approvalSplit.commercial === undefined
+                  ? "—"
+                  : `${formatWan(approvalSplit.commercial)} 万`}
+              </span>
+            </p>
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+              <span className="text-muted-foreground">审批公积金</span>
+              <span className="font-medium text-foreground">
+                {approvalSplit.fund === undefined ? "—" : `${formatWan(approvalSplit.fund)} 万`}
+              </span>
+            </p>
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+              <span className="text-muted-foreground">审批总额</span>
               <span className="font-semibold text-foreground">{formatWan(approved)} 万</span>
             </p>
           </div>

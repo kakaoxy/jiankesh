@@ -23,7 +23,15 @@ import {
 import { OrderAttachmentSlots, OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { TransferMaintenanceCard } from "@/components/custom/orders/transfer-maintenance-card";
 import { disbursementRequest, toYuan, type ApiOrderDisbursement } from "@/lib/orders/api";
-import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan, todayISO } from "@/lib/orders/presentation";
+import {
+  bankBranchLabel,
+  CONFIRM_LABELS,
+  CONFIRM_TONES,
+  formatSplitSummary,
+  formatWan,
+  resolveSplitAmounts,
+  todayISO,
+} from "@/lib/orders/presentation";
 import { canPerform, hasPendingReassignment, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
@@ -97,6 +105,12 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   }
 
   const approved = order.approvedAmount ?? order.approval?.amount ?? 0;
+  const approvalSplit = resolveSplitAmounts(
+    order.loanMethod,
+    approved,
+    order.approvalCommercialAmount,
+    order.approvalFundAmount,
+  );
   const canDisburse = canPerform(order, "disburse");
   const approvedResult = order.approvalResult === "approved";
   const pendingReassignment = hasPendingReassignment(order);
@@ -207,7 +221,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
-        description={`${order.clientName} · 实际审批 ${formatWan(approved)} 万 · 放款条件 ${condition ?? "—"} · 跟单 ${order.owner || "未分配"}`}
+        description={`${order.clientName} · 实际审批 ${formatSplitSummary(approvalSplit, approved)} · 放款条件 ${condition ?? "—"} · 跟单 ${order.owner || "未分配"}`}
         actions={
           <Link
             href={`/orders/${order.key}`}
@@ -399,7 +413,21 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   <InfoGrid
                     columns={3}
                     items={[
-                      { label: "审批金额", value: `${formatWan(approved)} 万` },
+                      {
+                        label: "审批商贷",
+                        value:
+                          approvalSplit.commercial === undefined
+                            ? "—"
+                            : `${formatWan(approvalSplit.commercial)} 万`,
+                      },
+                      {
+                        label: "审批公积金",
+                        value:
+                          approvalSplit.fund === undefined
+                            ? "—"
+                            : `${formatWan(approvalSplit.fund)} 万`,
+                      },
+                      { label: "审批总额", value: `${formatWan(approved)} 万` },
                       { label: "实际放款", value: `${formatWan(amountValue)} 万` },
                       {
                         label: "差额",

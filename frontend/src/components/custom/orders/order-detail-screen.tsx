@@ -29,7 +29,9 @@ import {
   calculateRebate,
   downPaymentPercent,
   formatMoney,
+  formatSplitSummary,
   formatWan,
+  resolveSplitAmounts,
 } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest } from "@/lib/orders/api";
@@ -88,6 +90,12 @@ export function OrderDetailScreen({
     region: [item.city, item.district].filter(Boolean).join(" · ") || "未填写",
   }));
   const approved = order.approvedAmount ?? order.approval?.amount ?? order.amount;
+  const approvalSplit = resolveSplitAmounts(
+    order.loanMethod,
+    approved,
+    order.approvalCommercialAmount,
+    order.approvalFundAmount,
+  );
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
   const financeNo = order.financeOrderNo ?? "—";
   const confirmStatus = order.businessConfirm ?? "pending";
@@ -331,7 +339,7 @@ export function OrderDetailScreen({
                       )}
                     </KV>
                     <KV label="再次确认银行">{order.approval.bank || "—"}</KV>
-                    <KV label="实际审批金额">{approvalPassed ? `${formatWan(order.approval.amount)} 万` : "—"}</KV>
+                    <KV label="实际审批金额">{approvalPassed ? formatSplitSummary(approvalSplit, approved) : "—"}</KV>
                     <KV label="放款条件">{approvalPassed ? (order.approval.condition ?? "—") : "—"}</KV>
                     {order.disbursement ? <KV label="放款日期">{order.disbursement.date}</KV> : null}
                     {order.disbursement ? <KV label="放款金额">{formatWan(order.disbursement.amount)} 万</KV> : null}
@@ -808,6 +816,18 @@ function BusinessConfirmCard({
   const diff = approved - order.amount;
   const rejected = status === "rejected";
   const confirmed = status === "confirmed";
+  const approvalSplit = resolveSplitAmounts(
+    order.loanMethod,
+    approved,
+    order.approvalCommercialAmount,
+    order.approvalFundAmount,
+  );
+  const appliedSplit = resolveSplitAmounts(
+    order.loanMethod,
+    order.amount,
+    order.commercialAmount,
+    order.fundAmount,
+  );
 
   return (
     <section
@@ -835,7 +855,7 @@ function BusinessConfirmCard({
         <Pill tone={confirmed ? "green" : rejected ? "red" : "red"}>{confirmed ? "已确认" : rejected ? "已驳回" : "待确认"}</Pill>
       </div>
       <div className="grid gap-2 px-[15px] py-3 sm:grid-cols-3">
-        <ReviewCell label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`申请 ${formatWan(order.amount)} · 差额 ${diff > 0 ? "+" : ""}${formatWan(diff)}`} negative={diff < 0} />
+        <ReviewCell label="实际审批金额" value={`${formatWan(approved)} 万`} hint={`${formatSplitSummary(approvalSplit, approved)} · 申请 ${formatSplitSummary(appliedSplit, order.amount)} · 差额 ${diff > 0 ? "+" : ""}${formatWan(diff)}`} negative={diff < 0} />
         <ReviewCell label="放款条件" value={order.approval?.condition ?? "—"} hint="以银行批复为准" />
         <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>

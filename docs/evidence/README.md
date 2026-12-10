@@ -19,3 +19,4 @@
 - [REPORT-20261209-026-transfer-maintenance.md](REPORT-20261209-026-transfer-maintenance.md)：放款过户资料维护（026）
 - [findings-026-transfer-maintenance.md](findings-026-transfer-maintenance.md)：026 问题清单
 - [REPORT-20261209-post-iteration-review.md](REPORT-20261209-post-iteration-review.md)：迭代后全维度代码审查（2026-12-09，含修复提交与 UI/命令行复验证据）
+- [REPORT-20261210-027-required-only-flow.md](REPORT-20261210-027-required-only-flow.md)：报单门店必填与商贷/公积金拆分展示（027，只填必填全流程验收，2026-12-10）

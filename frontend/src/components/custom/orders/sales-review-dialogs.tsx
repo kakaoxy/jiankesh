@@ -5,7 +5,7 @@ import { CircleAlert } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { cn } from "@/lib/utils";
-import { formatMoney, formatRate, formatWan, salesPolicyOptionLabel, salesPolicySideLabel } from "@/lib/orders/presentation";
+import { formatMoney, formatRate, formatWan, resolveSplitAmounts, salesPolicyOptionLabel, salesPolicySideLabel } from "@/lib/orders/presentation";
 import { ModalRow } from "@/components/custom/orders/sales-review-parts";
 import type { Order } from "@/lib/orders/types";
 
@@ -46,6 +46,12 @@ export function SalesReviewDialogs({
   submitting?: boolean;
   submitError?: string | null;
 }) {
+  const approvalSplit = resolveSplitAmounts(
+    order.loanMethod,
+    approved,
+    order.approvalCommercialAmount,
+    order.approvalFundAmount,
+  );
   return (
     <>
       <OverlayPanel
@@ -63,7 +69,21 @@ export function SalesReviewDialogs({
       >
         <div className="space-y-0">
           <ModalRow label="订单编号" value={order.orderNo} mono />
-          <ModalRow label="实际审批金额" value={`${formatWan(approved)} 万`} strong />
+          <ModalRow
+            label="实际审批商贷"
+            value={
+              approvalSplit.commercial === undefined
+                ? "—"
+                : `${formatWan(approvalSplit.commercial)} 万`
+            }
+          />
+          <ModalRow
+            label="实际审批公积金"
+            value={
+              approvalSplit.fund === undefined ? "—" : `${formatWan(approvalSplit.fund)} 万`
+            }
+          />
+          <ModalRow label="实际审批总额" value={`${formatWan(approved)} 万`} strong />
           <ModalRow label="放款条件" value={condition} />
           <ModalRow label="成本金额" value={`${formatWan(cost)} 元`} />
         </div>

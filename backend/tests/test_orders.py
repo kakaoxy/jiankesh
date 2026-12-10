@@ -329,6 +329,32 @@ def test_create_order_splits_combo_loan_amount(client, order_env):
     assert order["fund_loan_amount"] == "700000.00"
 
 
+def test_create_order_pure_loan_fills_split(client, order_env):
+    """纯商贷/纯公积金未传拆分时，后端按贷款方式补全非适用项为 0（027）。"""
+    commercial = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
+    assert commercial["loan_amount"] == "2000000.00"
+    assert commercial["commercial_loan_amount"] == "2000000.00"
+    assert Decimal(commercial["fund_loan_amount"]) == Decimal("0")
+
+    fund = _create_order(client, loan_method="公积金", loan_amount="2000000.00")
+    assert fund["loan_amount"] == "2000000.00"
+    assert Decimal(fund["commercial_loan_amount"]) == Decimal("0")
+    assert fund["fund_loan_amount"] == "2000000.00"
+
+
+def test_create_order_requires_store(client, order_env):
+    """报单必须选择签单门店；缺失或传 null 均由 Pydantic 422 拦截（027）。"""
+    payload = _order_payload()
+    payload.pop("store_id")
+    missing = client.post(ORDERS, json=payload, headers=ORIGIN)
+    assert missing.status_code == 422, missing.text
+    assert "store_id" in missing.json()["fieldErrors"]
+
+    null_store = client.post(ORDERS, json=_order_payload(store_id=None), headers=ORIGIN)
+    assert null_store.status_code == 422, null_store.text
+    assert "store_id" in null_store.json()["fieldErrors"]
+
+
 def test_create_combo_requires_both_split_amounts(client, order_env):
     response = client.post(
         ORDERS,
@@ -453,8 +479,11 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
 
 
 def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
+    viewer_store, viewer_agent = _store_with_agent(
+        order_env["db"], 2, "销售视角门店", "销售视角经纪人"
+    )
     _login(client, "viewer", "Viewer@12345")
-    own = _create_order(client, store_id=None, agent_id=None)
+    own = _create_order(client, store_id=viewer_store.id, agent_id=viewer_agent.id)
     assert own["sales_name"] == "李四"
     _login(client)
     _dispatch(client, own["id"], order_env)
@@ -581,7 +610,8 @@ def test_attachment_stage_archive_and_sales_upload(client, order_env, tmp_path, 
     monkeypatch.setattr(settings, "order_attachment_dir", str(tmp_path / "attachments"))
     png = b"\x89PNG\r\n\x1a\n" + b"fake-png-body" * 4
 
-    order = _create_order(client, sales_id=2, store_id=None, agent_id=None)
+    store, agent = _store_with_agent(order_env["db"], 2, "销售上传门店", "销售上传经纪人")
+    order = _create_order(client, sales_id=2, store_id=store.id, agent_id=agent.id)
     uploaded = client.post(
         f"{ORDERS}/{order['id']}/attachments",
         files={"file": ("产调.png", png, "image/png")},
@@ -1035,6 +1065,48 @@ def test_combo_split_flows_through_approval_and_disbursement(client, order_env):
     disbursement_log = _audit_logs(db, "order.disbursement")[-1]
     assert disbursement_log.after_json["disbursement_commercial_amount"] == "1800000.00"
     assert disbursement_log.after_json["disbursement_fund_amount"] == "700000.00"
+
+
+@pytest.mark.parametrize(
+    ("loan_method", "commercial", "fund"),
+    [("商贷", "1800000.00", "0"), ("公积金", "0", "1800000.00")],
+)
+def test_pure_loan_split_flows_through_approval_and_disbursement(
+    client, order_env, loan_method, commercial, fund
+):
+    """纯贷不传拆分时，审批/放款仍按贷款方式补全商贷/公积金（027）。"""
+    order = _create_order(client, loan_method=loan_method, loan_amount="1800000.00")
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(loan_method=loan_method, loan_amount="1800000.00"),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+    assert Decimal(signed.json()["commercial_loan_amount"]) == Decimal(commercial)
+    assert Decimal(signed.json()["fund_loan_amount"]) == Decimal(fund)
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(approval_amount="1800000.00"),
+        headers=ORIGIN,
+    )
+    assert approved.status_code == 200, approved.text
+    assert Decimal(approved.json()["approval_commercial_amount"]) == Decimal(commercial)
+    assert Decimal(approved.json()["approval_fund_amount"]) == Decimal(fund)
+
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "amount_consistent": True,
+            "disbursement_amount": "1800000.00",
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    assert Decimal(disbursed.json()["disbursement_commercial_amount"]) == Decimal(commercial)
+    assert Decimal(disbursed.json()["disbursement_fund_amount"]) == Decimal(fund)
 
 
 def test_sign_confirm_changes_store_agent_and_sales(client, order_env):
@@ -1888,15 +1960,171 @@ def test_dispatch_updates_appointment_and_sales(client, order_env):
     assert body["sales_id"] == 2
 
 
+def test_dispatch_updates_loan_split(client, order_env):
+    """派单页可修改组合贷拆分，总额自动汇总并写入审计（027）。"""
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    dispatched = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        commercial_loan_amount="1700000.00",
+        fund_loan_amount="800000.00",
+    )
+    assert dispatched["loan_amount"] == "2500000.00"
+    assert dispatched["commercial_loan_amount"] == "1700000.00"
+    assert dispatched["fund_loan_amount"] == "800000.00"
+
+    audit = _audit_logs(order_env["db"], "order.dispatch")[-1]
+    assert audit.before_json["commercial_loan_amount"] == "1800000.00"
+    assert audit.after_json["commercial_loan_amount"] == "1700000.00"
+    assert audit.after_json["fund_loan_amount"] == "800000.00"
+
+
+def test_dispatch_pure_loan_split_and_validation(client, order_env):
+    """纯贷派单可修改对应金额；错填另一项被 42234 拦截。"""
+    commercial = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
+    dispatched = _dispatch(
+        client,
+        commercial["id"],
+        order_env,
+        commercial_loan_amount="2100000.00",
+    )
+    assert dispatched["loan_amount"] == "2100000.00"
+    assert dispatched["commercial_loan_amount"] == "2100000.00"
+    assert Decimal(dispatched["fund_loan_amount"]) == Decimal("0")
+
+    fund = _create_order(client, loan_method="公积金", loan_amount="2000000.00")
+    fund_dispatched = _dispatch(
+        client,
+        fund["id"],
+        order_env,
+        fund_loan_amount="2200000.00",
+    )
+    assert fund_dispatched["loan_amount"] == "2200000.00"
+    assert Decimal(fund_dispatched["commercial_loan_amount"]) == Decimal("0")
+    assert fund_dispatched["fund_loan_amount"] == "2200000.00"
+
+    invalid = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
+    response = client.patch(
+        f"{ORDERS}/{invalid['id']}/dispatch",
+        json=_dispatch_payload(order_env, fund_loan_amount="100000.00"),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42234
+    assert "fund_loan_amount" in response.json()["fieldErrors"]
+
+
+def test_dispatch_combo_split_requires_both_when_edited(client, order_env):
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    response = client.patch(
+        f"{ORDERS}/{order['id']}/dispatch",
+        json=_dispatch_payload(
+            order_env,
+            commercial_loan_amount="1700000.00",
+            fund_loan_amount=None,
+        ),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42234
+    assert "fund_loan_amount" in response.json()["fieldErrors"]
+
+
+def test_dispatch_sets_loan_method_when_report_missing(client, order_env):
+    """报单未填贷款方式/金额时，派单页可补选方式与金额并推进（027）。"""
+    order = _create_order(client, loan_method=None, loan_amount=None)
+    assert order["loan_method"] is None
+    assert order["loan_amount"] is None
+
+    dispatched = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        loan_method="商贷",
+        commercial_loan_amount="2000000.00",
+    )
+    assert dispatched["loan_method"] == "商贷"
+    assert dispatched["loan_amount"] == "2000000.00"
+    assert dispatched["commercial_loan_amount"] == "2000000.00"
+    assert Decimal(dispatched["fund_loan_amount"]) == Decimal("0")
+
+    audit = _audit_logs(order_env["db"], "order.dispatch")[-1]
+    assert audit.after_json["loan_method"] == "商贷"
+
+
+def test_dispatch_changes_loan_method(client, order_env):
+    """派单可把纯商贷改为纯公积金，并按原总额补全新方式拆分。"""
+    order = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
+    dispatched = _dispatch(client, order["id"], order_env, loan_method="公积金")
+    assert dispatched["loan_method"] == "公积金"
+    assert dispatched["loan_amount"] == "2000000.00"
+    assert Decimal(dispatched["commercial_loan_amount"]) == Decimal("0")
+    assert dispatched["fund_loan_amount"] == "2000000.00"
+
+    combo = _create_order(client, loan_method="商贷", loan_amount="2000000.00")
+    combo_dispatched = _dispatch(
+        client,
+        combo["id"],
+        order_env,
+        loan_method="组合贷",
+        commercial_loan_amount="1500000.00",
+        fund_loan_amount="500000.00",
+    )
+    assert combo_dispatched["loan_method"] == "组合贷"
+    assert combo_dispatched["loan_amount"] == "2000000.00"
+    assert combo_dispatched["commercial_loan_amount"] == "1500000.00"
+    assert combo_dispatched["fund_loan_amount"] == "500000.00"
+
+
+def test_dispatch_combo_blank_split_keeps_existing(client, order_env):
+    """派单两项都留空表示沿用现值，不能清空组合贷已有拆分。"""
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    dispatched = _dispatch(
+        client,
+        order["id"],
+        order_env,
+        commercial_loan_amount=None,
+        fund_loan_amount=None,
+    )
+    assert dispatched["loan_amount"] == "2500000.00"
+    assert dispatched["commercial_loan_amount"] == "1800000.00"
+    assert dispatched["fund_loan_amount"] == "700000.00"
+
+
 def test_sign_confirm_requires_store_agent(client, order_env):
     """签单确认必须补全门店与对接经纪人；补齐后成功。"""
     order = _create_order(
         client,
-        store_id=None,
-        agent_id=None,
         store_name="待补门店",
         agent_name="待补经纪人",
     )
+    # 模拟历史订单：报单后门店/经纪人快照丢失，签单确认仍需补全。
+    db: Session = order_env["db"]
+    db.execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id == order["id"])
+        .values(store_id=None, agent_id=None)
+    )
+    db.commit()
     _dispatch(client, order["id"], order_env)
     response = client.post(
         f"{ORDERS}/{order['id']}/sign-confirm",
@@ -2067,7 +2295,7 @@ def test_create_order_sales_id_and_bank_snapshot(client, order_env):
 
     missing_bank = client.post(
         ORDERS,
-        json=_order_payload(store_id=None, agent_id=None, intention_bank_id=99999999),
+        json=_order_payload(sales_id=1, intention_bank_id=99999999),
         headers=ORIGIN,
     )
     assert missing_bank.status_code == 404

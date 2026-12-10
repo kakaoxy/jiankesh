@@ -55,7 +55,53 @@ def resolve_loan_split(
     *,
     require_combo_split: bool,
 ) -> tuple[Decimal | None, Decimal | None, Decimal | None]:
-    """组合贷拆分：返回（总额、商贷、公积金）；未拆分时保留原总额/空拆分。"""
+    """贷款拆分：返回（总额、商贷、公积金）。
+
+    组合贷沿用原有必填校验；纯商贷/纯公积金未传拆分时按贷款方式用总额补全，
+    保证报单/签单/审批/放款全链路拆分口径一致。金额为空时不生成 0/0 拆分。
+    """
+    if loan_method in ("商贷", "公积金"):
+        # 纯贷未填金额且未传拆分时保持“金额选填”的旧行为，不把空金额写成 0/0。
+        if (
+            commercial_amount is None
+            and fund_amount is None
+            and (loan_amount is None or loan_amount <= 0)
+        ):
+            return loan_amount, None, None
+        is_commercial = loan_method == "商贷"
+        if is_commercial and fund_amount is not None and fund_amount > 0:
+            raise AppError(
+                "纯商贷公积金金额必须为 0",
+                code=42234,
+                status_code=422,
+                field_errors={"fund_loan_amount": "纯商贷公积金金额必须为 0"},
+            )
+        if not is_commercial and commercial_amount is not None and commercial_amount > 0:
+            raise AppError(
+                "纯公积金商贷金额必须为 0",
+                code=42234,
+                status_code=422,
+                field_errors={"commercial_loan_amount": "纯公积金商贷金额必须为 0"},
+            )
+        if is_commercial:
+            commercial = commercial_amount if commercial_amount is not None else loan_amount
+            fund = Decimal("0")
+            total = commercial
+        else:
+            commercial = Decimal("0")
+            fund = fund_amount if fund_amount is not None else loan_amount
+            total = fund
+        if total is None:
+            return loan_amount, None, None
+        if total <= 0:
+            raise AppError(
+                "贷款金额必须大于 0",
+                code=42234,
+                status_code=422,
+                field_errors={"loan_amount": "贷款金额必须大于 0"},
+            )
+        return total, commercial, fund
+
     if commercial_amount is None and fund_amount is None:
         if require_combo_split and loan_method == "组合贷":
             raise AppError(
@@ -86,20 +132,6 @@ def resolve_loan_split(
                 "commercial_loan_amount": "组合贷商贷金额须大于 0",
                 "fund_loan_amount": "组合贷公积金金额须大于 0",
             },
-        )
-    if loan_method == "商贷" and fund > 0:
-        raise AppError(
-            "纯商贷公积金金额必须为 0",
-            code=42234,
-            status_code=422,
-            field_errors={"fund_loan_amount": "纯商贷公积金金额必须为 0"},
-        )
-    if loan_method == "公积金" and commercial > 0:
-        raise AppError(
-            "纯公积金商贷金额必须为 0",
-            code=42234,
-            status_code=422,
-            field_errors={"commercial_loan_amount": "纯公积金商贷金额必须为 0"},
         )
     total = commercial + fund
     if total <= 0:
@@ -290,6 +322,40 @@ def dispatch_order(
         "appointment_address": order.appointment_address,
         "sales_id": order.sales_id,
     }
+    # 派单页可修正贷款方式与商贷/公积金金额：留空沿用订单现值，修改后重算总额并写审计。
+    method_changed = payload.loan_method is not None and payload.loan_method != order.loan_method
+    next_loan_method = payload.loan_method if payload.loan_method is not None else order.loan_method
+    commercial_input = (
+        payload.commercial_loan_amount
+        if "commercial_loan_amount" in payload.model_fields_set
+        else (None if method_changed else order.commercial_loan_amount)
+    )
+    fund_input = (
+        payload.fund_loan_amount
+        if "fund_loan_amount" in payload.model_fields_set
+        else (None if method_changed else order.fund_loan_amount)
+    )
+    if next_loan_method is None and (commercial_input is not None or fund_input is not None):
+        raise AppError(
+            "请选择贷款方式",
+            code=42234,
+            status_code=422,
+            field_errors={"loan_method": "请选择贷款方式后再填写拆分金额"},
+        )
+    loan_amount = order.loan_amount
+    commercial_amount = order.commercial_loan_amount
+    fund_amount = order.fund_loan_amount
+    # 两项都留空且贷款方式未变时视为沿用现值，不能把组合贷已存在的拆分清空。
+    split_edit = method_changed or commercial_input is not None or fund_input is not None
+    if next_loan_method is not None and split_edit:
+        loan_amount, commercial_amount, fund_amount = resolve_loan_split(
+            next_loan_method,
+            order.loan_amount,
+            commercial_input,
+            fund_input,
+            require_combo_split=False,
+        )
+    order.loan_method = next_loan_method
     order.bank_branch_id = branch.id
     order.bank_branch_name = branch.name
     order.bank_full_name = branch.full_name
@@ -311,6 +377,9 @@ def dispatch_order(
     order.appointment_address = appointment_address
     order.sales_id = sales_id
     order.sales_name = sales_name
+    order.loan_amount = loan_amount
+    order.commercial_loan_amount = commercial_amount
+    order.fund_loan_amount = fund_amount
     order.stage = "sign"
     order.updated_by = current.id
     order.updated_by_name = current.name

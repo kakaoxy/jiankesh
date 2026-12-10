@@ -19,6 +19,11 @@ test("派单缺少预约日期/时间/地址时不能提交", async ({ page }) =
   }
 
   await expect(page.locator("#dispatch-sales")).toBeVisible();
+  // 027：派单页分别展示商贷/公积金金额，可修改。
+  await expect(page.getByText("贷款金额", { exact: true })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "贷款方式" })).toBeVisible();
+  await expect(page.locator("#dispatch-commercial")).toBeVisible();
+  await expect(page.locator("#dispatch-fund")).toBeVisible();
   await page.locator("#dispatch-appointment-date").fill("");
   await page.locator("#dispatch-appointment-time").fill("");
   await page.locator("#dispatch-address").fill("");

@@ -2319,7 +2319,7 @@ export interface components {
             /** Special Note */
             special_note?: string | null;
             /** Store Id */
-            store_id?: number | null;
+            store_id: number;
             /** Store Name */
             store_name?: string | null;
             /** Agent Id */
@@ -2388,7 +2388,9 @@ export interface components {
         };
         /**
          * OrderDispatch
-         * @description 派单（配单）：预约信息、机构、信贷员、跟单人必填；销售政策在签单确认时填写。
+         * @description 派单（配单）：机构、信贷员、跟单人必填；派单页可修正贷款方式与拆分金额。
+         *
+         *     贷款方式/金额留空表示沿用订单现值；签单确认仍会按最终商贷金额重算政策。
          */
         OrderDispatch: {
             /** Bank Branch Id */
@@ -2413,6 +2415,12 @@ export interface components {
             appointment_address?: string | null;
             /** Sales Id */
             sales_id?: number | null;
+            /** Loan Method */
+            loan_method?: ("组合贷" | "商贷" | "公积金") | null;
+            /** Commercial Loan Amount */
+            commercial_loan_amount?: number | string | null;
+            /** Fund Loan Amount */
+            fund_loan_amount?: number | string | null;
         };
         /**
          * OrderEventResponse

@@ -5,6 +5,8 @@ import {
   calculateRebate,
   formatMoney,
   formatRate,
+  formatSplitSummary,
+  resolveSplitAmounts,
   salesPolicyBreakdown,
   salesPolicyRate,
   salesPolicyRateLabel,
@@ -81,4 +83,40 @@ test("对公补贴与比例阶段政策计入合计", () => {
     special: 0,
   });
   assert.equal(salesPolicyTotal(200, choice), 15_200);
+});
+
+test("纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回", () => {
+  assert.deepEqual(resolveSplitAmounts("商贷", 200, undefined, undefined), {
+    commercial: 200,
+    fund: 0,
+  });
+  assert.deepEqual(resolveSplitAmounts("公积金", 200, undefined, undefined), {
+    commercial: 0,
+    fund: 200,
+  });
+  assert.deepEqual(resolveSplitAmounts("组合贷", 250, 180, 70), {
+    commercial: 180,
+    fund: 70,
+  });
+  assert.deepEqual(resolveSplitAmounts("组合贷", 250, undefined, undefined), {
+    commercial: undefined,
+    fund: undefined,
+  });
+  assert.deepEqual(resolveSplitAmounts(undefined, 200, undefined, undefined), {
+    commercial: undefined,
+    fund: undefined,
+  });
+});
+
+test("拆分文案统一为商贷/公积金/合计，无拆分退回总额", () => {
+  assert.equal(
+    formatSplitSummary({ commercial: 180, fund: 70 }, 250),
+    "商贷 180 万 / 公积金 70 万（合计 250 万）",
+  );
+  assert.equal(
+    formatSplitSummary({ commercial: 200, fund: 0 }, 200),
+    "商贷 200 万 / 公积金 0 万（合计 200 万）",
+  );
+  assert.equal(formatSplitSummary({}, 250), "250 万");
+  assert.equal(formatSplitSummary({}, undefined), "—");
 });

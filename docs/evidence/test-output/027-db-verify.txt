@@ -1,0 +1,5 @@
+   order_no   | appointment_no | stage | approval_result | business_confirm | loan_method | loan_amount | approval_amount | disbursement_amount | completed 
+--------------+----------------+-------+-----------------+------------------+-------------+-------------+-----------------+---------------------+-----------
+ JK2026121017 | A-1126         | done  | approved        | confirmed        | 商贷        |  3000000.00 |      3000000.00 |          3000000.00 | t
+(1 row)
+

@@ -79,7 +79,7 @@ class OrderCreate(OrderRequest):
     marriage: Marriage | None = None
     work_type: WorkType | None = None
     special_note: str | None = Field(None, max_length=500)
-    store_id: int | None = Field(None, ge=1)
+    store_id: int = Field(ge=1)
     store_name: str | None = Field(None, max_length=30)
     agent_id: int | None = Field(None, ge=1)
     agent_name: str | None = Field(None, max_length=20)
@@ -126,7 +126,10 @@ class OrderCreate(OrderRequest):
 
 
 class OrderDispatch(OrderRequest):
-    """派单（配单）：预约信息、机构、信贷员、跟单人必填；销售政策在签单确认时填写。"""
+    """派单（配单）：机构、信贷员、跟单人必填；派单页可修正贷款方式与拆分金额。
+
+    贷款方式/金额留空表示沿用订单现值；签单确认仍会按最终商贷金额重算政策。
+    """
 
     bank_branch_id: int = Field(ge=1)
     officer_id: int = Field(ge=1)
@@ -140,6 +143,9 @@ class OrderDispatch(OrderRequest):
     # 字段清单-配单.md：派单时签单地址必填且 ≥2 字，与签单确认的 sign_address 同值。
     appointment_address: str | None = Field(None, min_length=2, max_length=200)
     sales_id: int | None = Field(None, ge=1)
+    loan_method: LoanMethod | None = None
+    commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
 
     @model_validator(mode="after")
     def _validate_supervision(self) -> "OrderDispatch":
