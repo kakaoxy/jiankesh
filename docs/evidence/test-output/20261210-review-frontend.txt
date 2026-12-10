@@ -1,0 +1,17 @@
+# 2026-12-10 迭代后审查：前端校验基线
+$ pnpm tsc --noEmit
+tsc: 0 error
+
+$ pnpm lint
+✖ 6 problems (0 errors, 6 warnings)
+
+
+$ pnpm test
+ℹ tests 69
+ℹ suites 1
+ℹ pass 69
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.535

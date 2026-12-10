@@ -1,0 +1,15 @@
+# 2026-12-10 迭代后审查：E2E 回归（Playwright，127.0.0.1:3000 + :8000）
+$ pnpm exec playwright test e2e/dispatch.spec.ts e2e/sign-confirm.spec.ts
+
+Running 7 tests using 1 worker
+
+  ✓  1 e2e/dispatch.spec.ts:9:1 › 派单缺少预约日期/时间/地址时不能提交 (3.4s)
+  ✓  2 e2e/sign-confirm.spec.ts:43:1 › 签单确认按区块顺序展示并支持单区块编辑 (1.8s)
+  -  3 e2e/sign-confirm.spec.ts:130:1 › 只读态政策已解析，提交前检查可直接打开
+  ✓  4 e2e/sign-confirm.spec.ts:170:1 › 政策与成本随签单机构实时重算 (1.9s)
+  ✓  5 e2e/sign-confirm.spec.ts:227:1 › 签单机构组合框关闭时保留未选中的搜索词 (1.5s)
+  -  6 e2e/sign-confirm.spec.ts:264:1 › 必填缺失的区块自动进入编辑，未填完不能完成
+  ✓  7 e2e/sign-confirm.spec.ts:311:1 › 完成一块后自动跳到下一块缺填区块 (1.3s)
+
+  2 skipped
+  5 passed (12.8s)

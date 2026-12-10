@@ -1,0 +1,10 @@
+# 2026-12-10 迭代后审查：后端校验基线
+$ .venv/bin/ruff check .
+All checks passed!
+$ .venv/bin/ruff format --check .
+151 files already formatted
+# 复核提交前已有 333 passed；本次新增 1 条存量无门店业务确认用例
+$ .venv/bin/python -m pytest -q
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+334 passed, 1 skipped, 1 warning in 235.21s (0:03:55)
