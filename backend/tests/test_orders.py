@@ -1617,6 +1617,32 @@ def test_business_confirm_requires_agent_and_allows_supplement(client, order_env
     assert audit.after_json["agent_id"] == agent.id
 
 
+def test_business_confirm_allows_agent_when_legacy_order_has_no_store(client, order_env):
+    """存量订单门店为空时，业务确认仍可补选任意启用经纪人写入（028 审查修复的接口前提）。
+
+    023 之前签单的订单可能没有 store_id；前端据此不按门店过滤名册，后端也不做门店归属校验，
+    否则这些订单会因名册为空永久卡住归档、结算与绩效。
+    """
+    db: Session = order_env["db"]
+    other_store, other_agent = _store_with_agent(db, 2, "无门店订单经纪人门店", "无门店订单经纪人")
+    order = _signed_order(client, order_env)
+    db.execute(update(MortgageOrder).where(MortgageOrder.id == order["id"]).values(store_id=None))
+    db.commit()
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed", "agent_id": other_agent.id},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["agent_id"] == other_agent.id
+    assert confirmed.json()["store_id"] is None
+
+
 def test_business_confirm_can_change_agent(client, order_env):
     """028：业务确认待确认时可将经纪人更换为本门店另一名启用经纪人。"""
     db: Session = order_env["db"]

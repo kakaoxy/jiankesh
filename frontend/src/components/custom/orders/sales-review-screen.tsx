@@ -51,17 +51,15 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
       // 先让出一次微任务，避免在 effect 体内同步 setState 触发级联渲染。
       await Promise.resolve();
       if (!active) return;
-      if (!storeId) {
-        setAgents([]);
-        setAgentsStatus("ready");
-        return;
-      }
       setAgentsStatus("loading");
       try {
+        // 存量订单可能没有门店（023 之前签单）：此时不按门店过滤，否则名册为空会卡死业务确认。
+        // 后端对无门店订单只校验经纪人启用，不校验门店归属。
         const data = await fetchAgents({ store_id: storeId, status: "active", page_size: 100 });
         if (!active) return;
         setAgents(data.items.map(toAgentOption));
         setAgentsStatus("ready");
+        setAgentError("");
       } catch {
         if (!active) return;
         setAgents([]);
@@ -152,11 +150,13 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
   const agentLabel = agentName || "待补充";
   const canEditAgent = status === "pending" && canConfirm;
   const showAgentEditor = canEditAgent && agentsStatus === "ready" && agents.length > 0;
+  // 存量订单可能没有门店，此时名册不按门店过滤，提示文案也不再声称是“该门店”。
+  const rosterEmptyLabel = order.storeId ? "该门店暂无启用经纪人" : "暂无可选经纪人";
   const agentPlaceholder =
     agentsStatus === "loading"
       ? "正在加载经纪人…"
       : agents.length === 0
-        ? "该门店暂无启用经纪人"
+        ? rosterEmptyLabel
         : "请选择对接经纪人";
   const difference = order.amount - approved;
   const differenceLabel = difference === 0 ? "0" : difference > 0 ? `-${formatWan(difference)}` : `+${formatWan(-difference)}`;
@@ -177,7 +177,7 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
           : agentsStatus === "error"
             ? "经纪人名册加载失败，请刷新后重试"
             : agents.length === 0
-              ? "该门店暂无启用经纪人，请先在经纪人名册添加"
+              ? `${rosterEmptyLabel}，请先在「经纪人名册」添加`
               : "请选择对接经纪人",
       );
       window.setTimeout(() => document.getElementById("business-confirm-agent")?.focus(), 0);
@@ -395,19 +395,27 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                               : status === "rejected"
                                 ? "撤销驳回后可补充"
                                 : agents.length === 0
-                                  ? "该门店暂无启用经纪人"
+                                  ? rosterEmptyLabel
                                   : "业务确认必填")}
                     </p>
                   </div>
                 )}
+                {/* 选择器收起（无门店/无名册/名册加载失败）时，openConfirm 的拦截原因必须在这里可见。 */}
+                {agentError && !showAgentEditor ? (
+                  <p className="mt-1 text-[10px] text-destructive" role="alert">
+                    {agentError}
+                  </p>
+                ) : null}
                 {staleAgent ? (
                   <p className="mt-1 text-[10px] text-destructive">原对接经纪人已停用或不在本门店，请重新选择。</p>
                 ) : null}
-                {agentsStatus === "error" ? (
+                {agentsStatus === "error" && !agentError ? (
                   <p className="mt-1 text-[10px] text-destructive">经纪人名册加载失败，请刷新页面重试。</p>
                 ) : null}
-                {agentsStatus === "ready" && agents.length === 0 ? (
-                  <p className="mt-1 text-[10px] text-muted-foreground">该门店暂无启用经纪人，请先在「经纪人名册」添加。</p>
+                {agentsStatus === "ready" && agents.length === 0 && !agentError ? (
+                  <p className="mt-1 text-[10px] text-muted-foreground">
+                    {rosterEmptyLabel}，请先在「经纪人名册」添加。
+                  </p>
                 ) : null}
               </div>
               <SalesPolicySummary className="mt-3" detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
@@ -540,14 +548,14 @@ export function SalesReviewScreen({ orderKey }: { orderKey: string }) {
                     { label: "审批通过日期", value: order.approval.date },
                     { label: "再次确认银行", value: order.approval.bank || "—" },
                     {
-                      label: "审批商贷",
+                      label: "实际审批商贷",
                       value:
                         approvalSplit.commercial === undefined
                           ? "—"
                           : `${formatWan(approvalSplit.commercial)} 万`,
                     },
                     {
-                      label: "审批公积金",
+                      label: "实际审批公积金",
                       value:
                         approvalSplit.fund === undefined
                           ? "—"
