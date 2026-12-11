@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>更新贷款审批</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.strip{background:#fff;border:1px solid #e3e0dd;border-radius:13px;padding:9px 13px;box-shadow:0 1px 2px rgba(66,61,56,.04)}
+.sttop{display:flex;align-items:center;gap:7px}
+.no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.stname{font-size:12px;font-weight:650}
+.stmeta{margin-top:4px;font-size:10px;color:#797067;display:flex;gap:7px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stmeta b{color:#423d38;font-weight:600}
+.pill{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.blue{background:#eaf1ff;color:#1447e6;margin-left:auto}
+.pill.grey{background:#f3f1ee;color:#5f5851}
+.note{display:flex;gap:7px;padding:9px 11px;border-radius:11px;font-size:9.5px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.note.blue{background:#f0f5ff;border:1px solid #c9d8fb;color:#17408f}
+.note.amber{background:#fff8e6;border:1px solid #f0d59a;color:#7a5000}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:10px 13px 7px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:13px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:9.5px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 13px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row .k{width:90px;flex:none;font-size:11px;color:#797067;display:flex;align-items:center;gap:2px}
+.row .k em{font-style:normal;color:#cc0000}
+.row .v{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .v small{font-size:9px;font-weight:400;color:#797067}
+.row .ic{width:13px;height:13px;color:#8d847a;flex:none}
+.row.sum{background:#fffafa}
+.row.sum .v{color:#990000;font-size:15px}
+.row .chev{color:#a49b93;flex:none}
+.pad{border-top:1px solid #f2eee9;padding:9px 13px 11px;display:flex;flex-direction:column;gap:8px}
+.label{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label em{font-style:normal;color:#cc0000}
+.chips{display:flex;gap:6px}
+.chip{height:31px;padding:0 10px;border:1px solid #e0dad3;border-radius:999px;background:#fff;font-size:10.5px;color:#5f5851;display:inline-flex;align-items:center;position:relative}
+.chip:after{content:"";position:absolute;inset:-6px -2px}
+.chip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
+.textarea{width:100%;min-height:56px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:8px 10px;font-size:11.5px;color:#423d38;line-height:1.55;resize:none}
+.textarea::placeholder{color:#8d847a}
+.hint{font-size:9px;color:#797067;line-height:1.4}
+.bar{flex:none;display:flex;align-items:center;gap:9px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.bar .meta{font-size:9.5px;color:#797067;line-height:1.45;flex:none}
+.bar .meta b{display:block;font-size:11px;color:#423d38;font-weight:600}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.btn-ghost{background:#fff;border-color:#ddd7cf;color:#423d38;padding:0 16px;font-size:12.5px;flex:none}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="OpsHome.dc.html" aria-label="返回跟单人工作台">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>更新审批</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <section class="strip">
+      <div class="sttop"><span class="no">JK202612011</span><span class="stname">郑**</span><span class="pill blue">待更新审批</span></div>
+      <div class="stmeta"><span>签单 12-07</span><span>组合贷</span><span>申请 <b>240 万</b></span><span>业务确认 未发起</span></div>
+    </section>
+
+    <div class="note blue">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+      <span>提交后订单进入「贷款合同审批通过」，销售端生成待业务确认；未确认不阻塞放款，但阻塞归档与结算。</span>
+    </div>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>审批结果</b><span class="aside">核心字段必填</span></div>
+      <div class="rows">
+        <button class="row" type="button">
+          <span class="k">审批通过日期<em>*</em></span>
+          <span class="v">2026-12-10</span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"></rect><path d="M8 3.5v4M16 3.5v4M4 10h16"></path></svg>
+        </button>
+        <button class="row" type="button">
+          <span class="k">再次确认银行<em>*</em></span>
+          <span class="v">中信银行上海徐汇支行</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+        <div class="row">
+          <span class="k">审批商贷<em>*</em></span>
+          <span class="v">175 万 <small>申请 180 万</small></span>
+        </div>
+        <div class="row">
+          <span class="k">审批公积金<em>*</em></span>
+          <span class="v">60 万 <small>申请 60 万</small></span>
+        </div>
+        <div class="row sum">
+          <span class="k">审批总额</span>
+          <span class="v">235 万 <small>申请 240 万</small></span>
+        </div>
+      </div>
+      <div class="pad">
+        <div class="label">放款条件<em>*</em></div>
+        <div class="chips" role="group" aria-label="放款条件">
+          <button type="button" class="chip on">收件收据放款</button>
+          <button type="button" class="chip">新产证放款</button>
+        </div>
+        <label class="label" for="remark">备注<span style="font-weight:400;color:#797067">（选填）</span></label>
+        <textarea class="textarea" id="remark" aria-label="审批备注" placeholder="审批说明、补件要求或未通过原因"></textarea>
+      </div>
+    </section>
+
+    <div class="note amber">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 15h-17z"></path><path d="M12 9v4"></path><path d="M12 16h.01"></path></svg>
+      <span>审批未通过：订单不取消、不重新生成编号；更新审批金额（可为 0）与备注后再次提交，成本金额保留。</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="meta"><b>提交后进入业务确认</b>金额与放款条件以本次为准</div>
+    <a class="btn btn-ghost" href="OpsHome.dc.html">取消</a>
+    <button class="btn btn-primary" type="button">提交审批结果</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

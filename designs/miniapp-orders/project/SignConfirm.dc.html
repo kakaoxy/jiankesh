@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>签单确认 · 政策与编号</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:11px 16px 12px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.ctx{background:#fff;border:1px solid #e3e0dd;border-radius:13px;padding:8px 12px 9px;box-shadow:0 1px 2px rgba(66,61,56,.04)}
+.ctxtop{display:flex;align-items:center;gap:7px}
+.ctxtop b{font-size:14px;font-weight:650}
+.pill{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.amber{background:#fff8e6;color:#8a5a00}
+.no{margin-left:auto;height:26px;padding:0 8px;border:1px solid #e3e0dd;border-radius:8px;background:#fbf9f7;color:#5f5851;font-size:9px;display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;position:relative}
+.no:after{content:"";position:absolute;inset:-6px 0}
+.no .ic{width:11px;height:11px}
+.ctxline{margin-top:2px;font-size:10px;color:#797067;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctxline b{color:#423d38;font-weight:600}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:9px 13px 6px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:12.5px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:9.5px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:9px;min-height:36px;padding:0 13px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row .k{width:70px;flex:none;font-size:11px;color:#797067;display:flex;align-items:center;gap:3px}
+.row .k em{font-style:normal;color:#cc0000}
+.row .v{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v small{font-size:9px;font-weight:400;color:#797067}
+.row .v.mut{color:#797067;font-weight:400}
+.row .chev{color:#a49b93;flex:none}
+.row .ic{width:13px;height:13px;color:#8d847a}
+.pad{border-top:1px solid #f2eee9;padding:8px 13px 10px;display:flex;flex-direction:column;gap:6px}
+.pick{display:flex;align-items:center;gap:7px}
+.pk{width:70px;flex:none;font-size:11px;color:#797067;display:flex;align-items:center;gap:2px}
+.pk em{font-style:normal;color:#cc0000}
+.chips{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chip{height:29px;padding:0 8px;border:1px solid #e0dad3;border-radius:999px;background:#fff;font-size:10px;color:#5f5851;display:inline-flex;align-items:center;position:relative;white-space:nowrap}
+.chip:after{content:"";position:absolute;inset:-7px -2px}
+.chip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
+.hint{font-size:9px;color:#797067;line-height:1.4}
+.seg{display:flex;gap:2px;padding:2px;background:#f3f1ee;border:1px solid #ece7e1;border-radius:9px;flex:1}
+.seg button{flex:1;height:28px;border:0;border-radius:6px;background:transparent;font-size:10.5px;color:#797067;padding:0 3px;white-space:nowrap;position:relative}
+.seg button:after{content:"";position:absolute;inset:-7px -2px}
+.seg button.on{background:#fff;color:#990000;font-weight:650;box-shadow:0 0 0 1px #f5b5b5}
+.prow{display:flex;align-items:center;gap:8px}
+.prow .pk{width:70px}
+.ptotal{display:flex;align-items:center;gap:8px;background:#fff1f1;border:1px solid #f5b5b5;border-radius:9px;padding:7px 10px;margin-top:2px}
+.ptotal span{font-size:10px;color:#990000}
+.ptotal b{margin-left:auto;font-size:15px;font-weight:650;color:#990000;font-variant-numeric:tabular-nums}
+.ptotal small{font-size:8.5px;color:#990000;opacity:.8}
+.cost{display:flex;align-items:center;gap:10px;padding:10px 13px 11px}
+.cost .ct{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cost .ct b{font-size:12px;font-weight:650}
+.cost .ct span{font-size:9px;color:#797067;line-height:1.4}
+.cost .seg{width:96px;flex:none;margin-left:auto}
+.bar{flex:none;display:flex;align-items:center;gap:9px;padding:9px 16px 17px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.bar .meta{font-size:9px;color:#797067;line-height:1.45;flex:none;max-width:132px}
+.bar .meta b{display:block;font-size:10.5px;color:#423d38;font-weight:600;margin-bottom:1px}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chev .ic{width:13px;height:13px;stroke-width:1.8;color:#a49b93}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="OpsHome.dc.html" aria-label="返回跟单人工作台">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>签单确认</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <section class="ctx">
+      <div class="ctxtop">
+        <b>陈**</b><span class="pill amber">待签单</span>
+        <button class="no" type="button" aria-label="修改订单编号">JK202612012
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg>
+        </button>
+      </div>
+      <div class="ctxline">组合贷 · 商贷 <b>320 万</b> / 公积金 <b>80 万</b> · 预约 12-12 14:30</div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>签单信息</b><span class="aside">可修正报单内容</span></div>
+      <div class="rows">
+        <button class="row" type="button">
+          <span class="k">签单日期<em>*</em></span>
+          <span class="v">2026-12-10 <small>周四</small></span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"></rect><path d="M8 3.5v4M16 3.5v4M4 10h16"></path></svg>
+        </button>
+        <div class="row">
+          <span class="k">签单地址<em>*</em></span>
+          <span class="v">漕溪北路 88 号 21 楼</span>
+        </div>
+        <button class="row" type="button">
+          <span class="k">签单门店<em>*</em></span>
+          <span class="v">安心地产 · 徐汇店</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+        <button class="row" type="button">
+          <span class="k">经纪人</span>
+          <span class="v">王琳 <small>选填</small></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>签单机构与监管</b><span class="aside">换行将重算政策</span></div>
+      <div class="rows">
+        <button class="row" type="button">
+          <span class="k">签单机构<em>*</em></span>
+          <span class="v">中信银行上海徐汇支行</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+        <button class="row" type="button">
+          <span class="k">信贷员<em>*</em></span>
+          <span class="v">周敏 <small>138 0000 2210</small></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+      </div>
+      <div class="pad">
+        <div class="pick">
+          <span class="pk">监管情况<em>*</em></span>
+          <div class="chips" role="group" aria-label="监管情况">
+            <button type="button" class="chip">不监管</button>
+            <button type="button" class="chip">纯监管</button>
+            <button type="button" class="chip on">带押过户</button>
+          </div>
+        </div>
+        <span class="hint">监管机构 · 置业担保；签单确认不可选“暂不确定”。</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">3</span><b>销售政策</b><span class="aside">按商贷金额计算</span></div>
+      <div class="pad">
+        <div class="prow">
+          <span class="pk">政策类型<em>*</em></span>
+          <div class="seg" role="group" aria-label="政策类型">
+            <button type="button" class="on">对公</button>
+            <button type="button">对私</button>
+          </div>
+        </div>
+        <div class="pick">
+          <span class="pk">可选加项</span>
+          <div class="chips" role="group" aria-label="可选加项">
+            <button type="button" class="chip">对公补贴 +1.0‰</button>
+            <button type="button" class="chip on">阶段 ¥2,000</button>
+            <button type="button" class="chip">特别政策</button>
+          </div>
+        </div>
+        <div class="ptotal"><span>销售政策合计</span><small>政策版本 v3</small><b>¥6,800</b></div>
+        <span class="hint">基础费率 1.5‰；按签单机构、签单日期与商贷金额匹配，金额不可手工修改。</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cost">
+        <div class="ct"><b>本单是否有支出</b><span>带押过户费、代办费等，选“是”后填金额与备注</span></div>
+        <div class="seg" role="group" aria-label="是否有支出">
+          <button type="button" class="on">否</button>
+          <button type="button">是</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bar">
+    <div class="meta"><b>提交后生成订单编号</b>锁定政策快照与财务订单</div>
+    <button class="btn btn-primary" type="button">提交并生成编号</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

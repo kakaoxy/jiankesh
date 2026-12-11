@@ -1,0 +1,178 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-10T06:20:00Z"
+  },
+  "title": "按揭小程序 · 报单与跟单",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "sales",
+      "name": "报单人"
+    },
+    {
+      "id": "ops",
+      "name": "跟单人"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "sales",
+      "title": "报单人工作台 · 今日待办",
+      "is_interactive": true
+    },
+    "NewOrder.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 1160,
+      "page": "sales",
+      "title": "报单 · 签单信息",
+      "is_interactive": true
+    },
+    "NewOrderDetail.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 900,
+      "page": "sales",
+      "title": "订单详情 · 补充选填",
+      "is_interactive": true
+    },
+    "BusinessConfirm.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "sales",
+      "title": "订单确认 · 业务确认",
+      "is_interactive": true
+    },
+    "TransferMaterials.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "sales",
+      "title": "更新过户材料 · 三组独立保存",
+      "is_interactive": true
+    },
+    "OpsHome.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "ops",
+      "title": "跟单人工作台 · 待办队列",
+      "is_interactive": true
+    },
+    "Dispatch.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "ops",
+      "title": "派单 · 分配机构与信贷员",
+      "is_interactive": true
+    },
+    "SignConfirm.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "ops",
+      "title": "签单确认 · 政策与编号",
+      "is_interactive": true
+    },
+    "Approval.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "ops",
+      "title": "更新贷款审批 · 触发业务确认",
+      "is_interactive": true
+    },
+    "Disbursement.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "ops",
+      "title": "更新放款 · 金额核对",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "NewOrder.dc.html",
+    "NewOrderDetail.dc.html",
+    "BusinessConfirm.dc.html",
+    "TransferMaterials.dc.html",
+    "OpsHome.dc.html",
+    "Dispatch.dc.html",
+    "SignConfirm.dc.html",
+    "Approval.dc.html",
+    "Disbursement.dc.html"
+  ],
+  "notes": {
+    "sales-title": {
+      "page": "sales",
+      "kind": "title1",
+      "x": 0,
+      "y": -330,
+      "maxW": 2270,
+      "text": "01 · 报单人 · 报单 → 订单详情 → 订单确认 → 更新过户材料"
+    },
+    "sales-hint": {
+      "page": "sales",
+      "size": "s",
+      "x": 0,
+      "y": -205,
+      "w": 620,
+      "text": "可点击：右上角角色标签（同一登录人具备跟单权限时可切换到跟单人工作台）、报单（签单信息 / 贷款信息 / 销售人 / 两个选填折叠组）、订单详情（补充选填 / 去业务确认）、业务确认与过户材料入口。选填组默认折叠，点开在当前页展开，不跳页；给商户政策在订单详情补充。"
+    },
+    "sales-boundary": {
+      "page": "sales",
+      "size": "s",
+      "x": 660,
+      "y": -205,
+      "w": 700,
+      "fill": "orange",
+      "text": "待确认：G2 现约定跟单操作只在 PC 端；本画布按“同一小程序按角色显示工作台”呈现。更新过户材料在 026 口径下属于 order.case.update（跟单），若开放给报单人，需新增权限与本人订单归属校验。"
+    },
+    "ops-title": {
+      "page": "ops",
+      "kind": "title1",
+      "x": 0,
+      "y": -330,
+      "maxW": 2350,
+      "text": "02 · 跟单人 · 派单 → 签单 → 更新贷款审批 → 更新放款"
+    },
+    "ops-hint": {
+      "page": "ops",
+      "size": "s",
+      "x": 0,
+      "y": -205,
+      "w": 620,
+      "text": "可点击：右上角角色标签（具备报单人权限时可切回报单人工作台）、待办卡片、派单与签单表单、审批与放款登记、放款页的过户资料入口。派单不填销售政策；签单确认生成编号并按签单日期锁定政策；放款金额默认等于审批金额，勾选金额一致才能提交。"
+    },
+    "ops-boundary": {
+      "page": "ops",
+      "size": "s",
+      "x": 660,
+      "y": -205,
+      "w": 700,
+      "fill": "orange",
+      "text": "待确认：派单、签单、审批、放款若上小程序，需按角色收紧数据范围（跟单人可见全部订单），并补弱网重试与提交幂等；PC 端保留为兜底与批量作业入口。"
+    }
+  },
+  "designSystems": []
+}

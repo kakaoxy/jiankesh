@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>更新放款 · 金额核对</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.strip{background:#fff;border:1px solid #e3e0dd;border-radius:13px;padding:8px 13px 9px;box-shadow:0 1px 2px rgba(66,61,56,.04)}
+.sttop{display:flex;align-items:center;gap:7px}
+.no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.stname{font-size:12px;font-weight:650}
+.pill{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.green{background:#e7f8ec;color:#016630;margin-left:auto}
+.stmeta{margin-top:3px;font-size:9.5px;color:#797067;display:flex;gap:7px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stmeta b{color:#423d38;font-weight:600}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:9px 13px 6px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:12.5px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:9.5px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:9px;min-height:38px;padding:0 13px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row .k{width:92px;flex:none;font-size:11px;color:#797067;display:flex;align-items:center;gap:2px}
+.row .k em{font-style:normal;color:#cc0000}
+.row .v{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .v small{font-size:9px;font-weight:400;color:#797067}
+.row .v.lock{color:#5f5851}
+.row .ic{width:13px;height:13px;color:#8d847a;flex:none}
+.row.sum{background:#fffafa}
+.row.sum .v{color:#990000;font-size:14.5px}
+.row .chev{color:#a49b93;flex:none}
+.pad{border-top:1px solid #f2eee9;padding:9px 13px 11px;display:flex;flex-direction:column;gap:8px}
+.check{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #f5b5b5;background:#fffafa;border-radius:9px;font-size:10.5px;color:#990000;font-weight:600;line-height:1.4}
+.check input{width:18px;height:18px;accent-color:#cc0000;flex:none;margin:0}
+.check span{margin-left:auto;font-size:8.5px;font-weight:400;color:#990000;background:#fff1f1;border-radius:999px;padding:2px 6px;flex:none}
+.label{font-size:10px;color:#5f5851;font-weight:550}
+.textarea{width:100%;min-height:50px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:8px 10px;font-size:11.5px;color:#423d38;line-height:1.5;resize:none}
+.textarea::placeholder{color:#8d847a}
+.mat{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:7px 12px;background:#fff;border:1px solid #e3e0dd;border-radius:12px;box-shadow:0 1px 2px rgba(66,61,56,.04);text-align:left}
+.mat .mico{width:28px;height:28px;border-radius:8px;background:#fff1f1;color:#990000;display:grid;place-items:center;flex:none}
+.mat .mtxt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mat .mtxt b{font-size:11px;font-weight:600}
+.mat .mtxt span{font-size:8.5px;color:#797067}
+.mat .go{margin-left:auto;font-size:10px;color:#990000;font-weight:650;display:inline-flex;align-items:center;gap:2px;flex:none}
+.note{display:flex;gap:7px;padding:8px 10px;border-radius:10px;background:#fbf9f7;border:1px solid #efeae4;color:#5f5851;font-size:9.5px;line-height:1.5}
+.note svg{flex:none;margin-top:1px;color:#990000}
+.bar{flex:none;display:flex;align-items:center;gap:9px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.bar .meta{font-size:9.5px;color:#797067;line-height:1.45;flex:none}
+.bar .meta b{display:block;font-size:11px;color:#423d38;font-weight:600}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.go .ic{width:12px;height:12px;stroke-width:2}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="OpsHome.dc.html" aria-label="返回跟单人工作台">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>登记放款</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <section class="strip">
+      <div class="sttop"><span class="no">JK202612009</span><span class="stname">赵**</span><span class="pill green">业务确认已通过</span></div>
+      <div class="stmeta"><span>审批 12-08</span><span>组合贷</span><span>放款条件 <b>收件收据</b></span></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>审批金额</b><span class="aside">只读 · 放款以此为准</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">审批商贷</span><span class="v">315 万</span></div>
+        <div class="row"><span class="k">审批公积金</span><span class="v">80 万</span></div>
+        <div class="row sum"><span class="k">审批总额</span><span class="v">395 万</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>放款登记</b><span class="aside">金额默认带出</span></div>
+      <div class="rows">
+        <button class="row" type="button">
+          <span class="k">放款日期<em>*</em></span>
+          <span class="v">2026-12-10 <small>今天</small></span>
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"></rect><path d="M8 3.5v4M16 3.5v4M4 10h16"></path></svg>
+        </button>
+        <div class="row">
+          <span class="k">放款商贷<em>*</em></span>
+          <span class="v lock">315 万
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg>
+          </span>
+        </div>
+        <div class="row">
+          <span class="k">放款公积金<em>*</em></span>
+          <span class="v lock">80 万
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 018 0v3"></path></svg>
+          </span>
+        </div>
+        <div class="row sum">
+          <span class="k">放款总额</span>
+          <span class="v">395 万 <small>自动汇总</small></span>
+        </div>
+      </div>
+      <div class="pad">
+        <label class="check">
+          <input type="checkbox" checked>
+          放款金额与批复金额一致
+          <span>必选</span>
+        </label>
+        <label class="label" for="remark">备注<span style="font-weight:400;color:#797067">（选填）</span></label>
+        <textarea class="textarea" id="remark" aria-label="放款备注" placeholder="放款说明或异常情况"></textarea>
+      </div>
+    </section>
+
+    <a class="mat" href="TransferMaterials.dc.html">
+      <span class="mico" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 016.5 5H10l2 2h5.5A2.5 2.5 0 0120 9.5v7A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"></path></svg></span>
+      <span class="mtxt"><b>过户资料维护</b><span>已维护 1/3 组 · 三组均选填，放款后仍可补</span></span>
+      <span class="go">去维护<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
+    </a>
+
+    <div class="note">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+      <span>登记后同步销售、生成应收并触发返佣应付；金额不一致直接阻断，需先更正审批金额。</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="meta"><b>提交后同步销售</b>放款金额不可改</div>
+    <button class="btn btn-primary" type="button">提交放款</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

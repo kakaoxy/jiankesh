@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单确认 · 业务确认</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.idcard{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);padding:10px 13px}
+.idtop{display:flex;align-items:center;gap:7px}
+.no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.pill{height:21px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.blue{background:#eaf1ff;color:#1447e6;margin-left:auto}
+.idname{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:14px;font-weight:650;line-height:1.3}
+.idname span{font-size:10.5px;color:#797067;font-weight:400}
+.idmeta{margin-top:2px;font-size:10px;color:#797067}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:10px 13px 8px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:13px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:10px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:10px;min-height:39px;padding:0 13px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row .k{width:92px;flex:none;font-size:11.5px;color:#797067;display:flex;align-items:center;gap:3px}
+.row .k em{font-style:normal;color:#cc0000}
+.row .v{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .v small{font-size:9.5px;font-weight:400;color:#797067}
+.row.sum{background:#fffafa}
+.row.sum .v{color:#990000;font-size:15px}
+.row .chev{color:#a49b93;flex:none}
+.pad{padding:0 13px 11px;display:flex;flex-direction:column;gap:5px}
+.hint{font-size:9.5px;color:#797067;line-height:1.45}
+.pol{padding:0 13px 10px;display:flex;flex-direction:column;gap:5px}
+.pl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#5f5851}
+.pl span{color:#797067}
+.pl b{font-weight:600;font-variant-numeric:tabular-nums}
+.pl.total{margin-top:2px;padding-top:6px;border-top:1px solid #f2eee9;font-size:11.5px}
+.pl.total b{color:#990000;font-size:15px}
+.note{display:flex;gap:7px;padding:9px 11px;border-radius:11px;background:#fff1f1;border:1px solid #f5b5b5;color:#990000;font-size:9.5px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.bar{flex:none;display:flex;align-items:center;gap:9px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.btn-ghost{background:#fff;border-color:#ddd7cf;color:#423d38;padding:0 18px;flex:none}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chev .ic{width:14px;height:14px;stroke-width:1.8;color:#a49b93}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="Main.dc.html" aria-label="返回工作台">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>订单确认</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <section class="idcard">
+      <div class="idtop"><span class="no">JK202612008</span><span class="pill blue">审批通过</span></div>
+      <div class="idname">吴**<span>中信银行 · 组合贷</span></div>
+      <div class="idmeta">审批通过 2026-12-08 · 对接门店 安心地产 · 徐汇店</div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>审批结果</b><span class="aside">只读 · 来自跟单登记</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">实际审批商贷</span><span class="v">315 万</span></div>
+        <div class="row"><span class="k">实际审批公积金</span><span class="v">80 万</span></div>
+        <div class="row sum"><span class="k">审批总额</span><span class="v">395 万</span></div>
+        <div class="row"><span class="k">放款条件</span><span class="v">收件收据放款</span></div>
+        <div class="row"><span class="k">申请金额</span><span class="v">400 万 <small>报单</small></span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>成本与经纪人</b><span class="aside">需你确认</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">成本金额</span><span class="v">¥12,000 <small>签单确认</small></span></div>
+        <button class="row" type="button">
+          <span class="k">对接经纪人<em>*</em></span>
+          <span class="v">王琳</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+      </div>
+      <div class="pad">
+        <span class="hint">签单确认未填时由你补充；可更换本门店启用经纪人，确认后锁定。</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">3</span><b>销售政策</b><span class="aside">只读 · 仅供参考</span></div>
+      <div class="pol">
+        <div class="pl"><span>政策类型</span><b>对公 · 费率 1.5‰</b></div>
+        <div class="pl"><span>对公补贴</span><b>未提供</b></div>
+        <div class="pl"><span>阶段 / 特别政策</span><b>未勾选</b></div>
+        <div class="pl total"><span>销售政策合计</span><b>¥4,800</b></div>
+      </div>
+      <div class="pad">
+        <span class="hint">按签单确认的商贷金额计算并锁定，不随审批金额重算，不计入本次确认范围。</span>
+      </div>
+    </section>
+
+    <div class="note">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.6-3.3 8-8 9-4.7-1-8-4.4-8-9V7z"></path><path d="M12 8v5"></path><path d="M12 16h.01"></path></svg>
+      <span>确认后审批金额、放款条件、成本与经纪人均锁定。如有异议请驳回并说明原因；未确认不阻塞放款，但阻塞归档与结算。</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="btn btn-ghost" type="button">驳回</button>
+    <button class="btn btn-primary" type="button">确认无误</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

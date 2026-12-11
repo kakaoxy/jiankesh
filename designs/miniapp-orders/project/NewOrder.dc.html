@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>报单 · 签单信息</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.screen{width:390px;height:1160px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.tip{display:flex;gap:7px;padding:9px 11px;border-radius:11px;background:#fff1f1;border:1px solid #f5b5b5;color:#990000;font-size:9.5px;line-height:1.5}
+.tip .ic{width:14px;height:14px;margin-top:1px}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:10px 13px 8px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:13px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:10px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 13px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row .k{width:74px;flex:none;font-size:11.5px;color:#797067;display:flex;align-items:center;gap:3px}
+.row .k em{font-style:normal;color:#cc0000}
+.row .v{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:550;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:#a49b93;flex:none}
+.pad{border-top:1px solid #f2eee9;padding:10px 13px 12px;display:flex;flex-direction:column;gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid #d9d3cc;border-radius:9px;background:#fff;height:54px;padding:7px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:left;width:100%}
+.tk{font-size:9.5px;color:#797067;display:flex;align-items:center;gap:2px}
+.tk em{font-style:normal;color:#cc0000}
+.tv{font-size:13px;font-weight:600;display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.tv small{font-size:9.5px;color:#797067;font-weight:400}
+.cb{padding:2px 13px 12px;display:flex;flex-direction:column;gap:9px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.label{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label em{font-style:normal;color:#cc0000}
+.label .soft{font-size:9px;color:#797067;font-weight:400;margin-left:3px}
+.money{display:flex;align-items:center;height:38px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 9px;gap:3px}
+.money span{font-size:10px;color:#797067;flex:none}
+.money input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:12.5px;font-weight:600;color:#423d38;font-variant-numeric:tabular-nums;padding:0 2px}
+.money small{font-size:8.5px;color:#797067;flex:none}
+.input{width:100%;height:38px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 10px;font-size:12.5px;color:#423d38}
+.tag{height:18px;padding:0 6px;border-radius:999px;background:#fff1f1;border:1px solid #f5b5b5;color:#990000;font-size:9px;display:inline-flex;align-items:center;font-weight:600}
+.bankline{display:flex;align-items:center;gap:8px;width:100%;height:42px;margin-top:2px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;padding:0}
+.bankline .pk{font-size:10.5px;color:#5f5851;font-weight:550;flex:none}
+.bankline .pv{margin-left:auto;font-size:12.5px;font-weight:600;color:#423d38}
+.seg{display:flex;gap:2px;padding:3px;background:#f3f1ee;border:1px solid #ece7e1;border-radius:10px}
+.seg button{flex:1;height:32px;border:0;border-radius:7px;background:transparent;font-size:11.5px;color:#797067;padding:0 4px;white-space:nowrap;position:relative}
+.seg button:after{content:"";position:absolute;inset:-6px -2px}
+.seg button.on{background:#fff;color:#990000;font-weight:650;box-shadow:0 0 0 1px #f5b5b5}
+.total{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fbf9f7;border:1px solid #efeae4;border-radius:10px;padding:8px 11px}
+.total span{display:block;font-size:10px;color:#797067}
+.total small{display:block;font-size:9px;color:#797067;margin-top:1px}
+.total b{font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;color:#990000;white-space:nowrap}
+.hint{font-size:9.5px;color:#797067;line-height:1.45}
+.acc{border-top:1px solid #f2eee9}
+.acc:first-child{border-top:0}
+.acc summary{display:flex;align-items:center;gap:9px;min-height:58px;padding:8px 13px;cursor:pointer;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:focus-visible{outline:2px solid #a30000;outline-offset:-2px}
+.acc .chev .ic{transition:transform .18s}
+.acc[open] .chev .ic{transform:rotate(90deg)}
+.accbody{border-top:1px solid #f2eee9;padding:10px 13px 12px;display:flex;flex-direction:column;gap:9px}
+.pick{display:flex;align-items:center;gap:8px;min-height:36px}
+.pick .pk{width:68px;flex:none;font-size:10.5px;color:#797067}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.chip{height:30px;padding:0 9px;border:1px solid #e0dad3;border-radius:999px;background:#fff;font-size:10.5px;color:#5f5851;display:inline-flex;align-items:center;position:relative;white-space:nowrap}
+.chip:after{content:"";position:absolute;inset:-7px -2px}
+.chip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
+.pickcol{display:flex;flex-direction:column;gap:6px}
+.pickcol .pk{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:3px}
+.pickcol .pk span{font-size:9px;color:#797067;font-weight:400;margin-left:2px}
+.pickcol .chips{margin-left:0;justify-content:flex-start}
+.subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:650;color:#423d38;margin-top:2px}
+.subhead span{font-size:9px;color:#797067;font-weight:400}
+.ups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.up{min-height:64px;border:1px dashed #d5cec6;border-radius:11px;background:#fdfcfb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;font-size:9.5px;color:#797067;padding:5px}
+.up .plus{width:20px;height:20px;border-radius:50%;background:#f3f1ee;display:grid;place-items:center;color:#5f5851;margin-bottom:1px}
+.up .un{font-size:10px;color:#423d38;font-weight:550}
+.up .fn{font-size:8px;color:#797067}
+.up.has{border-style:solid;border-color:#e3e0dd;background:#fff}
+.up.has .ok{width:20px;height:20px;border-radius:50%;background:#e7f8ec;color:#016630;display:grid;place-items:center;margin-bottom:1px}
+.up.has .fn{color:#016630}
+.up .ic{width:12px;height:12px;stroke-width:2}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.sh h2{margin:0;font-size:14px;font-weight:650}
+.sh span{font-size:10px;color:#797067}
+.opts{display:flex;flex-direction:column}
+.opt{display:flex;align-items:center;gap:9px;min-height:58px;padding:8px 13px;border-top:1px solid #f2eee9;color:#423d38;text-align:left;width:100%}
+.opt:first-child{border-top:0}
+.oi{width:30px;height:30px;border-radius:9px;background:#fff1f1;color:#990000;display:grid;place-items:center;flex:none}
+.ot{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.ot b{font-size:12px;font-weight:600;line-height:1.3}
+.ot span{font-size:9px;color:#797067;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:#a49b93;flex:none}
+.note{display:flex;gap:7px;padding:9px 11px;border-radius:11px;background:#fbf9f7;border:1px solid #efeae4;color:#5f5851;font-size:9.5px;line-height:1.5}
+.note svg{flex:none;margin-top:1px;color:#990000}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.bar .meta{font-size:10px;color:#797067;line-height:1.45;flex:none}
+.bar .meta b{display:block;font-size:11.5px;color:#423d38;font-variant-numeric:tabular-nums;font-weight:600}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.oi .ic{width:16px;height:16px}
+.chev .ic{width:14px;height:14px;stroke-width:1.8;color:#a49b93}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="Main.dc.html" aria-label="返回工作台">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>新建报单</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <div class="tip">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+      <span>报单人 陈晓（本人） · 必填项已标 *，选填内容可折叠后补</span>
+    </div>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>签单信息</b><span class="aside">门店时间必填</span></div>
+      <div class="rows">
+        <button class="row" type="button">
+          <span class="k">签单门店<em>*</em></span>
+          <span class="v">安心地产 · 徐汇店</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+        <button class="row" type="button">
+          <span class="k">对接经纪人</span>
+          <span class="v">王琳</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+      </div>
+      <div class="pad">
+        <label class="field">
+          <span class="label">签单地址</span>
+          <input class="input" type="text" value="徐汇区漕溪北路 88 号 21 楼" aria-label="签单地址">
+          <span class="hint">派单时必填，可在此先填；选择门店后自动带出门店地址。</span>
+        </label>
+        <div class="two">
+          <button class="tile" type="button">
+            <span class="tk">签单日期<em>*</em></span>
+            <span class="tv">2026-12-12 <small>周五</small></span>
+          </button>
+          <button class="tile" type="button">
+            <span class="tk">签单时间<em>*</em></span>
+            <span class="tv">14:30</span>
+          </button>
+        </div>
+        <span class="hint">预约时间与门店用于跟单人派单；提交后仍可修改。</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>贷款信息</b><span class="aside">必填</span></div>
+      <div class="cb">
+        <div class="field">
+          <span class="label">贷款方式<em>*</em></span>
+          <div class="seg" role="group" aria-label="贷款方式">
+            <button type="button" class="on">组合贷</button>
+            <button type="button">商贷</button>
+            <button type="button">公积金</button>
+          </div>
+        </div>
+        <div class="two">
+          <label class="field">
+            <span class="label">商贷金额<em>*</em></span>
+            <span class="money"><input type="text" value="320" inputmode="decimal" aria-label="商贷金额"><small>万</small></span>
+          </label>
+          <label class="field">
+            <span class="label">公积金金额<em>*</em></span>
+            <span class="money"><input type="text" value="80" inputmode="decimal" aria-label="公积金金额"><small>万</small></span>
+          </label>
+        </div>
+        <div class="total">
+          <div><span>贷款总额 · 自动汇总</span><small>商贷 320 万 + 公积金 80 万</small></div>
+          <b>400 万</b>
+        </div>
+        <button class="bankline" type="button">
+          <span class="pk">意向银行</span>
+          <span class="pv">中信银行</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+        <p class="hint">组合贷两项均需大于 0；纯商贷 / 纯公积金另一项为 0，总额不单独录入。</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="rows">
+        <button class="row" type="button">
+          <span class="k">销售人</span>
+          <span class="v">陈晓 <span class="tag">本人</span></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <div class="sh"><h2>选填信息</h2><span>点击展开，可提交后补</span></div>
+
+    <section class="card">
+      <details class="acc">
+        <summary>
+          <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l8-5 8 5"></path><path d="M5 9v10h14V9"></path><path d="M9 19v-6h6v6"></path></svg></span>
+          <span class="ot"><b>按揭需求</b><span>合同价 / 套数 / 多孩 / 监管</span></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </summary>
+        <div class="accbody">
+          <label class="field">
+            <span class="label">合同价<span class="soft">选填</span></span>
+            <span class="money"><input type="text" value="450" inputmode="decimal" aria-label="合同价"><small>万</small></span>
+          </label>
+          <div class="pick">
+            <span class="pk">贷款套数</span>
+            <div class="chips" role="group" aria-label="贷款套数">
+              <button type="button" class="chip on">首套</button>
+              <button type="button" class="chip">二套</button>
+            </div>
+          </div>
+          <div class="pick">
+            <span class="pk">多孩家庭</span>
+            <div class="chips" role="group" aria-label="是否多孩家庭">
+              <button type="button" class="chip on">否</button>
+              <button type="button" class="chip">是</button>
+            </div>
+          </div>
+          <div class="pickcol">
+            <span class="pk">监管情况<span>签单确认必填</span></span>
+            <div class="chips" role="group" aria-label="监管情况">
+              <button type="button" class="chip on">暂不确定</button>
+              <button type="button" class="chip">不监管</button>
+              <button type="button" class="chip">纯监管</button>
+              <button type="button" class="chip">带押过户</button>
+            </div>
+          </div>
+          <p class="hint">选择“纯监管”或“带押过户”后，在签单确认补充监管机构（置业担保 / 同策 / 其他）。</p>
+        </div>
+      </details>
+
+      <details class="acc">
+        <summary>
+          <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6"></path></svg></span>
+          <span class="ot"><b>客户与资料</b><span>姓名 / 手机 / 证件 / 婚姻 / 工作 / 报单资料</span></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </summary>
+        <div class="accbody">
+          <div class="subhead">客户信息<span>选填</span></div>
+          <div class="two">
+            <label class="field">
+              <span class="label">主贷人姓名</span>
+              <input class="input" type="text" value="陈伟" aria-label="主贷人姓名">
+            </label>
+            <label class="field">
+              <span class="label">手机号码</span>
+              <input class="input" type="tel" value="138 0000 0000" aria-label="手机号码">
+            </label>
+          </div>
+          <label class="field">
+            <span class="label">证件号码</span>
+            <input class="input" type="text" value="310101********0018" aria-label="证件号码">
+            <span class="hint">居民身份证 15 / 18 位；已填写内容按权限脱敏显示。</span>
+          </label>
+          <div class="pick">
+            <span class="pk">婚姻</span>
+            <div class="chips" role="group" aria-label="婚姻">
+              <button type="button" class="chip">单身</button>
+              <button type="button" class="chip on">已婚</button>
+              <button type="button" class="chip">离异</button>
+            </div>
+          </div>
+          <div class="pick">
+            <span class="pk">工作情况</span>
+            <div class="chips" role="group" aria-label="工作情况">
+              <button type="button" class="chip on">上班族</button>
+              <button type="button" class="chip">企业主</button>
+              <button type="button" class="chip">灵活就业</button>
+              <button type="button" class="chip">其他</button>
+            </div>
+          </div>
+          <div class="subhead">报单资料<span>已传 2/6</span></div>
+          <div class="ups">
+            <button class="up has" type="button" aria-label="身份证，已上传">
+              <span class="ok" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4 4 9-9"></path></svg></span>
+              <span class="un">身份证</span>
+              <span class="fn">JPG · 已上传</span>
+            </button>
+            <button class="up has" type="button" aria-label="产证，已上传">
+              <span class="ok" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4 4 9-9"></path></svg></span>
+              <span class="un">产证</span>
+              <span class="fn">PDF · 已上传</span>
+            </button>
+            <button class="up" type="button" aria-label="上传产调">
+              <span class="plus" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></span>
+              <span class="un">产调</span>
+              <span class="fn">上传</span>
+            </button>
+            <button class="up" type="button" aria-label="上传征信">
+              <span class="plus" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></span>
+              <span class="un">征信</span>
+              <span class="fn">上传</span>
+            </button>
+            <button class="up" type="button" aria-label="上传交金信息">
+              <span class="plus" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></span>
+              <span class="un">交金信息</span>
+              <span class="fn">上传</span>
+            </button>
+            <button class="up" type="button" aria-label="上传其他资料">
+              <span class="plus" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></span>
+              <span class="un">其他</span>
+              <span class="fn">上传</span>
+            </button>
+          </div>
+          <p class="hint">支持 JPG / PNG / PDF，单份不超过 10MB；提交报单后自动上传，跟单可在派单页补充。</p>
+        </div>
+      </details>
+    </section>
+
+    <div class="note">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
+      <span>提交后生成预约单，不生成订单编号；给商户政策在报单提交后维护，选填项也可在订单详情继续补充。</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="meta"><b>必填项已置顶</b>预约单，不生成编号</div>
+    <a class="btn btn-primary" href="Main.dc.html">提交报单</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1160}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>报单人工作台</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em}
+.brand{width:44px;height:44px;display:grid;place-items:center}
+.brand img{width:27px;height:27px;border-radius:7px;display:block}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.hello{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 2px 0}
+.hello p{margin:0 0 2px;font-size:10.5px;color:#797067;letter-spacing:.02em}
+.hello h2{margin:0;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.role{position:relative;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px 0 9px;border-radius:999px;background:#fff1f1;border:1px solid #f5b5b5;color:#990000;font-size:10px;font-weight:650;flex:none;margin-top:3px;text-decoration:none}
+.role:after{content:"";position:absolute;inset:-10px -6px;border-radius:999px}
+.role i{width:4px;height:4px;border-radius:50%;background:#cc0000}
+.role .swap{width:11px;height:11px;stroke-width:1.9;opacity:.8;flex:none}
+.hero{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px 15px;color:#fff;background:linear-gradient(135deg,#cc0000 0%,#b30000 58%,#8f0000 100%);box-shadow:0 10px 22px rgba(204,0,0,.18)}
+.hero .glow{position:absolute;right:-46px;top:-76px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.13)}
+.hero .hl{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:rgba(255,255,255,.86)}
+.hero .hl b{font-weight:600;color:#fff}
+.hero .hrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}
+.hero .big{display:flex;align-items:baseline;gap:5px}
+.hero .big b{font-size:38px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums}
+.hero .big span{font-size:11px;color:rgba(255,255,255,.82)}
+.hero .hact{position:relative;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:11px;font-weight:600;flex:none}
+.hero .hact:after{content:"";position:absolute;inset:-5px 0}
+.kpis{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.2)}
+.kpi{display:flex;flex-direction:column;gap:1px;min-width:0;padding-left:11px;border-left:1px solid rgba(255,255,255,.16)}
+.kpi:first-child{padding-left:0;border-left:0}
+.kpi b{font-size:16px;font-weight:650;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b small{font-size:9px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+.kpi span{font-size:9px;color:rgba(255,255,255,.8);line-height:1.3;white-space:nowrap}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.sh h2{margin:0;font-size:14px;font-weight:650}
+.sh span{font-size:10px;color:#797067}
+.listhead{display:flex;flex-direction:column;gap:8px}
+.filters{display:flex;gap:18px;border-bottom:1px solid #e3e0dd;padding:0 4px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{height:44px;border:0;background:transparent;color:#797067;font-size:11.5px;font-family:inherit;position:relative;flex:none;padding:0 2px;white-space:nowrap}
+.filter:after{content:"";position:absolute;inset:-6px 0}
+.filter.on{color:#423d38;font-weight:650;box-shadow:inset 0 -2px 0 #cc0000}
+.taskchips{display:flex;gap:6px;padding:0 4px;overflow-x:auto;scrollbar-width:none}
+.taskchips::-webkit-scrollbar{display:none}
+.tchip{height:30px;padding:0 10px;border:1px solid #e3e0dd;border-radius:999px;background:#fff;color:#5f5851;font-size:10.5px;font-family:inherit;position:relative;flex:none;white-space:nowrap}
+.tchip:after{content:"";position:absolute;inset:-7px -2px}
+.tchip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{display:flex;align-items:center;gap:9px;padding:9px 11px;background:#fff;border:1px solid #e3e0dd;border-radius:13px;text-align:left;font-family:inherit;color:#423d38;min-height:54px}
+.q .qi{width:32px;height:32px;border-radius:9px;background:#fff1f1;color:#990000;display:grid;place-items:center;flex:none}
+.q .qt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.q .qt b{display:block;font-size:12.5px;font-weight:650;line-height:1.3;white-space:nowrap}
+.q .qt span{display:block;font-size:9.5px;color:#797067;line-height:1.3;white-space:nowrap}
+.oc{display:flex;flex-direction:column;gap:6px;padding:10px 13px 11px;background:#fff;border:1px solid #e3e0dd;border-radius:13px;color:#423d38;text-align:left;font-family:inherit;width:100%}
+.oc-top{display:flex;align-items:center;gap:7px}
+.oc-no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.oc-top .pill{margin-left:auto}
+.pill{height:21px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.blue{background:#eaf1ff;color:#1447e6}
+.pill.green{background:#e7f8ec;color:#016630}
+.oc-body{display:flex;align-items:center;gap:10px}
+.oc-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.oc-name{font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-store{font-size:10.5px;color:#797067;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-amt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.oc-amt span{font-size:9px;color:#797067;line-height:1.2}
+.oc-amt b{font-size:19px;line-height:1.15;font-weight:650;color:#990000;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.oc-amt b small{font-size:9.5px;font-weight:600;color:#990000;margin-left:2px}
+.oc-meta{font-size:10.5px;color:#797067;display:flex;gap:9px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.oc-meta b{color:#423d38;font-weight:600}
+.oc-meta .bank{color:#423d38;font-weight:600}
+.oc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #f2eee9;font-size:10px;color:#797067}
+.oc-foot b{color:#423d38;font-weight:600}
+.oc-foot .go{color:#990000;font-weight:650;display:inline-flex;align-items:center;gap:2px;flex:none}
+.tabs{flex:none;display:flex;gap:4px;padding:6px 8px 10px;border-top:1px solid #e3e0dd;background:rgba(252,250,247,.98)}
+.tab{flex:1;height:50px;border:0;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#797067;font-size:10px;font-family:inherit}
+.tab.on{color:#cc0000;font-weight:650}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qi .ic{width:17px;height:17px}
+.go .ic{width:12px;height:12px;stroke-width:2}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <span class="brand"><img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证"></span>
+    <h1>工作台</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <div class="hello">
+      <div>
+        <p>2026年12月10日 · 周四</p>
+        <h2>早上好，陈晓</h2>
+      </div>
+      <a class="role" href="OpsHome.dc.html" aria-label="当前角色报单人，点击切换到跟单人工作台">
+        <i aria-hidden="true"></i>报单人
+        <svg class="ic swap" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13"></path><path d="M14 5l3 3-3 3"></path><path d="M20 16H7"></path><path d="M10 13l-3 3 3 3"></path></svg>
+      </a>
+    </div>
+
+    <section class="hero">
+      <span class="glow" aria-hidden="true"></span>
+      <div class="hl"><span>今日待办</span><span>待业务确认 1 · 待补材料 1</span></div>
+      <div class="hrow">
+        <div class="big"><b>2</b><span>单待处理</span></div>
+        <a class="hact" href="BusinessConfirm.dc.html">去处理
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13"></path><path d="M13 6l6 6-6 6"></path></svg>
+        </a>
+      </div>
+      <div class="kpis" role="group" aria-label="我的报单统计">
+        <div class="kpi"><b>128<small>单</small></b><span>历史累计报单</span></div>
+        <div class="kpi"><b>6<small>单</small></b><span>本月报单</span></div>
+        <div class="kpi"><b>1,860<small>万</small></b><span>本月商贷额</span></div>
+      </div>
+    </section>
+
+    <div class="sh"><h2>常用操作</h2></div>
+    <div class="quick">
+      <a class="q" href="NewOrder.dc.html">
+        <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+        <span class="qt"><b>新建报单</b><span>预约签单</span></span>
+      </a>
+      <a class="q" href="BusinessConfirm.dc.html">
+        <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.4l2.2 2.2 4.6-5"></path></svg></span>
+        <span class="qt"><b>订单确认</b><span>复核审批结果</span></span>
+      </a>
+      <a class="q" href="TransferMaterials.dc.html">
+        <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 016.5 5H10l2 2h5.5A2.5 2.5 0 0120 9.5v7A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"></path><path d="M12 15.5V10.5"></path><path d="M9.8 12.7L12 10.5l2.2 2.2"></path></svg></span>
+        <span class="qt"><b>过户材料</b><span>已放款订单</span></span>
+      </a>
+      <button class="q" type="button">
+        <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5h8.5A1.5 1.5 0 0118 6.5v13l-3-1.8-3 1.8-3-1.8-3 1.8v-13A1.5 1.5 0 017.5 5z"></path><path d="M9.5 9h5"></path><path d="M9.5 12.5h3.5"></path></svg></span>
+        <span class="qt"><b>我的订单</b><span>进度与资料</span></span>
+      </button>
+    </div>
+
+    <div class="listhead">
+      <div class="sh"><h2>最近订单</h2><span>仅本人可见</span></div>
+      <div class="filters" role="group" aria-label="按订单阶段筛选">
+        <button class="filter on" type="button" aria-current="true">全部</button>
+        <button class="filter" type="button">报单</button>
+        <button class="filter" type="button">派单</button>
+        <button class="filter" type="button">签单</button>
+        <button class="filter" type="button">审批</button>
+        <button class="filter" type="button">放款</button>
+        <button class="filter" type="button">已完结</button>
+      </div>
+      <div class="taskchips" role="group" aria-label="按待办类型筛选">
+        <button class="tchip on" type="button" aria-current="true">全部待办 2</button>
+        <button class="tchip" type="button">待业务确认 1</button>
+        <button class="tchip" type="button">待补材料 1</button>
+      </div>
+    </div>
+
+    <a class="oc" href="NewOrderDetail.dc.html">
+      <div class="oc-top"><span class="oc-no">JK202612008</span><span class="pill blue">审批通过</span></div>
+      <div class="oc-body">
+        <div class="oc-info">
+          <div class="oc-name">吴**</div>
+          <div class="oc-store">安心地产 · 徐汇店</div>
+        </div>
+        <div class="oc-amt"><span>商贷</span><b>315<small>万</small></b></div>
+      </div>
+      <div class="oc-meta"><span class="bank">中信银行</span><span>公积金 <b>80 万</b></span></div>
+      <div class="oc-foot"><span>待业务确认 · 12-08 审批通过</span><span class="go">查看详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+
+    <a class="oc" href="TransferMaterials.dc.html">
+      <div class="oc-top"><span class="oc-no">JK202612002</span><span class="pill green">已放款</span></div>
+      <div class="oc-body">
+        <div class="oc-info">
+          <div class="oc-name">王**</div>
+          <div class="oc-store">中原地产 · 静安店</div>
+        </div>
+        <div class="oc-amt"><span>放款</span><b>280<small>万</small></b></div>
+      </div>
+      <div class="oc-meta"><span class="bank">中信银行</span><span>组合贷</span><span>12-09 到账</span></div>
+      <div class="oc-foot"><span>过户材料 <b>已维护 1/3</b></span><span class="go">去补材料<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+  </div>
+
+  <nav class="tabs" aria-label="底部导航">
+    <button class="tab on" type="button" aria-current="page">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5H15v-5H9v5H5.5A1.5 1.5 0 014 19z"></path></svg>
+      首页
+    </button>
+    <button class="tab" type="button">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1.5 1.5 0 011.5 1.5V20l-3-1.8-2.2 1.8-2.3-1.8L9.7 20l-3-1.8V5.5A1.5 1.5 0 016 4z"></path><path d="M9 9h6"></path><path d="M9 13h4"></path></svg>
+      订单
+    </button>
+    <button class="tab" type="button">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6"></path></svg>
+      我的
+    </button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>
