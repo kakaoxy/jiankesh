@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>订单详情 · 给商户账本</title>
+<title>订单详情 · 商户账本</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -54,6 +54,9 @@ button,input,textarea{font:inherit;color:inherit}
 .row:first-child{border-top:0}
 .row .k{width:78px;flex:none;font-size:10.5px;color:#797067}
 .row .v{margin-left:auto;font-size:11.5px;font-weight:600;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.row .call{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:650;color:#990000;text-align:right;white-space:nowrap}
+.row .call .ic{width:14px;height:14px;stroke-width:1.9}
+.row .call .ph{color:#797067;font-weight:500;font-variant-numeric:tabular-nums}
 .accbody{border-top:1px solid #f2eee9;padding:10px 13px 12px;display:flex;flex-direction:column;gap:9px}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .label{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
@@ -105,11 +108,11 @@ button,input,textarea{font:inherit;color:inherit}
 </helmet>
 <div class="screen">
   <div class="nav">
-    <a class="iconbtn" href="MerchantLedger.dc.html" aria-label="返回给商户账本">
+    <a class="iconbtn" href="MerchantLedger.dc.html" aria-label="返回商户账本">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
     </a>
     <h1>订单详情</h1>
-    <button class="capsule" type="button" aria-label="小程序菜单">
+    <button class="capsule" type="button" aria-label="菜单">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
       <span class="sep"></span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
@@ -137,36 +140,38 @@ button,input,textarea{font:inherit;color:inherit}
     </div>
 
     <section class="card">
-      <div class="ch"><span class="n">1</span><b>基本信息</b><span class="aside">只读</span></div>
+      <div class="ch"><span class="n">1</span><b>基本情况</b><span class="aside">只读</span></div>
       <div class="rows">
         <div class="row"><span class="k">签单门店</span><span class="v">中原地产 · 静安店</span></div>
-        <div class="row"><span class="k">对接经纪人</span><span class="v">陈静</span></div>
-        <div class="row"><span class="k">销售人</span><span class="v">陈晓</span></div>
-        <div class="row"><span class="k">意向银行</span><span class="v">中信银行</span></div>
+        <div class="row"><span class="k">经纪人</span><span class="v">陈静</span></div>
+        <div class="row"><span class="k">业务员</span><span class="v">陈晓</span></div>
+        <div class="row"><span class="k">物业地址</span><span class="v">静安区愚园路 108 号 8 楼</span></div>
+        <div class="row"><span class="k">跟单人</span><a class="call" href="tel:13800002210" aria-label="拨打跟单人陈知行电话 138 0000 2210"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"></path></svg>陈知行<span class="ph">138****2210</span></a></div>
+        <div class="row"><span class="k">想办的银行</span><span class="v">中信银行</span></div>
         <div class="row"><span class="k">贷款方式</span><span class="v">组合贷</span></div>
       </div>
     </section>
 
     <section class="card">
-      <div class="ch"><span class="n">2</span><b>给商户政策</b><span class="aside">可修改 · 默认只读</span><button class="editbtn" type="button">修改</button></div>
+      <div class="ch"><span class="n">2</span><b>商户政策</b><span class="aside">能改 · 默认只看</span><button class="editbtn" type="button">修改</button></div>
       <div class="accbody">
-        <div class="calc" aria-label="给商户政策与应付计算">
-          <div class="calcrow"><span>给商户点数</span>按商贷金额计<b>1.5‰</b></div>
+        <div class="calc" aria-label="商户政策与应付计算">
+          <div class="calcrow"><span>商户点数</span>按商贷算<b>1.5‰</b></div>
           <div class="calcrow"><span>基础点数</span>280 万 × 1.5‰<b>4,200 元</b></div>
           <div class="calcrow"><span>阶段政策</span>不享受<b>0 元</b></div>
           <div class="calcrow"><span>特别政策</span>享受<b>+350 元</b></div>
           <div class="calcrow"><span>手动调整</span>减少<b>−200 元</b></div>
           <div class="calcrow total"><span>应付合计</span><b>4,350 元</b></div>
         </div>
-        <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">给商户政策默认只读展示（报单 / 确认订单时填写）；点「修改」进入编辑状态，保存后回写上方只读区并追加操作记录；应付 = 商贷金额 × 点数‰ + 阶段 / 特别（享受时）+ 手动调整。</p>
-          <div class="subhead">修改给商户政策<span>编辑状态示例 · 保存后回写上方只读区</span></div>
-          <label class="field"><span class="label">给商户点数<span class="soft">按商贷金额计</span></span><span class="money"><input type="text" value="1.5" inputmode="decimal" aria-label="给商户点数"><small>‰</small></span></label>
-          <div class="pick"><span class="pk">阶段政策</span><div class="chips" role="group" aria-label="给商户阶段政策是否享受"><button type="button" class="chip">享受</button><button type="button" class="chip on">不享受</button></div></div>
-          <div class="pick"><span class="pk">特别政策</span><div class="chips" role="group" aria-label="给商户特别政策是否享受"><button type="button" class="chip on">享受</button><button type="button" class="chip">不享受</button></div></div>
-          <div class="two"><label class="field"><span class="label">阶段政策金额<span class="soft">享受时计入</span></span><span class="money"><input type="text" value="0" inputmode="decimal" aria-label="阶段政策金额"><small>元</small></span></label><label class="field"><span class="label">特别政策金额<span class="soft">享受时计入</span></span><span class="money"><input type="text" value="350" inputmode="decimal" aria-label="特别政策金额"><small>元</small></span></label></div>
-          <div class="pick"><span class="pk">手动调整</span><div class="chips" role="group" aria-label="手动调整方向"><button type="button" class="chip">增加</button><button type="button" class="chip on">减少</button></div></div>
-          <label class="field"><span class="label">调整金额<span class="soft">可加可减 · 填 0 表示无调整</span></span><span class="money"><input type="text" value="200" inputmode="decimal" aria-label="手动调整金额"><small>元</small></span></label>
-          <div class="acea"><button class="canc" type="button">取消</button><button class="save" type="button">保存修改</button></div>
+        <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">默认只看，点修改能改。</p>
+          <div class="subhead">改政策<span>正在编辑，存了就生效</span></div>
+          <label class="field"><span class="label">商户点数<span class="soft">按商贷算</span></span><span class="money"><input type="text" value="1.5" inputmode="decimal" aria-label="商户点数"><small>‰</small></span></label>
+          <div class="pick"><span class="pk">阶段政策</span><div class="chips" role="group" aria-label="商户阶段是否享受"><button type="button" class="chip">享受</button><button type="button" class="chip on">不享受</button></div></div>
+          <div class="pick"><span class="pk">特别政策</span><div class="chips" role="group" aria-label="商户特别是否享受"><button type="button" class="chip on">享受</button><button type="button" class="chip">不享受</button></div></div>
+          <div class="two"><label class="field"><span class="label">阶段金额<span class="soft">选了才算</span></span><span class="money"><input type="text" value="0" inputmode="decimal" aria-label="阶段金额"><small>元</small></span></label><label class="field"><span class="label">特别金额<span class="soft">选了才算</span></span><span class="money"><input type="text" value="350" inputmode="decimal" aria-label="特别金额"><small>元</small></span></label></div>
+          <div class="pick"><span class="pk">手动调整</span><div class="chips" role="group" aria-label="调整方向"><button type="button" class="chip">增加</button><button type="button" class="chip on">减少</button></div></div>
+          <label class="field"><span class="label">调整金额<span class="soft">可加可减 · 填 0 表示无调整</span></span><span class="money"><input type="text" value="200" inputmode="decimal" aria-label="调整金额"><small>元</small></span></label>
+          <div class="acea"><button class="canc" type="button">取消</button><button class="save" type="button">存好</button></div>
 
       </div>
     </section>
@@ -175,17 +180,17 @@ button,input,textarea{font:inherit;color:inherit}
       <div class="ch"><span class="n">3</span><b>支付记录</b><span class="aside">已付清</span></div>
       <div class="accbody">
         <p class="payline">2026-12-11 · 应付 4,350 元 · 支付 4,350 元 · 未付 0 元</p>
-        <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">新增支付打开弹窗填写：显示应付、日期默认当天、填写本次支付金额；保存后本区按「日期 · 应付 · 支付 · 未付」汇总展示。本单已付清，不可再添加。账本归属员工个人，仅在小程序内自助记账，Web 端不管理，不进入销售政策、财务订单与结算。</p>
-        <button class="addbtn" type="button" disabled aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>添加支付记录</button>
+        <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">不用再加了，已经付完。</p>
+        <button class="addbtn" type="button" disabled aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>添加支付</button>
       </div>
     </section>
 
     <section class="card">
-      <div class="ch"><span class="n">4</span><b>操作记录</b><span class="aside">本订单账本</span></div>
+      <div class="ch"><span class="n">4</span><b>操作记录</b><span class="aside">本单账本</span></div>
       <div class="rows" aria-label="账本操作记录">
-        <div class="op"><span class="t">12-11 16:20</span><span class="m"><b>陈晓 添加支付记录</b><span>支付日期 2026-12-11 · 本次支付 4,350 元 · 未付 0 元</span></span></div>
-        <div class="op"><span class="t">12-11 16:18</span><span class="m"><b>陈晓 确认订单时填写给商户政策</b><span>点数 1.5‰ · 特别享受 +350 元 · 手动调整 −200 元 · 应付 4,350 元</span></span></div>
-        <div class="op"><span class="t">12-10 10:05</span><span class="m"><b>陈晓 新建报单时填写</b><span>给商户点数 1.5‰ · 特别政策享受</span></span></div>
+        <div class="op"><span class="t">12-11 16:20</span><span class="m"><b>陈晓 添加支付</b><span>支付日期 2026-12-11 · 本次支付 4,350 元 · 未付 0 元</span></span></div>
+        <div class="op"><span class="t">12-11 16:18</span><span class="m"><b>陈晓 确认时填商户政策</b><span>点数 1.5‰ · 特别享受 +350 元 · 手动调整 −200 元 · 应付 4,350 元</span></span></div>
+        <div class="op"><span class="t">12-10 10:05</span><span class="m"><b>陈晓 新建报单时填写</b><span>商户点数 1.5‰ · 特别政策享受</span></span></div>
       </div>
     </section>
   </div>

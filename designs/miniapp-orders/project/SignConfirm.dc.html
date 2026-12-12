@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>签单确认 · 政策与编号</title>
+<title>签单确认</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,7 +14,7 @@ html,body{margin:0;padding:0}
 body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
-.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{width:390px;height:1040px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
 .nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
@@ -57,6 +57,11 @@ button,input{font:inherit;color:inherit}
 .chip:after{content:"";position:absolute;inset:-7px -2px}
 .chip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
 .hint{font-size:9px;color:#797067;line-height:1.4}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.label{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label em{font-style:normal;color:#cc0000}
+.label .soft{font-size:9px;color:#797067;font-weight:400;margin-left:3px}
+.input{width:100%;height:38px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 10px;font-size:12.5px;color:#423d38}
 .seg{display:flex;gap:2px;padding:2px;background:#f3f1ee;border:1px solid #ece7e1;border-radius:9px;flex:1}
 .seg button{flex:1;height:28px;border:0;border-radius:6px;background:transparent;font-size:10.5px;color:#797067;padding:0 3px;white-space:nowrap;position:relative}
 .seg button:after{content:"";position:absolute;inset:-7px -2px}
@@ -83,11 +88,11 @@ button,input{font:inherit;color:inherit}
 </helmet>
 <div class="screen">
   <div class="nav">
-    <a class="iconbtn" href="OpsHome.dc.html" aria-label="返回跟单人工作台">
+    <a class="iconbtn" href="OpsHome.dc.html" aria-label="返回跟单">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
     </a>
     <h1>签单确认</h1>
-    <button class="capsule" type="button" aria-label="小程序菜单">
+    <button class="capsule" type="button" aria-label="菜单">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
       <span class="sep"></span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
@@ -106,7 +111,7 @@ button,input{font:inherit;color:inherit}
     </section>
 
     <section class="card">
-      <div class="ch"><span class="n">1</span><b>签单信息</b><span class="aside">可修正报单内容</span></div>
+      <div class="ch"><span class="n">1</span><b>签单信息</b><span class="aside">能改报单内容</span></div>
       <div class="rows">
         <button class="row" type="button">
           <span class="k">签单日期<em>*</em></span>
@@ -128,13 +133,20 @@ button,input{font:inherit;color:inherit}
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
       </div>
+      <div class="pad">
+        <label class="field">
+          <span class="label">物业地址<em>*</em><span class="soft">房子的地址，和签单地方不一样</span></span>
+          <input class="input" type="text" value="徐汇区宛平南路 588 号 1202 室" aria-label="物业地址">
+        </label>
+        <span class="hint">签单时必填，至少 2 个字。</span>
+      </div>
     </section>
 
     <section class="card">
-      <div class="ch"><span class="n">2</span><b>签单机构与监管</b><span class="aside">换行将重算政策</span></div>
+      <div class="ch"><span class="n">2</span><b>银行和过户</b><span class="aside">换银行重算</span></div>
       <div class="rows">
         <button class="row" type="button">
-          <span class="k">签单机构<em>*</em></span>
+          <span class="k">办理银行<em>*</em></span>
           <span class="v">中信银行上海徐汇支行</span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
@@ -146,43 +158,43 @@ button,input{font:inherit;color:inherit}
       </div>
       <div class="pad">
         <div class="pick">
-          <span class="pk">监管情况<em>*</em></span>
-          <div class="chips" role="group" aria-label="监管情况">
-            <button type="button" class="chip">不监管</button>
-            <button type="button" class="chip">纯监管</button>
+          <span class="pk">过户方式<em>*</em></span>
+          <div class="chips" role="group" aria-label="过户方式">
+            <button type="button" class="chip">直接过户</button>
+            <button type="button" class="chip">只过户</button>
             <button type="button" class="chip on">带押过户</button>
           </div>
         </div>
-        <span class="hint">监管机构 · 置业担保；签单确认不可选“暂不确定”。</span>
+        <span class="hint">就这几家过户公司。</span>
       </div>
     </section>
 
     <section class="card">
-      <div class="ch"><span class="n">3</span><b>销售政策</b><span class="aside">按商贷金额计算</span></div>
+      <div class="ch"><span class="n">3</span><b>销售的返佣</b><span class="aside">按商贷算</span></div>
       <div class="pad">
         <div class="prow">
-          <span class="pk">政策类型<em>*</em></span>
-          <div class="seg" role="group" aria-label="政策类型">
+          <span class="pk">怎么拿钱<em>*</em></span>
+          <div class="seg" role="group" aria-label="怎么拿钱">
             <button type="button" class="on">对公</button>
             <button type="button">对私</button>
           </div>
         </div>
         <div class="pick">
-          <span class="pk">可选加项</span>
-          <div class="chips" role="group" aria-label="可选加项">
+          <span class="pk">还能加的</span>
+          <div class="chips" role="group" aria-label="还能加的">
             <button type="button" class="chip">对公补贴 +1.0‰</button>
-            <button type="button" class="chip on">阶段 ¥2,000</button>
+            <button type="button" class="chip on">阶段 +2,000元</button>
             <button type="button" class="chip">特别政策</button>
           </div>
         </div>
-        <div class="ptotal"><span>销售政策合计</span><small>政策版本 v3</small><b>¥6,800</b></div>
-        <span class="hint">基础费率 1.5‰；按签单机构、签单日期与商贷金额匹配，金额不可手工修改。</span>
+        <div class="ptotal"><span>一共能拿</span><small>用的版本</small><b>¥6,800</b></div>
+        <span class="hint">签单时按这家银行算，不能手改。</span>
       </div>
     </section>
 
     <section class="card">
       <div class="cost">
-        <div class="ct"><b>本单是否有支出</b><span>带押过户费、代办费等，选“是”后填金额与备注</span></div>
+        <div class="ct"><b>这单有花费吗</b><span>比如过户费，选是再填钱。</span></div>
         <div class="seg" role="group" aria-label="是否有支出">
           <button type="button" class="on">否</button>
           <button type="button">是</button>
@@ -192,12 +204,12 @@ button,input{font:inherit;color:inherit}
   </div>
 
   <div class="bar">
-    <div class="meta"><b>提交后生成订单编号</b>锁定政策快照与财务订单</div>
-    <button class="btn btn-primary" type="button">提交并生成编号</button>
+    <div class="meta"><b>生成单号</b>政策一次锁好</div>
+    <button class="btn btn-primary" type="button">提交签单</button>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1040}}'>
 class Component extends DCLogic {}
 </script>
 </body>

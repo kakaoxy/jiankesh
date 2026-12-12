@@ -120,11 +120,11 @@ button{font:inherit;color:inherit}
 </helmet>
 <div class="screen">
   <div class="nav">
-    <a class="iconbtn" href="Main.dc.html" aria-label="返回工作台">
+    <a class="iconbtn" href="Main.dc.html" aria-label="返回首页">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
     </a>
     <h1>新建报单</h1>
-    <button class="capsule" type="button" aria-label="小程序菜单">
+    <button class="capsule" type="button" aria-label="菜单">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
       <span class="sep"></span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
@@ -134,19 +134,19 @@ button{font:inherit;color:inherit}
   <div class="body">
     <div class="tip">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-      <span>报单人 陈晓（本人） · 必填项已标 *，选填内容可折叠后补</span>
+      <span>带*的必填，其他能后补。</span>
     </div>
 
     <section class="card">
-      <div class="ch"><span class="n">1</span><b>签单信息</b><span class="aside">门店时间必填</span></div>
+      <div class="ch"><span class="n">1</span><b>签单信息</b><span class="aside">门店和时间必填</span></div>
       <div class="rows">
         <button class="row" type="button">
-          <span class="k">签单门店<em>*</em></span>
+          <span class="k">门店<em>*</em></span>
           <span class="v">安心地产 · 徐汇店</span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
         <button class="row" type="button">
-          <span class="k">对接经纪人</span>
+          <span class="k">经纪人</span>
           <span class="v">王琳</span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
@@ -155,7 +155,7 @@ button{font:inherit;color:inherit}
         <label class="field">
           <span class="label">签单地址</span>
           <input class="input" type="text" value="徐汇区漕溪北路 88 号 21 楼" aria-label="签单地址">
-          <span class="hint">派单时必填，可在此先填；选择门店后自动带出门店地址。</span>
+          <span class="hint">选门店自动带出。</span>
         </label>
         <div class="two">
           <button class="tile" type="button">
@@ -167,7 +167,7 @@ button{font:inherit;color:inherit}
             <span class="tv">14:30</span>
           </button>
         </div>
-        <span class="hint">预约时间与门店用于跟单人派单；提交后仍可修改。</span>
+        <span class="hint">交了还能改。</span>
       </div>
     </section>
 
@@ -188,8 +188,8 @@ button{font:inherit;color:inherit}
             <span class="money"><input type="text" value="320" inputmode="decimal" aria-label="商贷金额"><small>万</small></span>
           </label>
           <label class="field">
-            <span class="label">公积金金额<em>*</em></span>
-            <span class="money"><input type="text" value="80" inputmode="decimal" aria-label="公积金金额"><small>万</small></span>
+            <span class="label">公积金<em>*</em></span>
+            <span class="money"><input type="text" value="80" inputmode="decimal" aria-label="公积金"><small>万</small></span>
           </label>
         </div>
         <div class="total">
@@ -197,71 +197,71 @@ button{font:inherit;color:inherit}
           <b>400 万</b>
         </div>
         <button class="bankline" type="button">
-          <span class="pk">意向银行</span>
+          <span class="pk">想办的银行</span>
           <span class="pv">中信银行</span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
-        <p class="hint">组合贷两项均需大于 0；纯商贷 / 纯公积金另一项为 0，总额不单独录入。</p>
+        <p class="hint">组合贷两笔都要填。</p>
       </div>
     </section>
 
     <section class="card">
       <div class="rows">
         <button class="row" type="button">
-          <span class="k">销售人</span>
+          <span class="k">业务员</span>
           <span class="v">陈晓 <span class="tag">本人</span></span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
       </div>
     </section>
 
-    <div class="sh"><h2>选填信息</h2><span>点击展开，可提交后补</span></div>
+    <div class="sh"><h2>选填信息</h2><span>打开填，交了也能补</span></div>
 
     <section class="card">
       <details class="acc">
         <summary>
           <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></span>
-          <span class="ot"><b>给商户政策</b><span>点数 / 阶段 / 特别 · 选填</span></span>
+          <span class="ot"><b>商户政策</b><span>点数 / 阶段 / 特别 · 选填</span></span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </summary>
         <div class="accbody">
           <label class="field">
-            <span class="label">给商户点数<span class="soft">选填 · 按商贷金额计</span></span>
-            <span class="money"><input type="text" placeholder="如 2.0" inputmode="decimal" aria-label="给商户点数"><small>‰</small></span>
+            <span class="label">商户点数<span class="soft">按商贷算</span></span>
+            <span class="money"><input type="text" placeholder="如 2.0" inputmode="decimal" aria-label="商户点数"><small>‰</small></span>
           </label>
           <div class="pick">
             <span class="pk">阶段政策</span>
-            <div class="chips" role="group" aria-label="给商户阶段政策是否享受">
+            <div class="chips" role="group" aria-label="商户阶段是否享受">
               <button type="button" class="chip">享受</button>
               <button type="button" class="chip on">不享受</button>
             </div>
           </div>
           <div class="pick">
             <span class="pk">特别政策</span>
-            <div class="chips" role="group" aria-label="给商户特别政策是否享受">
+            <div class="chips" role="group" aria-label="商户特别是否享受">
               <button type="button" class="chip">享受</button>
               <button type="button" class="chip on">不享受</button>
             </div>
           </div>
           <div class="pick">
             <span class="pk">手动调整</span>
-            <div class="chips" role="group" aria-label="手动调整方向">
+            <div class="chips" role="group" aria-label="调整方向">
               <button type="button" class="chip on">增加</button>
               <button type="button" class="chip">减少</button>
             </div>
           </div>
           <label class="field">
-            <span class="label">调整金额<span class="soft">录入时可填 · 可加可减 · 留空表示无调整</span></span>
-            <span class="money"><input type="text" placeholder="0" inputmode="decimal" aria-label="手动调整金额"><small>元</small></span>
+            <span class="label">调整金额<span class="soft">可加可减，不填=不调</span></span>
+            <span class="money"><input type="text" placeholder="0" inputmode="decimal" aria-label="调整金额"><small>元</small></span>
           </label>
-          <p class="hint">选填，不填不阻断提交；提交后可在订单详情继续补充阶段 / 特别金额、手动调整与支付记录，并记入「我的」账本。</p>
+          <p class="hint">不填也能交，以后能补。</p>
         </div>
       </details>
 
       <details class="acc">
         <summary>
           <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9l8-5 8 5"></path><path d="M5 9v10h14V9"></path><path d="M9 19v-6h6v6"></path></svg></span>
-          <span class="ot"><b>按揭需求</b><span>合同价 / 套数 / 多孩 / 监管</span></span>
+          <span class="ot"><b>买房情况</b><span>合同价、几套房</span></span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </summary>
         <div class="accbody">
@@ -270,8 +270,8 @@ button{font:inherit;color:inherit}
             <span class="money"><input type="text" value="450" inputmode="decimal" aria-label="合同价"><small>万</small></span>
           </label>
           <div class="pick">
-            <span class="pk">贷款套数</span>
-            <div class="chips" role="group" aria-label="贷款套数">
+            <span class="pk">第几套房</span>
+            <div class="chips" role="group" aria-label="第几套房">
               <button type="button" class="chip on">首套</button>
               <button type="button" class="chip">二套</button>
             </div>
@@ -284,22 +284,22 @@ button{font:inherit;color:inherit}
             </div>
           </div>
           <div class="pickcol">
-            <span class="pk">监管情况<span>签单确认必填</span></span>
-            <div class="chips" role="group" aria-label="监管情况">
+            <span class="pk">过户方式<span>签单确认必填</span></span>
+            <div class="chips" role="group" aria-label="过户方式">
               <button type="button" class="chip on">暂不确定</button>
-              <button type="button" class="chip">不监管</button>
-              <button type="button" class="chip">纯监管</button>
+              <button type="button" class="chip">直接过户</button>
+              <button type="button" class="chip">只过户</button>
               <button type="button" class="chip">带押过户</button>
             </div>
           </div>
-          <p class="hint">选择“纯监管”或“带押过户”后，在签单确认补充监管机构（置业担保 / 同策 / 其他）。</p>
+          <p class="hint">选只过户/带押过户，再补公司。</p>
         </div>
       </details>
 
       <details class="acc">
         <summary>
           <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6"></path></svg></span>
-          <span class="ot"><b>客户与资料</b><span>姓名 / 手机 / 证件 / 婚姻 / 工作 / 报单资料</span></span>
+          <span class="ot"><b>客户与资料</b><span>姓名 / 手机 / 证件 / 婚姻 / 工作 / 报单文件</span></span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </summary>
         <div class="accbody">
@@ -315,9 +315,9 @@ button{font:inherit;color:inherit}
             </label>
           </div>
           <label class="field">
-            <span class="label">证件号码</span>
-            <input class="input" type="text" value="310101********0018" aria-label="证件号码">
-            <span class="hint">居民身份证 15 / 18 位；已填写内容按权限脱敏显示。</span>
+            <span class="label">身份证号</span>
+            <input class="input" type="text" value="310101********0018" aria-label="身份证号">
+            <span class="hint">只显示前几位，看不见全号。</span>
           </label>
           <div class="pick">
             <span class="pk">婚姻</span>
@@ -336,7 +336,7 @@ button{font:inherit;color:inherit}
               <button type="button" class="chip">其他</button>
             </div>
           </div>
-          <div class="subhead">报单资料<span>已传 2/6</span></div>
+          <div class="subhead">报单文件<span>已传 2/6</span></div>
           <div class="ups">
             <button class="up has" type="button" aria-label="身份证，已上传">
               <span class="ok" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4 4 9-9"></path></svg></span>
@@ -369,14 +369,14 @@ button{font:inherit;color:inherit}
               <span class="fn">上传</span>
             </button>
           </div>
-          <p class="hint">支持 JPG / PNG / PDF，单份不超过 10MB；提交报单后自动上传，跟单可在派单页补充。</p>
+          <p class="hint">照片或文件，别超 10MB。</p>
         </div>
       </details>
     </section>
 
     <div class="note">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path></svg>
-      <span>提交后生成预约单，不生成订单编号；给商户政策可在报单时选填，也可在订单详情记账并在「我的」查看账本汇总。</span>
+      <span>交了先没编号，以后补商户政策。</span>
     </div>
   </div>
 

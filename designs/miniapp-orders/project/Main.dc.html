@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>报单人工作台</title>
+<title>报单首页</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -99,8 +99,8 @@ button{font:inherit;color:inherit}
 <div class="screen">
   <div class="nav">
     <span class="brand"><img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证"></span>
-    <h1>工作台</h1>
-    <button class="capsule" type="button" aria-label="小程序菜单">
+    <h1>首页</h1>
+    <button class="capsule" type="button" aria-label="菜单">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
       <span class="sep"></span>
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
@@ -113,7 +113,7 @@ button{font:inherit;color:inherit}
         <p>2026年12月10日 · 周四</p>
         <h2>早上好，陈晓</h2>
       </div>
-      <a class="role" href="OpsHome.dc.html" aria-label="当前角色报单人，点击切换到跟单人工作台">
+      <a class="role" href="OpsHome.dc.html" aria-label="点这里换成跟单">
         <i aria-hidden="true"></i>报单人
         <svg class="ic swap" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13"></path><path d="M14 5l3 3-3 3"></path><path d="M20 16H7"></path><path d="M10 13l-3 3 3 3"></path></svg>
       </a>
@@ -121,7 +121,7 @@ button{font:inherit;color:inherit}
 
     <section class="hero">
       <span class="glow" aria-hidden="true"></span>
-      <div class="hl"><span>今日待办</span><span>待业务确认 1 · 待补材料 1</span></div>
+      <div class="hl"><span>今天要办的</span><span>待确认 1 · 缺资料 1</span></div>
       <div class="hrow">
         <div class="big"><b>2</b><span>单待处理</span></div>
         <a class="hact" href="BusinessConfirm.dc.html">去处理
@@ -129,13 +129,13 @@ button{font:inherit;color:inherit}
         </a>
       </div>
       <div class="kpis" role="group" aria-label="我的报单统计">
-        <div class="kpi"><b>128<small>单</small></b><span>历史累计报单</span></div>
+        <div class="kpi"><b>128<small>单</small></b><span>总共报过</span></div>
         <div class="kpi"><b>6<small>单</small></b><span>本月报单</span></div>
-        <div class="kpi"><b>1,860<small>万</small></b><span>本月商贷额</span></div>
+        <div class="kpi"><b>1,860<small>万</small></b><span>本月商贷</span></div>
       </div>
     </section>
 
-    <div class="sh"><h2>常用操作</h2></div>
+    <div class="sh"><h2>快捷入口</h2></div>
     <div class="quick">
       <a class="q" href="NewOrder.dc.html">
         <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
@@ -143,15 +143,15 @@ button{font:inherit;color:inherit}
       </a>
       <a class="q" href="BusinessConfirm.dc.html">
         <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.6 12.4l2.2 2.2 4.6-5"></path></svg></span>
-        <span class="qt"><b>订单确认</b><span>复核审批结果</span></span>
+        <span class="qt"><b>订单确认</b><span>银行批了多少</span></span>
       </a>
       <a class="q" href="TransferMaterials.dc.html">
         <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 016.5 5H10l2 2h5.5A2.5 2.5 0 0120 9.5v7A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"></path><path d="M12 15.5V10.5"></path><path d="M9.8 12.7L12 10.5l2.2 2.2"></path></svg></span>
-        <span class="qt"><b>过户材料</b><span>已放款订单</span></span>
+        <span class="qt"><b>过户材料</b><span>已经放款的单</span></span>
       </a>
       <button class="q" type="button">
         <span class="qi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5h8.5A1.5 1.5 0 0118 6.5v13l-3-1.8-3 1.8-3-1.8-3 1.8v-13A1.5 1.5 0 017.5 5z"></path><path d="M9.5 9h5"></path><path d="M9.5 12.5h3.5"></path></svg></span>
-        <span class="qt"><b>我的订单</b><span>进度与资料</span></span>
+        <span class="qt"><b>我的单子</b><span>看进度和资料</span></span>
       </button>
     </div>
 
@@ -168,8 +168,8 @@ button{font:inherit;color:inherit}
       </div>
       <div class="taskchips" role="group" aria-label="按待办类型筛选">
         <button class="tchip on" type="button" aria-current="true">全部待办 2</button>
-        <button class="tchip" type="button">待业务确认 1</button>
-        <button class="tchip" type="button">待补材料 1</button>
+        <button class="tchip" type="button">待确认 1</button>
+        <button class="tchip" type="button">缺资料 1</button>
       </div>
     </div>
 

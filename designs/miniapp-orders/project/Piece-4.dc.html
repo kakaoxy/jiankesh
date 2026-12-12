@@ -61,6 +61,9 @@ a { color: inherit; text-decoration: none; }
 .lc-amt.hot b { color: rgb(153, 0, 0); }
 .lc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid rgb(242, 238, 233); font-size: 10px; color: rgb(121, 112, 103); }
 .lc-foot .go { color: rgb(153, 0, 0); font-weight: 650; display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.switch{display:flex;gap:2px;padding:3px;background:#f3f1ee;border:1px solid #ece7e1;border-radius:11px}
+.switch a,.switch button{flex:1;height:34px;border:0;border-radius:8px;background:transparent;font-size:12px;color:#797067;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit}
+.switch .on{background:#fff;color:#990000;font-weight:650;box-shadow:0 0 0 1px #f5b5b5}
 .foot { padding: 2px 2px 0px; font-size: 10px; color: rgb(121, 112, 103); line-height: 1.55; }
 .ic { width: 18px; height: 18px; flex: 0 0 auto; stroke: currentcolor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .go .ic { width: 12px; height: 12px; stroke-width: 2; }
@@ -69,32 +72,33 @@ a { color: inherit; text-decoration: none; }
     <div class="hello">
       <div>
         <p>员工个人账本 · 仅本人可见</p>
-        <h2>陈晓<span>给商户账本</span></h2>
+        <h2>陈晓<span>商户账本</span></h2>
       </div>
     </div>
 
+    <div class="switch" role="group" aria-label="我的账本切换"><a href="MyLedger.dc.html">我的账本</a><a href="MerchantLedger.dc.html" class="on">商户账本</a></div>
     <section class="hero">
       <span class="glow" aria-hidden="true"></span>
-      <div class="hl"><span>应付汇总</span><span>仅已记录订单</span></div>
+      <div class="hl"><span>一共要付</span><span>只算记过的</span></div>
       <div class="hrow">
-        <div class="big"><b>20,850</b><span>元 应付合计</span></div>
+        <div class="big"><b>20,850</b><span>元 一共要付</span></div>
       </div>
-      <div class="kpis" role="group" aria-label="给商户账本汇总">
+      <div class="kpis" role="group" aria-label="商户账本汇总">
         <div class="kpi"><b>7,350<small>元</small></b><span>已支付</span></div>
         <div class="kpi"><b>13,500<small>元</small></b><span>未付金额</span></div>
-        <div class="kpi"><b>3<small>单</small></b><span>已记录账本</span></div>
+        <div class="kpi"><b>3<small>单</small></b><span>记了几单</span></div>
       </div>
-      <div class="stats2" role="group" aria-label="给商户账本统计">
+      <div class="stats2" role="group" aria-label="商户账本统计">
         <div class="stat2"><b>1<small>单</small></b><span>已付清</span></div>
         <div class="stat2"><b>1<small>单</small></b><span>部分支付</span></div>
         <div class="stat2"><b>1<small>单</small></b><span>未支付</span></div>
-        <div class="stat2"><b>6,950<small>元/单</small></b><span>平均单笔应付</span></div>
+        <div class="stat2"><b>6,950<small>元/单</small></b><span>平均每单</span></div>
       </div>
     </section>
 
-    <div class="sh"><h2>全部订单账本</h2><span>仅本人订单</span></div>
+    <div class="sh"><h2>全部单子</h2><span>仅本人订单</span></div>
 
-    <section aria-label="给商户账本列表" style="display:flex;flex-direction:column;gap:10px">
+    <section aria-label="商户账本列表" style="display:flex;flex-direction:column;gap:10px">
       <a class="lc" href="NewOrderDetail.dc.html">
         <div class="lc-top"><span class="lc-no">JK202612008</span><span class="pill amber">部分支付</span></div>
         <div><div class="lc-name">吴**</div><div class="lc-store">安心地产 · 徐汇店 · 中信组合贷 · 商贷 315 万</div></div>
@@ -107,7 +111,7 @@ a { color: inherit; text-decoration: none; }
           <div class="lc-amt"><span>已付</span><b>3,000<small>元</small></b></div>
           <div class="lc-amt hot"><span>未付</span><b>4,000<small>元</small></b></div>
         </div>
-        <div class="lc-foot"><span>12-10 审批通过 · 待业务确认</span><span class="go">查看订单详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+        <div class="lc-foot"><span>12-10 审批通过 · 待业务确认</span><span class="go">看详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
       </a>
 
       <a class="lc" href="LedgerOrderDetail.dc.html">
@@ -122,7 +126,7 @@ a { color: inherit; text-decoration: none; }
           <div class="lc-amt"><span>已付</span><b>4,350<small>元</small></b></div>
           <div class="lc-amt hot"><span>未付</span><b>0<small>元</small></b></div>
         </div>
-        <div class="lc-foot"><span>12-09 已放款到账</span><span class="go">查看订单详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+        <div class="lc-foot"><span>12-09 已放款到账</span><span class="go">看详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
       </a>
 
       <a class="lc" href="LedgerOrderDetail.dc.html">
@@ -137,11 +141,11 @@ a { color: inherit; text-decoration: none; }
           <div class="lc-amt"><span>已付</span><b>0<small>元</small></b></div>
           <div class="lc-amt hot"><span>未付</span><b>9,500<small>元</small></b></div>
         </div>
-        <div class="lc-foot"><span>待派单 · 账本已记录</span><span class="go">查看订单详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+        <div class="lc-foot"><span>待派单 · 账本已记录</span><span class="go">看详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
       </a>
     </section>
 
-    <p class="foot">应付 = 商贷金额 × 点数‰ + 阶段 / 特别（享受时）+ 手动调整；未付 = 应付 − 已支付。未记录给商户政策的订单不计入汇总；账本归属员工个人，仅在小程序内自助记账，Web 端不管理，不进入销售政策、财务订单与结算。</p>
+    <p class="foot">商贷×点数+奖励，减已付就是未付。</p>
   </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":820}}'>

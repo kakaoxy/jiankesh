@@ -25,7 +25,7 @@
       "w": 390,
       "h": 844,
       "page": "sales",
-      "title": "报单人工作台 · 今日待办",
+      "title": "报单首页 · 今天要办的",
       "is_interactive": true
     },
     "NewOrder.dc.html": {
@@ -34,7 +34,7 @@
       "w": 390,
       "h": 1160,
       "page": "sales",
-      "title": "报单 · 签单信息",
+      "title": "新建报单",
       "is_interactive": true
     },
     "NewOrderDetail.dc.html": {
@@ -43,7 +43,7 @@
       "w": 390,
       "h": 1640,
       "page": "sales",
-      "title": "订单详情 · 补充选填",
+      "title": "订单详情",
       "is_interactive": true
     },
     "BusinessConfirm.dc.html": {
@@ -52,7 +52,7 @@
       "w": 390,
       "h": 1180,
       "page": "sales",
-      "title": "订单确认 · 业务确认",
+      "title": "确认结果",
       "is_interactive": true
     },
     "TransferMaterials.dc.html": {
@@ -61,7 +61,7 @@
       "w": 390,
       "h": 844,
       "page": "sales",
-      "title": "更新过户材料 · 三组独立保存",
+      "title": "过户文件",
       "is_interactive": true
     },
     "BankPolicy.dc.html": {
@@ -70,7 +70,7 @@
       "w": 390,
       "h": 844,
       "page": "sales",
-      "title": "银行政策 · 纯展示列表",
+      "title": "银行政策",
       "is_interactive": true
     },
     "MerchantLedger.dc.html": {
@@ -88,7 +88,7 @@
       "w": 390,
       "h": 1920,
       "page": "sales",
-      "title": "订单详情 · 给商户账本",
+      "title": "订单详情（已放款）",
       "is_interactive": true
     },
     "PaymentPopup.dc.html": {
@@ -97,17 +97,26 @@
       "w": 390,
       "h": 560,
       "page": "sales",
-      "title": "添加支付记录 · 弹窗",
+      "title": "添加支付",
       "frameless": true,
+      "is_interactive": true
+    },
+    "MyLedger.dc.html": {
+      "x": 4240,
+      "y": 0,
+      "w": 390,
+      "h": 1240,
+      "page": "sales",
+      "title": "我的 · 我的账本",
       "is_interactive": true
     },
     "OpsHome.dc.html": {
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 844,
+      "h": 980,
       "page": "ops",
-      "title": "跟单人工作台 · 待办队列",
+      "title": "跟单首页 · 要办的事",
       "is_interactive": true
     },
     "Dispatch.dc.html": {
@@ -116,16 +125,16 @@
       "w": 390,
       "h": 844,
       "page": "ops",
-      "title": "派单 · 分配机构与信贷员",
+      "title": "派单",
       "is_interactive": true
     },
     "SignConfirm.dc.html": {
       "x": 940,
       "y": 0,
       "w": 390,
-      "h": 844,
+      "h": 1040,
       "page": "ops",
-      "title": "签单确认 · 政策与编号",
+      "title": "签单确认",
       "is_interactive": true
     },
     "Approval.dc.html": {
@@ -134,7 +143,7 @@
       "w": 390,
       "h": 844,
       "page": "ops",
-      "title": "更新贷款审批 · 触发业务确认",
+      "title": "登记批复",
       "is_interactive": true
     },
     "Disbursement.dc.html": {
@@ -143,7 +152,7 @@
       "w": 390,
       "h": 844,
       "page": "ops",
-      "title": "更新放款 · 金额核对",
+      "title": "登记放款",
       "is_interactive": true
     },
     "OpsOrderDetail.dc.html": {
@@ -152,7 +161,7 @@
       "w": 390,
       "h": 1000,
       "page": "ops",
-      "title": "订单详情 · 跟单视角",
+      "title": "订单详情（跟单看）",
       "is_interactive": true
     },
     "Piece.dc.html": {
@@ -166,7 +175,7 @@
     },
     "Piece-2.dc.html": {
       "x": 1410,
-      "y": 1180,
+      "y": 1227,
       "w": 390,
       "h": 77,
       "title": "Div",
@@ -226,6 +235,15 @@
       "title": "Div",
       "frameless": true,
       "page": "ops"
+    },
+    "Piece-11.dc.html": {
+      "x": 4240,
+      "y": 1237,
+      "w": 390,
+      "h": 67,
+      "title": "Nav",
+      "frameless": true,
+      "page": "sales"
     }
   },
   "order": [
@@ -238,6 +256,7 @@
     "MerchantLedger.dc.html",
     "LedgerOrderDetail.dc.html",
     "PaymentPopup.dc.html",
+    "MyLedger.dc.html",
     "OpsHome.dc.html",
     "OpsOrderDetail.dc.html",
     "Dispatch.dc.html",
@@ -251,7 +270,8 @@
     "Piece-5.dc.html",
     "Piece-6.dc.html",
     "Piece-9.dc.html",
-    "Piece-10.dc.html"
+    "Piece-10.dc.html",
+    "Piece-11.dc.html"
   ],
   "notes": {
     "sales-title": {
@@ -290,10 +310,10 @@
     "sales-ledger": {
       "page": "sales",
       "size": "s",
-      "x": 2829,
-      "y": -368,
+      "x": 2830,
+      "y": -438,
       "w": 390,
-      "text": "给商户账本：新建报单可先选填点数与阶段 / 特别是否享受；订单详情按单记账（点数、阶段 / 特别金额、手动调整增加 / 减少、支付状态与已付金额），应付 = 商贷 × 点数‰ + 阶段 / 特别（享受时）+ 手动调整，未付 = 应付 − 已付；「我的」汇总本人全部订单账本。已确认口径：账本归属员工个人，绑定订单仅为方便员工自己记账，属员工账本；不在 Web 端管理，不进入销售政策、财务订单与结算；点数与阶段 / 特别均以商贷金额为基数（手动调整与已付金额为订单级金额）。账本卡片「查看订单详情」进入订单详情页查看本单信息与账本（样例页为王**已放款单，账本可编辑）。理想状态已落地：给商户政策主要在报单或确认订单（业务确认）时填写，订单详情默认只读展示、可点「修改」进入编辑状态（保存后回写只读区）；支付在订单详情通过弹窗添加（显示应付、日期默认当天、填本次金额），保存后详情按「日期 · 应付 · 支付 · 未付」汇总展示；两详情页底部为本单操作记录。"
+      "text": "给商户账本：新建报单可先选填点数与阶段 / 特别是否享受；订单详情按单记账（点数、阶段 / 特别金额、手动调整增加 / 减少、支付状态与已付金额），应付 = 商贷 × 点数‰ + 阶段 / 特别（享受时）+ 手动调整，未付 = 应付 − 已付；「我的」汇总本人全部订单账本。已确认口径：账本归属员工个人，绑定订单仅为方便员工自己记账，属员工账本；不在 Web 端管理，不进入销售政策、财务订单与结算；点数与阶段 / 特别均以商贷金额为基数（手动调整与已付金额为订单级金额）。账本卡片「查看订单详情」进入订单详情页查看本单信息与账本（样例页为王**已放款单，账本可编辑）。理想状态已落地：给商户政策主要在报单或确认订单（业务确认）时填写，订单详情默认只读展示、可点「修改」进入编辑状态（保存后回写只读区）；支付在订单详情通过弹窗添加（显示应付、日期默认当天、填本次金额），保存后详情按「日期 · 应付 · 支付 · 未付」汇总展示；两详情页底部为本单操作记录。「我的」分两本账并可切换：商户账本（给商户的支出、弹窗记支付）与我的账本（销售政策返佣——公司结算给员工，签单锁定、放款后计入、归档后结算，只展示不编辑）。"
     },
     "ops-title": {
       "page": "ops",
@@ -318,7 +338,7 @@
       "y": -205,
       "w": 700,
       "fill": "orange",
-      "text": "已确认数据范围：跟单人在跟单界面可见全部订单；同一人兼有报单角色时，在报单页面仅能看到自己报单、不得查看他人报单——数据范围按当前角色收紧。仍待确认：派单、签单、审批、放款若上小程序，需补弱网重试与提交幂等；PC 端保留为兜底与批量作业入口。"
+      "text": "已确认数据范围：跟单人看未分配的单和分配给自己的单；管理员看全部单；同一人兼有报单角色时，在报单页面仅能看到自己报单、不得查看他人报单——数据范围按当前角色收紧。仍待确认：派单、签单、审批、放款若上小程序，需补弱网重试与提交幂等；PC 端保留为兜底与批量作业入口。"
     }
   },
   "designSystems": []

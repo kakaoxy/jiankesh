@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>添加支付记录</title>
+<title>添加支付</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -46,36 +46,36 @@ button,input{font:inherit;color:inherit}
 </style>
 </helmet>
 <div class="scrim">
-  <div class="sheet" role="dialog" aria-label="添加支付记录弹窗">
+  <div class="sheet" role="dialog" aria-label="添加支付弹窗">
     <span class="grab" aria-hidden="true"></span>
     <div class="sh">
       <div>
-        <h2>添加支付记录</h2>
-        <span class="sub">JK202612008 · 吴** · 给商户账本</span>
+        <h2>添加支付</h2>
+        <span class="sub">JK202612008 · 吴** · 商户账本</span>
       </div>
       <button class="x" type="button" aria-label="关闭弹窗"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
     </div>
 
     <div class="rows">
-      <div class="row"><span class="k">应付金额</span><span class="v hot">7,000 <small>元</small></span></div>
+      <div class="row"><span class="k">要付的钱</span><span class="v hot">7,000 <small>元</small></span></div>
       <div class="row"><span class="k">已付 / 未付</span><span class="v">3,000 元 / 4,000 元</span></div>
     </div>
 
     <label class="field">
-      <span class="label">支付日期<span class="soft">默认当天 · 可改</span></span>
+      <span class="label">支付日期<span class="soft">默认今天，能改</span></span>
       <span class="date"><input type="text" value="2026-12-12" inputmode="numeric" aria-label="支付日期"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"></path><path d="M5 10h14"></path><path d="M9 3v4"></path><path d="M15 3v4"></path></svg></span>
     </label>
 
     <label class="field">
-      <span class="label">本次支付金额<span class="soft">必填</span></span>
-      <span class="money"><input type="text" placeholder="请输入本次支付金额" inputmode="decimal" aria-label="本次支付金额"><small>元</small></span>
+      <span class="label">这次付多少<span class="soft">必填</span></span>
+      <span class="money"><input type="text" placeholder="请输入这次付多少" inputmode="decimal" aria-label="这次付多少"><small>元</small></span>
     </label>
 
-    <p class="hint">保存后订单详情支付记录显示：「2026-12-12 · 应付 7,000 元 · 支付 本次金额 · 未付 4,000 元 − 本次金额」；保存支付记录只追加一条记录，不回写给商户政策。</p>
+    <p class="hint">存好后详情多一行记录。</p>
 
     <div class="btns">
       <button class="btn btn-ghost" type="button">取消</button>
-      <button class="btn btn-primary" type="button">保存支付</button>
+      <button class="btn btn-primary" type="button">存好</button>
     </div>
   </div>
 </div>

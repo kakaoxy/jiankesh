@@ -557,6 +557,587 @@
         "kind": "agent",
         "name": "agent"
       }
+    },
+    {
+      "id": "c_c90f1514bc",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"Piece-4.dc.html\",\"tid\":3,\"path\":[1],\"fx\":0.018000000000000002,\"fy\":0.716,\"rect\":{\"x\":0,\"y\":0,\"w\":390,\"h\":1082.4},\"tag\":\"div\",\"text\":\"员工个人账本 · 仅本人可见 陈晓 给商户账本 应付汇总 仅已记录订单 20,850 元 应付合计 7,350 元 已…\"}",
+      "label": "Div › div \"员工个人账本 · 仅本人可见 陈晓 给商户账本 应付汇总 …\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "Piece-4.dc.html",
+        "element": "Piece-4.dc.html#3:1",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T06:05:49.014Z",
+      "updatedAt": "2026-12-12T06:07:44.374Z",
+      "messages": [
+        {
+          "id": "m_1a792d734b",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "我的页面中应该分为我的账本和商户账本，现在这个都是商户账本，还需要添加一页我的账本的设计稿，显示的是销售政策（公司结算给员工的）",
+          "at": "2026-12-12T06:05:49.014Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_7a53b7c8c0",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已拆两本账并互链切换：现有页明确为给商户账本（支出侧），顶部新增切换；新增「我的账本」页展示销售政策返佣（公司结算给员工）——应收合计 56,460 / 已结算 18,900 / 待结算 37,560，逐单显示对公·对私标签、补贴、阶段/特别与锁定合计。",
+          "at": "2026-12-12T06:07:44.374Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T06:05:49.049Z",
+        "deliveredAt": "2026-12-12T06:05:50.594Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T06:07:44.374Z"
+      },
+      "resolvedAt": "2026-12-12T06:07:44.374Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_851ce5fa02",
+      "anchor": "{\"kind\":\"area\",\"page\":\"sales\",\"x\":4228,\"y\":129,\"w\":422,\"h\":193,\"corner\":3,\"frame\":{\"kind\":\"element\",\"board\":\"MyLedger.dc.html\",\"tid\":20,\"path\":[1,1],\"tag\":\"div\",\"text\":\"员工个人账本 · 仅本人可见 陈晓 我的账本 我的账本 给商户账本 返佣应收汇总 公司结算给员工 56,460 元 应…\",\"instance\":0,\"measured\":{\"x\":0,\"y\":50,\"w\":390,\"h\":794},\"box\":{\"x\":0,\"y\":0.09949622166246852,\"w\":1,\"h\":0.24307304785894207}}}",
+      "label": "Canvas › Area",
+      "detail": "MyLedger.dc.html · MyLedger.dc.html#27:1/1/1/0 a \"我的账本\" · MyLedger.dc.html#28:1/1/1/1 a \"给商户账本\" · MyLedger.dc.html#29:1/1/2 section \"返佣应收汇总 公司结算给员工 56,460 元 应收返佣合计 18,900元 已\" · MyLedger.dc.html#68:1/1/3 div \"全部订单返佣 仅本人订单\" · MyLedger.dc.html#73:1/1/4/0/0 div \"JK202612008 已结算\" · MyLedger.dc.html#76:1/1/4/0/1 div \"吴** 安心地产 · 徐汇店 · 中信组合贷 · 商贷 315 万\"",
+      "location": {
+        "kind": "area",
+        "page": "sales",
+        "area": {
+          "x": 4228,
+          "y": 129,
+          "w": 422,
+          "h": 193
+        },
+        "artboards": [
+          "MyLedger.dc.html"
+        ],
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T06:09:19.423Z",
+      "updatedAt": "2026-12-12T06:10:23.285Z",
+      "messages": [
+        {
+          "id": "m_2fd7b80d1b",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "高度不够没显示全",
+          "at": "2026-12-12T06:09:19.423Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_9d09d92824",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已加高：我的账本页画框与屏幕由 844 提高到 1240（含预览同步），头部切换、返佣汇总 Hero、三张订单卡与底部说明现应在静态视图完整显示。",
+          "at": "2026-12-12T06:10:23.285Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T06:09:19.451Z",
+        "deliveredAt": "2026-12-12T06:09:20.976Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T06:10:23.285Z"
+      },
+      "resolvedAt": "2026-12-12T06:10:23.285Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_bdbf7e8a4c",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"MyLedger.dc.html\",\"tid\":101,\"path\":[1,1,4,1],\"fx\":0.575,\"fy\":0.026000000000000002,\"rect\":{\"x\":16,\"y\":583.5,\"w\":358,\"h\":212.6},\"tag\":\"a\",\"text\":\"JK202612002 待回款 王** 中原地产 · 静安店 · 中信组合贷 · 商贷 280 万 对公 5‰ 对公补…\"}",
+      "label": "我的 · 我的账本 › a \"JK202612002 待回款 王** 中原地产 · 静安…\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "MyLedger.dc.html",
+        "element": "MyLedger.dc.html#101:1/1/4/1",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T06:28:44.586Z",
+      "updatedAt": "2026-12-12T06:30:48.171Z",
+      "messages": [
+        {
+          "id": "m_dd966110ee",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "待回款的订单给个结算按钮，点击后编辑为已结算",
+          "at": "2026-12-12T06:28:44.586Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_f74b220d6e",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已加：王**待回款卡底部新增红色「结算」按钮，点击后整页状态连动——该卡变已结算（已结算 19,260 / 待结算 0，按钮变「已到账」），Hero 变为已到账 38,160 / 还没到账 18,300，统计变为已结算 2 单、待回款 0 单。",
+          "at": "2026-12-12T06:30:48.171Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T06:28:44.622Z",
+        "deliveredAt": "2026-12-12T06:28:46.161Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T06:30:48.171Z"
+      },
+      "resolvedAt": "2026-12-12T06:30:48.171Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_79f8924ef9",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"NewOrderDetail.dc.html\",\"tid\":56,\"path\":[1,1,2],\"fx\":0,\"fy\":0.106,\"rect\":{\"x\":16,\"y\":241.1,\"w\":358,\"h\":317},\"tag\":\"section\",\"text\":\"1 基本情况 不能改 门店 安心地产 · 徐汇店 经纪人 王琳 签单地址 漕溪北路 88 号 21 楼 签单时间 20…\"}",
+      "label": "订单详情 › section \"1 基本情况 不能改 门店 安心地产 · 徐汇店 经纪人 …\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "NewOrderDetail.dc.html",
+        "element": "NewOrderDetail.dc.html#56:1/1/2",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T06:51:13.665Z",
+      "updatedAt": "2026-12-12T06:52:09.352Z",
+      "messages": [
+        {
+          "id": "m_9df19fd1a9",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "需要添加跟单人的显示并支持拨打电话",
+          "at": "2026-12-12T06:51:13.665Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_af86710e71",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已加：订单详情基本情况在业务员下新增跟单人行（陈知行，号码脱敏显示 138****2210），整行是可点的拨号链接（tel:），点开即拨；王单详情页同步补了同一行。",
+          "at": "2026-12-12T06:52:09.352Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T06:51:13.694Z",
+        "deliveredAt": "2026-12-12T06:51:15.224Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T06:52:09.352Z"
+      },
+      "resolvedAt": "2026-12-12T06:52:09.352Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_319699f187",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"NewOrderDetail.dc.html\",\"tid\":56,\"path\":[1,1,2],\"fx\":0,\"fy\":0.099,\"rect\":{\"x\":16,\"y\":241.1,\"w\":358,\"h\":357},\"tag\":\"section\",\"text\":\"1 基本情况 不能改 门店 安心地产 · 徐汇店 经纪人 王琳 签单地址 漕溪北路 88 号 21 楼 签单时间 20…\"}",
+      "label": "订单详情 › section \"1 基本情况 不能改 门店 安心地产 · 徐汇店 经纪人 …\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "NewOrderDetail.dc.html",
+        "element": "NewOrderDetail.dc.html#56:1/1/2",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T06:55:50.165Z",
+      "updatedAt": "2026-12-12T06:56:16.331Z",
+      "messages": [
+        {
+          "id": "m_be9b88900d",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "缺少物业地址",
+          "at": "2026-12-12T06:55:50.165Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_3524c0a837",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已补：订单详情基本情况在签单地址下新增物业地址一行（徐汇区龙华中路 666 号，演示数据，与签单地址分开）；王单详情页同步补了物业地址行。",
+          "at": "2026-12-12T06:56:16.331Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T06:55:50.198Z",
+        "deliveredAt": "2026-12-12T06:55:51.732Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T06:56:16.331Z"
+      },
+      "resolvedAt": "2026-12-12T06:56:16.331Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_0ece51f915",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"SignConfirm.dc.html\",\"tid\":29,\"path\":[1,1,1],\"fx\":0,\"fy\":0.052000000000000005,\"rect\":{\"x\":16,\"y\":130,\"w\":358,\"h\":179},\"tag\":\"section\",\"text\":\"1 签单信息 能改报单内容 签单日期 * 2026-12-10 周四 签单地址 * 漕溪北路 88 号 21 楼\"}",
+      "label": "签单确认 › section \"1 签单信息 能改报单内容 签单日期 * 2026-12-…\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "SignConfirm.dc.html",
+        "element": "SignConfirm.dc.html#29:1/1/1",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T07:00:09.975Z",
+      "updatedAt": "2026-12-12T07:02:41.091Z",
+      "messages": [
+        {
+          "id": "m_0b0defd358",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "与web端一致需要完善物业地址",
+          "at": "2026-12-12T07:00:09.975Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_6232ae1417",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已补齐（与 Web 端一致）：签单确认第 1 区新增必填「物业地址」可填输入框，附说明「房子的地址，和签单地方不一样」「签单时必填，至少 2 个字」；画框同步加高到 1040。",
+          "at": "2026-12-12T07:02:41.091Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T07:00:10.009Z",
+        "deliveredAt": "2026-12-12T07:00:11.544Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T07:02:41.091Z"
+      },
+      "resolvedAt": "2026-12-12T07:02:41.091Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_9e5e785c9e",
+      "anchor": "{\"kind\":\"area\",\"page\":\"ops\",\"x\":-23,\"y\":109,\"w\":430,\"h\":138,\"corner\":3,\"frame\":{\"kind\":\"element\",\"board\":\"OpsHome.dc.html\",\"tid\":16,\"path\":[1,1],\"tag\":\"div\",\"text\":\"2026年12月10日 · 周四 早上好，陈晓 跟单人 5 等派单 3 等签单 4 等更新 2 等放款\",\"instance\":0,\"measured\":{\"x\":0,\"y\":50,\"w\":390,\"h\":727},\"box\":{\"x\":0,\"y\":0.0811554332874828,\"w\":1,\"h\":0.18982118294360384}}}",
+      "label": "Canvas › Area",
+      "detail": "OpsHome.dc.html · OpsHome.dc.html#28:1/1/1 div \"5 等派单 3 等签单 4 等更新 2 等放款\" · OpsHome.dc.html#41:1/1/2 div \"要办的事 按时间排\" · OpsHome.dc.html#45:1/1/3/0 div \"今天 14:30 等派单\"",
+      "location": {
+        "kind": "area",
+        "page": "ops",
+        "area": {
+          "x": -23,
+          "y": 109,
+          "w": 430,
+          "h": 138
+        },
+        "artboards": [
+          "OpsHome.dc.html"
+        ],
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T07:05:39.925Z",
+      "updatedAt": "2026-12-12T07:06:45.791Z",
+      "messages": [
+        {
+          "id": "m_98b16704b4",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "1. 信息区域支持点击后筛选；2. 优先显示等派单——等签单——等更新——等放款，然后里面按签单时间升序越靠近的越排在前面",
+          "at": "2026-12-12T07:05:39.925Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_fd80833d22",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已做：顶部四个统计块可点筛选（点选高亮只看该阶段，再点一次恢复全部，队列标题同步提示）；队列按等派单→等签单→等更新→等放款分组，组内按时间从近到远（派单组今天 14:30 在明天 10:00 前），并补了一张等签单卡凑齐四组。",
+          "at": "2026-12-12T07:06:45.791Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T07:05:39.959Z",
+        "deliveredAt": "2026-12-12T07:05:41.496Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T07:06:45.791Z"
+      },
+      "resolvedAt": "2026-12-12T07:06:45.791Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_8e517a128b",
+      "anchor": "{\"kind\":\"note\",\"page\":\"ops\",\"note\":\"ops-boundary\",\"fx\":0.4,\"fy\":0.56}",
+      "label": "Sticky \"已确认数据范围：跟单人在跟单界面可见全部订单；同一人兼有报…\"",
+      "location": {
+        "kind": "note",
+        "page": "ops",
+        "note": "ops-boundary",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T07:11:47.899Z",
+      "updatedAt": "2026-12-12T07:12:09.739Z",
+      "messages": [
+        {
+          "id": "m_f7dfc89de2",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "跟单人可以看到没有分配的单子和跟单人是自己的单子，管理员可以看到所有的单子",
+          "at": "2026-12-12T07:11:47.899Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_12fd52c988",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已修正口径：跟单人看未分配的单＋分配给自己的单，管理员看全部单；兼报单角色者报单页仍仅看本人报单。跟单页橙色备注与页内说明已同步改。",
+          "at": "2026-12-12T07:12:09.739Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T07:11:47.928Z",
+        "deliveredAt": "2026-12-12T07:11:49.467Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T07:12:09.739Z"
+      },
+      "resolvedAt": "2026-12-12T07:12:09.739Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_a42320f5b8",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"Approval.dc.html\",\"tid\":35,\"path\":[1,1,2],\"fx\":0,\"fy\":0.086,\"rect\":{\"x\":16,\"y\":178,\"w\":358,\"h\":407},\"tag\":\"section\",\"text\":\"1 银行结果 都要填 批复日期 * 2026-12-10 批复银行 * 中信银行上海徐汇支行\"}",
+      "label": "登记批复 › section \"1 银行结果 都要填 批复日期 * 2026-12-10 …\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "Approval.dc.html",
+        "element": "Approval.dc.html#35:1/1/2",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T07:12:56.747Z",
+      "updatedAt": "2026-12-12T07:13:26.319Z",
+      "messages": [
+        {
+          "id": "m_e63eb9eb1e",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "默认值是今日和申请的银行以及申请的金额，可以修改",
+          "at": "2026-12-12T07:12:56.747Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_6c2da75c36",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已改齐：批复日期默认今天（2026-12-10）、批复银行默认申请的中信银行上海徐汇支行、批的商贷/公积金默认带申请金额 180/60 万并改为可输入修改，一共 240 万；区头注明「默认带申请的，能改」。",
+          "at": "2026-12-12T07:13:26.319Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T07:12:56.782Z",
+        "deliveredAt": "2026-12-12T07:12:58.304Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T07:13:26.319Z"
+      },
+      "resolvedAt": "2026-12-12T07:13:26.319Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_ad61db9ee2",
+      "anchor": "{\"kind\":\"area\",\"page\":\"ops\",\"x\":1425,\"y\":301,\"w\":369,\"h\":87,\"corner\":3,\"frame\":{\"kind\":\"element\",\"board\":\"Approval.dc.html\",\"tid\":40,\"path\":[1,1,2,1],\"tag\":\"div\",\"text\":\"批复日期 * 2026-12-10 今天 批复银行 * 中信银行上海徐汇支行 批的商贷 *\",\"instance\":0,\"measured\":{\"x\":17,\"y\":214,\"w\":356,\"h\":210},\"box\":{\"x\":0,\"y\":0.4142857142857143,\"w\":1,\"h\":0.4142857142857143}}}",
+      "label": "Canvas › Area",
+      "detail": "Approval.dc.html · Approval.dc.html#56:1/1/2/1/2 div \"批的商贷 * 万 申请 180 万\" · Approval.dc.html#64:1/1/2/1/3 div \"批公积金 * 万 申请 60 万\"",
+      "location": {
+        "kind": "area",
+        "page": "ops",
+        "area": {
+          "x": 1425,
+          "y": 301,
+          "w": 369,
+          "h": 87
+        },
+        "artboards": [
+          "Approval.dc.html"
+        ],
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T07:14:17.646Z",
+      "updatedAt": "2026-12-12T07:14:33.033Z",
+      "messages": [
+        {
+          "id": "m_5c428c34b1",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "文字和输入框靠右，现在看起来怪怪的",
+          "at": "2026-12-12T07:14:17.646Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_3f100a58ee",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已调整：批的商贷/公积金两行改为从左往右读——标签、输入框（数字左对齐）、灰色「申请金额」依次排列，不再靠右挤在一起；总计行仍靠右突出。",
+          "at": "2026-12-12T07:14:33.033Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T07:14:17.672Z",
+        "deliveredAt": "2026-12-12T07:14:19.204Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T07:14:33.033Z"
+      },
+      "resolvedAt": "2026-12-12T07:14:33.033Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_f4218bb357",
+      "anchor": "{\"kind\":\"area\",\"page\":\"ops\",\"x\":1387,\"y\":175,\"w\":430,\"h\":418,\"corner\":3,\"frame\":{\"kind\":\"element\",\"board\":\"Approval.dc.html\",\"tid\":35,\"path\":[1,1,2],\"tag\":\"section\",\"text\":\"1 银行结果 默认带申请的，能改 批复日期 * 2026-12-10 今天 批复银行 * 中信银行上海徐汇支行\",\"instance\":0,\"measured\":{\"x\":16,\"y\":178,\"w\":358,\"h\":407},\"box\":{\"x\":0,\"y\":0,\"w\":1,\"h\":1}}}",
+      "label": "Canvas › Area",
+      "detail": "Approval.dc.html · Approval.dc.html#36:1/1/2/0 div \"1 银行结果 默认带申请的，能改\" · Approval.dc.html#40:1/1/2/1 div \"批复日期 * 2026-12-10 今天 批复银行 * 中信银行上海徐汇支行 批\" · Approval.dc.html#76:1/1/2/2 div \"放款条件 * 收件收据 新房本到手 备注 （选填）\"",
+      "location": {
+        "kind": "area",
+        "page": "ops",
+        "area": {
+          "x": 1387,
+          "y": 175,
+          "w": 430,
+          "h": 418
+        },
+        "artboards": [
+          "Approval.dc.html"
+        ],
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T07:15:46.011Z",
+      "updatedAt": "2026-12-12T07:16:18.958Z",
+      "messages": [
+        {
+          "id": "m_7eb3939365",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "批的商贷和批公积金的输入框和文字还是居中显示的",
+          "at": "2026-12-12T07:15:46.011Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_44ca3c11ea",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已锁左对齐：批的商贷/批公积金两行改为起始对齐，标签、输入框、申请金额靠左依次排列，剩余空间留在右侧，不再居中。",
+          "at": "2026-12-12T07:16:18.958Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T07:15:46.044Z",
+        "deliveredAt": "2026-12-12T07:15:47.571Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T07:16:18.958Z"
+      },
+      "resolvedAt": "2026-12-12T07:16:18.958Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
     }
   ]
 }
