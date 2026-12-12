@@ -779,13 +779,13 @@ def business_confirm_order(
     payload: OrderBusinessConfirm,
     request: Request,
 ) -> OrderResponse:
-    """销售确认/驳回：确认解锁归档与佣金，驳回保持锁定并记录原因。"""
+    """销售确认/驳回：审批通过单确认解锁归档与佣金；未通过单确认仍锁定；驳回保持锁定。"""
     order = order_or_404(db, order_id, for_update=True)
     if order.sales_id != current.id and "order.case.update" not in current.permissions:
         raise AppError("仅报单销售本人可进行业务确认", code=40301, status_code=403)
     assert_action(db, order, OrderAction.BUSINESS_CONFIRM)
-    if order.approval_result != "approved":
-        raise AppError("审批未通过，不能进行业务确认", code=40930, status_code=409)
+    if order.approval_result == "pending":
+        raise AppError("审批未登记，不能进行业务确认", code=40930, status_code=409)
     if payload.result == "confirmed" and order.business_confirm == "confirmed":
         raise AppError("业务确认已确认，请勿重复提交", code=40930, status_code=409)
     if payload.result == "rejected" and order.business_confirm != "pending":
@@ -837,8 +837,10 @@ def business_confirm_order(
         order.business_confirmed_by_name = current.name
         order.business_confirmed_at = datetime.now(UTC)
     if payload.result == "confirmed":
-        finance.archive_ready = True
-        finance.commission_locked = False
+        # 033 Q1：仅审批通过单确认才解锁归档与佣金；未通过单无放款/应收，确认后仍锁定。
+        approved = order.approval_result == "approved"
+        finance.archive_ready = approved
+        finance.commission_locked = not approved
         title = "销售确认"
     elif payload.result == "rejected":
         finance.archive_ready = False

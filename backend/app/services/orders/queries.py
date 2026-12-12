@@ -36,8 +36,10 @@ from app.services.orders.common import (
     serialize_order,
 )
 
-# 待业务确认的展示范围：审批通过后到放款后都算销售待确认窗口。
+# 待业务确认的展示范围：审批通过或未通过后到放款后都算销售待确认窗口。
 _CONFIRM_STAGES = ("approval", "disbursed")
+# 待确认口径的审批结果：通过单与未通过单都需销售业务确认（033 B1）。
+_CONFIRM_RESULTS = ("approved", "rejected")
 # 近 30 天签单金额：仅统计已签单且仍有效的订单，金额取签单时的商贷金额（030）。
 _SIGNED_STAGES = ("approval", "disbursed", "done")
 _SIGNED_WINDOW_DAYS = 30
@@ -72,7 +74,7 @@ def _conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: bool)
         conditions.append(MortgageOrder.business_confirm == filters.business_confirm)
     if filters.needs_confirm:
         conditions.append(MortgageOrder.stage.in_(_CONFIRM_STAGES))
-        conditions.append(MortgageOrder.approval_result == "approved")
+        conditions.append(MortgageOrder.approval_result.in_(_CONFIRM_RESULTS))
         conditions.append(MortgageOrder.business_confirm.in_(("pending", "rejected")))
     if sales_view:
         conditions.append(MortgageOrder.sales_id == current.id)
@@ -137,7 +139,7 @@ def _confirm_count(db: Session, conditions: list, state: str) -> int:
             .where(
                 *conditions,
                 MortgageOrder.stage.in_(_CONFIRM_STAGES),
-                MortgageOrder.approval_result == "approved",
+                MortgageOrder.approval_result.in_(_CONFIRM_RESULTS),
                 MortgageOrder.business_confirm == state,
             )
         )

@@ -1860,6 +1860,117 @@ def test_business_confirm_rejects_existing_disabled_agent(client, order_env):
     assert response.json()["fieldErrors"]["agent_id"] == "经纪人已停用"
 
 
+def test_business_confirm_allows_unapproved_order_but_keeps_finance_locked(client, order_env):
+    """033 B1：未通过单可确认/驳回/撤销驳回；确认不得解锁归档与佣金，且仍不能放款。"""
+    db: Session = order_env["db"]
+    order = _signed_order(client, order_env)
+
+    # 未登记审批（approval_result=pending）仍不可业务确认。
+    pending_confirm = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert pending_confirm.status_code == 409, pending_confirm.text
+    assert pending_confirm.json()["code"] == 40930
+
+    rejected_approval = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(approval_result="rejected", approval_amount="0"),
+        headers=ORIGIN,
+    )
+    assert rejected_approval.status_code == 200, rejected_approval.text
+    assert rejected_approval.json()["business_confirm"] == "pending"
+
+    # 未通过单：驳回 → 撤销驳回 → 确认三路都可走。
+    rejected = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "rejected", "reason": "审批未通过，销售驳回"},
+        headers=ORIGIN,
+    )
+    assert rejected.status_code == 200, rejected.text
+    assert rejected.json()["business_confirm"] == "rejected"
+
+    revoked = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "pending"},
+        headers=ORIGIN,
+    )
+    assert revoked.status_code == 200, revoked.text
+    assert revoked.json()["business_confirm"] == "pending"
+
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["business_confirm"] == "confirmed"
+
+    db.expire_all()
+    finance = db.scalar(select(FinanceOrder).where(FinanceOrder.order_id == order["id"]))
+    assert finance is not None
+    assert finance.archive_ready is False
+    assert finance.commission_locked is True
+
+    # 未通过单无放款资格：确认后仍不能登记放款。
+    disburse = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "1000000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert disburse.status_code == 409, disburse.text
+    assert disburse.json()["code"] == 40930
+
+
+def test_rejected_approval_in_needs_confirm_and_reregistration_resets(client, order_env):
+    """033 B1：未通过单进入待办；重新登记通过后 business_confirm 重置 pending 须重新确认。"""
+    order = _signed_order(client, order_env)
+    rejected_approval = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(approval_result="rejected", approval_amount="0"),
+        headers=ORIGIN,
+    )
+    assert rejected_approval.status_code == 200, rejected_approval.text
+
+    assert client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN).json()["total"] == 1
+    assert client.get(f"{ORDERS}/stats", headers=ORIGIN).json()["pending_confirm"] == 1
+
+    rejected = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "rejected", "reason": "确认未通过"},
+        headers=ORIGIN,
+    )
+    assert rejected.status_code == 200, rejected.text
+    assert client.get(f"{ORDERS}/stats", headers=ORIGIN).json()["pending_confirm"] == 1
+
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN).json()["total"] == 0
+    assert client.get(f"{ORDERS}/stats", headers=ORIGIN).json()["pending_confirm"] == 0
+
+    # 跟单重新登记批复通过：销售需重新确认。
+    reapproved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert reapproved.status_code == 200, reapproved.text
+    body = reapproved.json()
+    assert body["approval_result"] == "approved"
+    assert body["business_confirm"] == "pending"
+    assert body["business_confirmed_by_name"] is None
+    assert body["business_confirmed_at"] is None
+    assert client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN).json()["total"] == 1
+    assert client.get(f"{ORDERS}/stats", headers=ORIGIN).json()["pending_confirm"] == 1
+
+
 def test_disbursement_date_must_be_between_approval_and_today(client, order_env):
     order = _signed_order(client, order_env)
     approved = client.post(
@@ -2850,7 +2961,7 @@ def test_order_stats_and_business_confirm_filter(client, order_env):
 
 
 def test_pending_confirm_requires_approval(client, order_env):
-    """未审批或审批驳回的订单不得进入“待业务确认”口径。"""
+    """未审批的订单不进入“待业务确认”；审批驳回的订单要进入待业务确认（033 B1）。"""
     signed = _signed_order(client, order_env)
     assert signed["stage"] == "approval"
     assert signed["approval_result"] == "pending"
@@ -2875,13 +2986,17 @@ def test_pending_confirm_requires_approval(client, order_env):
     )
     assert rejected.status_code == 200, rejected.text
 
+    # 审批驳回同样需要销售业务确认，统计与列表同源计入。
     stats = client.get(f"{ORDERS}/stats", headers=ORIGIN)
     assert stats.status_code == 200, stats.text
-    assert stats.json()["pending_confirm"] == 0
+    assert stats.json()["pending_confirm"] == 1
+    assert stats.json()["pending_confirm_only"] == 1
+    assert stats.json()["rejected_confirm"] == 0
 
     needs_confirm = client.get(f"{ORDERS}?needs_confirm=true", headers=ORIGIN)
     assert needs_confirm.status_code == 200, needs_confirm.text
-    assert needs_confirm.json()["total"] == 0
+    assert needs_confirm.json()["total"] == 1
+    assert needs_confirm.json()["items"][0]["id"] == signed["id"]
 
 
 def test_order_stats_signed_amount_uses_commercial(client, order_env):
