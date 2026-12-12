@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>确认结算到账</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.scrim{width:390px;height:520px;background:rgba(66,61,56,.45);display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:10px 16px 18px;display:flex;flex-direction:column;gap:11px}
+.grab{width:36px;height:4px;border-radius:999px;background:#ddd7cf;margin:0 auto}
+.sh{display:flex;align-items:center;gap:8px}
+.sh h2{margin:0;font-size:16px;font-weight:650}
+.sh .sub{font-size:10px;color:#797067}
+.x{margin-left:auto;width:36px;height:36px;border:0;background:#faf7f3;border-radius:50%;display:grid;place-items:center;color:#5f5851;padding:0;text-decoration:none}
+.rows{border:1px solid #efeae4;border-radius:12px;background:#fbf9f7}
+.row{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 13px;border-top:1px solid #f2eee9}
+.row:first-child{border-top:0}
+.row .k{flex:none;font-size:11px;color:#797067}
+.row .v{margin-left:auto;font-size:13px;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.row .v.hot{color:#990000;font-size:15px}
+.desc{font-size:11px;color:#5f5851;line-height:1.55}
+.hint{font-size:9.5px;color:#797067;line-height:1.5}
+.btns{display:flex;gap:9px}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:650;text-decoration:none}
+.btn-ghost{background:#fff;border-color:#ddd7cf;color:#423d38;flex:none;padding:0 22px}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div class="scrim">
+  <div class="sheet" role="dialog" aria-label="确认结算弹窗">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="sh">
+      <div><h2>确认这笔返佣到账了吗？</h2><span class="sub">JK202612002 · 王** · 我的账本</span></div>
+      <a class="x" href="MyLedger.dc.html" aria-label="关闭弹窗"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></a>
+    </div>
+    <div class="rows">
+      <div class="row"><span class="k">这单返佣</span><span class="v hot">19,260 <span style="font-size:9.5px;color:#797067;font-weight:400">元</span></span></div>
+      <div class="row"><span class="k">签单定的</span><span class="v">对公 5‰ · 已放款</span></div>
+    </div>
+    <p class="desc">确认后整单标记为已结算。</p>
+    <p class="hint">这只是你的个人确认，不影响财务订单；标了不能撤，金额也不能改。</p>
+    <div class="btns">
+      <a class="btn btn-ghost" href="MyLedger.dc.html">取消</a>
+      <a class="btn btn-primary" href="MyLedger.dc.html">确认结算</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":520}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

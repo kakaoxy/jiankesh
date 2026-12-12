@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>我的 · 跟单人</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em}
+.brand{width:44px;height:44px;display:grid;place-items:center}
+.brand img{width:27px;height:27px;border-radius:7px;display:block}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.hello{padding:2px 2px 0}
+.hello p{margin:0 0 2px;font-size:10.5px;color:#797067}
+.hello h2{margin:0;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 13px;border-top:1px solid #f2eee9}
+.row:first-child{border-top:0}
+.row .k{width:64px;flex:none;font-size:11px;color:#797067}
+.row .v{margin-left:auto;font-size:12.5px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.tag{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;font-size:9.5px;font-weight:650;background:#fff1f1;border:1px solid #f5b5b5;color:#990000}
+.tag.grey{background:#f3f4f6;border-color:#d1d5dc;color:#364153}
+.btn{height:48px;border-radius:12px;border:1px solid #ddd7cf;background:#fff;color:#423d38;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:650;text-decoration:none}
+.note{display:flex;gap:7px;padding:8px 10px;border-radius:10px;background:#fbf9f7;border:1px solid #efeae4;color:#5f5851;font-size:9.5px;line-height:1.5}
+.tabs{flex:none;display:flex;gap:4px;padding:6px 8px 10px;border-top:1px solid #e3e0dd;background:rgba(252,250,247,.98)}
+.tab{flex:1;height:50px;border:0;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#797067;font-size:10px;font-family:inherit;text-decoration:none}
+.tab.on{color:#cc0000;font-weight:650}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <span class="brand"><img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证"></span>
+    <h1>我的</h1>
+    <button class="capsule" type="button" aria-label="菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+  <div class="body">
+    <div class="hello"><p>跟单工作台</p><h2>陈晓</h2></div>
+    <section class="card">
+      <div class="rows">
+        <div class="row"><span class="k">手机号</span><span class="v">138****0000</span></div>
+        <div class="row"><span class="k">部门</span><span class="v">上海跟单部</span></div>
+        <div class="row"><span class="k">角色</span><span class="v"><span class="tag grey">跟单人</span> <span class="tag">报单人</span></span></div>
+        <div class="row"><span class="k">看单范围</span><span class="v">未分配 + 派给我的单</span></div>
+      </div>
+    </section>
+    <div class="note"><span>账本在报单工作台看，这里只管账号和跟单的单。</span></div>
+    <a class="btn" href="Login.dc.html">退出登录</a>
+  </div>
+  <nav class="tabs" aria-label="底部导航">
+    <a class="tab" href="OpsHome.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5H15v-5H9v5H5.5A1.5 1.5 0 014 19z"></path></svg>首页</a>
+    <a class="tab" href="OrderListOps.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1.5 1.5 0 011.5 1.5V20l-3-1.8-2.2 1.8-2.3-1.8L9.7 20l-3-1.8V5.5A1.5 1.5 0 016 4z"></path><path d="M9 9h6"></path><path d="M9 13h4"></path></svg>订单</a>
+    <button class="tab on" type="button" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6"></path></svg>我的</button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

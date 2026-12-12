@@ -105,6 +105,13 @@ button,input,textarea{font:inherit;color:inherit}
     <section class="card">
       <div class="ch"><span class="n">1</span><b>银行结果</b><span class="aside">默认带申请的，能改</span></div>
       <div class="rows">
+        <div class="row">
+          <span class="k">审批结果<em>*</em></span>
+          <span class="chips" style="margin-left:auto">
+            <button type="button" class="chip {{approvedChipClass}}" onClick="{{ pickApproved }}">通过</button>
+            <button type="button" class="chip {{rejectedChipClass}}" onClick="{{ pickRejected }}">未通过</button>
+          </span>
+        </div>
         <button class="row" type="button">
           <span class="k">批复日期<em>*</em></span>
           <span class="v">2026-12-10 <small>今天</small></span>
@@ -132,20 +139,20 @@ button,input,textarea{font:inherit;color:inherit}
         </div>
       </div>
       <div class="pad">
-        <div class="label">放款条件<em>*</em></div>
+        <sc-if value="{{ isApproved }}" hint-placeholder-val="{{ true }}"><div class="label">放款条件<em>*</em></div>
         <div class="chips" role="group" aria-label="放款条件">
-          <button type="button" class="chip on">收件收据</button>
-          <button type="button" class="chip">新房本到手</button>
-        </div>
-        <label class="label" for="remark">备注<span style="font-weight:400;color:#797067">（选填）</span></label>
+          <button type="button" class="chip on">收件收据放款</button>
+          <button type="button" class="chip">新产证放款</button>
+        </div></sc-if>
+        <label class="label" for="remark">备注<span style="font-weight:400;color:#797067">（选填，未通过必填）</span></label>
         <textarea class="textarea" id="remark" aria-label="审批备注" placeholder="审批说明、补件要求或未通过原因"></textarea>
       </div>
     </section>
 
-    <div class="note amber">
+    <sc-if value="{{ isRejected }}" hint-placeholder-val="{{ false }}"><div class="note amber">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l8.5 15h-17z"></path><path d="M12 9v4"></path><path d="M12 16h.01"></path></svg>
-      <span>没过也能改金额再交。</span>
-    </div>
+      <span>没过也能改金额再交。银行和放款条件可以空着，原因写在备注里。</span>
+    </div></sc-if>
   </div>
 
   <div class="bar">
@@ -156,7 +163,19 @@ button,input,textarea{font:inherit;color:inherit}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-class Component extends DCLogic {}
+class Component extends DCLogic {
+  renderVals() {
+    const rejected = !!(this.state && this.state.rejected);
+    return {
+      isApproved: !rejected,
+      isRejected: rejected,
+      approvedChipClass: rejected ? "" : "on",
+      rejectedChipClass: rejected ? "on" : "",
+      pickApproved: () => this.setState({ rejected: false }),
+      pickRejected: () => this.setState({ rejected: true }),
+    };
+  }
+}
 </script>
 </body>
 </html>

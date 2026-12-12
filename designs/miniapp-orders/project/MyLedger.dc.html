@@ -340,7 +340,7 @@ a { color: inherit; text-decoration: none; }
           <div class="lc-amt"><span>已结算</span><b>{{ wangSettledAmt }}<small>元</small></b></div>
           <div class="lc-amt hot"><span>待结算</span><b>{{ wangPendingAmt }}<small>元</small></b></div>
         </div>
-        <div class="lc-foot"><span>{{ wangFoot }}</span><span style="display:inline-flex;align-items:center;gap:10px"><a class="go" href="LedgerOrderDetail.dc.html">看详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><sc-if value="{{ wangPending }}" hint-placeholder-val="{{ true }}"><button class="settlebtn" type="button" onClick="{{ settleWang }}">结算</button></sc-if><sc-if value="{{ wangDone }}" hint-placeholder-val="{{ false }}"><span class="done">已到账</span></sc-if></span></div>
+        <div class="lc-foot"><span>{{ wangFoot }}</span><span style="display:inline-flex;align-items:center;gap:10px"><a class="go" href="LedgerOrderDetail.dc.html">看详情<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a><sc-if value="{{ wangPending }}" hint-placeholder-val="{{ true }}"><a class="settlebtn" href="SettleSheet.dc.html" style="text-decoration:none;display:inline-flex;align-items:center">结算</a></sc-if><sc-if value="{{ wangDone }}" hint-placeholder-val="{{ false }}"><span class="done">已到账</span></sc-if></span></div>
       </article>
 
       <a class="lc" href="LedgerOrderDetail.dc.html">

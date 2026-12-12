@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>选择门店</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.scrim{width:390px;height:560px;background:rgba(66,61,56,.45);display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:10px 16px 18px;display:flex;flex-direction:column;gap:11px}
+.grab{width:36px;height:4px;border-radius:999px;background:#ddd7cf;margin:0 auto}
+.sh{display:flex;align-items:center;gap:8px}
+.sh h2{margin:0;font-size:16px;font-weight:650}
+.sh .sub{font-size:10px;color:#797067}
+.x{margin-left:auto;width:36px;height:36px;border:0;background:#faf7f3;border-radius:50%;display:grid;place-items:center;color:#5f5851;padding:0;text-decoration:none}
+.search{display:flex;align-items:center;gap:7px;height:40px;border:1px solid #d9d3cc;border-radius:10px;background:#fff;padding:0 11px}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:12.5px;color:#423d38}
+.search input::placeholder{color:#a49b93}
+.opts{display:flex;flex-direction:column;border:1px solid #efeae4;border-radius:12px;background:#fbf9f7;overflow:hidden}
+.opt{display:flex;align-items:center;gap:9px;min-height:52px;padding:8px 13px;border-top:1px solid #f2eee9;color:#423d38;text-decoration:none}
+.opt:first-child{border-top:0}
+.opt .ot{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.opt .ot b{font-size:12.5px;font-weight:600;line-height:1.3}
+.opt .ot span{font-size:9.5px;color:#797067;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt.on .ot b{color:#990000}
+.opt .ck{width:20px;height:20px;border-radius:50%;background:#cc0000;color:#fff;display:grid;place-items:center;flex:none}
+.newbtn{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:11px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:13px;font-weight:650;text-decoration:none}
+.btns{display:flex;gap:9px}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:650;text-decoration:none}
+.btn-ghost{background:#fff;border-color:#ddd7cf;color:#423d38;flex:none;padding:0 22px}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ck .ic{width:12px;height:12px;stroke-width:2.2}
+.search .ic{width:15px;height:15px;color:#a49b93}
+</style>
+</helmet>
+<div class="scrim">
+  <div class="sheet" role="dialog" aria-label="选择门店弹窗">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="sh">
+      <div><h2>选择门店</h2><span class="sub">仅本人启用门店</span></div>
+      <a class="x" href="NewOrder.dc.html" aria-label="关闭弹窗"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></a>
+    </div>
+    <label class="search">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+      <input type="text" placeholder="搜门店名" aria-label="搜索门店">
+    </label>
+    <div class="opts">
+      <a class="opt on" href="NewOrder.dc.html">
+        <span class="ot"><b>安心地产 · 徐汇店</b><span>徐汇区漕溪北路 88 号 21 楼</span></span>
+        <span class="ck" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4 4 9-9"></path></svg></span>
+      </a>
+      <a class="opt" href="NewOrder.dc.html">
+        <span class="ot"><b>中原地产 · 静安店</b><span>静安区南京西路 1266 号</span></span>
+      </a>
+      <a class="opt" href="NewOrder.dc.html">
+        <span class="ot"><b>恒信地产 · 长宁店</b><span>长宁区延安西路 500 号</span></span>
+      </a>
+    </div>
+    <a class="newbtn" href="NewOrder.dc.html">＋ 新建门店（名称必填，详细去电脑端补）</a>
+    <div class="btns">
+      <a class="btn btn-ghost" href="NewOrder.dc.html">取消</a>
+      <a class="btn btn-primary" href="NewOrder.dc.html">用这家</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":560}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

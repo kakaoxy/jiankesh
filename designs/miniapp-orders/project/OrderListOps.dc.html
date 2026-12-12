@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单列表 · 跟单人</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.screen{width:390px;height:1040px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em}
+.brand{width:44px;height:44px;display:grid;place-items:center}
+.brand img{width:27px;height:27px;border-radius:7px;display:block}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.search{display:flex;align-items:center;gap:7px;height:40px;border:1px solid #d9d3cc;border-radius:10px;background:#fff;padding:0 11px;color:#797067}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:12.5px;color:#423d38}
+.search input::placeholder{color:#a49b93}
+.filters{display:flex;gap:18px;border-bottom:1px solid #e3e0dd;padding:0 4px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{height:44px;border:0;background:transparent;color:#797067;font-size:11.5px;font-family:inherit;position:relative;flex:none;padding:0 2px;white-space:nowrap}
+.filter.on{color:#423d38;font-weight:650;box-shadow:inset 0 -2px 0 #cc0000}
+.task{display:flex;flex-direction:column;gap:5px;padding:10px 13px 11px;background:#fff;border:1px solid #e3e0dd;border-radius:13px;color:#423d38;width:100%;text-decoration:none}
+.ttop{display:flex;align-items:center;gap:7px}
+.ttime{font-size:10px;color:#5f5851;font-weight:600;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:4px}
+.pill{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.amber{background:#fff8e6;color:#8a5a00}
+.pill.blue{background:#eaf1ff;color:#1447e6}
+.pill.plum{background:#f3e8ff;color:#6b21a8}
+.pill.orange{background:#fff1e6;color:#9a4a00}
+.ttop .pill{margin-left:auto}
+.tname{font-size:12.5px;font-weight:650;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbody2{display:flex;align-items:center;gap:10px}
+.tinfo{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.tamt{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.tamt span{font-size:9px;color:#797067;line-height:1.2}
+.tamt b{font-size:19px;line-height:1.15;font-weight:650;color:#990000;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.tamt b small{font-size:9.5px;font-weight:600;margin-left:2px}
+.tmeta{font-size:10px;color:#797067;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:5px;border-top:1px solid #f2eee9;font-size:9.5px;color:#797067}
+.tfoot .go{color:#990000;font-weight:650;display:inline-flex;align-items:center;gap:2px;flex:none}
+.end{text-align:center;font-size:10px;color:#797067;padding:4px 0 2px}
+.tabs{flex:none;display:flex;gap:4px;padding:6px 8px 10px;border-top:1px solid #e3e0dd;background:rgba(252,250,247,.98)}
+.tab{flex:1;height:50px;border:0;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#797067;font-size:10px;font-family:inherit;text-decoration:none}
+.tab.on{color:#cc0000;font-weight:650}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ttime .ic{width:12px;height:12px;color:#797067}
+.go .ic{width:12px;height:12px;stroke-width:2}
+.search .ic{width:15px;height:15px;color:#a49b93}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <span class="brand"><img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证"></span>
+    <h1>订单</h1>
+    <button class="capsule" type="button" aria-label="菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+  <div class="body">
+    <label class="search">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+      <input type="text" placeholder="搜姓名、门店、编号" aria-label="搜索订单">
+    </label>
+    <div class="filters" role="group" aria-label="按待办分类筛选">
+      <button class="filter on" type="button" aria-current="true">全部</button>
+      <button class="filter" type="button">等派单</button>
+      <button class="filter" type="button">等签单</button>
+      <button class="filter" type="button">等更新</button>
+      <button class="filter" type="button">等放款</button>
+      <button class="filter" type="button">已完结</button>
+      <button class="filter" type="button">已取消</button>
+    </div>
+    <a class="task" href="OpsOrderDetail.dc.html">
+      <div class="ttop"><span class="ttime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>今天 14:30</span><span class="pill amber">等派单</span></div>
+      <div class="tbody2"><div class="tinfo"><div class="tname">陈** · 组合贷 · 公积金 80 万</div><div class="tmeta">安心地产 · 徐汇店 · 签单地址 漕溪北路 88 号</div></div><div class="tamt"><span>商贷</span><b>320<small>万</small></b></div></div>
+      <div class="tfoot"><span>报单 12-08 · 报单人 陈晓 · 意向中信银行</span><span class="go">去派单<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+    <a class="task" href="OpsOrderDetail.dc.html">
+      <div class="ttop"><span class="ttime"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>明天 09:00</span><span class="pill orange">等签单</span></div>
+      <div class="tbody2"><div class="tinfo"><div class="tname">刘** · 纯商贷</div><div class="tmeta">中原地产 · 静安店 · 签单地址 南京西路 1266 号</div></div><div class="tamt"><span>商贷</span><b>260<small>万</small></b></div></div>
+      <div class="tfoot"><span>报单 12-09 · 报单人 沈嘉禾 · 意向兴业银行</span><span class="go">去签单<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+    <a class="task" href="OpsOrderDetail.dc.html">
+      <div class="ttop"><span class="ttime">JK202612009</span><span class="pill plum">等放款</span></div>
+      <div class="tbody2"><div class="tinfo"><div class="tname">赵** · 组合贷 · 公积金 80 万</div><div class="tmeta">签单 12-05 · 审批通过 12-08 · 收件收据</div></div><div class="tamt"><span>商贷</span><b>315<small>万</small></b></div></div>
+      <div class="tfoot"><span>报单人 周敏 · 业务确认已通过，等待银行放款</span><span class="go">去登记<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></div>
+    </a>
+    <p class="end">已经到底了 · 未分配和派给你的单</p>
+  </div>
+  <nav class="tabs" aria-label="底部导航">
+    <a class="tab" href="OpsHome.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5H15v-5H9v5H5.5A1.5 1.5 0 014 19z"></path></svg>首页</a>
+    <button class="tab on" type="button" aria-current="page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1.5 1.5 0 011.5 1.5V20l-3-1.8-2.2 1.8-2.3-1.8L9.7 20l-3-1.8V5.5A1.5 1.5 0 016 4z"></path><path d="M9 9h6"></path><path d="M9 13h4"></path></svg>订单</button>
+    <a class="tab" href="Profile.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5.5 20c.6-4 3.2-6 6.5-6s5.9 2 6.5 6"></path></svg>我的</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1040}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

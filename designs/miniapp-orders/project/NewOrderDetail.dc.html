@@ -14,7 +14,7 @@ html,body{margin:0;padding:0}
 body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input,textarea{font:inherit;color:inherit}
-.screen{width:390px;height:1640px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{width:390px;height:1680px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
 .nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
@@ -180,6 +180,7 @@ button,input,textarea{font:inherit;color:inherit}
         <div class="row"><span class="k">签单时间</span><span class="v">2026-12-05 14:30</span></div>
         <div class="row"><span class="k">业务员</span><span class="v">陈晓</span></div>
         <div class="row"><span class="k">跟单人</span><a class="call" href="tel:13800002210" aria-label="拨打跟单人陈知行电话 138 0000 2210"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"></path></svg>陈知行<span class="ph">138****2210</span></a></div>
+        <div class="row"><span class="k">信贷员</span><a class="call" href="tel:13800002210" aria-label="拨打信贷员周敏电话 138 0000 2210"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"></path></svg>周敏<span class="ph">138****2210</span></a></div>
         <div class="row"><span class="k">想办的银行</span><span class="v">中信银行</span></div>
         <div class="row"><span class="k">贷款方式</span><span class="v">组合贷</span></div>
       </div>
@@ -198,7 +199,7 @@ button,input,textarea{font:inherit;color:inherit}
         <div class="accbody">
           <div class="calc" aria-label="商户政策与应付计算">
             <div class="calcrow"><span>商户点数</span>按商贷算<b>2.0‰</b></div>
-            <div class="calcrow"><span>算出来</span>315 万 × 2.0‰<b>6,300 元</b></div>
+            <div class="calcrow"><span>基础点数</span>315 万 × 2.0‰<b>6,300 元</b></div>
             <div class="calcrow"><span>阶段政策</span>享受<b>+500 元</b></div>
             <div class="calcrow"><span>特别政策</span>不享受<b>0 元</b></div>
             <div class="calcrow"><span>手动调整</span>增加<b>+200 元</b></div>
@@ -301,7 +302,7 @@ button,input,textarea{font:inherit;color:inherit}
           <div class="pick">
             <span class="pk">婚姻</span>
             <div class="chips" role="group" aria-label="婚姻">
-              <button type="button" class="chip">单身</button>
+              <button type="button" class="chip">未婚</button>
               <button type="button" class="chip on">已婚</button>
               <button type="button" class="chip">离异</button>
             </div>
@@ -368,7 +369,7 @@ button,input,textarea{font:inherit;color:inherit}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1680}}'>
 class Component extends DCLogic {}
 </script>
 </body>

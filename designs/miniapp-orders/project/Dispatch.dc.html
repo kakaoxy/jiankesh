@@ -14,7 +14,7 @@ html,body{margin:0;padding:0}
 body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
-.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{width:390px;height:1080px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
 .nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
@@ -133,7 +133,15 @@ button,input{font:inherit;color:inherit}
             <button type="button" class="chip">带押过户</button>
           </div>
         </div>
-        <p class="hint">电话是档案里带的，你看不到这些。</p>
+        <div class="pick">
+          <span class="pk">过户公司</span>
+          <div class="chips" role="group" aria-label="过户公司">
+            <button type="button" class="chip on">置业担保</button>
+            <button type="button" class="chip">同策</button>
+            <button type="button" class="chip">其他</button>
+          </div>
+        </div>
+        <p class="hint">带押过户要选这家。</p>
       </div>
     </section>
 
@@ -175,6 +183,20 @@ button,input{font:inherit;color:inherit}
           <span class="v mut">选填</span>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </button>
+        <button class="row" type="button">
+          <span class="k">预约签单<em>*</em></span>
+          <span class="v">2026-12-12 14:30</span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
+        <div class="row">
+          <span class="k">签单地址<em>*</em></span>
+          <span class="v">漕溪北路 88 号 21 楼</span>
+        </div>
+        <button class="row" type="button">
+          <span class="k">业务员</span>
+          <span class="v">陈晓 <span class="tag">本人</span></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </button>
       </div>
     </section>
 
@@ -186,7 +208,7 @@ button,input{font:inherit;color:inherit}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
 class Component extends DCLogic {}
 </script>
 </body>

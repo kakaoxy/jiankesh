@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>登录</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:36px 16px 14px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.brandmark{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:8px}
+.brandmark img{width:56px;height:56px;border-radius:14px;display:block}
+.brandmark h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em}
+.brandmark p{margin:0;font-size:10.5px;color:#797067}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);padding:16px 15px 15px;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.label{font-size:11px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label em{font-style:normal;color:#cc0000}
+.input{width:100%;height:44px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 11px;font-size:13px;color:#423d38}
+.input::placeholder{color:#a49b93}
+.pwrow{display:flex;align-items:center;height:44px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 6px 0 11px;gap:4px}
+.pwrow input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:13px;color:#423d38}
+.eye{flex:none;height:32px;padding:0 9px;border:0;background:transparent;color:#797067;font-size:10.5px;font-weight:600}
+.err{display:none;font-size:10px;color:#cc0000;line-height:1.4}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:650;text-decoration:none}
+.btn-primary{background:#cc0000;color:#fff;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.foot{padding:2px 2px 0;font-size:10px;color:#797067;line-height:1.55;text-align:center}
+.ic{width:18px;height:18px;flex:none}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <span style="width:44px"></span>
+    <h1>登录</h1>
+    <button class="capsule" type="button" aria-label="菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+  <div class="body">
+    <div class="brandmark">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <h2>间客权证</h2>
+      <p>用公司账号登录</p>
+    </div>
+    <section class="card" aria-label="登录表单">
+      <label class="field">
+        <span class="label">账号<em>*</em></span>
+        <input class="input" type="text" placeholder="请输入账号" value="chenxiao" aria-label="账号">
+      </label>
+      <label class="field">
+        <span class="label">密码<em>*</em></span>
+        <span class="pwrow"><input type="password" value="12345678" aria-label="密码"><button class="eye" type="button">显示</button></span>
+      </label>
+      <a class="btn btn-primary" href="Main.dc.html">登录</a>
+      <p class="foot">登录后按你的权限进报单或跟单工作台。</p>
+    </section>
+    <p class="foot">token 过期会回到这里，不用重新开小程序。</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

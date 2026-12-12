@@ -53,6 +53,8 @@ button{font:inherit;color:inherit}
 .money input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:12.5px;font-weight:600;color:#423d38;font-variant-numeric:tabular-nums;padding:0 2px}
 .money small{font-size:8.5px;color:#797067;flex:none}
 .input{width:100%;height:38px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 10px;font-size:12.5px;color:#423d38}
+.textarea{width:100%;min-height:56px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:8px 10px;font-size:11.5px;color:#423d38;line-height:1.5;resize:none}
+.textarea::placeholder{color:#8d847a}
 .tag{height:18px;padding:0 6px;border-radius:999px;background:#fff1f1;border:1px solid #f5b5b5;color:#990000;font-size:9px;display:inline-flex;align-items:center;font-weight:600}
 .bankline{display:flex;align-items:center;gap:8px;width:100%;height:42px;margin-top:2px;border:0;border-top:1px solid #f2eee9;background:transparent;text-align:left;padding:0}
 .bankline .pk{font-size:10.5px;color:#5f5851;font-weight:550;flex:none}
@@ -292,6 +294,14 @@ button{font:inherit;color:inherit}
               <button type="button" class="chip">带押过户</button>
             </div>
           </div>
+          <div class="pick">
+            <span class="pk">过户公司</span>
+            <div class="chips" role="group" aria-label="过户公司">
+              <button type="button" class="chip on">置业担保</button>
+              <button type="button" class="chip">同策</button>
+              <button type="button" class="chip">其他</button>
+            </div>
+          </div>
           <p class="hint">选只过户/带押过户，再补公司。</p>
         </div>
       </details>
@@ -322,7 +332,7 @@ button{font:inherit;color:inherit}
           <div class="pick">
             <span class="pk">婚姻</span>
             <div class="chips" role="group" aria-label="婚姻">
-              <button type="button" class="chip">单身</button>
+              <button type="button" class="chip">未婚</button>
               <button type="button" class="chip on">已婚</button>
               <button type="button" class="chip">离异</button>
             </div>
@@ -336,6 +346,10 @@ button{font:inherit;color:inherit}
               <button type="button" class="chip">其他</button>
             </div>
           </div>
+          <label class="field">
+            <span class="label">特殊情况备注<span class="soft">选填</span></span>
+            <textarea class="textarea" placeholder="比如收入来源特殊，简单写两句" aria-label="特殊情况备注"></textarea>
+          </label>
           <div class="subhead">报单文件<span>已传 2/6</span></div>
           <div class="ups">
             <button class="up has" type="button" aria-label="身份证，已上传">

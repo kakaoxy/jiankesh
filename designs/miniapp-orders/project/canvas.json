@@ -41,7 +41,7 @@
       "x": 940,
       "y": 0,
       "w": 390,
-      "h": 1640,
+      "h": 1680,
       "page": "sales",
       "title": "订单详情",
       "is_interactive": true
@@ -86,7 +86,7 @@
       "x": 3300,
       "y": 0,
       "w": 390,
-      "h": 1920,
+      "h": 1960,
       "page": "sales",
       "title": "订单详情（已放款）",
       "is_interactive": true
@@ -123,7 +123,7 @@
       "x": 470,
       "y": 0,
       "w": 390,
-      "h": 844,
+      "h": 1080,
       "page": "ops",
       "title": "派单",
       "is_interactive": true
@@ -132,7 +132,7 @@
       "x": 940,
       "y": 0,
       "w": 390,
-      "h": 1040,
+      "h": 1580,
       "page": "ops",
       "title": "签单确认",
       "is_interactive": true
@@ -220,7 +220,7 @@
     },
     "Piece-9.dc.html": {
       "x": 470,
-      "y": 844,
+      "y": 1080,
       "w": 390,
       "h": 77,
       "title": "Div",
@@ -244,9 +244,76 @@
       "title": "Nav",
       "frameless": true,
       "page": "sales"
+    },
+    "Login.dc.html": {
+      "x": -470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "sales",
+      "title": "登录（032 新增）",
+      "is_interactive": true
+    },
+    "OrderList.dc.html": {
+      "x": 4710,
+      "y": 0,
+      "w": 390,
+      "h": 1020,
+      "page": "sales",
+      "title": "订单列表（报单人，032 新增）",
+      "is_interactive": true
+    },
+    "OrderListOps.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 1040,
+      "page": "ops",
+      "title": "订单列表（跟单人，032 新增）",
+      "is_interactive": true
+    },
+    "Profile.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "ops",
+      "title": "我的 · 跟单人账号（032 新增）",
+      "is_interactive": true
+    },
+    "Picker.dc.html": {
+      "x": 470,
+      "y": 1237,
+      "w": 390,
+      "h": 560,
+      "page": "sales",
+      "title": "选择门店（032 新增）",
+      "frameless": true,
+      "is_interactive": true
+    },
+    "ReasonSheet.dc.html": {
+      "x": 1410,
+      "y": 1387,
+      "w": 390,
+      "h": 560,
+      "page": "sales",
+      "title": "驳回原因（032 新增）",
+      "frameless": true,
+      "is_interactive": true
+    },
+    "SettleSheet.dc.html": {
+      "x": 4240,
+      "y": 1380,
+      "w": 390,
+      "h": 520,
+      "page": "sales",
+      "title": "确认结算到账（032 新增）",
+      "frameless": true,
+      "is_interactive": true
     }
   },
   "order": [
+    "Login.dc.html",
     "Main.dc.html",
     "NewOrder.dc.html",
     "NewOrderDetail.dc.html",
@@ -271,7 +338,13 @@
     "Piece-6.dc.html",
     "Piece-9.dc.html",
     "Piece-10.dc.html",
-    "Piece-11.dc.html"
+    "Piece-11.dc.html",
+    "OrderList.dc.html",
+    "OrderListOps.dc.html",
+    "Profile.dc.html",
+    "Picker.dc.html",
+    "ReasonSheet.dc.html",
+    "SettleSheet.dc.html"
   ],
   "notes": {
     "sales-title": {
@@ -297,7 +370,7 @@
       "y": -205,
       "w": 700,
       "fill": "orange",
-      "text": "待确认：G2 现约定跟单操作只在 PC 端；本画布按“同一小程序按角色显示工作台”呈现。更新过户材料在 026 口径下属于 order.case.update（跟单），若开放给报单人，需新增权限与本人订单归属校验。已确认数据范围：报单页面仅看本人报单（兼跟单角色者在报单页也不得看他人报单）。"
+      "text": "已确认（032 D1/D5）：跟单操作上小程序，同一小程序按角色切换工作台；更新过户材料开放报单人本人单维护（权限落法见规格 Q7 定版复用 appointment.update 限本人）。数据范围：报单页仅看本人报单；跟单看未分配和分配给自己的单，管理员看全部。"
     },
     "sales-policy": {
       "page": "sales",
@@ -305,7 +378,7 @@
       "x": 2350,
       "y": -205,
       "w": 390,
-      "text": "银行政策：底部导航「订单」改为「政策」；本页为纯展示列表（员工端对公 / 对私返点 + 对公补贴，阶段政策数值与条件、特别政策数值与条件），卡片不可点、不设详情页。仅展示员工端（销售返佣）口径与银行简称；「— / 未提供」为后端空值口径，对公补贴仅对公可选；数值与后端演示种子现行版本同步。"
+      "text": "银行政策（032 D12/D16）：按机构逐卡展示，卡头显「银行简称 · 区域」（如中信银行·徐汇），不显机构全称；底部导航「订单」改为「政策」；纯展示、卡片不可点。仅员工端返点与条件；「— / 未提供」为后端空值口径。销售端可见简称+区域为已确认口径，Base 修订中。"
     },
     "sales-ledger": {
       "page": "sales",
@@ -338,7 +411,23 @@
       "y": -205,
       "w": 700,
       "fill": "orange",
-      "text": "已确认数据范围：跟单人看未分配的单和分配给自己的单；管理员看全部单；同一人兼有报单角色时，在报单页面仅能看到自己报单、不得查看他人报单——数据范围按当前角色收紧。仍待确认：派单、签单、审批、放款若上小程序，需补弱网重试与提交幂等；PC 端保留为兜底与批量作业入口。"
+      "text": "已确认数据范围：跟单人看未分配的单和分配给自己的单；管理员看全部单；兼报单角色者在报单页面仅看本人报单（032 D5）。派单/签单/批复/放款上小程序，弱网重试与提交幂等按规格 §4.9 落地（后端幂等键上线前为 Temporary）；PC 端保留为兜底与批量作业入口。"
+    },
+    "sales-new": {
+      "page": "sales",
+      "size": "s",
+      "x": 4710,
+      "y": -205,
+      "w": 700,
+      "text": "032 补充板（报单人页）：最左为登录入口，订单列表在最右；选择门店弹层在新建报单下方、驳回原因在确认结果下方、结算确认在我的账本下方，均为frameless弹层示意。"
+    },
+    "ops-new": {
+      "page": "ops",
+      "size": "s",
+      "x": 2820,
+      "y": -205,
+      "w": 700,
+      "text": "032 补充板（跟单人页）：订单详情右侧为跟单订单列表，再右为跟单「我的」账号页（退出登录在此）。列表与账号页均沿用本页卡片样式。"
     }
   },
   "designSystems": []
