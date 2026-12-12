@@ -77,13 +77,13 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
                 <SalesPolicyTags
                   detail={order.salesPolicyDetail}
                   fallback={order.salesPolicy}
-                  hint={order.salesPolicyDetail ? "签单锁定" : undefined}
+                  hint={order.salesPolicyDetail ? "签单预估" : undefined}
                 />
               </div>
               <KV label="销售政策合计">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
               <KV label="预计返佣">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">返佣取签单确认锁定的销售政策合计，不随审批金额重算；最终以回款与归档为准。</p>
+            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">预计返佣为签单政策预估，放款后按商贷放款额重算结算；最终以回款与归档为准。</p>
           </RailCard>
 
           <RailCard title="登记口径">

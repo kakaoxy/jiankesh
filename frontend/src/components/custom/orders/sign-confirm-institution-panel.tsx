@@ -150,6 +150,10 @@ export function SignConfirmInstitutionPanel({
       />
 
       <div className="border-t border-divider-users pt-4">
+        {/*
+          签单确认的监管情况必填（required 红星保留，后端签单校验真实存在）；
+          派单阶段监管为选填（后端允许空，无红星）。两屏语义不同，勿为“统一”去掉此星。
+        */}
         {editing ? (
           <SupervisionField
             idPrefix="sign"

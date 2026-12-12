@@ -48,6 +48,9 @@ export const ATTACHMENT_CATEGORY_LABELS: Record<string, string> = {
 export const ATTACHMENT_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
 export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 
+const ATTACHMENT_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "pdf"];
+const ATTACHMENT_MIME_TYPES = ATTACHMENT_ACCEPT.split(",");
+
 export function attachmentCategoryLabel(category: string): string {
   return ATTACHMENT_CATEGORY_LABELS[category] ?? "其他";
 }
@@ -76,9 +79,16 @@ export function isPdfAttachment(contentType: string): boolean {
   return contentType === "application/pdf" || contentType.endsWith("/pdf");
 }
 
+/** 与后端 `app/services/orders/attachments.py` 三重校验对齐：大小 → 扩展名 → 声明 MIME。 */
 export function validateAttachmentFile(file: File): string | null {
   if (file.size > ATTACHMENT_MAX_BYTES) return "附件不能超过 10MB";
-  if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) {
+  // 取文件名后缀（大小写不敏感）；无后缀或以点开头的隐藏文件名均视为无扩展名。
+  const dot = file.name.lastIndexOf(".");
+  const extension = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : "";
+  if (!ATTACHMENT_EXTENSIONS.includes(extension)) return "仅支持 JPG/PNG/WebP/PDF";
+  // 浏览器可能不声明 MIME（空）或统一报 application/octet-stream，此时以扩展名为准。
+  const mime = file.type.toLowerCase();
+  if (mime && mime !== "application/octet-stream" && !ATTACHMENT_MIME_TYPES.includes(mime)) {
     return "仅支持 JPG/PNG/WebP/PDF";
   }
   return null;

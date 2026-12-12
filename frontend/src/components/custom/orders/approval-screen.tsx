@@ -41,6 +41,15 @@ type FieldErrors = Partial<
   Record<"date" | "bank" | "amount" | "commercialAmount" | "fundAmount", string>
 >;
 
+/** 校验失败字段 → 控件 id；对象键顺序即首错定位顺序（与 validate 检查顺序一致）。 */
+const FIELD_FOCUS: Record<keyof FieldErrors, string> = {
+  date: "approval-date",
+  bank: "approval-bank",
+  commercialAmount: "approval-commercial",
+  fundAmount: "approval-fund",
+  amount: "approval-amount",
+};
+
 const APPROVAL_SLOTS = ATTACHMENT_CATEGORIES.approval.map((category) => ({
   stage: "approval" as const,
   category,
@@ -153,6 +162,22 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
   const salesName = order.sales;
   const bankDefault = order.bankFull ?? "";
 
+  function focusField(key: keyof FieldErrors) {
+    // 组合贷的审批总额没有独立输入框，聚焦到第一笔商贷金额输入框（合计行紧邻其下）。
+    const id = key === "amount" && isCombo ? "approval-commercial" : FIELD_FOCUS[key];
+    window.setTimeout(() => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      element.scrollIntoView({ block: "center", behavior: "smooth" });
+      element.focus({ preventScroll: true });
+    }, 60);
+  }
+
+  function focusFirstError(next: FieldErrors) {
+    const first = (Object.keys(FIELD_FOCUS) as (keyof FieldErrors)[]).find((key) => next[key]);
+    if (first) focusField(first);
+  }
+
   function validate(): boolean {
     const next: FieldErrors = {};
     if (!form.date) next.date = "请选择审批通过日期";
@@ -162,30 +187,16 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
     if (form.passed && isCombo) {
       if (commercialValue <= 0) next.commercialAmount = "商贷审批金额必须大于 0";
       if (fundValue <= 0) next.fundAmount = "公积金审批金额必须大于 0";
-      if (amountValue > contractAmount) next.commercialAmount = "商贷与公积金合计不得超过合同价";
     } else {
       if (form.passed && (!form.amount || Number(form.amount) <= 0)) next.amount = "审批通过时金额必须大于 0";
-      if (form.passed && Number(form.amount) > contractAmount) next.amount = "审批金额不得超过合同价";
+    }
+    // 与后端 42241 同口径：合同价 >0 时才比较；组合贷总额与纯贷金额都挂 amount（对应 approval_amount）。
+    if (form.passed && contractAmount > 0 && amountValue > contractAmount) {
+      next.amount = "审批金额不能大于合同价";
     }
     setErrors(next);
     if (Object.keys(next).length > 0) {
-      window.setTimeout(
-        () =>
-          document
-            .getElementById(
-              next.commercialAmount
-                ? "approval-commercial"
-                : next.fundAmount
-                  ? "approval-fund"
-                  : next.amount
-                    ? "approval-amount"
-                    : next.date
-                      ? "approval-date"
-                      : "approval-bank",
-            )
-            ?.focus(),
-        0,
-      );
+      focusFirstError(next);
       return false;
     }
     return true;
@@ -226,6 +237,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
         if (local) mapped[local] = message;
       }
       setErrors(mapped);
+      if (Object.keys(mapped).length > 0) focusFirstError(mapped);
     }
   }
 
@@ -429,7 +441,11 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                           disabled={!canRegister || !form.passed}
                           onChange={(event) => {
                             patch({ commercialAmount: event.target.value });
-                            setErrors((current) => ({ ...current, commercialAmount: undefined }));
+                            setErrors((current) => ({
+                              ...current,
+                              commercialAmount: undefined,
+                              amount: undefined,
+                            }));
                           }}
                           aria-invalid={Boolean(errors.commercialAmount)}
                         />
@@ -444,13 +460,20 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                           disabled={!canRegister || !form.passed}
                           onChange={(event) => {
                             patch({ fundAmount: event.target.value });
-                            setErrors((current) => ({ ...current, fundAmount: undefined }));
+                            setErrors((current) => ({
+                              ...current,
+                              fundAmount: undefined,
+                              amount: undefined,
+                            }));
                           }}
                           aria-invalid={Boolean(errors.fundAmount)}
                         />
                       </Field>
                       <p className="text-[10px] text-muted-foreground sm:col-span-2">
                         合计 {formatWan(amountValue)} 万，审批总额自动生成
+                        {errors.amount ? (
+                          <span className="ml-2 font-medium text-destructive">{errors.amount}</span>
+                        ) : null}
                       </p>
                     </div>
                   ) : (
@@ -481,7 +504,9 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                       </span>
                     </div>
                   )}
-                  {errors.amount ? <p className="mt-1 text-[11px] text-destructive">{errors.amount}</p> : null}
+                  {!isCombo && errors.amount ? (
+                    <p className="mt-1 text-[11px] text-destructive">{errors.amount}</p>
+                  ) : null}
                   {!isCombo ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <span className="text-[9px] text-muted-foreground">快捷：</span>
@@ -527,7 +552,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
               </div>
               <p className="flex items-start gap-1.5 text-[9px] leading-[1.5] text-muted-foreground">
                 <Calculator aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-                实际审批金额以银行批复为准；与申请金额的差额仅用于业务确认，不修改原申请金额，也不改变签单锁定的销售政策与返佣。
+                实际审批金额以银行批复为准；与申请金额的差额仅用于业务确认，不修改原申请金额。返佣为签单政策预估，放款登记后按商贷放款额重算结算。
               </p>
             </div>
           </OrderPanel>

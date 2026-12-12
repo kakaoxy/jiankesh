@@ -21,6 +21,10 @@ type Props = {
   agencyName?: string;
   error?: { supervision?: string; agency?: string };
   onChange: (patch: SupervisionPatch) => void;
+  /**
+   * 是否显示必填红星：报单/派单后端为选填，不传 required；签单确认监管必填，传 required。
+   * 两处语义不同，勿为“统一”给报单/派单补 required。
+   */
   required?: boolean;
   allowOther?: boolean;
   /** 可选项；报单/派单默认含“暂不确定”，签单确认传入不含该项的集合。 */

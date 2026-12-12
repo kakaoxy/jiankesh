@@ -31,13 +31,13 @@ import {
   primaryLoanAmount,
   resolveSplitAmounts,
   secondaryLoanHint,
+  sumWan,
   todayISO,
 } from "@/lib/orders/presentation";
 import { canPerform, hasPendingReassignment, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import type { Order } from "@/lib/orders/types";
-import { cn } from "@/lib/utils";
 
 type FieldErrors = Partial<
   Record<"date" | "amount" | "commercialAmount" | "fundAmount" | "checklist" | "note", string>
@@ -61,6 +61,17 @@ const SERVER_FIELDS: Record<string, keyof FieldErrors> = {
   disbursement_commercial_amount: "commercialAmount",
   disbursement_fund_amount: "fundAmount",
   disbursement_note: "note",
+  amount_consistent: "checklist",
+};
+
+/** 首错定位：与表单自上而下的顺序一致（复用签单屏 FIELD_FOCUS 模式）。 */
+const FIELD_FOCUS: Record<keyof FieldErrors, string> = {
+  date: "disbursement-date",
+  commercialAmount: "disbursement-commercial",
+  fundAmount: "disbursement-fund",
+  amount: "disbursement-amount",
+  checklist: "disbursement-checklist",
+  note: "disbursement-note",
 };
 
 function initialForm(order: Order): FormState {
@@ -158,7 +169,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const isCombo = order.loanMethod === "组合贷";
   const commercialValue = Number(form.commercialAmount) || 0;
   const fundValue = Number(form.fundAmount) || 0;
-  const amountValue = isCombo ? commercialValue + fundValue : Number(form.amount) || 0;
+  const amountValue = isCombo ? sumWan(commercialValue, fundValue) : Number(form.amount) || 0;
   const actualSplit = resolveSplitAmounts(
     order.loanMethod,
     amountValue,
@@ -168,8 +179,18 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
   const actualCommercial = primaryLoanAmount(order.loanMethod, actualSplit, amountValue) ?? 0;
   const actualHint = secondaryLoanHint(actualSplit, amountValue);
   const commercialDiff = actualCommercial - approvalCommercial;
-  const diff = amountValue - approved;
-  const mismatch = amountValue > 0 && Math.abs(diff) > 0.009;
+  // 差额仅作弱提示，不阻断提交（033 §4.3 F2）。
+  const mismatch = amountValue > 0 && amountValue !== approved;
+
+  function focusFirstError(next: FieldErrors) {
+    const first = (Object.keys(FIELD_FOCUS) as (keyof FieldErrors)[]).find((key) => next[key]);
+    if (!first) return;
+    window.setTimeout(() => {
+      const element = document.getElementById(FIELD_FOCUS[first]);
+      element?.scrollIntoView({ block: "center" });
+      element?.focus();
+    }, 60);
+  }
 
   function validate(): boolean {
     const next: FieldErrors = {};
@@ -179,15 +200,16 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
     if (isCombo) {
       if (commercialValue <= 0) next.commercialAmount = "商贷放款金额必须大于 0";
       if (fundValue <= 0) next.fundAmount = "公积金放款金额必须大于 0";
-      if (mismatch) next.commercialAmount = "商贷与公积金合计需与批复金额一致";
     } else if (!form.amount || amountValue <= 0) {
       next.amount = "放款金额必须大于 0";
-    } else if (mismatch) {
-      next.amount = "放款金额需与批复金额一致";
     }
-    if (!mismatch && !form.checklist[2]) next.checklist = "请勾选“放款金额与批复金额一致”后再提交";
+    if (!form.checklist[2]) next.checklist = "请勾选“已核对放款金额”后再提交";
     setErrors(next);
-    return Object.keys(next).length === 0;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return false;
+    }
+    return true;
   }
 
   async function submit() {
@@ -215,7 +237,10 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
         const local = SERVER_FIELDS[field];
         if (local) mapped[local] = message;
       }
-      setErrors(mapped);
+      if (Object.keys(mapped).length > 0) {
+        setErrors(mapped);
+        focusFirstError(mapped);
+      }
     }
   }
 
@@ -448,7 +473,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                       {
                         label: "商贷差额",
                         value: `${commercialDiff > 0 ? "+" : ""}${formatWan(commercialDiff)} 万`,
-                        hint: mismatch ? "总额不一致 · 不可提交" : "商贷与审批一致",
+                        hint: mismatch ? "与审批金额不一致（可登记）" : "与审批金额一致",
                       },
                       {
                         label: "审批公积金",
@@ -466,7 +491,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                 {mismatch ? (
                   <div className="mt-2 flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[10px] leading-[1.55] text-[#8a5300]">
                     <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                    放款金额与批复金额不一致：请先与银行核对，将金额调整为与批复金额一致后再确认放款。
+                    放款金额与审批金额不一致（差额 {formatWan(amountValue - approved)} 万），将按实际放款金额登记；请核对银行回单后确认。
                   </div>
                 ) : null}
               </div>
@@ -475,15 +500,14 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={3} title="放款核对" hint="确认金额一致后才能提交" />
+              <SectionTitle index={3} title="放款核对" hint="核对银行回单后勾选确认" />
               <div className="space-y-2">
                 <CheckRow
-                  checked={!mismatch && form.checklist[2]}
-                  disabled={mismatch || locked}
+                  id="disbursement-checklist"
+                  checked={form.checklist[2]}
                   onChange={(checked) => patch({ checklist: [form.checklist[0], form.checklist[1], checked] })}
-                  label="放款金额与批复金额一致"
-                  hint={mismatch ? "金额不一致 · 请调整后再确认" : "已核对银行回单"}
-                  tone={mismatch ? "error" : "default"}
+                  label="已核对放款金额"
+                  hint="已核对银行回单"
                 />
               </div>
               {errors.checklist ? <p className="text-[11px] text-destructive">{errors.checklist}</p> : null}
@@ -539,7 +563,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               </Link>
               <ActionButton
                 onClick={submit}
-                disabled={locked || submitting || (!disbursed && (!form.checklist[2] || mismatch))}
+                disabled={locked || submitting || (!disbursed && !form.checklist[2])}
               >
                 {submitting ? "提交中…" : disbursed ? "已登记" : "提交放款登记"}
               </ActionButton>
@@ -604,7 +628,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
-                放款金额必须与审批金额一致；银行实收差额请线下核对后按审批金额登记。
+                放款金额以银行回单为准，可与审批金额不一致；差额请在备注中说明并留存凭证。
               </li>
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
@@ -620,7 +644,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           <RailCard title="登记口径">
             <ul className="space-y-1.5 text-[9px] leading-[1.5] text-muted-foreground">
               <li>· 放款日期不得晚于今天，不得早于审批通过日期。</li>
-              <li>· 金额以银行回单为准，精确到元，页面以万元展示。</li>
+              <li>· 金额以银行回单为准，精确到元，页面以万元展示；与审批金额不一致不阻断登记。</li>
               <li>· 收件收据放款必须在放款前核验收件编号。</li>
               <li>· 待审批的改派申请会阻塞放款登记；改派通过后需重新签单确认。</li>
             </ul>
@@ -636,31 +660,23 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 }
 
 function CheckRow({
+  id,
   checked,
   onChange,
   label,
   hint,
-  disabled = false,
-  tone = "default",
 }: {
+  id: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   label: string;
   hint: string;
-  disabled?: boolean;
-  tone?: "default" | "error";
 }) {
   return (
-    <label
-      className={cn(
-        "flex cursor-pointer items-start gap-3 rounded-[8px] border px-3 py-2.5",
-        disabled ? "cursor-not-allowed border-[#f5b5b5] bg-[#fff9f8]" : "border-border bg-card hover:border-border-hover",
-        tone === "error" && "border-[#f5b5b5] bg-[#fff9f8]",
-      )}
-    >
-      <Checkbox checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+    <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-border bg-card px-3 py-2.5 hover:border-border-hover">
+      <Checkbox id={id} checked={checked} onChange={(event) => onChange(event.target.checked)} />
       <span className="min-w-0">
-        <span className={cn("block text-[10.5px] font-medium", tone === "error" ? "text-[#990000]" : "text-foreground")}>{label}</span>
+        <span className="block text-[10.5px] font-medium text-foreground">{label}</span>
         <span className="mt-0.5 block text-[9px] text-muted-foreground">{hint}</span>
       </span>
       {checked ? <ShieldCheck aria-hidden="true" className="ml-auto mt-0.5 size-3.5 shrink-0 text-[#059669]" /> : null}

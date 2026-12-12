@@ -10,14 +10,16 @@ import type { BusinessConfirmStatus, Order } from "./types.ts";
 
 /**
  * 订单对用户可见的阶段。
- * approval 阶段被拆成 5 个互斥子状态，避免列表/详情同时看到
- * “审批通过”和“业务确认待办”这类自相矛盾组合。
+ * approval 阶段被拆成互斥子状态（审批未通过按业务确认拆 3 个、审批通过拆 3 个），
+ * 避免列表/详情同时看到“审批通过/审批未通过”和“业务确认待办”这类自相矛盾组合。
  */
 export type OrderPhase =
   | "dispatch"
   | "sign"
   | "approval_pending"
   | "approval_rejected"
+  | "rejected_confirmed"
+  | "rejected_biz_rejected"
   | "approved_pending_confirm"
   | "approved_confirmed"
   | "approved_rejected"
@@ -52,7 +54,9 @@ export const PHASE_LABELS: Record<OrderPhase, string> = {
   dispatch: "待派单",
   sign: "待签单确认",
   approval_pending: "待登记审批",
-  approval_rejected: "审批驳回",
+  approval_rejected: "审批未通过 · 待确认",
+  rejected_confirmed: "审批未通过 · 已确认",
+  rejected_biz_rejected: "审批未通过 · 已驳回",
   approved_pending_confirm: "待业务确认",
   approved_confirmed: "待放款",
   approved_rejected: "业务确认驳回",
@@ -65,7 +69,9 @@ export const PHASE_HINTS: Record<OrderPhase, string> = {
   dispatch: "待分配签单机构",
   sign: "已分配 · 待线下确认",
   approval_pending: "已签单 · 待登记审批结果",
-  approval_rejected: "审批驳回 · 可补充材料后重新登记",
+  approval_rejected: "审批未通过 · 待业务确认",
+  rejected_confirmed: "审批未通过 · 业务已确认 · 待重新登记审批",
+  rejected_biz_rejected: "审批未通过 · 业务确认被驳回 · 可撤销驳回后重提",
   approved_pending_confirm: "审批已通过 · 待业务确认",
   approved_confirmed: "业务已确认 · 待登记放款",
   approved_rejected: "业务确认被驳回 · 可撤销驳回后重提",
@@ -79,6 +85,8 @@ export const PHASE_TONES: Record<OrderPhase, PhaseTone> = {
   sign: "blue",
   approval_pending: "violet",
   approval_rejected: "red",
+  rejected_confirmed: "red",
+  rejected_biz_rejected: "red",
   approved_pending_confirm: "amber",
   approved_confirmed: "teal",
   approved_rejected: "red",
@@ -98,7 +106,13 @@ export function orderPhase(
   if (order.stage === "sign") return "sign";
 
   // stage === "approval"
-  if (order.approvalResult === "rejected") return "approval_rejected";
+  // 审批未通过同样进入业务确认（033 F7）：按业务确认状态细分标签，不能一律显示「审批驳回」。
+  if (order.approvalResult === "rejected") {
+    const rejectedConfirm: BusinessConfirmStatus = order.businessConfirm ?? "pending";
+    if (rejectedConfirm === "confirmed") return "rejected_confirmed";
+    if (rejectedConfirm === "rejected") return "rejected_biz_rejected";
+    return "approval_rejected";
+  }
   if (order.approvalResult !== "approved") return "approval_pending";
 
   const confirm: BusinessConfirmStatus = order.businessConfirm ?? "pending";
@@ -134,7 +148,8 @@ export function canPerform(
       return order.stage === "approval" && order.approvalResult !== "approved";
     case "business_confirm":
       return (
-        order.approvalResult === "approved" &&
+        // 033 F7：审批未通过与审批通过一样进入业务确认；未通过单确认后不解锁归档/佣金。
+        (order.approvalResult === "approved" || order.approvalResult === "rejected") &&
         (order.stage === "approval" || order.stage === "disbursed") &&
         (order.businessConfirm ?? "pending") !== "confirmed"
       );

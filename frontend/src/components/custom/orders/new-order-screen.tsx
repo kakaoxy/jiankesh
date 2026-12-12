@@ -118,6 +118,32 @@ const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
 
+/** 表单错误键 → 控件 id；本地校验按错误对象键顺序取首错，服务端 422 按此顺序取首错。 */
+const FIELD_FOCUS: Record<keyof FormState, string> = {
+  signDate: "new-sign-date",
+  signTime: "new-sign-time",
+  address: "new-address",
+  storeId: "new-store",
+  agentId: "new-agent",
+  salesId: "new-sales",
+  contractAmount: "new-contract",
+  amount: "new-amount",
+  commercialAmount: "new-commercial",
+  fundAmount: "new-fund",
+  loanMethod: "new-loan-method",
+  loanCount: "new-loan-count",
+  multiChild: "new-multi-child",
+  intentBankId: "new-intent",
+  clientName: "new-client",
+  clientIdCard: "new-idcard",
+  clientPhone: "new-phone",
+  marriage: "new-marriage",
+  work: "new-work",
+  supervision: "new-supervision",
+  agency: "new-agency",
+  remark: "new-remark",
+};
+
 export function NewOrderScreen({
   salesId,
   salesName,
@@ -264,6 +290,28 @@ export function NewOrderScreen({
     setPendingAttachments((current) => current.filter((item) => item.id !== id));
   }
 
+  function focusField(key: keyof FormState) {
+    window.setTimeout(() => {
+      const target = document.getElementById(FIELD_FOCUS[key]);
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+      // 分段控件（贷款方式/贷款套数等）容器本身不可聚焦，退化为聚焦首个选项按钮。
+      if (document.activeElement !== target) {
+        target.querySelector<HTMLElement>("button, input, select, textarea")?.focus({ preventScroll: true });
+      }
+    }, 60);
+  }
+
+  /** 本地校验按错误对象插入顺序定位；服务端 422 按表单顺序定位。 */
+  function focusFirstError(next: FieldErrors, formOrder = false) {
+    const keys = formOrder
+      ? (Object.keys(FIELD_FOCUS) as (keyof FormState)[])
+      : (Object.keys(next) as (keyof FormState)[]);
+    const first = keys.find((key) => next[key]);
+    if (first) focusField(first);
+  }
+
   async function submit() {
     if (createdRef.current) return;
     const next: FieldErrors = {};
@@ -307,6 +355,7 @@ export function NewOrderScreen({
     if (needsAgency && !form.agency) next.agency = "请选择监管机构";
     setErrors(next);
     if (Object.keys(next).length > 0) {
+      focusFirstError(next);
       toast({ title: "还有必填项未完成", description: "请按表单提示补充后再提交。", variant: "error" });
       return;
     }
@@ -425,8 +474,10 @@ export function NewOrderScreen({
       else if (field === "loan_count") mapped.loanCount = message;
       else if (field === "supervision") mapped.supervision = message;
       else if (field === "supervision_agency") mapped.agency = message;
+      else if (field === "special_note") mapped.remark = message;
     }
     setErrors(mapped);
+    if (Object.keys(mapped).length > 0) focusFirstError(mapped, true);
   }
 
   function reset() {
@@ -670,7 +721,7 @@ export function NewOrderScreen({
               id="new-remark"
               value={form.remark}
               onChange={(value) => update("remark", value)}
-              maxLength={200}
+              maxLength={500}
               placeholder="例如：客户希望周末签约，或需要提前准备特定材料。"
             />
           </OrderSection>

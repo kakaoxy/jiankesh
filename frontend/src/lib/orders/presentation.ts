@@ -184,7 +184,7 @@ export function downPaymentPercent(contractAmount: number, loanAmount: number): 
 }
 
 /**
- * 预计返佣：取签单确认锁定的销售政策合计（028）。
+ * 预计返佣：签单时为政策预估，放款后按商贷放款额重算结算（028/033）。
  * 历史订单无结构化政策时返回 null，页面显示“—/政策待补充”，不把未知当 0。
  */
 export function salesPolicyRebate(detail?: SalesPolicyDetail): number | null {

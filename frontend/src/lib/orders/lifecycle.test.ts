@@ -47,7 +47,18 @@ test("阶段归一：stage + approval_result + business_confirm 映射为互斥�
   assert.equal(orderPhase(makeOrder({ stage: "dispatch" })), "dispatch");
   assert.equal(orderPhase(makeOrder({ stage: "sign" })), "sign");
   assert.equal(orderPhase(makeOrder({ stage: "approval", approvalResult: "pending" })), "approval_pending");
-  assert.equal(orderPhase(makeOrder({ stage: "approval", approvalResult: "rejected" })), "approval_rejected");
+  assert.equal(
+    orderPhase(makeOrder({ stage: "approval", approvalResult: "rejected", businessConfirm: "pending" })),
+    "approval_rejected",
+  );
+  assert.equal(
+    orderPhase(makeOrder({ stage: "approval", approvalResult: "rejected", businessConfirm: "confirmed" })),
+    "rejected_confirmed",
+  );
+  assert.equal(
+    orderPhase(makeOrder({ stage: "approval", approvalResult: "rejected", businessConfirm: "rejected" })),
+    "rejected_biz_rejected",
+  );
   assert.equal(
     orderPhase(makeOrder({ stage: "approval", approvalResult: "approved", businessConfirm: "pending" })),
     "approved_pending_confirm",
@@ -65,9 +76,21 @@ test("阶段归一：stage + approval_result + business_confirm 映射为互斥�
   assert.equal(orderPhase(makeOrder({ stage: "cancelled" })), "cancelled");
 });
 
-test("阶段文案：驳回态不得显示审批通过，确认态与放款态分开", () => {
+test("阶段文案：驳回态不得显示审批通过，未通过单按业务确认子状态展示", () => {
   assert.equal(phaseLabel(makeOrder({ stage: "approval", approvalResult: "pending" })), "待登记审批");
-  assert.equal(phaseLabel(makeOrder({ stage: "approval", approvalResult: "rejected" })), "审批驳回");
+  assert.equal(
+    phaseLabel(makeOrder({ stage: "approval", approvalResult: "rejected", businessConfirm: "pending" })),
+    "审批未通过 · 待确认",
+  );
+  assert.equal(
+    phaseLabel(makeOrder({ stage: "approval", approvalResult: "rejected", businessConfirm: "confirmed" })),
+    "审批未通过 · 已确认",
+    "已确认的未通过单不得仍显示纯「审批驳回」",
+  );
+  assert.equal(
+    phaseLabel(makeOrder({ stage: "approval", approvalResult: "rejected", businessConfirm: "rejected" })),
+    "审批未通过 · 已驳回",
+  );
   assert.equal(
     phaseLabel(makeOrder({ stage: "approval", approvalResult: "approved", businessConfirm: "pending" })),
     "待业务确认",
@@ -97,6 +120,23 @@ test("动作准入：派单/签单/审批/业务确认/放款互斥", () => {
 
   const rejected = makeOrder({ stage: "approval", approvalResult: "rejected" });
   assert.equal(canPerform(rejected, "register_approval"), true, "驳回后允许重新登记为通过");
+  assert.equal(canPerform(rejected, "business_confirm"), true, "未通过单同样进入业务确认");
+  assert.equal(canPerform(rejected, "disburse"), false);
+
+  const rejectedConfirmed = makeOrder({
+    stage: "approval",
+    approvalResult: "rejected",
+    businessConfirm: "confirmed",
+  });
+  assert.equal(canPerform(rejectedConfirmed, "business_confirm"), false, "已确认的未通过单不可重复确认");
+  assert.equal(canPerform(rejectedConfirmed, "register_approval"), true, "已确认的未通过单仍可重新登记审批");
+
+  const rejectedDisbursed = makeOrder({
+    stage: "disbursed",
+    approvalResult: "rejected",
+    businessConfirm: "pending",
+  });
+  assert.equal(canPerform(rejectedDisbursed, "business_confirm"), true, "放款后仍允许补业务确认（含未通过单）");
 
   const approved = makeOrder({ stage: "approval", approvalResult: "approved" });
   assert.equal(canPerform(approved, "register_approval"), false);

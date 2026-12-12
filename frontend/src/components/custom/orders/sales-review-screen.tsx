@@ -103,14 +103,13 @@ export function SalesReviewScreen({
     );
   }
 
-  if (!order.orderNo || order.approvalResult !== "approved" || !order.approval) {
+  // 033 F7：审批未通过单同样进入业务确认，不再以「未通过」为由拦截本页。
+  if (!order.orderNo || order.approvalResult === "pending" || !order.approval) {
     return (
       <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">业务确认尚未开始</p>
         <p className="mt-1 text-[11px] text-muted-foreground">
-          {order.approvalResult === "rejected"
-            ? "当前审批结果为未通过，需跟单人重新登记为审批通过后才能复核业务确认。"
-            : "贷款合同审批通过后，这里会显示银行批复金额、放款条件、成本与销售政策，供您确认。"}
+          需先完成签单确认并登记贷款合同审批结果后，这里才会显示银行批复信息、成本与销售政策供您确认。
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link
@@ -128,26 +127,32 @@ export function SalesReviewScreen({
   }
 
   const status: BusinessConfirmStatus = order.businessConfirm ?? "pending";
+  const rejected = order.approvalResult === "rejected";
   const orderId = order.id;
   const canConfirm = canConfirmPermission && canPerform(order, "business_confirm");
-  const approved = order.approvedAmount ?? order.approval.amount;
-  const approvalSplit = resolveSplitAmounts(
-    order.loanMethod,
-    approved,
-    order.approvalCommercialAmount,
-    order.approvalFundAmount,
-  );
+  // 未通过单按金额 0 口径展示：审批金额/条件一律 0 或 —，备注照常。
+  const approved = rejected ? 0 : (order.approvedAmount ?? order.approval.amount);
+  const approvalSplit = rejected
+    ? { commercial: 0, fund: 0 }
+    : resolveSplitAmounts(
+        order.loanMethod,
+        approved,
+        order.approvalCommercialAmount,
+        order.approvalFundAmount,
+      );
   const appliedSplit = resolveSplitAmounts(
     order.loanMethod,
     order.amount,
     order.commercialAmount,
     order.fundAmount,
   );
-  const approvedCommercial = primaryLoanAmount(order.loanMethod, approvalSplit, approved) ?? 0;
+  const approvedCommercial = rejected
+    ? 0
+    : (primaryLoanAmount(order.loanMethod, approvalSplit, approved) ?? 0);
   const appliedCommercial = primaryLoanAmount(order.loanMethod, appliedSplit, order.amount) ?? 0;
-  const approvalHint = secondaryLoanHint(approvalSplit, approved);
+  const approvalHint = rejected ? "" : secondaryLoanHint(approvalSplit, approved);
   const appliedHint = secondaryLoanHint(appliedSplit, order.amount);
-  const condition = order.approval.condition ?? "—";
+  const condition = rejected ? "—" : (order.approval.condition ?? "—");
   const cost = order.costAmount ?? 0;
   const financeNo = order.financeOrderNo ?? "—";
   const rebate = salesPolicyRebate(order.salesPolicyDetail);
@@ -157,7 +162,7 @@ export function SalesReviewScreen({
   const policyBase = (() => {
     if (!policyDetail) return "政策待补充";
     if (order.loanMethod === "公积金" || signedCommercial <= 0) return "纯公积金 · 不参与返佣";
-    return `签单锁定 · 商贷 ${formatWan(signedCommercial)} 万`;
+    return `签单预估 · 商贷 ${formatWan(signedCommercial)} 万（以放款商贷额结算）`;
   })();
   const draftAgentId = agentDraft?.key === order.key ? agentDraft.agentId : (order.agentId ?? null);
   const selectedAgentId =
@@ -182,7 +187,13 @@ export function SalesReviewScreen({
   const difference = appliedCommercial - approvedCommercial;
   const differenceLabel = difference === 0 ? "0" : difference > 0 ? `-${formatWan(difference)}` : `+${formatWan(-difference)}`;
   const downPayment = downPaymentPercent(order.contractAmount, order.amount);
-  const disbursementLabel = order.stage === "disbursed" || order.stage === "done" ? "已放款" : "放款待登记";
+  // 033 / Q1：未通过单确认后不解锁归档、结算与绩效。
+  const financeUnlocked = status === "confirmed" && !rejected;
+  const disbursementLabel = rejected
+    ? "未放款"
+    : order.stage === "disbursed" || order.stage === "done"
+      ? "已放款"
+      : "放款待登记";
   const currentOrderKey = order.key;
 
   function selectAgent(next: number | null) {
@@ -223,7 +234,12 @@ export function SalesReviewScreen({
       await refresh();
       setAgentDraft(null);
       setAgentError("");
-      toast({ title: "业务确认已确认", description: "归档、结算与绩效已解锁；订单状态保持已放款/审批通过。" });
+      toast({
+        title: "业务确认已确认",
+        description: rejected
+          ? "审批未通过单确认后不解锁归档、结算与绩效；跟单人可重新登记审批，重新登记通过后须重新确认。"
+          : "归档、结算与绩效已解锁；订单状态保持已放款/审批通过。",
+      });
       return;
     }
     if (result.reason === "busy") return;
@@ -251,7 +267,12 @@ export function SalesReviewScreen({
       setAgentDraft(null);
       setAgentError("");
       await refresh();
-      toast({ title: "业务确认已驳回", description: "订单不会取消，放款登记不受影响；请跟单人修正后重新提交。" });
+      toast({
+        title: "业务确认已驳回",
+        description: rejected
+          ? "订单不会取消；跟单人可重新登记审批或按流程处理。"
+          : "订单不会取消，放款登记不受影响；请跟单人修正后重新提交。",
+      });
       return;
     }
     if (result.reason === "busy") return;
@@ -302,12 +323,24 @@ export function SalesReviewScreen({
               </span>
             </div>
             <p className="mt-2 text-[11px] leading-[1.55] text-muted-foreground">
-              审批商贷{" "}
-              <strong className="font-semibold text-foreground">
-                {formatWan(approvedCommercial)} 万
-              </strong>
-              {approvalHint ? `（${approvalHint}）` : ""} · {condition} · 成本{" "}
-              <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>。请确认银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。
+              {rejected ? (
+                <>
+                  审批未通过 · 审批商贷{" "}
+                  <strong className="font-semibold text-foreground">0 万</strong> · 成本{" "}
+                  <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>
+                  。请复核审批未通过信息、成本与对接经纪人；确认后订单保留，归档、结算与绩效保持锁定，等待跟单人重新登记审批。
+                </>
+              ) : (
+                <>
+                  审批商贷{" "}
+                  <strong className="font-semibold text-foreground">
+                    {formatWan(approvedCommercial)} 万
+                  </strong>
+                  {approvalHint ? `（${approvalHint}）` : ""} · {condition} · 成本{" "}
+                  <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>
+                  。请确认银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。
+                </>
+              )}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
               <span>{order.clientName}</span>
@@ -366,9 +399,13 @@ export function SalesReviewScreen({
                   </h2>
                   <p className="mt-0.5 text-[9.5px] text-muted-foreground">
                     {status === "pending"
-                      ? `待 ${order.sales} 复核实际审批金额、放款条件、成本与对接经纪人`
+                      ? rejected
+                        ? `待 ${order.sales} 复核审批未通过信息、成本与对接经纪人`
+                        : `待 ${order.sales} 复核实际审批金额、放款条件、成本与对接经纪人`
                       : status === "confirmed"
-                        ? `已于 ${order.businessConfirmedAt ?? "—"} 确认 · 归档、结算与绩效已解锁`
+                        ? rejected
+                          ? `已于 ${order.businessConfirmedAt ?? "—"} 确认 · 审批未通过，归档、结算与绩效保持锁定`
+                          : `已于 ${order.businessConfirmedAt ?? "—"} 确认 · 归档、结算与绩效已解锁`
                         : "已驳回 · 等待跟单人修正后重新提交"}
                   </p>
                 </div>
@@ -389,9 +426,23 @@ export function SalesReviewScreen({
                 <ReviewItem
                   label="实际审批商贷"
                   value={`${formatWan(approvedCommercial)} 万`}
-                  hint={`${approvalHint} · 申请商贷 ${formatWan(appliedCommercial)} 万 · 商贷差额 ${differenceLabel} 万`}
+                  hint={
+                    rejected
+                      ? `审批未通过 · 申请商贷 ${formatWan(appliedCommercial)} 万`
+                      : `${approvalHint} · 申请商贷 ${formatWan(appliedCommercial)} 万 · 商贷差额 ${differenceLabel} 万`
+                  }
                 />
-                <ReviewItem label="放款条件" value={condition} hint={condition === "收件收据放款" ? "放款前需补齐收件收据" : "放款前需取得新产证"} />
+                <ReviewItem
+                  label="放款条件"
+                  value={condition}
+                  hint={
+                    rejected
+                      ? "审批未通过，暂无放款条件"
+                      : condition === "收件收据放款"
+                        ? "放款前需补齐收件收据"
+                        : "放款前需取得新产证"
+                  }
+                />
                 <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
               </div>
               <div className="mt-3 rounded-[7px] border border-border bg-[#fbf9f7] px-3 py-2.5">
@@ -450,11 +501,15 @@ export function SalesReviewScreen({
               <SalesPolicySummary className="mt-3" detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
               {status === "rejected" ? (
                 <div className="mt-3 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[9.5px] leading-[1.55] text-[#990000]">
-                  已驳回：请跟单人核对银行批复金额、放款条件与成本后重新提交。
+                  {rejected
+                    ? "已驳回：请跟单人重新登记审批或核对单据后重新提交。"
+                    : "已驳回：请跟单人核对银行批复金额、放款条件与成本后重新提交。"}
                 </div>
               ) : null}
               <p className="mt-3 border-t border-divider-users pt-2.5 text-[9px] leading-[1.6] text-muted-foreground">
-                确认后实际审批金额、放款条件、成本金额与对接经纪人锁定，订单进入可归档、结算与绩效计算；驳回需说明原因，订单不会取消，放款登记不受影响。
+                {rejected
+                  ? "确认后成本金额与对接经纪人锁定；审批未通过单不解锁归档、结算与绩效，跟单人可重新登记审批，重新登记通过后须重新确认。"
+                  : "确认后实际审批金额、放款条件、成本金额与对接经纪人锁定，订单进入可归档、结算与绩效计算；驳回需说明原因，订单不会取消，放款登记不受影响。"}
               </p>
             </div>
 
@@ -512,7 +567,14 @@ export function SalesReviewScreen({
                 ) : status === "confirmed" ? (
                   <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-[#e7f8ec] px-2.5 text-[10px] font-semibold text-[#016630]">
                     <CheckCircle2 aria-hidden="true" className="size-3" />
-                    已确认 · {order.stage === "done" ? "已完结" : order.stage === "disbursed" ? "已放款" : "待放款"}
+                    已确认 ·{" "}
+                    {rejected
+                      ? "审批未通过 · 待重新登记"
+                      : order.stage === "done"
+                        ? "已完结"
+                        : order.stage === "disbursed"
+                          ? "已放款"
+                          : "待放款"}
                   </span>
                 ) : (
                   // 无 order.appointment.update 的只读角色：待确认不得渲染成「已确认」。
@@ -586,20 +648,26 @@ export function SalesReviewScreen({
           <div className="grid gap-3.5 md:grid-cols-2">
             <section className="rounded-[10px] border border-border bg-card">
               <div className="flex items-center justify-between border-b border-divider px-4 py-3">
-                <h2 className="text-[12px] font-semibold text-foreground">审批结果</h2>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-[12px] font-semibold text-foreground">审批结果</h2>
+                  {rejected ? <Pill tone="red">审批未通过</Pill> : null}
+                </div>
                 <span className="text-[9px] text-muted-foreground">银行批复 · 只读</span>
               </div>
               <div className="px-4 py-3.5">
                 <SalesInfoGrid
                   columns={2}
                   items={[
-                    { label: "审批通过日期", value: order.approval.date },
+                    {
+                      label: rejected ? "审批未通过日期" : "审批通过日期",
+                      value: order.approval.date,
+                    },
                     { label: "再次确认银行", value: order.approval.bank || "—" },
                     {
                       label: "实际审批商贷",
                       value: `${formatWan(approvedCommercial)} 万`,
                       accent: true,
-                      hint: approvalHint || undefined,
+                      hint: rejected ? "审批未通过 · 金额按 0 记" : approvalHint || undefined,
                     },
                     {
                       label: "实际审批公积金",
@@ -635,7 +703,7 @@ export function SalesReviewScreen({
                 </div>
                 <p className="mt-2 flex items-start gap-1 border-t border-divider pt-2 text-[8.5px] leading-[1.5] text-muted-foreground">
                   <BadgePercent aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
-                  按签单确认锁定的销售政策合计计算；业务确认未完成前返佣冻结，最终金额以回款与财务结算为准。
+                  预计返佣按签单销售政策预估，放款登记后按商贷放款额重算结算；业务确认未完成前返佣冻结，最终金额以回款与财务结算为准。
                 </p>
               </div>
             </section>
@@ -646,13 +714,29 @@ export function SalesReviewScreen({
           <Rail title="当前状态">
             <div className="space-y-2.5">
               <StatusLine label="业务确认" value={CONFIRM_LABELS[status]} tone={CONFIRM_TONES[status]} />
-              <StatusLine label="放款" value={disbursementLabel} tone={disbursementLabel === "已放款" ? "green" : "amber"} />
-              <StatusLine label="归档" value={order.stage === "done" ? "已归档" : status === "confirmed" ? "可归档" : "锁定"} tone={status === "confirmed" ? "green" : "grey"} />
-              <StatusLine label="财务结算" value={status === "confirmed" ? "可结算" : "锁定"} tone={status === "confirmed" ? "green" : "grey"} />
+              <StatusLine
+                label="放款"
+                value={disbursementLabel}
+                tone={disbursementLabel === "已放款" ? "green" : disbursementLabel === "未放款" ? "grey" : "amber"}
+              />
+              <StatusLine
+                label="归档"
+                value={order.stage === "done" ? "已归档" : financeUnlocked ? "可归档" : "锁定"}
+                tone={financeUnlocked ? "green" : "grey"}
+              />
+              <StatusLine
+                label="财务结算"
+                value={financeUnlocked ? "可结算" : "锁定"}
+                tone={financeUnlocked ? "green" : "grey"}
+              />
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-[7px] bg-secondary px-2.5 py-2 text-[9px] text-muted-foreground">
               <Clock3 aria-hidden="true" className="size-3 shrink-0" />
-              {status === "pending" ? "待您复核实际审批金额、放款条件、成本与对接经纪人。" : "确认结果已同步跟单人与财务。"}
+              {status === "pending"
+                ? rejected
+                  ? "待您复核审批未通过信息、成本与对接经纪人。"
+                  : "待您复核实际审批金额、放款条件、成本与对接经纪人。"
+                : "确认结果已同步跟单人与财务。"}
             </div>
             <p className="mt-2 text-[8.5px] leading-[1.5] text-muted-foreground">
               销售端不展示机构全称、信贷员与内部政策；如需调整签单机构，请联系跟单人发起改派。
@@ -674,7 +758,9 @@ export function SalesReviewScreen({
           </Rail>
 
           <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
-            业务确认会实时写入订单；确认后解锁归档与绩效，驳回后由跟单人修正。
+            {rejected
+              ? "业务确认会实时写入订单；审批未通过单确认后不解锁归档与绩效，跟单人可重新登记审批。"
+              : "业务确认会实时写入订单；确认后解锁归档与绩效，驳回后由跟单人修正。"}
           </div>
         </aside>
       </div>

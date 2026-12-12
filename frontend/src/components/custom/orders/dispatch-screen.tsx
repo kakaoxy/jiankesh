@@ -51,6 +51,7 @@ type FieldErrors = Partial<
     | "officer"
     | "owner"
     | "agency"
+    | "supervision"
     | "appointmentDate"
     | "appointmentTime"
     | "address"
@@ -61,6 +62,23 @@ type FieldErrors = Partial<
     string
   >
 >;
+
+/** 表单错误键 → 控件 id；本地校验按错误对象键顺序取首错，服务端 422 按此顺序取首错。 */
+const FIELD_FOCUS: Record<keyof FieldErrors, string> = {
+  appointmentDate: "dispatch-appointment-date",
+  appointmentTime: "dispatch-appointment-time",
+  address: "dispatch-address",
+  sales: "dispatch-sales",
+  // 签单机构是卡片选择器，无独立可聚焦控件，错误时回退聚焦机构区的信贷员控件。
+  org: "dispatch-officer",
+  officer: "dispatch-officer",
+  owner: "dispatch-owner",
+  commercialAmount: "dispatch-commercial",
+  fundAmount: "dispatch-fund",
+  supervision: "dispatch-supervision",
+  agency: "dispatch-agency",
+  loanMethod: "dispatch-loan-method",
+};
 
 const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
   stage: "dispatch" as const,
@@ -514,6 +532,30 @@ export function DispatchScreen({
     );
   }
 
+  function focusField(key: keyof FieldErrors) {
+    // 监管机构选“其他”时实际输入框是 dispatch-agency-name，错误挂在该输入框上。
+    const id = key === "agency" && assign.agency === "其他" ? "dispatch-agency-name" : FIELD_FOCUS[key];
+    window.setTimeout(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+      // 分段控件（贷款方式等）容器本身不可聚焦，退化为聚焦首个选项按钮。
+      if (document.activeElement !== target) {
+        target.querySelector<HTMLElement>("button, input, select, textarea")?.focus({ preventScroll: true });
+      }
+    }, 60);
+  }
+
+  /** 本地校验按错误对象插入顺序定位；服务端 422 按表单顺序定位。 */
+  function focusFirstError(next: FieldErrors, formOrder = false) {
+    const keys = formOrder
+      ? (Object.keys(FIELD_FOCUS) as (keyof FieldErrors)[])
+      : (Object.keys(next) as (keyof FieldErrors)[]);
+    const first = keys.find((key) => next[key]);
+    if (first) focusField(first);
+  }
+
   function selectOrg(next: DispatchBranch) {
     if (next.id === org?.id) return;
     setOrgId(next.id);
@@ -564,11 +606,16 @@ export function DispatchScreen({
       }
     }
     setErrors(next);
-    if (Object.keys(next).length > 0 || !org || !officer) return;
+    if (Object.keys(next).length > 0) {
+      focusFirstError(next);
+      return;
+    }
+    if (!org || !officer) return;
 
     const ownerId = ownerOptions.find((item) => item.name === assign.owner)?.id;
     if (!ownerId) {
       setErrors((current) => ({ ...current, owner: "跟单人不在可选名册中，请刷新名册后重试" }));
+      focusField("owner");
       return;
     }
     const payload: ApiOrderDispatch = {
@@ -615,9 +662,11 @@ export function DispatchScreen({
         else if (field === "commercial_loan_amount") mapped.commercialAmount = message;
         else if (field === "fund_loan_amount") mapped.fundAmount = message;
         else if (field === "loan_method") mapped.loanMethod = message;
+        else if (field === "supervision") mapped.supervision = message;
         else if (field.startsWith("supervision")) mapped.agency = message;
       }
       setErrors(mapped);
+      if (Object.keys(mapped).length > 0) focusFirstError(mapped, true);
     }
   }
 
@@ -961,15 +1010,14 @@ export function DispatchScreen({
                 supervision={assign.supervision}
                 agency={assign.agency}
                 agencyName={assign.agencyName}
-                error={{ agency: errors.agency }}
-                required
+                error={{ supervision: errors.supervision, agency: errors.agency }}
                 onChange={(patch) => {
                   setAssign({
                     ...(patch.supervision !== undefined ? { supervision: patch.supervision } : {}),
                     ...(patch.agency !== undefined ? { agency: patch.agency } : {}),
                     ...(patch.agencyName !== undefined ? { agencyName: patch.agencyName } : {}),
                   });
-                  setErrors((current) => ({ ...current, agency: undefined }));
+                  setErrors((current) => ({ ...current, agency: undefined, supervision: undefined }));
                 }}
                 hint="监管机构将写入合同与财务订单；带押过户需同时确认原贷款结清方式。"
                 emptyHint="不监管或暂不确定时合同不写入监管机构。"
