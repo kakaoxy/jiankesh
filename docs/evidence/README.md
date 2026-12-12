@@ -26,3 +26,4 @@
 - [REPORT-20261210-post-iteration-review-031.md](REPORT-20261210-post-iteration-review-031.md)：迭代后全维度代码审查（2026-12-10，覆盖 031 两个提交，含弹窗 E2E 恢复、合计口径对齐与「未知不当 0」修复）
 - [REPORT-20261210-post-iteration-review.md](REPORT-20261210-post-iteration-review.md)：迭代后全维度代码审查（2026-12-10，覆盖 027/028 四个提交，含 H1 修复、校验矩阵与 UI/命令行证据）
 - [REPORT-20261210-post-iteration-review-030.md](REPORT-20261210-post-iteration-review-030.md)：迭代后全维度代码审查（2026-12-10，覆盖 030 三个提交：纯公积金金额选填误拒、只读业务确认状态失真等 2 高 1 中低危修复，含校验矩阵与真实接口/浏览器证据）
+- [REPORT-20261212-033-validation-fix.md](REPORT-20261212-033-validation-fix.md)：033 前后端字段校验一致性修复（问题存在性核验、修复内容与自动化验证，2026-12-12）
