@@ -301,7 +301,7 @@ class OrderBusinessConfirm(OrderRequest):
 
 
 class OrderDisbursement(OrderRequest):
-    """放款登记：金额必须大于 0，且与审批金额一致。"""
+    """放款登记：金额必须大于 0；允许与审批金额不一致，须勾选已核对。"""
 
     disbursement_date: date
     disbursement_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
@@ -309,7 +309,7 @@ class OrderDisbursement(OrderRequest):
         None, ge=0, max_digits=14, decimal_places=2
     )
     disbursement_fund_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
-    amount_consistent: bool = Field(description="已核对放款金额与审批金额一致，必须为 true")
+    amount_consistent: bool = Field(description="已核对放款金额与审批金额（可不同），必须为 true")
     disbursement_note: str | None = Field(None, max_length=200)
 
 

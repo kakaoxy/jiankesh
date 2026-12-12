@@ -2003,8 +2003,9 @@ def test_disbursement_date_must_be_between_approval_and_today(client, order_env)
     assert future.json()["code"] == 42231
 
 
-def test_disbursement_amount_must_match_approval(client, order_env):
-    """放款金额必须等于审批金额并勾选金额一致，不一致时阻断（020 L2）。"""
+def test_disbursement_amount_can_differ_from_approval(client, order_env):
+    """033 B2：放款金额允许与审批金额不一致，勾选已核对即可登记；未勾选仍 42242。"""
+    db: Session = order_env["db"]
     order = _approved_order(client, order_env)
     mismatch = client.post(
         f"{ORDERS}/{order['id']}/disbursement",
@@ -2015,12 +2016,22 @@ def test_disbursement_amount_must_match_approval(client, order_env):
         },
         headers=ORIGIN,
     )
-    assert mismatch.status_code == 422, mismatch.text
-    assert mismatch.json()["code"] == 42242
-    assert "disbursement_amount" in mismatch.json()["fieldErrors"]
+    assert mismatch.status_code == 200, mismatch.text
+    body = mismatch.json()
+    assert body["stage"] == "disbursed"
+    assert Decimal(body["disbursement_amount"]) == Decimal("1900000.00")
+    assert Decimal(body["approval_amount"]) == Decimal("2000000.00")
 
+    db.expire_all()
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None
+    assert stored.disbursement_amount == Decimal("1900000.00")
+    log = _audit_logs(db, "order.disbursement")[-1]
+    assert log.after_json["disbursement_amount"] == "1900000.00"
+
+    unchecked_order = _approved_order(client, order_env)
     unchecked = client.post(
-        f"{ORDERS}/{order['id']}/disbursement",
+        f"{ORDERS}/{unchecked_order['id']}/disbursement",
         json={
             "disbursement_date": TODAY.isoformat(),
             "disbursement_amount": "2000000.00",
@@ -2031,18 +2042,25 @@ def test_disbursement_amount_must_match_approval(client, order_env):
     assert unchecked.status_code == 422, unchecked.text
     assert unchecked.json()["code"] == 42242
     assert "amount_consistent" in unchecked.json()["fieldErrors"]
+    db.expire_all()
+    untouched = db.get(MortgageOrder, unchecked_order["id"])
+    assert untouched is not None
+    assert untouched.disbursement_amount is None
 
-    matched = client.post(
-        f"{ORDERS}/{order['id']}/disbursement",
-        json={
-            "disbursement_date": TODAY.isoformat(),
-            "disbursement_amount": "2000000.00",
-            "amount_consistent": True,
-        },
-        headers=ORIGIN,
-    )
-    assert matched.status_code == 200, matched.text
-    assert matched.json()["stage"] == "disbursed"
+    for invalid in ("0", "-1.00"):
+        invalid_order = _approved_order(client, order_env)
+        invalid_response = client.post(
+            f"{ORDERS}/{invalid_order['id']}/disbursement",
+            json={
+                "disbursement_date": TODAY.isoformat(),
+                "disbursement_amount": invalid,
+                "amount_consistent": True,
+            },
+            headers=ORIGIN,
+        )
+        assert invalid_response.status_code == 422, invalid_response.text
+        assert invalid_response.json()["code"] == 42201
+        assert "disbursement_amount" in invalid_response.json()["fieldErrors"]
 
 
 def _approved_order(client, env: dict) -> dict:

@@ -894,7 +894,7 @@ def register_disbursement(
     payload: OrderDisbursement,
     request: Request,
 ) -> OrderResponse:
-    """放款登记：推进订单与财务状态；只有已确认订单才允许归档。"""
+    """放款登记：金额允许与审批金额不一致（须勾选已核对）。"""
     order = order_or_404(db, order_id, for_update=True)
     assert_action(db, order, OrderAction.DISBURSE)
     if order.approval_result != "approved":
@@ -924,27 +924,38 @@ def register_disbursement(
         require_combo_split=order.loan_method == "组合贷",
     )
     assert disbursement_amount is not None
-    if order.approval_amount is not None and disbursement_amount != order.approval_amount:
-        field_errors = {"disbursement_amount": "放款金额必须与审批金额一致"}
-        if order.loan_method == "组合贷":
-            field_errors["disbursement_commercial_amount"] = "商贷与公积金合计须等于审批金额"
-            field_errors["disbursement_fund_amount"] = "商贷与公积金合计须等于审批金额"
-        raise AppError(
-            "放款金额必须与审批金额一致",
-            code=42242,
-            status_code=422,
-            field_errors=field_errors,
-        )
     if not payload.amount_consistent:
         raise AppError(
-            "请确认放款金额与审批金额一致",
+            "请勾选已核对放款金额与审批金额",
             code=42242,
             status_code=422,
-            field_errors={"amount_consistent": "请确认放款金额与审批金额一致"},
+            field_errors={"amount_consistent": "请勾选已核对放款金额与审批金额"},
         )
+
+    # 033 M1：返佣以放款商贷额结算（纯商贷=放款总额，组合贷=放款商贷部分，纯公积金=0）。
+    # 沿用签单锁定的政策明细与既有单一算法，仅更换基数，不新增第二套公式（C3）。
+    policy_rate = order.sales_policy_rate
+    policy_base_before: Decimal | None = None
+    policy_base: Decimal | None = None
+    if policy_rate is not None:
+        if order.loan_method == "公积金":
+            policy_base_before = Decimal("0")
+        elif order.commercial_loan_amount is not None:
+            policy_base_before = order.commercial_loan_amount
+        else:
+            policy_base_before = order.loan_amount
+        if order.loan_method == "公积金":
+            policy_base = Decimal("0")
+        elif disbursement_commercial is not None:
+            policy_base = disbursement_commercial
+        else:
+            policy_base = disbursement_amount
 
     now = datetime.now(UTC)
     before = {**order_snapshot(order), "finance_status": finance.status}
+    if policy_rate is not None:
+        before["sales_policy_amount_base"] = _decimal_text(policy_base_before)
+        before["sales_policy_amount_base_source"] = "签单商贷额"
     order.stage = "disbursed"
     order.disbursement_date = payload.disbursement_date
     order.disbursement_amount = disbursement_amount

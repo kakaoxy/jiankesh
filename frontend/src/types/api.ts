@@ -2369,7 +2369,7 @@ export interface components {
         };
         /**
          * OrderDisbursement
-         * @description 放款登记：金额必须大于 0，且与审批金额一致。
+         * @description 放款登记：金额必须大于 0；允许与审批金额不一致，须勾选已核对。
          */
         OrderDisbursement: {
             /**
@@ -2385,7 +2385,7 @@ export interface components {
             disbursement_fund_amount?: number | string | null;
             /**
              * Amount Consistent
-             * @description 已核对放款金额与审批金额一致，必须为 true
+             * @description 已核对放款金额与审批金额（可不同），必须为 true
              */
             amount_consistent: boolean;
             /** Disbursement Note */
