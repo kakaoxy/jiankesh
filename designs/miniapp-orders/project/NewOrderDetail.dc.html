@@ -14,7 +14,7 @@ html,body{margin:0;padding:0}
 body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input,textarea{font:inherit;color:inherit}
-.screen{width:390px;height:900px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{width:390px;height:1640px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
 .nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
@@ -98,6 +98,28 @@ button,input,textarea{font:inherit;color:inherit}
 .up.has{border-style:solid;border-color:#e3e0dd;background:#fff}
 .up.has .ok{width:20px;height:20px;border-radius:50%;background:#e7f8ec;color:#016630;display:grid;place-items:center;margin-bottom:1px}
 .up.has .fn{color:#016630}
+.calc{border:1px solid #efeae4;border-radius:11px;background:#fbf9f7;padding:2px 0}
+.calcrow{display:flex;align-items:center;gap:9px;padding:6px 12px;font-size:11px;color:#5f5851}
+.calcrow b{margin-left:auto;font-weight:650;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calcrow span{font-size:9.5px;color:#797067}
+.calcrow.total{border-top:1px solid #e9e2d9;margin-top:2px;padding-top:8px;font-weight:650;color:#423d38}
+.calcrow.total b{color:#990000;font-size:13px}
+.calcrow.unpaid b{color:#990000}
+.pick .roval{margin-left:auto;font-size:12.5px;font-weight:650;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:11px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:13px;font-weight:650;text-decoration:none;width:100%}
+.payline{font-size:12px;font-weight:650;color:#423d38;line-height:1.5;font-variant-numeric:tabular-nums}
+.op{display:flex;gap:9px;padding:9px 13px;border-top:1px solid #f2eee9}
+.op:first-child{border-top:0}
+.op .t{flex:none;width:86px;font-size:10px;color:#797067;line-height:1.5;font-variant-numeric:tabular-nums}
+.op .m{min-width:0;display:flex;flex-direction:column;gap:1px}
+.op .m b{font-size:11.5px;font-weight:600;line-height:1.35}
+.op .m span{font-size:10px;color:#797067;line-height:1.45}
+.subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:#423d38;margin-top:2px}
+.subhead span{font-size:9px;color:#797067;font-weight:400}
+.editbtn{margin-left:auto;height:28px;padding:0 12px;border-radius:8px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:11px;font-weight:650;font-family:inherit}
+.acea{display:flex;justify-content:flex-end;gap:8px}
+.save{height:32px;padding:0 14px;border-radius:8px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:11px;font-weight:650;font-family:inherit}
+.canc{height:32px;padding:0 14px;border-radius:8px;border:1px solid #ddd7cf;background:#fff;color:#5f5851;font-size:11px;font-weight:600;font-family:inherit}
 .accactions{display:flex;justify-content:flex-end}
 .save{height:32px;padding:0 14px;border-radius:8px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:11px;font-weight:650;font-family:inherit;position:relative}
 .save:after{content:"";position:absolute;inset:-6px -2px}
@@ -158,21 +180,48 @@ button,input,textarea{font:inherit;color:inherit}
       </div>
     </section>
 
-    <div class="sh"><h2>选填信息</h2><span>可在此补充</span></div>
+    <div class="sh"><h2>选填信息</h2><span>给商户政策可修改 · 其余可补充</span></div>
 
     <section class="card">
       <details class="acc">
         <summary>
           <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg></span>
-          <span class="ot"><b>给商户政策</b><span>未填写 · 点击补充</span></span>
+          <span class="ot"><b>给商户政策</b><span>点数 2.0‰ · 应付 7,000 元 · 未付 4,000 元</span></span>
+          <button class="editbtn" type="button">修改</button>
           <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
         </summary>
         <div class="accbody">
-          <label class="field">
-            <span class="label">给商户政策<span class="soft">文本 · 选填</span></span>
-            <textarea class="textarea" placeholder="给商户的政策说明，如点位、结算方式"></textarea>
-          </label>
-          <div class="accactions"><button class="save" type="button">保存</button></div>
+          <div class="calc" aria-label="给商户政策与应付计算">
+            <div class="calcrow"><span>给商户点数</span>按商贷金额计<b>2.0‰</b></div>
+            <div class="calcrow"><span>基础点数</span>315 万 × 2.0‰<b>6,300 元</b></div>
+            <div class="calcrow"><span>阶段政策</span>享受<b>+500 元</b></div>
+            <div class="calcrow"><span>特别政策</span>不享受<b>0 元</b></div>
+            <div class="calcrow"><span>手动调整</span>增加<b>+200 元</b></div>
+            <div class="calcrow total"><span>应付合计</span><b>7,000 元</b></div>
+          </div>
+          <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">给商户政策默认只读展示（报单 / 确认订单时填写）；点「修改」进入编辑状态，保存后回写上方只读区并追加操作记录；应付 = 商贷金额 × 点数‰ + 阶段 / 特别（享受时）+ 手动调整。</p>
+          <div class="subhead">修改给商户政策<span>编辑状态示例 · 保存后回写上方只读区</span></div>
+          <label class="field"><span class="label">给商户点数<span class="soft">按商贷金额计</span></span><span class="money"><input type="text" value="2.0" inputmode="decimal" aria-label="给商户点数"><small>‰</small></span></label>
+          <div class="pick"><span class="pk">阶段政策</span><div class="chips" role="group" aria-label="给商户阶段政策是否享受"><button type="button" class="chip on">享受</button><button type="button" class="chip">不享受</button></div></div>
+          <div class="pick"><span class="pk">特别政策</span><div class="chips" role="group" aria-label="给商户特别政策是否享受"><button type="button" class="chip">享受</button><button type="button" class="chip on">不享受</button></div></div>
+          <div class="two"><label class="field"><span class="label">阶段政策金额<span class="soft">享受时计入</span></span><span class="money"><input type="text" value="500" inputmode="decimal" aria-label="阶段政策金额"><small>元</small></span></label><label class="field"><span class="label">特别政策金额<span class="soft">享受时计入</span></span><span class="money"><input type="text" value="0" inputmode="decimal" aria-label="特别政策金额"><small>元</small></span></label></div>
+          <div class="pick"><span class="pk">手动调整</span><div class="chips" role="group" aria-label="手动调整方向"><button type="button" class="chip on">增加</button><button type="button" class="chip">减少</button></div></div>
+          <label class="field"><span class="label">调整金额<span class="soft">可加可减 · 填 0 表示无调整</span></span><span class="money"><input type="text" value="200" inputmode="decimal" aria-label="手动调整金额"><small>元</small></span></label>
+          <div class="acea"><button class="canc" type="button">取消</button><button class="save" type="button">保存修改</button></div>
+
+        </div>
+      </details>
+
+      <details class="acc" open>
+        <summary>
+          <span class="oi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 016.5 5H10l2 2h5.5A2.5 2.5 0 0120 9.5v7A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5z"></path><path d="M12 15.5V10.5"></path><path d="M9.8 12.7L12 10.5l2.2 2.2"></path></svg></span>
+          <span class="ot"><b>支付记录</b><span>部分支付 · 已付 3,000 元 · 未付 4,000 元</span></span>
+          <span class="chev" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"></path></svg></span>
+        </summary>
+        <div class="accbody">
+          <p class="payline">2026-12-10 · 应付 7,000 元 · 支付 3,000 元 · 未付 4,000 元</p>
+          <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">点「添加支付记录」打开弹窗：显示应付 7,000 元、日期默认当天、填写本次支付金额；保存后按「日期 · 应付 · 支付 · 未付」追加一行，未付随累计已付刷新。账本归属员工个人，仅在小程序内自助记账，Web 端不管理，不进入销售政策、财务订单与结算。</p>
+          <a class="addbtn" href="PaymentPopup.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>添加支付记录</a>
         </div>
       </details>
 
@@ -297,6 +346,15 @@ button,input,textarea{font:inherit;color:inherit}
         </div>
       </details>
     </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>操作记录</b><span class="aside">本订单账本</span></div>
+      <div class="rows" aria-label="账本操作记录">
+        <div class="op"><span class="t">12-10 15:42</span><span class="m"><b>陈晓 添加支付记录</b><span>支付日期 2026-12-10 · 本次支付 3,000 元 · 未付 4,000 元</span></span></div>
+        <div class="op"><span class="t">12-10 15:40</span><span class="m"><b>陈晓 确认订单时填写给商户政策</b><span>点数 2.0‰ · 阶段享受 +500 元 · 手动调整 +200 元 · 应付 7,000 元</span></span></div>
+        <div class="op"><span class="t">12-08 09:15</span><span class="m"><b>陈晓 新建报单时填写</b><span>给商户点数 2.0‰ · 阶段政策享受</span></span></div>
+      </div>
+    </section>
   </div>
 
   <div class="bar">
@@ -305,7 +363,7 @@ button,input,textarea{font:inherit;color:inherit}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1640}}'>
 class Component extends DCLogic {}
 </script>
 </body>

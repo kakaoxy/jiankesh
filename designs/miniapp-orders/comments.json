@@ -1,0 +1,562 @@
+{
+  "version": 1,
+  "threads": [
+    {
+      "id": "c_01003fea0f",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"Piece.dc.html\",\"tid\":7,\"path\":[1,1],\"fx\":0.584,\"fy\":0.742,\"rect\":{\"x\":134,\"y\":7,\"w\":122,\"h\":50},\"tag\":\"button\",\"text\":\"订单\"}",
+      "label": "Nav › button \"订单\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "Piece.dc.html",
+        "element": "Piece.dc.html#7:1/1",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T03:31:24.185Z",
+      "updatedAt": "2026-12-12T03:37:10.889Z",
+      "messages": [
+        {
+          "id": "m_537a162cb8",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "改为政策，然后出一页展示银行政策设计稿，对公多少，对私多少，阶段政策是什么条件是什么，特别政策是什么条件是什么，纯政策展示列表，没有详情页",
+          "at": "2026-12-12T03:31:24.185Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_ce592fdd5b",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已改：报单人页底部导航「订单」→「政策」，并新增「银行政策 · 纯展示列表」页——每家银行显示对公/对私返点、阶段政策（数值+条件）、特别政策（数值+条件），空缺显示「—/未提供」，卡片不可点、无详情页。跟单人页未动。",
+          "at": "2026-12-12T03:37:10.889Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T03:31:24.227Z",
+        "deliveredAt": "2026-12-12T03:31:25.760Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T03:37:10.889Z"
+      },
+      "resolvedAt": "2026-12-12T03:37:10.889Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_eded23bbfc",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"NewOrderDetail.dc.html\",\"tid\":88,\"path\":[1,1,4,0,0],\"fx\":0.6629999999999999,\"fy\":0.04,\"rect\":{\"x\":17,\"y\":597.1,\"w\":356,\"h\":58},\"tag\":\"summary\",\"text\":\"给商户政策 未填写 · 点击补充\"}",
+      "label": "订单详情 · 补充选填 › summary \"给商户政策 未填写 · 点击补充\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "NewOrderDetail.dc.html",
+        "element": "NewOrderDetail.dc.html#88:1/1/4/0/0",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T04:43:18.903Z",
+      "updatedAt": "2026-12-12T04:45:30.896Z",
+      "messages": [
+        {
+          "id": "m_69e7f87ec7",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "1. 新建报单时也需要可以选填给商户政策\n2. 给商户政策做成账本形式，需要记录各个订单（在项目中记录时就记录对应的订单）给商户的点数和是否享受阶段政策和特别政策，然后需要价格手动调整值可以是加也可以是减；以及可以在单个订单上记录是否已经支付以及支付金额\n3. 在我的里面可以查看所有订单的账，以及应付金额和未付金额",
+          "at": "2026-12-12T04:43:18.903Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_254cbff331",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "三点已做：新建报单新增「给商户政策」选填折叠组（点数、阶段/特别是否享受）；订单详情改为按单账本（点数、阶段/特别金额、手动调整可增可减、支付状态与已付金额，含应付/未付计算明细）；「我的」新增给商户账本页，汇总本人全部订单的应付、已付与未付。统一口径：应付 = 商贷 × 点数‰ + 阶段/特别（享受时）+ 手动调整，未付 = 应付 − 已付。",
+          "at": "2026-12-12T04:45:30.896Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T04:43:18.943Z",
+        "deliveredAt": "2026-12-12T04:43:20.472Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T04:45:30.896Z"
+      },
+      "resolvedAt": "2026-12-12T04:45:30.896Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_deaabbb011",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"NewOrder.dc.html\",\"tid\":111,\"path\":[1,1,5,0,0],\"fx\":0.8,\"fy\":0.145,\"rect\":{\"x\":17,\"y\":840.3,\"w\":356,\"h\":58},\"tag\":\"summary\",\"text\":\"给商户政策 点数 / 阶段 / 特别 · 选填\"}",
+      "label": "报单 · 签单信息 › summary \"给商户政策 点数 / 阶段 / 特别 · 选填\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "NewOrder.dc.html",
+        "element": "NewOrder.dc.html#111:1/1/5/0/0",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T04:55:47.260Z",
+      "updatedAt": "2026-12-12T04:56:39.197Z",
+      "messages": [
+        {
+          "id": "m_ded398e731",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "录入时支持手动调整金额",
+          "at": "2026-12-12T04:55:47.260Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_1e1579131e",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已补：新建报单「给商户政策」录入时即可填手动调整（增加/减少方向 + 调整金额，留空表示无调整），与订单详情账本同一字段口径，提交后计入应付。",
+          "at": "2026-12-12T04:56:39.197Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T04:55:47.299Z",
+        "deliveredAt": "2026-12-12T04:55:48.829Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T04:56:39.197Z"
+      },
+      "resolvedAt": "2026-12-12T04:56:39.197Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_f8c7265728",
+      "anchor": "{\"kind\":\"element\",\"page\":\"sales\",\"board\":\"Piece-4.dc.html\",\"tid\":83,\"path\":[1,3,0,4,1],\"fx\":0.7709999999999999,\"fy\":0.503,\"rect\":{\"x\":286,\"y\":489.8,\"w\":74,\"h\":15},\"tag\":\"span\",\"text\":\"查看订单详情\"}",
+      "label": "Div › span \"查看订单详情\"",
+      "location": {
+        "kind": "element",
+        "page": "sales",
+        "artboard": "Piece-4.dc.html",
+        "element": "Piece-4.dc.html#83:1/3/0/4/1",
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T04:58:08.906Z",
+      "updatedAt": "2026-12-12T04:59:22.396Z",
+      "messages": [
+        {
+          "id": "m_b3099c563d",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "需要添加订单详情页设计稿",
+          "at": "2026-12-12T04:58:08.906Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_fd99eb13a2",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已新增订单详情页设计稿（订单进度、基本信息、本单给商户账本编辑区与计算明细、返回账本汇总），样例为王**已放款单；账本卡片中王**、赵**两卡已改跳这页，吴**卡保留其原订单详情页。",
+          "at": "2026-12-12T04:59:22.396Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T04:58:08.936Z",
+        "deliveredAt": "2026-12-12T04:58:10.471Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T04:59:22.396Z"
+      },
+      "resolvedAt": "2026-12-12T04:59:22.396Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_3b6e339a2b",
+      "anchor": "{\"kind\":\"area\",\"page\":\"sales\",\"x\":3298,\"y\":720,\"w\":393,\"h\":280,\"corner\":3,\"frame\":{\"kind\":\"element\",\"board\":\"LedgerOrderDetail.dc.html\",\"tid\":88,\"path\":[1,1,3,1],\"tag\":\"div\",\"text\":\"给商户点数 按商贷金额计 ‰ 阶段政策 享受 不享受 特别政策\",\"instance\":0,\"measured\":{\"x\":17,\"y\":466.78125,\"w\":356,\"h\":768.296875},\"box\":{\"x\":0,\"y\":0.32958451119562343,\"w\":1,\"h\":0.3644424559191393}}}",
+      "label": "Canvas › Area",
+      "detail": "LedgerOrderDetail.dc.html · LedgerOrderDetail.dc.html#123:1/1/3/1/5 label \"调整金额 可加可减 · \" · LedgerOrderDetail.dc.html#129:1/1/3/1/6 div \"支付状态 未支付 部分支\" · LedgerOrderDetail.dc.html#135:1/1/3/1/7 label \"已支付金额 本订单累计支\" · LedgerOrderDetail.dc.html#142:1/1/3/1/8/0 div \"基础点数 280 万 ×\" · LedgerOrderDetail.dc.html#145:1/1/3/1/8/1 div \"阶段政策 不享受 0 元\" · LedgerOrderDetail.dc.html#148:1/1/3/1/8/2 div \"特别政策 享受 +350\"",
+      "location": {
+        "kind": "area",
+        "page": "sales",
+        "area": {
+          "x": 3298,
+          "y": 720,
+          "w": 393,
+          "h": 280
+        },
+        "artboards": [
+          "LedgerOrderDetail.dc.html"
+        ],
+        "pageName": "报单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:00:50.655Z",
+      "updatedAt": "2026-12-12T05:01:35.658Z",
+      "messages": [
+        {
+          "id": "m_eba9bbe94c",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "支付填写模块没显示完整无法确认需求是否满足",
+          "at": "2026-12-12T05:00:50.655Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_6a14bcf735",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已调整：订单详情页画框由 900 加高到 1440（并同步屏幕与预览高度、精简基本信息两行），支付状态、已支付金额与应付/未付计算明细现在在画布静态视图里可完整看到，无需滚动即可确认。",
+          "at": "2026-12-12T05:01:35.658Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:00:50.687Z",
+        "deliveredAt": "2026-12-12T05:00:52.218Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:01:35.658Z"
+      },
+      "resolvedAt": "2026-12-12T05:01:35.658Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_d5da4ba456",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"OpsHome.dc.html\",\"tid\":54,\"path\":[1,1,3,3],\"fx\":0.494,\"fy\":0.951,\"rect\":{\"x\":30,\"y\":284.9,\"w\":330,\"h\":18},\"tag\":\"div\",\"text\":\"报单 12-08 · 意向中信银行 去派单\"}",
+      "label": "跟单人工作台 · 待办队列 › div \"报单 12-08 · 意向中信银行 去派单\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "OpsHome.dc.html",
+        "element": "OpsHome.dc.html#54:1/1/3/3",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:23:49.405Z",
+      "updatedAt": "2026-12-12T05:24:27.948Z",
+      "messages": [
+        {
+          "id": "m_44638ecfb9",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "需要显示报单人",
+          "at": "2026-12-12T05:23:49.405Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_ee1cffbae7",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已补：跟单人工作台四张待办卡底部信息行均增加「报单人」显示（待派单卡为报单日期 · 报单人 · 意向银行，后两卡为报单人 · 当前状态）。",
+          "at": "2026-12-12T05:24:27.948Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:23:49.433Z",
+        "deliveredAt": "2026-12-12T05:23:50.964Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:24:27.948Z"
+      },
+      "resolvedAt": "2026-12-12T05:24:27.948Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_4c3dc0a3cd",
+      "anchor": "{\"kind\":\"note\",\"page\":\"ops\",\"note\":\"ops-boundary\",\"fx\":0.26,\"fy\":0.89}",
+      "label": "Sticky \"待确认：派单、签单、审批、放款若上小程序，需按角色收紧数据…\"",
+      "location": {
+        "kind": "note",
+        "page": "ops",
+        "note": "ops-boundary",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:25:46.134Z",
+      "updatedAt": "2026-12-12T05:26:24.532Z",
+      "messages": [
+        {
+          "id": "m_16a1bc08f9",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "跟单人再跟单界面可以看到所有订单，如果他同时有报单角色的情况下，再报单页面只能看到自己的报单而不能看到他人的报单",
+          "at": "2026-12-12T05:25:46.134Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_0efd0d67a8",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已确认并同步：跟单界面可见全部订单；同一人兼报单角色时，报单页面仅看本人报单、不得看他人报单（按当前角色收紧数据范围）。跟单页橙色备注与页内说明已改为该口径，报单页边界备注同步补了该范围规则。",
+          "at": "2026-12-12T05:26:24.532Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:25:46.165Z",
+        "deliveredAt": "2026-12-12T05:25:47.696Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:26:24.532Z"
+      },
+      "resolvedAt": "2026-12-12T05:26:24.532Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_318410f7fe",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"OpsHome.dc.html\",\"tid\":52,\"path\":[1,1,3,1,0],\"fx\":0.35700000000000004,\"fy\":0.529,\"rect\":{\"x\":60.7,\"y\":247,\"w\":159.7,\"h\":13.5},\"tag\":\"span\",\"text\":\"组合贷 · 商贷 320 万 / 公积金 80 万\"}",
+      "label": "跟单人工作台 · 待办队列 › span \"组合贷 · 商贷 320 万 / 公积金 80 万\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "OpsHome.dc.html",
+        "element": "OpsHome.dc.html#52:1/1/3/1/0",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:27:22.744Z",
+      "updatedAt": "2026-12-12T05:27:54.750Z",
+      "messages": [
+        {
+          "id": "m_c52b4350aa",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "与报单页面一样，商贷金额放到右侧突出显示",
+          "at": "2026-12-12T05:27:22.744Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_0525f000ac",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已改：跟单人工作台四张待办卡改为与报单页订单卡一致——左侧客户与类型/公积金、门店地址，右侧大号红色突出商贷金额（赵**卡金额为审批总额 395 万，标签相应标注）。",
+          "at": "2026-12-12T05:27:54.750Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:27:22.773Z",
+        "deliveredAt": "2026-12-12T05:27:24.297Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:27:54.750Z"
+      },
+      "resolvedAt": "2026-12-12T05:27:54.750Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_b9008fb830",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"OpsHome.dc.html\",\"tid\":110,\"path\":[1,1,6,1,1,0],\"fx\":0.8490000000000001,\"fy\":0.53,\"rect\":{\"x\":324,\"y\":584.9,\"w\":36,\"h\":10.8},\"tag\":\"span\",\"text\":\"审批总额\"}",
+      "label": "跟单人工作台 · 待办队列 › span \"审批总额\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "OpsHome.dc.html",
+        "element": "OpsHome.dc.html#110:1/1/6/1/1/0",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:28:16.014Z",
+      "updatedAt": "2026-12-12T05:28:36.034Z",
+      "messages": [
+        {
+          "id": "m_2095d013c9",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "仅显示商贷金额",
+          "at": "2026-12-12T05:28:16.014Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_7260ca09f5",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已改：赵**卡右侧仅显示商贷 315 万（审批总额 395 万 = 商贷 315 万 + 公积金 80 万，取放款页审批拆分口径），左侧补公积金 80 万。",
+          "at": "2026-12-12T05:28:36.034Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:28:16.040Z",
+        "deliveredAt": "2026-12-12T05:28:17.562Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:28:36.034Z"
+      },
+      "resolvedAt": "2026-12-12T05:28:36.034Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_f731eca2f8",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"OpsHome.dc.html\",\"tid\":44,\"path\":[1,1,3],\"fx\":0.621,\"fy\":0.059000000000000004,\"rect\":{\"x\":16,\"y\":208,\"w\":358,\"h\":103.6},\"tag\":\"a\",\"text\":\"今天 14:30 待派单 陈** · 组合贷 · 公积金 80 万 安心地产 · 徐汇店 · 签单地址 漕溪北路 88…\"}",
+      "label": "跟单人工作台 · 待办队列 › a \"今天 14:30 待派单 陈** · 组合贷 · 公积金 …\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "OpsHome.dc.html",
+        "element": "OpsHome.dc.html#44:1/1/3",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:29:17.267Z",
+      "updatedAt": "2026-12-12T05:30:29.446Z",
+      "messages": [
+        {
+          "id": "m_747fba32d4",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "还缺少订单详情页",
+          "at": "2026-12-12T05:29:17.267Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_e2b0f57cf9",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已补跟单视角订单详情页（订单头与进度、报单信息、贷款与需求、政策快照状态、给商户政策状态，底部按阶段进派单等办理页），样例为陈**待派单单；跟单工作台待办卡已改先进入该详情页。",
+          "at": "2026-12-12T05:30:29.446Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:29:17.293Z",
+        "deliveredAt": "2026-12-12T05:29:18.822Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:30:29.446Z"
+      },
+      "resolvedAt": "2026-12-12T05:30:29.446Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_d75695ad0a",
+      "anchor": "{\"kind\":\"element\",\"page\":\"ops\",\"board\":\"OpsOrderDetail.dc.html\",\"tid\":111,\"path\":[1,1,5,0],\"fx\":0.555,\"fy\":0.442,\"rect\":{\"x\":17,\"y\":892.1,\"w\":356,\"h\":35},\"tag\":\"div\",\"text\":\"4 给商户政策 报单人记录\"}",
+      "label": "订单详情 · 跟单视角 › div \"4 给商户政策 报单人记录\"",
+      "location": {
+        "kind": "element",
+        "page": "ops",
+        "artboard": "OpsOrderDetail.dc.html",
+        "element": "OpsOrderDetail.dc.html#111:1/1/5/0",
+        "pageName": "跟单人"
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-12T05:30:59.085Z",
+      "updatedAt": "2026-12-12T05:31:25.673Z",
+      "messages": [
+        {
+          "id": "m_121ec64c88",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "跟单人视角是没有给商户政策的",
+          "at": "2026-12-12T05:30:59.085Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_f4c18e0516",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已删：跟单视角订单详情移除「给商户政策」区（报单人个人账本，跟单端不展示、不代填），页面现仅含订单头与进度、报单信息、贷款与需求、政策快照。",
+          "at": "2026-12-12T05:31:25.673Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-12T05:30:59.111Z",
+        "deliveredAt": "2026-12-12T05:31:00.638Z",
+        "via": "hook",
+        "repliedAt": "2026-12-12T05:31:25.673Z"
+      },
+      "resolvedAt": "2026-12-12T05:31:25.673Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>我的 · 给商户账本</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em}
+.brand{width:44px;height:44px;display:grid;place-items:center}
+.brand img{width:27px;height:27px;border-radius:7px;display:block}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.hello{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 2px 0}
+.hello p{margin:0 0 2px;font-size:10.5px;color:#797067;letter-spacing:.02em}
+.hello h2{margin:0;font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.hello h2 span{font-size:11px;color:#797067;font-weight:500;margin-left:6px}
+.hero{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px 15px;color:#fff;background:linear-gradient(135deg,#cc0000 0%,#b30000 58%,#8f0000 100%);box-shadow:0 10px 22px rgba(204,0,0,.18)}
+.hero .glow{position:absolute;right:-46px;top:-76px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.13)}
+.hero .hl{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:rgba(255,255,255,.86)}
+.hero .hl b{font-weight:600;color:#fff}
+.hero .hrow{position:relative;display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.hero .big{display:flex;align-items:baseline;gap:5px}
+.hero .big b{font-size:34px;line-height:1;font-weight:650;font-variant-numeric:tabular-nums}
+.hero .big span{font-size:11px;color:rgba(255,255,255,.82)}
+.hero .hrow span.note{font-size:10px;color:rgba(255,255,255,.78)}
+.kpis{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:11px;padding-top:9px;border-top:1px solid rgba(255,255,255,.2)}
+.kpi{display:flex;flex-direction:column;gap:1px;min-width:0;padding-left:11px;border-left:1px solid rgba(255,255,255,.16)}
+.kpi:first-child{padding-left:0;border-left:0}
+.kpi b{font-size:15px;font-weight:650;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b small{font-size:9px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+.kpi span{font-size:9px;color:rgba(255,255,255,.8);line-height:1.3;white-space:nowrap}
+.stats2{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14)}
+.stat2{display:flex;flex-direction:column;gap:1px;min-width:0;padding-left:9px;border-left:1px solid rgba(255,255,255,.14)}
+.stat2:first-child{padding-left:0;border-left:0}
+.stat2 b{font-size:13px;font-weight:650;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat2 b small{font-size:9px;font-weight:500;color:rgba(255,255,255,.8);margin-left:1px}
+.stat2 span{font-size:9px;color:rgba(255,255,255,.78);line-height:1.3;white-space:nowrap}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.sh h2{margin:0;font-size:14px;font-weight:650}
+.sh span{font-size:10px;color:#797067}
+.lc{display:flex;flex-direction:column;gap:7px;padding:10px 13px 11px;background:#fff;border:1px solid #e3e0dd;border-radius:13px;color:#423d38;text-align:left;font-family:inherit;width:100%}
+.lc-top{display:flex;align-items:center;gap:7px}
+.lc-no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.pill{height:21px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap;margin-left:auto}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.amber{background:#fff8e6;color:#8a5a00}
+.pill.green{background:#e7f8ec;color:#016630}
+.pill.red{background:#fff1f1;color:#990000}
+.lc-name{font-size:12.5px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-store{font-size:10.5px;color:#797067;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.lc-rows{display:flex;flex-direction:column;border-top:1px solid #f2eee9;margin-top:2px}
+.lc-row{display:flex;align-items:center;gap:8px;min-height:28px;font-size:11px;color:#5f5851}
+.lc-row .k{flex:none}
+.lc-row .v{margin-left:auto;font-weight:600;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lc-row .v small{font-size:9px;color:#797067;font-weight:400}
+.lc-amts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid #f2eee9}
+.lc-amt{display:flex;flex-direction:column;gap:0;min-width:0}
+.lc-amt span{font-size:9px;color:#797067;line-height:1.3}
+.lc-amt b{font-size:15px;font-weight:650;line-height:1.2;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lc-amt b small{font-size:9px;font-weight:500;color:#797067;margin-left:1px}
+.lc-amt.hot b{color:#990000}
+.lc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid #f2eee9;font-size:10px;color:#797067}
+.lc-foot .go{color:#990000;font-weight:650;display:inline-flex;align-items:center;gap:2px;flex:none}
+.foot{padding:2px 2px 0;font-size:10px;color:#797067;line-height:1.55}
+.tabs{flex:none;display:flex;gap:4px;padding:6px 8px 10px;border-top:1px solid #e3e0dd;background:rgba(252,250,247,.98)}
+.tab{flex:1;height:50px;border:0;background:transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#797067;font-size:10px;font-family:inherit;text-decoration:none}
+.tab.on{color:#cc0000;font-weight:650}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.go .ic{width:12px;height:12px;stroke-width:2}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <span class="brand"><img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证"></span>
+    <h1>我的</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

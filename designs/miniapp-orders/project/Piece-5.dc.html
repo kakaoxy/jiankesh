@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Div</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body { margin: 0; }</style>
+<style>
+* { box-sizing: border-box; }
+a { color: inherit; text-decoration: none; }
+.bar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 16px 18px; background: rgba(252, 250, 247, 0.97); border-top: 1px solid rgb(227, 224, 221); }
+.bar .meta { font-size: 10px; color: rgb(121, 112, 103); line-height: 1.45; flex: 0 0 auto; }
+.bar .meta b { display: block; font-size: 11.5px; color: rgb(66, 61, 56); font-variant-numeric: tabular-nums; font-weight: 600; }
+.btn { height: 48px; border-radius: 12px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 14.5px; font-weight: 650; font-family: inherit; }
+.btn-primary { background: rgb(204, 0, 0); color: rgb(255, 255, 255); flex: 1 1 0%; box-shadow: rgba(204, 0, 0, 0.18) 0px 6px 14px; }
+</style></helmet>
+<div class="bar" style="box-sizing: border-box; width: 390px; margin: 0px">
+    <div class="meta"><b>必填项已置顶</b>预约单，不生成编号</div>
+    <a class="btn btn-primary" href="Main.dc.html">提交报单</a>
+  </div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":77}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

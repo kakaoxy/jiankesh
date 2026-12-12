@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单详情 · 待派单</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+.screen{width:390px;height:1000px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.hd{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);padding:10px 13px 11px}
+.hdtop{display:flex;align-items:center;gap:7px}
+.no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.pill{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.amber{background:#fff8e6;color:#8a5a00;margin-left:auto}
+.hdname{display:flex;align-items:baseline;gap:6px;margin-top:3px;font-size:14px;font-weight:650;line-height:1.3}
+.hdname span{font-size:10.5px;color:#797067;font-weight:400}
+.amts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #f2eee9}
+.amt{display:flex;flex-direction:column;gap:0;min-width:0}
+.amt span{font-size:9px;color:#797067;line-height:1.3}
+.amt b{font-size:16px;font-weight:650;line-height:1.2;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt b small{font-size:9px;font-weight:500;color:#797067;margin-left:1px}
+.amt.hot b{color:#990000}
+.tl{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:11px 8px 9px;background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04)}
+.tl:before{content:"";position:absolute;left:24px;right:24px;top:16px;height:1px;background:#e8e2db}
+.tstep{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;color:#797067;white-space:nowrap}
+.tstep i{width:9px;height:9px;border-radius:50%;background:#fff;border:1px solid #cfc7be}
+.tstep.done{color:#5f5851}
+.tstep.done i{background:#f5b5b5;border-color:#f5b5b5}
+.tstep.on{color:#990000;font-weight:650}
+.tstep.on i{background:#cc0000;border-color:#cc0000;box-shadow:0 0 0 3px rgba(204,0,0,.12)}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:10px 13px 7px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:13px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:9.5px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 13px;border-top:1px solid #f2eee9}
+.row:first-child{border-top:0}
+.row .k{width:82px;flex:none;font-size:10.5px;color:#797067}
+.row .v{margin-left:auto;font-size:11.5px;font-weight:600;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.row .v.empty{color:#b3aba1;font-weight:500}
+.emptybox{margin:0 13px 12px;border:1px dashed #e0dad3;border-radius:11px;background:#fdfcfb;padding:9px 11px;font-size:10px;color:#797067;line-height:1.55}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.bar .meta{font-size:9.5px;color:#797067;line-height:1.45;flex:none}
+.bar .meta b{display:block;font-size:11px;color:#423d38;font-weight:600}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="OpsHome.dc.html" aria-label="返回跟单人工作台">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>订单详情</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <section class="hd">
+      <div class="hdtop"><span class="no">预约单 · 未生成编号</span><span class="pill amber">待派单</span></div>
+      <div class="hdname">陈**<span>中信银行 · 意向</span></div>
+      <div class="amts">
+        <div class="amt hot"><span>商贷</span><b>320<small>万</small></b></div>
+        <div class="amt"><span>公积金</span><b>80<small>万</small></b></div>
+        <div class="amt"><span>贷款总额</span><b>400<small>万</small></b></div>
+      </div>
+    </section>
+
+    <div class="tl" aria-label="订单进度">
+      <div class="tstep done"><i></i><span>报单</span></div>
+      <div class="tstep on"><i></i><span>派单</span></div>
+      <div class="tstep"><i></i><span>签单</span></div>
+      <div class="tstep"><i></i><span>审批</span></div>
+      <div class="tstep"><i></i><span>放款</span></div>
+      <div class="tstep"><i></i><span>完结</span></div>
+    </div>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>报单信息</b><span class="aside">只读</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">报单人</span><span class="v">陈晓</span></div>
+        <div class="row"><span class="k">报单日期</span><span class="v">2026-12-08</span></div>
+        <div class="row"><span class="k">签单门店</span><span class="v">安心地产 · 徐汇店</span></div>
+        <div class="row"><span class="k">对接经纪人</span><span class="v">王琳</span></div>
+        <div class="row"><span class="k">意向银行</span><span class="v">中信银行</span></div>
+        <div class="row"><span class="k">预约签单</span><span class="v">2026-12-12 14:30</span></div>
+        <div class="row"><span class="k">签单地址</span><span class="v">漕溪北路 88 号 21 楼</span></div>
+        <div class="row"><span class="k">报单资料</span><span class="v">已传 2/6</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>贷款与需求</b><span class="aside">只读</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">贷款方式</span><span class="v">组合贷</span></div>
+        <div class="row"><span class="k">商贷金额</span><span class="v">320 万</span></div>
+        <div class="row"><span class="k">公积金金额</span><span class="v">80 万</span></div>
+        <div class="row"><span class="k">贷款总额</span><span class="v">400 万</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">3</span><b>政策快照</b><span class="aside">签单确认时锁定</span></div>
+      <div class="emptybox">尚未生成：签单确认时按签单机构、日期与商贷金额匹配银行政策版本并锁定快照（员工端 / 公司端返点、阶段与特别政策）。</div>
+    </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

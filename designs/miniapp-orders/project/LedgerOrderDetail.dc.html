@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单详情 · 给商户账本</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+.screen{width:390px;height:1920px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
+.nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
+.capsule{margin-left:auto;width:88px;height:32px;border:1px solid #ddd7cf;border-radius:999px;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:space-evenly;color:#423d38;padding:0}
+.capsule .sep{width:1px;height:15px;background:#e3e0dd}
+.body{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.hd{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);padding:10px 13px 11px}
+.hdtop{display:flex;align-items:center;gap:7px}
+.no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.02em;color:#5f5851}
+.pill{height:20px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:650;white-space:nowrap}
+.pill:before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+.pill.green{background:#e7f8ec;color:#016630;margin-left:auto}
+.hdname{display:flex;align-items:baseline;gap:6px;margin-top:3px;font-size:14px;font-weight:650;line-height:1.3}
+.hdname span{font-size:10.5px;color:#797067;font-weight:400}
+.amts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #f2eee9}
+.amt{display:flex;flex-direction:column;gap:0;min-width:0}
+.amt span{font-size:9px;color:#797067;line-height:1.3}
+.amt b{font-size:16px;font-weight:650;line-height:1.2;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt b small{font-size:9px;font-weight:500;color:#797067;margin-left:1px}
+.amt.hot b{color:#990000}
+.tl{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:11px 8px 9px;background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04)}
+.tl:before{content:"";position:absolute;left:24px;right:24px;top:16px;height:1px;background:#e8e2db}
+.tstep{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:9px;color:#797067;white-space:nowrap}
+.tstep i{width:9px;height:9px;border-radius:50%;background:#fff;border:1px solid #cfc7be}
+.tstep.done{color:#5f5851}
+.tstep.done i{background:#f5b5b5;border-color:#f5b5b5}
+.tstep.on{color:#990000;font-weight:650}
+.tstep.on i{background:#cc0000;border-color:#cc0000;box-shadow:0 0 0 3px rgba(204,0,0,.12)}
+.card{background:#fff;border:1px solid #e3e0dd;border-radius:14px;box-shadow:0 1px 2px rgba(66,61,56,.04);overflow:hidden}
+.ch{display:flex;align-items:center;gap:7px;padding:10px 13px 7px}
+.ch .n{width:18px;height:18px;border-radius:5px;background:#fff1f1;color:#990000;font-size:10px;font-weight:700;display:grid;place-items:center;flex:none}
+.ch b{font-size:13px;font-weight:650}
+.ch .aside{margin-left:auto;font-size:9.5px;color:#797067;font-weight:400}
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 13px;border-top:1px solid #f2eee9}
+.row:first-child{border-top:0}
+.row .k{width:78px;flex:none;font-size:10.5px;color:#797067}
+.row .v{margin-left:auto;font-size:11.5px;font-weight:600;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.accbody{border-top:1px solid #f2eee9;padding:10px 13px 12px;display:flex;flex-direction:column;gap:9px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.label{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label .soft{font-size:9px;color:#797067;font-weight:400;margin-left:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.money{display:flex;align-items:center;height:38px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 9px;gap:3px}
+.money input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:12.5px;font-weight:600;color:#423d38;font-variant-numeric:tabular-nums;padding:0 2px}
+.money small{font-size:8.5px;color:#797067;flex:none}
+.pick{display:flex;align-items:center;gap:8px;min-height:36px}
+.pick .pk{width:68px;flex:none;font-size:10.5px;color:#797067}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.chip{height:30px;padding:0 9px;border:1px solid #e0dad3;border-radius:999px;background:#fff;font-size:10.5px;color:#5f5851;display:inline-flex;align-items:center;position:relative;white-space:nowrap}
+.chip:after{content:"";position:absolute;inset:-7px -2px}
+.chip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
+.calc{border:1px solid #efeae4;border-radius:11px;background:#fbf9f7;padding:2px 0}
+.calcrow{display:flex;align-items:center;gap:9px;padding:6px 12px;font-size:11px;color:#5f5851}
+.calcrow b{margin-left:auto;font-weight:650;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calcrow span{font-size:9.5px;color:#797067}
+.calcrow.total{border-top:1px solid #e9e2d9;margin-top:2px;padding-top:8px;font-weight:650;color:#423d38}
+.calcrow.total b{color:#990000;font-size:13px}
+.calcrow.unpaid b{color:#990000}
+.pick .roval{margin-left:auto;font-size:12.5px;font-weight:650;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:11px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:13px;font-weight:650;text-decoration:none;width:100%}
+.addbtn[disabled]{opacity:.55;border-color:#e3e0dd;background:#faf7f3;color:#797067}
+.payline{font-size:12px;font-weight:650;color:#423d38;line-height:1.5;font-variant-numeric:tabular-nums}
+.op{display:flex;gap:9px;padding:9px 13px;border-top:1px solid #f2eee9}
+.op:first-child{border-top:0}
+.op .t{flex:none;width:86px;font-size:10px;color:#797067;line-height:1.5;font-variant-numeric:tabular-nums}
+.op .m{min-width:0;display:flex;flex-direction:column;gap:1px}
+.op .m b{font-size:11.5px;font-weight:600;line-height:1.35}
+.op .m span{font-size:10px;color:#797067;line-height:1.45}
+.subhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:650;color:#423d38;margin-top:2px}
+.subhead span{font-size:9px;color:#797067;font-weight:400}
+.editbtn{margin-left:auto;height:28px;padding:0 12px;border-radius:8px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:11px;font-weight:650;font-family:inherit}
+.acea{display:flex;justify-content:flex-end;gap:8px}
+.save{height:32px;padding:0 14px;border-radius:8px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:11px;font-weight:650;font-family:inherit}
+.canc{height:32px;padding:0 14px;border-radius:8px;border:1px solid #ddd7cf;background:#fff;color:#5f5851;font-size:11px;font-weight:600;font-family:inherit}
+.accactions{display:flex;justify-content:flex-end}
+.save{height:32px;padding:0 14px;border-radius:8px;border:1px solid #f5b5b5;background:#fff1f1;color:#990000;font-size:11px;font-weight:650;font-family:inherit;position:relative}
+.save:after{content:"";position:absolute;inset:-6px -2px}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
+.bar .meta{font-size:9.5px;color:#797067;line-height:1.45;flex:none}
+.bar .meta b{display:block;font-size:11px;color:#423d38;font-weight:600}
+.btn{height:48px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14.5px;font-weight:650;font-family:inherit}
+.btn-primary{background:#cc0000;color:#fff;flex:1;box-shadow:0 6px 14px rgba(204,0,0,.18)}
+.btn-ghost{background:#fff;border-color:#ddd7cf;color:#423d38;flex:none;padding:0 16px}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</helmet>
+<div class="screen">
+  <div class="nav">
+    <a class="iconbtn" href="MerchantLedger.dc.html" aria-label="返回给商户账本">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1>订单详情</h1>
+    <button class="capsule" type="button" aria-label="小程序菜单">
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg>
+      <span class="sep"></span>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2.4"></circle></svg>
+    </button>
+  </div>
+
+  <div class="body">
+    <section class="hd">
+      <div class="hdtop"><span class="no">JK202612002</span><span class="pill green">已放款</span></div>
+      <div class="hdname">王**<span>中信银行 · 组合贷 · 12-09 到账</span></div>
+      <div class="amts">
+        <div class="amt hot"><span>商贷</span><b>280<small>万</small></b></div>
+        <div class="amt"><span>公积金</span><b>60<small>万</small></b></div>
+        <div class="amt"><span>审批总额</span><b>340<small>万</small></b></div>
+      </div>
+    </section>
+
+    <div class="tl" aria-label="订单进度">
+      <div class="tstep done"><i></i><span>报单</span></div>
+      <div class="tstep done"><i></i><span>派单</span></div>
+      <div class="tstep done"><i></i><span>签单</span></div>
+      <div class="tstep done"><i></i><span>审批</span></div>
+      <div class="tstep on"><i></i><span>放款</span></div>
+      <div class="tstep"><i></i><span>完结</span></div>
+    </div>
+
+    <section class="card">
+      <div class="ch"><span class="n">1</span><b>基本信息</b><span class="aside">只读</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">签单门店</span><span class="v">中原地产 · 静安店</span></div>
+        <div class="row"><span class="k">对接经纪人</span><span class="v">陈静</span></div>
+        <div class="row"><span class="k">销售人</span><span class="v">陈晓</span></div>
+        <div class="row"><span class="k">意向银行</span><span class="v">中信银行</span></div>
+        <div class="row"><span class="k">贷款方式</span><span class="v">组合贷</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">2</span><b>给商户政策</b><span class="aside">可修改 · 默认只读</span><button class="editbtn" type="button">修改</button></div>
+      <div class="accbody">
+        <div class="calc" aria-label="给商户政策与应付计算">
+          <div class="calcrow"><span>给商户点数</span>按商贷金额计<b>1.5‰</b></div>
+          <div class="calcrow"><span>基础点数</span>280 万 × 1.5‰<b>4,200 元</b></div>
+          <div class="calcrow"><span>阶段政策</span>不享受<b>0 元</b></div>
+          <div class="calcrow"><span>特别政策</span>享受<b>+350 元</b></div>
+          <div class="calcrow"><span>手动调整</span>减少<b>−200 元</b></div>
+          <div class="calcrow total"><span>应付合计</span><b>4,350 元</b></div>
+        </div>
+        <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">给商户政策默认只读展示（报单 / 确认订单时填写）；点「修改」进入编辑状态，保存后回写上方只读区并追加操作记录；应付 = 商贷金额 × 点数‰ + 阶段 / 特别（享受时）+ 手动调整。</p>
+          <div class="subhead">修改给商户政策<span>编辑状态示例 · 保存后回写上方只读区</span></div>
+          <label class="field"><span class="label">给商户点数<span class="soft">按商贷金额计</span></span><span class="money"><input type="text" value="1.5" inputmode="decimal" aria-label="给商户点数"><small>‰</small></span></label>
+          <div class="pick"><span class="pk">阶段政策</span><div class="chips" role="group" aria-label="给商户阶段政策是否享受"><button type="button" class="chip">享受</button><button type="button" class="chip on">不享受</button></div></div>
+          <div class="pick"><span class="pk">特别政策</span><div class="chips" role="group" aria-label="给商户特别政策是否享受"><button type="button" class="chip on">享受</button><button type="button" class="chip">不享受</button></div></div>
+          <div class="two"><label class="field"><span class="label">阶段政策金额<span class="soft">享受时计入</span></span><span class="money"><input type="text" value="0" inputmode="decimal" aria-label="阶段政策金额"><small>元</small></span></label><label class="field"><span class="label">特别政策金额<span class="soft">享受时计入</span></span><span class="money"><input type="text" value="350" inputmode="decimal" aria-label="特别政策金额"><small>元</small></span></label></div>
+          <div class="pick"><span class="pk">手动调整</span><div class="chips" role="group" aria-label="手动调整方向"><button type="button" class="chip">增加</button><button type="button" class="chip on">减少</button></div></div>
+          <label class="field"><span class="label">调整金额<span class="soft">可加可减 · 填 0 表示无调整</span></span><span class="money"><input type="text" value="200" inputmode="decimal" aria-label="手动调整金额"><small>元</small></span></label>
+          <div class="acea"><button class="canc" type="button">取消</button><button class="save" type="button">保存修改</button></div>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">3</span><b>支付记录</b><span class="aside">已付清</span></div>
+      <div class="accbody">
+        <p class="payline">2026-12-11 · 应付 4,350 元 · 支付 4,350 元 · 未付 0 元</p>
+        <p class="hint" style="font-size:9.5px;color:#797067;line-height:1.45">新增支付打开弹窗填写：显示应付、日期默认当天、填写本次支付金额；保存后本区按「日期 · 应付 · 支付 · 未付」汇总展示。本单已付清，不可再添加。账本归属员工个人，仅在小程序内自助记账，Web 端不管理，不进入销售政策、财务订单与结算。</p>
+        <button class="addbtn" type="button" disabled aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>添加支付记录</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">4</span><b>操作记录</b><span class="aside">本订单账本</span></div>
+      <div class="rows" aria-label="账本操作记录">
+        <div class="op"><span class="t">12-11 16:20</span><span class="m"><b>陈晓 添加支付记录</b><span>支付日期 2026-12-11 · 本次支付 4,350 元 · 未付 0 元</span></span></div>
+        <div class="op"><span class="t">12-11 16:18</span><span class="m"><b>陈晓 确认订单时填写给商户政策</b><span>点数 1.5‰ · 特别享受 +350 元 · 手动调整 −200 元 · 应付 4,350 元</span></span></div>
+        <div class="op"><span class="t">12-10 10:05</span><span class="m"><b>陈晓 新建报单时填写</b><span>给商户点数 1.5‰ · 特别政策享受</span></span></div>
+      </div>
+    </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1920}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ html,body{margin:0;padding:0}
 body{background:#fcfaf7;color:#423d38;font-family:ui-sans-serif,system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
-.screen{width:390px;height:844px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{width:390px;height:1180px;background:#fcfaf7;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .nav{position:relative;z-index:6;flex:none;height:50px;display:flex;align-items:center;padding:0 8px;border-bottom:1px solid #efeae4;background:rgba(252,250,247,.96)}
 .nav h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;font-size:16px;font-weight:650;letter-spacing:.01em;white-space:nowrap}
 .iconbtn{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;color:#423d38;padding:0}
@@ -54,6 +54,25 @@ button,input{font:inherit;color:inherit}
 .pl b{font-weight:600;font-variant-numeric:tabular-nums}
 .pl.total{margin-top:2px;padding-top:6px;border-top:1px solid #f2eee9;font-size:11.5px}
 .pl.total b{color:#990000;font-size:15px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.label{font-size:10.5px;color:#5f5851;font-weight:550;display:flex;align-items:center;gap:2px}
+.label .soft{font-size:9px;color:#797067;font-weight:400;margin-left:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.money{display:flex;align-items:center;height:38px;border:1px solid #d9d3cc;border-radius:9px;background:#fff;padding:0 9px;gap:3px}
+.money input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:12.5px;font-weight:600;color:#423d38;font-variant-numeric:tabular-nums;padding:0 2px}
+.money small{font-size:8.5px;color:#797067;flex:none}
+.pick{display:flex;align-items:center;gap:8px;min-height:36px}
+.pick .pk{width:68px;flex:none;font-size:10.5px;color:#797067}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.chip{height:30px;padding:0 9px;border:1px solid #e0dad3;border-radius:999px;background:#fff;font-size:10.5px;color:#5f5851;display:inline-flex;align-items:center;position:relative;white-space:nowrap}
+.chip:after{content:"";position:absolute;inset:-7px -2px}
+.chip.on{background:#fff1f1;border-color:#f5b5b5;color:#990000;font-weight:650}
+.calc{border:1px solid #efeae4;border-radius:11px;background:#fbf9f7;padding:2px 0}
+.calcrow{display:flex;align-items:center;gap:9px;padding:6px 12px;font-size:11px;color:#5f5851}
+.calcrow b{margin-left:auto;font-weight:650;color:#423d38;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calcrow span{font-size:9.5px;color:#797067}
+.calcrow.total{border-top:1px solid #e9e2d9;margin-top:2px;padding-top:8px;font-weight:650;color:#423d38}
+.calcrow.total b{color:#990000;font-size:13px}
 .note{display:flex;gap:7px;padding:9px 11px;border-radius:11px;background:#fff1f1;border:1px solid #f5b5b5;color:#990000;font-size:9.5px;line-height:1.5}
 .note svg{flex:none;margin-top:1px}
 .bar{flex:none;display:flex;align-items:center;gap:9px;padding:10px 16px 18px;background:rgba(252,250,247,.97);border-top:1px solid #e3e0dd}
@@ -111,7 +130,60 @@ button,input{font:inherit;color:inherit}
     </section>
 
     <section class="card">
-      <div class="ch"><span class="n">3</span><b>销售政策</b><span class="aside">只读 · 仅供参考</span></div>
+      <div class="ch"><span class="n">3</span><b>给商户政策</b><span class="aside">选填 · 确认时填写</span></div>
+      <div class="pad" style="padding-top:2px">
+        <label class="field">
+          <span class="label">给商户点数<span class="soft">选填 · 按商贷金额计</span></span>
+          <span class="money"><input type="text" value="2.0" inputmode="decimal" aria-label="给商户点数"><small>‰</small></span>
+        </label>
+        <div class="pick">
+          <span class="pk">阶段政策</span>
+          <div class="chips" role="group" aria-label="给商户阶段政策是否享受">
+            <button type="button" class="chip on">享受</button>
+            <button type="button" class="chip">不享受</button>
+          </div>
+        </div>
+        <div class="pick">
+          <span class="pk">特别政策</span>
+          <div class="chips" role="group" aria-label="给商户特别政策是否享受">
+            <button type="button" class="chip">享受</button>
+            <button type="button" class="chip on">不享受</button>
+          </div>
+        </div>
+        <div class="two">
+          <label class="field">
+            <span class="label">阶段政策金额<span class="soft">享受时计入</span></span>
+            <span class="money"><input type="text" value="500" inputmode="decimal" aria-label="阶段政策金额"><small>元</small></span>
+          </label>
+          <label class="field">
+            <span class="label">特别政策金额<span class="soft">享受时计入</span></span>
+            <span class="money"><input type="text" value="0" inputmode="decimal" aria-label="特别政策金额"><small>元</small></span>
+          </label>
+        </div>
+        <div class="pick">
+          <span class="pk">手动调整</span>
+          <div class="chips" role="group" aria-label="手动调整方向">
+            <button type="button" class="chip on">增加</button>
+            <button type="button" class="chip">减少</button>
+          </div>
+        </div>
+        <label class="field">
+          <span class="label">调整金额<span class="soft">可加可减 · 填 0 表示无调整</span></span>
+          <span class="money"><input type="text" value="200" inputmode="decimal" aria-label="手动调整金额"><small>元</small></span>
+        </label>
+        <div class="calc" aria-label="给商户应付预览">
+          <div class="calcrow"><span>基础点数</span>315 万 × 2.0‰<b>6,300 元</b></div>
+          <div class="calcrow"><span>阶段政策</span>享受<b>+500 元</b></div>
+          <div class="calcrow"><span>特别政策</span>不享受<b>0 元</b></div>
+          <div class="calcrow"><span>手动调整</span>增加<b>+200 元</b></div>
+          <div class="calcrow total"><span>给商户应付</span><b>7,000 元</b></div>
+        </div>
+        <span class="hint">报单时未填的，可在此确认订单时补填；填写后订单详情只读展示，后续支付在订单详情弹窗添加。</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><span class="n">4</span><b>销售政策</b><span class="aside">只读 · 仅供参考</span></div>
       <div class="pol">
         <div class="pl"><span>政策类型</span><b>对公 · 费率 1.5‰</b></div>
         <div class="pl"><span>对公补贴</span><b>未提供</b></div>
@@ -129,13 +201,9 @@ button,input{font:inherit;color:inherit}
     </div>
   </div>
 
-  <div class="bar">
-    <button class="btn btn-ghost" type="button">驳回</button>
-    <button class="btn btn-primary" type="button">确认无误</button>
-  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
 class Component extends DCLogic {}
 </script>
 </body>
