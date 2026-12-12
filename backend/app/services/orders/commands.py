@@ -29,6 +29,7 @@ from app.schemas.order import (
 from app.services.auth import CurrentUser
 from app.services.banks.common import SHANGHAI, today_shanghai
 from app.services.orders.common import (
+    _decimal_text,
     add_event,
     can_view_full,
     order_or_404,
@@ -44,7 +45,11 @@ from app.services.orders.common import (
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
 from app.services.orders.order_no import next_order_no, validate_manual_order_no
-from app.services.orders.sales_policy import apply_sales_policy, resolve_sales_policy
+from app.services.orders.sales_policy import (
+    apply_sales_policy,
+    compute_sales_policy_amount,
+    resolve_sales_policy,
+)
 
 
 def resolve_loan_split(
@@ -894,7 +899,7 @@ def register_disbursement(
     payload: OrderDisbursement,
     request: Request,
 ) -> OrderResponse:
-    """放款登记：金额允许与审批金额不一致（须勾选已核对）。"""
+    """放款登记：金额允许与审批金额不一致（须勾选已核对），并按放款商贷额重算返佣。"""
     order = order_or_404(db, order_id, for_update=True)
     assert_action(db, order, OrderAction.DISBURSE)
     if order.approval_result != "approved":
@@ -965,6 +970,17 @@ def register_disbursement(
     order.disbursed_at = now
     order.updated_by = current.id
     order.updated_by_name = current.name
+    if policy_rate is not None:
+        assert policy_base is not None
+        order.sales_policy_amount = compute_sales_policy_amount(
+            policy_base,
+            policy_rate,
+            pub_subsidy_rate=order.sales_pub_subsidy_rate,
+            stage_mode=order.sales_stage_mode,
+            stage_value=order.sales_stage_value,
+            special_mode=order.sales_special_mode,
+            special_value=order.sales_special_value,
+        )
     finance.status = "disbursed"
     finance.disbursed_at = now
     finance.archive_ready = order.business_confirm == "confirmed"
@@ -977,6 +993,14 @@ def register_disbursement(
         description=f"放款金额 {disbursement_amount} 元",
         actor=current,
     )
+    after = {
+        **order_snapshot(order),
+        "finance_status": finance.status,
+        "disbursement_amount": str(disbursement_amount),
+    }
+    if policy_rate is not None:
+        after["sales_policy_amount_base"] = _decimal_text(policy_base)
+        after["sales_policy_amount_base_source"] = "放款商贷额"
     record_order_audit(
         db,
         request,
@@ -985,11 +1009,7 @@ def register_disbursement(
         order,
         "放款登记",
         before=before,
-        after={
-            **order_snapshot(order),
-            "finance_status": finance.status,
-            "disbursement_amount": str(disbursement_amount),
-        },
+        after=after,
     )
     db.commit()
     db.refresh(order)

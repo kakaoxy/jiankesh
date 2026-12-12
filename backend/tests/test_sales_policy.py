@@ -34,3 +34,8 @@ def test_sales_policy_amount_ratio_stage_and_subsidy():
 
 def test_sales_policy_amount_rounds_half_up_to_cents():
     assert compute_sales_policy_amount(Decimal("3333300"), Decimal("7.5")) == Decimal("24999.75")
+
+
+def test_sales_policy_amount_uses_disbursement_commercial_base():
+    """033 M1：返佣结算基数为放款商贷额（签单 200 万预估 → 放款 180 万结算）。"""
+    assert compute_sales_policy_amount(Decimal("1800000"), Decimal("6.5")) == Decimal("11700.00")

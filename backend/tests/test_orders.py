@@ -2063,6 +2063,141 @@ def test_disbursement_amount_can_differ_from_approval(client, order_env):
         assert "disbursement_amount" in invalid_response.json()["fieldErrors"]
 
 
+def test_disbursement_recalculates_sales_policy_for_pure_commercial(client, order_env):
+    """033 M1：纯商贷按放款商贷额重算返佣，审计记录签单→放款基数来源。"""
+    db: Session = order_env["db"]
+    order = _approved_order(client, order_env)
+    assert Decimal(order["sales_policy_amount"]) == Decimal("13000.00")
+
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "1800000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    body = disbursed.json()
+    assert body["sales_policy_rate"] == "6.500"
+    assert Decimal(body["sales_policy_amount"]) == Decimal("11700.00")
+
+    db.expire_all()
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None
+    assert stored.sales_policy_amount == Decimal("11700.00")
+    log = _audit_logs(db, "order.disbursement")[-1]
+    assert log.before_json["sales_policy_amount"] == "13000.00"
+    assert log.after_json["sales_policy_amount"] == "11700.00"
+    assert log.before_json["sales_policy_amount_base"] == "2000000.00"
+    assert log.before_json["sales_policy_amount_base_source"] == "签单商贷额"
+    assert log.after_json["sales_policy_amount_base"] == "1800000.00"
+    assert log.after_json["sales_policy_amount_base_source"] == "放款商贷额"
+
+
+def test_disbursement_recalculates_sales_policy_for_combo_commercial(client, order_env):
+    """033 M1：组合贷按放款商贷部分重算，公积金部分不计入返佣基数。"""
+    order = _create_order(
+        client,
+        loan_method="组合贷",
+        loan_amount="2500000.00",
+        commercial_loan_amount="1800000.00",
+        fund_loan_amount="700000.00",
+    )
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            loan_method="组合贷",
+            loan_amount="2500000.00",
+            commercial_loan_amount="1800000.00",
+            fund_loan_amount="700000.00",
+        ),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+    assert Decimal(signed.json()["sales_policy_amount"]) == Decimal("11700.00")
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(
+            approval_amount="2500000.00",
+            approval_commercial_amount="1800000.00",
+            approval_fund_amount="700000.00",
+        ),
+        headers=ORIGIN,
+    )
+    assert approved.status_code == 200, approved.text
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "amount_consistent": True,
+            "disbursement_amount": "2500000.00",
+            "disbursement_commercial_amount": "1500000.00",
+            "disbursement_fund_amount": "1000000.00",
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    assert Decimal(disbursed.json()["sales_policy_amount"]) == Decimal("9750.00")
+
+    db: Session = order_env["db"]
+    log = _audit_logs(db, "order.disbursement")[-1]
+    assert log.before_json["sales_policy_amount_base"] == "1800000.00"
+    assert log.after_json["sales_policy_amount_base"] == "1500000.00"
+    assert log.after_json["sales_policy_amount_base_source"] == "放款商贷额"
+
+
+def test_disbursement_recalculates_sales_policy_for_pure_fund_to_zero(client, order_env):
+    """033 M1：纯公积金放款商贷额为 0，返佣重算为 0。"""
+    order = _create_order(client, loan_method="公积金", loan_amount="2000000.00")
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(
+            loan_method="公积金",
+            loan_amount="2000000.00",
+            sales_stage_applied=True,
+            sales_special_applied=True,
+        ),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+    assert Decimal(signed.json()["sales_policy_amount"]) == Decimal("0.00")
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval",
+        json=_approval_payload(approval_amount="2000000.00"),
+        headers=ORIGIN,
+    )
+    assert approved.status_code == 200, approved.text
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    assert Decimal(disbursed.json()["sales_policy_amount"]) == Decimal("0.00")
+
+    db: Session = order_env["db"]
+    log = _audit_logs(db, "order.disbursement")[-1]
+    assert log.before_json["sales_policy_amount_base"] == "0"
+    assert log.after_json["sales_policy_amount_base"] == "0"
+    assert log.after_json["sales_policy_amount_base_source"] == "放款商贷额"
+
+
 def _approved_order(client, env: dict) -> dict:
     order = _signed_order(client, env)
     response = client.post(
