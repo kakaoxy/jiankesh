@@ -171,20 +171,20 @@ export function DisbursementConfirmDialog({
       }
     >
       {order ? (
-        <div className="space-y-4 text-[12px]">
+        <div className="space-y-4 text-[13px]">
           <div className="space-y-2">
-            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[13px]">
               <span className="text-muted-foreground">订单</span>
               <span className="font-medium text-foreground">{order.orderNo ?? order.key}</span>
             </p>
-            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[13px]">
               <span className="text-muted-foreground">客户 / 机构</span>
               <span className="text-right font-medium text-foreground">
                 {order.clientName} · {order.bankShort ?? "—"}
                 {order.branch ? ` ${order.branch}` : ""}
               </span>
             </p>
-            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[13px]">
               <span className="text-muted-foreground">审批商贷</span>
               <span className="font-semibold text-foreground">
                 {approvalSplit.commercial === undefined
@@ -192,13 +192,13 @@ export function DisbursementConfirmDialog({
                   : `${formatWan(approvalSplit.commercial)} 万`}
               </span>
             </p>
-            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[13px]">
               <span className="text-muted-foreground">审批公积金</span>
               <span className="font-medium text-muted-foreground">
                 {approvalSplit.fund === undefined ? "—" : `${formatWan(approvalSplit.fund)} 万`}
               </span>
             </p>
-            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+            <p className="flex items-center justify-between gap-4 border-b border-divider-users pb-2 text-[13px]">
               <span className="text-muted-foreground">审批总额</span>
               <span className="font-medium text-muted-foreground">{formatWan(approved)} 万</span>
             </p>
@@ -235,7 +235,7 @@ export function DisbursementConfirmDialog({
                   aria-invalid={Boolean(errors.fundAmount) || fundValue <= 0}
                 />
               </Field>
-              <p className="text-[10px] text-muted-foreground sm:col-span-2">
+              <p className="text-[12px] text-muted-foreground sm:col-span-2">
                 合计 {formatWan(amountValue)} 万，审批金额 {formatWan(approved)} 万；不一致不阻断登记
               </p>
             </div>
@@ -256,7 +256,7 @@ export function DisbursementConfirmDialog({
             </Field>
           )}
           {mismatch ? (
-            <div className="flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[10px] leading-[1.55] text-[#8a5300]">
+            <div className="flex items-start gap-2 rounded-[8px] border bg-pill-amber px-3 py-2 text-[12px] leading-[1.55] text-pill-amber-ink">
               <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
               放款金额与审批金额不一致（差额 {formatWan(amountValue - approved)} 万），将按实际放款金额登记；请核对银行回单后确认。
             </div>
@@ -275,7 +275,7 @@ export function DisbursementConfirmDialog({
               aria-invalid={Boolean(errors.date) || invalidDate}
             />
           </Field>
-          <label className="flex items-start gap-2 rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[11px] leading-[1.55] text-foreground">
+          <label className="flex items-start gap-2 rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[13px] leading-[1.55] text-foreground">
             <Checkbox
               checked={checked}
               onChange={(event) => setChecked(event.target.checked)}

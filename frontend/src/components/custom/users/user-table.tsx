@@ -54,7 +54,7 @@ export function UserTable({
             <span
               title={user.name}
               className={cn(
-                "max-w-[8em] truncate text-[12.5px] font-semibold",
+                "max-w-[8em] truncate text-[13px] font-semibold",
                 user.status === "disabled" ? "text-muted-foreground" : "text-foreground",
               )}
             >
@@ -62,7 +62,7 @@ export function UserTable({
             </span>
             <span
               title={user.account}
-              className="max-w-[16ch] truncate font-mono text-[10.5px] text-text-faint"
+              className="max-w-[16ch] truncate font-mono text-[12px] text-text-faint"
             >
               {user.account}
             </span>
@@ -75,7 +75,7 @@ export function UserTable({
       header: "联系方式",
       width: "128px",
       render: (user) => (
-        <span className="font-mono text-[11.5px] text-muted-foreground">{user.phone_masked}</span>
+        <span className="font-mono text-[13px] text-muted-foreground">{user.phone_masked}</span>
       ),
     },
     {
@@ -85,13 +85,13 @@ export function UserTable({
       render: (user) => (
         <span className="flex flex-wrap items-center gap-1">
           {user.roles.length === 0 ? (
-            <span className="text-[11.5px] text-text-faint">未分配</span>
+            <span className="text-[13px] text-text-faint">未分配</span>
           ) : (
             user.roles.map((role) => (
               <span
                 key={role.id}
                 className={cn(
-                  "inline-flex items-center rounded-full px-2 py-[3px] text-[10px] font-semibold whitespace-nowrap",
+                  "inline-flex items-center rounded-full px-2 py-[3px] text-[12px] font-semibold whitespace-nowrap",
                   roleTone(role.code),
                 )}
               >
@@ -110,7 +110,7 @@ export function UserTable({
         <span
           title={mergedScopeLabel(user.roles)}
           className={cn(
-            "line-clamp-2 text-[11.5px]",
+            "line-clamp-2 text-[13px]",
             user.status === "disabled"
               ? "font-normal text-muted-foreground"
               : "font-medium text-foreground",
@@ -125,7 +125,7 @@ export function UserTable({
       header: "归属部门",
       width: "156px",
       render: (user) => (
-        <span className="block truncate text-[11.5px] text-muted-foreground">{user.department.name}</span>
+        <span className="block truncate text-[13px] text-muted-foreground">{user.department.name}</span>
       ),
     },
     {
@@ -139,7 +139,7 @@ export function UserTable({
       header: "最近登录",
       width: "110px",
       render: (user) => (
-        <span className="text-[11px] whitespace-nowrap text-muted-foreground">
+        <span className="text-[13px] whitespace-nowrap text-muted-foreground">
           {formatLastLogin(user.last_login_at)}
         </span>
       ),
@@ -155,7 +155,7 @@ export function UserTable({
             <button
               type="button"
               onClick={() => onEdit(user)}
-              className="rounded-[4px] px-1 py-1 text-[11.5px] font-semibold text-primary-text hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              className="rounded-[4px] px-1 py-1 text-[13px] font-semibold text-primary-text hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               编辑
             </button>

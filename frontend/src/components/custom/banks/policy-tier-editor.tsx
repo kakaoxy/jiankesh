@@ -63,7 +63,7 @@ export function PolicyTierEditor({
           className="rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2.5"
         >
           <div className="mb-2 flex items-center gap-2">
-            <span className="rounded-[3px] bg-primary-soft px-1.5 py-px text-[9px] font-semibold text-primary-text">
+            <span className="rounded-[4px] bg-primary-soft px-1.5 py-px text-[12px] font-semibold text-primary-text">
               档位 {index + 1}
             </span>
             <div className="relative w-[150px]">
@@ -76,11 +76,11 @@ export function PolicyTierEditor({
                 className="h-8 pr-12 tabular-nums"
                 {...form.register(`rate_tiers.${index}.min_amount_wan`)}
               />
-              <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[9px] text-text-faint">
+              <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] text-text-faint">
                 万及以上
               </span>
             </div>
-            <span className="text-[9px] text-text-faint">
+            <span className="text-[12px] text-text-faint">
               {index === 0 ? "首档下限可为 0，低于首档不适用" : "边界金额归较高档"}
             </span>
             <button
@@ -94,15 +94,15 @@ export function PolicyTierEditor({
             </button>
           </div>
           {errors.rate_tiers?.[index]?.min_amount_wan ? (
-            <p role="alert" className="mb-1 text-[10px] text-destructive">
+            <p role="alert" className="mb-1 text-[12px] text-destructive">
               {errors.rate_tiers[index]?.min_amount_wan?.message}
             </p>
           ) : null}
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-primary" />
-              <span className="text-[9px] font-semibold text-primary-text">员工端 · 给销售</span>
-              <span className="text-[8.5px] text-text-faint">按千分之计提，与公司端独立</span>
+              <span className="text-[12px] font-semibold text-primary-text">员工端 · 给销售</span>
+              <span className="text-[12px] text-text-faint">按千分之计提，与公司端独立</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {RATE_FIELDS.map(([name, label, id]) => (
@@ -121,7 +121,7 @@ export function PolicyTierEditor({
                       aria-invalid={Boolean(errors.rate_tiers?.[index]?.[name])}
                       {...form.register(`rate_tiers.${index}.${name}`)}
                     />
-                    <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[9px] text-text-faint">
+                    <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[12px] text-text-faint">
                       ‰
                     </span>
                   </div>
@@ -130,8 +130,8 @@ export function PolicyTierEditor({
             </div>
             <div className="mt-0.5 flex items-center gap-1.5">
               <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-status-production-foreground/70" />
-              <span className="text-[9px] font-semibold text-status-production-foreground">公司端 · 银行结算</span>
-              <span className="text-[8.5px] text-text-faint">可只填其中一端</span>
+              <span className="text-[12px] font-semibold text-status-production-foreground">公司端 · 银行结算</span>
+              <span className="text-[12px] text-text-faint">可只填其中一端</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {COMPANY_FIELDS.map(([name, label, id]) => (
@@ -150,7 +150,7 @@ export function PolicyTierEditor({
                       aria-invalid={Boolean(errors.rate_tiers?.[index]?.[name])}
                       {...form.register(`rate_tiers.${index}.${name}`)}
                     />
-                    <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[9px] text-text-faint">
+                    <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[12px] text-text-faint">
                       ‰
                     </span>
                   </div>
@@ -171,12 +171,12 @@ export function PolicyTierEditor({
           <Plus aria-hidden="true" />
           添加档位
         </ActionButton>
-        <span className="text-[9px] text-text-faint">
+        <span className="text-[12px] text-text-faint">
           最多 20 档；员工端与公司端各自随档位留档。
         </span>
       </div>
       {arrayError ? (
-        <p role="alert" className="text-[10px] text-destructive">
+        <p role="alert" className="text-[12px] text-destructive">
           {arrayError}
         </p>
       ) : null}

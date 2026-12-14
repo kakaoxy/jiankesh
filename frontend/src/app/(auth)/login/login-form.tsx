@@ -118,11 +118,11 @@ export function LoginForm({
 
   return (
     <>
-      <div className="w-[min(400px,100%)] rounded-[10px] bg-card p-8 shadow-dialog">
+      <div className="w-[min(400px,100%)] rounded-[12px] bg-card p-8 shadow-dialog">
         <div className="flex items-center justify-between">
           <BrandMark size={36} />
           <span
-            className="inline-flex items-center gap-[6px] rounded-full border border-border px-[10px] py-[4px] text-[10px] font-semibold text-muted-foreground"
+            className="inline-flex items-center gap-[6px] rounded-full border border-border px-[10px] py-[4px] text-[12px] font-semibold text-muted-foreground"
             aria-live="polite"
           >
             <span
@@ -135,8 +135,8 @@ export function LoginForm({
           </span>
         </div>
 
-        <h2 className="mt-5 mb-0 text-[25px] leading-[1.3] font-bold tracking-[-0.02em]">登录工作台</h2>
-        <p className="mt-[6px] mb-0 text-[12.5px] leading-[1.6] text-muted-foreground">
+        <h2 className="mt-5 mb-0 text-[24px] leading-[1.3] font-bold tracking-[-0.02em]">登录工作台</h2>
+        <p className="mt-[6px] mb-0 text-[13px] leading-[1.6] text-muted-foreground">
           使用管理员分配的账号进入按揭作业台。
         </p>
 
@@ -157,7 +157,7 @@ export function LoginForm({
           </div>
         ) : null}
         {formError ? (
-          <div role="alert" className="mt-4 text-[12px] leading-[1.5] text-destructive">
+          <div role="alert" className="mt-4 text-[13px] leading-[1.5] text-destructive">
             {formError}
           </div>
         ) : null}
@@ -183,12 +183,12 @@ export function LoginForm({
                 aria-invalid={errors.account ? true : undefined}
                 aria-describedby={errors.account ? "login-account-error" : undefined}
                 disabled={isSubmitting}
-                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground outline-none placeholder:text-text-faint disabled:cursor-not-allowed disabled:text-muted-foreground"
+                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] text-foreground outline-none placeholder:text-text-faint disabled:cursor-not-allowed disabled:text-muted-foreground"
                 {...register("account")}
               />
             </div>
             {errors.account ? (
-              <p id="login-account-error" className="m-0 text-[11px] text-destructive">
+              <p id="login-account-error" className="m-0 text-[13px] text-destructive">
                 {errors.account.message}
               </p>
             ) : null}
@@ -214,7 +214,7 @@ export function LoginForm({
                 aria-invalid={errors.password ? true : undefined}
                 aria-describedby={errors.password ? "login-password-error" : undefined}
                 disabled={isSubmitting}
-                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] text-foreground outline-none placeholder:text-text-faint disabled:cursor-not-allowed disabled:text-muted-foreground"
+                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] text-foreground outline-none placeholder:text-text-faint disabled:cursor-not-allowed disabled:text-muted-foreground"
                 {...register("password")}
               />
               <button
@@ -232,7 +232,7 @@ export function LoginForm({
               </button>
             </div>
             {errors.password ? (
-              <p id="login-password-error" className="m-0 text-[11px] text-destructive">
+              <p id="login-password-error" className="m-0 text-[13px] text-destructive">
                 {errors.password.message}
               </p>
             ) : null}
@@ -279,7 +279,7 @@ export function LoginForm({
 
         <div className="mt-6 flex items-start gap-2 border-t border-divider-users pt-4">
           <ShieldCheck aria-hidden="true" className="mt-[1px] size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.8} />
-          <p className="m-0 text-[11px] leading-[1.6] text-muted-foreground">
+          <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">
             账号由管理员统一开通，所有操作将记录审计日志。首次登录请联系系统管理员。
           </p>
         </div>
@@ -294,7 +294,7 @@ export function LoginForm({
           <ActionButton onClick={() => setForgotOpen(false)}>知道了</ActionButton>
         }
       >
-        <p className="m-0 text-[12.5px] leading-[1.6] text-muted-foreground">
+        <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">
           为保障账号安全，系统不提供自助找回密码。请联系系统管理员核验身份后重置。
         </p>
       </OverlayPanel>

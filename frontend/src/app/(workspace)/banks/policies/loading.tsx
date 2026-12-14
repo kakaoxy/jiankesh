@@ -12,13 +12,13 @@ export default function PoliciesLoading() {
         </div>
       </div>
 
-      <div className="mt-3.5 flex gap-3 rounded-[10px] border border-border bg-card px-4 py-3">
+      <div className="mt-3.5 flex gap-3 rounded-[12px] border border-border bg-card px-4 py-3">
         <div className="h-[42px] w-[210px] animate-pulse rounded bg-secondary" />
         <div className="h-[42px] w-[150px] animate-pulse rounded bg-secondary" />
         <div className="h-[42px] w-[190px] animate-pulse rounded bg-secondary" />
       </div>
 
-      <div className="mt-3.5 overflow-hidden rounded-[10px] border border-border bg-card">
+      <div className="mt-3.5 overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex items-center gap-3 border-b border-divider-users px-4 py-3">
           <div className="h-[13px] w-[72px] animate-pulse rounded bg-secondary" />
           <div className="h-[14px] w-[120px] animate-pulse rounded bg-secondary" />

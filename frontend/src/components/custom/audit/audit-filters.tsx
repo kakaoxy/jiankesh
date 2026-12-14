@@ -121,7 +121,7 @@ export function AuditFilters({
               setError(null);
             }
           }}
-          className="min-w-[110px] flex-none text-[11.5px]"
+          className="min-w-[110px] flex-none text-[13px]"
         >
           {AUDIT_RANGE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -140,7 +140,7 @@ export function AuditFilters({
           onKeyDown={(event) => {
             if (event.key === "Enter") submit();
           }}
-          className="w-[132px] flex-none text-[11.5px]"
+          className="w-[132px] flex-none text-[13px]"
         />
         <Select
           aria-label="模块"
@@ -150,7 +150,7 @@ export function AuditFilters({
             const nextModule = event.target.value;
             setDraft((current) => ({ ...current, module: nextModule, action: "" }));
           }}
-          className="min-w-[116px] flex-none text-[11.5px]"
+          className="min-w-[116px] flex-none text-[13px]"
         >
           <option value="">全部模块</option>
           {(options?.modules ?? []).map((module) => (
@@ -164,7 +164,7 @@ export function AuditFilters({
           value={draft.action}
           disabled={disabled}
           onChange={(event) => patch("action", event.target.value)}
-          className="min-w-[116px] flex-none text-[11.5px]"
+          className="min-w-[116px] flex-none text-[13px]"
         >
           <option value="">全部动作</option>
           {actionOptions.map((action) => (
@@ -184,9 +184,9 @@ export function AuditFilters({
           onKeyDown={(event) => {
             if (event.key === "Enter") submit();
           }}
-          className="min-w-[150px] max-w-[240px] flex-1 text-[11.5px]"
+          className="min-w-[150px] max-w-[240px] flex-1 text-[13px]"
         />
-        <ActionButton size="sm" disabled={disabled} onClick={submit} className="text-[11.5px]">
+        <ActionButton size="sm" disabled={disabled} onClick={submit} className="text-[13px]">
           查询
         </ActionButton>
         <ActionButton
@@ -194,7 +194,7 @@ export function AuditFilters({
           variant="secondary"
           disabled={disabled}
           onClick={reset}
-          className="px-[11px] text-[11.5px]"
+          className="px-[11px] text-[13px]"
         >
           重置
         </ActionButton>
@@ -208,9 +208,9 @@ export function AuditFilters({
             value={draft.from}
             disabled={disabled}
             onChange={(event) => patch("from", event.target.value)}
-            className="w-[140px] flex-none text-[11.5px]"
+            className="w-[140px] flex-none text-[13px]"
           />
-          <span aria-hidden="true" className="text-[11px] text-text-faint">
+          <span aria-hidden="true" className="text-[13px] text-text-faint">
             至
           </span>
           <Input
@@ -220,12 +220,12 @@ export function AuditFilters({
             value={draft.to}
             disabled={disabled}
             onChange={(event) => patch("to", event.target.value)}
-            className="w-[140px] flex-none text-[11.5px]"
+            className="w-[140px] flex-none text-[13px]"
           />
         </div>
       ) : null}
       {error ? (
-        <p role="alert" className="mt-2 mb-0 text-[11px] text-destructive">
+        <p role="alert" className="mt-2 mb-0 text-[13px] text-destructive">
           {error}
         </p>
       ) : null}

@@ -80,11 +80,11 @@ export function ResetPasswordDialog({
           </>
         }
       >
-        <p className="m-0 text-[12.5px] leading-[1.6] text-muted-foreground">
+        <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">
           将生成新的临时密码，请管理员线下告知 {user.phone_masked}；用户首次登录需修改。
         </p>
         {error ? (
-          <p role="alert" className="mt-3 mb-0 text-[11px] text-destructive">
+          <p role="alert" className="mt-3 mb-0 text-[13px] text-destructive">
             {error}
           </p>
         ) : null}
@@ -111,7 +111,7 @@ export function ResetPasswordDialog({
         </ActionButton>
       }
     >
-      <p className="m-0 text-[12.5px] leading-[1.6] text-muted-foreground">
+      <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">
         关闭后将无法再次查看，请立即线下告知 {user.name}（{user.account}）。
       </p>
       <div className="mt-4 flex items-center justify-between gap-3 rounded-[8px] border border-border bg-surface-raised px-3 py-3">

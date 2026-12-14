@@ -335,7 +335,7 @@ export function DispatchScreen({
           badges={
             <>
               <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
-              <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
+              <span className="font-mono text-[13px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
             </>
           }
           description={lockedHint}
@@ -351,7 +351,7 @@ export function DispatchScreen({
           actions={
             <Link
               href={`/orders/${order.key}`}
-              className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
             >
               查看订单详情
             </Link>
@@ -372,13 +372,13 @@ export function DispatchScreen({
           >
             <Link
               href="/orders"
-              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong bg-card px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong bg-card px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               返回名册
             </Link>
             <Link
               href={`/orders/${order.key}/sign-confirm`}
-              className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               去签单确认
               <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -391,7 +391,7 @@ export function DispatchScreen({
             <OrderPanel>
               <div className="flex flex-col gap-4">
                 <SectionTitle index={1} title="报单摘要" hint="只读 · 来自销售报单" />
-                <div className="rounded-[8px] bg-[#fbf9f7] px-[14px] py-3">
+                <div className="rounded-[8px] bg-surface-raised px-[14px] py-3">
                   <InfoGrid
                     columns={3}
                     items={[
@@ -429,7 +429,7 @@ export function DispatchScreen({
             <OrderPanel>
               <div className="flex flex-col gap-4">
                 <SectionTitle index={2} title="派单结果" hint="只读 · 已写入订单服务" />
-                <div className="rounded-[8px] bg-[#fbf9f7] px-[14px] py-3">
+                <div className="rounded-[8px] bg-surface-raised px-[14px] py-3">
                   <InfoGrid
                     columns={3}
                     items={[
@@ -451,7 +451,7 @@ export function DispatchScreen({
             <OrderPanel>
               <div className="flex flex-col gap-4">
                 <SectionTitle index={3} title="内部交接" hint="派单后锁定" />
-                <div className="rounded-[8px] bg-[#fbf9f7] px-[14px] py-3">
+                <div className="rounded-[8px] bg-surface-raised px-[14px] py-3">
                   <InfoGrid
                     columns={2}
                     items={[
@@ -459,27 +459,27 @@ export function DispatchScreen({
                       { label: "接待人", value: order.receiver || "不指定" },
                     ]}
                   />
-                  <p className="mt-2 text-[9.5px] leading-[1.5] text-muted-foreground">
+                  <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">
                     销售政策在签单确认时填写，派单环节不再录入。
                   </p>
                 </div>
               </div>
             </OrderPanel>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
-              <p className="text-[10px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
+              <p className="text-[12px] text-muted-foreground">
                 派单信息不可重复修改；如需调整请走改派流程。
               </p>
               <div className="flex gap-2">
                 <Link
                   href="/orders"
-                  className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                  className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                 >
                   返回名册
                 </Link>
                 <Link
                   href={`/orders/${order.key}`}
-                  className="inline-flex h-9 items-center rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                  className="inline-flex h-9 items-center rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
                 >
                   查看订单详情
                 </Link>
@@ -489,14 +489,14 @@ export function DispatchScreen({
 
           <aside className="flex min-w-0 flex-col gap-3.5">
             <RailCard title="当前状态">
-              <div className="space-y-1.5 text-[10px]">
+              <div className="space-y-1.5 text-[12px]">
                 <p className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">流程状态</span>
                   <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
                 </p>
                 <p className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">订单编号</span>
-                  <span className="font-mono text-[10px] text-foreground">{order.orderNo ?? "签单后生成"}</span>
+                  <span className="font-mono text-[12px] text-foreground">{order.orderNo ?? "签单后生成"}</span>
                 </p>
                 <p className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground">下一步</span>
@@ -520,12 +520,12 @@ export function DispatchScreen({
 
   if (!org) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+      <div className="rounded-[12px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">暂无可用签单机构</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           合作银行名册为空或加载失败；请确认已新增合作机构，并检查当前账号的银行查看权限。
         </p>
-        <Link href="/banks" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
+        <Link href="/banks" className="mt-3 inline-flex text-[13px] font-semibold text-primary-text underline">
           去合作银行配置
         </Link>
       </div>
@@ -678,7 +678,7 @@ export function DispatchScreen({
         badges={
           <>
             <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
-            <span className="font-mono text-[11px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{order.appointmentNo ?? order.key}</span>
           </>
         }
         description="先确认预约日期、时间、地址与销售人，再选择签单机构、信贷员与内部交接人；分配后销售端即时可见。"
@@ -691,7 +691,7 @@ export function DispatchScreen({
             <span>{order.createdAt}</span>
           </>
         }
-        actions={<Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>}
+        actions={<Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>}
         back={{ href: "/orders", label: "返回名册" }}
       />
 
@@ -702,7 +702,7 @@ export function DispatchScreen({
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={1} title="报单摘要" hint="只读 · 来自销售报单" />
-              <div className="rounded-[8px] bg-[#fbf9f7] px-[14px] py-3">
+              <div className="rounded-[8px] bg-surface-raised px-[14px] py-3">
                 <InfoGrid
                   columns={3}
                   items={[
@@ -816,7 +816,7 @@ export function DispatchScreen({
                   销售人名册加载失败，当前仅展示报单销售且不能修改；请检查权限后刷新页面，仍未恢复请联系管理员。
                 </WarningBanner>
               ) : null}
-              <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
+              <p className="text-[12px] leading-[1.5] text-muted-foreground">
                 预约日期、时间与地址随派单写入订单，销售端同步可见；签单确认仍可调整。
               </p>
             </div>
@@ -863,10 +863,10 @@ export function DispatchScreen({
                   disabled={!loanEditable || !loanMethod || isCommercial}
                 />
               </div>
-              <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
+              <p className="text-[12px] leading-[1.5] text-muted-foreground">
                 贷款方式来自报单，可在派单页修正；未选择时也可在本页补选，不选仍可派单，签单确认会要求补齐。
               </p>
-              <div className="rounded-[8px] bg-[#fbf9f7] px-3 py-2.5 text-[9.5px] leading-[1.6] text-muted-foreground">
+              <div className="rounded-[8px] bg-surface-raised px-3 py-2.5 text-[12px] leading-[1.6] text-muted-foreground">
                 {loanMethod ? (
                   <>
                     <p className="font-semibold text-foreground">
@@ -908,22 +908,22 @@ export function DispatchScreen({
                       aria-checked={active}
                       onClick={() => selectOrg(item)}
                       className={cn(
-                        "flex items-start gap-2.5 rounded-[9px] border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary-focus",
-                        active ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover hover:bg-[#fffaf8]",
+                        "flex items-start gap-2.5 rounded-[8px] border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary-focus",
+                        active ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover hover:bg-surface-hover",
                       )}
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-border bg-card text-[9px] font-semibold text-primary-text">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-border bg-card text-[12px] font-semibold text-primary-text">
                         {item.shortName.slice(0, 2)}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-1.5">
-                          <span className="truncate text-[11.5px] font-semibold text-foreground">
+                          <span className="truncate text-[13px] font-semibold text-foreground">
                             {item.shortName} · {item.branch}
                           </span>
                           {active ? <span className="size-1.5 shrink-0 rounded-full bg-primary" /> : null}
                         </span>
-                        <span className="mt-0.5 block truncate text-[9px] text-muted-foreground">{item.fullName}</span>
-                        <span className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-muted-foreground">
+                        <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">{item.fullName}</span>
+                        <span className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[12px] text-muted-foreground">
                           <span>在册 {item.officers.length} 人</span>
                           <span>{item.region}</span>
                         </span>
@@ -933,19 +933,19 @@ export function DispatchScreen({
                 })}
               </div>
               {filteredOrgs.length === 0 ? (
-                <p className="rounded-[8px] border border-dashed border-border py-6 text-center text-[10px] text-muted-foreground">
+                <p className="rounded-[8px] border border-dashed border-border py-6 text-center text-[12px] text-muted-foreground">
                   没有匹配的签单机构，请调整搜索词。
                 </p>
               ) : null}
 
               {officersError ? (
-                <div className="rounded-[8px] border border-[#f0d9a8] bg-[#fdf8ec] px-3.5 py-2.5 text-[9.5px] leading-[1.6] text-[#8a5300]">
+                <div className="rounded-[8px] border bg-pill-amber px-3.5 py-2.5 text-[12px] leading-[1.6] text-pill-amber-ink">
                   信贷员名册加载失败或当前账号无查看权限，暂不能选择信贷员；请检查权限或稍后重试。
                 </div>
               ) : null}
 
               {unassignedBanks.length > 0 ? (
-                <div className="rounded-[8px] border border-[#f0d9a8] bg-[#fdf8ec] px-3.5 py-2.5 text-[9.5px] leading-[1.6] text-[#8a5300]">
+                <div className="rounded-[8px] border bg-pill-amber px-3.5 py-2.5 text-[12px] leading-[1.6] text-pill-amber-ink">
                   以下合作银行尚未配置机构，暂不能作为签单机构：{unassignedBanks.map((item) => item.name).join("、")}。
                   <Link href="/banks" className="ml-1 font-semibold underline">
                     去配置机构
@@ -953,9 +953,9 @@ export function DispatchScreen({
                 </div>
               ) : null}
 
-              {errors.org ? <p className="text-[11px] text-destructive">{errors.org}</p> : null}
+              {errors.org ? <p className="text-[13px] text-destructive">{errors.org}</p> : null}
 
-              <div className="rounded-[8px] border border-primary-border bg-[#fffafa] px-3.5 py-2.5 text-[9.5px] text-muted-foreground">
+              <div className="rounded-[8px] border border-primary-border bg-danger-row px-3.5 py-2.5 text-[12px] text-muted-foreground">
                 <p className="font-semibold text-foreground">
                   已选：{org.shortName} · {org.branch}
                 </p>
@@ -996,7 +996,7 @@ export function DispatchScreen({
               </div>
 
               {org.officers.length === 0 && !officersError ? (
-                <p className="text-[9.5px] leading-[1.5] text-[#8a5300]">
+                <p className="text-[12px] leading-[1.5] text-pill-amber-ink">
                   该机构暂无在册信贷员，请先到
                   <Link href={`/officers?branch_id=${org.id}`} className="mx-1 font-semibold underline">
                     信贷员名册
@@ -1066,20 +1066,20 @@ export function DispatchScreen({
                   </Select>
                 </Field>
               </div>
-              <p className="text-[9.5px] leading-[1.5] text-muted-foreground">
+              <p className="text-[12px] leading-[1.5] text-muted-foreground">
                 销售政策与内部绩效不在派单环节填写；签单确认时按机构、签单日期和商贷金额计算。
               </p>
             </div>
           </OrderPanel>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
-            <p className="text-[10px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">
               确认后预约单进入<strong className="font-semibold text-foreground">待签单确认</strong>，销售端即时可见。
             </p>
             <div className="flex gap-2">
               <Link
                 href="/orders"
-                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
               >
                 取消
               </Link>
@@ -1091,12 +1091,12 @@ export function DispatchScreen({
         </div>
 
         <aside className="flex min-w-0 flex-col gap-3.5">
-          <RailCard title="机构实时数据" action={<span className="text-[9px] text-muted-foreground">合作银行名册</span>}>
-            <div className="grid grid-cols-2 gap-2 text-[10px]">
+          <RailCard title="机构实时数据" action={<span className="text-[12px] text-muted-foreground">合作银行名册</span>}>
+            <div className="grid grid-cols-2 gap-2 text-[12px]">
               <MiniStat label="在册信贷员" value={`${org.officers.length} 人`} />
               <MiniStat label="所在区域" value={org.region} accent />
             </div>
-            <p className="mt-2.5 border-t border-divider-users pt-2 text-[9px] leading-[1.5] text-muted-foreground">{org.fullName}</p>
+            <p className="mt-2.5 border-t border-divider-users pt-2 text-[12px] leading-[1.5] text-muted-foreground">{org.fullName}</p>
           </RailCard>
 
           <RailCard title="派单检查">
@@ -1137,17 +1137,17 @@ export function DispatchScreen({
           </RailCard>
 
           <RailCard title="销售端可见">
-            <div className="rounded-[8px] border border-border bg-[#fbf9f7] p-3">
+            <div className="rounded-[8px] border border-border bg-surface-raised p-3">
               <div className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-[10px] font-semibold text-primary-text">
+                <span className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-[12px] font-semibold text-primary-text">
                   {order.clientName.slice(0, 1)}
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold text-foreground">{order.clientName}</p>
-                  <p className="text-[9px] text-muted-foreground">{order.store}</p>
+                  <p className="text-[13px] font-semibold text-foreground">{order.clientName}</p>
+                  <p className="text-[12px] text-muted-foreground">{order.store}</p>
                 </div>
               </div>
-              <div className="mt-2.5 space-y-1 text-[9.5px] text-muted-foreground">
+              <div className="mt-2.5 space-y-1 text-[12px] text-muted-foreground">
                 <p className="flex justify-between gap-2">
                   <span>签单机构</span>
                   <span className="font-medium text-foreground">
@@ -1164,7 +1164,7 @@ export function DispatchScreen({
                 </p>
               </div>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">
+            <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">
               销售端仅显示银行简称；机构全称、信贷员联系方式仅内部作业可见。
             </p>
           </RailCard>
@@ -1176,13 +1176,13 @@ export function DispatchScreen({
                   <li key={`${item.at}-${index}`} className="flex items-start gap-2">
                     <span aria-hidden="true" className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-[9.5px] text-foreground">{item.title}</p>
-                      <p className="text-[8.5px] text-muted-foreground">{item.description || item.at}</p>
+                      <p className="text-[12px] text-foreground">{item.title}</p>
+                      <p className="text-[12px] text-muted-foreground">{item.description || item.at}</p>
                     </div>
                   </li>
                 ))
               ) : (
-                <li className="text-[9.5px] text-muted-foreground">暂无操作记录</li>
+                <li className="text-[12px] text-muted-foreground">暂无操作记录</li>
               )}
             </ol>
           </RailCard>
@@ -1200,9 +1200,9 @@ export function DispatchScreen({
 
 function MiniStat({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-[7px] bg-[#fbf9f7] px-2.5 py-2">
-      <p className="text-[8.5px] text-muted-foreground">{label}</p>
-      <p className={cn("mt-0.5 text-[12px] font-semibold", accent ? "text-primary-text" : "text-foreground")}>{value}</p>
+    <div className="rounded-[8px] bg-surface-raised px-2.5 py-2">
+      <p className="text-[12px] text-muted-foreground">{label}</p>
+      <p className={cn("mt-0.5 text-[13px] font-semibold", accent ? "text-primary-text" : "text-foreground")}>{value}</p>
     </div>
   );
 }
@@ -1211,13 +1211,13 @@ function CheckRow({ ok, label, hint }: { ok: boolean; label: string; hint: strin
   return (
     <li className="flex items-start gap-2">
       {ok ? (
-        <CheckCircle2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#059669]" />
+        <CheckCircle2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-pill-green-ink" />
       ) : (
-        <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#c98a00]" />
+        <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-pill-amber-ink" />
       )}
       <div className="min-w-0">
-        <p className="text-[10px] font-medium text-foreground">{label}</p>
-        <p className="text-[9px] text-muted-foreground">{hint}</p>
+        <p className="text-[12px] font-medium text-foreground">{label}</p>
+        <p className="text-[12px] text-muted-foreground">{hint}</p>
       </div>
     </li>
   );

@@ -58,8 +58,8 @@ export function RoleList({
       <section className="overflow-hidden rounded-[12px] border border-border bg-card shadow-subtle">
         <div className="flex items-center justify-between px-4 pt-4 pb-[10px]">
           <div>
-            <h2 className="m-0 text-[13px] font-bold text-foreground">角色</h2>
-            <p className="mt-[3px] mb-0 text-[10.5px] text-text-faint">
+            <h2 className="m-0 text-[14px] font-bold text-foreground">角色</h2>
+            <p className="mt-[3px] mb-0 text-[12px] text-text-faint">
               {roleCount} 个角色 · {memberTotal} 名成员
             </p>
           </div>
@@ -77,7 +77,7 @@ export function RoleList({
 
         <div className="max-h-[420px] overflow-y-auto px-2 pb-2">
           {roles.length === 0 ? (
-            <p className="m-0 px-2 py-6 text-center text-[11.5px] text-muted-foreground">
+            <p className="m-0 px-2 py-6 text-center text-[13px] text-muted-foreground">
               角色数据缺失，请联系管理员
             </p>
           ) : (
@@ -111,19 +111,19 @@ export function RoleList({
                     <span className="flex flex-wrap items-center gap-[6px]">
                       <span
                         className={cn(
-                          "text-[12.5px] text-foreground",
+                          "text-[13px] text-foreground",
                           selected ? "font-bold" : "font-semibold",
                         )}
                       >
                         {role.name}
                       </span>
-                      <span className="rounded-full border border-border px-[5px] py-[1px] text-[8.5px] font-semibold text-muted-foreground">
+                      <span className="rounded-full border border-border px-[5px] py-[1px] text-[12px] font-semibold text-muted-foreground">
                         {role.is_builtin ? "内置" : "自定义"}
                       </span>
                     </span>
                     <span
                       className={cn(
-                        "mt-[2px] block text-[10.5px] leading-[1.5]",
+                        "mt-[2px] block text-[12px] leading-[1.5]",
                         selected ? "text-muted-foreground" : "text-text-faint",
                       )}
                     >
@@ -133,7 +133,7 @@ export function RoleList({
                   <span className="flex shrink-0 flex-col items-end gap-1 pt-[1px]">
                     <span
                       className={cn(
-                        "text-[10px]",
+                        "text-[12px]",
                         selected ? "font-semibold text-primary-text" : "text-text-faint",
                       )}
                     >
@@ -158,7 +158,7 @@ export function RoleList({
             <button
               type="button"
               onClick={onCreate}
-              className="flex h-9 w-full items-center justify-center gap-[6px] rounded-[8px] border border-dashed border-input bg-background text-[11.5px] font-semibold text-muted-foreground hover:border-border-hover hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              className="flex h-9 w-full items-center justify-center gap-[6px] rounded-[8px] border border-dashed border-input bg-background text-[13px] font-semibold text-muted-foreground hover:border-border-hover hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               <Plus aria-hidden="true" className="size-[13px]" strokeWidth={1.9} />
               新建角色
@@ -171,13 +171,13 @@ export function RoleList({
         <div className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="flex size-[26px] items-center justify-center rounded-[7px] bg-surface text-foreground"
+            className="flex size-[26px] items-center justify-center rounded-[8px] bg-surface text-foreground"
           >
             <Database className="size-[14px]" strokeWidth={1.8} />
           </span>
-          <h2 className="m-0 text-[13px] font-bold text-foreground">数据范围模型</h2>
+          <h2 className="m-0 text-[14px] font-bold text-foreground">数据范围模型</h2>
         </div>
-        <p className="mt-2 mb-3 text-[10.5px] leading-[1.6] text-text-faint">
+        <p className="mt-2 mb-3 text-[12px] leading-[1.6] text-text-faint">
           功能权限与数据范围取交集；一人多角色时按并集计算。
         </p>
         <div className="flex flex-col gap-[10px]">
@@ -193,10 +193,10 @@ export function RoleList({
                 className="mt-[2px] size-3.5 shrink-0 cursor-default border-input accent-primary"
               />
               <span>
-                <span className="block text-[11.5px] font-semibold text-foreground">
+                <span className="block text-[13px] font-semibold text-foreground">
                   {option.label}
                 </span>
-                <span className="mt-[1px] block text-[10px] text-text-faint">
+                <span className="mt-[1px] block text-[12px] text-text-faint">
                   {option.description}
                 </span>
               </span>
@@ -209,7 +209,7 @@ export function RoleList({
             className="mt-[1px] size-[13px] shrink-0 text-muted-foreground"
             strokeWidth={1.8}
           />
-          <p className="m-0 text-[10px] leading-[1.6] text-muted-foreground">
+          <p className="m-0 text-[12px] leading-[1.6] text-muted-foreground">
             支行全称、政策、信贷员与单量仅跟单、财务、管理员可见。
             <br />
             以上为模型说明，实际配置见右侧数据范围页签。

@@ -75,7 +75,7 @@ export function SupervisionField({
           <div
             id={`${idPrefix}-supervision`}
             tabIndex={-1}
-            className="flex h-9 w-full max-w-[400px] gap-0.5 rounded-[7px] border border-[#d9d3cc] bg-[#f7f4f1] p-0.5 focus-visible:outline-2 focus-visible:outline-primary-focus"
+            className="flex h-9 w-full max-w-[400px] gap-0.5 rounded-[8px] border border-input bg-surface-hover p-0.5 focus-visible:outline-2 focus-visible:outline-primary-focus"
             role="radiogroup"
             aria-label="监管情况"
             aria-describedby={error?.supervision ? `${idPrefix}-supervision-error` : undefined}
@@ -94,7 +94,7 @@ export function SupervisionField({
                   });
                 }}
                 className={cn(
-                  "h-8 flex-1 rounded-[5px] border border-transparent px-2 text-[10px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-primary-focus",
+                  "h-8 flex-1 rounded-[6px] border border-transparent px-2 text-[12px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-primary-focus",
                   supervision === item
                     ? "border-primary-border bg-card font-semibold text-primary-text"
                     : "text-muted-foreground hover:text-foreground",
@@ -105,7 +105,7 @@ export function SupervisionField({
             ))}
           </div>
           {error?.supervision ? (
-            <p id={`${idPrefix}-supervision-error`} role="alert" className="text-[11px] text-destructive">
+            <p id={`${idPrefix}-supervision-error`} role="alert" className="text-[13px] text-destructive">
               {error.supervision}
             </p>
           ) : null}
@@ -160,7 +160,7 @@ export function SupervisionField({
         </Field>
       ) : null}
 
-      {footer ? <p className="text-[9.5px] leading-[1.5] text-muted-foreground">{footer}</p> : null}
+      {footer ? <p className="text-[12px] leading-[1.5] text-muted-foreground">{footer}</p> : null}
     </div>
   );
 }

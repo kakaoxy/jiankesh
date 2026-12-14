@@ -145,16 +145,16 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
 
   if (!order.orderNo || !approvedResult) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+      <div className="rounded-[12px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">尚无审批通过记录</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           {order.approvalResult === "rejected"
             ? "当前审批结果为未通过；请先重新登记为审批通过，再登记银行放款。"
             : "请先登记贷款合同审批通过结果，再登记银行放款。"}
         </p>
         <Link
           href={order.orderNo ? `/orders/${order.key}/approval` : `/orders/${order.key}/sign-confirm`}
-          className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline"
+          className="mt-3 inline-flex text-[13px] font-semibold text-primary-text underline"
         >
           {order.orderNo ? "前往登记审批" : "前往签单确认"}
         </Link>
@@ -262,14 +262,14 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           <>
             <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
             <Pill tone={disbursed ? "green" : "amber"}>{disbursed ? "已放款 · 待归档" : "待登记放款"}</Pill>
-            <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
         description={`${order.clientName} · 审批商贷 ${formatWan(approvalCommercial)} 万（${approvalHint}） · 放款条件 ${condition ?? "—"} · 跟单 ${order.owner || "未分配"}`}
         actions={
           <Link
             href={`/orders/${order.key}`}
-            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
           >
             查看订单详情
           </Link>
@@ -312,7 +312,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             >
               <Link
                 href={`/sales/orders/${order.key}`}
-                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               >
                 查看业务确认
                 <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -321,7 +321,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           ) : null}
 
           {readonlyNotice ? (
-            <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.55] text-muted-foreground">
+            <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[12px] leading-[1.55] text-muted-foreground">
               {readonlyNotice}
             </div>
           ) : null}
@@ -384,7 +384,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               </div>
 
               <div>
-                <p className="mb-1.5 text-[11px] font-medium text-foreground">
+                <p className="mb-1.5 text-[13px] font-medium text-foreground">
                   实际放款金额（商贷为主） <span className="text-primary-text">*</span>
                 </p>
                 {isCombo ? (
@@ -427,7 +427,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                         aria-invalid={Boolean(errors.fundAmount)}
                       />
                     </Field>
-                    <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                    <p className="text-[12px] text-muted-foreground sm:col-span-2">
                       合计 {formatWan(amountValue)} 万，放款总额自动生成
                     </p>
                   </div>
@@ -452,15 +452,15 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                             : "实际放款金额（万元）"
                       }
                       aria-invalid={Boolean(errors.amount)}
-                      className="h-12 rounded-r-none text-[20px] font-semibold"
+                      className="h-12 rounded-r-none text-[18px] font-semibold"
                     />
-                    <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[12px] font-medium text-muted-foreground">
+                    <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[13px] font-medium text-muted-foreground">
                       万
                     </span>
                   </div>
                 )}
-                {errors.amount ? <p className="mt-1 text-[11px] text-destructive">{errors.amount}</p> : null}
-                <div className="mt-2 rounded-[8px] bg-[#fbf9f7] px-3 py-2.5">
+                {errors.amount ? <p className="mt-1 text-[13px] text-destructive">{errors.amount}</p> : null}
+                <div className="mt-2 rounded-[8px] bg-surface-raised px-3 py-2.5">
                   <InfoGrid
                     columns={3}
                     items={[
@@ -489,7 +489,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   />
                 </div>
                 {mismatch ? (
-                  <div className="mt-2 flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[10px] leading-[1.55] text-[#8a5300]">
+                  <div className="mt-2 flex items-start gap-2 rounded-[8px] border bg-pill-amber px-3 py-2 text-[12px] leading-[1.55] text-pill-amber-ink">
                     <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
                     放款金额与审批金额不一致（差额 {formatWan(amountValue - approved)} 万），将按实际放款金额登记；请核对银行回单后确认。
                   </div>
@@ -510,7 +510,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   hint="已核对银行回单"
                 />
               </div>
-              {errors.checklist ? <p className="text-[11px] text-destructive">{errors.checklist}</p> : null}
+              {errors.checklist ? <p className="text-[13px] text-destructive">{errors.checklist}</p> : null}
             </div>
           </OrderPanel>
 
@@ -540,8 +540,8 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             </div>
           </OrderPanel>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
-            <p className="text-[10px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">
               {disbursed ? (
                 "放款已登记，页面内容只读。"
               ) : pendingReassignment ? (
@@ -557,7 +557,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
             <div className="flex gap-2">
               <Link
                 href={`/orders/${order.key}`}
-                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3.5 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
               >
                 返回详情
               </Link>
@@ -591,9 +591,9 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               </KV>
               <KV label="放款状态">
                 {disbursed ? (
-                  <span className="text-[#016630]">已登记 · {order.disbursement?.date ?? "—"}</span>
+                  <span className="text-pill-green-ink">已登记 · {order.disbursement?.date ?? "—"}</span>
                 ) : (
-                  <span className="text-[#8a5300]">{pendingReassignment ? "改派审批中" : "未登记"}</span>
+                  <span className="text-pill-amber-ink">{pendingReassignment ? "改派审批中" : "未登记"}</span>
                 )}
               </KV>
             </div>
@@ -604,12 +604,12 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           <RailCard title="业务确认待复核">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[10px] font-medium text-foreground">复核人 {order.sales}</p>
-                <p className="mt-0.5 text-[9px] text-muted-foreground">实际审批商贷 {formatWan(approvalCommercial)} 万 · 成本 {formatWan(order.costAmount ?? 0)} 元</p>
+                <p className="text-[12px] font-medium text-foreground">复核人 {order.sales}</p>
+                <p className="mt-0.5 text-[12px] text-muted-foreground">实际审批商贷 {formatWan(approvalCommercial)} 万 · 成本 {formatWan(order.costAmount ?? 0)} 元</p>
               </div>
               <Pill tone={CONFIRM_TONES[confirm]}>{confirmInfo}</Pill>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.55] text-muted-foreground">
+            <p className="mt-2 text-[12px] leading-[1.55] text-muted-foreground">
               {confirm === "confirmed"
                 ? "销售已确认，归档、结算与绩效已解锁。"
                 : "未确认不阻塞放款，但会锁定归档、结算与绩效；可提醒销售复核。"}
@@ -617,7 +617,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           </RailCard>
 
           <RailCard title="提交后影响">
-            <ol className="space-y-2.5 text-[9.5px] leading-[1.5] text-muted-foreground">
+            <ol className="space-y-2.5 text-[12px] leading-[1.5] text-muted-foreground">
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
                 订单状态更新为“已放款”，销售端“放款与完结”节点变为已完成。
@@ -642,7 +642,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
           </RailCard>
 
           <RailCard title="登记口径">
-            <ul className="space-y-1.5 text-[9px] leading-[1.5] text-muted-foreground">
+            <ul className="space-y-1.5 text-[12px] leading-[1.5] text-muted-foreground">
               <li>· 放款日期不得晚于今天，不得早于审批通过日期。</li>
               <li>· 金额以银行回单为准，精确到元，页面以万元展示；与审批金额不一致不阻断登记。</li>
               <li>· 收件收据放款必须在放款前核验收件编号。</li>
@@ -676,10 +676,10 @@ function CheckRow({
     <label className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-border bg-card px-3 py-2.5 hover:border-border-hover">
       <Checkbox id={id} checked={checked} onChange={(event) => onChange(event.target.checked)} />
       <span className="min-w-0">
-        <span className="block text-[10.5px] font-medium text-foreground">{label}</span>
-        <span className="mt-0.5 block text-[9px] text-muted-foreground">{hint}</span>
+        <span className="block text-[12px] font-medium text-foreground">{label}</span>
+        <span className="mt-0.5 block text-[12px] text-muted-foreground">{hint}</span>
       </span>
-      {checked ? <ShieldCheck aria-hidden="true" className="ml-auto mt-0.5 size-3.5 shrink-0 text-[#059669]" /> : null}
+      {checked ? <ShieldCheck aria-hidden="true" className="ml-auto mt-0.5 size-3.5 shrink-0 text-pill-green-ink" /> : null}
     </label>
   );
 }

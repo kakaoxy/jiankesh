@@ -131,7 +131,7 @@ export function OverlayPanel({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-[9px] text-primary-text",
+                      "flex size-9 shrink-0 items-center justify-center rounded-[8px] text-primary-text",
                       variant === "drawer" ? "bg-primary-soft-strong" : "bg-primary-soft",
                     )}
                   >
@@ -157,7 +157,7 @@ export function OverlayPanel({
                       id={descriptionId}
                       className={cn(
                         "mt-[6px] leading-[1.6] text-muted-foreground",
-                        variant === "modal" ? "text-[12.5px]" : "text-[11px]",
+                        variant === "modal" ? "text-[13px]" : "text-[13px]",
                       )}
                     >
                       {description}
@@ -206,7 +206,7 @@ export function OverlayPanel({
             <DialogPrimitive.Title className="m-0 text-lg font-bold text-foreground">
               放弃未保存的修改？
             </DialogPrimitive.Title>
-            <DialogPrimitive.Description className="mt-2 text-[12.5px] leading-[1.6] text-muted-foreground">
+            <DialogPrimitive.Description className="mt-2 text-[13px] leading-[1.6] text-muted-foreground">
               当前修改尚未保存，关闭后将丢失。
             </DialogPrimitive.Description>
             <div className="mt-6 flex justify-end gap-2">

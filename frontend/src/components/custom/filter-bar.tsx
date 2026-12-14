@@ -19,7 +19,7 @@ export function FilterBar({
       )}
     >
       {children}
-      {count ? <span className="ml-auto text-[11px] text-text-faint">{count}</span> : null}
+      {count ? <span className="ml-auto text-[13px] text-text-faint">{count}</span> : null}
     </div>
   );
 }

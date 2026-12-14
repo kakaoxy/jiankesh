@@ -45,7 +45,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="m-0 text-[12.5px] leading-[1.6] text-muted-foreground">{description}</p>
+      <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">{description}</p>
     </OverlayPanel>
   );
 }

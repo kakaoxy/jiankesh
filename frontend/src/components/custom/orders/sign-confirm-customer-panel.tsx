@@ -52,7 +52,7 @@ export function SignConfirmCustomerPanel({
 }) {
   const attachments = (
     <div className="border-t border-divider-users pt-4">
-      <p className="mb-3 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">客户资料</p>
+      <p className="mb-3 text-[12px] font-medium tracking-[0.06em] text-muted-foreground">客户资料</p>
       <OrderAttachmentSlots
         orderId={order.id}
         attachments={order.attachments}

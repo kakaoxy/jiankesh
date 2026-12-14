@@ -14,7 +14,7 @@ import type { AuditLogDetail } from "@/lib/api/audit";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-b border-divider-users px-6 py-4 last:border-b-0">
-      <h3 className="m-0 mb-3 text-[10px] font-semibold tracking-[0.12em] text-text-faint uppercase">
+      <h3 className="m-0 mb-3 text-[12px] font-semibold tracking-[0.12em] text-text-faint uppercase">
         {title}
       </h3>
       {children}
@@ -25,8 +25,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[92px_minmax(0,1fr)] items-start gap-2 py-[3px]">
-      <span className="text-[11px] text-text-faint">{label}</span>
-      <span className="min-w-0 text-[11.5px] break-words text-foreground">{children}</span>
+      <span className="text-[13px] text-text-faint">{label}</span>
+      <span className="min-w-0 text-[13px] break-words text-foreground">{children}</span>
     </div>
   );
 }
@@ -87,7 +87,7 @@ export function AuditDetailDrawer({
             ))}
           </div>
         ) : error ? (
-          <p role="alert" className="m-6 rounded-[8px] bg-danger-soft px-3 py-2 text-[11.5px] text-danger-deep">
+          <p role="alert" className="m-6 rounded-[8px] bg-danger-soft px-3 py-2 text-[13px] text-danger-deep">
             {error}
           </p>
         ) : detail ? (
@@ -96,7 +96,7 @@ export function AuditDetailDrawer({
               <p className="m-0 font-mono text-[14px] font-bold text-foreground">
                 {formatAuditDateTime(detail.occurred_at)}
               </p>
-              <span className="mt-2 inline-flex rounded-full bg-secondary px-2 py-[2px] text-[9.5px] font-semibold text-muted-foreground">
+              <span className="mt-2 inline-flex rounded-full bg-secondary px-2 py-[2px] text-[12px] font-semibold text-muted-foreground">
                 只读
               </span>
             </div>
@@ -115,7 +115,7 @@ export function AuditDetailDrawer({
               <Row label="动作">
                 {detail.action}
                 {detail.sensitive ? (
-                  <span className="ml-[5px] rounded-[3px] border border-primary-border px-[3px] text-[8px] leading-[14px] text-primary-text">
+                  <span className="ml-[5px] rounded-[4px] border border-primary-border px-[3px] text-[12px] leading-[14px] text-primary-text">
                     敏感
                   </span>
                 ) : null}
@@ -127,7 +127,7 @@ export function AuditDetailDrawer({
               <Row label="结果">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-[7px] py-[2px] text-[9.5px] font-semibold",
+                    "inline-flex items-center gap-1 rounded-full px-[7px] py-[2px] text-[12px] font-semibold",
                     detail.result === "success"
                       ? "bg-status-production text-status-production-foreground"
                       : "bg-danger-soft text-danger-deep",
@@ -139,29 +139,29 @@ export function AuditDetailDrawer({
             </Section>
             <Section title="变更内容">
               {!snapshotPresent ? (
-                <p className="m-0 text-[11.5px] text-text-faint">无变更快照</p>
+                <p className="m-0 text-[13px] text-text-faint">无变更快照</p>
               ) : diff.length === 0 ? (
-                <p className="m-0 text-[11.5px] text-text-faint">无字段级变更</p>
+                <p className="m-0 text-[13px] text-text-faint">无字段级变更</p>
               ) : (
                 <div className="overflow-hidden rounded-[8px] border border-divider-users">
                   <table className="w-full border-collapse text-left">
                     <thead>
                       <tr className="h-8 bg-surface-raised">
-                        <th className="px-2 text-[9.5px] font-semibold text-muted-foreground">字段</th>
-                        <th className="px-2 text-[9.5px] font-semibold text-muted-foreground">变更前</th>
-                        <th className="px-2 text-[9.5px] font-semibold text-muted-foreground">变更后</th>
+                        <th className="px-2 text-[12px] font-semibold text-muted-foreground">字段</th>
+                        <th className="px-2 text-[12px] font-semibold text-muted-foreground">变更前</th>
+                        <th className="px-2 text-[12px] font-semibold text-muted-foreground">变更后</th>
                       </tr>
                     </thead>
                     <tbody>
                       {diff.map((row) => (
                         <tr key={row.key} className="border-t border-divider-soft align-top">
-                          <td className="px-2 py-[6px] text-[10.5px] text-muted-foreground">{row.label}</td>
-                          <td className="px-2 py-[6px] text-[10.5px] break-words text-text-faint">
+                          <td className="px-2 py-[6px] text-[12px] text-muted-foreground">{row.label}</td>
+                          <td className="px-2 py-[6px] text-[12px] break-words text-text-faint">
                             {displayValue(row.before)}
                           </td>
                           <td
                             className={cn(
-                              "px-2 py-[6px] text-[10.5px] break-words",
+                              "px-2 py-[6px] text-[12px] break-words",
                               row.changed ? "font-semibold text-foreground" : "text-text-faint",
                             )}
                           >
@@ -196,7 +196,7 @@ export function AuditDetailDrawer({
             </Section>
             {detail.result === "failure" ? (
               <Section title="失败原因">
-                <p className="m-0 rounded-[8px] bg-danger-soft px-3 py-2 text-[11.5px] text-danger-deep">
+                <p className="m-0 rounded-[8px] bg-danger-soft px-3 py-2 text-[13px] text-danger-deep">
                   {detail.failure_reason ?? "未记录"}
                 </p>
               </Section>

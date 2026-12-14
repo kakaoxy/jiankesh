@@ -194,7 +194,7 @@ export function StoreDetailClient({
     <div className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <BackLink />
-        <span className="text-[9px] tabular-nums text-text-faint">{storeCode(store.id)}</span>
+        <span className="text-[12px] tabular-nums text-text-faint">{storeCode(store.id)}</span>
       </div>
 
       <PageHeader
@@ -220,10 +220,10 @@ export function StoreDetailClient({
       <MetricStrip items={kpiItems} />
 
       <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+        <section className="overflow-hidden rounded-[12px] border border-border bg-card">
           <div className="flex items-center gap-2 border-b border-divider-users px-4 py-2.5">
-            <h2 className="text-[12px] font-bold">门店资料</h2>
-            <span className="text-[9.5px] text-text-faint">报单时展示给客户经理</span>
+            <h2 className="text-[13px] font-bold">门店资料</h2>
+            <span className="text-[12px] text-text-faint">报单时展示给客户经理</span>
           </div>
           <dl className="grid grid-cols-1 gap-x-6 gap-y-3 px-4 py-3 sm:grid-cols-2">
             <InfoRow label="门店名称" value={store.name} />
@@ -238,9 +238,9 @@ export function StoreDetailClient({
           </dl>
         </section>
 
-        <section className="rounded-[10px] border border-border bg-card px-4 py-3">
-          <h2 className="text-[12px] font-bold">报单可见性</h2>
-          <ul className="mt-2 space-y-2 text-[10.5px] leading-relaxed text-muted-foreground">
+        <section className="rounded-[12px] border border-border bg-card px-4 py-3">
+          <h2 className="text-[13px] font-bold">报单可见性</h2>
+          <ul className="mt-2 space-y-2 text-[12px] leading-relaxed text-muted-foreground">
             <li className="flex gap-2">
               <span aria-hidden="true" className="mt-1.5 size-1 shrink-0 rounded-full bg-primary" />
               只有该门店归属销售本人可维护；管理员、跟单、财务可查看全量。
@@ -258,19 +258,19 @@ export function StoreDetailClient({
               列表手机号默认脱敏，具备编辑权限时可在编辑抽屉查看完整号码。
             </li>
           </ul>
-          <p className="mt-3 border-t border-divider-users pt-2 text-[9px] text-text-faint">
+          <p className="mt-3 border-t border-divider-users pt-2 text-[12px] text-text-faint">
             门店编码 {storeCode(store.id)} 仅用于展示，不参与业务唯一性。
           </p>
         </section>
       </div>
 
-      <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-2">
-          <h2 className="text-[12px] font-bold">门店经纪人</h2>
-          <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+          <h2 className="text-[13px] font-bold">门店经纪人</h2>
+          <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
             {store.agent_total}
           </span>
-          <span className="text-[9.5px] text-text-faint">经纪人随门店归属销售，停用仅停止新报单选择</span>
+          <span className="text-[12px] text-text-faint">经纪人随门店归属销售，停用仅停止新报单选择</span>
           {canCreateAgent ? (
             <span className="ml-auto">
               <ActionButton size="sm" onClick={openAgentCreate}>
@@ -308,7 +308,7 @@ export function StoreDetailClient({
             />
           </>
         )}
-        <div className="border-t border-divider-users px-4 py-2 text-[9px] text-text-faint">
+        <div className="border-t border-divider-users px-4 py-2 text-[12px] text-text-faint">
           当前页 {agents?.items.length ?? 0} / {agents?.total ?? 0} 名经纪人
           {page > 1 ? ` · 第 ${page} 页` : ""}
         </div>
@@ -399,7 +399,7 @@ function BackLink() {
   return (
     <Link
       href="/merchant/stores"
-      className="inline-flex items-center gap-1 text-[10px] font-semibold text-muted-foreground hover:text-foreground"
+      className="inline-flex items-center gap-1 text-[12px] font-semibold text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft aria-hidden="true" className="size-3" />
       返回门店名册
@@ -418,8 +418,8 @@ function InfoRow({
 }) {
   return (
     <div className={className}>
-      <dt className="text-[9px] text-text-faint">{label}</dt>
-      <dd className="mt-0.5 text-[11px] leading-relaxed text-foreground">{value || "—"}</dd>
+      <dt className="text-[12px] text-text-faint">{label}</dt>
+      <dd className="mt-0.5 text-[13px] leading-relaxed text-foreground">{value || "—"}</dd>
     </div>
   );
 }

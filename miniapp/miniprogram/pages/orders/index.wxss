@@ -15,14 +15,14 @@
   align-items: center;
   height: 88rpx;
   padding: 0 24rpx;
-  border: 1rpx solid #d9d3cc;
+  border: 1rpx solid var(--line-input);
   border-radius: 18rpx;
-  background: #ffffff;
+  background: var(--card);
 }
 
 .search-icon {
   margin-right: 12rpx;
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 34rpx;
 }
 
@@ -38,7 +38,7 @@
   width: 72rpx;
   height: 72rpx;
   margin-right: -16rpx;
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 28rpx;
 }
 
@@ -47,8 +47,8 @@
   height: 88rpx;
   padding: 0 28rpx;
   border-radius: 18rpx;
-  background: #fff1f1;
-  color: #990000;
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 28rpx;
   font-weight: 600;
 }
@@ -61,26 +61,26 @@
 .stage-row {
   display: flex;
   gap: 8rpx;
-  border-bottom: 1rpx solid #f2eee9;
+  border-bottom: 1rpx solid var(--line-soft);
 }
 
 .stage-item {
   flex: 0 0 auto;
   padding: 24rpx 24rpx 18rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   border-bottom: 3rpx solid transparent;
   min-height: 88rpx;
 }
 
 .stage-item-on {
-  color: #423d38;
+  color: var(--text);
   font-weight: 650;
-  border-bottom-color: #cc0000;
+  border-bottom-color: var(--brand);
 }
 
 .filter-tip {
-  color: #990000;
+  color: var(--brand-text);
   font-size: 26rpx;
 }
 
@@ -97,7 +97,7 @@
 .list-foot {
   padding: 12rpx 0;
   text-align: center;
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 26rpx;
 }
 

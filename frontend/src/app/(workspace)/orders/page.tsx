@@ -14,13 +14,13 @@ export const metadata: Metadata = {
 function BoardFallback() {
   return (
     <div className="flex flex-col gap-[18px]">
-      <div className="h-[68px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+      <div className="h-[68px] animate-pulse rounded-[12px] bg-surface-hover" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="h-[120px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+          <div key={index} className="h-[120px] animate-pulse rounded-[12px] bg-surface-hover" />
         ))}
       </div>
-      <div className="h-[420px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+      <div className="h-[420px] animate-pulse rounded-[12px] bg-surface-hover" />
     </div>
   );
 }

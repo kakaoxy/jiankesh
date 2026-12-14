@@ -212,7 +212,7 @@ export function BanksClient({
       />
 
       {zeroOfficer && canCreateOfficer ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[13px]">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
           <p className="text-foreground">
             {zeroOfficer.bank_name}
@@ -229,7 +229,7 @@ export function BanksClient({
       ) : null}
 
       {unassignedBanks.length > 0 && canCreateBank ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[13px]">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
           <p className="text-foreground">
             有 {unassignedBanks.length} 家合作银行尚未建档机构：
@@ -247,7 +247,7 @@ export function BanksClient({
       ) : null}
 
       {!roster ? (
-        <div className="rounded-[10px] border border-border bg-card">
+        <div className="rounded-[12px] border border-border bg-card">
           <ErrorState
             title="合作银行数据加载失败"
             description="名册暂时取不到，请稍后重试；页面其他入口不受影响。"
@@ -279,19 +279,19 @@ export function BanksClient({
 
             <section
               aria-labelledby="roster-title"
-              className="overflow-hidden rounded-[10px] border border-border bg-card"
+              className="overflow-hidden rounded-[12px] border border-border bg-card"
             >
               <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-2">
-                <h2 id="roster-title" className="text-[12px] font-bold">
+                <h2 id="roster-title" className="text-[13px] font-bold">
                   机构名册
                 </h2>
-                <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+                <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
                   {filtered.length}
                 </span>
-                <span className="text-[9.5px] text-text-faint">
+                <span className="text-[12px] text-text-faint">
                   · {selected ? `${selected.bank_name} · ${selected.branch_name}` : "全部银行 · 全部机构"}
                 </span>
-                <span className="ml-auto text-[9px] text-text-faint">返点单位 ‰ · 奖励单位 元</span>
+                <span className="ml-auto text-[12px] text-text-faint">返点单位 ‰ · 奖励单位 元</span>
               </div>
               <div className="flex flex-wrap items-center gap-3 px-4 pb-2.5">
                 <SearchInput
@@ -303,8 +303,8 @@ export function BanksClient({
                   label="搜索合作机构"
                   className="w-[240px] max-w-full"
                 />
-                <span className="text-[9.5px] text-text-faint">「—」表示该机构未提供该口径</span>
-                <span className="ml-auto text-[9px] tabular-nums text-text-faint">
+                <span className="text-[12px] text-text-faint">「—」表示该机构未提供该口径</span>
+                <span className="ml-auto text-[12px] tabular-nums text-text-faint">
                   最近核对 {formatMonthDay(summary?.updated_at ?? null)}
                 </span>
               </div>
@@ -337,7 +337,7 @@ export function BanksClient({
                 />
               )}
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-divider-users px-4 py-2.5 text-[9.5px] text-text-faint">
+              <div className="flex flex-wrap items-center gap-2 border-t border-divider-users px-4 py-2.5 text-[12px] text-text-faint">
                 <span>
                   显示 {filtered.length} 家 · 共 {items.length} 家机构
                 </span>
@@ -349,7 +349,7 @@ export function BanksClient({
       )}
 
       {noPermissionAction ? (
-        <p className="text-[10px] text-text-faint">当前账号仅可查看合作银行与政策，如需维护请联系管理员。</p>
+        <p className="text-[12px] text-text-faint">当前账号仅可查看合作银行与政策，如需维护请联系管理员。</p>
       ) : null}
 
       <BankDrawer
@@ -405,15 +405,15 @@ function BranchFilter({
   }, [items]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2.5 xl:hidden">
-      <label htmlFor="branch-filter" className="text-[11.5px] font-semibold">
+    <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-border bg-card px-3 py-2.5 xl:hidden">
+      <label htmlFor="branch-filter" className="text-[13px] font-semibold">
         机构
       </label>
       <select
         id="branch-filter"
         value={selectedBranchId ?? ""}
         onChange={(event) => onSelect(event.target.value ? Number(event.target.value) : null)}
-        className="h-8 min-w-[200px] flex-1 rounded-[7px] border border-border bg-card px-2 text-[11.5px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+        className="h-8 min-w-[200px] flex-1 rounded-[8px] border border-border bg-card px-2 text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
       >
         <option value="">全部机构（{items.length}）</option>
         {groups.map((group) => (
@@ -430,7 +430,7 @@ function BranchFilter({
         <button
           type="button"
           onClick={onCreateBranch}
-          className="text-[10.5px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
+          className="text-[12px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
         >
           ＋ 新建机构
         </button>
@@ -439,7 +439,7 @@ function BranchFilter({
         <button
           type="button"
           onClick={onCreateBank}
-          className="text-[10.5px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
+          className="text-[12px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
         >
           ＋ 新建银行
         </button>

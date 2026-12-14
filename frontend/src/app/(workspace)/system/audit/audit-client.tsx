@@ -129,7 +129,7 @@ export function AuditClient(props: AuditPageData) {
           {props.canExport ? (
             <AuditExportButton query={{ ...props.filters }} disabled={pending || tableFailed} />
           ) : null}
-          <span className="inline-flex h-9 items-center gap-[8px] rounded-[6px] border border-border bg-surface-raised px-[11px] text-[10.5px] font-normal text-muted-foreground">
+          <span className="inline-flex h-9 items-center gap-[8px] rounded-[6px] border border-border bg-surface-raised px-[11px] text-[12px] font-normal text-muted-foreground">
             <Clock aria-hidden="true" className="size-[13px]" strokeWidth={1.8} />
             保留 180 天
           </span>
@@ -150,7 +150,7 @@ export function AuditClient(props: AuditPageData) {
       )}
 
       {props.filterNotice ? (
-        <div className="mt-[12px] flex items-center gap-2 rounded-[8px] border border-status-development bg-status-development/40 px-3 py-2 text-[11.5px] text-status-development-foreground">
+        <div className="mt-[12px] flex items-center gap-2 rounded-[8px] border border-status-development bg-status-development/40 px-3 py-2 text-[13px] text-status-development-foreground">
           <Info aria-hidden="true" className="size-3.5 shrink-0" />
           {props.filterNotice}
         </div>
@@ -214,7 +214,7 @@ export function AuditClient(props: AuditPageData) {
         />
       </section>
 
-      <p className="mt-3 mb-0 flex items-start gap-[6px] text-[10px] leading-[1.6] text-text-faint">
+      <p className="mt-3 mb-0 flex items-start gap-[6px] text-[12px] leading-[1.6] text-text-faint">
         <Info aria-hidden="true" className="mt-[2px] size-[13px] shrink-0" strokeWidth={1.8} />
         日志不可编辑或删除；导出日志的操作本身也会被记录。涉及客户手机号、身份证等字段按角色脱敏展示。
       </p>

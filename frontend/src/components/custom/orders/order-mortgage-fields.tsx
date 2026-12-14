@@ -44,7 +44,7 @@ export function LoanMethodField({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-medium text-foreground">
+      <p className="mb-1.5 text-[13px] font-medium text-foreground">
         贷款方式
         {required ? (
           <span aria-hidden="true" className="ml-[2px] text-primary">
@@ -59,7 +59,7 @@ export function LoanMethodField({
         value={value}
         onChange={(next) => onChange(next as LoanMethod)}
       />
-      {error ? <p className="mt-1 text-[9px] text-status-danger">{error}</p> : null}
+      {error ? <p className="mt-1 text-[12px] text-status-danger">{error}</p> : null}
     </div>
   );
 }
@@ -77,7 +77,7 @@ export function LoanCountField({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-medium text-foreground">贷款套数</p>
+      <p className="mb-1.5 text-[13px] font-medium text-foreground">贷款套数</p>
       <Segment
         id={`${idPrefix}-loan-count`}
         ariaLabel="贷款套数"
@@ -85,7 +85,7 @@ export function LoanCountField({
         value={value}
         onChange={(next) => onChange(next as LoanCount)}
       />
-      {error ? <p className="mt-1 text-[9px] text-status-danger">{error}</p> : null}
+      {error ? <p className="mt-1 text-[12px] text-status-danger">{error}</p> : null}
     </div>
   );
 }
@@ -168,7 +168,7 @@ export function MultiChildField({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-[11px] font-medium text-foreground">多孩家庭</p>
+      <p className="mb-1.5 text-[13px] font-medium text-foreground">多孩家庭</p>
       <Segment
         id={`${idPrefix}-multi-child`}
         ariaLabel="多孩家庭"

@@ -73,20 +73,20 @@ export function SignConfirmInstitutionPanel({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border bg-card p-3">
         <div className="flex items-center gap-3">
-          <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
+          <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[12px] font-semibold text-primary-text">
             {branch?.shortName || order.bankShort || "—"}
           </span>
           <div>
-            <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
+            <p className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
               {bankBranchLabel(branch?.shortName || order.bankShort, branch?.branch || order.branch)}
               <Pill tone={editing ? "amber" : "green"}>{editing ? "修改中" : "已分配"}</Pill>
             </p>
-            <p className="mt-0.5 text-[9px] text-muted-foreground">
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
               {branch?.fullName || order.bankFull || "机构信息待补充"}
             </p>
           </div>
         </div>
-        {editing ? <p className="text-[9px] text-muted-foreground">换行后信贷员需重新选择</p> : null}
+        {editing ? <p className="text-[12px] text-muted-foreground">换行后信贷员需重新选择</p> : null}
       </div>
 
       {editing ? (
@@ -134,7 +134,7 @@ export function SignConfirmInstitutionPanel({
         </WarningBanner>
       ) : null}
 
-      <p className="text-[9px] text-muted-foreground">
+      <p className="text-[12px] text-muted-foreground">
         跟单人/接待人由派单确定，签单确认不可修改。
       </p>
 

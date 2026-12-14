@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const controlBase =
-  "w-full rounded-[6px] border border-input bg-card text-xs text-foreground placeholder:text-text-faint transition-colors hover:border-border-hover focus:border-primary focus:ring-[3px] focus:ring-primary/12 focus:outline-none aria-invalid:border-destructive aria-invalid:hover:border-destructive aria-invalid:focus:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-text-faint";
+  "w-full rounded-[6px] border border-input bg-card text-[14px] text-foreground placeholder:text-text-faint transition-colors hover:border-border-hover focus:border-primary focus:ring-[3px] focus:ring-primary/12 focus:outline-none aria-invalid:border-destructive aria-invalid:hover:border-destructive aria-invalid:focus:border-destructive disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-text-faint";
 
 export const Input = React.forwardRef<
   HTMLInputElement,
@@ -14,7 +14,7 @@ export const Input = React.forwardRef<
 >(({ className, controlSize = "form", ...props }, ref) => (
   <input
     ref={ref}
-    className={cn(controlBase, controlSize === "form" ? "h-[38px] px-[11px]" : "h-[34px] px-[10px]", className)}
+    className={cn(controlBase, "h-9 px-[11px]", className)}
     {...props}
   />
 ));
@@ -37,7 +37,7 @@ export function SearchInput({
   return (
     <div
       className={cn(
-        "flex h-[34px] items-center gap-2 rounded-[6px] border border-input bg-card px-[10px] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/12",
+        "flex h-9 items-center gap-2 rounded-[6px] border border-input bg-card px-[10px] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/12",
         className,
       )}
     >
@@ -47,7 +47,7 @@ export function SearchInput({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-foreground outline-none placeholder:text-text-faint"
+        className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] text-foreground outline-none placeholder:text-text-faint"
         {...props}
       />
       {value ? (
@@ -68,13 +68,13 @@ export const Select = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement> & { controlSize?: "form" | "filter" }
 >(({ className, controlSize = "filter", children, ...props }, ref) => (
-  <div className={cn("relative", controlSize === "form" ? "h-[38px]" : "h-[34px]")}>
+  <div className={cn("relative", "h-9")}>
     <select
       ref={ref}
       className={cn(
         controlBase,
         "cursor-pointer appearance-none pr-[30px] pl-[11px]",
-        controlSize === "form" ? "h-[38px]" : "h-[34px]",
+        "h-9",
         className,
       )}
       {...props}
@@ -119,7 +119,7 @@ export const Checkbox = React.forwardRef<
     ref={ref}
     type="checkbox"
     className={cn(
-      "size-4 shrink-0 cursor-pointer rounded-[3px] border-input accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-30",
+      "size-4 shrink-0 cursor-pointer rounded-[4px] border-input accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-30",
       className,
     )}
     {...props}
@@ -210,11 +210,11 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p id={`${htmlFor}-error`} role="alert" className="text-[11px] text-destructive">
+        <p id={`${htmlFor}-error`} role="alert" className="text-[13px] text-destructive">
           {error}
         </p>
       ) : description ? (
-        <p id={`${htmlFor}-description`} className="text-[11px] text-muted-foreground">
+        <p id={`${htmlFor}-description`} className="text-[13px] text-muted-foreground">
           {description}
         </p>
       ) : null}

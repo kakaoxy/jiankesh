@@ -299,25 +299,25 @@ export function TransferMaintenanceCard({
     <OrderPanel bodyClassName="px-[18px] py-[15px]">
       <div className="flex flex-col gap-[11px]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-primary-soft text-primary-text">
+          <span className="flex size-[18px] shrink-0 items-center justify-center rounded-[6px] bg-primary-soft text-primary-text">
             <ClipboardList aria-hidden="true" className="size-[11px]" />
           </span>
-          <h2 className="text-[12px] font-semibold text-foreground">过户资料维护</h2>
-          <span className="inline-flex h-[18px] items-center rounded-full border border-border bg-surface-raised px-[7px] text-[9px] font-medium whitespace-nowrap text-muted-foreground">
+          <h2 className="text-[13px] font-semibold text-foreground">过户资料维护</h2>
+          <span className="inline-flex h-[18px] items-center rounded-full border border-border bg-surface-raised px-[7px] text-[12px] font-medium whitespace-nowrap text-muted-foreground">
             选填
           </span>
-          <span className="ml-auto text-[9.5px] font-medium text-muted-foreground">
+          <span className="ml-auto text-[12px] font-medium text-muted-foreground">
             已维护 {view.maintainedCount}/3 · 独立保存
           </span>
         </div>
 
-        <p className="text-[9.5px] leading-[1.55] text-muted-foreground">
+        <p className="text-[12px] leading-[1.55] text-muted-foreground">
           过户、新产证、撤押信息均为选填维护项：不填写不影响放款登记、订单流转与归档，放款登记后仍可继续补充。支持 JPG /
           PNG / WebP / PDF，单文件不超过 10MB。
         </p>
 
         {!canEdit ? (
-          <p className="text-[9px] leading-[1.5] text-muted-foreground">
+          <p className="text-[12px] leading-[1.5] text-muted-foreground">
             当前订单阶段不可编辑，过户资料仅供查看。
           </p>
         ) : null}
@@ -381,10 +381,10 @@ function GroupCard({
           <GroupIcon aria-hidden="true" className="size-[13px]" />
         </span>
         <div className="min-w-0">
-          <p className="text-[11px] leading-[1.35] font-semibold text-foreground">{definition.name}</p>
-          <p className="text-[8.5px] leading-[1.35] text-muted-foreground">{definition.subtitle}</p>
+          <p className="text-[13px] leading-[1.35] font-semibold text-foreground">{definition.name}</p>
+          <p className="text-[12px] leading-[1.35] text-muted-foreground">{definition.subtitle}</p>
         </div>
-        <Pill tone={STATE_TONES[state]} className="ml-auto h-5 px-[7px] text-[9px]">
+        <Pill tone={STATE_TONES[state]} className="ml-auto h-5 px-[7px] text-[12px]">
           {TRANSFER_STATE_LABELS[state]}
         </Pill>
         {canEdit ? (
@@ -394,7 +394,7 @@ function GroupCard({
             onClick={onSave}
             disabled={saving || savingAny}
             aria-label={`保存${definition.name}`}
-            className="h-[26px] px-[9px] text-[9.5px]"
+            className="h-[26px] px-[9px] text-[12px]"
           >
             {saving ? "保存中…" : "保存"}
           </ActionButton>
@@ -403,7 +403,7 @@ function GroupCard({
 
       <div className="grid grid-cols-1 gap-3 px-3 py-[10px] sm:grid-cols-[196px_minmax(0,1fr)] sm:items-stretch">
         <div className="flex min-w-0 flex-col gap-1">
-          <label htmlFor={dateId} className="text-[10px] font-medium text-muted-foreground">
+          <label htmlFor={dateId} className="text-[12px] font-medium text-muted-foreground">
             {definition.dateLabel}
           </label>
           <Input
@@ -415,10 +415,10 @@ function GroupCard({
             aria-invalid={Boolean(dateError)}
             aria-describedby={dateError ? dateErrorId : undefined}
             onChange={(event) => onDateChange(event.target.value)}
-            className="h-9 px-[10px] text-[11px]"
+            className="h-9 px-[10px] text-[13px]"
           />
           {dateError ? (
-            <p id={dateErrorId} role="alert" className="text-[9px] leading-[1.4] text-destructive">
+            <p id={dateErrorId} role="alert" className="text-[12px] leading-[1.4] text-destructive">
               {dateError}
             </p>
           ) : null}
@@ -451,8 +451,8 @@ function GroupCard({
 
       <p
         className={cn(
-          "px-3 pb-[9px] text-[8.5px] leading-[1.45]",
-          meta.dirty ? "text-[#a15c00] dark:text-[#e6b273]" : "text-muted-foreground",
+          "px-3 pb-[9px] text-[12px] leading-[1.45]",
+          meta.dirty ? "text-pill-amber-ink dark:text-pill-amber-ink" : "text-muted-foreground",
         )}
       >
         {meta.text}

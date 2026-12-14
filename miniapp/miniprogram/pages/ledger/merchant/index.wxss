@@ -7,7 +7,7 @@
 }
 
 .ledger-date {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
@@ -19,13 +19,13 @@
 }
 
 .ledger-name {
-  color: #423d38;
+  color: var(--text);
   font-size: 40rpx;
   font-weight: 650;
 }
 
 .ledger-cross {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
@@ -33,9 +33,9 @@
   display: flex;
   margin-bottom: 0;
   padding: 6rpx;
-  border: 1rpx solid #ece7e1;
+  border: 1rpx solid var(--line-soft);
   border-radius: 18rpx;
-  background: #f3f1ee;
+  background: var(--surface-hover);
   gap: 6rpx;
 }
 
@@ -45,16 +45,16 @@
   align-items: center;
   justify-content: center;
   height: 72rpx;
-  border-radius: 14rpx;
-  color: #797067;
+  border-radius: 16rpx;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
 .switch-on {
-  background: #ffffff;
-  color: #990000;
+  background: var(--card);
+  color: var(--brand-text);
   font-weight: 650;
-  box-shadow: 0 0 0 1rpx #f5b5b5;
+  box-shadow: 0 0 0 1rpx var(--brand-border);
 }
 
 .hero {
@@ -65,9 +65,9 @@
   display: flex;
   margin-bottom: 0;
   padding: 20rpx 0;
-  border: 1rpx solid #e3e0dd;
-  border-radius: 21rpx;
-  background: #ffffff;
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  background: var(--card);
 }
 
 .mini-stat {
@@ -77,7 +77,7 @@
 
 .mini-value {
   display: block;
-  color: #423d38;
+  color: var(--text);
   font-size: 28rpx;
   font-weight: 650;
 }
@@ -85,7 +85,7 @@
 .mini-label {
   display: block;
   margin-top: 4rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 24rpx;
 }
 
@@ -110,21 +110,21 @@
 }
 
 .mc-no {
-  color: #797067;
+  color: var(--text-3);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 26rpx;
 }
 
 .mc-name {
   margin-top: 14rpx;
-  color: #423d38;
+  color: var(--text);
   font-size: 28rpx;
   font-weight: 600;
 }
 
 .mc-store {
   margin-top: 4rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -134,7 +134,7 @@
 .mc-formula {
   margin-top: 16rpx;
   padding-top: 14rpx;
-  border-top: 1rpx solid #f2eee9;
+  border-top: 1rpx solid var(--line-soft);
 }
 
 .mc-frow {
@@ -142,7 +142,7 @@
   justify-content: space-between;
   gap: 15rpx;
   padding: 4rpx 0;
-  color: #5f5851;
+  color: var(--text-2);
   font-size: 26rpx;
 }
 
@@ -150,8 +150,8 @@
   display: flex;
   margin-top: 16rpx;
   padding: 14rpx 0;
-  border-top: 1rpx solid #f2eee9;
-  background: #fbf9f7;
+  border-top: 1rpx solid var(--line-soft);
+  background: var(--soft);
   margin-left: -25rpx;
   margin-right: -25rpx;
   padding-left: 25rpx;
@@ -165,20 +165,20 @@
 
 .mc-label {
   display: block;
-  color: #a49b93;
+  color: var(--text-3);
   font-size: 24rpx;
 }
 
 .mc-value {
   display: block;
   margin-top: 4rpx;
-  color: #423d38;
+  color: var(--text);
   font-size: 28rpx;
   font-weight: 650;
 }
 
 .mc-value-red {
-  color: #990000;
+  color: var(--brand-text);
 }
 
 .mc-foot {
@@ -188,11 +188,11 @@
   gap: 20rpx;
   margin: 0 -25rpx;
   padding: 16rpx 28rpx 18rpx;
-  border-top: 1rpx solid #f2eee9;
+  border-top: 1rpx solid var(--line-soft);
 }
 
 .mc-status {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -201,7 +201,7 @@
 
 .mc-view {
   flex: 0 0 auto;
-  color: #990000;
+  color: var(--brand-text);
   font-size: 26rpx;
   font-weight: 600;
 }
@@ -209,7 +209,7 @@
 .ledger-foot {
   padding: 12rpx 0;
   text-align: center;
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 26rpx;
 }
 
@@ -222,7 +222,7 @@
 
 .mc-unit {
   margin-left: 4rpx;
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 24rpx;
   font-weight: 500;
 }

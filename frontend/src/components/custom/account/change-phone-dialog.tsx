@@ -95,7 +95,7 @@ export function ChangePhoneDialog({ currentPhone }: { currentPhone: string }) {
         size="xs"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="h-8 gap-1.5 border-primary-border bg-primary-soft px-3 text-[11px] text-primary-text hover:border-primary-border hover:bg-primary-soft-strong"
+        className="h-8 gap-1.5 border-primary-border bg-primary-soft px-3 text-[13px] text-primary-text hover:border-primary-border hover:bg-primary-soft-strong"
       >
         <PencilLine aria-hidden="true" className="size-3" />
         更换手机号
@@ -111,7 +111,7 @@ export function ChangePhoneDialog({ currentPhone }: { currentPhone: string }) {
         footerVariant="bar"
         dirty={dirty}
         submitting={submitting}
-        widthClassName="w-[min(464px,calc(100vw-32px))] rounded-[14px]"
+        widthClassName="w-[min(464px,calc(100vw-32px))] rounded-[12px]"
         footer={(requestClose) => (
           <>
             <ActionButton variant="secondary" size="sm" onClick={() => requestClose()}>
@@ -142,7 +142,7 @@ export function ChangePhoneDialog({ currentPhone }: { currentPhone: string }) {
 
           <div
             id="change-phone-hint"
-            className="flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[11px] leading-[1.6] text-primary-text"
+            className="flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[13px] leading-[1.6] text-primary-text"
           >
             <Info aria-hidden="true" className="mt-[1px] size-3.5 shrink-0" />
             本次修改无需短信验证；请重复输入新手机号，两次一致后即可提交。
@@ -184,7 +184,7 @@ export function ChangePhoneDialog({ currentPhone }: { currentPhone: string }) {
               )}
             />
             {matched ? (
-              <p className="flex items-center gap-1 text-[11px] text-status-production-foreground">
+              <p className="flex items-center gap-1 text-[13px] text-status-production-foreground">
                 <Check aria-hidden="true" className="size-3" />
                 两次输入一致
               </p>
@@ -194,7 +194,7 @@ export function ChangePhoneDialog({ currentPhone }: { currentPhone: string }) {
           {error ? (
             <p
               role="alert"
-              className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[11px] leading-[1.6] text-primary-text"
+              className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[13px] leading-[1.6] text-primary-text"
             >
               {error}
             </p>

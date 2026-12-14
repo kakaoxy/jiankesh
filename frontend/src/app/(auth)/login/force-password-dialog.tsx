@@ -161,20 +161,20 @@ export function ForcePasswordDialog({
           onEscapeKeyDown={(event) => event.preventDefault()}
           onPointerDownOutside={(event) => event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
-          className="fixed top-1/2 left-1/2 z-[70] w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[10px] bg-card p-7 shadow-dialog focus:outline-none"
+          className="fixed top-1/2 left-1/2 z-[70] w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[12px] bg-card p-7 shadow-dialog focus:outline-none"
         >
           <DialogPrimitive.Title
             id="force-password-title"
-            className="m-0 text-[20px] leading-[1.3] font-bold text-foreground"
+            className="m-0 text-[18px] leading-[1.3] font-bold text-foreground"
           >
             首次登录，请修改密码
           </DialogPrimitive.Title>
-          <DialogPrimitive.Description className="mt-[6px] mb-0 text-[12.5px] leading-[1.6] text-muted-foreground">
+          <DialogPrimitive.Description className="mt-[6px] mb-0 text-[13px] leading-[1.6] text-muted-foreground">
             为保障账号安全，请设置新密码后继续使用。
           </DialogPrimitive.Description>
 
           {formError ? (
-            <p role="alert" className="mt-3 mb-0 text-[12px] leading-[1.5] text-destructive">
+            <p role="alert" className="mt-3 mb-0 text-[13px] leading-[1.5] text-destructive">
               {formError}
             </p>
           ) : null}
@@ -197,7 +197,7 @@ export function ForcePasswordDialog({
                   aria-invalid={errors.newPassword ? true : undefined}
                   aria-describedby={errors.newPassword ? "force-new-password-error" : "force-password-rules"}
                   disabled={isSubmitting}
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
                   {...register("newPassword")}
                 />
                 <button
@@ -211,7 +211,7 @@ export function ForcePasswordDialog({
                 </button>
               </div>
               {errors.newPassword ? (
-                <p id="force-new-password-error" className="m-0 text-[11px] text-destructive">
+                <p id="force-new-password-error" className="m-0 text-[13px] text-destructive">
                   {errors.newPassword.message}
                 </p>
               ) : null}
@@ -234,7 +234,7 @@ export function ForcePasswordDialog({
                   aria-invalid={errors.confirmPassword ? true : undefined}
                   aria-describedby={errors.confirmPassword ? "force-confirm-password-error" : undefined}
                   disabled={isSubmitting}
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[13px] outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] outline-none disabled:cursor-not-allowed disabled:text-muted-foreground"
                   {...register("confirmPassword")}
                 />
                 <button
@@ -252,14 +252,14 @@ export function ForcePasswordDialog({
                 </button>
               </div>
               {errors.confirmPassword ? (
-                <p id="force-confirm-password-error" className="m-0 text-[11px] text-destructive">
+                <p id="force-confirm-password-error" className="m-0 text-[13px] text-destructive">
                   {errors.confirmPassword.message}
                 </p>
               ) : null}
             </div>
 
             <div id="force-password-rules" className="flex flex-col gap-[5px]">
-              <p className="m-0 text-[11px] leading-[1.5] text-muted-foreground">
+              <p className="m-0 text-[13px] leading-[1.5] text-muted-foreground">
                 8–32 位，且包含大写字母、小写字母、数字、符号中的至少 3 类
               </p>
               <ul className="m-0 flex list-none flex-col gap-[4px] p-0">
@@ -267,7 +267,7 @@ export function ForcePasswordDialog({
                   <li
                     key={rule.label}
                     className={cn(
-                      "flex items-center gap-[6px] text-[11px]",
+                      "flex items-center gap-[6px] text-[13px]",
                       rule.passed ? "text-success" : "text-text-faint",
                     )}
                   >

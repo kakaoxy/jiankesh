@@ -36,7 +36,7 @@ const rows: DemoRow[] = [
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[12px] border border-border bg-card p-6 shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+    <section className="rounded-[12px] border border-border bg-card p-6 shadow-subtle">
       <h2 className="m-0 text-lg font-bold text-foreground">{title}</h2>
       <div className="mt-4 flex flex-wrap items-end gap-3">{children}</div>
     </section>
@@ -147,10 +147,10 @@ export function DesignSystemDemo() {
         <StatusBadge status="pending" />
         <StatusBadge status="success" />
         <StatusBadge status="failed" />
-        <span className="inline-flex items-center rounded-full border border-primary-border bg-primary-soft px-[7px] py-[2px] text-[10px] font-semibold text-primary-text">
+        <span className="inline-flex items-center rounded-full border border-primary-border bg-primary-soft px-[7px] py-[2px] text-[12px] font-semibold text-primary-text">
           敏感操作
         </span>
-        <span className="inline-flex items-center rounded-full bg-status-development px-2 py-[3px] text-[10px] font-semibold text-status-development-foreground">
+        <span className="inline-flex items-center rounded-full bg-status-development px-2 py-[3px] text-[12px] font-semibold text-status-development-foreground">
           8 名成员
         </span>
         <UserAvatar name="陈知行" />
@@ -174,15 +174,15 @@ export function DesignSystemDemo() {
       </Section>
 
       <Section title="空态与错误态">
-        <div className="w-full rounded-[10px] border border-border">
+        <div className="w-full rounded-[12px] border border-border">
           <EmptyState title="暂无用户" description="调整筛选条件后重试。" />
         </div>
-        <div className="w-full rounded-[10px] border border-border">
+        <div className="w-full rounded-[12px] border border-border">
           <ErrorState />
         </div>
       </Section>
 
-      <section className="overflow-hidden rounded-[12px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card shadow-subtle">
         <DataTable
           ariaLabel="演示用户表格"
           rowKey={(row) => row.id}
@@ -255,7 +255,7 @@ export function DesignSystemDemo() {
           </>
         }
       >
-        <p className="m-0 text-[12.5px] leading-[1.6] text-muted-foreground">
+        <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">
           这是一个标准弹窗，最大宽度 480px，用于确认与短表单场景。
         </p>
       </OverlayPanel>

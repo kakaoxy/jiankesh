@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const actionButtonVariants = cva(
-  "inline-flex items-center justify-center gap-[7px] whitespace-nowrap rounded-[6px] text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-[7px] whitespace-nowrap rounded-[6px] text-[14px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -16,12 +16,12 @@ const actionButtonVariants = cva(
           "bg-transparent text-primary-text hover:text-primary active:text-primary-deep dark:hover:text-primary-focus dark:active:text-primary-warm",
       },
       size: {
-        lg: "h-9 px-[14px]",
-        md: "h-10 px-[14px]",
-        sm: "h-[34px] px-[14px]",
-        xs: "h-7 px-2",
-        icon: "size-[34px]",
-        iconSm: "size-[30px]",
+        lg: "h-10 px-4",
+        md: "h-9 px-[14px]",
+        sm: "h-8 px-3 text-[13px]",
+        xs: "h-7 px-2 text-[12px]",
+        icon: "size-9",
+        iconSm: "size-8",
       },
     },
     defaultVariants: {

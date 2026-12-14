@@ -6,13 +6,13 @@
 }
 
 .home-date {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
 .home-hello {
   margin-top: 5rpx;
-  color: #423d38;
+  color: var(--text);
   font-size: 40rpx;
   font-weight: 650;
   line-height: 1.25;
@@ -32,9 +32,9 @@
 }
 
 .role-sales {
-  border: 1rpx solid #f5b5b5;
-  background: #fff1f1;
-  color: #990000;
+  border: 1rpx solid var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand-text);
 }
 
 .role-dot {
@@ -64,7 +64,7 @@
 }
 
 .quick-hover {
-  background: #fbf9f7;
+  background: var(--soft);
 }
 
 .quick-icon {
@@ -75,8 +75,8 @@
   width: 68rpx;
   height: 68rpx;
   border-radius: 18rpx;
-  background: #fff1f1;
-  color: #990000;
+  background: var(--brand-soft);
+  color: var(--brand-text);
   font-size: 30rpx;
   font-weight: 650;
 }
@@ -88,14 +88,14 @@
 }
 
 .quick-label {
-  color: #423d38;
+  color: var(--text);
   font-size: 28rpx;
   font-weight: 600;
 }
 
 .quick-desc {
   margin-top: 4rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -117,22 +117,22 @@
 .stage-row {
   display: flex;
   gap: 8rpx;
-  border-bottom: 1rpx solid #f2eee9;
+  border-bottom: 1rpx solid var(--line-soft);
 }
 
 .stage-item {
   flex: 0 0 auto;
   padding: 24rpx 24rpx 18rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   border-bottom: 3rpx solid transparent;
   min-height: 88rpx;
 }
 
 .stage-item-on {
-  color: #423d38;
+  color: var(--text);
   font-weight: 650;
-  border-bottom-color: #cc0000;
+  border-bottom-color: var(--brand);
 }
 
 .chip-row {
@@ -162,7 +162,7 @@
 .list-foot {
   padding: 12rpx 0;
   text-align: center;
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 26rpx;
 }
 

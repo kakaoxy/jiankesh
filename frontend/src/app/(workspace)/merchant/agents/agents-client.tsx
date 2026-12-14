@@ -202,19 +202,19 @@ export function AgentsClient({
       {stats ? (
         <MetricStrip items={kpiItems} />
       ) : (
-        <p className="rounded-[8px] border border-border bg-card px-4 py-2 text-[10.5px] text-muted-foreground">
+        <p className="rounded-[8px] border border-border bg-card px-4 py-2 text-[12px] text-muted-foreground">
           统计暂时不可用，经纪人名册仍可正常查看。
         </p>
       )}
 
-      <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-2">
-          <h2 className="text-[12px] font-bold">经纪人名册</h2>
-          <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+          <h2 className="text-[13px] font-bold">经纪人名册</h2>
+          <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
             {total}
           </span>
-          <span className="text-[9.5px] text-text-faint">同一门店可维护多名经纪人</span>
-          <span className="ml-auto text-[9px] tabular-nums text-text-faint">
+          <span className="text-[12px] text-text-faint">同一门店可维护多名经纪人</span>
+          <span className="ml-auto text-[12px] tabular-nums text-text-faint">
             {stats ? `启用 ${stats.agent_active} · 停用 ${stats.agent_disabled}` : ""}
           </span>
         </div>
@@ -276,7 +276,7 @@ export function AgentsClient({
                   aria-pressed={active}
                   onClick={() => pushFilters({ status: value })}
                   className={[
-                    "rounded-[5px] px-2 py-1 text-[10px] font-semibold tabular-nums transition-colors",
+                    "rounded-[6px] px-2 py-1 text-[12px] font-semibold tabular-nums transition-colors",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-surface-raised",
@@ -290,7 +290,7 @@ export function AgentsClient({
 
           <span
             className={[
-              "ml-auto flex items-center gap-3 text-[9.5px] tabular-nums text-text-faint transition-opacity",
+              "ml-auto flex items-center gap-3 text-[12px] tabular-nums text-text-faint transition-opacity",
               pending ? "opacity-50" : "",
             ].join(" ")}
           >
@@ -302,7 +302,7 @@ export function AgentsClient({
                   owner_id: filters.owner_id ?? undefined,
                   status: filters.status,
                 })}
-                className="rounded-[5px] border border-border px-2 py-1 font-semibold text-muted-foreground hover:bg-surface-raised hover:text-foreground"
+                className="rounded-[6px] border border-border px-2 py-1 font-semibold text-muted-foreground hover:bg-surface-raised hover:text-foreground"
               >
                 导出 CSV
               </a>
@@ -332,7 +332,7 @@ export function AgentsClient({
             <DataPagination page={list.page} pageSize={list.page_size} total={list.total} />
           </>
         )}
-        <div className="border-t border-divider-users px-4 py-2 text-[9px] text-text-faint">
+        <div className="border-t border-divider-users px-4 py-2 text-[12px] text-text-faint">
           列表手机号默认脱敏；具备编辑权限可在编辑抽屉查看完整号码
         </div>
       </section>

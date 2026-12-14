@@ -72,7 +72,7 @@ export function SalesReviewDialogs({
         showClose
         footer={
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setConfirmOpen(false)} disabled={submitting} className="inline-flex h-9 items-center rounded-[6px] border border-border-strong bg-card px-3 text-[12px] font-semibold text-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-45">再看看</button>
+            <button type="button" onClick={() => setConfirmOpen(false)} disabled={submitting} className="inline-flex h-9 items-center rounded-[6px] border border-border-strong bg-card px-3 text-[13px] font-semibold text-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-45">再看看</button>
             <ActionButton onClick={confirm} disabled={submitting}>{submitting ? "提交中…" : "确认无误"}</ActionButton>
           </div>
         }
@@ -103,25 +103,25 @@ export function SalesReviewDialogs({
         </div>
         <div className="mt-3 border-t border-divider-users/70 pt-2.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <p className="text-[10px] font-semibold text-foreground">销售政策</p>
-            <p className="text-[8.5px] text-muted-foreground">签单预估 · 以放款商贷额结算，不随本次确认改变</p>
+            <p className="text-[12px] font-semibold text-foreground">销售政策</p>
+            <p className="text-[12px] text-muted-foreground">签单预估 · 以放款商贷额结算，不随本次确认改变</p>
           </div>
           {order.salesPolicyDetail ? (
             <>
               <SalesPolicyTagList detail={order.salesPolicyDetail} className="mt-1.5" />
               <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-divider-users/70 pt-2">
-                <span className="text-[10px] text-muted-foreground">销售政策合计</span>
-                <strong className="text-[12px] font-semibold text-foreground">
+                <span className="text-[12px] text-muted-foreground">销售政策合计</span>
+                <strong className="text-[13px] font-semibold text-foreground">
                   {formatMoney(order.salesPolicyDetail.amount)} 元
                 </strong>
               </div>
             </>
           ) : (
-            <p className="mt-1 text-[10.5px] font-medium text-foreground">{order.salesPolicy?.trim() || "待补充"}</p>
+            <p className="mt-1 text-[12px] font-medium text-foreground">{order.salesPolicy?.trim() || "待补充"}</p>
           )}
         </div>
-        {submitError ? <p className="mt-2 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[10px] leading-[1.55] text-[#990000]">{submitError}</p> : null}
-        <div className="mt-3 flex items-start gap-2 rounded-[7px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2 text-[9px] leading-[1.55] text-[#8a5300]">
+        {submitError ? <p className="mt-2 rounded-[8px] border border-primary-border bg-danger-row px-3 py-2 text-[12px] leading-[1.55] text-primary-text">{submitError}</p> : null}
+        <div className="mt-3 flex items-start gap-2 rounded-[8px] border bg-pill-amber px-3 py-2 text-[12px] leading-[1.55] text-pill-amber-ink">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           {approvalRejected
             ? "确认后将锁定成本与对接经纪人；审批未通过单不解锁归档、结算与绩效，跟单人可重新登记审批。"
@@ -137,7 +137,7 @@ export function SalesReviewDialogs({
         showClose
         footer={
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setRejectOpen(false)} disabled={submitting} className="inline-flex h-9 items-center rounded-[6px] border border-border-strong bg-card px-3 text-[12px] font-semibold text-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-45">取消</button>
+            <button type="button" onClick={() => setRejectOpen(false)} disabled={submitting} className="inline-flex h-9 items-center rounded-[6px] border border-border-strong bg-card px-3 text-[13px] font-semibold text-foreground hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-45">取消</button>
             <ActionButton onClick={reject} disabled={submitting}>{submitting ? "提交中…" : "提交驳回"}</ActionButton>
           </div>
         }
@@ -152,7 +152,7 @@ export function SalesReviewDialogs({
                 setRejectError("");
               }}
               className={cn(
-                "h-7 rounded-full border px-2.5 text-[10px]",
+                "h-7 rounded-full border px-2.5 text-[12px]",
                 rejectReason === reason
                   ? "border-primary bg-primary-soft text-primary-text"
                   : "border-border bg-card text-muted-foreground hover:border-border-hover",
@@ -162,7 +162,7 @@ export function SalesReviewDialogs({
             </button>
           ))}
         </div>
-        <label htmlFor="reject-reason" className="mt-3 block text-[11px] font-medium text-foreground">
+        <label htmlFor="reject-reason" className="mt-3 block text-[13px] font-medium text-foreground">
           驳回原因 <span className="text-primary-text">*</span>
         </label>
         <textarea
@@ -178,9 +178,9 @@ export function SalesReviewDialogs({
           aria-invalid={Boolean(rejectError)}
           className="mt-1.5 w-full resize-y rounded-[6px] border border-input bg-card px-3 py-2 text-xs leading-[1.5] text-foreground placeholder:text-text-faint focus:border-primary focus:ring-[3px] focus:ring-primary/12 focus:outline-none aria-invalid:border-destructive"
         />
-        {rejectError ? <p className="mt-1 text-[11px] text-destructive">{rejectError}</p> : null}
-        {submitError ? <p className="mt-1 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[10px] leading-[1.55] text-[#990000]">{submitError}</p> : null}
-        <div className="mt-2 flex items-start gap-2 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[9px] leading-[1.55] text-[#990000]">
+        {rejectError ? <p className="mt-1 text-[13px] text-destructive">{rejectError}</p> : null}
+        {submitError ? <p className="mt-1 rounded-[8px] border border-primary-border bg-danger-row px-3 py-2 text-[12px] leading-[1.55] text-primary-text">{submitError}</p> : null}
+        <div className="mt-2 flex items-start gap-2 rounded-[8px] border border-primary-border bg-danger-row px-3 py-2 text-[12px] leading-[1.55] text-primary-text">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           驳回后跟单人需更正并重新提交；订单不会取消，放款登记不受影响。
         </div>

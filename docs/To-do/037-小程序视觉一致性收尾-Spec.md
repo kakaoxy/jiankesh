@@ -1,6 +1,6 @@
 # 037 小程序视觉一致性收尾 Spec
 
-- 状态：📝 草稿
+- 状态：🚧 开发中（2026-12-14 颜色/圆角/弱文字已收敛，待 DevTools 截图回归）
 - 日期：2026-12-14
 - 关联：[035 小程序 UI 可读性与触控间距审查](035-小程序可读性与触控间距审查.md) · [DESIGN.md](../../DESIGN.md) · [AGENTS.md](../../AGENTS.md) MP-01/MP-02
 - 落地端：`miniapp/miniprogram`
@@ -103,3 +103,25 @@ DESIGN.md 同日升级为三端规范后，还剩四类**一致性**问题：
 - 548 处色值替换是机械操作，容易在 `app.wxss` 的变量声明块里误替换（声明块本身必须保留十六进制），脚本必须排除 `page { }` 与 `.pill-*` 定义行。
 - 圆角变化会轻微改变卡片与图标的观感，需与设计稿/真机对比后确认。
 - 微信开发者工具与真机渲染存在差异（035 §7 未覆盖），本轮必须补截图证据。
+
+## 8. 执行记录（2026-12-14）
+
+### 8.1 已落地
+
+- **颜色 token 化**：`pages/**`、`components/**` 的十六进制沉淀为 `var(--*)`，这两个目录现在 **0 处十六进制**；`app.wxss` 仅在 `page {}` 声明块保留 42 个变量定义（自我引用），块外只剩 `.sheet-bar` 的 `#d9d3cc`（弹层把手，不是输入描边，刻意保留）。
+- **app.wxss 变量**：新增 `--surface`、`--surface-hover`、`--on-brand`、`--danger-row`、`--text-disabled`、`--text-placeholder`、`--notice-blue-*`、`--notice-warn-border` 与 14 个 `--pill-*`；`--line-input` 改为 `#d1d5dc`（DESIGN 判定 #3）。
+- **圆角**：10 处非标圆角全部归位（16/18/24/28rpx），`grep` 无残留。
+- **弱文字**：12 处必读信息从 `--text-4` 提升到 `--text-3`（金额标签、上传状态、表单占位、部门名等），19 处装饰性弱文字保留。
+- **组件样式隔离**：`components/app-nav/index.json` 补 `"styleIsolation": "apply-shared"`，与其余 5 个组件一致，避免导航依赖的自定义属性被隔离。
+
+### 8.2 验证
+
+- `cd miniapp && pnpm typecheck` → 0 error。
+- `grep -rE "border-radius: (12|14|17|19|21|27)rpx"` → 无命中。
+- `grep -rE "#[0-9a-fA-F]{6}" pages components` → 0。
+- ⚠️ 未覆盖：微信开发者工具截图与真机验证（035 §7 的同一缺口），需要开发环境人工复核导航栏、弹层与订单卡。
+
+### 8.3 后续
+
+- `.sheet-bar` 的 `#d9d3cc` 与输入描边现值 `#d1d5dc` 有极微色差，若确需统一再定。
+- 小程序目前只有浅色，`--on-brand` 暂等价于白；若未来支持深色需重新取值。

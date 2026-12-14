@@ -19,8 +19,8 @@ export default async function SalesOrdersPage() {
     <Suspense
       fallback={
         <div className="flex flex-col gap-4">
-          <div className="h-[68px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
-          <div className="h-[420px] animate-pulse rounded-[10px] bg-[#f4f2f0]" />
+          <div className="h-[68px] animate-pulse rounded-[12px] bg-surface-hover" />
+          <div className="h-[420px] animate-pulse rounded-[12px] bg-surface-hover" />
         </div>
       }
     >

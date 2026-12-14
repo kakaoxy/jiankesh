@@ -20,11 +20,11 @@ export function AuditStats({ stats, loading }: { stats: AuditStats | null; loadi
       value: stats?.today_operations ?? null,
       aside:
         stats?.today_delta_percent === null || stats?.today_delta_percent === undefined ? (
-          <span className="text-[9.5px] text-text-faint">—</span>
+          <span className="text-[12px] text-text-faint">—</span>
         ) : (
           <span
             className={cn(
-              "rounded-full px-[6px] py-[2px] text-[9.5px] font-semibold",
+              "rounded-full px-[6px] py-[2px] text-[12px] font-semibold",
               stats.today_delta_percent >= 0
                 ? "bg-status-production text-status-production-foreground"
                 : "bg-danger-soft text-danger-deep",
@@ -39,7 +39,7 @@ export function AuditStats({ stats, loading }: { stats: AuditStats | null; loadi
       label: "敏感操作",
       value: stats?.sensitive_today ?? null,
       aside: (
-        <span className="text-[9.5px] text-primary-text">
+        <span className="text-[12px] text-primary-text">
           近 7 天 {stats ? stats.sensitive_7d : "—"} 次
         </span>
       ),
@@ -47,7 +47,7 @@ export function AuditStats({ stats, loading }: { stats: AuditStats | null; loadi
     {
       label: "失败操作",
       value: stats?.failed_today ?? null,
-      aside: <span className="text-[9.5px] text-danger-deep">需关注</span>,
+      aside: <span className="text-[12px] text-danger-deep">需关注</span>,
     },
   ];
 
@@ -56,10 +56,10 @@ export function AuditStats({ stats, loading }: { stats: AuditStats | null; loadi
       {items.map((item) => (
         <div
           key={item.label}
-          className="rounded-[10px] border border-border bg-card px-4 py-[14px]"
+          className="rounded-[12px] border border-border bg-card px-4 py-[14px]"
         >
           <div className="flex items-baseline justify-between gap-2">
-            <p className="m-0 text-[10.5px] text-muted-foreground">{item.label}</p>
+            <p className="m-0 text-[12px] text-muted-foreground">{item.label}</p>
             {loading && !stats ? (
               <span aria-hidden="true" className="h-[14px] w-10 animate-pulse rounded bg-surface-soft" />
             ) : (

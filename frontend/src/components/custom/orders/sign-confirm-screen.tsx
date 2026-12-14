@@ -425,12 +425,12 @@ export function SignConfirmScreen({
 
   if (phase === "cancelled") {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+      <div className="rounded-[12px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">订单已取消</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           {currentOrder.cancelReason ? `取消原因：${currentOrder.cancelReason}` : "该订单已取消，不能再进行签单确认。"}
         </p>
-        <Link href="/orders" className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline">
+        <Link href="/orders" className="mt-3 inline-flex text-[13px] font-semibold text-primary-text underline">
           返回订单名册
         </Link>
       </div>
@@ -459,14 +459,14 @@ export function SignConfirmScreen({
 
   if (phase !== "sign" || !canSign) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+      <div className="rounded-[12px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">尚未进入签单确认</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           当前订单处于「{phaseLabel(currentOrder)}」，请先完成派单或前往订单详情查看进度。
         </p>
         <Link
           href={`/orders/${currentOrder.key}`}
-          className="mt-3 inline-flex text-[11px] font-semibold text-primary-text underline"
+          className="mt-3 inline-flex text-[13px] font-semibold text-primary-text underline"
         >
           查看订单详情
         </Link>
@@ -493,7 +493,7 @@ export function SignConfirmScreen({
         badges={
           <>
             <Pill tone={phaseTone(currentOrder)}>{phaseLabel(currentOrder)}</Pill>
-            <span className="font-mono text-[11px] text-muted-foreground">{currentOrder.appointmentNo ?? currentOrder.key}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{currentOrder.appointmentNo ?? currentOrder.key}</span>
           </>
         }
         description={`${form.clientName || "未填写"} · ${currentOrder.store || "签单门店未登记"} · ${currentOrder.bankShort || "银行未登记"}${currentOrder.branch ? ` ${currentOrder.branch}` : ""} · 预约 ${currentOrder.appointmentDate ? `${currentOrder.appointmentDate}${currentOrder.appointmentTime ? ` ${currentOrder.appointmentTime}` : ""}` : "未登记"}`}
@@ -586,8 +586,8 @@ export function SignConfirmScreen({
             clearError={clearError}
           />
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
-            <p className="text-[10px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">
               提交后<strong className="font-semibold text-foreground">订单成立</strong>并生成编号与政策快照，签单信息将锁定。
             </p>
             <div className="flex gap-2">

@@ -25,7 +25,7 @@ export function OfficerTable({
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-[11px] font-semibold text-primary-text hover:underline"
+            className="text-[13px] font-semibold text-primary-text hover:underline"
           >
             清除筛选
           </button>
@@ -47,7 +47,7 @@ export function OfficerTable({
           <col className="w-[7%]" />
         </colgroup>
         <thead>
-          <tr className="text-left text-[9px] font-medium text-text-faint">
+          <tr className="text-left text-[12px] font-medium text-text-faint">
             <th scope="col" className="px-3.5 py-2">姓名</th>
             <th scope="col" className="px-2 py-2">银行 · 机构</th>
             <th scope="col" className="px-2 py-2">联系电话</th>
@@ -70,7 +70,7 @@ export function OfficerTable({
                     <span
                       aria-hidden="true"
                       className={[
-                        "flex size-[22px] shrink-0 items-center justify-center rounded-full text-[9px] font-bold",
+                        "flex size-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
                         active
                           ? "bg-primary-soft-strong text-primary-text"
                           : "bg-secondary text-text-faint",
@@ -78,34 +78,34 @@ export function OfficerTable({
                     >
                       {officer.name.slice(0, 1)}
                     </span>
-                    <span className="truncate text-[11px] font-semibold">{officer.name}</span>
+                    <span className="truncate text-[13px] font-semibold">{officer.name}</span>
                   </div>
                 </td>
                 <td className="px-2 py-2.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[10px]">{officer.bank_name}</span>
-                    <span className="shrink-0 rounded-[3px] border border-divider-users bg-secondary px-1 py-px text-[8px] text-muted-foreground">
+                    <span className="truncate text-[12px]">{officer.bank_name}</span>
+                    <span className="shrink-0 rounded-[4px] border border-divider-users bg-secondary px-1 py-px text-[12px] text-muted-foreground">
                       {officer.branch_name}
                     </span>
                   </div>
                   {officer.leave_date ? (
-                    <div className="mt-0.5 text-[8.5px] text-text-faint">
+                    <div className="mt-0.5 text-[12px] text-text-faint">
                       离职日 {officer.leave_date}
                     </div>
                   ) : null}
                 </td>
-                <td className="px-2 py-2.5 text-[10px] tabular-nums text-foreground">
+                <td className="px-2 py-2.5 text-[12px] tabular-nums text-foreground">
                   {formatPhone(officer.phone)}
                 </td>
                 <td className="px-2 py-2.5">
-                  <span className="line-clamp-1 text-[10px] text-muted-foreground">
+                  <span className="line-clamp-1 text-[12px] text-muted-foreground">
                     {officer.other_contact || "—"}
                   </span>
                 </td>
                 <td className="px-2 py-2.5">
                   <span
                     className={[
-                      "inline-flex rounded-[3px] px-1.5 py-px text-[9px]",
+                      "inline-flex rounded-[4px] px-1.5 py-px text-[12px]",
                       active
                         ? "bg-status-production text-status-production-foreground"
                         : "bg-secondary text-muted-foreground",
@@ -114,7 +114,7 @@ export function OfficerTable({
                     {active ? "在职" : "离职"}
                   </span>
                 </td>
-                <td className="px-2 py-2.5 text-[9px] tabular-nums text-text-faint">
+                <td className="px-2 py-2.5 text-[12px] tabular-nums text-text-faint">
                   {formatMonthDay(officer.updated_at)}
                 </td>
                 <td className="px-3.5 py-2.5 text-right">
@@ -122,12 +122,12 @@ export function OfficerTable({
                     <button
                       type="button"
                       onClick={() => onEdit(officer)}
-                      className="text-[10.5px] font-semibold text-primary-text hover:underline"
+                      className="text-[12px] font-semibold text-primary-text hover:underline"
                     >
                       编辑
                     </button>
                   ) : (
-                    <span className="text-[10.5px] text-text-faint">—</span>
+                    <span className="text-[12px] text-text-faint">—</span>
                   )}
                 </td>
               </tr>

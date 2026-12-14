@@ -32,8 +32,8 @@ export function UserAvatar({
         "inline-flex shrink-0 items-center justify-center rounded-full font-bold",
         paletteClass,
         size === 32 && "size-8 text-xs",
-        size === 30 && "size-[30px] text-[11px]",
-        size === 24 && "size-6 text-[10px]",
+        size === 30 && "size-[30px] text-[13px]",
+        size === 24 && "size-6 text-[12px]",
         className,
       )}
     >

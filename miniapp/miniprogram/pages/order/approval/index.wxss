@@ -29,9 +29,9 @@
 
 .strip {
   padding: 20rpx 28rpx 24rpx;
-  border: 1rpx solid #e3e0dd;
+  border: 1rpx solid var(--line);
   border-radius: 28rpx;
-  background: #ffffff;
+  background: var(--card);
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
 
@@ -42,7 +42,7 @@
 }
 
 .strip-no {
-  color: #5f5851;
+  color: var(--text-2);
   font-size: 24rpx;
   letter-spacing: 0.02em;
 }
@@ -58,20 +58,20 @@
 
 .ctx-line {
   margin-top: 10rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   line-height: 1.5;
 }
 
 .notice-blue {
-  border-color: #c9d8fb;
-  background: #f0f5ff;
-  color: #17408f;
+  border-color: var(--notice-blue-border);
+  background: var(--notice-blue-bg);
+  color: var(--notice-blue-ink);
 }
 
 .card-pad-top {
   padding-top: 24rpx;
-  border-top: 1rpx solid #f2eee9;
+  border-top: 1rpx solid var(--line-soft);
 }
 
 .field {
@@ -89,14 +89,14 @@
   display: flex;
   align-items: center;
   gap: 4rpx;
-  color: #5f5851;
+  color: var(--text-2);
   font-size: 26rpx;
   font-weight: 550;
 }
 
 .field-soft {
   margin-left: 6rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 24rpx;
   font-weight: 400;
 }
@@ -112,7 +112,7 @@
   gap: 20rpx;
   min-height: 96rpx;
   padding: 14rpx 28rpx;
-  border-top: 1rpx solid #f2eee9;
+  border-top: 1rpx solid var(--line-soft);
 }
 
 .amt-main {
@@ -129,21 +129,21 @@
 }
 
 .money-box-disabled {
-  background: #f3f1ee;
+  background: var(--surface-hover);
 }
 
 .sum-row {
-  background: #fffafa;
+  background: var(--danger-row);
 }
 
 .sum-hint {
   margin-left: auto;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
 .sum-value {
-  color: #990000;
+  color: var(--brand-text);
   font-size: 32rpx;
   font-weight: 650;
 }

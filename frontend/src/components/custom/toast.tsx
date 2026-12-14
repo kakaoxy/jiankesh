@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div className="min-w-0 flex-1">
               <p className="m-0 text-xs font-semibold">{item.title}</p>
               {item.description ? (
-                <p className="mt-[3px] mb-0 text-[11px] leading-[1.5] text-white/75">{item.description}</p>
+                <p className="mt-[3px] mb-0 text-[13px] leading-[1.5] text-white/75">{item.description}</p>
               ) : null}
             </div>
             <button

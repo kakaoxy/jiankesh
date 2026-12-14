@@ -33,7 +33,7 @@ export function Segment({
       id={id}
       role="radiogroup"
       aria-label={ariaLabel}
-      className={cn("flex rounded-[7px] bg-[#f7f4f1] p-0.5", className)}
+      className={cn("flex rounded-[8px] bg-surface-hover p-0.5", className)}
     >
       {items.map((item) => {
         const selected = item.value === value;
@@ -46,7 +46,7 @@ export function Segment({
             disabled={item.disabled}
             onClick={() => onChange(item.value)}
             className={cn(
-              "h-8 flex-1 rounded-[6px] px-2 text-[10px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-60",
+              "h-8 flex-1 rounded-[6px] px-2 text-[12px] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-60",
               selected
                 ? "border border-primary-border bg-card font-semibold text-primary-text"
                 : "text-muted-foreground hover:text-foreground",
@@ -107,7 +107,7 @@ export function MoneyField({
           disabled={disabled}
         />
         {suffix ? (
-          <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[11px] text-muted-foreground">
+          <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-3 text-[13px] text-muted-foreground">
             {unit}
           </span>
         ) : null}

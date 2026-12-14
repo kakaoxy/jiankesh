@@ -54,7 +54,7 @@ export function PolicyMatrix({
 }) {
   if (loading) {
     return (
-      <div className="flex min-h-[280px] items-center justify-center text-[11px] text-muted-foreground">
+      <div className="flex min-h-[280px] items-center justify-center text-[13px] text-muted-foreground">
         正在加载版本…
       </div>
     );
@@ -62,8 +62,8 @@ export function PolicyMatrix({
   if (versions.length === 0) {
     return (
       <div className="flex min-h-[280px] flex-col items-center justify-center gap-1 text-center">
-        <p className="text-[13px] font-bold">该机构暂无政策版本</p>
-        <p className="text-[11px] text-muted-foreground">点击右上角「更新政策」发布首版口径。</p>
+        <p className="text-[14px] font-bold">该机构暂无政策版本</p>
+        <p className="text-[13px] text-muted-foreground">点击右上角「更新政策」发布首版口径。</p>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export function PolicyMatrix({
     <div className="overflow-x-auto">
       <div className="min-w-[720px]">
         <div className="flex border-b border-border bg-surface-raised">
-          <div className={`${label} flex items-end text-[9px] text-text-faint`}>口径项</div>
+          <div className={`${label} flex items-end text-[12px] text-text-faint`}>口径项</div>
           {versions.map((version) => {
             const matched = version.id === matchedId;
             const pill = statusPill(version);
@@ -97,19 +97,19 @@ export function PolicyMatrix({
                   >
                     V{version.version_no}
                   </span>
-                  <span className={`rounded-[3px] border px-1.5 py-px text-[8.5px] ${pill.className}`}>
+                  <span className={`rounded-[4px] border px-1.5 py-px text-[12px] ${pill.className}`}>
                     {pill.label}
                   </span>
                   {matched ? (
-                    <span className="rounded-[3px] border border-primary-border bg-primary-soft px-1.5 py-px text-[8.5px] text-primary-text">
+                    <span className="rounded-[4px] border border-primary-border bg-primary-soft px-1.5 py-px text-[12px] text-primary-text">
                       该日适用
                     </span>
                   ) : null}
                 </div>
-                <p className="text-[10.5px] tabular-nums text-foreground">
+                <p className="text-[12px] tabular-nums text-foreground">
                   {formatEffective(version.effective_from, version.effective_to)}
                 </p>
-                <p className="text-[8.5px] text-text-faint">
+                <p className="text-[12px] text-text-faint">
                   {version.status === "effective"
                     ? `生效中 · ${formatDay(version.effective_from)} 起`
                     : version.status === "pending"
@@ -118,7 +118,7 @@ export function PolicyMatrix({
                         ? `${formatDay(version.effective_to)} 停止`
                         : "停用"}
                 </p>
-                <p className="text-[8.5px] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   {version.published_by_name ?? "—"} · {formatDay(version.published_at)}
                 </p>
               </div>
@@ -131,13 +131,13 @@ export function PolicyMatrix({
             title: "员工 · 对公",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[10px] text-text-faint">按档位</span>
+                <span className="text-[12px] text-text-faint">按档位</span>
               ) : (
                 <span
                   className={
                     version.pub_rate
-                      ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                      : "text-[15px] text-text-faint"
+                      ? "text-[16px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                      : "text-[16px] text-text-faint"
                   }
                 >
                   {formatRate(version.pub_rate)}
@@ -148,13 +148,13 @@ export function PolicyMatrix({
             title: "员工 · 对私",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[10px] text-text-faint">按档位</span>
+                <span className="text-[12px] text-text-faint">按档位</span>
               ) : (
                 <span
                   className={
                     version.pri_rate
-                      ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                      : "text-[15px] text-text-faint"
+                      ? "text-[16px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                      : "text-[16px] text-text-faint"
                   }
                 >
                   {formatRate(version.pri_rate)}
@@ -165,13 +165,13 @@ export function PolicyMatrix({
             title: "员工 · 补贴",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[10px] text-text-faint">按档位</span>
+                <span className="text-[12px] text-text-faint">按档位</span>
               ) : (
                 <span
                   className={
                     version.sub_rate
-                      ? "text-[15px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                      : "text-[15px] text-text-faint"
+                      ? "text-[16px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
+                      : "text-[16px] text-text-faint"
                   }
                 >
                   {formatRate(version.sub_rate)}
@@ -182,13 +182,13 @@ export function PolicyMatrix({
             title: "公司 · 对公",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[10px] text-text-faint">按档位</span>
+                <span className="text-[12px] text-text-faint">按档位</span>
               ) : (
                 <span
                   className={
                     version.company_pub_rate
-                      ? "text-[13px] font-semibold tabular-nums text-status-production-foreground"
-                      : "text-[13px] text-text-faint"
+                      ? "text-[14px] font-semibold tabular-nums text-status-production-foreground"
+                      : "text-[14px] text-text-faint"
                   }
                 >
                   {formatRate(version.company_pub_rate)}
@@ -199,13 +199,13 @@ export function PolicyMatrix({
             title: "公司 · 对私",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[10px] text-text-faint">按档位</span>
+                <span className="text-[12px] text-text-faint">按档位</span>
               ) : (
                 <span
                   className={
                     version.company_pri_rate
-                      ? "text-[13px] font-semibold tabular-nums text-status-production-foreground"
-                      : "text-[13px] text-text-faint"
+                      ? "text-[14px] font-semibold tabular-nums text-status-production-foreground"
+                      : "text-[14px] text-text-faint"
                   }
                 >
                   {formatRate(version.company_pri_rate)}
@@ -216,13 +216,13 @@ export function PolicyMatrix({
             title: "公司 · 补贴",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[10px] text-text-faint">按档位</span>
+                <span className="text-[12px] text-text-faint">按档位</span>
               ) : (
                 <span
                   className={
                     version.company_sub_rate
-                      ? "text-[13px] font-semibold tabular-nums text-status-production-foreground"
-                      : "text-[13px] text-text-faint"
+                      ? "text-[14px] font-semibold tabular-nums text-status-production-foreground"
+                      : "text-[14px] text-text-faint"
                   }
                 >
                   {formatRate(version.company_sub_rate)}
@@ -234,15 +234,15 @@ export function PolicyMatrix({
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
                 <>
-                  <p className="text-[10.5px] font-semibold text-primary-text">
+                  <p className="text-[12px] font-semibold text-primary-text">
                     {version.rate_tiers.length} 档
                   </p>
-                  <p className="mt-0.5 text-[8.5px] leading-[1.4] text-text-faint">
+                  <p className="mt-0.5 text-[12px] leading-[1.4] text-text-faint">
                     {tierRangeLabel(version.rate_tiers)}
                   </p>
                 </>
               ) : (
-                <p className="text-[10px] text-text-faint">平铺口径</p>
+                <p className="text-[12px] text-text-faint">平铺口径</p>
               ),
           },
           {
@@ -252,14 +252,14 @@ export function PolicyMatrix({
                 <p
                   className={
                     version.stage_mode
-                      ? "text-[10.5px] font-semibold"
-                      : "text-[10.5px] text-text-faint"
+                      ? "text-[12px] font-semibold"
+                      : "text-[12px] text-text-faint"
                   }
                 >
                   {formatPolicyValue(version.stage_mode, version.stage_value)}
                 </p>
                 {version.stage_note ? (
-                  <p className="mt-0.5 text-[8.5px] leading-[1.4] text-text-faint">
+                  <p className="mt-0.5 text-[12px] leading-[1.4] text-text-faint">
                     {version.stage_note}
                   </p>
                 ) : null}
@@ -273,14 +273,14 @@ export function PolicyMatrix({
                 <p
                   className={
                     version.special_mode
-                      ? "text-[10.5px] font-semibold"
-                      : "text-[10.5px] text-text-faint"
+                      ? "text-[12px] font-semibold"
+                      : "text-[12px] text-text-faint"
                   }
                 >
                   {formatPolicyValue(version.special_mode, version.special_value)}
                 </p>
                 {version.special_note ? (
-                  <p className="mt-0.5 text-[8.5px] leading-[1.4] text-text-faint">
+                  <p className="mt-0.5 text-[12px] leading-[1.4] text-text-faint">
                     {version.special_note}
                   </p>
                 ) : null}
@@ -291,8 +291,8 @@ export function PolicyMatrix({
             title: "执行时间",
             render: (version: PolicyVersionResponse) => (
               <>
-                <p className="text-[10px] tabular-nums">{formatEffective(version.effective_from, version.effective_to)}</p>
-                <p className="mt-0.5 text-[8.5px] text-text-faint">按签单确认日匹配</p>
+                <p className="text-[12px] tabular-nums">{formatEffective(version.effective_from, version.effective_to)}</p>
+                <p className="mt-0.5 text-[12px] text-text-faint">按签单确认日匹配</p>
               </>
             ),
           },
@@ -301,7 +301,7 @@ export function PolicyMatrix({
             render: (version: PolicyVersionResponse) => (
               <>
                 <p
-                  className={`text-[10px] font-semibold ${
+                  className={`text-[12px] font-semibold ${
                     version.status === "effective"
                       ? "text-status-production-foreground"
                       : "text-status-planned-foreground dark:text-muted-foreground"
@@ -309,7 +309,7 @@ export function PolicyMatrix({
                 >
                   {statusPill(version).label}
                 </p>
-                <p className="mt-0.5 text-[8.5px] text-text-faint">
+                <p className="mt-0.5 text-[12px] text-text-faint">
                   {version.status === "pending"
                     ? "待生效"
                     : version.status === "effective"
@@ -325,8 +325,8 @@ export function PolicyMatrix({
             title: "签单笔数",
             render: () => (
               <>
-                <p className="text-[13px] font-semibold tabular-nums text-text-faint">—</p>
-                <p className="mt-0.5 text-[8.5px] text-text-faint">统计接入后回填</p>
+                <p className="text-[14px] font-semibold tabular-nums text-text-faint">—</p>
+                <p className="mt-0.5 text-[12px] text-text-faint">统计接入后回填</p>
               </>
             ),
           },
@@ -334,8 +334,8 @@ export function PolicyMatrix({
             title: "发布",
             render: (version: PolicyVersionResponse) => (
               <>
-                <p className="text-[10px]">{version.published_by_name ?? "—"}</p>
-                <p className="mt-0.5 text-[8.5px] tabular-nums text-text-faint">
+                <p className="text-[12px]">{version.published_by_name ?? "—"}</p>
+                <p className="mt-0.5 text-[12px] tabular-nums text-text-faint">
                   {formatDay(version.published_at)}
                 </p>
               </>
@@ -343,7 +343,7 @@ export function PolicyMatrix({
           },
         ].map((row) => (
           <div key={row.title} className="flex border-b border-divider-users last:border-b-0">
-            <div className={`${label} bg-surface-raised text-[9.5px] font-semibold text-muted-foreground`}>
+            <div className={`${label} bg-surface-raised text-[12px] font-semibold text-muted-foreground`}>
               {row.title}
             </div>
             {versions.map((version) => (

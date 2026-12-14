@@ -13,7 +13,7 @@ export function ModulePlaceholder({
   return (
     <>
       <PageHeader eyebrow={eyebrow} title={title} description={description} />
-      <section className="mt-6 rounded-[12px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.05)]">
+      <section className="mt-6 rounded-[12px] border border-border bg-card shadow-subtle">
         <EmptyState
           variant="page"
           title="该模块尚未上线"

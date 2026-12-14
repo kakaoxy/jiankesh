@@ -118,7 +118,7 @@ export function AuditListDrawer({
           </div>
         ) : error ? (
           <div className="rounded-[8px] bg-danger-soft px-3 py-2">
-            <p role="alert" className="m-0 text-[11.5px] text-danger-deep">
+            <p role="alert" className="m-0 text-[13px] text-danger-deep">
               {error}
             </p>
             <ActionButton
@@ -134,7 +134,7 @@ export function AuditListDrawer({
             </ActionButton>
           </div>
         ) : visibleItems.length === 0 ? (
-          <p className="m-0 text-[11.5px] text-text-faint">暂无变更记录</p>
+          <p className="m-0 text-[13px] text-text-faint">暂无变更记录</p>
         ) : (
           <ul className="m-0 list-none space-y-2 p-0">
             {visibleItems.map((item) => (
@@ -147,15 +147,15 @@ export function AuditListDrawer({
                   <UserAvatar name={item.actor?.name ?? "系"} size={24} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-[6px]">
-                      <span className="text-[11.5px] font-semibold text-foreground">{item.action}</span>
+                      <span className="text-[13px] font-semibold text-foreground">{item.action}</span>
                       {item.sensitive ? (
-                        <span className="rounded-[3px] border border-primary-border px-[3px] text-[8px] leading-[14px] text-primary-text">
+                        <span className="rounded-[4px] border border-primary-border px-[3px] text-[12px] leading-[14px] text-primary-text">
                           敏感
                         </span>
                       ) : null}
                       <span
                         className={cn(
-                          "rounded-full px-[6px] py-[1px] text-[9px] font-semibold",
+                          "rounded-full px-[6px] py-[1px] text-[12px] font-semibold",
                           item.result === "success"
                             ? "bg-status-production text-status-production-foreground"
                             : "bg-danger-soft text-danger-deep",
@@ -164,11 +164,11 @@ export function AuditListDrawer({
                         {item.result === "success" ? "成功" : "失败"}
                       </span>
                     </span>
-                    <span className="mt-[2px] block truncate text-[10.5px] text-muted-foreground">
+                    <span className="mt-[2px] block truncate text-[12px] text-muted-foreground">
                       {item.actor ? item.actor.name : "系统"} · {item.object_name ?? "—"}
                     </span>
                   </span>
-                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-text-faint">
+                  <span className="shrink-0 font-mono text-[12px] tabular-nums text-text-faint">
                     {formatAuditTime(item.occurred_at)}
                   </span>
                 </button>

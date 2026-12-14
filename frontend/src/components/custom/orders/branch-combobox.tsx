@@ -182,7 +182,7 @@ export function BranchCombobox({
         <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-[8px] border border-border bg-card shadow-raised">
           <ul ref={listRef} id={listId} role="listbox" aria-label={`${noun}选项`} className="max-h-64 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-[11px] text-text-faint">未找到匹配机构</li>
+              <li className="px-3 py-2 text-[13px] text-text-faint">未找到匹配机构</li>
             ) : (
               filtered.map((item, index) => {
                 const isSelected = item.id === value;
@@ -199,7 +199,7 @@ export function BranchCombobox({
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => choose(item)}
                     className={cn(
-                      "cursor-pointer px-3 py-2 text-[12px] transition-colors",
+                      "cursor-pointer px-3 py-2 text-[13px] transition-colors",
                       index === activeIndex ? "bg-secondary" : "bg-card",
                     )}
                   >
@@ -208,14 +208,14 @@ export function BranchCombobox({
                       {isSelected ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-primary" /> : null}
                     </span>
                     {secondary && secondary !== primary ? (
-                      <span className="mt-0.5 block truncate text-[10px] text-text-faint">{secondary}</span>
+                      <span className="mt-0.5 block truncate text-[12px] text-text-faint">{secondary}</span>
                     ) : null}
                   </li>
                 );
               })
             )}
           </ul>
-          <p className="border-t border-border px-3 py-1.5 text-[9.5px] text-text-faint">
+          <p className="border-t border-border px-3 py-1.5 text-[12px] text-text-faint">
             {query ? `匹配 ${filtered.length} 家${noun}` : `共 ${branches.length} 家${noun}，输入可快速筛选`}
           </p>
         </div>

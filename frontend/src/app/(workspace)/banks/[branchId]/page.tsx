@@ -71,14 +71,14 @@ export default async function BranchDetailPage({
     if (branch.status === 403) return <ForbiddenState />;
     if (branch.status === 404) notFound();
     return (
-      <div className="rounded-[10px] border border-border bg-card p-10 text-center">
-        <p className="text-[15px] font-bold">机构信息加载失败</p>
-        <p className="mt-1 text-[11.5px] text-muted-foreground">
+      <div className="rounded-[12px] border border-border bg-card p-10 text-center">
+        <p className="text-[16px] font-bold">机构信息加载失败</p>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           该机构暂时取不到数据，请稍后重试。
         </p>
         <Link
           href={`/banks/${branchId}`}
-          className="mt-3 inline-block text-[11.5px] font-semibold text-primary-text hover:underline"
+          className="mt-3 inline-block text-[13px] font-semibold text-primary-text hover:underline"
         >
           重新加载
         </Link>

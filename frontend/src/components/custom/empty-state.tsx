@@ -30,8 +30,8 @@ export function EmptyState({
       <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary-text">
         {icon ?? <Inbox aria-hidden="true" className="size-6" strokeWidth={1.5} />}
       </span>
-      <p className="m-0 text-[13px] font-bold text-foreground">{title}</p>
-      {description ? <p className="mt-[6px] mb-0 text-[11.5px] text-muted-foreground">{description}</p> : null}
+      <p className="m-0 text-[14px] font-bold text-foreground">{title}</p>
+      {description ? <p className="mt-[6px] mb-0 text-[13px] text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -58,8 +58,8 @@ export function ErrorState({
       <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary-text">
         <AlertCircle aria-hidden="true" className="size-6" strokeWidth={1.5} />
       </span>
-      <p className="m-0 text-[13px] font-bold text-foreground">{title}</p>
-      <p className="mt-[6px] mb-0 text-[11.5px] text-muted-foreground">{description}</p>
+      <p className="m-0 text-[14px] font-bold text-foreground">{title}</p>
+      <p className="mt-[6px] mb-0 text-[13px] text-muted-foreground">{description}</p>
       {onRetry ? (
         <ActionButton variant="secondary" className="mt-4" onClick={onRetry}>
           重试

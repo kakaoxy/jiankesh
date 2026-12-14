@@ -248,7 +248,7 @@ export function OrderDetailScreen({
         eyebrow="ORDER DETAIL · 订单详情"
         title={
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[23px]">{orderNo}</span>
+            <span className="font-mono text-[24px]">{orderNo}</span>
             <button
               type="button"
               onClick={copyOrderNo}
@@ -293,7 +293,7 @@ export function OrderDetailScreen({
             {canDispatchOrder ? (
               <Link
                 href={`/dispatch/${order.appointmentNo ?? order.key}`}
-                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               >
                 派单
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -302,7 +302,7 @@ export function OrderDetailScreen({
             {canSign ? (
               <Link
                 href={`/orders/${order.key}/sign-confirm`}
-                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               >
                 签单确认
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -321,7 +321,7 @@ export function OrderDetailScreen({
             {canRegisterApproval && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/approval`}
-                className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
               >
                 {approvalActionLabel}
               </Link>
@@ -329,7 +329,7 @@ export function OrderDetailScreen({
             {canDisburse && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/disbursement`}
-                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               >
                 登记放款
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -341,9 +341,9 @@ export function OrderDetailScreen({
       />
 
       {order.stage === "cancelled" ? (
-        <div className="mb-4 rounded-[9px] border border-border bg-secondary px-[14px] py-3">
-          <p className="text-[11.5px] font-semibold text-foreground">订单已取消</p>
-          <p className="mt-1 text-[10px] leading-[1.6] text-muted-foreground">
+        <div className="mb-4 rounded-[8px] border border-border bg-secondary px-[14px] py-3">
+          <p className="text-[13px] font-semibold text-foreground">订单已取消</p>
+          <p className="mt-1 text-[12px] leading-[1.6] text-muted-foreground">
             取消原因：{order.cancelReason || "未填写"} · 取消时间：{order.cancelledAt || "未记录"}
           </p>
         </div>
@@ -371,9 +371,9 @@ export function OrderDetailScreen({
                     <KV label={approvalPassed ? "审批通过日期" : "审批未通过日期"}>{order.approval.date}</KV>
                     <KV label="审批结果">
                       {approvalPassed ? (
-                        <span className="text-[#016630]">通过</span>
+                        <span className="text-pill-green-ink">通过</span>
                       ) : (
-                        <span className="text-[#990000]">未通过</span>
+                        <span className="text-primary-text">未通过</span>
                       )}
                     </KV>
                     <KV label="再次确认银行">{order.approval.bank || "—"}</KV>
@@ -382,7 +382,7 @@ export function OrderDetailScreen({
                         <>
                           {formatWan(approvedCommercial)} 万
                           {approvedHint ? (
-                            <span className="block text-[8.5px] font-normal text-muted-foreground">
+                            <span className="block text-[12px] font-normal text-muted-foreground">
                               {approvedHint}
                             </span>
                           ) : null}
@@ -397,7 +397,7 @@ export function OrderDetailScreen({
                       <KV label="放款商贷">
                         {formatWan(disbursedCommercial)} 万
                         {disbursedHint ? (
-                          <span className="block text-[8.5px] font-normal text-muted-foreground">
+                          <span className="block text-[12px] font-normal text-muted-foreground">
                             {disbursedHint}
                           </span>
                         ) : null}
@@ -409,7 +409,7 @@ export function OrderDetailScreen({
                   </dl>
                 </div>
               ) : (
-                <p className="rounded-[8px] border border-dashed border-border py-6 text-center text-[10px] text-muted-foreground">
+                <p className="rounded-[8px] border border-dashed border-border py-6 text-center text-[12px] text-muted-foreground">
                   尚未登记审批结果；签单确认后由跟单人登记。
                 </p>
               )}
@@ -459,15 +459,15 @@ export function OrderDetailScreen({
               <SectionTitle index={3} title="签单机构" hint={order.orderNo ? "派单结果 · 已签单" : "派单结果"} />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[9px] font-semibold text-primary-text">
+                  <span className="flex size-9 items-center justify-center rounded-[8px] bg-primary-soft text-[12px] font-semibold text-primary-text">
                     {order.bankShort || "—"}
                   </span>
                   <div>
-                    <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
+                    <p className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
                       {bankBranchLabel(order.bankShort, order.branch)}
                       {order.bankFull ? <Pill tone="green">已分配</Pill> : <Pill tone="grey">未分配</Pill>}
                     </p>
-                    <p className="mt-0.5 text-[9px] text-muted-foreground">
+                    <p className="mt-0.5 text-[12px] text-muted-foreground">
                       {order.bankFull || (order.stage === "cancelled" ? "尚未派单" : "机构信息待补充")}
                     </p>
                   </div>
@@ -476,7 +476,7 @@ export function OrderDetailScreen({
                   <button
                     type="button"
                     onClick={() => void openReassign()}
-                    className="inline-flex h-8 items-center rounded-[6px] border border-border-strong px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                    className="inline-flex h-8 items-center rounded-[6px] border border-border-strong px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                   >
                     申请改派
                   </button>
@@ -498,10 +498,10 @@ export function OrderDetailScreen({
                     .filter((item) => item.status === "pending")
                     .map((item) => (
                       <div key={item.id} className="rounded-[8px] border border-primary-border bg-primary-soft p-3">
-                        <p className="text-[10px] font-semibold text-primary-text">
+                        <p className="text-[12px] font-semibold text-primary-text">
                           待审批改派：{item.fromBranchName} → {item.toBranchName} · {item.toOfficerName}
                         </p>
-                        <p className="mt-1 text-[9px] leading-[1.5] text-muted-foreground">
+                        <p className="mt-1 text-[12px] leading-[1.5] text-muted-foreground">
                           申请人 {item.requestedByName}；原因：{item.reason}
                         </p>
                         {canReviewReassign ? (
@@ -523,7 +523,7 @@ export function OrderDetailScreen({
                         ) : null}
                       </div>
                     ))}
-                  <p className="text-[9.5px] leading-[1.55] text-muted-foreground">
+                  <p className="text-[12px] leading-[1.55] text-muted-foreground">
                     改派审批中：放款登记与再次申请改派暂不可用，审批通过后需按新机构重新签单确认。
                   </p>
                 </div>
@@ -534,7 +534,7 @@ export function OrderDetailScreen({
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={4} title="政策与成本" hint="销售利益分配口径" />
-              <div className="rounded-[8px] border border-divider-users bg-[#fbf9f7] px-3 py-2.5">
+              <div className="rounded-[8px] border border-divider-users bg-surface-raised px-3 py-2.5">
                 <SalesPolicyTags
                   detail={order.salesPolicyDetail}
                   fallback={order.salesPolicy}
@@ -562,7 +562,7 @@ export function OrderDetailScreen({
                   { label: "成本备注", value: order.costNote ?? "—", full: true },
                 ]}
               />
-              <p className="text-[9px] leading-[1.6] text-muted-foreground">
+              <p className="text-[12px] leading-[1.6] text-muted-foreground">
                 预计返佣为签单政策预估，放款登记后按商贷放款额重算结算；成本单笔计入财务订单「其他成本」，不参与返佣计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定，最终以回款与归档结果结算。
               </p>
             </div>
@@ -571,24 +571,24 @@ export function OrderDetailScreen({
           <OrderPanel>
             <div className="flex flex-col gap-4">
               <SectionTitle index={5} title="客户信息" hint="敏感字段已脱敏" />
-              <div className="grid gap-3 rounded-[8px] bg-[#fbf9f7] p-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid gap-3 rounded-[8px] bg-surface-raised p-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
-                  <p className="text-[9px] text-muted-foreground">主贷人</p>
-                  <p className="mt-0.5 text-[11px] font-semibold text-foreground">{order.clientName}</p>
+                  <p className="text-[12px] text-muted-foreground">主贷人</p>
+                  <p className="mt-0.5 text-[13px] font-semibold text-foreground">{order.clientName}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] text-muted-foreground">证件号码</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-foreground">{order.clientIdCard}</p>
+                  <p className="text-[12px] text-muted-foreground">证件号码</p>
+                  <p className="mt-0.5 font-mono text-[12px] text-foreground">{order.clientIdCard}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] text-muted-foreground">婚姻 / 工作</p>
-                  <p className="mt-0.5 text-[10px] text-foreground">
+                  <p className="text-[12px] text-muted-foreground">婚姻 / 工作</p>
+                  <p className="mt-0.5 text-[12px] text-foreground">
                     {order.clientMarriage} · {order.clientWork}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[9px] text-muted-foreground">手机号码</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-foreground">{order.clientPhone}</p>
+                  <p className="text-[12px] text-muted-foreground">手机号码</p>
+                  <p className="mt-0.5 font-mono text-[12px] text-foreground">{order.clientPhone}</p>
                 </div>
               </div>
             </div>
@@ -601,13 +601,13 @@ export function OrderDetailScreen({
             <div className="space-y-0">
               <KV label="业务确认">
                 {confirmStatus === "confirmed" ? (
-                  <span className="text-[#016630]">
+                  <span className="text-pill-green-ink">
                     {approvalRejected ? "已确认 · 审批未通过" : "已确认"}
                   </span>
                 ) : confirmStatus === "rejected" ? (
-                  <span className="text-[#990000]">已驳回 · 待修正</span>
+                  <span className="text-primary-text">已驳回 · 待修正</span>
                 ) : approvalPassed || approvalRejected ? (
-                  <span className="text-[#8a5300]">待确认 · {order.sales}</span>
+                  <span className="text-pill-amber-ink">待确认 · {order.sales}</span>
                 ) : (
                   "未开始"
                 )}
@@ -643,7 +643,7 @@ export function OrderDetailScreen({
             {canDisburse && canUpdate ? (
               <Link
                 href={`/orders/${order.key}/disbursement`}
-                className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-[6px] bg-primary text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                className="mt-3 inline-flex h-9 w-full items-center justify-center rounded-[6px] bg-primary text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
               >
                 登记放款
               </Link>
@@ -653,7 +653,7 @@ export function OrderDetailScreen({
                 完结订单
               </ActionButton>
             ) : null}
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">登记放款不依赖业务确认，业务确认仅阻塞归档、结算与绩效。</p>
+            <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">登记放款不依赖业务确认，业务确认仅阻塞归档、结算与绩效。</p>
           </RailCard>
           <OrderAttachmentsRail order={order} />
 
@@ -670,7 +670,7 @@ export function OrderDetailScreen({
                     : "已生成 · 待回款"}
               </KV>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">
+            <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">
               财务订单在签单确认后生成；回款与结算结果以财务模块为准。
             </p>
           </RailCard>
@@ -684,10 +684,10 @@ export function OrderDetailScreen({
                   ) : null}
                   <span aria-hidden="true" className="mt-1 size-1.5 shrink-0 rounded-full bg-primary-border" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[9.5px] font-medium text-foreground">{item.title}</p>
-                    <p className="text-[9px] leading-[1.45] text-muted-foreground">{item.description}</p>
+                    <p className="text-[12px] font-medium text-foreground">{item.title}</p>
+                    <p className="text-[12px] leading-[1.45] text-muted-foreground">{item.description}</p>
                   </div>
-                  <span className="shrink-0 text-[8.5px] text-text-faint">{item.at}</span>
+                  <span className="shrink-0 text-[12px] text-text-faint">{item.at}</span>
                 </li>
               ))}
             </ol>
@@ -713,9 +713,9 @@ export function OrderDetailScreen({
           </>
         }
       >
-        <div className="space-y-3 text-[11px]">
+        <div className="space-y-3 text-[13px]">
           <div className="space-y-1">
-            <p className="text-[9px] text-muted-foreground">新签单机构 *</p>
+            <p className="text-[12px] text-muted-foreground">新签单机构 *</p>
             <BranchCombobox
               id="reassign-branch"
               ariaLabel="新签单机构"
@@ -728,9 +728,9 @@ export function OrderDetailScreen({
             />
           </div>
           <div className="space-y-1">
-            <p className="text-[9px] text-muted-foreground">新信贷员 *</p>
+            <p className="text-[12px] text-muted-foreground">新信贷员 *</p>
             <select
-              className="h-9 w-full rounded-[7px] border border-border bg-card px-2 text-[10px]"
+              className="h-9 w-full rounded-[8px] border border-border bg-card px-2 text-[12px]"
               value={targetOfficer}
               onChange={(event) => setTargetOfficer(event.target.value)}
             >
@@ -745,9 +745,9 @@ export function OrderDetailScreen({
             </select>
           </div>
           <div className="space-y-1">
-            <p className="text-[9px] text-muted-foreground">改派原因 *</p>
+            <p className="text-[12px] text-muted-foreground">改派原因 *</p>
             <textarea
-              className="min-h-20 w-full rounded-[7px] border border-border bg-card px-2 py-2 text-[10px]"
+              className="min-h-20 w-full rounded-[8px] border border-border bg-card px-2 py-2 text-[12px]"
               value={reason}
               maxLength={200}
               onChange={(event) => setReason(event.target.value)}
@@ -758,7 +758,7 @@ export function OrderDetailScreen({
           <KV label="当前机构">{order.bankFull ?? "—"}</KV>
           <KV label="当前状态">{phaseLabel(order)}</KV>
         </div>
-        <div className="mt-3 flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10px] leading-[1.6] text-[#7a4b00]">
+        <div className="mt-3 flex items-start gap-2 rounded-[8px] bg-pill-amber px-3 py-2.5 text-[12px] leading-[1.6] text-pill-amber-ink">
           <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <span>
             已签单订单改派需跟单主管审批；改派后需重新确认签单信息与成本，已生成订单编号不变。审批通过后原放款条件与业务确认状态将被重置。
@@ -783,13 +783,13 @@ export function OrderDetailScreen({
           </>
         }
       >
-        <p className="text-[11px] leading-[1.7] text-muted-foreground">
+        <p className="text-[13px] leading-[1.7] text-muted-foreground">
           仅未签单确认的订单可取消；取消后订单进入终态，不能再派单、签单或登记审批。取消原因会展示在订单详情并写入事件与审计。
         </p>
         <div className="mt-3 space-y-1">
-          <p className="text-[9px] text-muted-foreground">取消原因 *（2-200 字）</p>
+          <p className="text-[12px] text-muted-foreground">取消原因 *（2-200 字）</p>
           <textarea
-            className="min-h-20 w-full rounded-[7px] border border-border bg-card px-2 py-2 text-[10px]"
+            className="min-h-20 w-full rounded-[8px] border border-border bg-card px-2 py-2 text-[12px]"
             value={cancelReason}
             maxLength={200}
             onChange={(event) => setCancelReason(event.target.value)}
@@ -815,7 +815,7 @@ export function OrderDetailScreen({
           </>
         }
       >
-        <p className="text-[11px] leading-[1.7] text-muted-foreground">
+        <p className="text-[13px] leading-[1.7] text-muted-foreground">
           仅已放款且业务确认通过的订单可完结。完结后订单进入终态，不能再修改审批、放款、业务确认或上传附件。
         </p>
       </OverlayPanel>
@@ -931,14 +931,14 @@ function BusinessConfirmCard({
   return (
     <section
       className={cn(
-        "rounded-[10px] border bg-card",
-        confirmed ? "border-[#b8e6c9] bg-[#f7fdf9]" : "border-primary-border bg-[#fffafa]",
+        "rounded-[12px] border bg-card",
+        confirmed ? "bg-pill-green" : "border-primary-border bg-danger-row",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-primary-border/60 px-[15px] py-3">
         <div>
-          <p className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
-            <span className={cn("flex size-4 items-center justify-center rounded-full text-[9px]", rejected ? "bg-[#fff1f1] text-[#990000]" : confirmed ? "bg-[#e7f8ec] text-[#016630]" : "bg-primary-soft text-primary-text")}>
+          <p className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
+            <span className={cn("flex size-4 items-center justify-center rounded-full text-[12px]", rejected ? "bg-primary-soft text-primary-text" : confirmed ? "bg-pill-green text-pill-green-ink" : "bg-primary-soft text-primary-text")}>
               {confirmed ? "✓" : "!"}
             </span>
             {confirmed
@@ -949,7 +949,7 @@ function BusinessConfirmCard({
                 ? "业务确认 · 已驳回"
                 : "业务确认 · 待报单人复核"}
           </p>
-          <p className="mt-1 text-[9.5px] text-muted-foreground">
+          <p className="mt-1 text-[12px] text-muted-foreground">
             {confirmed
               ? approvalRejected
                 ? "销售已确认审批未通过信息、成本金额与对接经纪人；归档、结算与绩效保持锁定。"
@@ -979,19 +979,19 @@ function BusinessConfirmCard({
         />
         <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>
-      <div className="mx-[15px] mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[7px] border border-border bg-card px-3 py-2">
+      <div className="mx-[15px] mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-3 py-2">
         <div>
-          <p className="text-[9px] text-muted-foreground">对接经纪人</p>
-          <p className="mt-0.5 text-[12px] font-semibold text-foreground">{order.agentId ? order.agentName || "—" : "待补充"}</p>
+          <p className="text-[12px] text-muted-foreground">对接经纪人</p>
+          <p className="mt-0.5 text-[13px] font-semibold text-foreground">{order.agentId ? order.agentName || "—" : "待补充"}</p>
         </div>
-        <p className="text-[8.5px] text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           {order.agentId ? order.contactPhone || "未维护电话" : "业务确认时由销售补充"}
         </p>
       </div>
       <div className="px-[15px] pb-3">
         <SalesPolicySummary detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
       </div>
-      <div className="mx-[15px] rounded-[7px] bg-[#fff7f7] px-3 py-2 text-[9.5px] leading-[1.55] text-[#7a4b00]">
+      <div className="mx-[15px] rounded-[8px] bg-pill-amber px-3 py-2 text-[12px] leading-[1.55] text-pill-amber-ink">
         {confirmed
           ? approvalRejected
             ? "审批未通过单确认后不解锁归档、结算与绩效；跟单人可重新登记审批，重新登记通过后须重新确认。"
@@ -1001,7 +1001,7 @@ function BusinessConfirmCard({
             : "业务确认未完成不阻塞放款，但会阻塞归档、结算与绩效；销售端仅展示银行简称、实际审批金额、放款条件、销售政策、成本与对接经纪人。"}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-[15px] py-2.5">
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-muted-foreground">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
           <span>销售可见：{bankName(order.bankShort)}</span>
           <span>实际商贷 {formatWan(approvedCommercial)} 万</span>
           <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
@@ -1012,14 +1012,14 @@ function BusinessConfirmCard({
           {canBusinessConfirm ? (
             <Link
               href={`/sales/orders/${order.key}`}
-              className="inline-flex h-[34px] items-center rounded-[6px] bg-primary px-3 text-[11px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-[34px] items-center rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               去业务确认
             </Link>
           ) : (
             <Link
               href={`/sales/orders/${order.key}`}
-              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[11px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
             >
               销售端预览
             </Link>
@@ -1032,10 +1032,10 @@ function BusinessConfirmCard({
 
 function ReviewCell({ label, value, hint, negative = false }: { label: string; value: string; hint: string; negative?: boolean }) {
   return (
-    <div className="rounded-[7px] border border-border bg-card px-3 py-2.5">
-      <p className="text-[9px] text-muted-foreground">{label}</p>
-      <p className={cn("mt-0.5 text-[16px] font-semibold", negative ? "text-[#990000]" : "text-foreground")}>{value}</p>
-      <p className={cn("mt-0.5 text-[8.5px]", negative ? "text-[#990000]" : "text-muted-foreground")}>{hint}</p>
+    <div className="rounded-[8px] border border-border bg-card px-3 py-2.5">
+      <p className="text-[12px] text-muted-foreground">{label}</p>
+      <p className={cn("mt-0.5 text-[16px] font-semibold", negative ? "text-primary-text" : "text-foreground")}>{value}</p>
+      <p className={cn("mt-0.5 text-[12px]", negative ? "text-primary-text" : "text-muted-foreground")}>{hint}</p>
     </div>
   );
 }

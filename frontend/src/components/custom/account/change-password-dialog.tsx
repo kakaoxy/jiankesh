@@ -137,7 +137,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
         footerVariant="bar"
         dirty={dirty}
         submitting={submitting}
-        widthClassName="w-[min(464px,calc(100vw-32px))] rounded-[14px]"
+        widthClassName="w-[min(464px,calc(100vw-32px))] rounded-[12px]"
         footer={(requestClose) => (
           <>
             <ActionButton variant="secondary" size="sm" onClick={() => requestClose()}>
@@ -179,7 +179,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
               onToggle={() => setShowNew((value) => !value)}
             />
             <div className="mt-2 flex items-center gap-2">
-              <span className="shrink-0 text-[10px] text-muted-foreground">强度</span>
+              <span className="shrink-0 text-[12px] text-muted-foreground">强度</span>
               <div className="flex flex-1 gap-1">
                 {Array.from({ length: 4 }, (_, index) => (
                   <span
@@ -191,7 +191,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
                   />
                 ))}
               </div>
-              <span className="w-7 shrink-0 text-right text-[10px] text-muted-foreground">
+              <span className="w-7 shrink-0 text-right text-[12px] text-muted-foreground">
                 {newPassword ? STRENGTH_LABELS[Math.max(0, strength - 1)] : "—"}
               </span>
             </div>
@@ -215,7 +215,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
               matched={matched}
             />
             {matched ? (
-              <p className="flex items-center gap-1 text-[11px] text-status-production-foreground">
+              <p className="flex items-center gap-1 text-[13px] text-status-production-foreground">
                 <Check aria-hidden="true" className="size-3" />
                 两次输入一致
               </p>
@@ -223,7 +223,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
           </div>
 
           <div className="rounded-[8px] border border-divider-users bg-background px-3 py-2.5">
-            <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-[11px] min-[640px]:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-[13px] min-[640px]:grid-cols-2">
               {ruleChecks.map((rule) => (
                 <li key={rule.label} className="flex items-start gap-1.5">
                   <span
@@ -246,7 +246,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
             </ul>
             <p
               className={cn(
-                "mt-2 text-[10.5px]",
+                "mt-2 text-[12px]",
                 allRulesPassed ? "text-status-production-foreground" : "text-muted-foreground",
               )}
             >
@@ -257,7 +257,7 @@ export function ChangePasswordDialog({ account }: { account: string }) {
           {error ? (
             <p
               role="alert"
-              className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[11px] leading-[1.6] text-primary-text"
+              className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[13px] leading-[1.6] text-primary-text"
             >
               {error}
             </p>
@@ -306,7 +306,7 @@ function SecretInput({
         aria-label={show ? "隐藏密码" : "显示密码"}
         aria-pressed={show}
         onClick={onToggle}
-        className="absolute top-1/2 right-1 flex size-[30px] -translate-y-1/2 items-center justify-center rounded-[5px] text-muted-foreground hover:bg-divider-users hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
+        className="absolute top-1/2 right-1 flex size-[30px] -translate-y-1/2 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-divider-users hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
       >
         {show ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
       </button>

@@ -1,8 +1,8 @@
 .oc {
   padding: 24rpx 28rpx 0;
-  border: 1rpx solid #e3e0dd;
+  border: 1rpx solid var(--line);
   border-radius: 28rpx;
-  background: #ffffff;
+  background: var(--card);
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
 
@@ -14,7 +14,7 @@
 }
 
 .oc-no {
-  color: #797067;
+  color: var(--text-3);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 26rpx;
   overflow: hidden;
@@ -30,7 +30,7 @@
 }
 
 .oc-name {
-  color: #423d38;
+  color: var(--text);
   font-size: 28rpx;
   font-weight: 600;
   overflow: hidden;
@@ -40,7 +40,7 @@
 
 .oc-store {
   margin-top: 6rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -54,12 +54,12 @@
 
 .oc-amount-label {
   display: block;
-  color: #a49b93;
+  color: var(--text-3);
   font-size: 24rpx;
 }
 
 .oc-amount {
-  color: #990000;
+  color: var(--brand-text);
   font-size: 40rpx;
   font-weight: 650;
   line-height: 1.1;
@@ -72,7 +72,7 @@
 
 .oc-sub {
   margin-top: 14rpx;
-  color: #5f5851;
+  color: var(--text-2);
   font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -86,11 +86,11 @@
   gap: 20rpx;
   margin: 20rpx -28rpx 0;
   padding: 18rpx 28rpx 22rpx;
-  border-top: 1rpx solid #f2eee9;
+  border-top: 1rpx solid var(--line-soft);
 }
 
 .oc-foot-left {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -99,7 +99,7 @@
 
 .oc-foot-action {
   flex: 0 0 auto;
-  color: #990000;
+  color: var(--brand-text);
   font-size: 26rpx;
   font-weight: 600;
 }

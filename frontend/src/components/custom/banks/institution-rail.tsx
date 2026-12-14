@@ -48,12 +48,12 @@ export function InstitutionRail({
   return (
     <aside
       aria-label="银行筛选"
-      className="flex flex-col overflow-hidden rounded-[10px] border border-border bg-card"
+      className="flex flex-col overflow-hidden rounded-[12px] border border-border bg-card"
     >
       <div className="flex items-center gap-2 border-b border-divider-users px-3.5 py-3">
-        <h2 className="text-[12px] font-bold">机构列表</h2>
-        <span className="text-[9px] text-text-faint">按银行归类</span>
-        <span className="ml-auto rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+        <h2 className="text-[13px] font-bold">机构列表</h2>
+        <span className="text-[12px] text-text-faint">按银行归类</span>
+        <span className="ml-auto rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
           {items.length}
         </span>
       </div>
@@ -76,7 +76,7 @@ export function InstitutionRail({
               <span
                 aria-hidden="true"
                 className={[
-                  "flex size-7 shrink-0 items-center justify-center rounded-[7px] border font-mono text-[10px] font-bold",
+                  "flex size-7 shrink-0 items-center justify-center rounded-[8px] border font-mono text-[12px] font-bold",
                   active
                     ? "border-primary-border bg-primary-soft-strong text-primary-text"
                     : "border-border bg-secondary text-muted-foreground",
@@ -86,19 +86,19 @@ export function InstitutionRail({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-[11.5px] font-semibold">{item.bank_name}</span>
-                  <span className="shrink-0 rounded-[3px] bg-secondary px-1 py-px text-[8.5px] text-muted-foreground">
+                  <span className="truncate text-[13px] font-semibold">{item.bank_name}</span>
+                  <span className="shrink-0 rounded-[4px] bg-secondary px-1 py-px text-[12px] text-muted-foreground">
                     {item.branch_name}
                   </span>
                 </span>
-                <span className="mt-0.5 block truncate text-[9px] tabular-nums text-muted-foreground">
+                <span className="mt-0.5 block truncate text-[12px] tabular-nums text-muted-foreground">
                   {rateText(item)}
                 </span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-1">
                 <span
                   className={[
-                    "text-[9.5px] tabular-nums",
+                    "text-[12px] tabular-nums",
                     item.officers_active === 0
                       ? "font-bold text-primary-text"
                       : "text-muted-foreground",
@@ -106,7 +106,7 @@ export function InstitutionRail({
                 >
                   {item.officers_active} 人
                 </span>
-                <span className="text-[8.5px] tabular-nums text-text-faint">
+                <span className="text-[12px] tabular-nums text-text-faint">
                   {formatMonthDay(item.updated_at)}
                 </span>
               </span>
@@ -114,25 +114,25 @@ export function InstitutionRail({
           );
         })}
         {items.length === 0 ? (
-          <p className="px-2 py-6 text-center text-[10.5px] text-muted-foreground">
+          <p className="px-2 py-6 text-center text-[12px] text-muted-foreground">
             暂无合作机构
           </p>
         ) : null}
       </div>
       <div className="border-t border-divider-users px-3.5 py-2.5">
-        <div className="flex items-center gap-1.5 text-[9px] text-text-faint">
+        <div className="flex items-center gap-1.5 text-[12px] text-text-faint">
           <Building2 aria-hidden="true" className="size-3" />
           <span>点击机构筛选右侧名册</span>
           <button
             type="button"
             onClick={() => onSelect(null)}
-            className="ml-auto text-[10.5px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
+            className="ml-auto text-[12px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-primary-focus"
           >
             全部
           </button>
         </div>
         {onCreateBank || onCreateBranch ? (
-          <div className="mt-1 flex items-center gap-3 text-[9.5px]">
+          <div className="mt-1 flex items-center gap-3 text-[12px]">
             {onCreateBranch ? (
               <button
                 type="button"

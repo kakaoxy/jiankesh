@@ -136,7 +136,7 @@ export function SignConfirmLoanPanel({
             />
           </div>
           {isCombo ? (
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">
               合计 {formatWan(loanValue)} 万，自动生成申请总额
             </p>
           ) : null}

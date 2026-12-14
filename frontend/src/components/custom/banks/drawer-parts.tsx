@@ -3,7 +3,7 @@ import { FileText, Landmark } from "lucide-react";
 /** 抽屉内的视觉小件：章节标题、状态切换、销售端预览。 */
 export function DrawerEyebrow({ text }: { text: string }) {
   return (
-    <p className="mb-1 text-[9px] font-semibold tracking-[0.16em] text-primary-text uppercase">
+    <p className="mb-1 text-[12px] font-semibold tracking-[0.16em] text-primary-text uppercase">
       {text}
     </p>
   );
@@ -20,11 +20,11 @@ export function SectionTitle({
 }) {
   return (
     <div className="mb-3 flex items-center gap-2 border-b border-divider-users pb-2">
-      <span className="flex size-[18px] items-center justify-center rounded-full bg-primary-soft text-[9px] font-bold text-primary-text">
+      <span className="flex size-[18px] items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary-text">
         {index}
       </span>
-      <h3 className="text-[12px] font-bold">{title}</h3>
-      {hint ? <span className="ml-auto text-[9.5px] text-text-faint">{hint}</span> : null}
+      <h3 className="text-[13px] font-bold">{title}</h3>
+      {hint ? <span className="ml-auto text-[12px] text-text-faint">{hint}</span> : null}
     </div>
   );
 }
@@ -53,7 +53,7 @@ export function StatusToggle<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(item.value)}
             className={[
-              "h-full flex-1 rounded-[4px] text-[11.5px] font-semibold transition-colors",
+              "h-full flex-1 rounded-[4px] text-[13px] font-semibold transition-colors",
               active
                 ? "bg-primary-soft-strong text-primary-text"
                 : "text-muted-foreground hover:bg-surface-raised",
@@ -79,9 +79,9 @@ export function SalesPreview({
   const Icon = isBranch ? Landmark : FileText;
   return (
     <div className="rounded-[8px] border border-divider-users bg-surface-raised px-3 py-2.5">
-      <p className="text-[9px] font-semibold tracking-[0.08em] text-text-faint">销售端可见</p>
-      <div className="mt-1.5 flex h-9 items-center gap-2 rounded-[6px] border border-input bg-card px-2.5 text-[11.5px]">
-        <span className="flex size-5 items-center justify-center rounded-[4px] bg-primary-soft-strong text-[9px] font-bold text-primary-text">
+      <p className="text-[12px] font-semibold tracking-[0.08em] text-text-faint">销售端可见</p>
+      <div className="mt-1.5 flex h-9 items-center gap-2 rounded-[6px] border border-input bg-card px-2.5 text-[13px]">
+        <span className="flex size-5 items-center justify-center rounded-[4px] bg-primary-soft-strong text-[12px] font-bold text-primary-text">
           {name ? name.slice(0, 1) : "—"}
         </span>
         <span className={name ? "truncate font-medium" : "truncate text-text-faint"}>
@@ -89,7 +89,7 @@ export function SalesPreview({
         </span>
         <Icon aria-hidden="true" className="ml-auto size-3.5 text-text-faint" />
       </div>
-      <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted-foreground">{caption}</p>
+      <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">{caption}</p>
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function SalesPreview({
 export function FormError({ children }: { children?: string }) {
   if (!children) return null;
   return (
-    <p role="alert" className="text-[11px] text-destructive">
+    <p role="alert" className="text-[13px] text-destructive">
       {children}
     </p>
   );

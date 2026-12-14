@@ -69,7 +69,7 @@ export function SignConfirmBasicPanel({
         <div className="flex flex-col gap-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-foreground">
+              <span className="text-[13px] font-medium text-foreground">
                 签单日期 <span className="text-destructive">*</span>
               </span>
               <Input
@@ -84,7 +84,7 @@ export function SignConfirmBasicPanel({
                 aria-invalid={Boolean(errors.date)}
               />
               {errors.date ? (
-                <span className="text-[10px] leading-[1.5] text-destructive">{errors.date}</span>
+                <span className="text-[12px] leading-[1.5] text-destructive">{errors.date}</span>
               ) : null}
             </label>
             <div>
@@ -172,7 +172,7 @@ export function SignConfirmBasicPanel({
             placeholder="填写本次签约的详细地址"
           />
           <div className="flex flex-col gap-1">
-            <label htmlFor="sign-order-no" className="text-[11px] font-medium text-foreground">
+            <label htmlFor="sign-order-no" className="text-[13px] font-medium text-foreground">
               订单编号
             </label>
             <div className="relative">
@@ -194,13 +194,13 @@ export function SignConfirmBasicPanel({
                 className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
               />
             </div>
-            <p className="text-[9px] text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">
               {form.signDate
                 ? "系统建议值 · 可直接修改，提交后锁定"
                 : "选择签单日期后自动带出建议值，也可直接输入"}
             </p>
             {errors.orderNo ? (
-              <p className="text-[11px] text-destructive">{errors.orderNo}</p>
+              <p className="text-[13px] text-destructive">{errors.orderNo}</p>
             ) : null}
           </div>
         </div>

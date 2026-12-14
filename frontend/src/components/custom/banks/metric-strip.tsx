@@ -9,7 +9,7 @@ export type MetricItem = {
 /** 四格 KPI：合作银行与信贷员名册共用，视觉对齐设计稿的单卡分栏。 */
 export function MetricStrip({ items }: { items: MetricItem[] }) {
   return (
-    <dl className="grid grid-cols-2 overflow-hidden rounded-[10px] border border-border bg-card sm:grid-cols-4">
+    <dl className="grid grid-cols-2 overflow-hidden rounded-[12px] border border-border bg-card sm:grid-cols-4">
       {items.map((item, index) => (
         <div
           key={item.label}
@@ -21,13 +21,13 @@ export function MetricStrip({ items }: { items: MetricItem[] }) {
             index < items.length - 1 ? "sm:border-r" : "sm:border-r-0",
           ].join(" ")}
         >
-          <dt className="text-[9.5px] font-medium text-muted-foreground">{item.label}</dt>
+          <dt className="text-[12px] font-medium text-muted-foreground">{item.label}</dt>
           <dd className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <span className="text-xl leading-none font-bold tracking-[-0.02em] tabular-nums">
               {item.value}
             </span>
             {item.hint ? (
-              <span className="text-[10.5px] text-muted-foreground">{item.hint}</span>
+              <span className="text-[12px] text-muted-foreground">{item.hint}</span>
             ) : null}
           </dd>
         </div>

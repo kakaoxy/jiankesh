@@ -13,7 +13,7 @@ export function MerchantServerError({ message }: { message: string | null }) {
   return (
     <p
       role="alert"
-      className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[11px] text-primary-text"
+      className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[13px] text-primary-text"
     >
       {message}
     </p>
@@ -37,7 +37,7 @@ export function MerchantFormFooter({
 }) {
   return (
     <div className="flex w-full items-center justify-between gap-3">
-      <p className="text-[9.5px] text-text-faint">
+      <p className="text-[12px] text-text-faint">
         带 <span className="text-primary-text">*</span> 为必填项
       </p>
       <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export function MerchantStatusSection<T extends string>({
           <StatusToggle value={value} onChange={onChange} options={options} />
           <FormError>{error}</FormError>
         </div>
-        <p className="pt-6 text-[10px] leading-relaxed text-muted-foreground">{description}</p>
+        <p className="pt-6 text-[12px] leading-relaxed text-muted-foreground">{description}</p>
       </div>
       {children}
     </section>
@@ -108,8 +108,8 @@ export function MerchantDeleteSection({
     <section className="rounded-[8px] border border-primary-border bg-primary-soft/40 p-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-primary-text">{title}</p>
-          <p className="mt-1 max-w-[380px] text-[9.5px] leading-relaxed text-muted-foreground">
+          <p className="text-[13px] font-bold text-primary-text">{title}</p>
+          <p className="mt-1 max-w-[380px] text-[12px] leading-relaxed text-muted-foreground">
             {description}
           </p>
         </div>

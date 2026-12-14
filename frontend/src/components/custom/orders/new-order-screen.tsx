@@ -500,7 +500,7 @@ export function NewOrderScreen({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-3.5">
           {submitError ? (
-            <p className="rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[10px] leading-[1.55] text-[#990000]">
+            <p className="rounded-[8px] border border-primary-border bg-danger-row px-3 py-2 text-[12px] leading-[1.55] text-primary-text">
               {submitError}
             </p>
           ) : null}
@@ -514,7 +514,7 @@ export function NewOrderScreen({
               </Field>
             </div>
             {lookupFailed ? (
-              <p className="rounded-[7px] border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-[10px] text-status-danger">
+              <p className="rounded-[8px] border border-status-danger/30 bg-status-danger/5 px-3 py-2 text-[12px] text-status-danger">
                 商户门店/经纪人数据加载失败，暂不能提交报单，请刷新后重试。
               </p>
             ) : null}
@@ -630,18 +630,18 @@ export function NewOrderScreen({
               />
             </div>
             {isCombo ? (
-              <p className="text-[10px] text-muted-foreground sm:col-span-2">
+              <p className="text-[12px] text-muted-foreground sm:col-span-2">
                 合计 {formatWan(mortgageTotal)} 万，自动生成贷款总额
               </p>
             ) : null}
-            <div className="flex items-center justify-between gap-2 rounded-[8px] bg-[#fbf9f7] px-3 py-2 text-[10px]">
+            <div className="flex items-center justify-between gap-2 rounded-[8px] bg-surface-raised px-3 py-2 text-[12px]">
               <span className="text-muted-foreground">首付测算</span>
               <span className="font-semibold text-foreground">
                 {formatWan(Math.max(0, Number(form.contractAmount) - mortgageTotal))} 万 ·{" "}
                 {Number(form.contractAmount) > 0 ? (((Number(form.contractAmount) - mortgageTotal) / Number(form.contractAmount)) * 100).toFixed(1) : "0.0"}%
               </span>
             </div>
-            <p className="flex items-start gap-1.5 text-[9px] text-muted-foreground">
+            <p className="flex items-start gap-1.5 text-[12px] text-muted-foreground">
               <Info aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
               首付 = 合同价 − 贷款金额，最终首付比例与可贷金额以银行审批为准。
             </p>
@@ -704,7 +704,7 @@ export function NewOrderScreen({
               onChange={changeCustomer}
             />
             <div className="border-t border-divider-users pt-3">
-              <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">报单资料</p>
+              <p className="mb-2 text-[12px] font-medium tracking-[0.06em] text-muted-foreground">报单资料</p>
               <OrderAttachmentSlots
                 groups={[{ slots: REPORT_SLOTS }]}
                 canUpload={canAttach}
@@ -726,8 +726,8 @@ export function NewOrderScreen({
             />
           </OrderSection>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
-            <p className="text-[10px] text-muted-foreground">提交后生成预约单，不生成正式订单编号；签单确认后才生成。</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">提交后生成预约单，不生成正式订单编号；签单确认后才生成。</p>
             <ActionButton onClick={submit} disabled={submitting || lookupFailed}>
               {submitting ? "提交中…" : "提交报单"}
             </ActionButton>

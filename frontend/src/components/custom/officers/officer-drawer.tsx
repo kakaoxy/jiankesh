@@ -212,7 +212,7 @@ export function OfficerDrawer({
       dirty={form.formState.isDirty}
       footer={(requestClose) => (
         <>
-          <p className="mr-auto max-w-[250px] text-[9.5px] leading-relaxed text-text-faint">
+          <p className="mr-auto max-w-[250px] text-[12px] leading-relaxed text-text-faint">
             同一机构内手机号不可重复；离职日用于历史订单追溯，不改动既有归属。
           </p>
           <ActionButton variant="secondary" onClick={requestClose} disabled={submitting}>
@@ -225,24 +225,24 @@ export function OfficerDrawer({
         </>
       )}
     >
-      <p className="mb-1 text-[9px] font-semibold tracking-[0.16em] text-primary-text uppercase">
+      <p className="mb-1 text-[12px] font-semibold tracking-[0.16em] text-primary-text uppercase">
         {editing ? "LOAN OFFICER · EDIT" : "LOAN OFFICER · NEW"}
       </p>
       <div className="mb-4 flex items-center gap-2.5 rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2">
-        <span className="flex size-[34px] items-center justify-center rounded-full bg-primary-soft-strong text-[11px] font-bold text-primary-text">
+        <span className="flex size-[34px] items-center justify-center rounded-full bg-primary-soft-strong text-[13px] font-bold text-primary-text">
           {form.watch("name").slice(0, 1) || <UserRound aria-hidden="true" className="size-4" />}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[11.5px] font-semibold">
+          <p className="truncate text-[13px] font-semibold">
             {form.watch("name") || "信贷员姓名"}
           </p>
-          <p className="truncate text-[9.5px] text-muted-foreground">
+          <p className="truncate text-[12px] text-muted-foreground">
             {selectedBranch
               ? `${selectedBranch.bank_name} · ${selectedBranch.branch_name}`
               : "请选择归属机构"}
           </p>
         </div>
-        <span className="ml-auto shrink-0 rounded-[3px] border border-divider-users bg-card px-1.5 py-px text-[9px] text-muted-foreground">
+        <span className="ml-auto shrink-0 rounded-[4px] border border-divider-users bg-card px-1.5 py-px text-[12px] text-muted-foreground">
           {status === "active" ? "在职" : "离职"}
         </span>
       </div>
@@ -262,12 +262,12 @@ export function OfficerDrawer({
           />
           <div className="grid grid-cols-2 gap-3">
             {lockBranch ? (
-              <div className="col-span-2 flex h-[38px] items-center gap-2 rounded-[6px] border border-border bg-surface-raised px-3 text-[11.5px]">
+              <div className="col-span-2 flex h-[38px] items-center gap-2 rounded-[6px] border border-border bg-surface-raised px-3 text-[13px]">
                 <span className="font-semibold">{selectedBranch?.bank_name}</span>
-                <span className="rounded-[3px] bg-secondary px-1 py-px text-[9px] text-muted-foreground">
+                <span className="rounded-[4px] bg-secondary px-1 py-px text-[12px] text-muted-foreground">
                   {selectedBranch?.branch_name}
                 </span>
-                <span className="ml-auto text-[9.5px] text-text-faint">机构详情内建档，已锁定</span>
+                <span className="ml-auto text-[12px] text-text-faint">机构详情内建档，已锁定</span>
               </div>
             ) : (
               <>
@@ -397,7 +397,7 @@ export function OfficerDrawer({
                 />
               </Field>
             ) : (
-              <div className="flex items-end pb-1 text-[9.5px] text-text-faint">
+              <div className="flex items-end pb-1 text-[12px] text-text-faint">
                 在职期间无需离职日
               </div>
             )}
@@ -424,20 +424,20 @@ export function OfficerDrawer({
             hint={`${teamActive} 在职 · ${teamLeft} 离职`}
           />
           {teamLoading ? (
-            <p className="py-2 text-[10px] text-muted-foreground">正在加载团队…</p>
+            <p className="py-2 text-[12px] text-muted-foreground">正在加载团队…</p>
           ) : teamError ? (
-            <p className="py-2 text-[10px] text-destructive">
+            <p className="py-2 text-[12px] text-destructive">
               该机构信贷员加载失败，暂不能判断是否重名。
             </p>
           ) : team.length === 0 ? (
-            <p className="py-2 text-[10px] text-muted-foreground">该机构暂无信贷员，保存后成为第一位。</p>
+            <p className="py-2 text-[12px] text-muted-foreground">该机构暂无信贷员，保存后成为第一位。</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {team.slice(0, 8).map((member) => (
                 <span
                   key={member.id}
                   className={[
-                    "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[9.5px]",
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[12px]",
                     member.status === "active"
                       ? "border-divider-users bg-card text-foreground"
                       : "border-transparent bg-secondary text-text-faint",
@@ -447,7 +447,7 @@ export function OfficerDrawer({
                   <span
                     aria-hidden="true"
                     className={[
-                      "flex size-4 items-center justify-center rounded-full text-[8px] font-bold",
+                      "flex size-4 items-center justify-center rounded-full text-[12px] font-bold",
                       member.status === "active"
                         ? "bg-primary-soft-strong text-primary-text"
                         : "bg-secondary text-muted-foreground",
@@ -460,11 +460,11 @@ export function OfficerDrawer({
                 </span>
               ))}
               {team.length > 8 ? (
-                <span className="px-1 py-1 text-[9.5px] text-text-faint">+{team.length - 8}</span>
+                <span className="px-1 py-1 text-[12px] text-text-faint">+{team.length - 8}</span>
               ) : null}
             </div>
           )}
-          <p className="mt-2 flex items-center gap-1 text-[9.5px] text-text-faint">
+          <p className="mt-2 flex items-center gap-1 text-[12px] text-text-faint">
             <Phone aria-hidden="true" className="size-3" />
             报单时只展示在职信贷员；离职人员在历史订单中保留原归属。
           </p>

@@ -63,13 +63,13 @@ export function TransferSlotTile({
           </span>
           <span className="min-w-0 flex-1">
             <span
-              className="block truncate text-[9.5px] leading-[1.35] font-semibold text-foreground"
+              className="block truncate text-[12px] leading-[1.35] font-semibold text-foreground"
               title={attachment.fileName}
             >
               {attachment.fileName}
             </span>
             <span
-              className="block truncate text-[8.5px] leading-[1.4] text-muted-foreground"
+              className="block truncate text-[12px] leading-[1.4] text-muted-foreground"
               title={[sizeLabel, uploadedLabel].filter(Boolean).join(" · ")}
             >
               {[sizeLabel, uploadedLabel].filter(Boolean).join(" · ")}
@@ -102,10 +102,10 @@ export function TransferSlotTile({
           <TileIcon aria-hidden="true" className="size-[13px]" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[9.5px] leading-[1.35] font-semibold text-foreground">
+          <span className="block truncate text-[12px] leading-[1.35] font-semibold text-foreground">
             {slot.label}
           </span>
-          <span className="block truncate text-[8.5px] leading-[1.4] text-muted-foreground">未上传</span>
+          <span className="block truncate text-[12px] leading-[1.4] text-muted-foreground">未上传</span>
         </span>
       </div>
     );
@@ -134,10 +134,10 @@ export function TransferSlotTile({
           <TileIcon aria-hidden="true" className="size-[13px]" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[9.5px] leading-[1.35] font-semibold text-foreground">
+          <span className="block truncate text-[12px] leading-[1.35] font-semibold text-foreground">
             {slot.label}
           </span>
-          <span className="block truncate text-[8.5px] leading-[1.4] text-muted-foreground">
+          <span className="block truncate text-[12px] leading-[1.4] text-muted-foreground">
             {busy ? "上传中…" : "点击上传"}
           </span>
         </span>

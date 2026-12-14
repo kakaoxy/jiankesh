@@ -67,13 +67,13 @@ export function TransferMaintenanceEntry({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-divider-soft pt-3">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-foreground">
+          <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-foreground">
             过户资料
-            <span className="text-[9.5px] font-medium text-muted-foreground">
+            <span className="text-[12px] font-medium text-muted-foreground">
               已维护 {maintainedCount}/3
             </span>
           </p>
-          <p className="mt-1 text-[9.5px] leading-[1.5] text-muted-foreground">
+          <p className="mt-1 text-[12px] leading-[1.5] text-muted-foreground">
             {DATE_LABELS.transfer} {dateText("transfer")} · {DATE_LABELS.certificate}{" "}
             {dateText("certificate")} · {DATE_LABELS.release} {dateText("release")}
           </p>

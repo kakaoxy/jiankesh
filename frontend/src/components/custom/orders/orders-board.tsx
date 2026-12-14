@@ -115,7 +115,7 @@ export function OrdersBoard({
               type="button"
               onClick={() => void refreshAll()}
               disabled={busy}
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-border-strong px-3 text-[12px] font-medium text-foreground hover:border-primary-border hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-border-strong px-3 text-[13px] font-medium text-foreground hover:border-primary-border hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy ? (
                 <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
@@ -126,7 +126,7 @@ export function OrdersBoard({
             </button>
             <Link
               href="/sales/new"
-              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               新建报单
             </Link>
@@ -135,7 +135,7 @@ export function OrdersBoard({
       />
 
       {statsState.status === "error" ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-[10px] border border-[#efd9a9] bg-[#fdf3df] px-[14px] py-[10px] text-[10.5px] text-[#8a5300]">
+        <div className="flex flex-wrap items-center gap-2 rounded-[12px] border bg-pill-amber px-[14px] py-[10px] text-[12px] text-pill-amber-ink">
           <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="min-w-0 flex-1">统计加载失败：{statsState.error ?? "请稍后重试。"}</span>
           <button
@@ -149,7 +149,7 @@ export function OrdersBoard({
       ) : null}
 
       {!noticeDismissed && pendingConfirm > 0 ? (
-        <div className="flex items-start gap-2.5 rounded-[10px] border border-[#f5d0d0] bg-primary-soft px-[14px] py-[10px] text-[10.5px] leading-[1.6] text-[#7f1d1d]">
+        <div className="flex items-start gap-2.5 rounded-[12px] border border-primary-border bg-primary-soft px-[14px] py-[10px] text-[12px] leading-[1.6] text-danger-deep">
           <AlertCircle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <p className="min-w-0 flex-1">
             <strong className="font-semibold">{pendingConfirm} 笔订单等待报单人复核</strong>
@@ -165,7 +165,7 @@ export function OrdersBoard({
           <button
             type="button"
             aria-label="关闭提示"
-            className="shrink-0 text-[#a46a6a] hover:text-primary-text"
+            className="shrink-0 text-muted-foreground hover:text-primary-text"
             onClick={() => setNoticeDismissed(true)}
           >
             ×
@@ -204,11 +204,11 @@ export function OrdersBoard({
         />
       </div>
 
-      <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-[14px]">
-          <h2 className="text-[13px] font-semibold text-foreground">
+          <h2 className="text-[14px] font-semibold text-foreground">
             订单名册{" "}
-            <span className="text-[10px] font-normal text-muted-foreground">
+            <span className="text-[12px] font-normal text-muted-foreground">
               {list.status === "loading" ? "加载中…" : `${list.total} 笔 · 按最近更新排序`}
             </span>
           </h2>
@@ -216,12 +216,12 @@ export function OrdersBoard({
             <button
               type="button"
               onClick={() => update({ needsConfirm: false, page: 1 })}
-              className="rounded-full border border-[#f5d0d0] bg-primary-soft px-2 py-0.5 text-[9px] font-semibold text-[#7f1d1d] hover:border-primary-border"
+              className="rounded-full border border-primary-border bg-primary-soft px-2 py-0.5 text-[12px] font-semibold text-danger-deep hover:border-primary-border"
             >
               仅看待确认 / 驳回 · 清除筛选
             </button>
           ) : (
-            <span className="text-[9.5px] text-muted-foreground">数据来自订单服务</span>
+            <span className="text-[12px] text-muted-foreground">数据来自订单服务</span>
           )}
         </div>
 
@@ -237,14 +237,14 @@ export function OrdersBoard({
                 aria-selected={active}
                 onClick={() => update({ tab: item.key, needsConfirm: false, page: 1 })}
                 className={cn(
-                  "relative flex h-[38px] shrink-0 items-center gap-1.5 px-3 text-[11px] whitespace-nowrap",
+                  "relative flex h-[38px] shrink-0 items-center gap-1.5 px-3 text-[13px] whitespace-nowrap",
                   active
                     ? "font-semibold text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:bg-primary"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {item.label}
-                <span className="rounded-full bg-[#f4f2f0] px-1.5 py-px text-[9px] text-muted-foreground">
+                <span className="rounded-full bg-surface-hover px-1.5 py-px text-[12px] text-muted-foreground">
                   {count ?? "—"}
                 </span>
               </button>
@@ -302,7 +302,7 @@ export function OrdersBoard({
             aria-pressed={state.assignedOnly}
             onClick={() => update({ assignedOnly: !state.assignedOnly, page: 1 })}
             className={cn(
-              "inline-flex h-[34px] items-center gap-1.5 rounded-[7px] border border-dashed px-2.5 text-[10px] whitespace-nowrap",
+              "inline-flex h-[34px] items-center gap-1.5 rounded-[8px] border border-dashed px-2.5 text-[12px] whitespace-nowrap",
               state.assignedOnly
                 ? "border-primary-border bg-primary-soft font-semibold text-primary-text"
                 : "border-border-strong text-muted-foreground hover:border-border-hover hover:text-foreground",
@@ -312,11 +312,11 @@ export function OrdersBoard({
             只看已分配
           </button>
           <div className="ml-auto flex items-center gap-2">
-            <span className="text-[9.5px] text-muted-foreground">全部在办订单</span>
+            <span className="text-[12px] text-muted-foreground">全部在办订单</span>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-7 items-center gap-1 rounded-[6px] px-1.5 text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
+              className="inline-flex h-7 items-center gap-1 rounded-[6px] px-1.5 text-[12px] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
             >
               <RotateCcw aria-hidden="true" className="size-3" />
               重置
@@ -341,7 +341,7 @@ export function OrdersBoard({
         />
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] text-text-faint">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-text-faint">
         <p className="flex items-center gap-1.5">
           <Info aria-hidden="true" className="size-3" />
           数据来自订单服务，变更实时同步；刷新可获取最新状态。
@@ -371,19 +371,19 @@ function StatBlock({
 }) {
   const content = (
     <>
-      <p className="text-[10.5px] font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1 text-[23px] leading-none font-semibold tracking-[-0.02em] text-foreground">
+      <p className="text-[12px] font-medium text-muted-foreground">{label}</p>
+      <p className="mt-1 text-[24px] leading-none font-semibold tracking-[-0.02em] text-foreground">
         {typeof value === "number" ? value.toLocaleString("zh-CN") : value}
-        {unit ? <span className="ml-1 text-[10px] font-normal text-muted-foreground">{unit}</span> : null}
+        {unit ? <span className="ml-1 text-[12px] font-normal text-muted-foreground">{unit}</span> : null}
       </p>
-      <p className="mt-auto pt-3 text-[9px] text-muted-foreground">{hint}</p>
+      <p className="mt-auto pt-3 text-[12px] text-muted-foreground">{hint}</p>
     </>
   );
   const classes = cn(
-    "flex min-h-[120px] flex-col rounded-[10px] border bg-card px-4 py-3.5 text-left",
-    hot ? "border-primary-border bg-[#fffafa]" : "border-border",
+    "flex min-h-[120px] flex-col rounded-[12px] border bg-card px-4 py-3.5 text-left",
+    hot ? "border-primary-border bg-danger-row" : "border-border",
     onClick &&
-      "transition-colors hover:border-primary-border hover:bg-[#fffaf8] focus-visible:outline-2 focus-visible:outline-primary-focus",
+      "transition-colors hover:border-primary-border hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary-focus",
   );
   if (onClick) {
     return (

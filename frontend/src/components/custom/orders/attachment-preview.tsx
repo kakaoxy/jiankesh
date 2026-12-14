@@ -149,14 +149,14 @@ function HoverContent({ item }: { item: OrderAttachment }) {
   const blob = useAttachmentBlob(attachmentPreviewUrl(item.downloadUrl));
   if (blob.status === "loading") {
     return (
-      <div className="flex h-36 items-center justify-center gap-2 text-[10px] text-muted-foreground">
+      <div className="flex h-36 items-center justify-center gap-2 text-[12px] text-muted-foreground">
         <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
         正在加载…
       </div>
     );
   }
   if (blob.status === "error" || !blob.url) {
-    return <p className="flex h-36 items-center justify-center text-[10px] text-muted-foreground">预览不可用，请下载查看。</p>;
+    return <p className="flex h-36 items-center justify-center text-[12px] text-muted-foreground">预览不可用，请下载查看。</p>;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- 悬浮预览使用接口 blob
@@ -226,7 +226,7 @@ function AttachmentName({
         onClick={() => onPreview(item)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex min-w-0 flex-1 items-start gap-1.5 text-left text-[10px] text-foreground hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus"
+        className="flex min-w-0 flex-1 items-start gap-1.5 text-left text-[12px] text-foreground hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus"
       >
         {image ? (
           <ImageIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
@@ -236,7 +236,7 @@ function AttachmentName({
         <span className="min-w-0 flex-1">
           <span className="block truncate" title={item.fileName}>{item.fileName}</span>
           {showCategory ? (
-            <span className="mt-0.5 block truncate text-[8.5px] text-muted-foreground">
+            <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
               {attachmentCategoryLabel(item.category)} · {formatAttachmentSize(item.sizeBytes)}
             </span>
           ) : null}
@@ -251,11 +251,11 @@ function AttachmentName({
               style={{ left: position.left, top: position.top }}
               onMouseEnter={clearHide}
               onMouseLeave={hide}
-              className="fixed z-[90] w-[300px] rounded-[10px] border border-border bg-card p-2 shadow-dialog"
+              className="fixed z-[90] w-[300px] rounded-[12px] border border-border bg-card p-2 shadow-dialog"
             >
               <HoverContent item={item} />
               <div className="mt-2 flex items-center justify-between gap-2 border-t border-divider-users pt-2">
-                <p className="min-w-0 truncate text-[9px] text-muted-foreground">
+                <p className="min-w-0 truncate text-[12px] text-muted-foreground">
                   {attachmentCategoryLabel(item.category)} · {formatAttachmentSize(item.sizeBytes)}
                 </p>
                 <div className="flex shrink-0 items-center gap-2">
@@ -265,14 +265,14 @@ function AttachmentName({
                       setOpen(false);
                       onPreview(item);
                     }}
-                    className="text-[9px] font-semibold text-primary-text hover:underline"
+                    className="text-[12px] font-semibold text-primary-text hover:underline"
                   >
                     查看大图
                   </button>
                   <a
                     href={item.downloadUrl}
                     download={item.fileName}
-                    className="text-[9px] font-semibold text-primary-text hover:underline"
+                    className="text-[12px] font-semibold text-primary-text hover:underline"
                   >
                     下载
                   </a>
@@ -302,14 +302,14 @@ export function AttachmentFileRow({
         <button
           type="button"
           onClick={() => onPreview(item)}
-          className="rounded-[5px] px-1.5 py-1 text-[9px] font-medium text-primary-text hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+          className="rounded-[6px] px-1.5 py-1 text-[12px] font-medium text-primary-text hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
         >
           预览
         </button>
         <a
           href={item.downloadUrl}
           download={item.fileName}
-          className="rounded-[5px] px-1.5 py-1 text-[9px] font-medium text-primary-text hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+          className="rounded-[6px] px-1.5 py-1 text-[12px] font-medium text-primary-text hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
         >
           下载
         </a>

@@ -23,7 +23,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-[5px] rounded-full px-2 py-[3px] text-[10px] font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-[5px] rounded-full px-2 py-[3px] text-[12px] font-semibold whitespace-nowrap",
         style.className,
         className,
       )}

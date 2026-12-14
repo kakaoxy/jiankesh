@@ -150,8 +150,8 @@ export function Sidebar({ permissions, userCount, roleCount }: {
       <div className="flex items-center gap-[10px] px-2 pt-1 pb-[18px]">
         <BrandMark size={34} />
         <span className="flex min-w-0 flex-col gap-[2px]">
-          <span className="text-[12.5px] font-bold whitespace-nowrap text-white">间客权证</span>
-          <span className="text-[8px] font-semibold tracking-[0.16em] text-white/42">EVREGHEN · OPS</span>
+          <span className="text-[13px] font-bold whitespace-nowrap text-white">间客权证</span>
+          <span className="text-[12px] font-semibold tracking-[0.16em] text-white/42">内部作业平台</span>
         </span>
       </div>
 
@@ -182,7 +182,7 @@ export function Sidebar({ permissions, userCount, roleCount }: {
                     <Icon aria-hidden="true" className="size-[15px]" strokeWidth={1.8} />
                     {item.label}
                     {showBadge && badgeCount !== null && badgeCount !== undefined ? (
-                      <span className="ml-auto rounded-full bg-white/22 px-[7px] py-[2px] text-[10px] font-semibold text-white">
+                      <span className="ml-auto rounded-full bg-white/22 px-[7px] py-[2px] text-[12px] font-semibold text-white">
                         {badgeCount}
                       </span>
                     ) : null}

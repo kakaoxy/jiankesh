@@ -44,9 +44,9 @@ function hintTone(order: Order): string {
     (order.stage === "approval" || order.stage === "disbursed") &&
     order.businessConfirm === "pending"
   ) {
-    return "text-[#8a5300]";
+    return "text-pill-amber-ink";
   }
-  if (order.approvalResult === "pending") return "text-[#8a5300]";
+  if (order.approvalResult === "pending") return "text-pill-amber-ink";
   return "text-muted-foreground";
 }
 
@@ -124,7 +124,7 @@ function SkeletonRows() {
       {Array.from({ length: 6 }, (_, index) => (
         <tr key={index} className="h-[58px] border-b border-divider-users last:border-b-0">
           <td colSpan={11} className="px-3">
-            <div className="h-8 w-full animate-pulse rounded-[4px] bg-[#f4f2f0]" />
+            <div className="h-8 w-full animate-pulse rounded-[4px] bg-surface-hover" />
           </td>
         </tr>
       ))}
@@ -187,7 +187,7 @@ export function OrdersTable({
             <col className="w-[8%]" />
           </colgroup>
           <thead>
-            <tr className="h-12 bg-primary/5 text-left text-[9px] font-semibold tracking-[0.08em] text-primary-text uppercase">
+            <tr className="h-12 bg-primary/5 text-left text-[12px] font-semibold tracking-[0.08em] text-primary-text uppercase">
               <th className="px-3 font-semibold">订单 / 签单门店</th>
               <th className="px-3 font-semibold">客户</th>
               <th className="px-3 font-semibold">物业地址</th>
@@ -207,12 +207,12 @@ export function OrdersTable({
               <tr>
                 <td colSpan={11}>
                   <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
-                    <p className="text-[12px] font-semibold text-foreground">订单加载失败</p>
-                    <p className="text-[10px] text-muted-foreground">{error ?? "请稍后重试。"}</p>
+                    <p className="text-[13px] font-semibold text-foreground">订单加载失败</p>
+                    <p className="text-[12px] text-muted-foreground">{error ?? "请稍后重试。"}</p>
                     <button
                       type="button"
                       onClick={onRetry}
-                      className="mt-1 inline-flex h-[28px] items-center gap-1 rounded-[6px] border border-border-strong px-3 text-[10px] font-semibold text-foreground hover:border-primary-border hover:text-primary-text"
+                      className="mt-1 inline-flex h-[28px] items-center gap-1 rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:border-primary-border hover:text-primary-text"
                     >
                       <RefreshCw aria-hidden="true" className="size-3" />
                       重试
@@ -228,88 +228,88 @@ export function OrdersTable({
                   return (
                     <tr
                       key={order.key}
-                      className="h-[58px] border-b border-divider-users transition-colors last:border-b-0 hover:bg-[#fffaf8]"
+                      className="h-[58px] border-b border-divider-users transition-colors last:border-b-0 hover:bg-surface-hover"
                     >
                       <td className="px-3 py-2">
                         <div className="flex min-w-0 items-center gap-1.5">
                           <Link
                             href={detailHref(order)}
                             className={cn(
-                              "block truncate text-[11px] font-semibold text-foreground hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus",
+                              "block truncate text-[13px] font-semibold text-foreground hover:text-primary-text focus-visible:outline-2 focus-visible:outline-primary-focus",
                               isAppointment && "text-muted-foreground",
                             )}
                           >
                             {listNumber(order)}
                           </Link>
                           {order.stage === "dispatch" ? (
-                            <span className="shrink-0 rounded-[3px] border border-dashed border-border-strong px-1 text-[8.5px] text-text-faint">
+                            <span className="shrink-0 rounded-[4px] border border-dashed border-border-strong px-1 text-[12px] text-text-faint">
                               未分配
                             </span>
                           ) : order.stage === "sign" ? (
-                            <span className="shrink-0 rounded-[3px] bg-primary-soft px-1 text-[8.5px] text-primary-text">
+                            <span className="shrink-0 rounded-[4px] bg-primary-soft px-1 text-[12px] text-primary-text">
                               已分配
                             </span>
                           ) : null}
                         </div>
-                        <p className="mt-0.5 truncate text-[9.5px] text-muted-foreground">{order.store}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{order.store}</p>
                       </td>
                       <td className="px-3 py-2">
-                        <p className="truncate text-[11px] font-medium text-foreground">{order.clientName}</p>
-                        <p className="mt-0.5 truncate text-[9.5px] text-muted-foreground">
+                        <p className="truncate text-[13px] font-medium text-foreground">{order.clientName}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
                           {order.loanCount ?? "—"} · {order.loanMethod?.replace("贷", "") ?? "—"}
                         </p>
                       </td>
                       <td className="px-3 py-2">
                         {order.propertyAddress ? (
                           <p
-                            className="truncate text-[10.5px] text-foreground"
+                            className="truncate text-[12px] text-foreground"
                             title={order.propertyAddress}
                           >
                             {order.propertyAddress}
                           </p>
                         ) : (
-                          <p className="text-[10.5px] text-muted-foreground">—</p>
+                          <p className="text-[12px] text-muted-foreground">—</p>
                         )}
                       </td>
                       <td className="px-3 py-2">
                         <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
-                        <p className={cn("mt-1 truncate text-[9px]", hintTone(order))}>{phaseHint(order)}</p>
+                        <p className={cn("mt-1 truncate text-[12px]", hintTone(order))}>{phaseHint(order)}</p>
                       </td>
                       <td className="px-3 py-2">
-                        <p className="truncate text-[10.5px] text-foreground">{order.sales?.trim() || "—"}</p>
+                        <p className="truncate text-[12px] text-foreground">{order.sales?.trim() || "—"}</p>
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
                         {order.appointmentDate ? (
-                          <p className="text-[10.5px] font-medium text-foreground">
+                          <p className="text-[12px] font-medium text-foreground">
                             {order.appointmentDate.slice(5)}
                             {order.appointmentTime ? ` ${order.appointmentTime}` : ""}
                           </p>
                         ) : (
-                          <p className="text-[10.5px] text-muted-foreground">未预约</p>
+                          <p className="text-[12px] text-muted-foreground">未预约</p>
                         )}
                       </td>
                       <td className="px-3 py-2">
-                        <p className="truncate text-[10.5px] font-semibold text-foreground">{bankMain(order)}</p>
-                        <p className="mt-0.5 truncate text-[9px] text-muted-foreground">{bankSub(order)}</p>
+                        <p className="truncate text-[12px] font-semibold text-foreground">{bankMain(order)}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-muted-foreground">{bankSub(order)}</p>
                       </td>
                       <td className="px-3 py-2 text-right">
-                        <p className="text-[11.5px] font-semibold text-foreground">
+                        <p className="text-[13px] font-semibold text-foreground">
                           {amountMain(order) === undefined
                             ? "—"
                             : `${formatWan(amountMain(order))} 万`}
                         </p>
-                        <p className="mt-0.5 text-[9px] text-muted-foreground">{amountHint(order)}</p>
+                        <p className="mt-0.5 text-[12px] text-muted-foreground">{amountHint(order)}</p>
                       </td>
                       <td className="px-3 py-2">
-                        <p className="truncate text-[10.5px] text-foreground">{order.owner || "—"}</p>
+                        <p className="truncate text-[12px] text-foreground">{order.owner || "—"}</p>
                       </td>
-                      <td className="px-3 py-2 text-[9.5px] whitespace-nowrap text-muted-foreground">{order.updatedAt}</td>
+                      <td className="px-3 py-2 text-[12px] whitespace-nowrap text-muted-foreground">{order.updatedAt}</td>
                       <td className="px-3 py-2 text-right">
                         {canUpdate && canPerform(order, "disburse") && !order.disbursement ? (
                           <button
                             type="button"
                             onClick={() => setDisburseTarget(order)}
-                            className="inline-flex h-[26px] items-center justify-center rounded-[6px] bg-primary px-2.5 text-[10px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                            className="inline-flex h-[26px] items-center justify-center rounded-[6px] bg-primary px-2.5 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
                           >
                             确认放款
                           </button>
@@ -317,7 +317,7 @@ export function OrdersTable({
                           <Link
                             href={action.href}
                             className={cn(
-                              "inline-flex h-[26px] items-center justify-center rounded-[6px] px-2.5 text-[10px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
+                              "inline-flex h-[26px] items-center justify-center rounded-[6px] px-2.5 text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
                               action.strong
                                 ? "bg-primary text-white hover:bg-primary-strong"
                                 : "border border-border-strong text-foreground hover:border-primary-border hover:bg-primary-soft hover:text-primary-text",
@@ -336,12 +336,12 @@ export function OrdersTable({
         {!loading && status === "ready" && orders.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
             <SearchX aria-hidden="true" className="size-6 text-text-faint" />
-            <p className="text-[12px] font-semibold text-foreground">没有符合条件的订单</p>
-            <p className="text-[10px] text-muted-foreground">调整 tab、银行、跟单人或搜索关键词后再试。</p>
+            <p className="text-[13px] font-semibold text-foreground">没有符合条件的订单</p>
+            <p className="text-[12px] text-muted-foreground">调整 tab、银行、跟单人或搜索关键词后再试。</p>
             <button
               type="button"
               onClick={onResetFilters}
-              className="mt-1 text-[10px] font-semibold text-primary-text underline underline-offset-2"
+              className="mt-1 text-[12px] font-semibold text-primary-text underline underline-offset-2"
             >
               清除筛选
             </button>
@@ -350,7 +350,7 @@ export function OrdersTable({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divider-users px-4 py-3">
-        <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
+        <p className="flex items-center gap-1 text-[12px] text-muted-foreground">
           {refreshing ? <Loader2 aria-hidden="true" className="size-3 animate-spin" /> : null}
           共 {total} 笔 · 第 {currentPage}/{totalPages} 页
         </p>
@@ -359,7 +359,7 @@ export function OrdersTable({
             type="button"
             disabled={currentPage <= 1}
             onClick={() => onPageChange(currentPage - 1)}
-            className="h-[26px] rounded-[6px] border border-border px-2 text-[10px] text-muted-foreground disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:text-foreground"
+            className="h-[26px] rounded-[6px] border border-border px-2 text-[12px] text-muted-foreground disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:text-foreground"
           >
             上一页
           </button>
@@ -370,7 +370,7 @@ export function OrdersTable({
               aria-current={item === currentPage ? "page" : undefined}
               onClick={() => onPageChange(item)}
               className={cn(
-                "size-[26px] rounded-[6px] text-[10px]",
+                "size-[26px] rounded-[6px] text-[12px]",
                 item === currentPage
                   ? "bg-primary-soft font-semibold text-primary-text"
                   : "border border-border text-muted-foreground hover:text-foreground",
@@ -383,7 +383,7 @@ export function OrdersTable({
             type="button"
             disabled={currentPage >= totalPages}
             onClick={() => onPageChange(currentPage + 1)}
-            className="h-[26px] rounded-[6px] border border-border px-2 text-[10px] text-muted-foreground disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:text-foreground"
+            className="h-[26px] rounded-[6px] border border-border px-2 text-[12px] text-muted-foreground disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:text-foreground"
           >
             下一页
           </button>

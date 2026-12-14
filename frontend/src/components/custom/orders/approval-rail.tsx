@@ -36,7 +36,7 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
               <KV label="申请商贷">
                 {formatWan(appliedCommercial)} 万
                 {appliedHint ? (
-                  <span className="block text-[8.5px] font-normal text-muted-foreground">
+                  <span className="block text-[12px] font-normal text-muted-foreground">
                     {appliedHint}
                   </span>
                 ) : null}
@@ -44,13 +44,13 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
               <KV label="签单日期">{order.signDate || "未登记"}</KV>
               <KV label="跟单人">{order.owner || "未分配"}</KV>
               <KV label="业务确认">
-                {order.businessConfirm === "confirmed" ? <span className="text-[#016630]">已确认</span> : order.businessConfirm === "rejected" ? <span className="text-[#990000]">已驳回</span> : <span className="text-[#8a5300]">待确认</span>}
+                {order.businessConfirm === "confirmed" ? <span className="text-pill-green-ink">已确认</span> : order.businessConfirm === "rejected" ? <span className="text-primary-text">已驳回</span> : <span className="text-pill-amber-ink">待确认</span>}
               </KV>
             </div>
           </RailCard>
 
           <RailCard title="提交后影响">
-            <ol className="space-y-2.5 text-[9.5px] leading-[1.5] text-muted-foreground">
+            <ol className="space-y-2.5 text-[12px] leading-[1.5] text-muted-foreground">
               <li className="flex gap-2">
                 <span className="mt-1 size-1 shrink-0 rounded-full bg-primary" />
                 按审批结果更新订单状态（通过 → 贷款合同审批通过；未通过 → 订单保留、金额记 0），销售端即时可见。
@@ -83,11 +83,11 @@ export function ApprovalRail({ order, defaultBank }: { order: Order; defaultBank
               <KV label="销售政策合计">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
               <KV label="预计返佣">{rebate === null ? "—" : `${formatMoney(rebate)} 元`}</KV>
             </div>
-            <p className="mt-2 text-[9px] leading-[1.5] text-muted-foreground">预计返佣为签单政策预估，放款后按商贷放款额重算结算；最终以回款与归档为准。</p>
+            <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">预计返佣为签单政策预估，放款后按商贷放款额重算结算；最终以回款与归档为准。</p>
           </RailCard>
 
           <RailCard title="登记口径">
-            <ul className="space-y-1.5 text-[9px] leading-[1.5] text-muted-foreground">
+            <ul className="space-y-1.5 text-[12px] leading-[1.5] text-muted-foreground">
               <li>· 再次确认银行以批复主体为准，不一定是原签单支行。</li>
               <li>· 审批未通过金额记 0，订单保留，成本不清空。</li>
               <li>· 重新登记会覆盖最近一次审批记录，并保留操作日志。</li>

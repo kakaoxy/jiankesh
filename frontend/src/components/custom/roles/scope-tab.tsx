@@ -45,7 +45,7 @@ export function ScopeTab({
               />
               <span className="min-w-0 flex-1">
                 <span className="block text-xs font-semibold text-foreground">{option.label}</span>
-                <span className="mt-[3px] block text-[10.5px] leading-[1.6] text-muted-foreground">
+                <span className="mt-[3px] block text-[12px] leading-[1.6] text-muted-foreground">
                   {option.description}
                 </span>
               </span>
@@ -58,7 +58,7 @@ export function ScopeTab({
       </div>
 
       <div className="mt-3 rounded-[8px] bg-background px-3 py-3">
-        <p className="m-0 text-[11px] leading-[1.6] text-muted-foreground">
+        <p className="m-0 text-[13px] leading-[1.6] text-muted-foreground">
           数据范围与功能权限取交集；用户多角色时取并集。
         </p>
       </div>

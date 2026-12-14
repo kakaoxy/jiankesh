@@ -57,7 +57,7 @@ export function AuditTable({
                 key={column.key}
                 scope="col"
                 className={cn(
-                  "text-[10.5px] font-semibold tracking-[0.02em] whitespace-nowrap text-muted-foreground",
+                  "text-[12px] font-semibold tracking-[0.02em] whitespace-nowrap text-muted-foreground",
                   index === 0 ? "pl-4" : index === COLUMNS.length - 1 ? "pr-4 text-right" : "px-3",
                 )}
               >
@@ -104,14 +104,14 @@ export function AuditTable({
                     item.result === "failure" ? "bg-danger-row" : "hover:bg-surface-raised",
                   )}
                 >
-                  <td className="pl-4 text-[11px] whitespace-nowrap text-muted-foreground">
+                  <td className="pl-4 text-[13px] whitespace-nowrap text-muted-foreground">
                     <span className="font-mono tabular-nums">{formatAuditTime(item.occurred_at)}</span>
                   </td>
                   <td className="px-3">
                     {item.actor ? (
                       <span className="flex items-center gap-2">
                         <UserAvatar name={item.actor.name} size={24} />
-                        <span className="truncate text-[11.5px] font-semibold text-foreground">
+                        <span className="truncate text-[13px] font-semibold text-foreground">
                           {item.actor.name}
                         </span>
                       </span>
@@ -119,20 +119,20 @@ export function AuditTable({
                       <span className="flex items-center gap-2">
                         <span
                           aria-hidden="true"
-                          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[9px] font-semibold text-muted-foreground"
+                          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-[12px] font-semibold text-muted-foreground"
                         >
                           系
                         </span>
-                        <span className="text-[11.5px] font-semibold text-muted-foreground">系统</span>
+                        <span className="text-[13px] font-semibold text-muted-foreground">系统</span>
                       </span>
                     )}
                   </td>
-                  <td className="px-3 text-[11px] text-muted-foreground">{item.module}</td>
+                  <td className="px-3 text-[13px] text-muted-foreground">{item.module}</td>
                   <td className="px-3">
-                    <span className="inline-flex items-center gap-0 text-[11.5px] font-semibold text-foreground">
+                    <span className="inline-flex items-center gap-0 text-[13px] font-semibold text-foreground">
                       <span className="truncate">{item.action}</span>
                       {item.sensitive ? (
-                        <span className="ml-[5px] shrink-0 rounded-[3px] border border-primary-border px-[3px] text-[8px] leading-[14px] text-primary-text">
+                        <span className="ml-[5px] shrink-0 rounded-[4px] border border-primary-border px-[3px] text-[12px] leading-[14px] text-primary-text">
                           敏感
                         </span>
                       ) : null}
@@ -140,19 +140,19 @@ export function AuditTable({
                   </td>
                   <td className="px-3">
                     <span
-                      className="block truncate text-[11px] text-foreground"
+                      className="block truncate text-[13px] text-foreground"
                       title={item.object_name ?? undefined}
                     >
                       {item.object_name ?? "—"}
                     </span>
                   </td>
-                  <td className="px-3 text-[10.5px] whitespace-nowrap text-text-faint">
+                  <td className="px-3 text-[12px] whitespace-nowrap text-text-faint">
                     <span className="font-mono tabular-nums">{item.ip ?? "—"}</span>
                   </td>
                   <td className="px-3">
                     <span
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-[7px] py-[2px] text-[9.5px] font-semibold",
+                        "inline-flex items-center gap-1 rounded-full px-[7px] py-[2px] text-[12px] font-semibold",
                         item.result === "success"
                           ? "bg-status-production text-status-production-foreground"
                           : "bg-danger-soft text-danger-deep",
@@ -172,7 +172,7 @@ export function AuditTable({
                     <button
                       type="button"
                       onClick={() => onView(item)}
-                      className="rounded-[4px] text-[10.5px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                      className="rounded-[4px] text-[12px] font-semibold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
                     >
                       查看
                     </button>

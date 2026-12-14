@@ -207,7 +207,7 @@ export function StoresClient({
       />
 
       {stats && stats.missing_stores.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[13px]">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
           <p className="text-foreground">
             {stats.missing_stores.map((item) => item.name).join("、")} 暂无启用经纪人，报单时无法选择。
@@ -225,19 +225,19 @@ export function StoresClient({
       {stats ? (
         <MetricStrip items={kpiItems} />
       ) : (
-        <p className="rounded-[8px] border border-border bg-card px-4 py-2 text-[10.5px] text-muted-foreground">
+        <p className="rounded-[8px] border border-border bg-card px-4 py-2 text-[12px] text-muted-foreground">
           统计暂时不可用，门店名册仍可正常查看。
         </p>
       )}
 
-      <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-2">
-          <h2 className="text-[12px] font-bold">门店名册</h2>
-          <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+          <h2 className="text-[13px] font-bold">门店名册</h2>
+          <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
             {total}
           </span>
-          <span className="text-[9.5px] text-text-faint">门店名称全局不唯一，按销售独立维护</span>
-          <span className="ml-auto text-[9px] tabular-nums text-text-faint">
+          <span className="text-[12px] text-text-faint">门店名称全局不唯一，按销售独立维护</span>
+          <span className="ml-auto text-[12px] tabular-nums text-text-faint">
             最近更新 {formatMonthDay(stats?.updated_at)}
           </span>
         </div>
@@ -298,7 +298,7 @@ export function StoresClient({
                   aria-pressed={active}
                   onClick={() => pushFilters({ status: value })}
                   className={[
-                    "rounded-[5px] px-2 py-1 text-[10px] font-semibold tabular-nums transition-colors",
+                    "rounded-[6px] px-2 py-1 text-[12px] font-semibold tabular-nums transition-colors",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-surface-raised",
@@ -315,7 +315,7 @@ export function StoresClient({
             aria-pressed={filters.missing_agents}
             onClick={() => pushFilters({ missing_agents: !filters.missing_agents })}
             className={[
-              "rounded-[5px] border px-2 py-1 text-[10px] font-semibold transition-colors",
+              "rounded-[6px] border px-2 py-1 text-[12px] font-semibold transition-colors",
               filters.missing_agents
                 ? "border-primary-border bg-primary-soft text-primary-text"
                 : "border-border text-muted-foreground hover:bg-surface-raised",
@@ -326,7 +326,7 @@ export function StoresClient({
 
           <span
             className={[
-              "ml-auto flex items-center gap-3 text-[9.5px] tabular-nums text-text-faint transition-opacity",
+              "ml-auto flex items-center gap-3 text-[12px] tabular-nums text-text-faint transition-opacity",
               pending ? "opacity-50" : "",
             ].join(" ")}
           >
@@ -339,7 +339,7 @@ export function StoresClient({
                   status: filters.status,
                   missing_agents: filters.missing_agents || undefined,
                 })}
-                className="rounded-[5px] border border-border px-2 py-1 font-semibold text-muted-foreground hover:bg-surface-raised hover:text-foreground"
+                className="rounded-[6px] border border-border px-2 py-1 font-semibold text-muted-foreground hover:bg-surface-raised hover:text-foreground"
               >
                 导出 CSV
               </a>
@@ -369,7 +369,7 @@ export function StoresClient({
             <DataPagination page={list.page} pageSize={list.page_size} total={list.total} />
           </>
         )}
-        <div className="border-t border-divider-users px-4 py-2 text-[9px] text-text-faint">
+        <div className="border-t border-divider-users px-4 py-2 text-[12px] text-text-faint">
           删除门店会级联删除该门店经纪人；历史报单中的名称快照保留
         </div>
       </section>

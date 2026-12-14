@@ -10,14 +10,14 @@
 }
 
 .ops-date {
-  color: #797067;
+  color: var(--text-3);
   font-size: 24rpx;
   letter-spacing: 0.4rpx;
 }
 
 .ops-hello {
   margin-top: 6rpx;
-  color: #423d38;
+  color: var(--text);
   font-size: 40rpx;
   font-weight: 650;
   line-height: 1.3;
@@ -37,9 +37,9 @@
 }
 
 .role-ops {
-  border: 1rpx solid #d1d5dc;
-  background: #f3f4f6;
-  color: #364153;
+  border: 1rpx solid var(--line-input);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .role-dot {
@@ -65,34 +65,34 @@
   flex-direction: column;
   gap: 4rpx;
   padding: 20rpx 16rpx;
-  border: 1rpx solid #e3e0dd;
+  border: 1rpx solid var(--line);
   border-radius: 24rpx;
-  background: #ffffff;
+  background: var(--card);
   text-align: left;
 }
 
 .stat-hover {
-  background: #fbf9f7;
+  background: var(--soft);
 }
 
 .stat-card-hot {
-  border-color: #f5b5b5;
-  background: #fffafa;
+  border-color: var(--brand-border);
+  background: var(--danger-row);
 }
 
 .stat-card-hot .stat-value {
-  color: #990000;
+  color: var(--brand-text);
 }
 
 .stat-value {
-  color: #423d38;
+  color: var(--text);
   font-size: 40rpx;
   font-weight: 650;
   line-height: 1.15;
 }
 
 .stat-label {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   white-space: nowrap;
 }
@@ -112,14 +112,14 @@
   flex-direction: column;
   gap: 12rpx;
   padding: 24rpx 28rpx;
-  border: 1rpx solid #e3e0dd;
+  border: 1rpx solid var(--line);
   border-radius: 28rpx;
-  background: #ffffff;
+  background: var(--card);
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
 
 .task-hover {
-  background: #fdfcfb;
+  background: var(--soft-2);
 }
 
 .task-top {
@@ -132,14 +132,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
-  color: #5f5851;
+  color: var(--text-2);
   font-size: 26rpx;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .task-clock {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
@@ -162,7 +162,7 @@
 }
 
 .task-name {
-  color: #423d38;
+  color: var(--text);
   font-size: 28rpx;
   font-weight: 650;
   line-height: 1.35;
@@ -172,7 +172,7 @@
 }
 
 .task-meta {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   line-height: 1.4;
   overflow: hidden;
@@ -188,7 +188,7 @@
 }
 
 .task-amount-label {
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
   line-height: 1.2;
 }
@@ -199,7 +199,7 @@
 }
 
 .task-amount-value {
-  color: #990000;
+  color: var(--brand-text);
   font-size: 40rpx;
   font-weight: 650;
   line-height: 1.15;
@@ -209,7 +209,7 @@
 
 .task-amount-unit {
   margin-left: 4rpx;
-  color: #990000;
+  color: var(--brand-text);
   font-size: 24rpx;
   font-weight: 600;
 }
@@ -220,8 +220,8 @@
   justify-content: space-between;
   gap: 20rpx;
   padding-top: 12rpx;
-  border-top: 1rpx solid #f2eee9;
-  color: #797067;
+  border-top: 1rpx solid var(--line-soft);
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
@@ -234,7 +234,7 @@
 
 .task-foot-action {
   flex: none;
-  color: #990000;
+  color: var(--brand-text);
   font-weight: 650;
 }
 
@@ -242,10 +242,10 @@
   display: flex;
   gap: 16rpx;
   padding: 20rpx 24rpx;
-  border: 1rpx solid #efeae4;
+  border: 1rpx solid var(--line-soft);
   border-radius: 20rpx;
-  background: #fbf9f7;
-  color: #5f5851;
+  background: var(--soft);
+  color: var(--text-2);
   font-size: 26rpx;
   line-height: 1.5;
 }
@@ -258,9 +258,9 @@
   width: 32rpx;
   height: 32rpx;
   margin-top: 2rpx;
-  border: 1rpx solid #990000;
+  border: 1rpx solid var(--brand-text);
   border-radius: 50%;
-  color: #990000;
+  color: var(--brand-text);
   font-size: 24rpx;
   font-weight: 650;
 }

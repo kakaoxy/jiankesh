@@ -17,7 +17,7 @@ export function AppHeader({ user }: { user: ShellUser }) {
         <span className="app-breadcrumb-sep text-white/24">/</span>
         <span className="font-semibold text-white">{breadcrumb.current}</span>
         {user.isAdmin ? (
-          <span className="ml-[6px] rounded-full border border-white/18 px-2 py-[2px] text-[9px] font-semibold tracking-[0.08em] text-white/55">
+          <span className="ml-[6px] rounded-full border border-white/18 px-2 py-[2px] text-[12px] font-semibold tracking-[0.08em] text-white/55">
             ADMIN
           </span>
         ) : null}
@@ -31,7 +31,7 @@ export function AppHeader({ user }: { user: ShellUser }) {
             placeholder="搜索订单、客户、用户"
             className="min-w-0 flex-1 border-0 bg-transparent p-0 text-xs text-white outline-none placeholder:text-white/55"
           />
-          <span className="app-search-kbd rounded-[4px] border border-white/18 px-[5px] py-[1px] text-[9px] text-white/45">⌘K</span>
+          <span className="app-search-kbd rounded-[4px] border border-white/18 px-[5px] py-[1px] text-[12px] text-white/45">⌘K</span>
         </div>
         <button
           type="button"
@@ -47,7 +47,7 @@ export function AppHeader({ user }: { user: ShellUser }) {
           align="right"
           direction="down"
           trigger={
-            <span className="flex size-[30px] items-center justify-center rounded-full bg-primary-warm text-[11px] font-bold text-foreground">
+            <span className="flex size-[30px] items-center justify-center rounded-full bg-primary-warm text-[13px] font-bold text-foreground">
               {user.name.slice(0, 1)}
             </span>
           }

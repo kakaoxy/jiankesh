@@ -34,7 +34,7 @@ export function AgentTable({
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-[11px] font-semibold text-primary-text hover:underline"
+            className="text-[13px] font-semibold text-primary-text hover:underline"
           >
             清除筛选
           </button>
@@ -64,7 +64,7 @@ export function AgentTable({
           <col className={compact ? "w-[23%]" : "w-[11%]"} />
         </colgroup>
         <thead>
-          <tr className="bg-primary-soft/40 text-left text-[9px] font-medium text-primary-text/80">
+          <tr className="bg-primary-soft/40 text-left text-[12px] font-medium text-primary-text/80">
             <th scope="col" className="px-3.5 py-2">经纪人</th>
             <th scope="col" className="px-2 py-2">手机号</th>
             {compact ? null : (
@@ -89,7 +89,7 @@ export function AgentTable({
                     <span
                       aria-hidden="true"
                       className={[
-                        "flex size-[22px] shrink-0 items-center justify-center rounded-full text-[9px] font-bold",
+                        "flex size-[22px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
                         active
                           ? "bg-primary-soft-strong text-primary-text"
                           : "bg-secondary text-text-faint",
@@ -97,11 +97,11 @@ export function AgentTable({
                     >
                       {agent.name.slice(0, 1)}
                     </span>
-                    <span className="truncate text-[12px] font-semibold">{agent.name}</span>
+                    <span className="truncate text-[13px] font-semibold">{agent.name}</span>
                   </div>
                 </td>
                 <td className="px-2 py-2.5">
-                  <span className="text-[10.5px] tabular-nums text-muted-foreground">
+                  <span className="text-[12px] tabular-nums text-muted-foreground">
                     {agent.phone ?? "—"}
                   </span>
                 </td>
@@ -110,17 +110,17 @@ export function AgentTable({
                     <td className="px-2 py-2.5">
                       <Link
                         href={`/merchant/stores/${agent.store_id}`}
-                        className="block truncate text-[11px] text-foreground hover:text-primary-text"
+                        className="block truncate text-[13px] text-foreground hover:text-primary-text"
                         title={agent.store_name}
                       >
                         {agent.store_name}
                       </Link>
                       {agent.store_status === "disabled" ? (
-                        <p className="text-[9px] text-primary-text">门店已停用</p>
+                        <p className="text-[12px] text-primary-text">门店已停用</p>
                       ) : null}
                     </td>
                     <td className="px-2 py-2.5">
-                      <p className="truncate text-[11px]">{agent.owner_name}</p>
+                      <p className="truncate text-[13px]">{agent.owner_name}</p>
                     </td>
                   </>
                 )}
@@ -128,15 +128,15 @@ export function AgentTable({
                   <StatusBadge status={agent.status} />
                 </td>
                 <td className="px-2 py-2.5">
-                  <p className="truncate text-[9.5px] text-muted-foreground" title={agent.remark ?? undefined}>
+                  <p className="truncate text-[12px] text-muted-foreground" title={agent.remark ?? undefined}>
                     {agent.remark ?? "—"}
                   </p>
                 </td>
-                <td className="px-2 py-2.5 text-[10px] tabular-nums text-muted-foreground">
+                <td className="px-2 py-2.5 text-[12px] tabular-nums text-muted-foreground">
                   {formatUpdatedAt(agent.updated_at)}
                 </td>
                 <td className="px-3.5 py-2.5">
-                  <div className="flex items-center justify-end gap-2.5 text-[10px] font-semibold">
+                  <div className="flex items-center justify-end gap-2.5 text-[12px] font-semibold">
                     {canUpdate ? (
                       <>
                         <button

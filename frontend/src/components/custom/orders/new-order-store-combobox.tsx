@@ -165,7 +165,7 @@ export function StoreCombobox({
         <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-[8px] border border-border bg-card shadow-raised">
           <ul ref={listRef} id={listId} role="listbox" aria-label="门店选项" className="max-h-64 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-[11px] text-text-faint">{emptyLabel}</li>
+              <li className="px-3 py-2 text-[13px] text-text-faint">{emptyLabel}</li>
             ) : (
               filtered.map((store, index) => {
                 const isSelected = store.id === value;
@@ -180,7 +180,7 @@ export function StoreCombobox({
                     onMouseEnter={() => setActiveIndex(index)}
                     onClick={() => choose(store)}
                     className={cn(
-                      "cursor-pointer px-3 py-2 text-[12px] transition-colors",
+                      "cursor-pointer px-3 py-2 text-[13px] transition-colors",
                       index === activeIndex ? "bg-secondary" : "bg-card",
                     )}
                   >
@@ -188,7 +188,7 @@ export function StoreCombobox({
                       <span className="min-w-0 flex-1 truncate font-medium text-foreground">{store.name}</span>
                       {isSelected ? <Check aria-hidden="true" className="size-3.5 shrink-0 text-primary" /> : null}
                     </span>
-                    <span className="mt-0.5 block truncate text-[10px] text-text-faint">
+                    <span className="mt-0.5 block truncate text-[12px] text-text-faint">
                       {[store.district, store.address, store.owner_name].filter(Boolean).join(" · ") || "暂无地址"}
                     </span>
                   </li>
@@ -196,7 +196,7 @@ export function StoreCombobox({
               })
             )}
           </ul>
-          <p className="border-t border-border px-3 py-1.5 text-[9.5px] text-text-faint">
+          <p className="border-t border-border px-3 py-1.5 text-[12px] text-text-faint">
             {query ? `匹配 ${filtered.length} 家门店` : `共 ${stores.length} 家门店，输入可快速筛选`}
           </p>
         </div>

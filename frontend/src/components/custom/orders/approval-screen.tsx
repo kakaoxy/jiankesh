@@ -253,14 +253,14 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
         badges={
           <>
             <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
-            <span className="font-mono text-[11px] text-muted-foreground">{order.orderNo}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{order.orderNo}</span>
           </>
         }
         description={`${order.clientName} · ${order.bankFull || order.bankShort || "银行未登记"} · 跟单 ${order.owner || "未分配"} · 签单 ${order.signDate ?? "未登记"} · ${phaseHint(order)}`}
         actions={
           <Link
             href={`/orders/${order.key}`}
-            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+            className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
           >
             查看订单详情
           </Link>
@@ -306,7 +306,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
               {canPerform(order, "disburse") ? (
                 <Link
                   href={`/orders/${order.key}/disbursement`}
-                  className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                  className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
                 >
                   去登记放款
                   <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -321,7 +321,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
           ) : null}
 
           {readonlyNotice ? (
-            <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.55] text-muted-foreground">
+            <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[12px] leading-[1.55] text-muted-foreground">
               {readonlyNotice}
             </div>
           ) : null}
@@ -417,7 +417,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                 </Field>
               </div>
               {!form.passed ? (
-                <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.55] text-muted-foreground">
+                <div className="rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[12px] leading-[1.55] text-muted-foreground">
                   审批未通过时实际审批金额按 0 登记，订单不取消；如需终止订单，请走独立取消流程并填写原因。
                 </div>
               ) : null}
@@ -469,7 +469,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                           aria-invalid={Boolean(errors.fundAmount)}
                         />
                       </Field>
-                      <p className="text-[10px] text-muted-foreground sm:col-span-2">
+                      <p className="text-[12px] text-muted-foreground sm:col-span-2">
                         合计 {formatWan(amountValue)} 万，审批总额自动生成
                         {errors.amount ? (
                           <span className="ml-2 font-medium text-destructive">{errors.amount}</span>
@@ -496,20 +496,20 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                               ? "实际审批公积金（万元）"
                               : "实际审批金额（万元）"
                         }
-                        className="h-12 rounded-r-none text-[20px] font-semibold"
+                        className="h-12 rounded-r-none text-[18px] font-semibold"
                         aria-invalid={Boolean(errors.amount)}
                       />
-                      <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[12px] font-medium text-muted-foreground">
+                      <span className="flex items-center rounded-r-[6px] border border-l-0 border-input bg-secondary px-4 text-[13px] font-medium text-muted-foreground">
                         万
                       </span>
                     </div>
                   )}
                   {!isCombo && errors.amount ? (
-                    <p className="mt-1 text-[11px] text-destructive">{errors.amount}</p>
+                    <p className="mt-1 text-[13px] text-destructive">{errors.amount}</p>
                   ) : null}
                   {!isCombo ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="text-[9px] text-muted-foreground">快捷：</span>
+                    <span className="text-[12px] text-muted-foreground">快捷：</span>
                     {quickAmounts.map((item) => (
                       <button
                         key={item}
@@ -517,7 +517,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                         disabled={!canRegister || !form.passed}
                         onClick={() => patch({ amount: String(item) })}
                         className={cn(
-                          "h-7 rounded-[5px] border px-2 text-[10px] font-medium disabled:opacity-40",
+                          "h-7 rounded-[6px] border px-2 text-[12px] font-medium disabled:opacity-40",
                           Number(form.amount) === item
                             ? "border-primary-border bg-primary-soft text-primary-text"
                             : "border-border bg-card text-muted-foreground hover:border-border-hover",
@@ -529,7 +529,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                   </div>
                   ) : null}
                 </div>
-                <div className="grid grid-cols-3 gap-2 rounded-[8px] bg-[#fbf9f7] p-3">
+                <div className="grid grid-cols-3 gap-2 rounded-[8px] bg-surface-raised p-3">
                   <Compare
                     label="申请商贷"
                     value={formatWan(appliedCommercial)}
@@ -550,7 +550,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                   />
                 </div>
               </div>
-              <p className="flex items-start gap-1.5 text-[9px] leading-[1.5] text-muted-foreground">
+              <p className="flex items-start gap-1.5 text-[12px] leading-[1.5] text-muted-foreground">
                 <Calculator aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
                 实际审批金额以银行批复为准；与申请金额的差额仅用于业务确认，不修改原申请金额。返佣为签单政策预估，放款登记后按商贷放款额重算结算。
               </p>
@@ -574,7 +574,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                       form.condition === item ? "border-primary bg-primary-soft/40" : "border-border bg-card hover:border-border-hover",
                     )}
                   >
-                    <span className="flex items-center gap-2 text-[11px] font-semibold text-foreground">
+                    <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
                       <span
                         className={cn(
                           "flex size-3.5 items-center justify-center rounded-full border",
@@ -585,7 +585,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                       </span>
                       {item}
                     </span>
-                    <span className="mt-1 block text-[9px] leading-[1.5] text-muted-foreground">
+                    <span className="mt-1 block text-[12px] leading-[1.5] text-muted-foreground">
                       {item === "收件收据放款"
                         ? "放款前需收到银行收件收据并核验收件编号；常见于先放款后补材料。"
                         : "放款前需取得新产证并完成抵押登记；放款周期通常更长。"}
@@ -613,8 +613,8 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
             </div>
           </OrderPanel>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[9px] border border-border bg-card px-4 py-3">
-            <p className="text-[10px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
+            <p className="text-[12px] text-muted-foreground">
               {!canRegister
                 ? "当前订单不处于可登记审批的阶段，结果只读。"
                 : form.passed
@@ -624,7 +624,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
             <div className="flex gap-2">
               <Link
                 href={`/orders/${order.key}`}
-                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                className="inline-flex h-9 items-center rounded-[6px] border border-border-strong px-3.5 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
               >
                 返回详情
               </Link>
@@ -668,11 +668,11 @@ function ChoiceCard({
     >
       <span className={cn("mt-0.5 shrink-0", checked ? "text-primary-text" : "text-muted-foreground")}>{icon}</span>
       <span className="min-w-0">
-        <span className="flex items-center gap-2 text-[11px] font-semibold text-foreground">
+        <span className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
           {title}
           {checked ? <span className="size-1.5 rounded-full bg-primary" /> : null}
         </span>
-        <span className="mt-0.5 block text-[9px] leading-[1.5] text-muted-foreground">{description}</span>
+        <span className="mt-0.5 block text-[12px] leading-[1.5] text-muted-foreground">{description}</span>
       </span>
     </button>
   );
@@ -681,19 +681,19 @@ function ChoiceCard({
 function Compare({ label, value, tone, hint }: { label: string; value: string; tone: "muted" | "strong" | "negative" | "positive"; hint?: string }) {
   return (
     <div>
-      <p className="text-[8.5px] text-muted-foreground">{label}</p>
+      <p className="text-[12px] text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-0.5 text-[13px] font-semibold",
-          tone === "negative" && "text-[#990000]",
-          tone === "positive" && "text-[#016630]",
+          "mt-0.5 text-[14px] font-semibold",
+          tone === "negative" && "text-primary-text",
+          tone === "positive" && "text-pill-green-ink",
           tone === "strong" && "text-foreground",
           tone === "muted" && "text-muted-foreground",
         )}
       >
         {value}
       </p>
-      {hint ? <p className="text-[8px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-[12px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

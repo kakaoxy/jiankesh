@@ -73,14 +73,14 @@ export function PermissionMatrix({
         </colgroup>
         <thead>
           <tr className="h-12 bg-surface-raised">
-            <th scope="col" className="px-5 text-[10.5px] font-semibold text-muted-foreground">
+            <th scope="col" className="px-5 text-[12px] font-semibold text-muted-foreground">
               功能模块
             </th>
             {ACTION_HEADERS.map((label) => (
               <th
                 key={label}
                 scope="col"
-                className="text-center text-[10.5px] font-semibold text-muted-foreground"
+                className="text-center text-[12px] font-semibold text-muted-foreground"
               >
                 {label}
               </th>
@@ -94,10 +94,10 @@ export function PermissionMatrix({
                 <th
                   scope="colgroup"
                   colSpan={6}
-                  className="px-5 text-left text-[10px] font-bold tracking-[0.08em] text-muted-foreground"
+                  className="px-5 text-left text-[12px] font-bold tracking-[0.08em] text-muted-foreground"
                 >
                   {group.name}
-                  <span className="ml-2 text-[9.5px] font-normal text-text-faint">
+                  <span className="ml-2 text-[12px] font-normal text-text-faint">
                     {group.resources.length} 项
                   </span>
                 </th>
@@ -144,7 +144,7 @@ function MatrixRow({
         <span className="inline-flex items-center gap-2">
           {resource.name}
           {!hasWritableAction ? (
-            <span className="text-[9.5px] text-text-faint">
+            <span className="text-[12px] text-text-faint">
               {hasApplicable ? "只读" : "无权限"}
             </span>
           ) : null}
@@ -165,7 +165,7 @@ function MatrixRow({
               title={permission.applicable ? undefined : "该功能不支持此操作"}
               onChange={(event) => onToggle(permission, event.target.checked)}
               className={cn(
-                "size-4 rounded-[3px] border-input accent-primary",
+                "size-4 rounded-[4px] border-input accent-primary",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
                 readOnly || disabled || !permission.applicable
                   ? "cursor-not-allowed"

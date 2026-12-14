@@ -17,7 +17,7 @@
   width: 72rpx;
   height: 72rpx;
   transform: translateY(-50%);
-  color: #a49b93;
+  color: var(--text-4);
   font-size: 28rpx;
 }
 
@@ -31,17 +31,17 @@
   gap: 20rpx;
   min-height: 104rpx;
   padding: 16rpx 8rpx;
-  border-bottom: 1rpx solid #f2eee9;
+  border-bottom: 1rpx solid var(--line-soft);
 }
 
 .picker-item-on .picker-name {
-  color: #990000;
+  color: var(--brand-text);
   font-weight: 650;
 }
 
 .picker-name {
   display: block;
-  color: #423d38;
+  color: var(--text);
   font-size: 30rpx;
   font-weight: 600;
 }
@@ -49,12 +49,12 @@
 .picker-sub {
   display: block;
   margin-top: 4rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
 .picker-check {
-  color: #990000;
+  color: var(--brand-text);
   font-size: 32rpx;
   font-weight: 700;
 }
@@ -62,15 +62,15 @@
 .picker-empty {
   padding: 64rpx 0;
   text-align: center;
-  color: #a49b93;
+  color: var(--text-3);
   font-size: 26rpx;
 }
 
 .picker-quick {
   margin-top: 20rpx;
   padding: 24rpx 0;
-  border-top: 1rpx solid #f2eee9;
-  color: #990000;
+  border-top: 1rpx solid var(--line-soft);
+  color: var(--brand-text);
   font-size: 28rpx;
   font-weight: 600;
 }

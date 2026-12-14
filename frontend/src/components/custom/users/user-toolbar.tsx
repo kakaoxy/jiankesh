@@ -72,7 +72,7 @@ export function UserToolbar({
   return (
     <FilterBar
       count={
-        <span className="text-[11px] text-text-faint">
+        <span className="text-[13px] text-text-faint">
           {total === null ? "共 — 条记录" : `共 ${total.toLocaleString("zh-CN")} 条记录`}
         </span>
       }

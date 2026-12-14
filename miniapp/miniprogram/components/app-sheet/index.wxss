@@ -1,6 +1,6 @@
 .sheet-sub {
   display: block;
   margin-top: 4rpx;
-  color: #797067;
+  color: var(--text-3);
   font-size: 26rpx;
 }

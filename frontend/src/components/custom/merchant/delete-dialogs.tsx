@@ -62,7 +62,7 @@ export function DeleteStoreDialog({ store, onClose, onDeleted }: DeleteStoreProp
       )}
     >
       <div className="space-y-3">
-        <div className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[11px] leading-relaxed text-primary-text">
+        <div className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[13px] leading-relaxed text-primary-text">
           <p className="font-semibold">{store.name}</p>
           <p className="mt-1">
             将同时删除该门店下 {store.agent_total} 名经纪人（含停用 {store.agent_disabled} 名）。
@@ -70,7 +70,7 @@ export function DeleteStoreDialog({ store, onClose, onDeleted }: DeleteStoreProp
           </p>
         </div>
         {error ? (
-          <p role="alert" className="text-[11px] text-destructive">
+          <p role="alert" className="text-[13px] text-destructive">
             {error}
           </p>
         ) : null}
@@ -87,7 +87,7 @@ export function DeleteStoreDialog({ store, onClose, onDeleted }: DeleteStoreProp
           />
         </Field>
         {typed.length > 0 && !matched ? (
-          <p className="text-[10px] text-muted-foreground">名称不一致，确认按钮仍不可用。</p>
+          <p className="text-[12px] text-muted-foreground">名称不一致，确认按钮仍不可用。</p>
         ) : null}
       </div>
     </OverlayPanel>
@@ -144,7 +144,7 @@ export function DeleteAgentDialog({ agent, onClose, onDeleted }: DeleteAgentProp
       )}
     >
       <div className="space-y-3">
-        <div className="rounded-[6px] border border-border bg-surface-raised px-3 py-2.5 text-[11px]">
+        <div className="rounded-[6px] border border-border bg-surface-raised px-3 py-2.5 text-[13px]">
           <p className="font-semibold">{agent.name}</p>
           <p className="mt-1 text-muted-foreground">
             所属门店：{agent.store_name} · 销售：{agent.owner_name}
@@ -152,7 +152,7 @@ export function DeleteAgentDialog({ agent, onClose, onDeleted }: DeleteAgentProp
           <p className="mt-1 text-muted-foreground">历史报单已保存姓名快照，删除不影响历史数据。</p>
         </div>
         {error ? (
-          <p role="alert" className="text-[11px] text-destructive">
+          <p role="alert" className="text-[13px] text-destructive">
             {error}
           </p>
         ) : null}

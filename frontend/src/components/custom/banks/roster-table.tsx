@@ -17,8 +17,8 @@ function RateCell({ value }: { value: string | null }) {
     <span
       className={
         value === null
-          ? "text-[13.5px] text-text-faint"
-          : "text-[13.5px] font-bold tabular-nums text-foreground"
+          ? "text-[14px] text-text-faint"
+          : "text-[14px] font-bold tabular-nums text-foreground"
       }
     >
       {formatRate(value)}
@@ -47,7 +47,7 @@ export function RosterTable({
           <button
             type="button"
             onClick={onClearFilters}
-            className="text-[11px] font-semibold text-primary-text hover:underline"
+            className="text-[13px] font-semibold text-primary-text hover:underline"
           >
             清除全部筛选
           </button>
@@ -77,7 +77,7 @@ export function RosterTable({
           <col className="w-[11.5%]" />
         </colgroup>
         <thead>
-          <tr className="bg-primary/[0.05] text-left text-[9px] font-medium text-primary-text">
+          <tr className="bg-primary/[0.05] text-left text-[12px] font-medium text-primary-text">
             <th scope="col" className="px-3.5 py-2.5">银行 · 机构</th>
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对公 ‰</th>
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对私 ‰</th>
@@ -101,22 +101,22 @@ export function RosterTable({
                   href={`/banks/${item.branch_id}`}
                   className="group inline-flex max-w-full items-center gap-1.5"
                 >
-                  <span className="truncate text-[11.5px] font-semibold group-hover:text-primary-text">
+                  <span className="truncate text-[13px] font-semibold group-hover:text-primary-text">
                     {item.bank_name}
                   </span>
-                  <span className="shrink-0 rounded-[3px] border border-divider-users bg-secondary px-1 py-px text-[8.5px] font-normal text-muted-foreground">
+                  <span className="shrink-0 rounded-[4px] border border-divider-users bg-secondary px-1 py-px text-[12px] font-normal text-muted-foreground">
                     {item.branch_name}
                   </span>
                   {item.rate_tier_count > 0 ? (
                     <span
                       title={`按按揭金额分 ${item.rate_tier_count} 档，表格显示各档最高返点`}
-                      className="shrink-0 rounded-[3px] border border-primary-border bg-primary-soft px-1 py-px text-[8.5px] font-normal text-primary-text"
+                      className="shrink-0 rounded-[4px] border border-primary-border bg-primary-soft px-1 py-px text-[12px] font-normal text-primary-text"
                     >
                       分 {item.rate_tier_count} 档
                     </span>
                   ) : null}
                 </Link>
-                <div className="mt-1 text-[8.5px] tabular-nums text-text-faint">
+                <div className="mt-1 text-[12px] tabular-nums text-text-faint">
                   {item.city} · {item.district} · 更新 {formatMonthDay(item.updated_at)}
                 </div>
               </td>
@@ -124,7 +124,7 @@ export function RosterTable({
               <td className="px-2 py-2.5 text-right"><RateCell value={item.pri_rate} /></td>
               <td className="px-2 py-2.5 text-right"><RateCell value={item.sub_rate} /></td>
               <td className="px-2 py-2.5">
-                <span className="text-[10px] tabular-nums text-status-production-foreground">
+                <span className="text-[12px] tabular-nums text-status-production-foreground">
                   {formatCompanyRates(
                     item.company_pub_rate,
                     item.company_pri_rate,
@@ -136,14 +136,14 @@ export function RosterTable({
                 <p
                   className={
                     item.stage_mode
-                      ? "text-[10px] leading-[1.45] font-semibold"
-                      : "text-[10px] text-text-faint"
+                      ? "text-[12px] leading-[1.45] font-semibold"
+                      : "text-[12px] text-text-faint"
                   }
                 >
                   {formatPolicyValue(item.stage_mode, item.stage_value)}
                 </p>
                 {item.stage_note ? (
-                  <p className="mt-0.5 line-clamp-1 text-[8.5px] text-text-faint">
+                  <p className="mt-0.5 line-clamp-1 text-[12px] text-text-faint">
                     {item.stage_note}
                   </p>
                 ) : null}
@@ -152,14 +152,14 @@ export function RosterTable({
                 <p
                   className={
                     item.special_mode
-                      ? "text-[10px] leading-[1.45] font-semibold"
-                      : "text-[10px] text-text-faint"
+                      ? "text-[12px] leading-[1.45] font-semibold"
+                      : "text-[12px] text-text-faint"
                   }
                 >
                   {formatPolicyValue(item.special_mode, item.special_value)}
                 </p>
                 {item.special_note ? (
-                  <p className="mt-0.5 line-clamp-1 text-[8.5px] text-text-faint">
+                  <p className="mt-0.5 line-clamp-1 text-[12px] text-text-faint">
                     {item.special_note}
                   </p>
                 ) : null}
@@ -169,23 +169,23 @@ export function RosterTable({
                   className={[
                     "tabular-nums",
                     item.officers_active === 0
-                      ? "text-[10px] font-bold text-primary-text"
-                      : "text-[10px] text-muted-foreground",
+                      ? "text-[12px] font-bold text-primary-text"
+                      : "text-[12px] text-muted-foreground",
                   ].join(" ")}
                 >
                   {item.officers_active}
                 </span>
                 {item.officers_left > 0 ? (
-                  <span className="mt-0.5 block text-[8px] text-text-faint">
+                  <span className="mt-0.5 block text-[12px] text-text-faint">
                     离职 {item.officers_left}
                   </span>
                 ) : null}
               </td>
-              <td className="px-2 py-2.5 text-[9px] tabular-nums text-muted-foreground">
+              <td className="px-2 py-2.5 text-[12px] tabular-nums text-muted-foreground">
                 {formatDay(item.effective_from)}
               </td>
               <td className="px-2 py-2.5 text-right">
-                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10.5px]">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px]">
                   {canUpdatePolicy ? (
                     <button
                       type="button"

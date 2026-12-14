@@ -188,7 +188,7 @@ export function PoliciesClient({
       <div>
         <Link
           href="/banks"
-          className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="size-3" />
           返回合作银行
@@ -222,14 +222,14 @@ export function PoliciesClient({
             onRetry={() => router.refresh()}
           />
         ) : (
-        <div className="rounded-[10px] border border-border bg-card p-10 text-center">
+        <div className="rounded-[12px] border border-border bg-card p-10 text-center">
           <p className="text-[14px] font-bold">还没有合作机构</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             先在合作银行名册建档，再回来查看政策版本。
           </p>
           <Link
             href="/banks"
-            className="mt-3 inline-block text-[11.5px] font-semibold text-primary-text hover:underline"
+            className="mt-3 inline-block text-[13px] font-semibold text-primary-text hover:underline"
           >
             去合作银行 →
           </Link>
@@ -237,9 +237,9 @@ export function PoliciesClient({
         )
       ) : (
         <>
-          <div className="flex flex-wrap items-end gap-3 rounded-[10px] border border-border bg-card px-4 py-3">
+          <div className="flex flex-wrap items-end gap-3 rounded-[12px] border border-border bg-card px-4 py-3">
             <div className="flex flex-col gap-1">
-              <span className="text-[9px] font-semibold text-muted-foreground">银行 · 机构</span>
+              <span className="text-[12px] font-semibold text-muted-foreground">银行 · 机构</span>
               <BranchCombobox
                 id="policy-branch"
                 ariaLabel="选择合作机构"
@@ -254,7 +254,7 @@ export function PoliciesClient({
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="text-[9px] font-semibold text-muted-foreground">订单签单确认日</span>
+              <span className="text-[12px] font-semibold text-muted-foreground">订单签单确认日</span>
               <input
                 type="date"
                 aria-label="订单签单确认日"
@@ -265,10 +265,10 @@ export function PoliciesClient({
             </label>
 
             <div className="min-w-[170px] border-l border-divider-users pl-3">
-              <p className="text-[9px] text-muted-foreground">该日期适用</p>
+              <p className="text-[12px] text-muted-foreground">该日期适用</p>
               <p
                 className={[
-                  "mt-1 text-[13px] font-bold tabular-nums",
+                  "mt-1 text-[14px] font-bold tabular-nums",
                   headline.tone === "current"
                     ? "text-status-production-foreground"
                     : headline.tone === "history"
@@ -278,41 +278,41 @@ export function PoliciesClient({
               >
                 {headline.text}
               </p>
-              <p className="mt-0.5 text-[9px] tabular-nums text-text-faint">{headline.sub}</p>
+              <p className="mt-0.5 text-[12px] tabular-nums text-text-faint">{headline.sub}</p>
             </div>
 
             {canUpdatePolicy ? (
               <button
                 type="button"
                 onClick={() => setPolicyOpen(true)}
-                className="ml-auto pb-1 text-[10.5px] font-semibold text-primary-text hover:underline"
+                className="ml-auto pb-1 text-[12px] font-semibold text-primary-text hover:underline"
               >
                 更新政策 →
               </button>
             ) : null}
           </div>
 
-          <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+          <section className="overflow-hidden rounded-[12px] border border-border bg-card">
             <div className="flex flex-wrap items-center gap-2 border-b border-divider-users px-4 py-3">
-              <h2 className="text-[12px] font-bold">版本平铺</h2>
-              <span className="text-[9.5px] text-text-faint">
+              <h2 className="text-[13px] font-bold">版本平铺</h2>
+              <span className="text-[12px] text-text-faint">
                 {selected ? `${selected.bank_name} · ${selected.branch_name}` : "—"}
               </span>
-              <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+              <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
                 共 {versions?.length ?? 0} 版
               </span>
-              <div className="ml-auto flex flex-wrap items-center gap-3 text-[9px] text-muted-foreground">
+              <div className="ml-auto flex flex-wrap items-center gap-3 text-[12px] text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <span className="size-2 rounded-[2px] bg-status-production" aria-hidden="true" />
+                  <span className="size-2 rounded-[4px] bg-status-production" aria-hidden="true" />
                   生效中
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="size-2 rounded-[2px] bg-secondary" aria-hidden="true" />
+                  <span className="size-2 rounded-[4px] bg-secondary" aria-hidden="true" />
                   已停止留档
                 </span>
                 <span className="flex items-center gap-1">
                   <span
-                    className="size-2 rounded-[2px] border border-primary-border bg-primary-soft"
+                    className="size-2 rounded-[4px] border border-primary-border bg-primary-soft"
                     aria-hidden="true"
                   />
                   该日适用
@@ -325,7 +325,7 @@ export function PoliciesClient({
                 role="alert"
                 className="mb-3 flex items-center justify-between gap-3 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2"
               >
-                <p className="text-[10.5px] text-primary-text">
+                <p className="text-[12px] text-primary-text">
                   该签单日适用政策解析失败，当前不显示“该日适用”高亮。
                 </p>
                 <ActionButton variant="secondary" onClick={retry}>
@@ -347,7 +347,7 @@ export function PoliciesClient({
               />
             )}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-divider-users px-4 py-2.5 text-[9.5px] text-text-faint">
+            <div className="flex flex-wrap items-center gap-2 border-t border-divider-users px-4 py-2.5 text-[12px] text-text-faint">
               <span>
                 版本发布后不可修改：口径写错也只能再发一版纠正，旧版保留原样。订单结算按签单确认日落到的那一版，不随之后更新变动。
               </span>
@@ -355,7 +355,7 @@ export function PoliciesClient({
                 <button
                   type="button"
                   onClick={() => setPolicyOpen(true)}
-                  className="ml-auto text-[10.5px] font-semibold text-primary-text hover:underline"
+                  className="ml-auto text-[12px] font-semibold text-primary-text hover:underline"
                 >
                   去更新现行政策 →
                 </button>
@@ -364,15 +364,15 @@ export function PoliciesClient({
           </section>
 
           <div className="grid gap-3 lg:grid-cols-2">
-            <section className="rounded-[10px] border border-border bg-card px-4 py-3">
-              <h2 className="text-[11.5px] font-bold">「更新政策」怎么发生</h2>
-              <p className="mt-1 text-[9.5px] text-text-faint">
+            <section className="rounded-[12px] border border-border bg-card px-4 py-3">
+              <h2 className="text-[13px] font-bold">「更新政策」怎么发生</h2>
+              <p className="mt-1 text-[12px] text-text-faint">
                 每次更新只新增一版，旧版自动停止，不覆盖历史。
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2">
-                <div className="rounded-[7px] border border-border bg-surface-raised px-2.5 py-2">
-                  <p className="text-[8.5px] font-semibold text-text-faint">A · 现行</p>
-                  <p className="mt-1 text-[10.5px] font-bold">
+                <div className="rounded-[8px] border border-border bg-surface-raised px-2.5 py-2">
+                  <p className="text-[12px] font-semibold text-text-faint">A · 现行</p>
+                  <p className="mt-1 text-[12px] font-bold">
                     {current
                       ? current.rate_tiers && current.rate_tiers.length > 0
                         ? `V${current.version_no} · 分 ${current.rate_tiers.length} 档 · 对公最高 ${formatRate(topRate(current.rate_tiers, "pub_rate"))}`
@@ -381,34 +381,34 @@ export function PoliciesClient({
                         ? `V${pending.version_no} · 待生效 ${pending.effective_from}`
                         : "—"}
                   </p>
-                  <p className="mt-0.5 text-[8.5px] text-text-faint">名册与报单正在使用</p>
+                  <p className="mt-0.5 text-[12px] text-text-faint">名册与报单正在使用</p>
                 </div>
-                <div className="rounded-[7px] border border-border bg-surface-raised px-2.5 py-2">
-                  <p className="text-[8.5px] font-semibold text-text-faint">B · 更新</p>
-                  <p className="mt-1 text-[10.5px] font-bold">填返点或分档规则</p>
-                  <p className="mt-0.5 text-[8.5px] text-text-faint">写清生效日与变更说明</p>
+                <div className="rounded-[8px] border border-border bg-surface-raised px-2.5 py-2">
+                  <p className="text-[12px] font-semibold text-text-faint">B · 更新</p>
+                  <p className="mt-1 text-[12px] font-bold">填返点或分档规则</p>
+                  <p className="mt-0.5 text-[12px] text-text-faint">写清生效日与变更说明</p>
                 </div>
-                <div className="rounded-[7px] border border-status-production-foreground/25 bg-status-production px-2.5 py-2">
-                  <p className="text-[8.5px] font-semibold text-status-production-foreground">
+                <div className="rounded-[8px] border border-status-production-foreground/25 bg-status-production px-2.5 py-2">
+                  <p className="text-[12px] font-semibold text-status-production-foreground">
                     C · 结果
                   </p>
-                  <p className="mt-1 text-[10.5px] font-bold text-status-production-foreground">
+                  <p className="mt-1 text-[12px] font-bold text-status-production-foreground">
                     {current
                       ? `V${current.version_no + 1} 生效 · V${current.version_no} 停止`
                       : pending
                         ? `V${pending.version_no} 待生效`
                         : "发布首版"}
                   </p>
-                  <p className="mt-0.5 text-[8.5px] text-status-production-foreground/80">
+                  <p className="mt-0.5 text-[12px] text-status-production-foreground/80">
                     旧版留档只读
                   </p>
                 </div>
               </div>
             </section>
 
-            <section className="rounded-[10px] border border-border bg-card px-4 py-3">
-              <h2 className="text-[11.5px] font-bold">结算与对账</h2>
-              <ul className="mt-2 space-y-1.5 text-[9.5px] leading-relaxed text-muted-foreground">
+            <section className="rounded-[12px] border border-border bg-card px-4 py-3">
+              <h2 className="text-[13px] font-bold">结算与对账</h2>
+              <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-muted-foreground">
                 <li>· 签单确认日落在哪一版，结算就按哪一版，不随之后更新变动。</li>
                 <li>· 分档版本再按签单确认的按揭金额落档，边界金额归较高档。</li>
                 <li>· 已生成结算单不因政策更新改算；差异走调整单留痕。</li>
@@ -427,7 +427,7 @@ export function PoliciesClient({
         onSaved={handlePolicySaved}
       />
 
-      <p className="flex items-center gap-1 text-[9px] text-text-faint">
+      <p className="flex items-center gap-1 text-[12px] text-text-faint">
         <ArrowUpRight aria-hidden="true" className="size-3" />
         政策版本按签单确认日匹配；返回名册可查看每行当前执行口径。
       </p>

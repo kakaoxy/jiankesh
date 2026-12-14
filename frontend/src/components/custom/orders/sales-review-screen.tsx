@@ -106,19 +106,19 @@ export function SalesReviewScreen({
   // 033 F7：审批未通过单同样进入业务确认，不再以「未通过」为由拦截本页。
   if (!order.orderNo || order.approvalResult === "pending" || !order.approval) {
     return (
-      <div className="rounded-[10px] border border-border bg-card px-6 py-16 text-center">
+      <div className="rounded-[12px] border border-border bg-card px-6 py-16 text-center">
         <p className="text-sm font-semibold text-foreground">业务确认尚未开始</p>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-[13px] text-muted-foreground">
           需先完成签单确认并登记贷款合同审批结果后，这里才会显示银行批复信息、成本与销售政策供您确认。
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <Link
             href={`/orders/${order.orderNo ?? order.key}`}
-            className="inline-flex text-[11px] font-semibold text-primary-text underline"
+            className="inline-flex text-[13px] font-semibold text-primary-text underline"
           >
             查看订单详情
           </Link>
-          <Link href="/sales/orders" className="inline-flex text-[11px] font-semibold text-primary-text underline">
+          <Link href="/sales/orders" className="inline-flex text-[13px] font-semibold text-primary-text underline">
             返回我的订单
           </Link>
         </div>
@@ -299,22 +299,22 @@ export function SalesReviewScreen({
       <div>
         <Link
           href="/sales/orders"
-          className="mb-3 inline-flex h-7 items-center gap-1 rounded-[6px] pr-2 text-[10px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
+          className="mb-3 inline-flex h-7 items-center gap-1 rounded-[6px] pr-2 text-[12px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary-focus"
         >
           <ChevronLeft aria-hidden="true" className="size-3.5" />
           我的订单
         </Link>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[9px] font-semibold tracking-[0.18em] text-primary-text uppercase">BUSINESS CONFIRM · 业务确认</p>
+            <p className="text-[12px] font-semibold tracking-[0.18em] text-primary-text uppercase">BUSINESS CONFIRM · 业务确认</p>
             <div className="mt-2 flex flex-wrap items-center gap-2.5">
-              <h1 className="font-mono text-[25px] leading-none font-semibold tracking-[-0.02em] text-foreground">{order.orderNo}</h1>
+              <h1 className="font-mono text-[24px] leading-none font-semibold tracking-[-0.02em] text-foreground">{order.orderNo}</h1>
               <Pill tone={phaseTone(order)}>{phaseLabel(order)}</Pill>
               <span
                 className={cn(
-                  "inline-flex h-[21px] items-center gap-1 rounded-full px-2 text-[9px] font-medium",
+                  "inline-flex h-[21px] items-center gap-1 rounded-full px-2 text-[12px] font-medium",
                   status === "pending" && "bg-primary-soft text-primary-text",
-                  status === "confirmed" && "bg-[#e7f8ec] text-[#016630]",
+                  status === "confirmed" && "bg-pill-green text-pill-green-ink",
                   status === "rejected" && "bg-primary-soft text-primary-text",
                 )}
               >
@@ -322,7 +322,7 @@ export function SalesReviewScreen({
                 {status === "pending" ? "待您复核" : CONFIRM_LABELS[status]}
               </span>
             </div>
-            <p className="mt-2 text-[11px] leading-[1.55] text-muted-foreground">
+            <p className="mt-2 text-[13px] leading-[1.55] text-muted-foreground">
               {rejected ? (
                 <>
                   审批未通过 · 审批商贷{" "}
@@ -342,7 +342,7 @@ export function SalesReviewScreen({
                 </>
               )}
             </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted-foreground">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
               <span>{order.clientName}</span>
               <span aria-hidden="true">·</span>
               <span>{bankName(order.bankShort)}</span>
@@ -368,21 +368,21 @@ export function SalesReviewScreen({
         <div className="flex min-w-0 flex-col gap-3.5">
           <section
             className={cn(
-              "overflow-hidden rounded-[10px] border bg-card",
-              status === "confirmed" ? "border-[#b8e6c9]" : "border-primary-border",
+              "overflow-hidden rounded-[12px] border bg-card",
+              status === "confirmed" ? "" : "border-primary-border",
             )}
           >
             <div
               className={cn(
                 "flex flex-wrap items-start justify-between gap-3 border-b px-4 py-3.5",
-                status === "confirmed" ? "border-[#d9f0e1] bg-[#f7fdf9]" : "border-primary-border/70 bg-[#fffafa]",
+                status === "confirmed" ? "bg-pill-green" : "border-primary-border/70 bg-danger-row",
               )}
             >
               <div className="flex items-start gap-2.5">
                 <span
                   className={cn(
                     "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full",
-                    status === "confirmed" ? "bg-[#e7f8ec] text-[#016630]" : "bg-primary-soft text-primary-text",
+                    status === "confirmed" ? "bg-pill-green text-pill-green-ink" : "bg-primary-soft text-primary-text",
                   )}
                 >
                   {status === "confirmed" ? (
@@ -394,10 +394,10 @@ export function SalesReviewScreen({
                   )}
                 </span>
                 <div>
-                  <h2 className="text-[13px] font-semibold text-foreground">
+                  <h2 className="text-[14px] font-semibold text-foreground">
                     {status === "pending" ? "请复核业务确认" : status === "confirmed" ? "业务确认已确认" : "业务确认已驳回"}
                   </h2>
-                  <p className="mt-0.5 text-[9.5px] text-muted-foreground">
+                  <p className="mt-0.5 text-[12px] text-muted-foreground">
                     {status === "pending"
                       ? rejected
                         ? `待 ${order.sales} 复核审批未通过信息、成本与对接经纪人`
@@ -412,8 +412,8 @@ export function SalesReviewScreen({
               </div>
               <span
                 className={cn(
-                  "inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[9px] font-medium",
-                  status === "confirmed" ? "bg-[#e7f8ec] text-[#016630]" : "bg-primary-soft text-primary-text",
+                  "inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[12px] font-medium",
+                  status === "confirmed" ? "bg-pill-green text-pill-green-ink" : "bg-primary-soft text-primary-text",
                 )}
               >
                 <span className="size-1 rounded-full bg-current" />
@@ -445,7 +445,7 @@ export function SalesReviewScreen({
                 />
                 <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
               </div>
-              <div className="mt-3 rounded-[7px] border border-border bg-[#fbf9f7] px-3 py-2.5">
+              <div className="mt-3 rounded-[8px] border border-border bg-surface-raised px-3 py-2.5">
                 {showAgentEditor ? (
                   <AgentField
                     id="business-confirm-agent"
@@ -461,10 +461,10 @@ export function SalesReviewScreen({
                 ) : (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="text-[9px] text-muted-foreground">对接经纪人</p>
-                      <p className="mt-0.5 text-[12px] font-semibold text-foreground">{agentLabel}</p>
+                      <p className="text-[12px] text-muted-foreground">对接经纪人</p>
+                      <p className="mt-0.5 text-[13px] font-semibold text-foreground">{agentLabel}</p>
                     </div>
-                    <p className="text-[8.5px] text-muted-foreground">
+                    <p className="text-[12px] text-muted-foreground">
                       {agentPhone ||
                         (agentsStatus === "loading"
                           ? "经纪人名册加载中…"
@@ -482,31 +482,31 @@ export function SalesReviewScreen({
                 )}
                 {/* 选择器收起（无门店/无名册/名册加载失败）时，openConfirm 的拦截原因必须在这里可见。 */}
                 {agentError && !showAgentEditor ? (
-                  <p className="mt-1 text-[10px] text-destructive" role="alert">
+                  <p className="mt-1 text-[12px] text-destructive" role="alert">
                     {agentError}
                   </p>
                 ) : null}
                 {staleAgent ? (
-                  <p className="mt-1 text-[10px] text-destructive">原对接经纪人已停用或不在本门店，请重新选择。</p>
+                  <p className="mt-1 text-[12px] text-destructive">原对接经纪人已停用或不在本门店，请重新选择。</p>
                 ) : null}
                 {agentsStatus === "error" && !agentError ? (
-                  <p className="mt-1 text-[10px] text-destructive">经纪人名册加载失败，请刷新页面重试。</p>
+                  <p className="mt-1 text-[12px] text-destructive">经纪人名册加载失败，请刷新页面重试。</p>
                 ) : null}
                 {agentsStatus === "ready" && agents.length === 0 && !agentError ? (
-                  <p className="mt-1 text-[10px] text-muted-foreground">
+                  <p className="mt-1 text-[12px] text-muted-foreground">
                     {rosterEmptyLabel}，请先在「经纪人名册」添加。
                   </p>
                 ) : null}
               </div>
               <SalesPolicySummary className="mt-3" detail={order.salesPolicyDetail} fallback={order.salesPolicy} />
               {status === "rejected" ? (
-                <div className="mt-3 rounded-[7px] border border-primary-border bg-[#fff9f8] px-3 py-2 text-[9.5px] leading-[1.55] text-[#990000]">
+                <div className="mt-3 rounded-[8px] border border-primary-border bg-danger-row px-3 py-2 text-[12px] leading-[1.55] text-primary-text">
                   {rejected
                     ? "已驳回：请跟单人重新登记审批或核对单据后重新提交。"
                     : "已驳回：请跟单人核对银行批复金额、放款条件与成本后重新提交。"}
                 </div>
               ) : null}
-              <p className="mt-3 border-t border-divider-users pt-2.5 text-[9px] leading-[1.6] text-muted-foreground">
+              <p className="mt-3 border-t border-divider-users pt-2.5 text-[12px] leading-[1.6] text-muted-foreground">
                 {rejected
                   ? "确认后成本金额与对接经纪人锁定；审批未通过单不解锁归档、结算与绩效，跟单人可重新登记审批，重新登记通过后须重新确认。"
                   : "确认后实际审批金额、放款条件、成本金额与对接经纪人锁定，订单进入可归档、结算与绩效计算；驳回需说明原因，订单不会取消，放款登记不受影响。"}
@@ -514,7 +514,7 @@ export function SalesReviewScreen({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divider-users px-4 py-2.5">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <ShieldCheck aria-hidden="true" className="size-3" />
                   销售可见
@@ -539,14 +539,14 @@ export function SalesReviewScreen({
                     <button
                       type="button"
                       onClick={() => setRejectOpen(true)}
-                      className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+                      className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
                     >
                       驳回
                     </button>
                     <button
                       type="button"
                       onClick={openConfirm}
-                      className="inline-flex h-[30px] items-center rounded-[6px] bg-primary px-2.5 text-[10px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                      className="inline-flex h-[30px] items-center rounded-[6px] bg-primary px-2.5 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
                     >
                       确认无误
                     </button>
@@ -556,16 +556,16 @@ export function SalesReviewScreen({
                     type="button"
                     onClick={() => void revoke()}
                     disabled={submitting}
-                    className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {submitting ? "撤销中…" : "撤销驳回"}
                   </button>
                 ) : status === "rejected" ? (
-                  <span className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-muted-foreground">
+                  <span className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-muted-foreground">
                     已驳回 · 等待跟单人修正
                   </span>
                 ) : status === "confirmed" ? (
-                  <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-[#e7f8ec] px-2.5 text-[10px] font-semibold text-[#016630]">
+                  <span className="inline-flex h-[30px] items-center gap-1 rounded-[6px] bg-pill-green px-2.5 text-[12px] font-semibold text-pill-green-ink">
                     <CheckCircle2 aria-hidden="true" className="size-3" />
                     已确认 ·{" "}
                     {rejected
@@ -578,7 +578,7 @@ export function SalesReviewScreen({
                   </span>
                 ) : (
                   // 无 order.appointment.update 的只读角色：待确认不得渲染成「已确认」。
-                  <span className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[10px] font-semibold text-muted-foreground">
+                  <span className="inline-flex h-[30px] items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-muted-foreground">
                     待确认 · 无确认权限
                   </span>
                 )}
@@ -586,10 +586,10 @@ export function SalesReviewScreen({
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-border bg-card">
+          <section className="rounded-[12px] border border-border bg-card">
             <div className="flex items-center justify-between gap-2 border-b border-divider px-4 py-3">
-              <h2 className="text-[12px] font-semibold text-foreground">订单信息</h2>
-              <span className="text-[9px] text-muted-foreground">签单确认后只读</span>
+              <h2 className="text-[13px] font-semibold text-foreground">订单信息</h2>
+              <span className="text-[12px] text-muted-foreground">签单确认后只读</span>
             </div>
             <div className="px-4 py-3.5">
               <SalesInfoGrid
@@ -619,19 +619,19 @@ export function SalesReviewScreen({
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-border bg-card">
+          <section className="rounded-[12px] border border-border bg-card">
             <div className="flex items-center justify-between gap-2 border-b border-divider px-4 py-3">
-              <h2 className="text-[12px] font-semibold text-foreground">签单银行</h2>
-              <span className="inline-flex h-[19px] items-center gap-1 rounded-full bg-[#e7f8ec] px-1.5 text-[9px] font-medium text-[#016630]">
+              <h2 className="text-[13px] font-semibold text-foreground">签单银行</h2>
+              <span className="inline-flex h-[19px] items-center gap-1 rounded-full bg-pill-green px-1.5 text-[12px] font-medium text-pill-green-ink">
                 <span className="size-1 rounded-full bg-current" />已分配
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-10 items-center justify-center rounded-[8px] border border-border bg-white text-[12px] font-bold text-[#990000]"><Landmark aria-hidden="true" className="size-4" /></span>
+                <span className="flex size-10 items-center justify-center rounded-[8px] border border-border bg-white text-[13px] font-bold text-primary-text"><Landmark aria-hidden="true" className="size-4" /></span>
                 <div>
-                  <p className="text-[12px] font-semibold text-foreground">{bankName(order.bankShort)}</p>
-                  <p className="text-[9px] text-muted-foreground">签单机构简称 · 由跟单人分配</p>
+                  <p className="text-[13px] font-semibold text-foreground">{bankName(order.bankShort)}</p>
+                  <p className="text-[12px] text-muted-foreground">签单机构简称 · 由跟单人分配</p>
                 </div>
               </div>
             </div>
@@ -640,19 +640,19 @@ export function SalesReviewScreen({
               <SalesInfo label="接待人" value={order.receiver || "不指定"} />
               <SalesInfo label="分配状态" value="已分配 · 已签单" />
             </div>
-            <p className="border-t border-divider px-4 py-2 text-[9px] text-muted-foreground">
+            <p className="border-t border-divider px-4 py-2 text-[12px] text-muted-foreground">
               银行全称、信贷员与内部政策仅内部作业可见；销售端仅展示机构简称。
             </p>
           </section>
 
           <div className="grid gap-3.5 md:grid-cols-2">
-            <section className="rounded-[10px] border border-border bg-card">
+            <section className="rounded-[12px] border border-border bg-card">
               <div className="flex items-center justify-between border-b border-divider px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-[12px] font-semibold text-foreground">审批结果</h2>
+                  <h2 className="text-[13px] font-semibold text-foreground">审批结果</h2>
                   {rejected ? <Pill tone="red">审批未通过</Pill> : null}
                 </div>
-                <span className="text-[9px] text-muted-foreground">银行批复 · 只读</span>
+                <span className="text-[12px] text-muted-foreground">银行批复 · 只读</span>
               </div>
               <div className="px-4 py-3.5">
                 <SalesInfoGrid
@@ -685,23 +685,23 @@ export function SalesReviewScreen({
               </div>
             </section>
 
-            <section className="rounded-[10px] border border-border bg-card">
+            <section className="rounded-[12px] border border-border bg-card">
               <div className="flex items-center justify-between border-b border-divider px-4 py-3">
-                <h2 className="text-[12px] font-semibold text-foreground">返佣与提成</h2>
-                <span className="inline-flex h-[19px] items-center rounded-full bg-[#fdf3df] px-1.5 text-[9px] font-medium text-[#8a5300]">待回款</span>
+                <h2 className="text-[13px] font-semibold text-foreground">返佣与提成</h2>
+                <span className="inline-flex h-[19px] items-center rounded-full bg-pill-amber px-1.5 text-[12px] font-medium text-pill-amber-ink">待回款</span>
               </div>
               <div className="px-4 py-3.5">
-                <p className="text-[8.5px] text-muted-foreground">预计返佣</p>
-                <p className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em] text-primary-text">
-                  {rebate === null ? "—" : <>{formatMoney(rebate)} <span className="text-[10px] font-medium">元</span></>}
+                <p className="text-[12px] text-muted-foreground">预计返佣</p>
+                <p className="mt-0.5 text-[18px] font-semibold tracking-[-0.02em] text-primary-text">
+                  {rebate === null ? "—" : <>{formatMoney(rebate)} <span className="text-[12px] font-medium">元</span></>}
                 </p>
-                <div className="mt-2 space-y-1 text-[9.5px] text-muted-foreground">
+                <div className="mt-2 space-y-1 text-[12px] text-muted-foreground">
                   <p className="flex justify-between gap-3"><span className="shrink-0">计算口径</span><span className="text-right text-foreground">{policyBase}</span></p>
                   {policyDetail ? <SalesPolicyTagList detail={policyDetail} className="mt-1.5" /> : null}
                   <p className="flex justify-between"><span>结算节点</span><span className="text-foreground">放款后计入 · 归档后结算</span></p>
                   <p className="flex justify-between"><span>财务订单</span><span className="font-mono text-foreground">{financeNo}</span></p>
                 </div>
-                <p className="mt-2 flex items-start gap-1 border-t border-divider pt-2 text-[8.5px] leading-[1.5] text-muted-foreground">
+                <p className="mt-2 flex items-start gap-1 border-t border-divider pt-2 text-[12px] leading-[1.5] text-muted-foreground">
                   <BadgePercent aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
                   预计返佣按签单销售政策预估，放款登记后按商贷放款额重算结算；业务确认未完成前返佣冻结，最终金额以回款与财务结算为准。
                 </p>
@@ -730,7 +730,7 @@ export function SalesReviewScreen({
                 tone={financeUnlocked ? "green" : "grey"}
               />
             </div>
-            <div className="mt-3 flex items-center gap-2 rounded-[7px] bg-secondary px-2.5 py-2 text-[9px] text-muted-foreground">
+            <div className="mt-3 flex items-center gap-2 rounded-[8px] bg-secondary px-2.5 py-2 text-[12px] text-muted-foreground">
               <Clock3 aria-hidden="true" className="size-3 shrink-0" />
               {status === "pending"
                 ? rejected
@@ -738,7 +738,7 @@ export function SalesReviewScreen({
                   : "待您复核实际审批金额、放款条件、成本与对接经纪人。"
                 : "确认结果已同步跟单人与财务。"}
             </div>
-            <p className="mt-2 text-[8.5px] leading-[1.5] text-muted-foreground">
+            <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">
               销售端不展示机构全称、信贷员与内部政策；如需调整签单机构，请联系跟单人发起改派。
             </p>
           </Rail>
@@ -749,15 +749,15 @@ export function SalesReviewScreen({
 
           <Rail title="跟单人">
             <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-[10px] font-semibold text-foreground">{(order.owner || "未")[0]}</span>
+              <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-[12px] font-semibold text-foreground">{(order.owner || "未")[0]}</span>
               <div>
-                <p className="text-[11px] font-semibold text-foreground">{order.owner || "未分配"}</p>
-                <p className="text-[9px] text-muted-foreground">跟单人</p>
+                <p className="text-[13px] font-semibold text-foreground">{order.owner || "未分配"}</p>
+                <p className="text-[12px] text-muted-foreground">跟单人</p>
               </div>
             </div>
           </Rail>
 
-          <div className="rounded-[9px] border border-[#f5d9a8] bg-[#fffaf0] px-3 py-2.5 text-[9px] leading-[1.55] text-[#8a5300]">
+          <div className="rounded-[8px] border bg-pill-amber px-3 py-2.5 text-[12px] leading-[1.55] text-pill-amber-ink">
             {rejected
               ? "业务确认会实时写入订单；审批未通过单确认后不解锁归档与绩效，跟单人可重新登记审批。"
               : "业务确认会实时写入订单；确认后解锁归档与绩效，驳回后由跟单人修正。"}

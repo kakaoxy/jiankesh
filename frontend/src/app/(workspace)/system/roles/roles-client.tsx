@@ -337,7 +337,7 @@ export function RolesClient(props: RolesPageData) {
             >
               {/* 计数与进度条在只读态也要显示：§3.6 要求 admin 固定显示 41/50（82%），不是隐藏。 */}
               <div className="flex items-center gap-3">
-                <span className="text-[11.5px] text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   已授予 <strong className="font-bold text-foreground">{grantedCount}</strong> / {totalPermissions} 项功能权限
                 </span>
                 <progress
@@ -348,7 +348,7 @@ export function RolesClient(props: RolesPageData) {
                 />
               </div>
               {readOnly ? (
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-[13px] text-muted-foreground">
                   {detail.code === "admin"
                     ? "管理员角色的权限与数据范围固定，不可修改。"
                     : "当前账号无修改权限，仅可查看。"}
@@ -360,7 +360,7 @@ export function RolesClient(props: RolesPageData) {
                       type="button"
                       disabled={saving || !isDirty}
                       onClick={() => setDraft(null)}
-                      className="h-[34px] rounded-[6px] border border-input bg-card px-[12px] text-[11.5px] font-semibold text-foreground hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-45"
+                      className="h-[34px] rounded-[6px] border border-input bg-card px-[12px] text-[13px] font-semibold text-foreground hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       恢复默认
                     </button>
@@ -368,7 +368,7 @@ export function RolesClient(props: RolesPageData) {
                       type="button"
                       disabled={saving || !isDirty}
                       onClick={requestSave}
-                      className="h-[34px] rounded-[6px] bg-primary px-[14px] text-[11.5px] font-semibold text-primary-foreground hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-45"
+                      className="h-[34px] rounded-[6px] bg-primary px-[14px] text-[13px] font-semibold text-primary-foreground hover:bg-primary-strong disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       {saving ? "保存中…" : saveLabel}
                     </button>

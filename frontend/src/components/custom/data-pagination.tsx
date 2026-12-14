@@ -55,7 +55,7 @@ export function DataPagination({
         className,
       )}
     >
-      <span className={cn("text-[11px] text-text-faint", audit && "text-[10.5px]")}>
+      <span className={cn("text-[13px] text-text-faint", audit && "text-[12px]")}>
         {audit ? (
           <>
             显示 {start}–{end} 条，共{" "}
@@ -78,7 +78,7 @@ export function DataPagination({
           onClick={() => goTo(page - 1)}
           className={cn(
             "flex size-7 items-center justify-center border border-border bg-card text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:border-border disabled:bg-background disabled:text-input",
-            audit ? "rounded-[5px] text-muted-foreground" : "rounded-[6px]",
+            audit ? "rounded-[6px] text-muted-foreground" : "rounded-[6px]",
           )}
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -90,7 +90,7 @@ export function DataPagination({
             item === "ellipsis" ? (
               <span
                 key={`e-${index}`}
-                className={cn("px-1 text-text-faint", audit ? "text-[10.5px]" : "text-[11px]")}
+                className={cn("px-1 text-text-faint", audit ? "text-[12px]" : "text-[13px]")}
               >
                 …
               </span>
@@ -103,7 +103,7 @@ export function DataPagination({
                 onClick={() => goTo(item)}
                 className={cn(
                   "flex size-7 items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
-                  audit ? "rounded-[5px] text-[10.5px]" : "rounded-[6px] text-[11px]",
+                  audit ? "rounded-[6px] text-[12px]" : "rounded-[6px] text-[13px]",
                   item === page
                     ? audit
                       ? "border-primary bg-primary-soft font-bold text-primary-text"
@@ -126,7 +126,7 @@ export function DataPagination({
           onClick={() => goTo(page + 1)}
           className={cn(
             "flex size-7 items-center justify-center border border-border bg-card text-xs text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:border-border disabled:bg-background disabled:text-input",
-            audit ? "rounded-[5px] text-muted-foreground" : "rounded-[6px]",
+            audit ? "rounded-[6px] text-muted-foreground" : "rounded-[6px]",
           )}
         >
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

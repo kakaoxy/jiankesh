@@ -5,10 +5,10 @@ export function CoverageGrid({ items }: { items: BankRosterItem[] }) {
   return (
     <section aria-labelledby="coverage-title">
       <div className="mb-2 flex items-baseline gap-2">
-        <h2 id="coverage-title" className="text-[12px] font-bold">
+        <h2 id="coverage-title" className="text-[13px] font-bold">
           机构覆盖
         </h2>
-        <span className="text-[9.5px] text-text-faint">
+        <span className="text-[12px] text-text-faint">
           每个合作机构是否已有在职信贷员；0 人机构无法参与报单
         </span>
       </div>
@@ -34,19 +34,19 @@ export function CoverageGrid({ items }: { items: BankRosterItem[] }) {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-[10.5px] font-semibold">{item.bank_name}</span>
-                  <span className="shrink-0 rounded-[3px] bg-secondary px-1 py-px text-[8px] text-muted-foreground">
+                  <span className="truncate text-[12px] font-semibold">{item.bank_name}</span>
+                  <span className="shrink-0 rounded-[4px] bg-secondary px-1 py-px text-[12px] text-muted-foreground">
                     {item.branch_name}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[9px] text-text-faint">
+                <p className="mt-0.5 text-[12px] text-text-faint">
                   在职 {item.officers_active} · 离职 {item.officers_left}
                   {item.officers_left === 0 ? " · 无离职" : ""}
                 </p>
               </div>
               <span
                 className={[
-                  "shrink-0 text-[11px] font-bold tabular-nums",
+                  "shrink-0 text-[13px] font-bold tabular-nums",
                   empty ? "text-primary-text" : "text-foreground",
                 ].join(" ")}
               >

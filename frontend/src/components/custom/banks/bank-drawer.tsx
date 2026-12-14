@@ -258,7 +258,7 @@ export function BankDrawer({
       dirty={bankForm.formState.isDirty || branchForm.formState.isDirty}
       footer={(requestClose) => (
         <>
-          <p className="mr-auto text-[9.5px] text-text-faint">
+          <p className="mr-auto text-[12px] text-text-faint">
             带 <span className="text-primary">*</span> 为必填；保存后可在名册继续维护政策。
           </p>
           <ActionButton variant="secondary" onClick={requestClose} disabled={submitting}>
@@ -321,7 +321,7 @@ export function BankDrawer({
                   setServerError(null);
                 }}
                 className={[
-                  "h-8 flex-1 rounded-[4px] text-[11.5px] font-semibold transition-colors",
+                  "h-8 flex-1 rounded-[4px] text-[13px] font-semibold transition-colors",
                   active ? "bg-card text-primary-text shadow-sm" : "text-muted-foreground",
                 ].join(" ")}
               >

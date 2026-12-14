@@ -181,7 +181,7 @@ export function OfficersClient({
       />
 
       {zeroOfficer ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-4 py-2.5 text-[13px]">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
           <p className="text-foreground">
             {zeroOfficer.bank_name}
@@ -202,19 +202,19 @@ export function OfficersClient({
       {stats ? (
         <MetricStrip items={kpiItems} />
       ) : (
-        <p className="rounded-[8px] border border-border bg-card px-4 py-2 text-[10.5px] text-muted-foreground">
+        <p className="rounded-[8px] border border-border bg-card px-4 py-2 text-[12px] text-muted-foreground">
           统计暂时不可用，名册仍可正常查看。
         </p>
       )}
 
-      <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 px-4 pt-3 pb-2">
-          <h2 className="text-[12px] font-bold">信贷员名册</h2>
-          <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+          <h2 className="text-[13px] font-bold">信贷员名册</h2>
+          <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
             {total}
           </span>
-          <span className="text-[9.5px] text-text-faint">同一人可分别在多家机构建档</span>
-          <span className="ml-auto text-[9px] tabular-nums text-text-faint">
+          <span className="text-[12px] text-text-faint">同一人可分别在多家机构建档</span>
+          <span className="ml-auto text-[12px] tabular-nums text-text-faint">
             最近更新 {formatMonthDay(rosterUpdatedAt)}
           </span>
         </div>
@@ -265,7 +265,7 @@ export function OfficersClient({
                   aria-pressed={active}
                   onClick={() => pushFilters({ status: chip.value })}
                   className={[
-                    "rounded-[5px] px-2 py-1 text-[10px] font-semibold tabular-nums transition-colors",
+                    "rounded-[6px] px-2 py-1 text-[12px] font-semibold tabular-nums transition-colors",
                     active
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:bg-surface-raised",
@@ -279,7 +279,7 @@ export function OfficersClient({
 
           <span
             className={[
-              "ml-auto text-[9.5px] tabular-nums text-text-faint transition-opacity",
+              "ml-auto text-[12px] tabular-nums text-text-faint transition-opacity",
               pending ? "opacity-50" : "",
             ].join(" ")}
           >
@@ -306,7 +306,7 @@ export function OfficersClient({
             <DataPagination page={list.page} pageSize={list.page_size} total={list.total} />
           </>
         )}
-        <div className="border-t border-divider-users px-4 py-2 text-[9px] text-text-faint">
+        <div className="border-t border-divider-users px-4 py-2 text-[12px] text-text-faint">
           离职信贷员仅用于历史订单追溯，不参与新配单
         </div>
       </section>

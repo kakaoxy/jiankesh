@@ -23,8 +23,8 @@ export function StatusPill({ status }: { status: string }) {
     <span
       className={
         status === "active"
-          ? "rounded-[3px] bg-status-production px-1.5 py-px text-[9px] font-semibold text-status-production-foreground"
-          : "rounded-[3px] bg-secondary px-1.5 py-px text-[9px] font-semibold text-muted-foreground"
+          ? "rounded-[4px] bg-status-production px-1.5 py-px text-[12px] font-semibold text-status-production-foreground"
+          : "rounded-[4px] bg-secondary px-1.5 py-px text-[12px] font-semibold text-muted-foreground"
       }
     >
       {status === "active" ? "启用" : "停用"}
@@ -58,13 +58,13 @@ function PolicyRow({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider-users px-4 py-2.5 first:border-t-0">
-      <span className="w-8 shrink-0 text-[11px] font-bold tabular-nums text-primary-text">
+      <span className="w-8 shrink-0 text-[13px] font-bold tabular-nums text-primary-text">
         V{version.version_no}
       </span>
-      <span className="min-w-[180px] flex-1 text-[11px]">{rateLine(version)}</span>
+      <span className="min-w-[180px] flex-1 text-[13px]">{rateLine(version)}</span>
       <span
         className={[
-          "rounded-[3px] px-1.5 py-px text-[9px] font-semibold",
+          "rounded-[4px] px-1.5 py-px text-[12px] font-semibold",
           version.status === "effective"
             ? "bg-status-production text-status-production-foreground"
             : version.status === "stopped"
@@ -75,17 +75,17 @@ function PolicyRow({
         {version.status === "effective" ? "生效中" : version.status === "stopped" ? "已停止" : "待生效"}
       </span>
       {next && version.status === "stopped" ? (
-        <span className="text-[9px] text-text-faint">被 V{next.version_no} 替代，口径留档</span>
+        <span className="text-[12px] text-text-faint">被 V{next.version_no} 替代，口径留档</span>
       ) : null}
-      <span className="w-[186px] text-[9px] tabular-nums text-muted-foreground">
+      <span className="w-[186px] text-[12px] tabular-nums text-muted-foreground">
         {formatEffective(version.effective_from, version.effective_to)}
       </span>
-      <span className="w-[92px] text-right text-[9px] text-text-faint">
+      <span className="w-[92px] text-right text-[12px] text-text-faint">
         {version.published_by_name ?? "—"}
         <span className="ml-1 tabular-nums">{formatDay(version.published_at)}</span>
       </span>
       {version.change_note ? (
-        <span className="w-full pl-11 text-[9px] text-text-faint">{version.change_note}</span>
+        <span className="w-full pl-11 text-[12px] text-text-faint">{version.change_note}</span>
       ) : null}
     </div>
   );
@@ -103,16 +103,16 @@ export function PolicyTab({
   onRetry: () => void;
 }) {
   return (
-    <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+    <section className="overflow-hidden rounded-[12px] border border-border bg-card">
       <div className="flex items-center gap-2 px-4 py-3">
-        <h2 className="text-[12px] font-bold">政策版本</h2>
-        <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+        <h2 className="text-[13px] font-bold">政策版本</h2>
+        <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
           {policies?.length ?? 0}
         </span>
-        <span className="text-[9.5px] text-text-faint">一版含员工端/公司端与阶段/特别政策，旧版留档只读</span>
+        <span className="text-[12px] text-text-faint">一版含员工端/公司端与阶段/特别政策，旧版留档只读</span>
         <Link
           href={`/banks/policies?branch_id=${branchId}`}
-          className="ml-auto text-[10px] font-semibold text-primary-text hover:underline"
+          className="ml-auto text-[12px] font-semibold text-primary-text hover:underline"
         >
           版本记录 →
         </Link>
@@ -124,7 +124,7 @@ export function PolicyTab({
           onRetry={onRetry}
         />
       ) : versions.length === 0 ? (
-        <p className="border-t border-divider-users px-4 py-8 text-center text-[11px] text-muted-foreground">
+        <p className="border-t border-divider-users px-4 py-8 text-center text-[13px] text-muted-foreground">
           暂无政策版本。
         </p>
       ) : (
@@ -156,17 +156,17 @@ export function OfficersTab({
   // 卡片只列在职；离职人数由 leftTotal 提示，与 §9.1 V3「3 行 + 1 人离职」一致。
   const activeOfficers = officers?.filter((officer) => officer.status === "active") ?? null;
   return (
-    <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+    <section className="overflow-hidden rounded-[12px] border border-border bg-card">
       <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        <h2 className="text-[12px] font-bold">信贷员</h2>
-        <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+        <h2 className="text-[13px] font-bold">信贷员</h2>
+        <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
           {activeOfficers?.length ?? 0}
         </span>
-        <span className="text-[9.5px] text-text-faint">
+        <span className="text-[12px] text-text-faint">
           建档后可在报单时选择 · {leftTotal} 人离职
         </span>
         <div className="ml-auto flex items-center gap-2">
-          <Link href="/officers" className="text-[10px] text-primary-text hover:underline">
+          <Link href="/officers" className="text-[12px] text-primary-text hover:underline">
             全部信贷员
           </Link>
           {canCreateOfficer ? (
@@ -184,7 +184,7 @@ export function OfficersTab({
           onRetry={onRetry}
         />
       ) : activeOfficers.length === 0 ? (
-        <p className="border-t border-divider-users px-4 py-8 text-center text-[11px] text-muted-foreground">
+        <p className="border-t border-divider-users px-4 py-8 text-center text-[13px] text-muted-foreground">
           该机构暂无信贷员，新增后报单才可选中对接人。
         </p>
       ) : (
@@ -197,7 +197,7 @@ export function OfficersTab({
             <col className="w-[10%]" />
           </colgroup>
           <thead>
-            <tr className="border-t border-divider-users text-left text-[9px] text-text-faint">
+            <tr className="border-t border-divider-users text-left text-[12px] text-text-faint">
               <th className="px-4 py-2 font-medium">姓名</th>
               <th className="px-2 py-2 font-medium">联系电话</th>
               <th className="px-2 py-2 font-medium">其他联系方式</th>
@@ -212,23 +212,23 @@ export function OfficersTab({
                   <div className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className="flex size-[22px] items-center justify-center rounded-full bg-primary-soft-strong text-[9px] font-bold text-primary-text"
+                      className="flex size-[22px] items-center justify-center rounded-full bg-primary-soft-strong text-[12px] font-bold text-primary-text"
                     >
                       {officer.name.slice(0, 1)}
                     </span>
-                    <span className="truncate text-[11px] font-semibold">{officer.name}</span>
+                    <span className="truncate text-[13px] font-semibold">{officer.name}</span>
                   </div>
                 </td>
-                <td className="px-2 py-2.5 text-[10.5px] tabular-nums">{formatPhone(officer.phone)}</td>
+                <td className="px-2 py-2.5 text-[12px] tabular-nums">{formatPhone(officer.phone)}</td>
                 <td className="px-2 py-2.5">
-                  <span className="line-clamp-1 text-[10px] text-muted-foreground">
+                  <span className="line-clamp-1 text-[12px] text-muted-foreground">
                     {officer.other_contact || "—"}
                   </span>
                 </td>
                 <td className="px-2 py-2.5">
                   <span
                     className={[
-                      "rounded-[3px] px-1.5 py-px text-[9px]",
+                      "rounded-[4px] px-1.5 py-px text-[12px]",
                       officer.status === "active"
                         ? "bg-status-production text-status-production-foreground"
                         : "bg-secondary text-muted-foreground",
@@ -242,12 +242,12 @@ export function OfficersTab({
                     <button
                       type="button"
                       onClick={() => onOpenOfficer(officer.id)}
-                      className="text-[10.5px] font-semibold text-primary-text hover:underline"
+                      className="text-[12px] font-semibold text-primary-text hover:underline"
                     >
                       编辑
                     </button>
                   ) : (
-                    <span className="text-[10px] text-text-faint">—</span>
+                    <span className="text-[12px] text-text-faint">—</span>
                   )}
                 </td>
               </tr>
@@ -255,7 +255,7 @@ export function OfficersTab({
           </tbody>
         </table>
       )}
-      <p className="border-t border-divider-users px-4 py-2.5 text-[9px] text-text-faint">
+      <p className="border-t border-divider-users px-4 py-2.5 text-[12px] text-text-faint">
         离职不影响历史订单，仅不可参与新配单
       </p>
     </section>
@@ -278,14 +278,14 @@ export function InfoTab({ branch }: { branch: BranchDetailResponse }) {
     { label: "备注", value: branch.remark || "—", wide: true },
   ];
   return (
-    <section className="rounded-[10px] border border-border bg-card">
+    <section className="rounded-[12px] border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-divider-users px-4 py-3">
-        <h2 className="text-[12px] font-bold">机构信息</h2>
-        <span className="ml-auto text-[9px] text-text-faint">
+        <h2 className="text-[13px] font-bold">机构信息</h2>
+        <span className="ml-auto text-[12px] text-text-faint">
           建档 {formatDay(branch.created_at)} {branch.created_by_name ?? "系统"}
         </span>
       </div>
-      <dl className="grid grid-cols-[108px_1fr] px-4 py-2 text-[10.5px] sm:grid-cols-[108px_1fr_100px_1fr]">
+      <dl className="grid grid-cols-[108px_1fr] px-4 py-2 text-[12px] sm:grid-cols-[108px_1fr_100px_1fr]">
         {rows.map((row) => (
           <div
             key={row.label}

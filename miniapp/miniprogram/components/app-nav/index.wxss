@@ -5,7 +5,7 @@
   top: 0;
   z-index: 40;
   background: rgba(252, 250, 247, 0.96);
-  border-bottom: 1rpx solid #efeae4;
+  border-bottom: 1rpx solid var(--line-soft);
 }
 
 .app-nav-row {
@@ -28,7 +28,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   max-width: 420rpx;
-  color: #423d38;
+  color: var(--text);
   font-size: 34rpx;
   font-weight: 650;
   letter-spacing: 0.01em;

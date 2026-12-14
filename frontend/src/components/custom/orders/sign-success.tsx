@@ -67,7 +67,7 @@ export function SignSuccess({
           badges={
             <>
               <Pill tone="green">已签单</Pill>
-              <span className="font-mono text-[11px] text-muted-foreground">{orderNo}</span>
+              <span className="font-mono text-[13px] text-muted-foreground">{orderNo}</span>
             </>
           }
           description="订单已成立并进入待登记审批，订单编号与财务订单已生成。"
@@ -82,12 +82,12 @@ export function SignSuccess({
             </>
           }
         >
-          <Link href="/orders" className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong bg-card px-3 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus">
+          <Link href="/orders" className="inline-flex h-[34px] items-center rounded-[6px] border border-border-strong bg-card px-3 text-[13px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus">
             返回名册
           </Link>
           <Link
             href={nextHref ?? `/orders/${order.key}/approval`}
-            className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+            className="inline-flex h-[34px] items-center gap-1 rounded-[6px] bg-primary px-3 text-[13px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
           >
             {nextLabel}
             <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -113,7 +113,7 @@ export function SignSuccess({
                   { label: "成本金额", value: costIncurred ? `${formatWan(costValue)} 元` : "无支出" },
                 ]}
               />
-              <div className="rounded-[8px] border border-border bg-[#fbf9f7] p-3 text-[10px] text-muted-foreground">
+              <div className="rounded-[8px] border border-border bg-surface-raised p-3 text-[12px] text-muted-foreground">
                 物业地址：{propertyAddress || "—"}
                 <br />
                 签单地址：{address}
@@ -125,7 +125,7 @@ export function SignSuccess({
           </OrderPanel>
           <aside className="flex flex-col gap-3.5">
             <RailCard title="财务与政策">
-              <div className="space-y-2 text-[10px]">
+              <div className="space-y-2 text-[12px]">
                 <p className="flex justify-between gap-2">
                   <span className="text-muted-foreground">财务订单</span>
                   <span className="font-mono font-semibold text-foreground">{financeNo}</span>
@@ -136,7 +136,7 @@ export function SignSuccess({
                 </p>
                 <p className="flex justify-between gap-2">
                   <span className="text-muted-foreground">锁定状态</span>
-                  <span className="font-semibold text-[#016630]">已锁定</span>
+                  <span className="font-semibold text-pill-green-ink">已锁定</span>
                 </p>
                 <div className="border-t border-divider-users pt-2">
                   <SalesPolicyTags

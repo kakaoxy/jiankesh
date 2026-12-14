@@ -130,7 +130,7 @@ export function BranchDetailClient({
     <div className="flex flex-col gap-3.5">
       <Link
         href="/banks"
-        className="inline-flex items-center gap-1.5 self-start text-[10.5px] text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 self-start text-[12px] text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" className="size-3" />
         返回银行名册
@@ -139,18 +139,18 @@ export function BranchDetailClient({
       <header className="flex flex-wrap items-center gap-3.5">
         <span
           aria-hidden="true"
-          className="flex size-[46px] items-center justify-center rounded-[11px] border border-primary-border bg-primary-soft text-[15px] font-bold text-primary-text"
+          className="flex size-[46px] items-center justify-center rounded-[12px] border border-primary-border bg-primary-soft text-[16px] font-bold text-primary-text"
         >
           {branch.bank.short_name.slice(0, 1)}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[25px] leading-tight font-bold tracking-[-0.02em]">
+            <h1 className="text-[24px] leading-tight font-bold tracking-[-0.02em]">
               {branch.bank.name} · {branch.name}
             </h1>
             <StatusPill status={branch.status} />
           </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-muted-foreground">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted-foreground">
             <span>{branch.full_name}</span>
             <span aria-hidden="true">|</span>
             <span>机构层级 {levelLabel(branch.level)}</span>
@@ -187,25 +187,25 @@ export function BranchDetailClient({
         </div>
       </header>
 
-      <section className="overflow-hidden rounded-[10px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[12px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-          <h2 className="text-[13px] font-bold">返点、结算与政策</h2>
-          <span className="rounded-[3px] bg-primary-soft px-1.5 py-px text-[8.5px] font-semibold text-primary-text">
+          <h2 className="text-[14px] font-bold">返点、结算与政策</h2>
+          <span className="rounded-[4px] bg-primary-soft px-1.5 py-px text-[12px] font-semibold text-primary-text">
             核心口径
           </span>
           {current ? (
-            <span className="text-[9.5px] tabular-nums text-muted-foreground">
+            <span className="text-[12px] tabular-nums text-muted-foreground">
               V{current.version_no} · {current.effective_from} 生效
             </span>
           ) : (
-            <span className="text-[9.5px] text-text-faint">尚未发布政策</span>
+            <span className="text-[12px] text-text-faint">尚未发布政策</span>
           )}
           {hasTiers ? (
-            <span className="rounded-[3px] border border-primary-border bg-primary-soft px-1.5 py-px text-[8.5px] font-semibold text-primary-text">
+            <span className="rounded-[4px] border border-primary-border bg-primary-soft px-1.5 py-px text-[12px] font-semibold text-primary-text">
               按揭分档 · {currentTiers.length} 档
             </span>
           ) : null}
-          <div className="ml-auto flex items-center gap-2 text-[10px]">
+          <div className="ml-auto flex items-center gap-2 text-[12px]">
             <button
               type="button"
               onClick={() => router.push(`/banks/policies?branch_id=${branch.id}`)}
@@ -232,40 +232,40 @@ export function BranchDetailClient({
           <>
             <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-3">
               <div className="border-divider-users px-4 py-3 sm:border-r">
-                <p className="text-[9.5px] text-muted-foreground">对公返点 · 员工端</p>
-                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
+                <p className="text-[12px] text-muted-foreground">对公返点 · 员工端</p>
+                <p className="mt-1 text-[32px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.pub)}
                 </p>
-                <p className="mt-1 text-[9px] text-text-faint">
+                <p className="mt-1 text-[12px] text-text-faint">
                   {tierNote ?? (current.pub_rate ? "按对公业务口径计提" : "该机构暂未提供对公口径")}
                 </p>
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 sm:border-r">
-                <p className="text-[9.5px] text-muted-foreground">对私返点 · 员工端</p>
-                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
+                <p className="text-[12px] text-muted-foreground">对私返点 · 员工端</p>
+                <p className="mt-1 text-[32px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.pri)}
                 </p>
-                <p className="mt-1 text-[9px] text-text-faint">
+                <p className="mt-1 text-[12px] text-text-faint">
                   {tierNote ?? (current.pri_rate ? "按对私业务口径计提" : "该机构暂未提供对私口径")}
                 </p>
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0">
-                <p className="text-[9.5px] text-muted-foreground">对公补贴 · 员工端</p>
-                <p className="mt-1 text-[30px] leading-none font-bold tabular-nums text-primary-text">
+                <p className="text-[12px] text-muted-foreground">对公补贴 · 员工端</p>
+                <p className="mt-1 text-[32px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.sub)}
                 </p>
-                <p className="mt-1 text-[9px] text-text-faint">
+                <p className="mt-1 text-[12px] text-text-faint">
                   {tierNote ?? (current.sub_rate ? "按对公补贴口径计提" : "该机构暂未提供补贴")}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-divider-users bg-surface-raised px-4 py-2.5">
-              <span className="text-[9px] font-semibold text-status-production-foreground">
+              <span className="text-[12px] font-semibold text-status-production-foreground">
                 公司结算 · 银行 → 公司
               </span>
-              <span className="text-[9px] text-text-faint">与员工端独立入账</span>
-              <span className="ml-auto text-[11px] tabular-nums text-status-production-foreground">
+              <span className="text-[12px] text-text-faint">与员工端独立入账</span>
+              <span className="ml-auto text-[13px] tabular-nums text-status-production-foreground">
                 对公 {formatRate(heroCompany.pub)} · 对私 {formatRate(heroCompany.pri)} · 补贴{" "}
                 {formatRate(heroCompany.sub)}
               </span>
@@ -273,30 +273,30 @@ export function BranchDetailClient({
 
             <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-2">
               <div className="border-divider-users px-4 py-3 sm:border-r">
-                <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
+                <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                   阶段性政策
-                  <span className="rounded-[3px] bg-primary-soft px-1 py-px text-[8px] text-primary-text">
+                  <span className="rounded-[4px] bg-primary-soft px-1 py-px text-[12px] text-primary-text">
                     按单勾选
                   </span>
                 </p>
-                <p className="mt-1 text-[15px] font-semibold tabular-nums">
+                <p className="mt-1 text-[16px] font-semibold tabular-nums">
                   {formatPolicyValue(current.stage_mode, current.stage_value)}
                 </p>
-                <p className="mt-1 min-h-[14px] text-[9px] leading-relaxed text-text-faint">
+                <p className="mt-1 min-h-[14px] text-[12px] leading-relaxed text-text-faint">
                   {current.stage_note || "签单确认时由跟单人勾选，写入订单快照"}
                 </p>
               </div>
               <div className="border-t border-divider-users px-4 py-3 sm:border-t-0">
-                <p className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
+                <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
                   特别政策
-                  <span className="rounded-[3px] bg-status-mock px-1 py-px text-[8px] text-status-mock-foreground">
+                  <span className="rounded-[4px] bg-status-mock px-1 py-px text-[12px] text-status-mock-foreground">
                     跨年 / 临时
                   </span>
                 </p>
-                <p className="mt-1 text-[15px] font-semibold tabular-nums">
+                <p className="mt-1 text-[16px] font-semibold tabular-nums">
                   {formatPolicyValue(current.special_mode, current.special_value)}
                 </p>
-                <p className="mt-1 min-h-[14px] text-[9px] leading-relaxed text-text-faint">
+                <p className="mt-1 min-h-[14px] text-[12px] leading-relaxed text-text-faint">
                   {current.special_note || "与阶段政策分别勾选，可同时结算"}
                 </p>
               </div>
@@ -304,14 +304,14 @@ export function BranchDetailClient({
 
             <div className="flex flex-wrap items-start gap-3 border-t border-divider-users px-4 py-2.5">
               <div className="w-[170px]">
-                <p className="text-[9px] text-muted-foreground">执行时间</p>
-                <p className="mt-0.5 text-[10.5px] font-semibold tabular-nums">
+                <p className="text-[12px] text-muted-foreground">执行时间</p>
+                <p className="mt-0.5 text-[12px] font-semibold tabular-nums">
                   {formatEffective(current.effective_from, current.effective_to)}
                 </p>
               </div>
               <div className="min-w-[220px] flex-1">
-                <p className="text-[9px] text-muted-foreground">叠加与口径</p>
-                <p className="mt-0.5 text-[9.5px] leading-relaxed text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">叠加与口径</p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">
                   员工端返点给销售，公司端返点归公司结算；阶段/特别政策按签单勾选叠加。
                 </p>
               </div>
@@ -319,8 +319,8 @@ export function BranchDetailClient({
           </>
         ) : (
           <div className="border-t border-divider-users px-4 py-8 text-center">
-            <p className="text-[12px] font-semibold">该机构还没有政策版本</p>
-            <p className="mt-1 text-[10.5px] text-muted-foreground">
+            <p className="text-[13px] font-semibold">该机构还没有政策版本</p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
               发布首版后，名册与报单会按签单确认日匹配对应口径。
             </p>
             {canUpdatePolicy ? (
@@ -349,7 +349,7 @@ export function BranchDetailClient({
                 aria-controls={`panel-${item.id}`}
                 onClick={() => setTab(item.id)}
                 className={[
-                  "-mb-px border-b-2 px-3 py-2 text-[11.5px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
+                  "-mb-px border-b-2 px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
                   tab === item.id
                     ? "border-primary text-primary-text"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -386,23 +386,23 @@ export function BranchDetailClient({
         </div>
 
         <aside className="min-w-0 space-y-3">
-          <section className="rounded-[10px] border border-border bg-card">
+          <section className="rounded-[12px] border border-border bg-card">
             <div className="flex items-center gap-2 border-b border-divider-users px-4 py-3">
-              <h2 className="text-[12px] font-bold">版本记录</h2>
-              <span className="rounded-full bg-secondary px-1.5 py-px text-[9px] tabular-nums text-muted-foreground">
+              <h2 className="text-[13px] font-bold">版本记录</h2>
+              <span className="rounded-full bg-secondary px-1.5 py-px text-[12px] tabular-nums text-muted-foreground">
                 V{current?.version_no ?? 0} 共 {versions.length} 版
               </span>
               <button
                 type="button"
                 onClick={() => router.push(`/banks/policies?branch_id=${branch.id}`)}
-                className="ml-auto text-[10px] font-semibold text-primary-text hover:underline"
+                className="ml-auto text-[12px] font-semibold text-primary-text hover:underline"
               >
                 查看全部版本
               </button>
             </div>
             <ol className="px-4 py-3">
               {timeline.length === 0 ? (
-                <li className="text-[10.5px] text-muted-foreground">暂无版本记录。</li>
+                <li className="text-[12px] text-muted-foreground">暂无版本记录。</li>
               ) : (
                 timeline.map((version, index) => (
                   <li key={version.id} className="relative flex gap-2.5 pb-3 last:pb-0">
@@ -422,14 +422,14 @@ export function BranchDetailClient({
                       ) : null}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[10.5px] font-semibold">
+                      <p className="text-[12px] font-semibold">
                         V{version.version_no}{" "}
                         {version.status === "effective" ? "生效" : version.status === "stopped" ? "停止" : "待生效"}
                         <span className="ml-1 font-normal text-muted-foreground">
                           · {rateLine(version)}
                         </span>
                       </p>
-                      <p className="mt-0.5 text-[9px] tabular-nums text-text-faint">
+                      <p className="mt-0.5 text-[12px] tabular-nums text-text-faint">
                         {version.effective_from} 起 · {version.published_by_name ?? "—"}{" "}
                         {formatMonthDay(version.published_at)} 发布
                       </p>
@@ -438,14 +438,14 @@ export function BranchDetailClient({
                 ))
               )}
             </ol>
-            <div className="mx-4 mb-3 rounded-[6px] bg-surface-raised px-2.5 py-2 text-[9px] leading-relaxed text-muted-foreground">
+            <div className="mx-4 mb-3 rounded-[6px] bg-surface-raised px-2.5 py-2 text-[12px] leading-relaxed text-muted-foreground">
               返点以千分之计，阶段/特别政策按元/单或千分之计。更新政策 = 发布新版本，旧版在生效日前一天停止并留档；订单按签单确认日对应版本结算。
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-border bg-card px-4 py-3">
-            <h2 className="text-[11px] font-bold">口径说明</h2>
-            <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted-foreground">
+          <section className="rounded-[12px] border border-border bg-card px-4 py-3">
+            <h2 className="text-[13px] font-bold">口径说明</h2>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">
               员工端与公司端返点分别按千分比计提，互不影响；阶段/特别政策按金额或比例结算，可叠加的规则写在适用说明里。名册上的「—」表示该机构没有提供这一项，不是 0。
             </p>
           </section>

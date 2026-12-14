@@ -92,10 +92,10 @@ function PolicyModeField({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0">
-        <label htmlFor={`${id}-amount`} className="text-[10.5px] font-semibold">
+        <label htmlFor={`${id}-amount`} className="text-[12px] font-semibold">
           {label}
         </label>
-        <p className="mt-0.5 text-[9px] leading-relaxed text-text-faint">{hint}</p>
+        <p className="mt-0.5 text-[12px] leading-relaxed text-text-faint">{hint}</p>
       </div>
       <div className="inline-flex overflow-hidden rounded-[6px] border border-border">
         {MODE_OPTIONS.map((option) => {
@@ -108,7 +108,7 @@ function PolicyModeField({
               aria-pressed={active}
               onClick={() => onChange(option.value)}
               className={[
-                "border-r border-border px-2.5 py-1.5 text-[10px] last:border-r-0",
+                "border-r border-border px-2.5 py-1.5 text-[12px] last:border-r-0",
                 active
                   ? "bg-primary-soft font-semibold text-primary-text"
                   : "bg-card text-muted-foreground hover:bg-secondary",
@@ -350,7 +350,7 @@ export function PolicyDrawer({
       dirty={form.formState.isDirty}
       footer={(requestClose) => (
         <>
-          <p className="mr-auto max-w-[270px] text-[9.5px] leading-relaxed text-text-faint">
+          <p className="mr-auto max-w-[270px] text-[12px] leading-relaxed text-text-faint">
             发布后名册切到 V{nextVersionNo}，{oldImpact}。
           </p>
           <ActionButton variant="secondary" onClick={requestClose} disabled={submitting}>
@@ -368,7 +368,7 @@ export function PolicyDrawer({
       )}
     >
       <DrawerEyebrow text={`POLICY RATES · NEW VERSION · V${nextVersionNo}`} />
-      <div className="mb-4 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10.5px] leading-relaxed text-primary-text">
+      <div className="mb-4 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[12px] leading-relaxed text-primary-text">
         更新政策 = 发布新版 V{nextVersionNo}：V{nextVersionNo} 自 {formatDay(effectiveFrom)} 生效，
         {current
           ? `现行 V${current.version_no} 于 ${addDays(effectiveFrom || todayInShanghai(), -1)} 停止并留档只读。`
@@ -377,12 +377,12 @@ export function PolicyDrawer({
       </div>
 
       <div className="mb-4 flex items-center gap-2.5 rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2">
-        <span className="flex size-[34px] items-center justify-center rounded-[7px] border border-primary-border bg-primary-soft-strong text-[11px] font-bold text-primary-text">
+        <span className="flex size-[34px] items-center justify-center rounded-[8px] border border-primary-border bg-primary-soft-strong text-[13px] font-bold text-primary-text">
           {bankName.slice(0, 1)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[11.5px] font-semibold">{bankName}</p>
-          <p className="truncate text-[9px] text-muted-foreground">
+          <p className="truncate text-[13px] font-semibold">{bankName}</p>
+          <p className="truncate text-[12px] text-muted-foreground">
             {branchName} · 政策按「银行 · 机构」一行维护，与合作银行名册逐行对应
           </p>
         </div>
@@ -408,8 +408,8 @@ export function PolicyDrawer({
           <SectionTitle index="01" title="返点（千分之）" hint="员工端与公司端独立，无此项留空" />
           <div className="mb-3 flex items-center justify-between gap-3 rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2">
             <div className="min-w-0">
-              <p className="text-[10.5px] font-semibold">按按揭金额分档</p>
-              <p className="mt-0.5 text-[9px] leading-relaxed text-text-faint">
+              <p className="text-[12px] font-semibold">按按揭金额分档</p>
+              <p className="mt-0.5 text-[12px] leading-relaxed text-text-faint">
                 按签单金额匹配档位；与版本级返点二选一，名册显示各档最高。
               </p>
             </div>
@@ -433,8 +433,8 @@ export function PolicyDrawer({
               <div>
                 <div className="mb-1.5 flex items-center gap-1.5">
                   <span aria-hidden="true" className="h-3 w-[2px] rounded-full bg-primary" />
-                  <span className="text-[9.5px] font-semibold text-primary-text">员工端 · 给销售</span>
-                  <span className="text-[8.5px] text-text-faint">销售返佣按此计提</span>
+                  <span className="text-[12px] font-semibold text-primary-text">员工端 · 给销售</span>
+                  <span className="text-[12px] text-text-faint">销售返佣按此计提</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {(
@@ -459,7 +459,7 @@ export function PolicyDrawer({
                           aria-invalid={Boolean(form.formState.errors[name])}
                           {...form.register(name)}
                         />
-                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-text-faint">
+                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] text-text-faint">
                           ‰
                         </span>
                       </div>
@@ -473,10 +473,10 @@ export function PolicyDrawer({
                     aria-hidden="true"
                     className="h-3 w-[2px] rounded-full bg-status-production-foreground/70"
                   />
-                  <span className="text-[9.5px] font-semibold text-status-production-foreground">
+                  <span className="text-[12px] font-semibold text-status-production-foreground">
                     公司端 · 银行结算给公司
                   </span>
-                  <span className="text-[8.5px] text-text-faint">与员工端独立记账</span>
+                  <span className="text-[12px] text-text-faint">与员工端独立记账</span>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
                   {(
@@ -501,7 +501,7 @@ export function PolicyDrawer({
                           aria-invalid={Boolean(form.formState.errors[name])}
                           {...form.register(name)}
                         />
-                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-text-faint">
+                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] text-text-faint">
                           ‰
                         </span>
                       </div>
@@ -513,7 +513,7 @@ export function PolicyDrawer({
           )}
 
           {tiered ? (
-            <div className="mt-3 rounded-[6px] bg-secondary px-2.5 py-2 text-[9.5px]">
+            <div className="mt-3 rounded-[6px] bg-secondary px-2.5 py-2 text-[12px]">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-muted-foreground">名册预览</span>
                 <span className="text-muted-foreground">
@@ -546,7 +546,7 @@ export function PolicyDrawer({
               </div>
             </div>
           ) : (
-            <div className="mt-3 flex flex-col gap-1 rounded-[6px] bg-secondary px-2.5 py-2 text-[9.5px]">
+            <div className="mt-3 flex flex-col gap-1 rounded-[6px] bg-secondary px-2.5 py-2 text-[12px]">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-muted-foreground">名册预览 · 员工端</span>
                 {employeePreview.map(([label, value]) => (
@@ -606,7 +606,7 @@ export function PolicyDrawer({
                       aria-invalid={Boolean(form.formState.errors.stage_value)}
                       {...form.register("stage_value")}
                     />
-                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-text-faint">
+                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] text-text-faint">
                       {stageMode === "amount" ? "元/单" : "‰"}
                     </span>
                   </div>
@@ -659,7 +659,7 @@ export function PolicyDrawer({
                       aria-invalid={Boolean(form.formState.errors.special_value)}
                       {...form.register("special_value")}
                     />
-                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-text-faint">
+                    <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] text-text-faint">
                       {specialMode === "amount" ? "元/单" : "‰"}
                     </span>
                   </div>
@@ -726,15 +726,15 @@ export function PolicyDrawer({
         <section>
           <SectionTitle index="05" title="历史版本" hint={`共 ${versions.length} 版`} />
           {loading ? (
-            <p className="py-3 text-[10.5px] text-muted-foreground">正在加载版本记录…</p>
+            <p className="py-3 text-[12px] text-muted-foreground">正在加载版本记录…</p>
           ) : versions.length === 0 ? (
-            <p className="py-3 text-[10.5px] text-muted-foreground">尚无历史版本，本次发布为 V1。</p>
+            <p className="py-3 text-[12px] text-muted-foreground">尚无历史版本，本次发布为 V1。</p>
           ) : (
             <ul className="flex flex-col gap-1.5">
               {versions.slice(0, 4).map((version) => (
                 <li
                   key={version.id}
-                  className="flex items-center gap-2 rounded-[6px] border border-divider-users px-2.5 py-1.5 text-[9.5px]"
+                  className="flex items-center gap-2 rounded-[6px] border border-divider-users px-2.5 py-1.5 text-[12px]"
                 >
                   <span className="w-7 font-bold text-primary-text">V{version.version_no}</span>
                   <span className="min-w-0 flex-1 truncate text-muted-foreground">
@@ -743,8 +743,8 @@ export function PolicyDrawer({
                   <span
                     className={
                       version.status === "effective"
-                        ? "shrink-0 rounded-[3px] bg-status-production px-1.5 py-px text-status-production-foreground"
-                        : "shrink-0 rounded-[3px] bg-secondary px-1.5 py-px text-muted-foreground"
+                        ? "shrink-0 rounded-[4px] bg-status-production px-1.5 py-px text-status-production-foreground"
+                        : "shrink-0 rounded-[4px] bg-secondary px-1.5 py-px text-muted-foreground"
                     }
                   >
                     {version.status === "effective"
@@ -757,7 +757,7 @@ export function PolicyDrawer({
               ))}
             </ul>
           )}
-          <p className="mt-2 flex items-center gap-1 text-[9.5px] text-text-faint">
+          <p className="mt-2 flex items-center gap-1 text-[12px] text-text-faint">
             <History aria-hidden="true" className="size-3" />
             版本发布后不可修改，口径写错只能再发一版纠正。
             <ArrowUpRight aria-hidden="true" className="size-3" />

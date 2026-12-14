@@ -6,7 +6,7 @@ import type { SalesPolicyDetail } from "@/lib/orders/types";
 import { cn } from "@/lib/utils";
 
 // 031：政策标签比状态标签更大（h-6 / 10.5px），保证各页面都能一眼看到政策构成。
-const TAG_CLASS = "h-6 gap-1.5 px-2.5 text-[10.5px]";
+const TAG_CLASS = "h-6 gap-1.5 px-2.5 text-[12px]";
 
 /** 纯标签行：用于已有小标题的卡片/弹窗区块，避免重复小标题。 */
 export function SalesPolicyTagList({
@@ -51,13 +51,13 @@ export function SalesPolicyTags({
   return (
     <div role="group" aria-label="销售政策" className={cn("min-w-0", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="text-[9.5px] font-medium text-muted-foreground">销售政策</p>
-        {hint ? <p className="text-[8.5px] text-muted-foreground">{hint}</p> : null}
+        <p className="text-[12px] font-medium text-muted-foreground">销售政策</p>
+        {hint ? <p className="text-[12px] text-muted-foreground">{hint}</p> : null}
       </div>
       {detail ? (
         <SalesPolicyTagList detail={detail} className="mt-1.5" />
       ) : (
-        <p className="mt-1 text-[11px] font-medium text-foreground">{fallback?.trim() || "待补充"}</p>
+        <p className="mt-1 text-[13px] font-medium text-foreground">{fallback?.trim() || "待补充"}</p>
       )}
     </div>
   );

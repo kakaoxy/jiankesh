@@ -221,7 +221,7 @@ function CreateForm({
         </Select>
       </Field>
       {serverError ? (
-        <p role="alert" className="m-0 text-[11.5px] text-destructive">
+        <p role="alert" className="m-0 text-[13px] text-destructive">
           {serverError}
         </p>
       ) : null}
@@ -320,7 +320,7 @@ function EditForm({
         />
       </Field>
       {serverError ? (
-        <p role="alert" className="m-0 text-[11.5px] text-destructive">
+        <p role="alert" className="m-0 text-[13px] text-destructive">
           {serverError}
         </p>
       ) : null}

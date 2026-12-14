@@ -80,7 +80,7 @@ export function BankFormBody({
       </section>
       <section>
         <SectionTitle index="02" title="机构与结算" hint="保存后可继续" />
-        <p className="rounded-[6px] border border-dashed border-border bg-surface-raised px-3 py-2.5 text-[10.5px] leading-relaxed text-muted-foreground">
+        <p className="rounded-[6px] border border-dashed border-border bg-surface-raised px-3 py-2.5 text-[12px] leading-relaxed text-muted-foreground">
           总行不参与结算，保存后请添加具体机构（支行 / 营业部）。机构才是政策与信贷员的挂载点。
         </p>
       </section>
@@ -120,9 +120,9 @@ export function BranchFormBody({
           hint={editing ? "建档后不可修改" : "决定名册归属"}
         />
         {editing ? (
-          <div className="flex h-[38px] items-center gap-2 rounded-[6px] border border-border bg-surface-raised px-3 text-[11.5px]">
+          <div className="flex h-[38px] items-center gap-2 rounded-[6px] border border-border bg-surface-raised px-3 text-[13px]">
             <span className="font-semibold">{branch?.bank.name}</span>
-            <span className="rounded-[3px] bg-secondary px-1 py-px text-[9px] text-muted-foreground">
+            <span className="rounded-[4px] bg-secondary px-1 py-px text-[12px] text-muted-foreground">
               {branch?.bank.short_name}
             </span>
           </div>
@@ -285,7 +285,7 @@ export function BranchFormBody({
           </Field>
         </div>
         {selectedBank ? (
-          <p className="mt-2 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[10.5px] leading-relaxed text-primary-text">
+          <p className="mt-2 rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[12px] leading-relaxed text-primary-text">
             机构是结算主体：保存后可在右侧名册点「更新」发布该机构的返点与奖励口径。
           </p>
         ) : null}

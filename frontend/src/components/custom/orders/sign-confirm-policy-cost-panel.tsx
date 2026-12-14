@@ -245,7 +245,7 @@ export function SignConfirmPolicyCostPanel({
       ? "text-muted-foreground"
       : state.status === "error" || (state.status === "ready" && !matched)
         ? "text-destructive"
-        : "text-[#8a5300]";
+        : "text-pill-amber-ink";
 
   return (
     <SignConfirmSection
@@ -260,7 +260,7 @@ export function SignConfirmPolicyCostPanel({
       {editing ? (
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <p className="text-[11px] font-medium text-foreground">
+            <p className="text-[13px] font-medium text-foreground">
               政策类型 <span className="text-destructive">*</span>
             </p>
             <Segment
@@ -276,9 +276,9 @@ export function SignConfirmPolicyCostPanel({
                 onPolicyChange({ side, pubSubsidy: side === "pub" ? policyForm.pubSubsidy : false });
               }}
             />
-            {policyError ? <p className="mt-1 text-[11px] text-destructive">{policyError}</p> : null}
+            {policyError ? <p className="mt-1 text-[13px] text-destructive">{policyError}</p> : null}
           </div>
-          <div className="rounded-[8px] bg-secondary px-3.5 py-2.5 text-[10px] leading-[1.7] text-muted-foreground">
+          <div className="rounded-[8px] bg-secondary px-3.5 py-2.5 text-[12px] leading-[1.7] text-muted-foreground">
             <p>
               政策费率：
               <span className="font-semibold text-foreground">{rate !== null ? formatRate(rate) : "—"}</span>
@@ -286,12 +286,12 @@ export function SignConfirmPolicyCostPanel({
             <p>
               商贷基数：<span className="font-semibold text-foreground">{formatWan(baseAmountWan)} 万</span>
             </p>
-            <p className={state.status === "ready" && matched ? "text-[#8a5300]" : "text-destructive"}>{hint}</p>
+            <p className={state.status === "ready" && matched ? "text-pill-amber-ink" : "text-destructive"}>{hint}</p>
           </div>
           <div className="grid gap-2 sm:grid-cols-3">
             <label
               className={cn(
-                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
+                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[12px]",
                 !subsidyAvailable && "opacity-60",
               )}
             >
@@ -305,7 +305,7 @@ export function SignConfirmPolicyCostPanel({
             </label>
             <label
               className={cn(
-                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
+                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[12px]",
                 !stageAvailable && "opacity-60",
               )}
             >
@@ -323,7 +323,7 @@ export function SignConfirmPolicyCostPanel({
             </label>
             <label
               className={cn(
-                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[10px]",
+                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[12px]",
                 !specialAvailable && "opacity-60",
               )}
             >
@@ -341,7 +341,7 @@ export function SignConfirmPolicyCostPanel({
             </label>
           </div>
           {!matched && state.status === "ready" ? (
-            <div className="flex items-start gap-2 rounded-[8px] border border-[#f0d9a8] bg-[#fdf8ec] px-3 py-2.5 text-[10px] leading-[1.6] text-[#8a5300]">
+            <div className="flex items-start gap-2 rounded-[8px] border bg-pill-amber px-3 py-2.5 text-[12px] leading-[1.6] text-pill-amber-ink">
               <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
               <span>
                 未匹配到可用政策，签单会被阻断。请先到
@@ -353,13 +353,13 @@ export function SignConfirmPolicyCostPanel({
             </div>
           ) : null}
           {state.status === "loading" ? (
-            <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
               <Loader2 aria-hidden="true" className="size-3 animate-spin" /> 读取政策中…
             </p>
           ) : null}
 
           <div className="border-t border-divider-users pt-4">
-            <p className="mb-2 text-[10px] text-muted-foreground">
+            <p className="mb-2 text-[12px] text-muted-foreground">
               成本单笔计入财务订单「其他成本」，不参与返点计算，负数表示补贴或冲减。
             </p>
             <Segment
@@ -393,7 +393,7 @@ export function SignConfirmPolicyCostPanel({
                     step={0.01}
                     allowNegative
                   />
-                  <div className="flex items-end pb-2 text-[9.5px] leading-[1.5] text-muted-foreground">
+                  <div className="flex items-end pb-2 text-[12px] leading-[1.5] text-muted-foreground">
                     成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；可填负数表示补贴或冲减，不能为 0。
                   </div>
                 </div>
@@ -409,7 +409,7 @@ export function SignConfirmPolicyCostPanel({
                 </Field>
               </div>
             ) : (
-              <div className="mt-3 rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[10px] leading-[1.5] text-muted-foreground">
+              <div className="mt-3 rounded-[8px] border border-border bg-secondary px-3 py-2.5 text-[12px] leading-[1.5] text-muted-foreground">
                 选择“无支出”后成本金额记为 0，提交前检查会提示确认；如需补录请在审批前联系跟单主管。
               </div>
             )}
@@ -418,7 +418,7 @@ export function SignConfirmPolicyCostPanel({
       ) : (
         <div className="flex flex-col gap-4">
           {liveDetail ? (
-            <div className="rounded-[8px] border border-divider-users bg-[#fbf9f7] px-3 py-2.5">
+            <div className="rounded-[8px] border border-divider-users bg-surface-raised px-3 py-2.5">
               <SalesPolicyTags detail={liveDetail} hint="签单确认锁定 · 只读" />
             </div>
           ) : null}
@@ -435,9 +435,9 @@ export function SignConfirmPolicyCostPanel({
               },
             ]}
           />
-          <p className={cn("text-[10px] leading-[1.6]", readOnlyTone)}>{readOnlyHint}</p>
+          <p className={cn("text-[12px] leading-[1.6]", readOnlyTone)}>{readOnlyHint}</p>
           <div className="border-t border-divider-users pt-3">
-            <p className="mb-2 text-[9px] font-medium tracking-[0.06em] text-muted-foreground">成本</p>
+            <p className="mb-2 text-[12px] font-medium tracking-[0.06em] text-muted-foreground">成本</p>
             <InfoGrid
               columns={3}
               items={[

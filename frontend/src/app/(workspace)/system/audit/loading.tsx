@@ -18,7 +18,7 @@ export default function AuditLoading() {
 
       <div className="mt-[18px] grid grid-cols-3 gap-3 max-[960px]:grid-cols-1">
         {[0, 1, 2].map((index) => (
-          <div key={index} className="rounded-[10px] border border-border bg-card px-4 py-[14px]">
+          <div key={index} className="rounded-[12px] border border-border bg-card px-4 py-[14px]">
             <div className="h-[11px] w-[56px] animate-pulse rounded bg-secondary" />
             <div className="mt-[8px] h-6 w-[48px] animate-pulse rounded bg-secondary" />
           </div>
@@ -46,7 +46,7 @@ export default function AuditLoading() {
                 <th
                   key={header}
                   scope="col"
-                  className="px-3 text-left text-[10.5px] font-semibold tracking-[0.02em] whitespace-nowrap text-muted-foreground"
+                  className="px-3 text-left text-[12px] font-semibold tracking-[0.02em] whitespace-nowrap text-muted-foreground"
                 >
                   {header}
                 </th>
@@ -70,7 +70,7 @@ export default function AuditLoading() {
           <div className="h-[11px] w-[160px] animate-pulse rounded bg-secondary" />
           <div className="flex items-center gap-1">
             {[0, 1, 2, 3, 4].map((index) => (
-              <div key={index} className="size-7 animate-pulse rounded-[5px] bg-secondary" />
+              <div key={index} className="size-7 animate-pulse rounded-[6px] bg-secondary" />
             ))}
           </div>
         </div>

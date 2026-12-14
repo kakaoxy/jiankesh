@@ -50,25 +50,25 @@ export function RoleDetailHeader({
       <div className="flex items-start justify-between gap-5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-[9px]">
-            <h2 className="m-0 text-[19px] leading-[1.3] font-bold tracking-[-0.015em] text-foreground">
+            <h2 className="m-0 text-[18px] leading-[1.3] font-bold tracking-[-0.015em] text-foreground">
               {name}
             </h2>
-            <span className="rounded-full border border-border px-2 py-[2px] text-[9.5px] font-semibold text-muted-foreground">
+            <span className="rounded-full border border-border px-2 py-[2px] text-[12px] font-semibold text-muted-foreground">
               {canEdit ? "可编辑" : "只读"}
             </span>
-            <span className="rounded-full bg-status-development px-2 py-[3px] text-[9.5px] font-semibold text-status-development-foreground">
+            <span className="rounded-full bg-status-development px-2 py-[3px] text-[12px] font-semibold text-status-development-foreground">
               {memberCount} 名成员
             </span>
             {isBuiltin ? (
-              <span className="rounded-full border border-border px-2 py-[2px] text-[9.5px] font-semibold text-muted-foreground">
+              <span className="rounded-full border border-border px-2 py-[2px] text-[12px] font-semibold text-muted-foreground">
                 内置
               </span>
             ) : null}
           </div>
-          <p className="mt-[7px] mb-0 max-w-[560px] text-[11.5px] leading-[1.6] text-muted-foreground">
+          <p className="mt-[7px] mb-0 max-w-[560px] text-[13px] leading-[1.6] text-muted-foreground">
             {description ?? "暂无描述"}
           </p>
-          <p className="mt-[6px] mb-0 text-[10px] text-text-faint">
+          <p className="mt-[6px] mb-0 text-[12px] text-text-faint">
             最近更新 {formatUpdatedAt(updatedAt)}
             {updatedByName ? ` · 操作人 ${updatedByName}` : ""}
           </p>
@@ -94,7 +94,7 @@ export function RoleDetailHeader({
             >
               {tab.label}
               {tab.key === "members" ? (
-                <span className="ml-1 text-[10px] font-normal text-text-faint">{memberCount}</span>
+                <span className="ml-1 text-[12px] font-normal text-text-faint">{memberCount}</span>
               ) : null}
             </button>
           );

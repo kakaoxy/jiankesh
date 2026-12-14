@@ -148,13 +148,13 @@ export function AgentDrawer({
               <>
                 <Input id="agent-store" value={selectedStore?.name ?? "—"} readOnly aria-readonly="true" />
                 <input type="hidden" {...register("store_id", { valueAsNumber: true })} />
-                <p className="mt-1 text-[9.5px] text-text-faint">按当前所选门店关联，创建后归属不可更改。</p>
+                <p className="mt-1 text-[12px] text-text-faint">按当前所选门店关联，创建后归属不可更改。</p>
               </>
             ) : (
               <select
                 id="agent-store"
                 aria-invalid={errors.store_id ? true : undefined}
-                className="h-[38px] w-full rounded-[6px] border border-input bg-card px-2.5 text-[12px]"
+                className="h-[38px] w-full rounded-[6px] border border-input bg-card px-2.5 text-[13px]"
                 {...register("store_id", { valueAsNumber: true })}
               >
                 <option value={0}>请选择门店</option>
@@ -170,7 +170,7 @@ export function AgentDrawer({
               </select>
             )}
           </Field>
-          <div className="mt-2 rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2 text-[10px] text-muted-foreground">
+          <div className="mt-2 rounded-[6px] border border-divider-users bg-surface-raised px-3 py-2 text-[12px] text-muted-foreground">
             {selectedStore ? (
               <>
                 归属销售 <span className="font-semibold text-foreground">{selectedStore.owner_name}</span>

@@ -212,7 +212,7 @@ export function UsersClient(props: UsersPageData) {
       {props.lookupsFailed ? (
         <div
           role="alert"
-          className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[10.5px] text-primary-text"
+          className="rounded-[6px] border border-primary-border bg-primary-soft px-3 py-2 text-[12px] text-primary-text"
         >
           部门或角色字典加载失败，新建用户暂不可用；请刷新页面重试。
         </div>
@@ -220,7 +220,7 @@ export function UsersClient(props: UsersPageData) {
 
       <UserStats stats={props.stats} loading={isPending && props.stats === null} />
 
-      <div className="mt-5 overflow-hidden rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+      <div className="mt-5 overflow-hidden rounded-[12px] border border-border bg-card shadow-subtle">
         <UserToolbar
           filters={props.filters}
           total={props.tableFailed ? null : props.total}

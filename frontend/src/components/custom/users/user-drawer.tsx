@@ -133,7 +133,7 @@ function DrawerFooter({
   return (
     <div className="flex w-full items-center justify-between gap-4">
       {mode === "create" ? (
-        <p className="m-0 max-w-[260px] text-[9.5px] leading-[1.5] text-text-faint">
+        <p className="m-0 max-w-[260px] text-[12px] leading-[1.5] text-text-faint">
           创建成功后请管理员线下告知初始密码。
         </p>
       ) : (
@@ -160,7 +160,7 @@ function SectionTitle({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
       <h3 className="m-0 text-xs font-bold text-foreground">{title}</h3>
-      {hint ? <span className="text-[10px] text-text-faint">{hint}</span> : null}
+      {hint ? <span className="text-[12px] text-text-faint">{hint}</span> : null}
     </div>
   );
 }
@@ -204,7 +204,7 @@ function RolePicker({
               )}
             >
               <span className="flex items-center justify-between gap-2">
-                <span className="text-[11.5px] font-bold text-foreground">{role.name}</span>
+                <span className="text-[13px] font-bold text-foreground">{role.name}</span>
                 {active ? (
                   <span className="flex size-[15px] items-center justify-center rounded-full bg-primary text-primary-foreground">
                     <Check aria-hidden="true" className="size-[10px]" strokeWidth={3} />
@@ -218,7 +218,7 @@ function RolePicker({
               </span>
               <span
                 className={cn(
-                  "text-[9.5px] leading-[1.5]",
+                  "text-[12px] leading-[1.5]",
                   active ? "text-muted-foreground" : "text-text-faint",
                 )}
               >
@@ -229,19 +229,19 @@ function RolePicker({
         })}
       </div>
       {error ? (
-        <p role="alert" className="mt-[6px] text-[11px] text-destructive">
+        <p role="alert" className="mt-[6px] text-[13px] text-destructive">
           {error}
         </p>
       ) : null}
 
       <div className="mt-3 rounded-[8px] border border-border bg-surface-raised p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-foreground">数据范围（自动继承）</span>
-          <span className="rounded-full bg-primary-soft-strong px-2 py-[2px] text-[9.5px] font-semibold text-primary-text">
+          <span className="text-[13px] font-semibold text-foreground">数据范围（自动继承）</span>
+          <span className="rounded-full bg-primary-soft-strong px-2 py-[2px] text-[12px] font-semibold text-primary-text">
             {selectedRoles.length === 0 ? "未选择角色" : mergedScopeLabel(selectedRoles)}
           </span>
         </div>
-        <p className="mt-[6px] mb-0 text-[10px] leading-[1.6] text-muted-foreground">
+        <p className="mt-[6px] mb-0 text-[12px] leading-[1.6] text-muted-foreground">
           由所选角色自动计算；多角色取并集。支行全称、政策与信贷员仅跟单、财务、管理员可见。
         </p>
       </div>
@@ -417,12 +417,12 @@ function CreateForm({
             <button
               type="button"
               onClick={fillRandomPassword}
-              className="mt-[6px] self-start text-[9.5px] font-semibold text-primary-text hover:text-primary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              className="mt-[6px] self-start text-[12px] font-semibold text-primary-text hover:text-primary focus-visible:outline-2 focus-visible:outline-primary-focus"
             >
               生成随机密码
             </button>
             {password ? null : (
-              <span className="mt-[2px] text-[9.5px] leading-[1.5] text-text-faint">
+              <span className="mt-[2px] text-[12px] leading-[1.5] text-text-faint">
                 需 8–32 位且包含至少 3 类字符。
               </span>
             )}
@@ -473,7 +473,7 @@ function CreateForm({
         <div className="flex items-center justify-between gap-3 rounded-[8px] border border-border px-[11px] py-[9px]">
           <div>
             <p className="m-0 text-xs font-semibold text-foreground">创建后立即启用</p>
-            <p className="mt-[3px] mb-0 text-[10px] text-text-faint">关闭后账号为待激活状态。</p>
+            <p className="mt-[3px] mb-0 text-[12px] text-text-faint">关闭后账号为待激活状态。</p>
           </div>
           <Switch
             id="user-enabled"
@@ -496,19 +496,19 @@ function CreateForm({
             aria-invalid={Boolean(errors.remark)}
             {...register("remark")}
           />
-          <span className="absolute right-2 bottom-2 text-[11px] text-text-faint">
+          <span className="absolute right-2 bottom-2 text-[13px] text-text-faint">
             {remark.length}/200
           </span>
         </div>
         {errors.remark?.message ? (
-          <p role="alert" className="mt-[6px] text-[11px] text-destructive">
+          <p role="alert" className="mt-[6px] text-[13px] text-destructive">
             {errors.remark.message}
           </p>
         ) : null}
       </section>
 
       {serverError ? (
-        <p role="alert" className="m-0 rounded-[6px] bg-danger-soft px-3 py-2 text-[11px] text-danger-deep">
+        <p role="alert" className="m-0 rounded-[6px] bg-danger-soft px-3 py-2 text-[13px] text-danger-deep">
           {serverError}
         </p>
       ) : null}
@@ -675,7 +675,7 @@ function EditForm({
               ))}
             </Select>
             {editingSelf ? (
-              <span className="text-[9.5px] text-text-faint">不能修改自己的部门。</span>
+              <span className="text-[12px] text-text-faint">不能修改自己的部门。</span>
             ) : null}
           </Field>
         </div>
@@ -691,12 +691,12 @@ function EditForm({
         }
       />
       {editingSelf ? (
-        <p className="m-0 text-[10px] text-muted-foreground">不能修改自己的角色。</p>
+        <p className="m-0 text-[12px] text-muted-foreground">不能修改自己的角色。</p>
       ) : null}
 
       <section>
         <SectionTitle title="账号状态" />
-        <p className="m-0 text-[11px] text-muted-foreground">
+        <p className="m-0 text-[13px] text-muted-foreground">
           当前状态：{STATUS_TEXT[user.status] ?? user.status}。启停请在列表行操作中执行。
         </p>
       </section>
@@ -711,14 +711,14 @@ function EditForm({
             aria-invalid={Boolean(errors.remark)}
             {...register("remark")}
           />
-          <span className="absolute right-2 bottom-2 text-[11px] text-text-faint">
+          <span className="absolute right-2 bottom-2 text-[13px] text-text-faint">
             {remark.length}/200
           </span>
         </div>
       </section>
 
       {serverError ? (
-        <p role="alert" className="m-0 rounded-[6px] bg-danger-soft px-3 py-2 text-[11px] text-danger-deep">
+        <p role="alert" className="m-0 rounded-[6px] bg-danger-soft px-3 py-2 text-[13px] text-danger-deep">
           {serverError}
         </p>
       ) : null}

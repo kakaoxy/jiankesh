@@ -159,13 +159,13 @@ export function StoreDrawer({
                 <>
                   <Input id="store-owner" value={currentUserName} readOnly aria-readonly="true" />
                   <input type="hidden" {...register("owner_id", { valueAsNumber: true })} />
-                  <p className="mt-1 text-[9.5px] text-text-faint">销售账号固定归属本人，不可更改。</p>
+                  <p className="mt-1 text-[12px] text-text-faint">销售账号固定归属本人，不可更改。</p>
                 </>
               ) : (
                 <select
                   id="store-owner"
                   aria-invalid={errors.owner_id ? true : undefined}
-                  className="h-[38px] w-full rounded-[6px] border border-input bg-card px-2.5 text-[12px]"
+                  className="h-[38px] w-full rounded-[6px] border border-input bg-card px-2.5 text-[13px]"
                   {...register("owner_id", { valueAsNumber: true })}
                 >
                   <option value="">请选择销售</option>

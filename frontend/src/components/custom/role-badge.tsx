@@ -14,7 +14,7 @@ export function RoleBadge({ roleCode, className }: { roleCode: string; className
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-[3px] text-[10px] font-semibold whitespace-nowrap",
+        "inline-flex items-center rounded-full px-2 py-[3px] text-[12px] font-semibold whitespace-nowrap",
         style.className,
         className,
       )}
@@ -33,7 +33,7 @@ export function RoleBadgeGroup({ roles }: { roles: string[] }) {
         <RoleBadge key={role} roleCode={role} />
       ))}
       {rest > 0 ? (
-        <span className="inline-flex items-center rounded-full bg-status-planned px-[7px] py-[3px] text-[10px] font-semibold text-status-planned-foreground">
+        <span className="inline-flex items-center rounded-full bg-status-planned px-[7px] py-[3px] text-[12px] font-semibold text-status-planned-foreground">
           +{rest}
         </span>
       ) : null}

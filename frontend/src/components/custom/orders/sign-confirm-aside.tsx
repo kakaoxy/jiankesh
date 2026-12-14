@@ -64,13 +64,13 @@ export function SignConfirmAside({
         <aside className="flex min-w-0 flex-col gap-3.5">
           <RailCard
             title="订单编号"
-            className="border-primary-border bg-[#fffafa]"
+            className="border-primary-border bg-danger-row"
             action={
               editable ? (
                 <button
                   type="button"
                   onClick={onEditOrderNo}
-                  className="flex items-center gap-1 text-[10px] font-semibold text-primary hover:underline"
+                  className="flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
                 >
                   <PencilLine aria-hidden="true" className="size-3" />
                   修改编号
@@ -78,21 +78,21 @@ export function SignConfirmAside({
               ) : null
             }
           >
-            <div className="rounded-[7px] border border-dashed border-primary-border bg-card px-3 py-3 text-center">
-              <p className="text-[8.5px] text-muted-foreground">
+            <div className="rounded-[8px] border border-dashed border-primary-border bg-card px-3 py-3 text-center">
+              <p className="text-[12px] text-muted-foreground">
                 {editable ? "提交前可修改" : "签单确认后生成"}
               </p>
-              <p className="mt-1 font-mono text-[19px] font-semibold tracking-[0.04em] text-primary-text">{orderNo}</p>
-              <p className="mt-1 text-[8.5px] text-muted-foreground">JK + 签单年月 + 至少 3 位序号</p>
+              <p className="mt-1 font-mono text-[18px] font-semibold tracking-[0.04em] text-primary-text">{orderNo}</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">JK + 签单年月 + 至少 3 位序号</p>
             </div>
-            <p className="mt-2 flex items-center gap-1 text-[9px] text-muted-foreground">
+            <p className="mt-2 flex items-center gap-1 text-[12px] text-muted-foreground">
               <Lock aria-hidden="true" className="size-3" />
               {editable ? "确认提交后编号锁定，不可修改" : "提交后编号锁定，不可修改"}
             </p>
           </RailCard>
 
           <RailCard title="政策快照">
-            <div className="space-y-2 text-[10px]">
+            <div className="space-y-2 text-[12px]">
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">锁定状态</span>
                 <span className="font-semibold text-foreground">{policyEditing ? "提交后重算" : "签单后锁定"}</span>
@@ -107,7 +107,7 @@ export function SignConfirmAside({
                 <span className="text-muted-foreground">销售政策合计</span>
                 <span className="font-semibold text-foreground">{policyEditing || policyTotal === undefined ? "—" : `${formatMoney(policyTotal)} 元`}</span>
               </p>
-              <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[9px] text-[#016630]">
+              <p className="flex items-center gap-1 border-t border-divider-users pt-2 text-[12px] text-pill-green-ink">
                 <CheckCircle2 aria-hidden="true" className="size-3" />
                 {policyEditing ? "按当前机构、签单日期与商贷金额重新匹配" : `按签单日期 ${signDate || "（待填写）"} 匹配`}
               </p>
@@ -115,7 +115,7 @@ export function SignConfirmAside({
           </RailCard>
 
           <RailCard title="财务订单">
-            <div className="space-y-2 text-[10px]">
+            <div className="space-y-2 text-[12px]">
               <p className="flex justify-between gap-2">
                 <span className="text-muted-foreground">财务单号</span>
                 <span className="font-mono font-semibold text-foreground">{financeNo}</span>
@@ -142,7 +142,7 @@ export function SignConfirmAside({
                 <span className="text-muted-foreground">成本</span>
                 <span className="font-semibold text-foreground">{costIncurred ? `${formatMoney(costValue)} 元` : "无支出"}</span>
               </p>
-              <p className="text-[9px] leading-[1.5] text-muted-foreground">
+              <p className="text-[12px] leading-[1.5] text-muted-foreground">
                 签单确认时同步生成，审批通过后进入回款与结算流程。
               </p>
             </div>
@@ -229,7 +229,7 @@ export function SignConfirmDialog({
           </>
         }
       >
-        <div className="space-y-2 text-[12px]">
+        <div className="space-y-2 text-[13px]">
           <Row label="主贷人 / 机构" value={`${clientName || "未填写"} · ${order.bankShort || "未登记"}${order.branch ? ` ${order.branch}` : ""}`} />
           <Row label="签单日期" value={signDate} />
           <Row label="物业地址" value={propertyAddress || "—"} />
@@ -238,14 +238,14 @@ export function SignConfirmDialog({
             value={
               <>
                 {commercialAmount === undefined ? "—" : `${formatWan(commercialAmount)} 万`}
-                <span className="block text-[9px] font-normal text-muted-foreground">
+                <span className="block text-[12px] font-normal text-muted-foreground">
                   公积金 {fundAmount === undefined ? "—" : `${formatWan(fundAmount)} 万`} · 合计{" "}
                   {formatWan(loanAmount ?? order.amount)} 万
                 </span>
               </>
             }
           />
-          <div className="rounded-[8px] border border-divider-users bg-[#fbf9f7] px-3 py-2.5">
+          <div className="rounded-[8px] border border-divider-users bg-surface-raised px-3 py-2.5">
             <SalesPolicyTags
               detail={policyDetail}
               fallback="政策待解析，请返回检查后重试"
@@ -255,7 +255,7 @@ export function SignConfirmDialog({
                   : "签单确认锁定"
               }
             />
-            <p className="mt-2 flex items-baseline justify-between gap-3 border-t border-divider-users pt-2 text-[11px]">
+            <p className="mt-2 flex items-baseline justify-between gap-3 border-t border-divider-users pt-2 text-[13px]">
               <span className="text-muted-foreground">销售政策合计</span>
               <span className="font-semibold text-foreground">
                 {policyDetail ? `${formatMoney(policyDetail.amount)} 元` : "—"}
@@ -265,7 +265,7 @@ export function SignConfirmDialog({
           <Row label="成本金额" value={costIncurred ? `${formatMoney(costValue)} 元` : "无支出"} />
           <Row label="将生成编号" value={<span className="font-mono font-semibold text-primary-text">{orderNo}</span>} />
         </div>
-        <div className="mt-4 flex items-start gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2.5 text-[10px] leading-[1.6] text-[#7a4b00]">
+        <div className="mt-4 flex items-start gap-2 rounded-[8px] bg-pill-amber px-3 py-2.5 text-[12px] leading-[1.6] text-pill-amber-ink">
           <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           <span>
             提交后订单成立，编号、政策快照与财务订单同时锁定；签单信息如需更正，须由跟单主管发起变更审批。
@@ -277,7 +277,7 @@ export function SignConfirmDialog({
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <p className="flex items-start justify-between gap-4 border-b border-divider-users pb-2 text-[11px]">
+    <p className="flex items-start justify-between gap-4 border-b border-divider-users pb-2 text-[13px]">
       <span className="text-muted-foreground">{label}</span>
       <span className="text-right font-medium text-foreground">{value}</span>
     </p>
@@ -290,15 +290,15 @@ function CheckLine({ ok, label, hint }: { ok: boolean; label: string; hint: stri
       <span
         aria-hidden="true"
         className={cn(
-          "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[8px]",
-          ok ? "border-[#b8e6c9] bg-[#e7f8ec] text-[#016630]" : "border-[#efd9a9] bg-[#fdf3df] text-[#8a5300]",
+          "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border text-[12px]",
+          ok ? "bg-pill-green text-pill-green-ink" : "bg-pill-amber text-pill-amber-ink",
         )}
       >
         {ok ? "✓" : "!"}
       </span>
       <div className="min-w-0">
-        <p className="text-[10px] font-medium text-foreground">{label}</p>
-        <p className="text-[9px] text-muted-foreground">{hint}</p>
+        <p className="text-[12px] font-medium text-foreground">{label}</p>
+        <p className="text-[12px] text-muted-foreground">{hint}</p>
       </div>
     </li>
   );

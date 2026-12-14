@@ -49,12 +49,12 @@ function PendingRow({
   onRemove: (id: string) => void;
 }) {
   return (
-    <li className="flex items-center justify-between gap-2 rounded-[6px] bg-[#fbf9f7] px-2 py-1.5">
+    <li className="flex items-center justify-between gap-2 rounded-[6px] bg-surface-raised px-2 py-1.5">
       <span className="min-w-0">
-        <span className="block truncate text-[10px] text-foreground" title={item.file.name}>
+        <span className="block truncate text-[12px] text-foreground" title={item.file.name}>
           {item.file.name}
         </span>
-        <span className="mt-0.5 block text-[8.5px] text-muted-foreground">
+        <span className="mt-0.5 block text-[12px] text-muted-foreground">
           {attachmentCategoryLabel(item.category)} · {formatAttachmentSize(item.file.size)} · 待随报单上传
         </span>
       </span>
@@ -62,7 +62,7 @@ function PendingRow({
         type="button"
         onClick={() => onRemove(item.id)}
         aria-label={`移除 ${item.file.name}`}
-        className="rounded-[5px] p-1 text-muted-foreground hover:bg-secondary hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary-focus"
+        className="rounded-[6px] p-1 text-muted-foreground hover:bg-secondary hover:text-destructive focus-visible:outline-2 focus-visible:outline-primary-focus"
       >
         <X aria-hidden="true" className="size-3.5" />
       </button>
@@ -135,7 +135,7 @@ function SlotCard({
   return (
     <div className={cn("flex min-w-0 flex-col rounded-[8px] border bg-card p-2.5", total ? "border-border" : "border-dashed border-border")}>
       <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-[10.5px] font-semibold text-foreground">
+        <p className="min-w-0 truncate text-[12px] font-semibold text-foreground">
           {categoryLabel}
           {total > 0 ? <span className="ml-1 font-normal text-muted-foreground">{total} 份</span> : null}
         </p>
@@ -173,7 +173,7 @@ function SlotCard({
       ) : null}
 
       {attachments.length > 0 ? (
-        <ul className="mt-2 divide-y divide-border rounded-[6px] border border-border bg-[#fbf9f7] px-1 py-0.5">
+        <ul className="mt-2 divide-y divide-border rounded-[6px] border border-border bg-surface-raised px-1 py-0.5">
           {attachments.map((item) => (
             <AttachmentRowWithPreview key={item.id} item={item} />
           ))}
@@ -181,7 +181,7 @@ function SlotCard({
       ) : null}
 
       {total === 0 ? (
-        <p className="mt-1.5 text-[9px] text-text-faint">{canPick ? "未上传，可在此补充" : "未上传"}</p>
+        <p className="mt-1.5 text-[12px] text-text-faint">{canPick ? "未上传，可在此补充" : "未上传"}</p>
       ) : null}
     </div>
   );
@@ -229,7 +229,7 @@ export function OrderAttachmentSlots({
       {groups.map((group, index) => (
         <section key={group.title ?? index} className="flex flex-col gap-2">
           {group.title ? (
-            <p className="text-[9px] font-medium tracking-[0.06em] text-muted-foreground">{group.title}</p>
+            <p className="text-[12px] font-medium tracking-[0.06em] text-muted-foreground">{group.title}</p>
           ) : null}
           <div className="grid gap-2 sm:grid-cols-2">
             {group.slots.map((slot) => (
@@ -252,7 +252,7 @@ export function OrderAttachmentSlots({
           </div>
         </section>
       ))}
-      {hint ? <p className="text-[9px] leading-[1.55] text-text-faint">{hint}</p> : null}
+      {hint ? <p className="text-[12px] leading-[1.55] text-text-faint">{hint}</p> : null}
     </div>
   );
 }
@@ -274,7 +274,7 @@ export function OrderAttachmentsRail({
     <>
       <RailCard title={title} className={className} action={<span>{attachments.length} 份</span>}>
         {attachments.length === 0 ? (
-          <p className="rounded-[6px] border border-dashed border-border px-2 py-3 text-center text-[9px] text-text-faint">
+          <p className="rounded-[6px] border border-dashed border-border px-2 py-3 text-center text-[12px] text-text-faint">
             暂无资料
           </p>
         ) : (
@@ -284,11 +284,11 @@ export function OrderAttachmentsRail({
               if (items.length === 0) return null;
               return (
                 <div key={stage}>
-                  <p className="mb-1 flex items-center justify-between gap-2 text-[9px] font-medium text-muted-foreground">
+                  <p className="mb-1 flex items-center justify-between gap-2 text-[12px] font-medium text-muted-foreground">
                     <span>{ATTACHMENT_STAGE_LABELS[stage]}</span>
                     <span className="text-text-faint">{items.length}</span>
                   </p>
-                  <ul className="divide-y divide-border rounded-[6px] border border-border bg-[#fbf9f7] px-1 py-0.5">
+                  <ul className="divide-y divide-border rounded-[6px] border border-border bg-surface-raised px-1 py-0.5">
                     {items.map((item) => (
                       <AttachmentFileRow key={item.id} item={item} onPreview={setPreview} showCategory />
                     ))}
@@ -298,7 +298,7 @@ export function OrderAttachmentsRail({
             })}
           </div>
         )}
-        <p className="mt-2 text-[8.5px] leading-[1.5] text-text-faint">图片悬停可快速预览；所有文件支持预览与下载。</p>
+        <p className="mt-2 text-[12px] leading-[1.5] text-text-faint">图片悬停可快速预览；所有文件支持预览与下载。</p>
       </RailCard>
       <AttachmentPreviewDialog
         item={preview}

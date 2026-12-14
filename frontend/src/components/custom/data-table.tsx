@@ -46,7 +46,7 @@ export function DataTable<T>({
                 key={column.key}
                 scope="col"
                 className={cn(
-                  "px-3 text-left text-[11px] font-semibold tracking-[0.03em] text-primary-text whitespace-nowrap",
+                  "px-3 text-left text-[12px] font-semibold tracking-[0.05em] text-primary-text whitespace-nowrap",
                   column.align === "right" && "text-right",
                   column.className,
                 )}
@@ -76,7 +76,7 @@ export function DataTable<T>({
                   <td
                     key={column.key}
                     className={cn(
-                      "px-3 py-3 align-middle text-xs text-foreground",
+                      "px-3 py-3 align-middle text-[14px] text-foreground",
                       column.align === "right" && "text-right",
                       column.className,
                     )}

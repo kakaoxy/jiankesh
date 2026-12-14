@@ -11,8 +11,8 @@ export default function UsersLoading() {
           <div className="mt-[9px] h-[13px] w-[420px] max-w-full animate-pulse rounded bg-secondary" />
         </div>
         <div className="flex shrink-0 items-center gap-2 pt-1">
-          <div className="h-9 w-[104px] animate-pulse rounded-[7px] bg-secondary" />
-          <div className="h-9 w-[104px] animate-pulse rounded-[7px] bg-secondary" />
+          <div className="h-9 w-[104px] animate-pulse rounded-[8px] bg-secondary" />
+          <div className="h-9 w-[104px] animate-pulse rounded-[8px] bg-secondary" />
         </div>
       </div>
 
@@ -20,7 +20,7 @@ export default function UsersLoading() {
         {[0, 1, 2, 3].map((index) => (
           <div
             key={index}
-            className="rounded-[10px] border border-border bg-card px-[18px] py-[14px] shadow-[0_1px_3px_rgba(0,0,0,0.04)]"
+            className="rounded-[12px] border border-border bg-card px-[18px] py-[14px] shadow-subtle"
           >
             <div className="h-[11px] w-[56px] animate-pulse rounded bg-secondary" />
             <div className="mt-[8px] h-6 w-[48px] animate-pulse rounded bg-secondary" />
@@ -28,12 +28,12 @@ export default function UsersLoading() {
         ))}
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-[10px] border border-border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+      <div className="mt-5 overflow-hidden rounded-[12px] border border-border bg-card shadow-subtle">
         <div className="flex items-center gap-2 border-b border-divider-users px-[18px] py-[14px]">
-          <div className="h-[34px] w-[258px] animate-pulse rounded-[7px] bg-secondary" />
-          <div className="h-[34px] w-[124px] animate-pulse rounded-[7px] bg-secondary" />
-          <div className="h-[34px] w-[112px] animate-pulse rounded-[7px] bg-secondary" />
-          <div className="h-[34px] w-[132px] animate-pulse rounded-[7px] bg-secondary" />
+          <div className="h-[34px] w-[258px] animate-pulse rounded-[8px] bg-secondary" />
+          <div className="h-[34px] w-[124px] animate-pulse rounded-[8px] bg-secondary" />
+          <div className="h-[34px] w-[112px] animate-pulse rounded-[8px] bg-secondary" />
+          <div className="h-[34px] w-[132px] animate-pulse rounded-[8px] bg-secondary" />
         </div>
 
         <table className="w-full table-fixed border-collapse" style={{ minWidth: 1100 }}>
@@ -44,7 +44,7 @@ export default function UsersLoading() {
                   <th
                     key={header}
                     scope="col"
-                    className="px-3 text-left text-[11px] font-semibold tracking-[0.03em] text-primary-text whitespace-nowrap"
+                    className="px-3 text-left text-[13px] font-semibold tracking-[0.03em] text-primary-text whitespace-nowrap"
                   >
                     {header}
                   </th>
