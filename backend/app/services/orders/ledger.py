@@ -31,6 +31,7 @@ from app.schemas.merchant_ledger import (
 )
 from app.services.audit import record_audit
 from app.services.auth import CurrentUser
+from app.services.banks.common import today_shanghai
 from app.services.orders.common import order_or_404
 
 CENT = Decimal("0.01")
@@ -41,6 +42,7 @@ MSG_FORBIDDEN = "无访问权限"
 MSG_PAYMENT_INVALID = "支付金额必须大于 0"
 MSG_PAYMENT_DECIMALS = "支付金额最多保留 2 位小数"
 MSG_PAYMENT_OVER = "支付金额不能超过未付金额"
+MSG_PAYMENT_FUTURE = "日期不能选以后"
 
 
 def _quantize(value: Decimal) -> Decimal:
@@ -398,6 +400,17 @@ def _validate_payment_amount(amount: Decimal, unpaid: Decimal) -> None:
         )
 
 
+def _validate_pay_date(pay_date: date) -> None:
+    """032 §5.9-3：支付日期只允许过去与当天，禁止未来（前端置灰 + 服务端同口径拦截）。"""
+    if pay_date > today_shanghai():
+        raise AppError(
+            MSG_PAYMENT_FUTURE,
+            code=42251,
+            status_code=422,
+            field_errors={"pay_date": MSG_PAYMENT_FUTURE},
+        )
+
+
 def add_payment(
     db: Session,
     current: CurrentUser,
@@ -409,6 +422,7 @@ def add_payment(
     """添加支付：只增不删改，校验 >0 / 2 位小数 / 不超过 max(未付, 0)。"""
     order = order_or_404(db, order_id, for_update=True)
     _ensure_owner(order, current)
+    _validate_pay_date(pay_date)
     ledger = _ledger_of(db, order.id)
     if ledger is None:
         raise AppError(

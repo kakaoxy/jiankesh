@@ -407,6 +407,17 @@ def test_merchant_ledger_formula_payment_and_logs(client, env):
     assert three_decimals.status_code == 422
     assert "amount" in three_decimals.json()["fieldErrors"]
 
+    # 032 §5.9-3：支付日期禁止未来；后端不能只靠前端置灰。
+    future = client.post(
+        f"{ledger_url}/payments",
+        json={"pay_date": (TODAY + timedelta(days=1)).isoformat(), "amount": "1.00"},
+        headers=ORIGIN,
+    )
+    assert future.status_code == 422
+    assert future.json()["code"] == 42251
+    assert future.json()["fieldErrors"]["pay_date"] == "日期不能选以后"
+
+
 def test_merchant_ledger_rounding_half_up(client, env):
     order = _create_order(client, env, loan_amount="1000.00", commercial_loan_amount="1000.00")
     response = client.put(
