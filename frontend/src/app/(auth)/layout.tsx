@@ -104,7 +104,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         </div>
         <div className="relative z-10 w-full max-w-[400px]">{children}</div>
         <p className="absolute bottom-6 m-0 text-[10.5px] tracking-[0.04em] text-white/66">
-          间客权证 v0.2.0 · Evreghen Command
+          间客权证 v0.2.0
         </p>
       </section>
     </div>
