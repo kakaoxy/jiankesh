@@ -305,14 +305,40 @@ export function pathAfterStageAction(
   return orderDetailPath(order.id, mode);
 }
 
+/** 上一页是否就是同一单的详情页（详情 → 动作页 → 详情 的返回链）。 */
+function previousIsSameOrderDetail(orderId: number | string): boolean {
+  const pages = getCurrentPages();
+  if (pages.length < 2) {
+    return false;
+  }
+  const previous = pages[pages.length - 2] as { route?: string; options?: { id?: string } };
+  if (previous.route !== "pages/order/detail/index") {
+    return false;
+  }
+  return (previous.options?.id || "").trim() === String(orderId);
+}
+
 /** 成功后替换当前页跳下一阶段；目标页打不开时兜底回详情（避免停在已完成页）。 */
 export function goAfterStageAction(
   action: StageActionName,
   order: Order,
   mode: WorkbenchMode,
 ): void {
+  const detailPath = orderDetailPath(order.id, mode);
+  if (pathAfterStageAction(action, order, mode) === detailPath) {
+    if (previousIsSameOrderDetail(order.id)) {
+      // 批复/过户从详情进来：回退复用已有详情页（其 onShow 会静默刷新），
+      // 否则栈里会留下两张同一单详情，用户要按两次返回。
+      wx.navigateBack({ fail: () => wx.redirectTo({ url: detailPath }) });
+      return;
+    }
+  }
   wx.redirectTo({
     url: pathAfterStageAction(action, order, mode),
-    fail: () => wx.redirectTo({ url: orderDetailPath(order.id, mode) }),
+    fail: () =>
+      wx.redirectTo({
+        url: detailPath,
+        fail: () => wx.showToast({ title: "动作已完成，返回列表查看", icon: "none" }),
+      }),
   });
 }
