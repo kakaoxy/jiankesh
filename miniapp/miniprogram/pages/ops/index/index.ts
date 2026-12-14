@@ -21,10 +21,7 @@ import type { Order } from "../../../utils/order";
 import { errorMessage, request } from "../../../utils/request";
 
 type OrderListResponse = components["schemas"]["OrderListResponse"];
-/** 后端 032 新增字段：生成类型尚未同步（MP-01），phase 参数并行开发中，先按本地窄类型消费。 */
-type OrderStatsResponse = components["schemas"]["OrderStatsResponse"] & {
-  phase_counts?: Record<string, number>;
-};
+type OrderStatsResponse = components["schemas"]["OrderStatsResponse"];
 
 type StatKey = "dispatch" | "sign" | "update" | "disburse";
 
