@@ -1,5 +1,6 @@
 import type { components } from "../../../../types/api";
 import type { Order } from "../../../utils/order";
+import { DISPATCH_SLOTS as ATTACHMENT_DISPATCH_SLOTS } from "../../../utils/attachments";
 
 /** 订单详情页类型：接口字段均消费 OpenAPI 生成类型（MP-01）。 */
 
@@ -129,13 +130,9 @@ export interface TimelineStepView {
   state: string;
 }
 
-export const DISPATCH_SLOTS: { key: string; label: string }[] = [
-  { key: "id_card", label: "身份证" },
-  { key: "property", label: "产证" },
-  { key: "property_survey", label: "产调" },
-  { key: "credit", label: "征信" },
-  { key: "social_security", label: "交金信息" },
-  { key: "other", label: "其他" },
-];
+/** 报单资料分类：与上传/派单页共用 `utils/attachments.DISPATCH_SLOTS`，避免两处口径漂移（C3）。 */
+export const DISPATCH_SLOTS: { key: string; label: string }[] = ATTACHMENT_DISPATCH_SLOTS.map(
+  (slot) => ({ key: slot.category, label: slot.label }),
+);
 
 export const DISPATCH_SLOT_TOTAL = DISPATCH_SLOTS.length;
