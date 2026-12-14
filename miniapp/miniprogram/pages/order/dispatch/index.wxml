@@ -30,6 +30,10 @@
           <view wx:if="{{contextLoanLine}}" class="ctx-line">{{contextLoanLine}}</view>
           <view wx:if="{{contextAppointmentLine}}" class="ctx-line">{{contextAppointmentLine}}</view>
           <view wx:if="{{contextStoreLine}}" class="ctx-line">{{contextStoreLine}}</view>
+          <view class="ctx-link" hover-class="ctx-link-hover" bindtap="onCopyOrderInfo">
+            <text>复制订单信息</text>
+            <text class="ctx-copy-act">复制</text>
+          </view>
           <view class="ctx-link" hover-class="ctx-link-hover" bindtap="onToggleMaterials">
             <text>报单资料 <text class="ctx-link-strong">已传 {{materialStats.categories}}/6 类 · {{materialStats.files}} 份</text> · {{materialsOpen ? '收起' : '查看与补充'}}</text>
             <text class="ctx-link-arrow {{materialsOpen ? 'ctx-link-arrow-up' : ''}}">›</text>

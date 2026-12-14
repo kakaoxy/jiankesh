@@ -2,6 +2,7 @@ interface PickerOption {
   id: number;
   name: string;
   sub?: string;
+  short?: string;
 }
 
 Component({

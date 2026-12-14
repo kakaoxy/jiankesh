@@ -41,6 +41,7 @@ export function createDispatchData() {
     bankOptions: [] as OptionItem[],
     bankBranchId: 0,
     bankName: "",
+    bankShortName: "",
     officerOptions: [] as OptionItem[],
     officerId: 0,
     officerName: "",

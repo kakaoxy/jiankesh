@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, CircleAlert, Phone } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleAlert, Copy, Phone } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { Field, Input, SearchInput, Select } from "@/components/custom/form-controls";
@@ -39,6 +39,7 @@ import {
   sumWan,
 } from "@/lib/orders/presentation";
 import { dispatchOrderRequest, type ApiOrderDispatch } from "@/lib/orders/api";
+import { buildDispatchCopyText } from "@/lib/orders/dispatch-copy";
 import { optionalYuan } from "@/lib/orders/money";
 import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
@@ -321,6 +322,42 @@ export function DispatchScreen({
       fundAmount: undefined,
     }));
   }
+
+  /**
+   * 039：复制派单信息。可编辑态取当前草稿（提交前即可发给对方），
+   * 只读态取订单已保存值；对接人/合同价/婚姻/备注两态都取订单。
+   */
+  async function copyOrderInfo() {
+    if (!order) {
+      return;
+    }
+    const readonly = !editable;
+    const text = buildDispatchCopyText({
+      address: readonly ? (order.address ?? "") : appointment.address,
+      contactName: order.agentName,
+      contactPhone: order.contactPhone,
+      appointmentDate: readonly ? (order.appointmentDate ?? "") : appointment.date,
+      appointmentTime: readonly ? (order.appointmentTime ?? "") : appointment.time,
+      contractWan: order.contractAmount,
+      loanMethod: readonly ? (order.loanMethod ?? "") : loan.loanMethod,
+      commercialWan: readonly ? orderSplit.commercial : (draftCommercial ?? orderSplit.commercial),
+      fundWan: readonly ? orderSplit.fund : (draftFund ?? orderSplit.fund),
+      marriage: order.clientMarriage,
+      bankShort: readonly ? order.bankShort : org?.shortName,
+      note: order.specialNote,
+    });
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: "订单信息已复制" });
+    } catch {
+      toast({
+        title: "复制失败",
+        description: "当前浏览器不允许自动复制，请手动选择。",
+        variant: "error",
+      });
+    }
+  }
+
   const lockedHint =
     order.stage === "cancelled"
       ? "该预约单已取消，派单信息只读。"
@@ -349,12 +386,22 @@ export function DispatchScreen({
             </>
           }
           actions={
-            <Link
-              href={`/orders/${order.key}`}
-              className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-            >
-              查看订单详情
-            </Link>
+            <>
+              <button
+                type="button"
+                onClick={copyOrderInfo}
+                className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              >
+                <Copy aria-hidden="true" className="size-3.5" />
+                复制订单信息
+              </button>
+              <Link
+                href={`/orders/${order.key}`}
+                className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+              >
+                查看订单详情
+              </Link>
+            </>
           }
           back={{ href: "/orders", label: "返回名册" }}
         />
@@ -691,7 +738,19 @@ export function DispatchScreen({
             <span>{order.createdAt}</span>
           </>
         }
-        actions={<Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>}
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={copyOrderInfo}
+              className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+            >
+              <Copy aria-hidden="true" className="size-3.5" />
+              复制订单信息
+            </button>
+            <Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>
+          </>
+        }
         back={{ href: "/orders", label: "返回名册" }}
       />
 

@@ -75,6 +75,12 @@
   font-weight: 600;
 }
 
+.ctx-copy-act {
+  margin-left: auto;
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
 .ctx-link-arrow {
   margin-left: auto;
   color: var(--text-4);

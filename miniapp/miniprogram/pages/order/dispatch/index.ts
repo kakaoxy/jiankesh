@@ -6,6 +6,7 @@ import { canDispatch, goAfterStageAction, type Order } from "../../../utils/orde
 import { loadBranches, loadFollowUpOptions, loadLoanOfficers, loadSalesOptions, type OptionItem } from "../../../utils/options";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import { createDispatchData, type PickerField } from "./defaults";
+import { buildDispatchCopyText } from "./copy";
 import {
   buildContextLines,
   buildDispatchPayload,
@@ -90,6 +91,7 @@ Page({
         bankOptions: banks,
         bankBranchId: order.bank_branch_id || 0,
         bankName: order.bank_full_name || order.bank_branch_name || "",
+        bankShortName: order.bank_short_name || "",
         officerId: order.officer_id || 0,
         officerName: order.officer_name || "",
         officerPhone: order.officer_phone || "",
@@ -207,6 +209,7 @@ Page({
       this.setData({
         bankBranchId: id,
         bankName: name,
+        bankShortName: (item && item.short) || "",
         officerId: 0,
         officerName: "",
         officerPhone: "",
@@ -325,6 +328,34 @@ Page({
 
   onAddressInput(event: WechatMiniprogram.Input) {
     this.setData({ appointmentAddress: event.detail.value, "errors.appointment_address": "" });
+  },
+
+  /** 039：复制当前派单信息（取当前表单值 + 订单值），提交前即可发送。 */
+  onCopyOrderInfo() {
+    const order = this.data.order;
+    if (!order) {
+      return;
+    }
+    const orderCommercial = order.commercial_loan_amount ?? order.loan_amount;
+    const orderFund = order.fund_loan_amount ?? order.loan_amount;
+    const text = buildDispatchCopyText({
+      address: this.data.appointmentAddress,
+      contactName: order.contact_name || order.agent_name || "",
+      contactPhone: order.contact_phone || "",
+      appointmentDate: this.data.appointmentDate,
+      appointmentTime: this.data.appointmentTime,
+      contractYuan: order.contract_amount,
+      loanMethod: this.data.loanMethod,
+      commercialWan: this.data.commercialInput.trim() || yuanToWanInput(orderCommercial),
+      fundWan: this.data.fundInput.trim() || yuanToWanInput(orderFund),
+      marriage: order.marriage,
+      bankShort: this.data.bankShortName,
+      note: order.special_note,
+    });
+    wx.setClipboardData({
+      data: text,
+      fail: () => wx.showToast({ title: "复制失败，请重试", icon: "none" }),
+    });
   },
 
   onToggleMaterials() {

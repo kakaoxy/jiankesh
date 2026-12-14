@@ -6,6 +6,8 @@ export interface OptionItem {
   id: number;
   name: string;
   sub?: string;
+  /** 银行简称（仅机构选项带，039 复制订单信息取用）。 */
+  short?: string;
 }
 
 type MerchantStoreOption = components["schemas"]["MerchantStoreOption"];
@@ -52,6 +54,7 @@ export async function loadBranches(): Promise<OptionItem[]> {
       id: item.branch_id,
       name: item.full_name,
       sub: `${item.bank_short_name} · ${item.district}`,
+      short: item.bank_short_name || "",
     }));
 }
 
