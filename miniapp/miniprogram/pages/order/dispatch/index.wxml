@@ -46,7 +46,7 @@
                 <text class="up-name">{{group.label}}</text>
                 <text class="up-count">{{group.files.length ? group.files.length + ' 份' : '未传'}}</text>
                 <view
-                  wx:if="{{canUploadMaterials}}"
+                  wx:if="{{canUploadMaterials && !uploadingMaterials}}"
                   class="btn-small btn-small-plain up-add"
                   data-category="{{group.category}}"
                   catchtap="onMaterialAdd"

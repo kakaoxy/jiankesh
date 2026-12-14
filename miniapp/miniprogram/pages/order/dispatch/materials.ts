@@ -26,9 +26,10 @@ export async function pickAndUploadMaterials(options: MaterialUploadOptions): Pr
     return;
   }
   const { valid, invalid } = validatePickedFiles(picked);
-  if (invalid.length > 0) {
+  const dropped = picked.length - valid.length;
+  if (dropped > 0) {
     wx.showToast({
-      title: invalid.length === 1 ? invalid[0] : `${invalid.length} 类文件不符合要求`,
+      title: `已跳过 ${dropped} 份：${invalid[0]}`,
       icon: "none",
     });
   }
@@ -55,8 +56,13 @@ export async function pickAndUploadMaterials(options: MaterialUploadOptions): Pr
     try {
       await options.onUploaded();
     } catch {
-      // 上传已成功，刷新失败不能报成“上传失败”，否则会被重复上传。
-      wx.showToast({ title: "已上传，但列表刷新失败，请下拉重试", icon: "none" });
+      // 上传已成功，刷新失败不能报成“上传失败”，否则会被重复上传；
+      // 本页没有下拉刷新，提示改为可操作的“返回重进”，并直接结束（不再叠成功 toast）。
+      wx.showToast({
+        title: `已上传 ${uploaded} 份，列表未刷新，请返回重进`,
+        icon: "none",
+      });
+      return;
     }
     wx.showToast({
       title: failed > 0 ? `传好 ${uploaded} 份，${failed} 份没传上` : `传好 ${uploaded} 份`,

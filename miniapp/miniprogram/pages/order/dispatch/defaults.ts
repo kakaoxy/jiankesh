@@ -35,6 +35,8 @@ export function createDispatchData() {
     materialGroups: [] as MaterialGroup[],
     materialStats: { categories: 0, files: 0 },
     uploadingText: "",
+    /** 一轮上传（多选逐份）进行中：阻止同时发起第二轮，避免进度文案互相覆盖。 */
+    uploadingMaterials: false,
     canUploadMaterials: false,
     bankOptions: [] as OptionItem[],
     bankBranchId: 0,

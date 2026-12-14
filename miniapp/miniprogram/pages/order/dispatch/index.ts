@@ -348,22 +348,30 @@ Page({
     }
   },
 
-  onMaterialAdd(event: WechatMiniprogram.TouchEvent) {
+  async onMaterialAdd(event: WechatMiniprogram.TouchEvent) {
     const { category } = event.currentTarget.dataset as { category?: string };
     if (!category) {
+      return;
+    }
+    if (this.data.uploadingMaterials) {
       return;
     }
     const order = this.data.order;
     if (!order) {
       return;
     }
-    pickAndUploadMaterials({
-      category: category as AttachmentCategory,
-      orderId: order.id,
-      canUpload: this.data.canUploadMaterials,
-      onProgress: (text: string) => this.setData({ uploadingText: text }),
-      onUploaded: () => this.refreshAttachments(),
-    });
+    this.setData({ uploadingMaterials: true });
+    try {
+      await pickAndUploadMaterials({
+        category: category as AttachmentCategory,
+        orderId: order.id,
+        canUpload: this.data.canUploadMaterials,
+        onProgress: (text: string) => this.setData({ uploadingText: text }),
+        onUploaded: () => this.refreshAttachments(),
+      });
+    } finally {
+      this.setData({ uploadingMaterials: false, uploadingText: "" });
+    }
   },
 
   async refreshAttachments() {
@@ -421,6 +429,8 @@ Page({
         idempotencyKey: this.data.idempotencyKey || createIdempotencyKey(),
       });
       this.setData({ idempotencyKey: "" });
+      // 与签单/批复/放款页一致：成功即复位提交态，导航失败时按钮不会永久置灰。
+      this.setData({ submitting: false });
       wx.showToast({ title: "派好了", icon: "success" });
       // 038：派单成功直接进签单确认页，不再回首页/停留当前页。
       leaveTimer = setTimeout(() => goAfterStageAction("dispatch", updated, "ops"), 600);

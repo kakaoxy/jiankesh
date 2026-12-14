@@ -44,7 +44,10 @@ export function buildMaterialGroups(attachments: Attachment[]): {
       .map((item) => ({
         id: item.id,
         name: item.original_name,
-        metaText: `${fileTypeLabel(item.original_name)} · ${formatFileSize(item.size_bytes)}`,
+        // 字段清单-资料归档 §3：元信息统一「类型 · 大小 · 上传时间」，与跟单详情同口径。
+        metaText: `${fileTypeLabel(item.original_name)} · ${formatFileSize(item.size_bytes)}${
+          item.uploaded_at ? ` · ${formatDate(item.uploaded_at)}` : ""
+        }`,
       })),
   }));
   const stats = groups.reduce<MaterialStats>(
