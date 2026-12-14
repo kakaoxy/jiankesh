@@ -42,7 +42,8 @@ RETRY_ERRCODES = frozenset({-1, 40001, 40014, 45009, 45011, 61004, 89503})
 # 未关注或 openid 无效 → 终态并在绑定行上反推未关注。
 UNSUBSCRIBE_ERRCODES = frozenset({40003, 43004})
 RETRY_DELAYS_SECONDS = (10, 60, 300)
-MAX_ATTEMPTS = len(RETRY_DELAYS_SECONDS)
+# 首次失败后按上面三档各重试一次，第 4 次仍失败转终态；使最后一档 300s 真正生效。
+MAX_ATTEMPTS = len(RETRY_DELAYS_SECONDS) + 1
 
 
 def follow_up_recipients(db: Session) -> list[tuple[int, str]]:
@@ -187,7 +188,7 @@ def _record_failure(
     if unsubscribed:
         _mark_unsubscribed(db, row.user_id)
     if retryable and row.attempts < MAX_ATTEMPTS:
-        delay = RETRY_DELAYS_SECONDS[max(row.attempts - 1, 0)]
+        delay = RETRY_DELAYS_SECONDS[row.attempts - 1]
         row.status = STATUS_PENDING
         row.next_attempt_at = datetime.now(UTC) + timedelta(seconds=delay)
         return
