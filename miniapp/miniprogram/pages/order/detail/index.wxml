@@ -558,7 +558,9 @@
   <view slot="footer" class="sheet-foot">
     <button class="btn btn-ghost" bindtap="onCloseRejectSheet">取消</button>
     <button class="btn btn-primary {{rejectSubmitting ? 'btn-disabled' : ''}}" bindtap="onConfirmReject">{{rejectSubmitting ? '提交中…' : '确认驳回'}}</button>
-  
+  </view>
+</app-sheet>
+
 <!-- 取消预约 / 反馈取消弹层（§5.18.2） -->
 <app-sheet show="{{cancelSheet}}" title="{{mode === 'sales' ? '取消这次预约？' : '反馈取消这单？'}}" subtitle="取消后订单结束，原因必填 2–200 字" bind:close="onCloseCancelSheet">
   <view class="field">
@@ -611,5 +613,3 @@
   bind:select="onReassignOfficerSelect"
   bind:close="onCloseReassignOfficerPicker"
 />
-</view>
-</app-sheet>

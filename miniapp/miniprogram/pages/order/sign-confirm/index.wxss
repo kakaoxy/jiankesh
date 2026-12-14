@@ -1,6 +1,11 @@
+/* 页面纵向节奏由 .page-body 负责；.page 不参与 gap */
+.page {
+  gap: 0;
+}
+
 /* 签单确认页（032 §5.14） */
 .page-with-bar {
-  padding-bottom: calc(170rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(190rpx + env(safe-area-inset-bottom));
 }
 
 .state-full {
@@ -17,16 +22,16 @@
 }
 
 .retry-btn {
-  width: 260rpx;
-  height: 72rpx;
-  margin-top: 23rpx;
-  font-size: 23rpx;
+  width: 320rpx;
+  height: 88rpx;
+  margin-top: 24rpx;
+  font-size: 28rpx;
 }
 
 .ctx {
-  padding: 15rpx 25rpx 17rpx;
+  padding: 20rpx 28rpx 24rpx;
   border: 1rpx solid #e3e0dd;
-  border-radius: 25rpx;
+  border-radius: 28rpx;
   background: #ffffff;
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
@@ -34,11 +39,11 @@
 .ctx-top {
   display: flex;
   align-items: center;
-  gap: 13rpx;
+  gap: 16rpx;
 }
 
 .ctx-name {
-  font-size: 27rpx;
+  font-size: 30rpx;
   font-weight: 650;
 }
 
@@ -46,39 +51,39 @@
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 8rpx;
-  height: 50rpx;
-  padding: 0 15rpx;
+  gap: 10rpx;
+  height: 72rpx;
+  padding: 0 20rpx;
   border: 1rpx solid #e3e0dd;
-  border-radius: 15rpx;
+  border-radius: 16rpx;
   background: #fbf9f7;
   color: #5f5851;
-  font-size: 17rpx;
+  font-size: 26rpx;
 }
 
 .ctx-no-edit {
   color: #8d847a;
-  font-size: 19rpx;
+  font-size: 24rpx;
 }
 
 .ctx-line {
-  margin-top: 4rpx;
+  margin-top: 6rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .card-pad-top {
-  padding-top: 19rpx;
+  padding-top: 24rpx;
   border-top: 1rpx solid #f2eee9;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 12rpx;
   min-width: 0;
 }
 
@@ -96,40 +101,40 @@
   align-items: center;
   gap: 4rpx;
   color: #5f5851;
-  font-size: 20rpx;
+  font-size: 26rpx;
   font-weight: 550;
 }
 
 .field-soft {
   margin-left: 6rpx;
   color: #797067;
-  font-size: 17rpx;
+  font-size: 24rpx;
   font-weight: 400;
 }
 
 .field-hint {
   color: #797067;
-  font-size: 17rpx;
+  font-size: 26rpx;
   line-height: 1.4;
 }
 
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
 .pick-row {
   display: flex;
   align-items: center;
-  gap: 13rpx;
-  min-height: 58rpx;
+  gap: 16rpx;
+  min-height: 88rpx;
 }
 
 .pick-key {
   flex: 0 0 auto;
   color: #797067;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .chips-end {
@@ -150,50 +155,50 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15rpx;
-  padding: 14rpx 19rpx;
+  gap: 20rpx;
+  padding: 18rpx 24rpx;
   border: 1rpx solid #efeae4;
-  border-radius: 17rpx;
+  border-radius: 18rpx;
   background: #fbf9f7;
 }
 
 .total-label {
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .total-value {
   color: #990000;
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .policy-total {
   display: flex;
   align-items: center;
-  gap: 13rpx;
-  margin-top: 4rpx;
-  padding: 13rpx 19rpx;
+  gap: 16rpx;
+  margin-top: 6rpx;
+  padding: 16rpx 24rpx;
   border: 1rpx solid #f5b5b5;
-  border-radius: 17rpx;
+  border-radius: 18rpx;
   background: #fff1f1;
 }
 
 .policy-total-label {
   color: #990000;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .policy-version {
   color: #990000;
-  font-size: 16rpx;
+  font-size: 24rpx;
   opacity: 0.8;
 }
 
 .policy-total-value {
   margin-left: auto;
   color: #990000;
-  font-size: 29rpx;
+  font-size: 32rpx;
   font-weight: 650;
 }
 
@@ -204,31 +209,31 @@
 .cost-head {
   display: flex;
   align-items: center;
-  gap: 19rpx;
-  padding: 19rpx 25rpx 21rpx;
+  gap: 20rpx;
+  padding: 24rpx 28rpx;
 }
 
 .cost-title {
   display: flex;
   flex-direction: column;
-  gap: 2rpx;
+  gap: 4rpx;
   min-width: 0;
 }
 
 .cost-title-main {
   color: #423d38;
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .cost-title-sub {
   color: #797067;
-  font-size: 17rpx;
+  font-size: 26rpx;
   line-height: 1.4;
 }
 
 .cost-seg {
-  width: 184rpx;
+  width: 200rpx;
   flex: 0 0 auto;
   margin-left: auto;
 }
@@ -236,16 +241,16 @@
 .supervision-echo {
   display: flex;
   align-items: center;
-  gap: 13rpx;
-  min-height: 54rpx;
-  padding: 8rpx 0;
+  gap: 16rpx;
+  min-height: 80rpx;
+  padding: 12rpx 0;
   border-top: 1rpx solid #f2eee9;
 }
 
 .supervision-echo-value {
   margin-left: auto;
   color: #423d38;
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: 600;
 }
 

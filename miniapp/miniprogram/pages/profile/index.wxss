@@ -2,10 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 40rpx;
-  padding: 54rpx 31rpx;
+  margin-top: 0;
+  padding: 56rpx 32rpx;
   border: 1rpx solid #e3e0dd;
-  border-radius: 27rpx;
+  border-radius: 28rpx;
   background: #ffffff;
 }
 
@@ -23,33 +23,33 @@
 }
 
 .profile-name {
-  margin-top: 23rpx;
+  margin-top: 24rpx;
   color: #423d38;
-  font-size: 32rpx;
+  font-size: 34rpx;
   font-weight: 650;
 }
 
 .profile-phone {
-  margin-top: 5rpx;
+  margin-top: 6rpx;
   color: #797067;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .profile-dept {
-  margin-top: 3rpx;
+  margin-top: 4rpx;
   color: #a49b93;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .role-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7rpx;
-  height: 46rpx;
-  margin-top: 20rpx;
-  padding: 0 15rpx;
+  gap: 8rpx;
+  height: 72rpx;
+  margin-top: 24rpx;
+  padding: 0 20rpx;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
@@ -67,54 +67,55 @@
 }
 
 .role-swap {
-  font-size: 18rpx;
+  font-size: 24rpx;
 }
 
 .profile-logout {
-  margin-top: 40rpx;
+  margin-top: 0;
 }
 
 .profile-foot {
-  margin-top: 40rpx;
+  margin-top: 0;
   text-align: center;
   color: #b3aba1;
-  font-size: 18rpx;
+  font-size: 24rpx;
 }
 
 .ledger-head {
-  padding: 12rpx 2rpx 15rpx;
+  padding: 8rpx 0 0;
 }
 
 .ledger-date {
   color: #797067;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .ledger-name-row {
   display: flex;
   align-items: baseline;
-  gap: 13rpx;
-  margin-top: 5rpx;
+  gap: 16rpx;
+  margin-top: 8rpx;
 }
 
 .ledger-name {
   color: #423d38;
-  font-size: 38rpx;
+  font-size: 40rpx;
   font-weight: 650;
 }
 
 .ledger-cross {
   color: #797067;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .switch {
   display: flex;
-  margin-bottom: 15rpx;
-  padding: 5rpx;
+  margin-bottom: 0;
+  padding: 6rpx;
   border: 1rpx solid #ece7e1;
   border-radius: 18rpx;
   background: #f3f1ee;
+  gap: 6rpx;
 }
 
 .switch-item {
@@ -122,10 +123,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 58rpx;
-  border-radius: 12rpx;
+  height: 72rpx;
+  border-radius: 14rpx;
   color: #797067;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .switch-on {
@@ -136,13 +137,13 @@
 }
 
 .hero {
-  margin-bottom: 15rpx;
+  margin-bottom: 0;
 }
 
 .mini-stats {
   display: flex;
-  margin-bottom: 10rpx;
-  padding: 17rpx 0;
+  margin-bottom: 0;
+  padding: 20rpx 0;
   border: 1rpx solid #e3e0dd;
   border-radius: 21rpx;
   background: #ffffff;
@@ -156,21 +157,21 @@
 .mini-value {
   display: block;
   color: #423d38;
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .mini-label {
   display: block;
-  margin-top: 2rpx;
+  margin-top: 4rpx;
   color: #797067;
-  font-size: 16rpx;
+  font-size: 24rpx;
 }
 
 .ledger-list {
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 24rpx;
 }
 
 .ledger-skeleton {
@@ -178,7 +179,7 @@
 }
 
 .ledger-card {
-  padding: 19rpx 25rpx 0;
+  padding: 24rpx 28rpx 0;
 }
 
 .lc-top {
@@ -190,20 +191,20 @@
 .lc-no {
   color: #797067;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 20rpx;
+  font-size: 24rpx;
 }
 
 .lc-name {
-  margin-top: 11rpx;
+  margin-top: 14rpx;
   color: #423d38;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }
 
 .lc-store {
-  margin-top: 3rpx;
+  margin-top: 4rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -212,14 +213,14 @@
 .lc-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7rpx;
-  margin-top: 11rpx;
+  gap: 12rpx;
+  margin-top: 14rpx;
 }
 
 .lc-amounts {
   display: flex;
-  margin-top: 15rpx;
-  padding-top: 13rpx;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
   border-top: 1rpx solid #f2eee9;
 }
 
@@ -231,14 +232,14 @@
 .lc-label {
   display: block;
   color: #a49b93;
-  font-size: 17rpx;
+  font-size: 24rpx;
 }
 
 .lc-value {
   display: block;
-  margin-top: 2rpx;
+  margin-top: 4rpx;
   color: #423d38;
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
@@ -249,63 +250,63 @@
 .lc-foot {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  margin: 15rpx -25rpx 0;
-  padding: 13rpx 25rpx 15rpx;
+  gap: 20rpx;
+  margin: 20rpx -28rpx 0;
+  padding: 18rpx 28rpx 22rpx;
   border-top: 1rpx solid #f2eee9;
 }
 
 .lc-status {
   color: #5f5851;
-  font-size: 19rpx;
+  font-size: 26rpx;
   font-weight: 600;
 }
 
 .lc-sub {
   color: #797067;
-  font-size: 18rpx;
+  font-size: 24rpx;
 }
 
 .lc-view {
   color: #990000;
-  font-size: 19rpx;
-  font-weight: 600;
-}
-
-.ledger-foot {
-  padding: 21rpx 0 9rpx;
-  text-align: center;
-  color: #a49b93;
-  font-size: 18rpx;
-}
-
-.retry-btn {
-  width: 260rpx;
-  height: 72rpx;
-  margin-top: 23rpx;
-  font-size: 23rpx;
-}
-
-.settle-body {
-  padding: 9rpx 0 19rpx;
-}
-
-.settle-line {
-  color: #423d38;
   font-size: 26rpx;
   font-weight: 600;
 }
 
+.ledger-foot {
+  padding: 12rpx 0;
+  text-align: center;
+  color: #a49b93;
+  font-size: 26rpx;
+}
+
+.retry-btn {
+  width: 320rpx;
+  height: 88rpx;
+  margin-top: 24rpx;
+  font-size: 28rpx;
+}
+
+.settle-body {
+  padding: 12rpx 0 24rpx;
+}
+
+.settle-line {
+  color: #423d38;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
 .settle-note {
-  margin-top: 11rpx;
+  margin-top: 12rpx;
   color: #797067;
-  font-size: 21rpx;
+  font-size: 26rpx;
   line-height: 1.6;
 }
 
 .lc-unit {
-  margin-left: 2rpx;
+  margin-left: 4rpx;
   color: #a49b93;
-  font-size: 17rpx;
+  font-size: 24rpx;
   font-weight: 500;
 }

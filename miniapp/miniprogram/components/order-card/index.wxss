@@ -1,7 +1,7 @@
 .oc {
-  padding: 21rpx 25rpx 0;
+  padding: 24rpx 28rpx 0;
   border: 1rpx solid #e3e0dd;
-  border-radius: 25rpx;
+  border-radius: 28rpx;
   background: #ffffff;
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
@@ -10,13 +10,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
 .oc-no {
   color: #797067;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 21rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -25,13 +25,13 @@
 .oc-main {
   display: flex;
   align-items: flex-end;
-  gap: 15rpx;
-  margin-top: 15rpx;
+  gap: 20rpx;
+  margin-top: 20rpx;
 }
 
 .oc-name {
   color: #423d38;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -39,9 +39,9 @@
 }
 
 .oc-store {
-  margin-top: 4rpx;
+  margin-top: 6rpx;
   color: #797067;
-  font-size: 20rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -55,25 +55,25 @@
 .oc-amount-label {
   display: block;
   color: #a49b93;
-  font-size: 17rpx;
+  font-size: 24rpx;
 }
 
 .oc-amount {
   color: #990000;
-  font-size: 37rpx;
+  font-size: 40rpx;
   font-weight: 650;
   line-height: 1.1;
 }
 
 .oc-amount-unit {
   margin-left: 2rpx;
-  font-size: 18rpx;
+  font-size: 24rpx;
 }
 
 .oc-sub {
-  margin-top: 11rpx;
+  margin-top: 14rpx;
   color: #5f5851;
-  font-size: 20rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -83,15 +83,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15rpx;
-  margin: 17rpx -25rpx 0;
-  padding: 15rpx 25rpx 17rpx;
+  gap: 20rpx;
+  margin: 20rpx -28rpx 0;
+  padding: 18rpx 28rpx 22rpx;
   border-top: 1rpx solid #f2eee9;
 }
 
 .oc-foot-left {
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -100,6 +100,6 @@
 .oc-foot-action {
   flex: 0 0 auto;
   color: #990000;
-  font-size: 19rpx;
+  font-size: 26rpx;
   font-weight: 600;
 }

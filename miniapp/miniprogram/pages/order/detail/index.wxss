@@ -2,9 +2,9 @@
 
 /* ---------- 头卡 ---------- */
 .hd-card {
-  padding: 19rpx 25rpx 21rpx;
+  padding: 24rpx 28rpx;
   border: 1rpx solid var(--line);
-  border-radius: 27rpx;
+  border-radius: 28rpx;
   background: #ffffff;
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
@@ -12,12 +12,12 @@
 .hd-top {
   display: flex;
   align-items: center;
-  gap: 13rpx;
+  gap: 16rpx;
 }
 
 .hd-no {
   color: var(--text-2);
-  font-size: 21rpx;
+  font-size: 26rpx;
   letter-spacing: 0.02em;
 }
 
@@ -28,15 +28,15 @@
 .hd-name {
   display: flex;
   align-items: baseline;
-  gap: 12rpx;
-  margin-top: 6rpx;
+  gap: 16rpx;
+  margin-top: 8rpx;
   min-width: 0;
 }
 
 .hd-name-text {
   flex: none;
   color: var(--text);
-  font-size: 27rpx;
+  font-size: 30rpx;
   font-weight: 650;
   line-height: 1.3;
 }
@@ -45,7 +45,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-3);
-  font-size: 20rpx;
+  font-size: 26rpx;
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -54,9 +54,9 @@
 .hd-amts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15rpx;
-  margin-top: 15rpx;
-  padding-top: 15rpx;
+  gap: 20rpx;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
   border-top: 1rpx solid var(--line-soft);
 }
 
@@ -68,7 +68,7 @@
 
 .amt-label {
   color: var(--text-3);
-  font-size: 17rpx;
+  font-size: 24rpx;
   line-height: 1.3;
 }
 
@@ -81,7 +81,7 @@
 
 .amt-num {
   color: var(--text);
-  font-size: 31rpx;
+  font-size: 34rpx;
   font-weight: 650;
   line-height: 1.2;
   overflow: hidden;
@@ -89,9 +89,9 @@
 }
 
 .amt-unit {
-  margin-left: 2rpx;
+  margin-left: 4rpx;
   color: var(--text-3);
-  font-size: 17rpx;
+  font-size: 24rpx;
   font-weight: 500;
 }
 
@@ -104,7 +104,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  padding: 21rpx 15rpx 17rpx;
+  padding: 24rpx 16rpx 20rpx;
   border: 1rpx solid var(--line);
   border-radius: 27rpx;
   background: #ffffff;
@@ -116,7 +116,7 @@
   position: absolute;
   left: 46rpx;
   right: 46rpx;
-  top: 31rpx;
+  top: 34rpx;
   height: 1rpx;
   background: #e8e2db;
 }
@@ -127,15 +127,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10rpx;
+  gap: 12rpx;
   color: var(--text-3);
-  font-size: 17rpx;
+  font-size: 26rpx;
   white-space: nowrap;
 }
 
 .tstep-dot {
-  width: 17rpx;
-  height: 17rpx;
+  width: 20rpx;
+  height: 20rpx;
   border: 1rpx solid #cfc7be;
   border-radius: 50%;
   background: #ffffff;
@@ -165,16 +165,18 @@
 .call {
   display: inline-flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
   margin-left: auto;
   color: var(--brand-text);
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: 650;
   white-space: nowrap;
+  min-height: 88rpx;
+  padding: 0 6rpx;
 }
 
 .call-icon {
-  font-size: 22rpx;
+  font-size: 26rpx;
 }
 
 .call-phone {
@@ -195,9 +197,9 @@
 .acc-head {
   display: flex;
   align-items: center;
-  gap: 17rpx;
-  min-height: 111rpx;
-  padding: 15rpx 25rpx;
+  gap: 20rpx;
+  min-height: 120rpx;
+  padding: 20rpx 28rpx;
 }
 
 .acc-icon {
@@ -205,12 +207,12 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 58rpx;
-  height: 58rpx;
-  border-radius: 17rpx;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-weight: 650;
 }
 
@@ -224,7 +226,7 @@
 
 .acc-title {
   color: var(--text);
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -232,7 +234,7 @@
 .acc-sub {
   overflow: hidden;
   color: var(--text-3);
-  font-size: 17rpx;
+  font-size: 26rpx;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -240,21 +242,21 @@
 
 .acc-edit {
   flex: none;
-  height: 54rpx;
+  height: 72rpx;
   margin-left: auto;
-  padding: 0 23rpx;
+  padding: 0 24rpx;
   border: 1rpx solid var(--brand-border);
-  border-radius: 15rpx;
+  border-radius: 16rpx;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 21rpx;
+  font-size: 26rpx;
   font-weight: 650;
 }
 
 .acc-chevron {
   flex: none;
   color: var(--text-4);
-  font-size: 32rpx;
+  font-size: 34rpx;
   line-height: 1;
   transition: transform 0.18s ease;
 }
@@ -266,47 +268,47 @@
 .acc-body {
   display: flex;
   flex-direction: column;
-  gap: 17rpx;
-  padding: 19rpx 25rpx 23rpx;
+  gap: 24rpx;
+  padding: 24rpx 28rpx 28rpx;
   border-top: 1rpx solid var(--line-soft);
 }
 
 .card-body {
-  padding: 0 25rpx 25rpx;
+  padding: 0 28rpx 28rpx;
 }
 
 /* ---------- 计算盒与编辑态 ---------- */
 .calc-label {
   display: flex;
   align-items: baseline;
-  gap: 8rpx;
+  gap: 10rpx;
   min-width: 0;
 }
 
 .calc-label-text {
   flex: none;
   color: var(--text-2);
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .calc-note {
   overflow: hidden;
   color: var(--text-3);
-  font-size: 18rpx;
+  font-size: 24rpx;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .calc-value {
   flex: none;
-  font-size: 21rpx;
+  font-size: 26rpx;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .hint {
   color: var(--text-3);
-  font-size: 18rpx;
+  font-size: 26rpx;
   line-height: 1.5;
 }
 
@@ -314,26 +316,26 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 15rpx;
-  margin-top: 4rpx;
+  gap: 20rpx;
+  margin-top: 6rpx;
 }
 
 .subhead-title {
   color: var(--text);
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .subhead-note {
   color: var(--text-3);
-  font-size: 17rpx;
+  font-size: 26rpx;
   font-weight: 400;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8rpx;
+  gap: 12rpx;
   min-width: 0;
 }
 
@@ -342,35 +344,35 @@
   align-items: center;
   gap: 2rpx;
   color: var(--text-2);
-  font-size: 21rpx;
+  font-size: 26rpx;
   font-weight: 550;
 }
 
 .label-soft {
   margin-left: 6rpx;
   color: var(--text-3);
-  font-size: 17rpx;
+  font-size: 24rpx;
   font-weight: 400;
 }
 
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
 .pick {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  min-height: 69rpx;
+  gap: 20rpx;
+  min-height: 88rpx;
 }
 
 .pick-label {
   flex: none;
-  width: 136rpx;
+  width: 150rpx;
   color: var(--text-3);
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .pick-chips {
@@ -381,34 +383,34 @@
 .pickcol {
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 16rpx;
 }
 
 .pickcol-label {
   color: var(--text-2);
-  font-size: 21rpx;
+  font-size: 26rpx;
   font-weight: 550;
 }
 
 .acc-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 15rpx;
-  padding-top: 2rpx;
+  gap: 20rpx;
+  padding-top: 4rpx;
 }
 
 /* ---------- 支付记录 ---------- */
 .payline {
   display: block;
   color: var(--text);
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 650;
   line-height: 1.5;
 }
 
 .pay-empty {
   color: var(--text-3);
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .addbtn {
@@ -417,17 +419,17 @@
   justify-content: center;
   gap: 10rpx;
   width: 100%;
-  height: 84rpx;
+  height: 92rpx;
   border: 1rpx solid var(--brand-border);
-  border-radius: 21rpx;
+  border-radius: 24rpx;
   background: var(--brand-soft);
   color: var(--brand-text);
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .addbtn-plus {
-  font-size: 24rpx;
+  font-size: 26rpx;
 }
 
 .addbtn-disabled {
@@ -438,8 +440,8 @@
 }
 
 .mini-skeleton {
-  height: 120rpx;
-  border-radius: 17rpx;
+  height: 140rpx;
+  border-radius: 20rpx;
 }
 
 .ledger-error {
@@ -451,14 +453,16 @@
 
 .ledger-error-text {
   color: var(--text-3);
-  font-size: 19rpx;
+  font-size: 26rpx;
   line-height: 1.5;
 }
 
 .retry-link {
   color: var(--brand-text);
-  font-size: 20rpx;
+  font-size: 26rpx;
   font-weight: 650;
+  padding: 24rpx 12rpx;
+  margin: -24rpx -12rpx;
 }
 
 /* ---------- 操作记录 ---------- */
@@ -469,8 +473,8 @@
 
 .op {
   display: flex;
-  gap: 17rpx;
-  padding: 17rpx 25rpx;
+  gap: 20rpx;
+  padding: 20rpx 28rpx;
   border-top: 1rpx solid var(--line-soft);
 }
 
@@ -480,9 +484,9 @@
 
 .op-time {
   flex: none;
-  width: 165rpx;
+  width: 170rpx;
   color: var(--text-3);
-  font-size: 19rpx;
+  font-size: 24rpx;
   line-height: 1.5;
 }
 
@@ -495,14 +499,14 @@
 
 .op-title {
   color: var(--text);
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: 600;
   line-height: 1.35;
 }
 
 .op-detail {
   color: var(--text-3);
-  font-size: 19rpx;
+  font-size: 26rpx;
   line-height: 1.45;
 }
 
@@ -510,13 +514,13 @@
 .locked-policy {
   display: flex;
   flex-direction: column;
-  gap: 17rpx;
+  gap: 20rpx;
 }
 
 .policy-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 10rpx;
+  gap: 12rpx;
 }
 
 .tag-off {
@@ -533,22 +537,22 @@
 
 .locked-amount {
   color: var(--brand-text);
-  font-size: 31rpx;
+  font-size: 34rpx;
   font-weight: 650;
 }
 
 .locked-version {
   color: var(--text-3);
-  font-size: 18rpx;
+  font-size: 24rpx;
 }
 
 .emptybox {
-  padding: 17rpx 21rpx;
+  padding: 20rpx 24rpx;
   border: 1rpx dashed #e0dad3;
-  border-radius: 21rpx;
+  border-radius: 24rpx;
   background: var(--soft-2);
   color: var(--text-3);
-  font-size: 19rpx;
+  font-size: 26rpx;
   line-height: 1.55;
 }
 
@@ -559,18 +563,18 @@
 
 /* ---------- 添加支付弹层 ---------- */
 .pay-box {
-  margin-bottom: 17rpx;
+  margin-bottom: 20rpx;
   border: 1rpx solid #efeae4;
-  border-radius: 23rpx;
+  border-radius: 24rpx;
   background: var(--soft);
 }
 
 .pay-row {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  min-height: 81rpx;
-  padding: 0 25rpx;
+  gap: 20rpx;
+  min-height: 92rpx;
+  padding: 0 28rpx;
   border-top: 1rpx solid var(--line-soft);
 }
 
@@ -581,13 +585,13 @@
 .pay-key {
   flex: none;
   color: var(--text-3);
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .pay-value {
   margin-left: auto;
   color: var(--text);
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
   text-align: right;
   white-space: nowrap;
@@ -595,12 +599,12 @@
 
 .pay-value.hot {
   color: var(--brand-text);
-  font-size: 29rpx;
+  font-size: 32rpx;
 }
 
 .pay-unit {
   color: var(--text-3);
-  font-size: 18rpx;
+  font-size: 24rpx;
   font-weight: 400;
 }
 
@@ -608,19 +612,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 84rpx;
-  padding: 0 21rpx;
+  height: 92rpx;
+  padding: 0 24rpx;
   border: 1rpx solid var(--line-input);
-  border-radius: 19rpx;
+  border-radius: 20rpx;
   background: #ffffff;
   color: var(--text);
-  font-size: 27rpx;
+  font-size: 30rpx;
   font-weight: 600;
 }
 
 .input-icon {
   color: var(--text-3);
-  font-size: 24rpx;
+  font-size: 26rpx;
 }
 
 /* ---------- 骨架 ---------- */
@@ -639,7 +643,7 @@
 /* ---------- 覆盖/补充 ---------- */
 .row-key {
   flex: none;
-  width: 158rpx;
+  width: 176rpx;
 }
 
 .bar-quiet {
@@ -647,5 +651,5 @@
 }
 
 .detail-notice {
-  margin: 15rpx 0;
+  margin: 0;
 }

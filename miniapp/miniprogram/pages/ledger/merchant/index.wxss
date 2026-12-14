@@ -1,41 +1,42 @@
 .page-has-tabbar {
-  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
 }
 
 .ledger-head {
-  padding: 12rpx 2rpx 15rpx;
+  padding: 8rpx 0 0;
 }
 
 .ledger-date {
   color: #797067;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .ledger-name-row {
   display: flex;
   align-items: baseline;
-  gap: 13rpx;
-  margin-top: 5rpx;
+  gap: 16rpx;
+  margin-top: 8rpx;
 }
 
 .ledger-name {
   color: #423d38;
-  font-size: 38rpx;
+  font-size: 40rpx;
   font-weight: 650;
 }
 
 .ledger-cross {
   color: #797067;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .switch {
   display: flex;
-  margin-bottom: 15rpx;
-  padding: 5rpx;
+  margin-bottom: 0;
+  padding: 6rpx;
   border: 1rpx solid #ece7e1;
   border-radius: 18rpx;
   background: #f3f1ee;
+  gap: 6rpx;
 }
 
 .switch-item {
@@ -43,10 +44,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 58rpx;
-  border-radius: 12rpx;
+  height: 72rpx;
+  border-radius: 14rpx;
   color: #797067;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .switch-on {
@@ -57,13 +58,13 @@
 }
 
 .hero {
-  margin-bottom: 15rpx;
+  margin-bottom: 0;
 }
 
 .mini-stats {
   display: flex;
-  margin-bottom: 10rpx;
-  padding: 17rpx 0;
+  margin-bottom: 0;
+  padding: 20rpx 0;
   border: 1rpx solid #e3e0dd;
   border-radius: 21rpx;
   background: #ffffff;
@@ -77,21 +78,21 @@
 .mini-value {
   display: block;
   color: #423d38;
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .mini-label {
   display: block;
-  margin-top: 2rpx;
+  margin-top: 4rpx;
   color: #797067;
-  font-size: 16rpx;
+  font-size: 24rpx;
 }
 
 .ledger-list {
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 24rpx;
 }
 
 .ledger-skeleton {
@@ -99,7 +100,7 @@
 }
 
 .mc {
-  padding: 19rpx 25rpx 0;
+  padding: 24rpx 28rpx 0;
 }
 
 .mc-top {
@@ -111,28 +112,28 @@
 .mc-no {
   color: #797067;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .mc-name {
-  margin-top: 11rpx;
+  margin-top: 14rpx;
   color: #423d38;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }
 
 .mc-store {
-  margin-top: 3rpx;
+  margin-top: 4rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .mc-formula {
-  margin-top: 12rpx;
-  padding-top: 11rpx;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
   border-top: 1rpx solid #f2eee9;
 }
 
@@ -140,15 +141,15 @@
   display: flex;
   justify-content: space-between;
   gap: 15rpx;
-  padding: 3rpx 0;
+  padding: 4rpx 0;
   color: #5f5851;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .mc-amounts {
   display: flex;
-  margin-top: 12rpx;
-  padding: 11rpx 0;
+  margin-top: 16rpx;
+  padding: 14rpx 0;
   border-top: 1rpx solid #f2eee9;
   background: #fbf9f7;
   margin-left: -25rpx;
@@ -165,14 +166,14 @@
 .mc-label {
   display: block;
   color: #a49b93;
-  font-size: 17rpx;
+  font-size: 24rpx;
 }
 
 .mc-value {
   display: block;
-  margin-top: 2rpx;
+  margin-top: 4rpx;
   color: #423d38;
-  font-size: 25rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
@@ -184,15 +185,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15rpx;
+  gap: 20rpx;
   margin: 0 -25rpx;
-  padding: 13rpx 25rpx 15rpx;
+  padding: 16rpx 28rpx 18rpx;
   border-top: 1rpx solid #f2eee9;
 }
 
 .mc-status {
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -201,27 +202,27 @@
 .mc-view {
   flex: 0 0 auto;
   color: #990000;
-  font-size: 19rpx;
+  font-size: 26rpx;
   font-weight: 600;
 }
 
 .ledger-foot {
-  padding: 21rpx 0 9rpx;
+  padding: 12rpx 0;
   text-align: center;
   color: #a49b93;
-  font-size: 18rpx;
+  font-size: 26rpx;
 }
 
 .retry-btn {
-  width: 260rpx;
-  height: 72rpx;
-  margin-top: 23rpx;
-  font-size: 23rpx;
+  width: 320rpx;
+  height: 88rpx;
+  margin-top: 24rpx;
+  font-size: 28rpx;
 }
 
 .mc-unit {
-  margin-left: 2rpx;
+  margin-left: 4rpx;
   color: #a49b93;
-  font-size: 17rpx;
+  font-size: 24rpx;
   font-weight: 500;
 }

@@ -6,22 +6,22 @@
   z-index: 50;
   display: flex;
   gap: 8rpx;
-  padding: 11rpx 15rpx calc(19rpx + env(safe-area-inset-bottom));
+  padding: 8rpx 16rpx calc(12rpx + env(safe-area-inset-bottom));
   border-top: 1rpx solid #e3e0dd;
   background: rgba(252, 250, 247, 0.98);
 }
 
 .app-tab {
   flex: 1 1 0;
-  height: 96rpx;
+  height: 88rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5rpx;
+  gap: 4rpx;
   border-radius: 19rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 24rpx;
 }
 
 .app-tab-on {
@@ -30,8 +30,8 @@
 }
 
 .app-tab-icon {
-  width: 35rpx;
-  height: 35rpx;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .app-tab-text {

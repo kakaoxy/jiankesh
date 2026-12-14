@@ -1,19 +1,24 @@
 .picker-search {
   position: relative;
-  margin-bottom: 15rpx;
+  margin-bottom: 24rpx;
 }
 
 .picker-input {
-  height: 76rpx;
+  height: 88rpx;
 }
 
 .picker-clear {
   position: absolute;
-  right: 19rpx;
+  right: 12rpx;
   top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
   transform: translateY(-50%);
   color: #a49b93;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .picker-list {
@@ -23,9 +28,9 @@
 .picker-item {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  min-height: 92rpx;
-  padding: 12rpx 6rpx;
+  gap: 20rpx;
+  min-height: 104rpx;
+  padding: 16rpx 8rpx;
   border-bottom: 1rpx solid #f2eee9;
 }
 
@@ -37,35 +42,35 @@
 .picker-name {
   display: block;
   color: #423d38;
-  font-size: 26rpx;
+  font-size: 30rpx;
   font-weight: 600;
 }
 
 .picker-sub {
   display: block;
-  margin-top: 2rpx;
+  margin-top: 4rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .picker-check {
   color: #990000;
-  font-size: 30rpx;
+  font-size: 32rpx;
   font-weight: 700;
 }
 
 .picker-empty {
-  padding: 54rpx 0;
+  padding: 64rpx 0;
   text-align: center;
   color: #a49b93;
-  font-size: 21rpx;
+  font-size: 26rpx;
 }
 
 .picker-quick {
-  margin-top: 15rpx;
-  padding: 19rpx 0;
+  margin-top: 20rpx;
+  padding: 24rpx 0;
   border-top: 1rpx solid #f2eee9;
   color: #990000;
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }

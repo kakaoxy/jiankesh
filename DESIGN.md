@@ -291,6 +291,8 @@ The system uses the browser’s default sans stack rather than a branded webfont
 
 Typography should feel crisp and legible first. Avoid decorative fonts, wide-display faces, or soft rounded consumer-product typography.
 
+**Mobile surfaces (native mini program):** use `body-md` 14px for body and values, `body-sm` 13px for secondary labels, and never go below `label-sm` 12px. Touch targets are at least 44px for rows, inputs, primary buttons, and chips; compact secondary buttons are at least 36px. The full mobile scale and spacing baseline lives in `docs/To-do/035-小程序可读性与触控间距审查.md`.
+
 ## Layout & Spacing
 The system is built on a familiar 4px Tailwind rhythm, but the page composition behaves more like a dashboard shell around a centered content document.
 

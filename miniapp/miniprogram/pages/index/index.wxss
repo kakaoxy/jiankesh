@@ -1,19 +1,19 @@
 .home-greet {
   display: flex;
   align-items: flex-start;
-  gap: 15rpx;
-  padding: 12rpx 2rpx 15rpx;
+  gap: 20rpx;
+  padding: 8rpx 0 0;
 }
 
 .home-date {
   color: #797067;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .home-hello {
   margin-top: 5rpx;
   color: #423d38;
-  font-size: 38rpx;
+  font-size: 40rpx;
   font-weight: 650;
   line-height: 1.25;
 }
@@ -21,12 +21,13 @@
 .role-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7rpx;
-  height: 46rpx;
-  margin-top: 8rpx;
-  padding: 0 15rpx;
+  gap: 8rpx;
+  flex: 0 0 auto;
+  height: 72rpx;
+  margin-top: 4rpx;
+  padding: 0 20rpx;
   border-radius: 999rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   font-weight: 600;
 }
 
@@ -44,22 +45,22 @@
 }
 
 .role-swap {
-  font-size: 18rpx;
+  font-size: 24rpx;
 }
 
 .quick-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
 .quick-item {
   display: flex;
   align-items: center;
-  gap: 13rpx;
-  min-height: 104rpx;
-  padding: 15rpx 19rpx;
-  border-radius: 21rpx;
+  gap: 16rpx;
+  min-height: 120rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 24rpx;
 }
 
 .quick-hover {
@@ -70,12 +71,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 62rpx;
-  height: 62rpx;
-  border-radius: 15rpx;
+  flex: 0 0 auto;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 18rpx;
   background: #fff1f1;
   color: #990000;
-  font-size: 26rpx;
+  font-size: 30rpx;
   font-weight: 650;
 }
 
@@ -87,17 +89,23 @@
 
 .quick-label {
   color: #423d38;
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }
 
 .quick-desc {
-  margin-top: 2rpx;
+  margin-top: 4rpx;
   color: #797067;
-  font-size: 18rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.home-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
 }
 
 .stage-scroll,
@@ -108,17 +116,17 @@
 
 .stage-row {
   display: flex;
-  gap: 4rpx;
-  padding-bottom: 2rpx;
+  gap: 8rpx;
   border-bottom: 1rpx solid #f2eee9;
 }
 
 .stage-item {
   flex: 0 0 auto;
-  padding: 15rpx 17rpx 13rpx;
+  padding: 24rpx 24rpx 18rpx;
   color: #797067;
-  font-size: 22rpx;
+  font-size: 26rpx;
   border-bottom: 3rpx solid transparent;
+  min-height: 88rpx;
 }
 
 .stage-item-on {
@@ -138,13 +146,13 @@
 .order-list {
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 24rpx;
 }
 
 .order-skeletons {
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 24rpx;
 }
 
 .order-skeleton {
@@ -152,15 +160,15 @@
 }
 
 .list-foot {
-  padding: 15rpx 0 9rpx;
+  padding: 12rpx 0;
   text-align: center;
   color: #a49b93;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .retry-btn {
-  width: 260rpx;
-  height: 72rpx;
-  margin-top: 23rpx;
-  font-size: 23rpx;
+  width: 320rpx;
+  height: 88rpx;
+  margin-top: 24rpx;
+  font-size: 28rpx;
 }

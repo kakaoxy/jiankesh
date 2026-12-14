@@ -1,3 +1,8 @@
+/* 页面纵向节奏由 .page-body 负责；.page 不参与 gap */
+.page {
+  gap: 0;
+}
+
 .sk-strip {
   height: 150rpx;
 }
@@ -11,9 +16,9 @@
 }
 
 .strip {
-  padding: 17rpx 25rpx;
+  padding: 20rpx 28rpx;
   border: 1rpx solid #e3e0dd;
-  border-radius: 25rpx;
+  border-radius: 28rpx;
   background: #ffffff;
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
@@ -21,13 +26,13 @@
 .sttop {
   display: flex;
   align-items: center;
-  gap: 13rpx;
+  gap: 16rpx;
 }
 
 .no {
   color: #5f5851;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 21rpx;
+  font-size: 24rpx;
   letter-spacing: 0.4rpx;
 }
 
@@ -38,16 +43,16 @@
 .stmeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 13rpx;
-  margin-top: 7rpx;
+  gap: 16rpx;
+  margin-top: 10rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .sum {
-  padding: 17rpx 25rpx 19rpx;
+  padding: 20rpx 28rpx 24rpx;
   border: 1rpx solid #e3e0dd;
-  border-radius: 25rpx;
+  border-radius: 28rpx;
   background: #ffffff;
   box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
 }
@@ -56,23 +61,23 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
 .sum-title {
   color: #423d38;
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 650;
 }
 
 .sum-note {
   color: #797067;
-  font-size: 18rpx;
+  font-size: 26rpx;
 }
 
 .track {
-  height: 8rpx;
-  margin-top: 13rpx;
+  height: 10rpx;
+  margin-top: 16rpx;
   border-radius: 999rpx;
   background: #f1ede8;
   overflow: hidden;
@@ -88,28 +93,28 @@
 .gh {
   display: flex;
   align-items: center;
-  gap: 11rpx;
-  min-height: 65rpx;
-  padding: 17rpx 21rpx 13rpx;
+  gap: 14rpx;
+  min-height: 80rpx;
+  padding: 20rpx 24rpx 16rpx;
 }
 
 .gn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 35rpx;
-  height: 35rpx;
-  border-radius: 10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 12rpx;
   background: #fff1f1;
   color: #990000;
-  font-size: 19rpx;
+  font-size: 24rpx;
   font-weight: 700;
   flex: none;
 }
 
 .gt {
   color: #423d38;
-  font-size: 24rpx;
+  font-size: 28rpx;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -123,70 +128,73 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 58rpx;
-  padding: 0 17rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
   border: 1rpx solid #f5b5b5;
-  border-radius: 15rpx;
+  border-radius: 16rpx;
   background: #fff1f1;
   color: #990000;
-  font-size: 20rpx;
+  font-size: 26rpx;
   font-weight: 650;
 }
 
 .gbody {
   display: flex;
   flex-direction: column;
-  gap: 13rpx;
-  padding: 0 21rpx 19rpx;
+  gap: 16rpx;
+  padding: 0 24rpx 24rpx;
 }
 
 .drow {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  min-height: 69rpx;
-  padding: 0 17rpx;
+  gap: 20rpx;
+  min-height: 88rpx;
+  padding: 0 20rpx;
   border: 1rpx solid #ece7e1;
-  border-radius: 17rpx;
+  border-radius: 18rpx;
   background: #fbf9f7;
 }
 
 .drow-label {
   flex: none;
   color: #797067;
-  font-size: 20rpx;
+  font-size: 26rpx;
 }
 
 .drow-value {
   margin-left: auto;
   color: #423d38;
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: 600;
 }
 
 .drow-mut {
   margin-left: auto;
   color: #8d847a;
-  font-size: 21rpx;
+  font-size: 24rpx;
 }
 
 .drow-clear {
   flex: none;
   color: #990000;
-  font-size: 19rpx;
-  padding: 6rpx 4rpx;
+  font-size: 26rpx;
+  padding: 0 16rpx;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
 }
 
 .drow-cal {
   flex: none;
   color: #8d847a;
-  font-size: 24rpx;
+  font-size: 26rpx;
 }
 
 .ups {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 11rpx;
+  gap: 14rpx;
 }
 
 .up {
@@ -195,10 +203,10 @@
   align-items: center;
   justify-content: center;
   gap: 3rpx;
-  min-height: 108rpx;
-  padding: 9rpx;
+  min-height: 130rpx;
+  padding: 12rpx;
   border: 1rpx dashed #d5cec6;
-  border-radius: 17rpx;
+  border-radius: 18rpx;
   background: #fdfcfb;
   text-align: center;
 }
@@ -218,11 +226,11 @@
   border-radius: 50%;
   background: #f3f1ee;
   color: #5f5851;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .up-loading {
-  font-size: 20rpx;
+  font-size: 24rpx;
 }
 
 .up-ok {
@@ -234,18 +242,18 @@
   border-radius: 50%;
   background: #e7f8ec;
   color: #016630;
-  font-size: 20rpx;
+  font-size: 24rpx;
 }
 
 .up-name {
   color: #5f5851;
-  font-size: 19rpx;
+  font-size: 26rpx;
   font-weight: 550;
 }
 
 .up-status {
   color: #a49b93;
-  font-size: 16rpx;
+  font-size: 24rpx;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -263,11 +271,11 @@
 .mat {
   display: flex;
   align-items: center;
-  gap: 15rpx;
-  min-height: 88rpx;
-  padding: 11rpx 15rpx;
+  gap: 20rpx;
+  min-height: 96rpx;
+  padding: 14rpx 20rpx;
   border: 1rpx solid #e3e0dd;
-  border-radius: 19rpx;
+  border-radius: 20rpx;
   background: #ffffff;
 }
 
@@ -281,12 +289,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58rpx;
-  height: 58rpx;
-  border-radius: 15rpx;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
   background: #fff1f1;
   color: #990000;
-  font-size: 22rpx;
+  font-size: 26rpx;
   flex: none;
 }
 
@@ -305,13 +313,13 @@
 
 .mname {
   color: #423d38;
-  font-size: 21rpx;
+  font-size: 26rpx;
   font-weight: 600;
 }
 
 .mmeta {
   color: #797067;
-  font-size: 17rpx;
+  font-size: 26rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -323,25 +331,28 @@
 
 .mact-btn {
   color: #990000;
-  font-size: 19rpx;
+  font-size: 26rpx;
   font-weight: 600;
-  padding: 9rpx 7rpx;
+  padding: 0 16rpx;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
 }
 
 .chev {
   flex: none;
   color: #a49b93;
-  font-size: 28rpx;
+  font-size: 30rpx;
 }
 
 .note {
   display: flex;
-  gap: 13rpx;
-  padding: 15rpx 21rpx;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
   border: 1rpx solid #efeae4;
-  border-radius: 19rpx;
+  border-radius: 20rpx;
   background: #fbf9f7;
   color: #5f5851;
-  font-size: 19rpx;
+  font-size: 26rpx;
   line-height: 1.5;
 }

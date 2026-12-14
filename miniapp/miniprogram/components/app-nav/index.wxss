@@ -12,14 +12,14 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 96rpx;
-  padding: 0 24rpx;
+  height: 100rpx;
+  padding: 0 32rpx;
 }
 
 .app-nav-logo {
-  width: 52rpx;
-  height: 52rpx;
-  border-radius: 14rpx;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
 }
 
 .app-nav-title {
@@ -27,9 +27,9 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  max-width: 400rpx;
+  max-width: 420rpx;
   color: #423d38;
-  font-size: 31rpx;
+  font-size: 34rpx;
   font-weight: 650;
   letter-spacing: 0.01em;
   overflow: hidden;

@@ -154,6 +154,7 @@
       </button>
     </view>
   </block>
+</view>
 
   <picker-sheet
     show="{{bankPicker}}"
@@ -164,4 +165,3 @@
     bind:select="onBankSelect"
     bind:close="closeBankPicker"
   />
-</view>

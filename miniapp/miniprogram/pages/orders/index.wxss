@@ -1,12 +1,11 @@
 .page-has-tabbar {
-  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
 }
 
 .search-row {
   display: flex;
   align-items: center;
-  gap: 13rpx;
-  margin-bottom: 15rpx;
+  gap: 16rpx;
 }
 
 .search-box {
@@ -14,58 +13,64 @@
   flex: 1 1 auto;
   display: flex;
   align-items: center;
-  height: 76rpx;
-  padding: 0 19rpx;
+  height: 88rpx;
+  padding: 0 24rpx;
   border: 1rpx solid #d9d3cc;
-  border-radius: 17rpx;
+  border-radius: 18rpx;
   background: #ffffff;
 }
 
 .search-icon {
-  margin-right: 11rpx;
+  margin-right: 12rpx;
   color: #a49b93;
-  font-size: 30rpx;
+  font-size: 34rpx;
 }
 
 .search-input {
   flex: 1 1 auto;
-  font-size: 24rpx;
+  font-size: 28rpx;
 }
 
 .search-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: -16rpx;
   color: #a49b93;
-  font-size: 22rpx;
+  font-size: 28rpx;
 }
 
 .search-btn {
   flex: 0 0 auto;
-  height: 76rpx;
-  padding: 0 27rpx;
-  border-radius: 17rpx;
+  height: 88rpx;
+  padding: 0 28rpx;
+  border-radius: 18rpx;
   background: #fff1f1;
   color: #990000;
-  font-size: 23rpx;
+  font-size: 28rpx;
   font-weight: 600;
 }
 
 .stage-scroll {
   width: 100%;
-  margin-bottom: 15rpx;
   white-space: nowrap;
 }
 
 .stage-row {
   display: flex;
-  gap: 4rpx;
+  gap: 8rpx;
   border-bottom: 1rpx solid #f2eee9;
 }
 
 .stage-item {
   flex: 0 0 auto;
-  padding: 15rpx 17rpx 13rpx;
+  padding: 24rpx 24rpx 18rpx;
   color: #797067;
-  font-size: 22rpx;
+  font-size: 26rpx;
   border-bottom: 3rpx solid transparent;
+  min-height: 88rpx;
 }
 
 .stage-item-on {
@@ -75,15 +80,14 @@
 }
 
 .filter-tip {
-  margin-bottom: 12rpx;
   color: #990000;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .order-list {
   display: flex;
   flex-direction: column;
-  gap: 15rpx;
+  gap: 24rpx;
 }
 
 .order-skeleton {
@@ -91,15 +95,15 @@
 }
 
 .list-foot {
-  padding: 21rpx 0;
+  padding: 12rpx 0;
   text-align: center;
   color: #a49b93;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
 
 .retry-btn {
-  width: 260rpx;
-  height: 72rpx;
-  margin-top: 23rpx;
-  font-size: 23rpx;
+  width: 320rpx;
+  height: 88rpx;
+  margin-top: 24rpx;
+  font-size: 28rpx;
 }

@@ -435,6 +435,7 @@
       </button>
     </view>
   </block>
+</view>
 
   <app-sheet show="{{orderNoSheet}}" title="修改订单编号" bindclose="closeOrderNoSheet">
     <view class="field">
@@ -492,4 +493,3 @@
     bind:select="onOfficerSelect"
     bind:close="closeOfficerPicker"
   />
-</view>

@@ -279,6 +279,7 @@
       </button>
     </view>
   </block>
+</view>
 
   <picker-sheet
     show="{{picker.show}}"
@@ -322,4 +323,3 @@
       </button>
     </view>
   </app-sheet>
-</view>

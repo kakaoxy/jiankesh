@@ -115,15 +115,15 @@
 
     <empty-state wx:else title="还没有返佣单" desc="签单确认后会在这里显示" />
   </block>
-
-  <app-sheet show="{{settleShow}}" title="确认这笔返佣到账了吗？" bindclose="onSettleClose">
-    <view class="settle-body">
-      <view class="settle-line">{{settleTarget.orderNo}} · {{settleTarget.total}} 元</view>
-      <view class="settle-note">确认后将标记为已结算，这只是你的个人确认，不影响财务订单。</view>
-    </view>
-    <view slot="footer" class="sheet-foot">
-      <button class="btn btn-ghost" bindtap="onSettleClose">取消</button>
-      <button class="btn btn-primary {{settling ? 'btn-disabled' : ''}}" disabled="{{settling}}" bindtap="onSettleConfirm">{{settling ? '提交中…' : '确认结算'}}</button>
-    </view>
-  </app-sheet>
 </view>
+
+<app-sheet show="{{settleShow}}" title="确认这笔返佣到账了吗？" bindclose="onSettleClose">
+  <view class="settle-body">
+    <view class="settle-line">{{settleTarget.orderNo}} · {{settleTarget.total}} 元</view>
+    <view class="settle-note">确认后将标记为已结算，这只是你的个人确认，不影响财务订单。</view>
+  </view>
+  <view slot="footer" class="sheet-foot">
+    <button class="btn btn-ghost" bindtap="onSettleClose">取消</button>
+    <button class="btn btn-primary {{settling ? 'btn-disabled' : ''}}" disabled="{{settling}}" bindtap="onSettleConfirm">{{settling ? '提交中…' : '确认结算'}}</button>
+  </view>
+</app-sheet>

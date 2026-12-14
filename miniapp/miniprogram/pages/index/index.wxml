@@ -65,27 +65,29 @@
     <text class="section-note">仅本人可见</text>
   </view>
 
-  <scroll-view scroll-x class="stage-scroll" show-scrollbar="{{false}}">
-    <view class="stage-row">
-      <view
-        wx:for="{{stageFilters}}"
-        wx:key="key"
-        class="stage-item {{activeStage === item.key ? 'stage-item-on' : ''}}"
-        bindtap="onStageTap"
-        data-key="{{item.key}}"
-      >
-        {{item.label}}
+  <view class="home-filters">
+    <scroll-view scroll-x class="stage-scroll" show-scrollbar="{{false}}">
+      <view class="stage-row">
+        <view
+          wx:for="{{stageFilters}}"
+          wx:key="key"
+          class="stage-item {{activeStage === item.key ? 'stage-item-on' : ''}}"
+          bindtap="onStageTap"
+          data-key="{{item.key}}"
+        >
+          {{item.label}}
+        </view>
       </view>
-    </view>
-  </scroll-view>
+    </scroll-view>
 
-  <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
-    <view class="chips chip-row">
-      <view class="chip {{activeChip === 'all' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="all">全部待办 {{todoTotal}}</view>
-      <view class="chip {{activeChip === 'confirm' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="confirm">待确认 {{pendingCount}}</view>
-      <view class="chip {{activeChip === 'materials' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="materials">缺资料 {{missingCount}}</view>
-    </view>
-  </scroll-view>
+    <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+      <view class="chips chip-row">
+        <view class="chip {{activeChip === 'all' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="all">全部待办 {{todoTotal}}</view>
+        <view class="chip {{activeChip === 'confirm' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="confirm">待确认 {{pendingCount}}</view>
+        <view class="chip {{activeChip === 'materials' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="materials">缺资料 {{missingCount}}</view>
+      </view>
+    </scroll-view>
+  </view>
 
   <view wx:if="{{loading}}" class="order-skeletons">
     <view class="skeleton order-skeleton"></view>

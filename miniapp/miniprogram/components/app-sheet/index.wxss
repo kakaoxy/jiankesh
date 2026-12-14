@@ -2,5 +2,5 @@
   display: block;
   margin-top: 4rpx;
   color: #797067;
-  font-size: 19rpx;
+  font-size: 26rpx;
 }
