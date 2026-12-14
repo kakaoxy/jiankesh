@@ -236,10 +236,6 @@ export function SignConfirmScreen({
       else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
       if (!form.address.trim()) next.address = "请填写签单地址";
       else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
-      if (!form.propertyAddress.trim()) next.propertyAddress = "请填写物业地址";
-      else if (form.propertyAddress.trim().length < 2) {
-        next.propertyAddress = "物业地址至少 2 个字";
-      }
       if (!form.storeId) next.store = "请选择签单门店";
       if (!form.salesId) next.sales = "请选择销售人";
       const orderNoValue = form.orderNo.trim().toUpperCase();
@@ -281,6 +277,11 @@ export function SignConfirmScreen({
       const idCard = form.clientIdCard.trim();
       if (idCard && !isValidIdCard(idCard)) {
         next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
+      }
+      // 040：物业地址随客户信息区块校验，首错顺序排在客户字段之后。
+      if (!form.propertyAddress.trim()) next.propertyAddress = "请填写物业地址";
+      else if (form.propertyAddress.trim().length < 2) {
+        next.propertyAddress = "物业地址至少 2 个字";
       }
     }
     if (block === "institution") {
@@ -606,6 +607,7 @@ export function SignConfirmScreen({
           policyTotal={policyStatus.ready ? policyStatus.amount : undefined}
           policyDetail={policyStatus.detail}
           signDate={form.signDate}
+          clientName={form.clientName}
           costIncurred={form.costIncurred}
           costValue={costValue}
           address={form.address}

@@ -74,22 +74,6 @@
         <view wx:if="{{errors.sign_address}}" class="inline-error">{{errors.sign_address}}</view>
         <view wx:if="{{errors.store_id}}" class="inline-error">{{errors.store_id}}</view>
         <view wx:if="{{errors.agent_id}}" class="inline-error">{{errors.agent_id}}</view>
-        <view class="card-pad card-pad-top">
-          <view class="field" id="f-sign-property">
-            <text class="field-label">物业地址<text class="required">*</text><text class="field-soft">房子的地址，和签单地方不一样</text></text>
-            <input
-              class="input"
-              value="{{form.propertyAddress}}"
-              maxlength="200"
-              placeholder="请输入物业地址"
-              placeholder-class="input-placeholder"
-              bindinput="onTextInput"
-              data-field="propertyAddress"
-            />
-            <text class="field-hint">签单时必填，至少 2 个字。</text>
-            <text wx:if="{{errors.property_address}}" class="field-error">{{errors.property_address}}</text>
-          </view>
-        </view>
       </view>
 
       <view class="card">
@@ -371,6 +355,20 @@
               data-field="specialNote"
             />
             <text wx:if="{{errors.special_note}}" class="field-error">{{errors.special_note}}</text>
+          </view>
+          <view class="field" id="f-sign-property">
+            <text class="field-label">物业地址<text class="required">*</text><text class="field-soft">房子的地址，和签单地方不一样</text></text>
+            <input
+              class="input"
+              value="{{form.propertyAddress}}"
+              maxlength="200"
+              placeholder="请输入物业地址"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="propertyAddress"
+            />
+            <text class="field-hint">签单时必填，至少 2 个字。</text>
+            <text wx:if="{{errors.property_address}}" class="field-error">{{errors.property_address}}</text>
           </view>
           <view class="supervision-echo">
             <text class="pick-key">监管情况</text>

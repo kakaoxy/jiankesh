@@ -141,7 +141,7 @@ export const SERVER_FIELDS: Record<string, FieldErrorKey> = {
 
 /** 每个区块可回滚/可编辑的表单字段。 */
 export const BLOCK_FIELDS: Record<EditBlock, (keyof SignFormState)[]> = {
-  basic: ["signDate", "storeId", "agentId", "salesId", "address", "propertyAddress", "orderNo"],
+  basic: ["signDate", "storeId", "agentId", "salesId", "address", "orderNo"],
   loan: [
     "contractAmount",
     "loanMethod",
@@ -151,14 +151,22 @@ export const BLOCK_FIELDS: Record<EditBlock, (keyof SignFormState)[]> = {
     "fundAmount",
     "multiChild",
   ],
-  customer: ["clientName", "clientPhone", "clientIdCard", "marriage", "work", "specialNote"],
+  customer: [
+    "clientName",
+    "clientPhone",
+    "clientIdCard",
+    "marriage",
+    "work",
+    "specialNote",
+    "propertyAddress",
+  ],
   institution: ["supervision", "agency", "otherAgency"],
   policy: ["costIncurred", "costAmount", "costNote"],
 };
 
 /** 每个区块需要校验的错误键。 */
 export const BLOCK_ERROR_KEYS: Record<EditBlock, FieldErrorKey[]> = {
-  basic: ["date", "address", "propertyAddress", "orderNo", "store", "agent", "sales"],
+  basic: ["date", "address", "orderNo", "store", "agent", "sales"],
   loan: [
     "contractAmount",
     "loanMethod",
@@ -167,7 +175,7 @@ export const BLOCK_ERROR_KEYS: Record<EditBlock, FieldErrorKey[]> = {
     "commercialAmount",
     "fundAmount",
   ],
-  customer: ["clientName", "clientPhone", "clientIdCard"],
+  customer: ["clientName", "clientPhone", "clientIdCard", "propertyAddress"],
   institution: ["bank", "officer", "supervision", "agency"],
   policy: ["policy", "cost"],
 };
@@ -175,7 +183,7 @@ export const BLOCK_ERROR_KEYS: Record<EditBlock, FieldErrorKey[]> = {
 export const FIELD_BLOCK: Record<FieldErrorKey, EditBlock> = {
   date: "basic",
   address: "basic",
-  propertyAddress: "basic",
+  propertyAddress: "customer",
   orderNo: "basic",
   store: "basic",
   agent: "basic",
@@ -200,7 +208,6 @@ export const FIELD_BLOCK: Record<FieldErrorKey, EditBlock> = {
 export const FIELD_FOCUS: Record<FieldErrorKey, string> = {
   date: "sign-date",
   address: "sign-address",
-  propertyAddress: "sign-property-address",
   orderNo: "sign-order-no",
   store: "sign-store",
   agent: "sign-agent",
@@ -214,6 +221,7 @@ export const FIELD_FOCUS: Record<FieldErrorKey, string> = {
   clientName: "sign-client",
   clientPhone: "sign-client-phone",
   clientIdCard: "sign-client-idcard",
+  propertyAddress: "sign-property-address",
   bank: "sign-bank",
   officer: "sign-officer",
   supervision: "sign-supervision",
@@ -238,14 +246,7 @@ function blockMissing(
 ): boolean {
   if (block === "basic") {
     // 028：对接经纪人选填，缺失由销售在业务确认补充，不触发签单基础自动展开。
-    // 029：物业地址签单确认必填，历史/存量订单缺失时同样自动展开补填。
-    return (
-      !form.signDate ||
-      !form.address.trim() ||
-      !form.propertyAddress.trim() ||
-      !form.storeId ||
-      !form.salesId
-    );
+    return !form.signDate || !form.address.trim() || !form.storeId || !form.salesId;
   }
   if (block === "loan") {
     const combo = form.loanMethod === "组合贷";
@@ -254,7 +255,8 @@ function blockMissing(
       : !form.loanAmount.trim();
     return !form.contractAmount.trim() || !form.loanMethod || !form.loanCount || loanIncomplete;
   }
-  if (block === "customer") return !form.clientName.trim();
+  // 040：物业地址移入客户信息后，与主贷人姓名一起触发客户信息自动展开。
+  if (block === "customer") return !form.clientName.trim() || !form.propertyAddress.trim();
   if (block === "institution") {
     const agencyRequired = needsAgencyFor(form.supervision);
     return (

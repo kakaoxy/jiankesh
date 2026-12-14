@@ -238,14 +238,6 @@ export function validateSignForm(
   } else if (address.length > 200) {
     errors.sign_address = "签单地址不超过 200 字";
   }
-  const property = form.propertyAddress.trim();
-  if (!property) {
-    errors.property_address = "请填写物业地址";
-  } else if (property.length < 2) {
-    errors.property_address = "物业地址至少 2 个字";
-  } else if (property.length > 200) {
-    errors.property_address = "物业地址不超过 200 字";
-  }
   if (!form.storeId) {
     errors.store_id = "请选择签单门店";
   }
@@ -328,6 +320,15 @@ export function validateSignForm(
     if (idCard && !isValidIdCard(idCard)) {
       errors.customer_id_card = "请填写 15/18 位身份证号（末位可为 X）";
     }
+  }
+  // 040：物业地址随客户信息区块校验，首错顺序排在客户字段之后。
+  const property = form.propertyAddress.trim();
+  if (!property) {
+    errors.property_address = "请填写物业地址";
+  } else if (property.length < 2) {
+    errors.property_address = "物业地址至少 2 个字";
+  } else if (property.length > 200) {
+    errors.property_address = "物业地址不超过 200 字";
   }
   if (form.costIncurred) {
     const normalized = normalizeYuan(form.costAmount);

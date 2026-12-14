@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Order } from "./types.ts";
-import { BLOCK_ERROR_KEYS, BLOCK_ORDER, FIELD_BLOCK, firstIncompleteBlock, initialForm } from "./sign-form.ts";
+import {
+  BLOCK_ERROR_KEYS,
+  BLOCK_FIELDS,
+  BLOCK_ORDER,
+  FIELD_BLOCK,
+  firstIncompleteBlock,
+  initialForm,
+} from "./sign-form.ts";
 
 function makeOrder(overrides: Partial<Order>): Order {
   return {
@@ -55,6 +62,10 @@ test("签单区块顺序与报单表单一致，错误键都有归属区块", ()
       assert.equal(FIELD_BLOCK[key], block, `${key} 归属区块不一致`);
     }
   }
+  // 040：物业地址归客户信息，签单基础不再包含。
+  assert.ok(BLOCK_FIELDS.customer.includes("propertyAddress"));
+  assert.ok(!BLOCK_FIELDS.basic.includes("propertyAddress"));
+  assert.equal(FIELD_BLOCK.propertyAddress, "customer");
 });
 
 test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/政策", () => {
@@ -75,7 +86,7 @@ test("缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/�
 
   assert.equal(firstIncompleteBlock({ ...complete, signDate: "" }, ctx), "basic");
   assert.equal(firstIncompleteBlock({ ...complete, address: " " }, ctx), "basic");
-  assert.equal(firstIncompleteBlock({ ...complete, propertyAddress: " " }, ctx), "basic");
+  assert.equal(firstIncompleteBlock({ ...complete, propertyAddress: " " }, ctx), "customer");
   assert.equal(firstIncompleteBlock({ ...complete, storeId: 0 }, ctx), "basic");
   // 028：对接经纪人选填，缺失不再触发签单基础自动展开。
   assert.equal(firstIncompleteBlock({ ...complete, agentId: 0 }, ctx), null);

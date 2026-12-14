@@ -20,6 +20,7 @@ export function SignConfirmAside({
   policyTotal,
   policyDetail,
   signDate,
+  clientName,
   costIncurred,
   costValue,
   address,
@@ -41,6 +42,7 @@ export function SignConfirmAside({
   policyTotal?: number;
   policyDetail?: SalesPolicyDetail;
   signDate: string;
+  clientName: string;
   costIncurred: boolean;
   costValue: number;
   address: string;
@@ -54,10 +56,11 @@ export function SignConfirmAside({
   policyEditing?: boolean;
   onEditOrderNo?: () => void;
 }) {
-  const missingBasic = [
+  const missingRequired = [
     !signDate && "签单日期",
-    !propertyAddress.trim() && "物业地址",
     !address.trim() && "签约地址",
+    !clientName.trim() && "主贷人姓名",
+    !propertyAddress.trim() && "物业地址",
   ].filter(Boolean) as string[];
 
   return (
@@ -151,12 +154,12 @@ export function SignConfirmAside({
           <RailCard title="提交前检查">
             <ul className="space-y-2">
               <CheckLine
-                ok={missingBasic.length === 0}
-                label="签单信息完整"
+                ok={missingRequired.length === 0}
+                label="必填信息完整"
                 hint={
-                  missingBasic.length > 0
-                    ? `需补${missingBasic.join("、")}`
-                    : "日期、物业地址与签约地址"
+                  missingRequired.length > 0
+                    ? `需补${missingRequired.join("、")}`
+                    : "日期、签约地址、物业地址与主贷人姓名"
                 }
               />
               <CheckLine ok={(order.attachments?.length ?? 0) > 0} label={`资料 ${order.attachments?.length ?? 0} 份`} hint={(order.attachments?.length ?? 0) > 0 ? "可在本页签单资料查看" : "暂无资料，可在本页补充"} />
@@ -303,4 +306,3 @@ function CheckLine({ ok, label, hint }: { ok: boolean; label: string; hint: stri
     </li>
   );
 }
-

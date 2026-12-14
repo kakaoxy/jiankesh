@@ -1,6 +1,7 @@
 "use client";
 
 import { InfoGrid } from "@/components/custom/orders/order-ui";
+import { AddressField } from "@/components/custom/orders/order-form-fields";
 import {
   CustomerFields,
   SIGN_CUSTOMER_IDS,
@@ -70,7 +71,7 @@ export function SignConfirmCustomerPanel({
   return (
     <SignConfirmSection
       block="customer"
-      hint="报单未填时可在此补录 · 签单确认前可修正"
+      hint="报单未填时可在此补录 · 物业地址在此必填"
       editing={editing}
       disabled={disabled}
       onEdit={onEdit}
@@ -105,6 +106,19 @@ export function SignConfirmCustomerPanel({
             rows={2}
             placeholder="如共借人、特殊审批要求等，便于跟单与审批核对"
           />
+          <AddressField
+            id="sign-property-address"
+            label="物业地址"
+            value={form.propertyAddress}
+            onChange={(value) => {
+              patch({ propertyAddress: value });
+              clearError("propertyAddress");
+            }}
+            error={errors.propertyAddress}
+            required
+            placeholder="填写按揭房屋所在地址（如：XX区XX路XX弄X号X室）"
+            description="按揭房屋（抵押物）所在地址，与签单地址不同"
+          />
           {attachments}
         </div>
       ) : (
@@ -118,6 +132,7 @@ export function SignConfirmCustomerPanel({
               { label: "婚姻状况", value: form.marriage || "—" },
               { label: "工作情况", value: form.work || "—" },
               { label: "特殊情况备注", value: form.specialNote || "—", full: true },
+              { label: "物业地址", value: form.propertyAddress || "—", full: true },
             ]}
           />
           {attachments}
