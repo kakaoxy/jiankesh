@@ -145,11 +145,15 @@
 </view>
 
 <view wx:elif="{{forbidden}}" class="page">
+  <view class="page-body">
   <empty-state title="{{forbiddenText}}" desc="换一单看，或回订单列表" action-text="返回" icon="锁" bind:action="onBack" />
+  </view>
 </view>
 
 <view wx:elif="{{error}}" class="page">
+  <view class="page-body">
   <empty-state title="{{error}}" desc="点再试一次，检查网络后重试" action-text="再试一次" icon="!" bind:action="onRetry" />
+  </view>
 </view>
 
 <block wx:else>
