@@ -6,6 +6,10 @@ export type LoginResponse = components["schemas"]["LoginResponse"];
 export type MeResponse = components["schemas"]["MeResponse"];
 export type Workbench = "sales" | "ops";
 export type HomeTarget = Workbench | "policy";
+/** 「我的」页账本分段（038：两段同页切换，替代独立页跳转）。 */
+export type ProfileLedgerTab = "mine" | "merchant";
+
+const PROFILE_LEDGER_TAB_KEY = "profile_ledger_tab";
 
 /** 工作台入口权限判定（032 §4.6）：报单=order.appointment.view；跟单=dispatch/case view 且非纯财务。 */
 export function hasPermission(user: LoginUser | null, key: string): boolean {
@@ -90,6 +94,20 @@ export function getWorkbench(): Workbench {
 
 export function setWorkbench(workbench: Workbench): void {
   wx.setStorageSync(WORKBENCH_KEY, workbench);
+}
+
+/** switchTab 不能带参：切到「我的」页前写目标分段，进页后取用并清除。 */
+export function setProfileLedgerTab(tab: ProfileLedgerTab): void {
+  wx.setStorageSync(PROFILE_LEDGER_TAB_KEY, tab);
+}
+
+export function takeProfileLedgerTab(): ProfileLedgerTab | null {
+  const tab = wx.getStorageSync<string>(PROFILE_LEDGER_TAB_KEY);
+  if (tab !== "mine" && tab !== "merchant") {
+    return null;
+  }
+  wx.removeStorageSync(PROFILE_LEDGER_TAB_KEY);
+  return tab;
 }
 
 export function homePath(target: HomeTarget): string {

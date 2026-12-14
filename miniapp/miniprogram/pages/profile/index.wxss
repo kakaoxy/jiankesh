@@ -310,3 +310,118 @@
   font-size: 24rpx;
   font-weight: 500;
 }
+
+/* ---------- 商户账本卡片（原 pages/ledger/merchant，038 合入） ---------- */
+.mc {
+  padding: 24rpx 28rpx 0;
+}
+
+.mc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mc-no {
+  color: var(--text-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 26rpx;
+}
+
+.mc-name {
+  margin-top: 14rpx;
+  color: var(--text);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.mc-store {
+  margin-top: 4rpx;
+  color: var(--text-3);
+  font-size: 26rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-formula {
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid var(--line-soft);
+}
+
+.mc-frow {
+  display: flex;
+  justify-content: space-between;
+  gap: 15rpx;
+  padding: 4rpx 0;
+  color: var(--text-2);
+  font-size: 26rpx;
+}
+
+.mc-amounts {
+  display: flex;
+  margin-top: 16rpx;
+  padding: 14rpx 0;
+  border-top: 1rpx solid var(--line-soft);
+  background: var(--soft);
+  margin-left: -25rpx;
+  margin-right: -25rpx;
+  padding-left: 25rpx;
+  padding-right: 25rpx;
+}
+
+.mc-amount {
+  flex: 1 1 0;
+  text-align: center;
+}
+
+.mc-label {
+  display: block;
+  color: var(--text-3);
+  font-size: 24rpx;
+}
+
+.mc-value {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--text);
+  font-size: 28rpx;
+  font-weight: 650;
+}
+
+.mc-value-red {
+  color: var(--brand-text);
+}
+
+.mc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin: 0 -25rpx;
+  padding: 16rpx 28rpx 18rpx;
+  border-top: 1rpx solid var(--line-soft);
+}
+
+.mc-status {
+  color: var(--text-3);
+  font-size: 26rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-view {
+  flex: 0 0 auto;
+  color: var(--brand-text);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.mc-unit {
+  margin-left: 4rpx;
+  color: var(--text-4);
+  font-size: 24rpx;
+  font-weight: 500;
+}

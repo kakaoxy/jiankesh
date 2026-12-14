@@ -1,4 +1,4 @@
-import { ensureSession } from "../../../utils/auth";
+import { ensureSession, setProfileLedgerTab } from "../../../utils/auth";
 import { todayISO } from "../../../utils/format";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import { actionHandlers } from "./handlers-actions";
@@ -122,6 +122,12 @@ Page({
 
   onBack() {
     const pages = getCurrentPages();
+    if (this.data.variant === "ledger") {
+      // 038：账本已合入「我的」页，回商户账本段。
+      setProfileLedgerTab("merchant");
+      wx.switchTab({ url: "/pages/profile/index" });
+      return;
+    }
     if (pages.length > 1) {
       wx.navigateBack();
       return;
@@ -130,9 +136,7 @@ Page({
       wx.reLaunch({ url: "/pages/ops/index/index" });
       return;
     }
-    wx.reLaunch({
-      url: this.data.variant === "ledger" ? "/pages/ledger/merchant/index" : "/pages/index/index",
-    });
+    wx.reLaunch({ url: "/pages/index/index" });
   },
 
   onCall(event: WechatMiniprogram.TouchEvent) {
@@ -160,13 +164,9 @@ Page({
       return;
     }
     if (action === "ledger") {
-      const pages = getCurrentPages();
-      const previous = pages.length > 1 ? pages[pages.length - 2] : null;
-      if (previous && previous.route === "pages/ledger/merchant/index") {
-        wx.navigateBack();
-      } else {
-        wx.redirectTo({ url: "/pages/ledger/merchant/index" });
-      }
+      // 038：返回「我的」页的商户账本段（switchTab 不能带参，用 storage 传目标段）。
+      setProfileLedgerTab("merchant");
+      wx.switchTab({ url: "/pages/profile/index" });
       return;
     }
     const routes: Record<string, string> = {

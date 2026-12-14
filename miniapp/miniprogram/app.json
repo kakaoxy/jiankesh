@@ -6,7 +6,6 @@
     "pages/policy/index",
     "pages/orders/index",
     "pages/profile/index",
-    "pages/ledger/merchant/index",
     "pages/order/new/index",
     "pages/order/detail/index",
     "pages/order/business-confirm/index",

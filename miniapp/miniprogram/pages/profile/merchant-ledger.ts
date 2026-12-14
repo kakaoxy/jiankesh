@@ -1,15 +1,15 @@
-import type { components } from "../../../../types/api";
-import { ensureSession, type LoginUser } from "../../../utils/auth";
-import { formatDate, formatRate, formatWan, formatYuan } from "../../../utils/format";
-import { resolvePhaseState } from "../../../utils/order";
-import { errorMessage, request } from "../../../utils/request";
-
-/** 商户账本列表（032 §5.8）：后端聚合接口，避免前端逐单 N+1 读账本。 */
+/** 商户账本（032 §5.8）：后端聚合接口分页装载与卡片/汇总映射，供 pages/profile 页内切换使用。 */
+import type { components } from "../../../types/api";
+import { formatDate, formatRate, formatWan, formatYuan } from "../../utils/format";
+import { resolvePhaseState } from "../../utils/order";
+import { request } from "../../utils/request";
 
 type LedgerItem = components["schemas"]["MerchantLedgerListItem"];
 type LedgerListResponse = components["schemas"]["MerchantLedgerListResponse"];
 
-interface LedgerCard {
+export const MERCHANT_PAGE_SIZE = 20;
+
+export interface MerchantLedgerCard {
   id: number;
   orderNo: string;
   name: string;
@@ -26,7 +26,7 @@ interface LedgerCard {
   footText: string;
 }
 
-interface Summary {
+export interface MerchantLedgerSummary {
   payable: number;
   paid: number;
   unpaid: number;
@@ -40,9 +40,7 @@ interface Summary {
   avg: string;
 }
 
-const PAGE_SIZE = 20;
-
-function emptySummary(): Summary {
+export function emptyMerchantSummary(): MerchantLedgerSummary {
   return {
     payable: 0,
     paid: 0,
@@ -58,7 +56,7 @@ function emptySummary(): Summary {
   };
 }
 
-function buildCard(item: LedgerItem): LedgerCard {
+export function buildMerchantCard(item: LedgerItem): MerchantLedgerCard {
   const ledger = item.ledger;
   const payable = Number(ledger.payable);
   const base =
@@ -99,9 +97,7 @@ function buildCard(item: LedgerItem): LedgerCard {
     storeLine: `${item.store_name || "—"} · ${item.bank_short_name || "—"}${
       item.loan_method || ""
     } · 商贷 ${
-      item.loan_method === "公积金"
-        ? "—"
-        : `${formatWan(item.commercial_loan_amount)} 万`
+      item.loan_method === "公积金" ? "—" : `${formatWan(item.commercial_loan_amount)} 万`
     }`,
     pillText: ledger.payment_status,
     pillTone:
@@ -125,8 +121,8 @@ function buildCard(item: LedgerItem): LedgerCard {
   };
 }
 
-function buildSummary(response: LedgerListResponse): Summary {
-  const summary = emptySummary();
+export function buildMerchantSummary(response: LedgerListResponse): MerchantLedgerSummary {
+  const summary = emptyMerchantSummary();
   summary.payable = Number(response.summary.payable);
   summary.paid = Number(response.summary.paid);
   summary.unpaid = Number(response.summary.unpaid);
@@ -141,87 +137,20 @@ function buildSummary(response: LedgerListResponse): Summary {
   return summary;
 }
 
-Page({
-  data: {
-    loading: true,
-    error: "",
-    user: null as LoginUser | null,
-    summary: emptySummary(),
-    cards: [] as LedgerCard[],
-    total: 0,
-    page: 1,
-    finished: false,
-    loadingMore: false,
-  },
-
-  onShow() {
-    this.loadData();
-  },
-
-  onPullDownRefresh() {
-    this.loadData().finally(() => wx.stopPullDownRefresh());
-  },
-
-  onReachBottom() {
-    if (!this.data.finished && !this.data.loading && !this.data.loadingMore) {
-      void this.loadPage(this.data.page + 1);
-    }
-  },
-
-  async loadData() {
-    this.setData({ loading: true, error: "", page: 1, finished: false });
-    try {
-      const user = await ensureSession();
-      const response = await request<LedgerListResponse>(
-        `/orders/merchant-ledgers?page=1&page_size=${PAGE_SIZE}`,
-      );
-      this.setData({
-        user,
-        summary: buildSummary(response),
-        cards: response.items.map(buildCard),
-        total: response.total,
-        page: response.page,
-        finished: response.items.length >= response.total,
-        loading: false,
-      });
-    } catch (error) {
-      this.setData({ loading: false, error: errorMessage(error) });
-    }
-  },
-
-  async loadPage(page: number) {
-    this.setData({ loadingMore: true });
-    try {
-      const response = await request<LedgerListResponse>(
-        `/orders/merchant-ledgers?page=${page}&page_size=${PAGE_SIZE}`,
-      );
-      const cards = this.data.cards.concat(response.items.map(buildCard));
-      this.setData({
-        cards,
-        total: response.total,
-        page: response.page,
-        summary: buildSummary(response),
-        finished: cards.length >= response.total,
-        loadingMore: false,
-      });
-    } catch (error) {
-      this.setData({ loadingMore: false });
-      wx.showToast({ title: errorMessage(error), icon: "none" });
-    }
-  },
-
-  onSwitchMyLedger() {
-    wx.reLaunch({ url: "/pages/profile/index" });
-  },
-
-  onCardTap(event: WechatMiniprogram.TouchEvent) {
-    const { id } = event.currentTarget.dataset as { id?: number };
-    if (id) {
-      wx.navigateTo({ url: `/pages/order/detail/index?id=${id}&mode=sales&tab=ledger` });
-    }
-  },
-
-  onRetry() {
-    this.loadData();
-  },
-});
+export async function loadMerchantLedger(page: number): Promise<{
+  summary: MerchantLedgerSummary;
+  cards: MerchantLedgerCard[];
+  total: number;
+  page: number;
+}> {
+  const response = await request<LedgerListResponse>(
+    `/orders/merchant-ledgers?page=${page}&page_size=${MERCHANT_PAGE_SIZE}`,
+  );
+  const cards = response.items.map(buildMerchantCard);
+  return {
+    summary: buildMerchantSummary(response),
+    cards,
+    total: response.total,
+    page: response.page,
+  };
+}
