@@ -5,7 +5,6 @@
 `system.*` 12 项系统权限不在此表内，见 `app.core.permissions`。
 """
 
-from collections.abc import Iterable
 from dataclasses import dataclass
 
 ALL_ACTIONS: tuple[str, ...] = ("view", "create", "update", "delete", "export")
@@ -97,11 +96,6 @@ def permission_label(key: str) -> str:
 # 「跟单权限」的唯一定义：命中任一键即为跟单人。派单候选人（配单/接待人）与
 # 报单微信提醒收件人共用这一口径，禁止各处另写一组条件（C3）。
 FOLLOW_UP_PERMISSION_KEYS: tuple[str, ...] = ("order.dispatch.view", "order.case.update")
-
-
-def is_follow_up(permission_keys: Iterable[str]) -> bool:
-    """给定权限集合是否具备跟单权限。"""
-    return bool(set(FOLLOW_UP_PERMISSION_KEYS).intersection(permission_keys))
 
 
 # 内置角色默认权限（§4.2）。admin 为全部可授予项，不写入不可授予的 9 个键。

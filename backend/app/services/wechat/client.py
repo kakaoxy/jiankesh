@@ -94,16 +94,6 @@ def _get_json(path: str, params: dict[str, Any]) -> dict[str, Any]:
     return _request("GET", path, params=params)
 
 
-def get_json(path: str, params: dict[str, Any]) -> dict[str, Any]:
-    """公开 GET 入口：供运维脚本（类目模板查询）与后续只读接口复用。"""
-    return _get_json(path, params)
-
-
-def post_json(path: str, body: dict[str, Any]) -> dict[str, Any]:
-    """公开 POST 入口：path 允许自带 query（如 `?access_token=...`）。"""
-    return _post_json(path, body)
-
-
 def get_access_token(*, force_refresh: bool = False) -> str:
     """取稳定版接口调用凭据；进程内缓存，多实例部署需改共享存储（当前单进程）。"""
     global _token, _token_expires_at

@@ -7,12 +7,14 @@
 import logging
 from datetime import UTC, datetime
 
+from fastapi import Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import UserWechatBinding
-from app.services.wechat.client import is_subscribed
+from app.models import User, UserWechatBinding
+from app.services.audit.writer import write_audit
+from app.services.wechat.client import exchange_code_for_openid, is_subscribed
 
 logger = logging.getLogger(__name__)
 
@@ -79,3 +81,41 @@ def refresh_subscribe_status(db: Session, binding: UserWechatBinding) -> bool:
         return binding.subscribe_status == STATUS_SUBSCRIBED
     set_subscribed(db, binding, subscribed=subscribed)
     return subscribed
+
+
+def bind_by_auth_code(
+    db: Session, *, user_id: int, code: str, request: Request
+) -> UserWechatBinding:
+    """网页授权 code → openid → 覆盖绑定 → 审计 → 提交（一次事务，Router 只做跳转）。"""
+    try:
+        openid, unionid = exchange_code_for_openid(code)
+        binding = bind_openid(db, user_id=user_id, openid=openid, unionid=unionid)
+    except Exception:
+        db.rollback()
+        raise
+    masked = mask_openid(binding.openid)
+    write_audit(
+        db,
+        actor=db.get(User, user_id),
+        module=None,
+        action_code="wechat.oa.bind",
+        result="success",
+        request=request,
+        object_type="user",
+        object_id=str(user_id),
+        detail_summary=f"绑定服务号微信 {masked}",
+        after_json={"openid_masked": masked},
+    )
+    db.commit()
+    return binding
+
+
+def refresh_subscribe_status_for_user(db: Session, user_id: int) -> str:
+    """复核关注状态并提交；未绑定抛 404。返回值与提交前的绑定状态一致。"""
+    binding = get_binding(db, user_id)
+    if binding is None:
+        raise AppError("尚未绑定服务号微信", code=40410, status_code=404)
+    refresh_subscribe_status(db, binding)
+    status = binding.subscribe_status
+    db.commit()
+    return status

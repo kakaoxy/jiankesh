@@ -16,7 +16,6 @@ from app.api.deps import CurrentUserDep, require_password_settled, require_permi
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.errors import AppError
-from app.models import User
 from app.schemas.wechat import (
     WechatBindingStatus,
     WechatBindTicketResponse,
@@ -24,18 +23,16 @@ from app.schemas.wechat import (
     WechatNotificationListResponse,
     WechatSubscribeRefreshResponse,
 )
-from app.services.audit.writer import write_audit
 from app.services.wechat import (
     TicketError,
-    bind_openid,
+    bind_by_auth_code,
     build_authorize_url,
-    exchange_code_for_openid,
     get_binding,
     issue_state,
     issue_ticket,
     list_notifications,
     mask_openid,
-    refresh_subscribe_status,
+    refresh_subscribe_status_for_user,
     verify_state,
     verify_ticket,
 )
@@ -116,29 +113,12 @@ def callback(
     if not code:
         return _bind_redirect("error", reason="缺少授权码，请重新发起绑定")
     try:
-        openid, unionid = exchange_code_for_openid(code)
-        binding = bind_openid(db, user_id=user_id, openid=openid, unionid=unionid)
+        bind_by_auth_code(db, user_id=user_id, code=code, request=request)
     except AppError as exc:
-        db.rollback()
         return _bind_redirect("conflict", reason=exc.message)
     except Exception as exc:  # 微信接口异常/网络问题：页面提示重试，不吞成白屏
-        db.rollback()
         logger.warning("服务号绑定失败 user_id=%s：%s", user_id, exc, exc_info=True)
         return _bind_redirect("error", reason="微信授权失败，请稍后重试")
-    actor = db.get(User, user_id)
-    write_audit(
-        db,
-        actor=actor,
-        module=None,
-        action_code="wechat.oa.bind",
-        result="success",
-        request=request,
-        object_type="user",
-        object_id=str(user_id),
-        detail_summary=f"绑定服务号微信 {mask_openid(binding.openid)}",
-        after_json={"openid_masked": mask_openid(binding.openid)},
-    )
-    db.commit()
     return _bind_redirect("ok")
 
 
@@ -149,13 +129,8 @@ def callback(
     summary="刷新服务号关注状态",
 )
 def refresh_status(db: DbDep, current: CurrentUserDep) -> WechatSubscribeRefreshResponse:
-    binding = get_binding(db, current.id)
-    if binding is None:
-        raise AppError("尚未绑定服务号微信", code=40410, status_code=404)
-    subscribed = refresh_subscribe_status(db, binding)
-    db.commit()
     return WechatSubscribeRefreshResponse(
-        subscribe_status="subscribed" if subscribed else binding.subscribe_status
+        subscribe_status=refresh_subscribe_status_for_user(db, current.id)
     )
 
 

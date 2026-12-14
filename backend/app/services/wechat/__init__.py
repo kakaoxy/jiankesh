@@ -1,10 +1,12 @@
 """服务号微信通知服务包（042）：绑定、票据、模板内容、下发。Router 只依赖本模块。"""
 
 from app.services.wechat.binding import (
+    bind_by_auth_code,
     bind_openid,
     get_binding,
     mask_openid,
     refresh_subscribe_status,
+    refresh_subscribe_status_for_user,
     set_subscribed,
 )
 from app.services.wechat.client import (
@@ -41,6 +43,7 @@ __all__ = [
     "TicketError",
     "WechatApiError",
     "WechatTransportError",
+    "bind_by_auth_code",
     "bind_openid",
     "build_authorize_url",
     "build_order_created_data",
@@ -54,6 +57,7 @@ __all__ = [
     "list_notifications",
     "mask_openid",
     "refresh_subscribe_status",
+    "refresh_subscribe_status_for_user",
     "reset_token_cache",
     "set_subscribed",
     "verify_state",

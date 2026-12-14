@@ -24,6 +24,7 @@ from app.models import (
     WechatNotification,
 )
 from app.services import wechat as wechat_service
+from app.services.wechat import binding as wechat_binding
 from app.services.wechat import client as wechat_client
 from app.services.wechat import notify as wechat_notify
 
@@ -435,6 +436,34 @@ def test_status_reports_binding_and_switch(client, db: Session, wechat_env, monk
     ticket = client.post(f"{WECHAT}/bind-ticket", headers=ORIGIN)
     assert ticket.status_code == 409
     assert ticket.json()["code"] == 40910
+
+
+def test_refresh_status_records_subscription(client, db: Session, wechat_env, monkeypatch):
+    """关注状态刷新由服务层复核并提交，接口只回状态（BE-01）。"""
+    db.add(UserWechatBinding(user_id=1, openid="o_admin_refresh", subscribe_status="unknown"))
+    db.commit()
+
+    monkeypatch.setattr(wechat_binding, "is_subscribed", lambda openid: True)
+    subscribed = client.post(f"{WECHAT}/refresh-status", headers=ORIGIN)
+    assert subscribed.status_code == 200, subscribed.text
+    assert subscribed.json()["subscribe_status"] == "subscribed"
+
+    monkeypatch.setattr(wechat_binding, "is_subscribed", lambda openid: False)
+    unsubscribed = client.post(f"{WECHAT}/refresh-status", headers=ORIGIN)
+    assert unsubscribed.status_code == 200, unsubscribed.text
+    assert unsubscribed.json()["subscribe_status"] == "unsubscribed"
+
+    db.expire_all()
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1))
+    assert binding is not None
+    assert binding.subscribe_status == "unsubscribed"
+    assert binding.subscribe_checked_at is not None
+
+
+def test_refresh_status_without_binding_is_404(client, wechat_env):
+    response = client.post(f"{WECHAT}/refresh-status", headers=ORIGIN)
+    assert response.status_code == 404
+    assert response.json()["code"] == 40410
 
 
 def test_notifications_endpoint_requires_follow_up_permission(client, db: Session, wechat_env):
