@@ -522,6 +522,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/banks/policy-view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Policy View
+         * @description 员工端银行政策裁剪视图（D12/D16）：按机构逐卡，不含公司端字段与机构全称。
+         *
+         *     登录员工均可读；必须注册在 `/banks/{bank_id}` 之前。
+         */
+        get: operations["get_policy_view_api_v1_banks_policy_view_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/banks/branches": {
         parameters: {
             query?: never;
@@ -894,6 +916,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/follow-up-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Follow Up Options
+         * @description 派单「跟单人/接待人」候选；只回 id/姓名，必须注册在 `/{key}` 之前。
+         */
+        get: operations["list_follow_up_options_api_v1_orders_follow_up_options_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/stats": {
         parameters: {
             query?: never;
@@ -926,6 +968,26 @@ export interface paths {
          * @description 签单确认编号建议值；必须注册在 `/{key}` 之前。
          */
         get: operations["preview_next_number_api_v1_orders_next_number_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/merchant-ledgers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Merchant Ledgers
+         * @description 本人为销售人的订单账本列表（032 §5.8）；必须注册在 `/{key}` 之前。
+         */
+        get: operations["list_merchant_ledgers_api_v1_orders_merchant_ledgers_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1064,6 +1126,90 @@ export interface paths {
         put?: never;
         /** Complete Order */
         post: operations["complete_order_api_v1_orders__order_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/merchant-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Merchant Ledger
+         * @description 读取本人订单的商户账本；未建账返回空账本。
+         */
+        get: operations["get_merchant_ledger_api_v1_orders__order_id__merchant_ledger_get"];
+        /**
+         * Save Merchant Ledger
+         * @description 整单保存商户政策（点数/阶段/特别/手动调整）。
+         */
+        put: operations["save_merchant_ledger_api_v1_orders__order_id__merchant_ledger_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/merchant-ledger/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Merchant Ledger Payment
+         * @description 添加支付流水：只增不删改，校验 >0/2 位小数/不超过未付。
+         */
+        post: operations["add_merchant_ledger_payment_api_v1_orders__order_id__merchant_ledger_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/sales-fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Sales Fields
+         * @description 销售详情页「买房情况/客户与资料」局部保存（仅本人、终态不可改）。
+         */
+        patch: operations["update_sales_fields_api_v1_orders__order_id__sales_fields_patch"];
+        trace?: never;
+    };
+    "/api/v1/orders/{order_id}/personal-settlement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark Personal Settlement
+         * @description 销售个人结算确认：仅本人已放款订单可标，幂等、不可撤销。
+         */
+        post: operations["mark_personal_settlement_api_v1_orders__order_id__personal_settlement_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1482,6 +1628,33 @@ export interface components {
         BankPolicyListResponse: {
             /** Items */
             items: components["schemas"]["PolicyVersionResponse"][];
+        };
+        /**
+         * BankPolicyViewItem
+         * @description 按机构逐卡的政策卡；branch_label 为区域（D16 不显示机构全称）。
+         */
+        BankPolicyViewItem: {
+            /** Bank Short Name */
+            bank_short_name: string;
+            /** Branch Label */
+            branch_label: string;
+            /** Version No */
+            version_no: number;
+            /** Effective From */
+            effective_from: string;
+            /** Pub Rate */
+            pub_rate: string | null;
+            /** Pri Rate */
+            pri_rate: string | null;
+            /** Sub Rate */
+            sub_rate: string | null;
+            stage: components["schemas"]["PolicyStageView"];
+            special: components["schemas"]["PolicyStageView"];
+            /**
+             * Rate Tier Count
+             * @default 0
+             */
+            rate_tier_count: number;
         };
         /** BankRef */
         BankRef: {
@@ -2069,6 +2242,223 @@ export interface components {
             /** Remark */
             remark?: string | null;
         };
+        /**
+         * MerchantLedgerListItem
+         * @description 账本列表项（§5.8）：订单展示字段 + 内嵌本人账本；姓名按销售视图脱敏。
+         */
+        MerchantLedgerListItem: {
+            /** Order Id */
+            order_id: number;
+            /** Order No */
+            order_no: string | null;
+            /** Customer Name */
+            customer_name: string | null;
+            /** Store Name */
+            store_name: string | null;
+            /** Bank Short Name */
+            bank_short_name: string | null;
+            /** Loan Method */
+            loan_method: ("组合贷" | "商贷" | "公积金") | null;
+            /** Commercial Loan Amount */
+            commercial_loan_amount: string | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled";
+            /**
+             * Approval Result
+             * @enum {string}
+             */
+            approval_result: "pending" | "approved" | "rejected";
+            /**
+             * Business Confirm
+             * @enum {string}
+             */
+            business_confirm: "pending" | "confirmed" | "rejected";
+            /** Approval Date */
+            approval_date: string | null;
+            /** Disbursement Date */
+            disbursement_date: string | null;
+            /** Updated At */
+            updated_at: string;
+            ledger: components["schemas"]["MerchantLedgerResponse"];
+        };
+        /**
+         * MerchantLedgerListResponse
+         * @description 商户账本分页列表 + 全量汇总；仅有账本记录的本人单。
+         */
+        MerchantLedgerListResponse: {
+            /** Items */
+            items: components["schemas"]["MerchantLedgerListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            summary: components["schemas"]["MerchantLedgerSummary"];
+        };
+        /**
+         * MerchantLedgerLogResponse
+         * @description 账本操作记录；动作词表见 032 §5.4。
+         */
+        MerchantLedgerLogResponse: {
+            /** Id */
+            id: number;
+            /** Actor Name */
+            actor_name: string | null;
+            /** Action */
+            action: string;
+            /** Detail */
+            detail: string | null;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * MerchantLedgerPaymentCreate
+         * @description 添加支付：金额 >0、最多 2 位小数，且不超过当前未付（未付为负时按 0 计）。
+         */
+        MerchantLedgerPaymentCreate: {
+            /**
+             * Pay Date
+             * Format: date
+             */
+            pay_date: string;
+            /** Amount */
+            amount: number | string;
+        };
+        /**
+         * MerchantLedgerPaymentResponse
+         * @description 支付流水只读视图。
+         */
+        MerchantLedgerPaymentResponse: {
+            /** Id */
+            id: number;
+            /** Pay Date */
+            pay_date: string;
+            /** Amount */
+            amount: string;
+            /** Created At */
+            created_at: string;
+        };
+        /**
+         * MerchantLedgerResponse
+         * @description 按单商户账本：政策字段 + 派生应付/已付/未付 + 支付流水 + 操作记录。
+         */
+        MerchantLedgerResponse: {
+            /** Order Id */
+            order_id: number;
+            /** Owner Id */
+            owner_id: number | null;
+            /** Points Rate */
+            points_rate: string;
+            /** Stage Enabled */
+            stage_enabled: boolean;
+            /** Stage Amount */
+            stage_amount: string;
+            /** Special Enabled */
+            special_enabled: boolean;
+            /** Special Amount */
+            special_amount: string;
+            /**
+             * Adjust Direction
+             * @enum {string}
+             */
+            adjust_direction: "increase" | "decrease" | "none";
+            /** Adjust Amount */
+            adjust_amount: string;
+            /** Payable */
+            payable: string;
+            /** Paid */
+            paid: string;
+            /** Unpaid */
+            unpaid: string;
+            /**
+             * Payment Status
+             * @enum {string}
+             */
+            payment_status: "未支付" | "部分支付" | "已付清";
+            /**
+             * Has Policy
+             * @default false
+             */
+            has_policy: boolean;
+            /**
+             * Payments
+             * @default []
+             */
+            payments: components["schemas"]["MerchantLedgerPaymentResponse"][];
+            /**
+             * Logs
+             * @default []
+             */
+            logs: components["schemas"]["MerchantLedgerLogResponse"][];
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
+         * MerchantLedgerSummary
+         * @description 账本全量汇总（§5.8-3）：恒为全部账本口径，不受分页影响。
+         */
+        MerchantLedgerSummary: {
+            /** Payable */
+            payable: string;
+            /** Paid */
+            paid: string;
+            /** Unpaid */
+            unpaid: string;
+            /** Count */
+            count: number;
+            /** Paid Count */
+            paid_count: number;
+            /** Partial Count */
+            partial_count: number;
+            /** Unpaid Count */
+            unpaid_count: number;
+        };
+        /**
+         * MerchantLedgerUpdate
+         * @description 整单提交商户政策；未启用的阶段/特别金额与 none 方向金额按 0 落库。
+         */
+        MerchantLedgerUpdate: {
+            /**
+             * Points Rate
+             * @default 0
+             */
+            points_rate: number | string;
+            /**
+             * Stage Enabled
+             * @default false
+             */
+            stage_enabled: boolean;
+            /**
+             * Stage Amount
+             * @default 0
+             */
+            stage_amount: number | string;
+            /**
+             * Special Enabled
+             * @default false
+             */
+            special_enabled: boolean;
+            /**
+             * Special Amount
+             * @default 0
+             */
+            special_amount: number | string;
+            /**
+             * Adjust Direction
+             * @default none
+             * @enum {string}
+             */
+            adjust_direction: "increase" | "decrease" | "none";
+            /**
+             * Adjust Amount
+             * @default 0
+             */
+            adjust_amount: number | string;
+        };
         /** MerchantOwnerOption */
         MerchantOwnerOption: {
             /** Id */
@@ -2601,6 +2991,8 @@ export interface components {
             follow_up_id: number | null;
             /** Follow Up Name */
             follow_up_name: string | null;
+            /** Follow Up Phone */
+            follow_up_phone?: string | null;
             /** Receiver Id */
             receiver_id: number | null;
             /** Receiver Name */
@@ -2722,6 +3114,12 @@ export interface components {
             business_confirmed_by_name: string | null;
             /** Business Confirmed At */
             business_confirmed_at: string | null;
+            /** Personal Settled At */
+            personal_settled_at: string | null;
+            /** Personal Settled By */
+            personal_settled_by: number | null;
+            /** Personal Settled By Name */
+            personal_settled_by_name: string | null;
             /** Disbursement Date */
             disbursement_date: string | null;
             /** Disbursement Amount */
@@ -2764,6 +3162,36 @@ export interface components {
              */
             reassignments: components["schemas"]["OrderReassignmentResponse"][];
             transfer_maintenance?: components["schemas"]["TransferMaintenanceResponse"] | null;
+        };
+        /**
+         * OrderSalesFieldsUpdate
+         * @description 销售详情页「买房情况/客户与资料」保存：字段均可选，按提交项局部更新。
+         */
+        OrderSalesFieldsUpdate: {
+            /** Contract Amount */
+            contract_amount?: number | string | null;
+            /** Loan Count */
+            loan_count?: ("首套" | "二套") | null;
+            /** Multi Child */
+            multi_child?: boolean | null;
+            /** Supervision */
+            supervision?: ("暂不确定" | "不监管" | "纯监管" | "带押过户") | null;
+            /** Supervision Agency */
+            supervision_agency?: ("置业担保" | "同策" | "其他") | null;
+            /** Supervision Agency Name */
+            supervision_agency_name?: string | null;
+            /** Customer Name */
+            customer_name?: string | null;
+            /** Customer Phone */
+            customer_phone?: string | null;
+            /** Customer Id Card */
+            customer_id_card?: string | null;
+            /** Marriage */
+            marriage?: ("已婚" | "未婚" | "离异") | null;
+            /** Work Type */
+            work_type?: ("上班族" | "企业主" | "灵活就业" | "其他") | null;
+            /** Special Note */
+            special_note?: string | null;
         };
         /**
          * OrderSignConfirm
@@ -2863,7 +3291,7 @@ export interface components {
         };
         /**
          * OrderStatsResponse
-         * @description 当前筛选范围内的订单看板统计。
+         * @description 当前筛选范围内的订单看板统计；小程序首页所需月度/缺资料字段一并返回。
          */
         OrderStatsResponse: {
             /** Total */
@@ -2898,6 +3326,30 @@ export interface components {
             owners: components["schemas"]["OrderOption"][];
             /** Earliest Dispatch At */
             earliest_dispatch_at?: string | null;
+            /**
+             * Sales Total
+             * @default 0
+             */
+            sales_total: number;
+            /**
+             * Sales Month Count
+             * @default 0
+             */
+            sales_month_count: number;
+            /** Sales Month Commercial */
+            sales_month_commercial?: string;
+            /**
+             * Missing Materials
+             * @default 0
+             */
+            missing_materials: number;
+            /**
+             * Phase Counts
+             * @default {}
+             */
+            phase_counts: {
+                [key: string]: number;
+            };
         };
         /** PaginatedLoanOfficers */
         PaginatedLoanOfficers: {
@@ -3091,6 +3543,18 @@ export interface components {
             version_count: number;
             /** Next Effective From */
             next_effective_from: string | null;
+        };
+        /**
+         * PolicyStageView
+         * @description 阶段/特别政策值：金额模式单位元、比例模式单位‰。
+         */
+        PolicyStageView: {
+            /** Mode */
+            mode?: ("amount" | "ratio") | null;
+            /** Value */
+            value?: string | null;
+            /** Note */
+            note?: string | null;
         };
         /** PolicySummary */
         PolicySummary: {
@@ -4582,6 +5046,26 @@ export interface operations {
             };
         };
     };
+    get_policy_view_api_v1_banks_policy_view_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankPolicyViewItem"][];
+                };
+            };
+        };
+    };
     create_branch_api_v1_banks_branches_post: {
         parameters: {
             query?: never;
@@ -5549,6 +6033,7 @@ export interface operations {
         parameters: {
             query?: {
                 stage?: ("dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled") | null;
+                phase?: ("dispatch" | "sign" | "approval_unapproved" | "approval_approved" | "pending_disbursement" | "disbursed" | "done" | "cancelled") | null;
                 tab?: ("pending" | "signed" | "approval" | "disbursed") | null;
                 keyword?: string | null;
                 bank_branch_id?: number | null;
@@ -5639,10 +6124,31 @@ export interface operations {
             };
         };
     };
+    list_follow_up_options_api_v1_orders_follow_up_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOption"][];
+                };
+            };
+        };
+    };
     order_stats_api_v1_orders_stats_get: {
         parameters: {
             query?: {
                 stage?: ("dispatch" | "sign" | "approval" | "disbursed" | "done" | "cancelled") | null;
+                phase?: ("dispatch" | "sign" | "approval_unapproved" | "approval_approved" | "pending_disbursement" | "disbursed" | "done" | "cancelled") | null;
                 tab?: ("pending" | "signed" | "approval" | "disbursed") | null;
                 keyword?: string | null;
                 bank_branch_id?: number | null;
@@ -5696,6 +6202,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrderNumberPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_merchant_ledgers_api_v1_orders_merchant_ledgers_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantLedgerListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -5951,6 +6489,173 @@ export interface operations {
         };
     };
     complete_order_api_v1_orders__order_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_merchant_ledger_api_v1_orders__order_id__merchant_ledger_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantLedgerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_merchant_ledger_api_v1_orders__order_id__merchant_ledger_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerchantLedgerUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantLedgerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_merchant_ledger_payment_api_v1_orders__order_id__merchant_ledger_payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MerchantLedgerPaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantLedgerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_sales_fields_api_v1_orders__order_id__sales_fields_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderSalesFieldsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_personal_settlement_api_v1_orders__order_id__personal_settlement_post: {
         parameters: {
             query?: never;
             header?: never;

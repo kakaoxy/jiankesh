@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import ensure_permission
 from app.core.errors import AppError
-from app.core.security import mask_phone
+from app.core.security import mask_id_card, mask_name, mask_phone
 from app.models import (
     Bank,
     BankBranch,
@@ -366,6 +366,19 @@ def policy_snapshot_of(result: PolicyResolveResponse) -> dict[str, Any]:
     return snapshot
 
 
+def can_view_follow_up_phone(order: MortgageOrder, current: CurrentUser | None) -> bool:
+    """D13：本人订单销售人、管理员、该单跟单人可见完整跟单人电话。"""
+    if current is None or order.follow_up_id is None:
+        return False
+    if can_view_all_orders(current) or order.sales_id == current.id:
+        return True
+    if order.follow_up_id == current.id:
+        return bool(
+            {"order.dispatch.view", "order.case.view", "order.case.update"} & current.permissions
+        )
+    return False
+
+
 def serialize_order(
     db: Session,
     order: MortgageOrder,
@@ -373,15 +386,35 @@ def serialize_order(
     with_relations: bool = False,
     sales_view: bool = False,
     agents: dict[int, MerchantAgent] | None = None,
+    current: CurrentUser | None = None,
+    follow_up_phones: dict[int, str] | None = None,
 ) -> OrderResponse:
     response = OrderResponse.model_validate(order)
     if sales_view:
+        # D16：销售视角不下发机构全称；D21：保留信贷员电话供前端脱敏展示与直拨。
+        # 032 §4.5：客户姓名/电话/证件号仅以脱敏值下发销售端，前端原样展示、不做二次截断。
         response = response.model_copy(
             update={
                 "bank_full_name": None,
-                "officer_phone": None,
+                "customer_name": mask_name(response.customer_name)
+                if response.customer_name
+                else None,
+                "customer_phone": mask_phone(response.customer_phone)
+                if response.customer_phone
+                else None,
+                "customer_id_card": (
+                    mask_id_card(response.customer_id_card) if response.customer_id_card else None
+                ),
             }
         )
+    if can_view_follow_up_phone(order, current):
+        assert order.follow_up_id is not None
+        phone = (
+            follow_up_phones.get(order.follow_up_id)
+            if follow_up_phones is not None
+            else getattr(db.get(User, order.follow_up_id), "phone", None)
+        )
+        response = response.model_copy(update={"follow_up_phone": phone})
     # 对接人姓名/电话不落订单快照，读时以经纪人档案为准，档案更新后订单自动跟随。
     if order.agent_id is not None:
         agent = (
@@ -451,23 +484,58 @@ def is_sales_only(current: CurrentUser) -> bool:
     return bool(codes) and codes == {"sales"}
 
 
+def is_admin(current: CurrentUser) -> bool:
+    """管理员（内置 admin 角色或 all 数据范围）可见全部订单（D5）。"""
+    return "admin" in {role.code for role in current.roles} or "all" in current.effective_scopes
+
+
+def can_view_all_orders(current: CurrentUser) -> bool:
+    """管理员与财务按 Base 角色表查看必要订单信息；跟单人只未分配 + 本人（D5）。"""
+    if is_admin(current):
+        return True
+    return "finance" in {role.code for role in current.roles}
+
+
 def can_view_full(current: CurrentUser) -> bool:
     """全量查看必须同时具备订单查看权限且不是纯销售身份。"""
     return "order.case.view" in current.permissions and not is_sales_only(current)
 
 
 def ensure_view_permission(current: CurrentUser, *, sales_view: bool) -> None:
-    """销售视图用报单查看权限，其余用订单查看权限。"""
-    ensure_permission(current, "order.appointment.view" if sales_view else "order.case.view")
+    """销售视图用报单查看权限，跟单视图用案件/派单查看权限。"""
+    if sales_view:
+        ensure_permission(current, "order.appointment.view")
+    else:
+        ensure_permission(current, "order.case.view", "order.dispatch.view")
+
+
+def ensure_transfer_write_permission(order: MortgageOrder, current: CurrentUser) -> None:
+    """D20：过户文件写权限——跟单办理，或销售本人已批/已放款单。"""
+    if "order.case.update" in current.permissions:
+        return
+    approved_approval = order.stage == "approval" and order.approval_result == "approved"
+    if (
+        "order.appointment.update" in current.permissions
+        and order.sales_id == current.id
+        and (order.stage == "disbursed" or approved_approval)
+    ):
+        return
+    raise AppError("无访问权限", code=40301, status_code=403)
 
 
 def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
-    """返回是否按销售视图裁剪；销售（含仅销售角色）只能看本人订单。"""
+    """返回是否按销售视图裁剪；非管理员跟单人只能看未分配 + 本人跟单（D5）。"""
     if is_sales_only(current):
         if "order.appointment.view" in current.permissions and order.sales_id == current.id:
             return True
         raise AppError("无访问权限", code=40301, status_code=403)
-    if can_view_full(current):
+    if can_view_all_orders(current):
+        return False
+    if (order.follow_up_id is None or order.follow_up_id == current.id) and {
+        "order.dispatch.view",
+        "order.case.view",
+        "order.case.update",
+    } & current.permissions:
         return False
     if "order.appointment.view" in current.permissions and order.sales_id == current.id:
         return True

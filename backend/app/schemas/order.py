@@ -22,6 +22,17 @@ from pydantic import (
 from app.core.attachments import AttachmentCategory, AttachmentStage
 
 Stage = Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"]
+# 小程序阶段键（D24/§4.7）：与 stage 不同，审批阶段按结果与业务确认状态拆分。
+Phase = Literal[
+    "dispatch",
+    "sign",
+    "approval_unapproved",
+    "approval_approved",
+    "pending_disbursement",
+    "disbursed",
+    "done",
+    "cancelled",
+]
 BusinessConfirm = Literal["pending", "confirmed", "rejected"]
 ApprovalResult = Literal["pending", "approved", "rejected"]
 LoanMethod = Literal["组合贷", "商贷", "公积金"]
@@ -239,6 +250,33 @@ class OrderNumberPreview(BaseModel):
     """订单编号建议值：只读预览，提交时以事务内校验为准。"""
 
     order_no: str
+
+
+class OrderSalesFieldsUpdate(OrderRequest):
+    """销售详情页「买房情况/客户与资料」保存：字段均可选，按提交项局部更新。"""
+
+    contract_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount | None = None
+    multi_child: bool | None = None
+    supervision: Supervision | None = None
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    customer_name: str | None = Field(None, min_length=2, max_length=50)
+    customer_phone: str | None = Field(None, max_length=20)
+    customer_id_card: str | None = Field(None, max_length=32)
+    marriage: Marriage | None = None
+    work_type: WorkType | None = None
+    special_note: str | None = Field(None, max_length=500)
+
+    _phone = field_validator("customer_phone")(_clean_phone)
+    _id_card = field_validator("customer_id_card")(_clean_id_card)
+
+    @field_validator("customer_name", mode="before")
+    @classmethod
+    def _blank_name_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 class OrderCancelRequest(OrderRequest):
@@ -483,6 +521,8 @@ class OrderResponse(BaseModel):
     sales_name: str | None
     follow_up_id: int | None
     follow_up_name: str | None
+    # D13：完整跟单人电话只对本人/管理员/跟单视角下发，前端负责脱敏展示。
+    follow_up_phone: str | None = None
     receiver_id: int | None
     receiver_name: str | None
     contact_name: str | None
@@ -541,6 +581,10 @@ class OrderResponse(BaseModel):
     business_confirm_reason: str | None
     business_confirmed_by_name: str | None
     business_confirmed_at: datetime | None
+    # 032 D4：销售个人结算确认标记（仅本人可写，不改变财务订单）。
+    personal_settled_at: datetime | None
+    personal_settled_by: int | None
+    personal_settled_by_name: str | None
     disbursement_date: date | None
     disbursement_amount: Decimal | None
     disbursement_commercial_amount: Decimal | None
@@ -593,6 +637,7 @@ class OrderResponse(BaseModel):
 
     @field_serializer(
         "business_confirmed_at",
+        "personal_settled_at",
         "disbursed_at",
         "cancelled_at",
         "completed_at",
@@ -621,7 +666,7 @@ class OrderOption(BaseModel):
 
 
 class OrderStatsResponse(BaseModel):
-    """当前筛选范围内的订单看板统计。"""
+    """当前筛选范围内的订单看板统计；小程序首页所需月度/缺资料字段一并返回。"""
 
     total: int
     dispatch: int
@@ -639,8 +684,16 @@ class OrderStatsResponse(BaseModel):
     banks: list[OrderOption]
     owners: list[OrderOption]
     earliest_dispatch_at: str | None = None
+    # 032 §5.1/D18：小程序首页 KPI 与待办（scope 口径，见服务层说明）。
+    sales_total: int = 0
+    sales_month_count: int = 0
+    sales_month_commercial: Decimal = Decimal("0")
+    missing_materials: int = 0
+    phase_counts: dict[str, int] = {}
 
-    @field_serializer("total_approved", "signed_amount_30d", when_used="json")
+    @field_serializer(
+        "total_approved", "signed_amount_30d", "sales_month_commercial", when_used="json"
+    )
     def _serialize_amounts(self, value: Decimal) -> str:
         return str(value)
 
@@ -651,6 +704,7 @@ class OrderFilter(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     stage: Stage | None = None
+    phase: Phase | None = None
     tab: Literal["pending", "signed", "approval", "disbursed"] | None = None
     keyword: str | None = Field(None, max_length=64)
     bank_branch_id: int | None = Field(None, ge=1)

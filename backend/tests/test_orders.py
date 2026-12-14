@@ -590,15 +590,28 @@ def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     item = payload["items"][0]
     assert item["id"] == own["id"]
     assert item["bank_full_name"] is None
-    assert item["officer_phone"] is None
-    # 成本对销售可见（需求 7）；未签单订单成本为 0，机构全称与信贷员电话仍脱敏。
+    # 032 §4.5：销售端客户姓名/证件号仅下发脱敏值，前端原样展示。
+    assert item["customer_name"] == "测**"
+    assert item["customer_id_card"] is None or "*" in item["customer_id_card"]
+    # D21：本人订单信贷员姓名+电话可下发（前端负责脱敏展示与直拨）。
+    assert item["officer_phone"] == "13800009999"
+    # 成本对销售可见（需求 7）；未签单订单成本为 0，机构全称仍不下发。
     assert Decimal(item["cost_amount"]) == Decimal("0")
     assert item["cost_note"] is None
 
     detail = client.get(f"{ORDERS}/{own['id']}", headers=ORIGIN)
     assert detail.status_code == 200
     assert detail.json()["bank_full_name"] is None
-    assert detail.json()["officer_phone"] is None
+    assert detail.json()["officer_phone"] == "13800009999"
+    assert detail.json()["customer_name"] == "测**"
+    # 脱敏展示值回传保存时不得覆盖明文客户信息。
+    saved = client.patch(
+        f"{ORDERS}/{own['id']}/sales-fields",
+        json={"customer_name": "测**", "customer_phone": "138****0000", "marriage": "未婚"},
+        headers=ORIGIN,
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["customer_name"] == "测**"
 
     # 030：签单确认后报单人（无 order.case.view）仍需能读本人订单详情。
     _login(client)
@@ -609,7 +622,7 @@ def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     assert signed_detail.status_code == 200, signed_detail.text
     assert signed_detail.json()["order_no"] is not None
     assert signed_detail.json()["bank_full_name"] is None
-    assert signed_detail.json()["officer_phone"] is None
+    assert signed_detail.json()["officer_phone"] == "13800009999"
 
 
 def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypatch):
@@ -3057,7 +3070,7 @@ def test_sales_view_includes_cost(client, order_env):
     assert Decimal(item["cost_amount"]) == Decimal("5000.00")
     assert item["cost_note"] == "测试成本"
     assert item["bank_full_name"] is None
-    assert item["officer_phone"] is None
+    assert item["officer_phone"] == "13800009999"
 
 
 def test_order_stats_and_business_confirm_filter(client, order_env):

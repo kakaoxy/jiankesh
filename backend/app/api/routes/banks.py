@@ -7,7 +7,12 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import CurrentUserDep, require_all_permissions, require_permission
+from app.api.deps import (
+    CurrentUserDep,
+    require_all_permissions,
+    require_password_changed,
+    require_permission,
+)
 from app.core.db import get_db
 from app.schemas.bank import (
     BankCreate,
@@ -24,6 +29,7 @@ from app.schemas.bank import (
     PolicyResolveResponse,
     PolicyVersionResponse,
 )
+from app.schemas.policy_view import BankPolicyViewItem
 from app.services import banks as bank_service
 
 router = APIRouter(tags=["banks"])
@@ -54,6 +60,16 @@ def get_roster(
 def get_bank_options(db: DbDep) -> list[BankOption]:
     """报单/筛选用的启用银行下拉项；必须注册在 `/{bank_id}` 之前。"""
     return bank_service.list_bank_options(db)
+
+
+@router.get("/banks/policy-view", response_model=list[BankPolicyViewItem])
+def get_policy_view(db: DbDep, current: CurrentUserDep) -> list[BankPolicyViewItem]:
+    """员工端银行政策裁剪视图（D12/D16）：按机构逐卡，不含公司端字段与机构全称。
+
+    登录员工均可读；必须注册在 `/banks/{bank_id}` 之前。
+    """
+    require_password_changed(current)
+    return bank_service.list_policy_view(db)
 
 
 @router.post(

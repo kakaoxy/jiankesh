@@ -292,7 +292,9 @@ def create_order(
     db.commit()
     db.refresh(order)
     # 复用已校验的经纪人对象，避免 serialize_order 再次按主键查询。
-    return serialize_order(db, order, agents={agent.id: agent} if agent is not None else {})
+    return serialize_order(
+        db, order, agents={agent.id: agent} if agent is not None else {}, current=current
+    )
 
 
 def dispatch_order(
@@ -448,7 +450,7 @@ def dispatch_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)
 
 
 def sign_confirm_order(
@@ -682,7 +684,7 @@ def sign_confirm_order(
         db.rollback()
         raise AppError("订单编号冲突，请重试", code=40931, status_code=409) from exc
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)
 
 
 def register_approval(
@@ -774,7 +776,7 @@ def register_approval(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)
 
 
 def business_confirm_order(
@@ -889,7 +891,7 @@ def business_confirm_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)
 
 
 def register_disbursement(
@@ -1013,7 +1015,7 @@ def register_disbursement(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)
 
 
 def cancel_order(
@@ -1051,7 +1053,7 @@ def cancel_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)
 
 
 def complete_order(
@@ -1085,4 +1087,4 @@ def complete_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)

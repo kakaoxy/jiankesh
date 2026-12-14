@@ -95,6 +95,26 @@ def mask_phone(phone: str) -> str:
     return f"{phone[:3]}{'*' * 4}{phone[-4:]}"
 
 
+def mask_name(name: str) -> str:
+    """客户姓名脱敏：保留首字 + **（032 §4.5，销售端仅展示掩码）。"""
+    if not name:
+        return name
+    if "*" in name:
+        return name
+    return f"{name[:1]}**"
+
+
+def mask_id_card(value: str) -> str:
+    """证件号脱敏：保留前 6 后 4，中间掩码；已脱敏值原样返回。"""
+    if not value:
+        return value
+    if "*" in value:
+        return value
+    if len(value) <= 10:
+        return f"{value[:1]}{'*' * (len(value) - 1)}"
+    return f"{value[:6]}{'*' * 8}{value[-4:]}"
+
+
 class SlidingWindowRateLimiter:
     """进程内滑动窗口限流（改密接口使用）；单实例开发/单机部署足够。"""
 

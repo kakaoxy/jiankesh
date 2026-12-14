@@ -28,6 +28,7 @@ from app.services.orders.common import (
     STAGE_DISBURSED,
     add_event,
     ensure_order_visible,
+    ensure_transfer_write_permission,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -80,8 +81,11 @@ def _detect_type(extension: str, data: bytes) -> str | None:
 
 
 def ensure_upload_permission(order: MortgageOrder, current: CurrentUser, stage: str) -> None:
-    """办理角色可传任意阶段；销售只能给本人报单补报单资料。"""
+    """办理角色可传任意阶段；销售可补本人报单资料或维护本人单过户阶段资料（D20）。"""
     if "order.case.update" in current.permissions:
+        return
+    if stage == STAGE_DISBURSED:
+        ensure_transfer_write_permission(order, current)
         return
     if (
         stage == "dispatch"
@@ -279,6 +283,12 @@ def delete_attachment(
     original_name = attachment.original_name
     storage = attachment.attachment_storage
     key = attachment.stored_path
+    ensure_transfer_write_permission(order, current)
+    if (
+        "order.case.update" not in current.permissions
+        and attachment.attachment_stage != STAGE_DISBURSED
+    ):
+        raise AppError("无访问权限", code=40301, status_code=403)
     assert_action(db, order, OrderAction.DELETE_ATTACHMENT)
     if order.stage == STAGE_DISBURSED and attachment.attachment_stage != STAGE_DISBURSED:
         raise AppError(MSG_DISBURSED_DELETE_LIMIT, code=40930, status_code=409)

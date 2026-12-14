@@ -196,4 +196,4 @@ def review_reassignment(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order)
+    return serialize_order(db, order, current=current)

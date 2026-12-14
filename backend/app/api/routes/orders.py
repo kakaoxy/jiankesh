@@ -16,6 +16,12 @@ from starlette.types import Receive, Scope, Send
 
 from app.api.deps import CurrentUserDep, require_password_changed, require_permission
 from app.core.db import get_db
+from app.schemas.merchant_ledger import (
+    MerchantLedgerListResponse,
+    MerchantLedgerPaymentCreate,
+    MerchantLedgerResponse,
+    MerchantLedgerUpdate,
+)
 from app.schemas.order import (
     AttachmentCategory,
     AttachmentResponse,
@@ -35,8 +41,10 @@ from app.schemas.order import (
     OrderReassignmentResponse,
     OrderReassignmentReview,
     OrderResponse,
+    OrderSalesFieldsUpdate,
     OrderSignConfirm,
     OrderStatsResponse,
+    Phase,
     TransferMaintenanceResponse,
     TransferMaintenanceUpdate,
 )
@@ -50,14 +58,25 @@ CREATE = [Depends(require_permission("order.appointment.create"))]
 DISPATCH = [Depends(require_permission("order.dispatch.update"))]
 CASE_UPDATE = [Depends(require_permission("order.case.update"))]
 APPOINTMENT_UPDATE = [Depends(require_permission("order.appointment.update"))]
+APPOINTMENT_VIEW = [Depends(require_permission("order.appointment.view"))]
 # 销售人候选：报单、派单、签单都需要读取，不能只依赖报单权限。
 SALES_OPTIONS = [
     Depends(
         require_permission("order.appointment.create", "order.dispatch.update", "order.case.update")
     )
 ]
-# 资料上传：跟单/办理角色，或本人在报单页补传；服务层再校验订单归属。
-ATTACHMENT_UPLOAD = [Depends(require_permission("order.case.update", "order.appointment.create"))]
+# 跟单人/接待人候选：派单、签单确认等跟单办理角色可读。
+FOLLOW_UP_OPTIONS = [Depends(require_permission("order.dispatch.view", "order.case.update"))]
+# 资料上传：跟单/办理角色，或本人补传；服务层再校验订单归属与阶段（D20）。
+ATTACHMENT_UPLOAD = [
+    Depends(
+        require_permission(
+            "order.case.update", "order.appointment.create", "order.appointment.update"
+        )
+    )
+]
+# 过户文件写操作（D20）：跟单办理权限，或销售本人已批/已放款单的 appointment.update。
+TRANSFER_WRITE = [Depends(require_permission("order.case.update", "order.appointment.update"))]
 
 
 def _content_disposition(filename: str, *, inline: bool = False) -> str:
@@ -106,6 +125,7 @@ def list_orders(
     db: DbDep,
     current: CurrentUserDep,
     stage: Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"] | None = None,
+    phase: Phase | None = None,
     tab: Literal["pending", "signed", "approval", "disbursed"] | None = None,
     keyword: Annotated[str | None, Query(max_length=64)] = None,
     bank_branch_id: Annotated[int | None, Query(ge=1)] = None,
@@ -119,6 +139,7 @@ def list_orders(
 ) -> OrderListResponse:
     filters = OrderFilter(
         stage=stage,
+        phase=phase,
         tab=tab,
         keyword=keyword,
         bank_branch_id=bank_branch_id,
@@ -139,11 +160,18 @@ def list_sales_options(db: DbDep) -> list[OrderOption]:
     return order_service.list_sales_options(db)
 
 
+@router.get("/follow-up-options", response_model=list[OrderOption], dependencies=FOLLOW_UP_OPTIONS)
+def list_follow_up_options(db: DbDep) -> list[OrderOption]:
+    """派单「跟单人/接待人」候选；只回 id/姓名，必须注册在 `/{key}` 之前。"""
+    return order_service.list_follow_up_options(db)
+
+
 @router.get("/stats", response_model=OrderStatsResponse)
 def order_stats(
     db: DbDep,
     current: CurrentUserDep,
     stage: Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"] | None = None,
+    phase: Phase | None = None,
     tab: Literal["pending", "signed", "approval", "disbursed"] | None = None,
     keyword: Annotated[str | None, Query(max_length=64)] = None,
     bank_branch_id: Annotated[int | None, Query(ge=1)] = None,
@@ -156,6 +184,7 @@ def order_stats(
     """看板统计；必须注册在 `/{key}` 之前，否则会被详情路由吞掉。"""
     filters = OrderFilter(
         stage=stage,
+        phase=phase,
         tab=tab,
         keyword=keyword,
         bank_branch_id=bank_branch_id,
@@ -175,6 +204,21 @@ def preview_next_number(
 ) -> OrderNumberPreview:
     """签单确认编号建议值；必须注册在 `/{key}` 之前。"""
     return OrderNumberPreview(order_no=order_service.peek_order_no(db, sign_date))
+
+
+@router.get(
+    "/merchant-ledgers",
+    response_model=MerchantLedgerListResponse,
+    dependencies=APPOINTMENT_VIEW,
+)
+def list_merchant_ledgers(
+    db: DbDep,
+    current: CurrentUserDep,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> MerchantLedgerListResponse:
+    """本人为销售人的订单账本列表（032 §5.8）；必须注册在 `/{key}` 之前。"""
+    return order_service.list_merchant_ledgers(db, current, page, page_size)
 
 
 @router.get("/{key}", response_model=OrderResponse)
@@ -275,6 +319,84 @@ def complete_order(
     db: DbDep,
 ) -> OrderResponse:
     return order_service.complete_order(db, current, order_id, request)
+
+
+@router.get(
+    "/{order_id}/merchant-ledger",
+    response_model=MerchantLedgerResponse,
+    dependencies=APPOINTMENT_VIEW,
+)
+def get_merchant_ledger(
+    order_id: int, current: CurrentUserDep, db: DbDep
+) -> MerchantLedgerResponse:
+    """读取本人订单的商户账本；未建账返回空账本。"""
+    return order_service.get_ledger(db, current, order_id)
+
+
+@router.put(
+    "/{order_id}/merchant-ledger",
+    response_model=MerchantLedgerResponse,
+    dependencies=APPOINTMENT_UPDATE,
+)
+def save_merchant_ledger(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+    payload: MerchantLedgerUpdate,
+) -> MerchantLedgerResponse:
+    """整单保存商户政策（点数/阶段/特别/手动调整）。"""
+    return order_service.upsert_ledger(db, current, order_id, payload, request)
+
+
+@router.post(
+    "/{order_id}/merchant-ledger/payments",
+    response_model=MerchantLedgerResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=APPOINTMENT_UPDATE,
+)
+def add_merchant_ledger_payment(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+    payload: MerchantLedgerPaymentCreate,
+) -> MerchantLedgerResponse:
+    """添加支付流水：只增不删改，校验 >0/2 位小数/不超过未付。"""
+    return order_service.add_payment(
+        db, current, order_id, payload.pay_date, payload.amount, request
+    )
+
+
+@router.patch(
+    "/{order_id}/sales-fields",
+    response_model=OrderResponse,
+    dependencies=APPOINTMENT_UPDATE,
+)
+def update_sales_fields(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+    payload: OrderSalesFieldsUpdate,
+) -> OrderResponse:
+    """销售详情页「买房情况/客户与资料」局部保存（仅本人、终态不可改）。"""
+    return order_service.update_sales_fields(db, current, order_id, payload, request)
+
+
+@router.post(
+    "/{order_id}/personal-settlement",
+    response_model=OrderResponse,
+    dependencies=APPOINTMENT_UPDATE,
+)
+def mark_personal_settlement(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+) -> OrderResponse:
+    """销售个人结算确认：仅本人已放款订单可标，幂等、不可撤销。"""
+    return order_service.mark_personal_settled(db, current, order_id, request)
 
 
 @router.post(
@@ -384,7 +506,7 @@ def download_attachment(
 @router.delete(
     "/{order_id}/attachments/{attachment_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=CASE_UPDATE,
+    dependencies=TRANSFER_WRITE,
 )
 def delete_attachment(
     order_id: int,
@@ -399,7 +521,7 @@ def delete_attachment(
 @router.put(
     "/{order_id}/transfer-maintenance/{group}",
     response_model=TransferMaintenanceResponse,
-    dependencies=CASE_UPDATE,
+    dependencies=TRANSFER_WRITE,
 )
 def save_transfer_maintenance(
     order_id: int,

@@ -5,9 +5,15 @@ from app.models.audit_log import AuditLog
 from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.base import Base
 from app.models.department import Department
+from app.models.idempotency import IdempotencyRecord
 from app.models.loan_officer import LoanOfficer
 from app.models.login_attempt import AuthLoginAttempt
 from app.models.merchant_agent import MerchantAgent
+from app.models.merchant_ledger import (
+    OrderMerchantLedger,
+    OrderMerchantLedgerLog,
+    OrderMerchantLedgerPayment,
+)
 from app.models.merchant_store import MerchantStore
 from app.models.order import (
     FinanceOrder,
@@ -34,12 +40,16 @@ __all__ = [
     "Base",
     "Department",
     "FinanceOrder",
+    "IdempotencyRecord",
     "LoanOfficer",
     "MerchantAgent",
     "MerchantStore",
     "MortgageOrder",
     "OrderAttachment",
     "OrderEvent",
+    "OrderMerchantLedger",
+    "OrderMerchantLedgerLog",
+    "OrderMerchantLedgerPayment",
     "OrderNumberSequence",
     "OrderReassignmentRequest",
     "OrderTransferMaintenance",

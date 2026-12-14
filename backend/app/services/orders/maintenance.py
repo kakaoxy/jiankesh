@@ -27,6 +27,7 @@ from app.services.banks.common import today_shanghai
 from app.services.orders.common import (
     STAGE_DISBURSED,
     add_event,
+    ensure_transfer_write_permission,
     order_or_404,
     record_order_audit,
     serialize_attachment,
@@ -183,6 +184,7 @@ def save_group_date(
     if spec is None:
         raise AppError(MSG_GROUP_INVALID, code=42244, status_code=422)
     order = order_or_404(db, order_id, for_update=True)
+    ensure_transfer_write_permission(order, current)
     assert_action(db, order, OrderAction.MAINTAIN_TRANSFER)
     value = payload.date
     _validate_date(value)

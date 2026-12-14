@@ -11,6 +11,7 @@ from app.api.router import api_router, metrics_router
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.errors import register_exception_handlers
+from app.core.idempotency import IdempotencyMiddleware, purge_expired_idempotency
 from app.core.logging import configure_logging
 from app.core.middleware import (
     CSRFOriginMiddleware,
@@ -69,7 +70,13 @@ def _maintenance_due(now: datetime) -> bool:
 def _run_purge(reason: str) -> None:
     try:
         deleted = purge_expired_audit_logs()
-        logger.info("%s保留期清理完成：删除审计日志 %s 条", reason, deleted)
+        idempotency_deleted = purge_expired_idempotency()
+        logger.info(
+            "%s保留期清理完成：删除审计日志 %s 条、幂等记录 %s 条",
+            reason,
+            deleted,
+            idempotency_deleted,
+        )
     except Exception:
         logger.warning("%s保留期清理失败", reason, exc_info=True)
 
@@ -116,6 +123,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.add_middleware(CSRFOriginMiddleware)
+    app.add_middleware(IdempotencyMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)

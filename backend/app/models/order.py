@@ -274,6 +274,13 @@ class MortgageOrder(Base):
         DateTime(timezone=True), nullable=True
     )
 
+    # 销售个人结算确认（032 D4）：按单个人标记，不影响财务订单/应付实付。
+    personal_settled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    personal_settled_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    personal_settled_by_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
     # 放款与财务
     disbursement_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     disbursement_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)

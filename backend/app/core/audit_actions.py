@@ -49,6 +49,18 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "order.transfer_maintenance.update": AuditActionMeta(
         label="维护过户资料", sensitive=False, module="按揭订单"
     ),
+    "order.merchant_ledger.update": AuditActionMeta(
+        label="修改商户账本", sensitive=False, module="按揭订单"
+    ),
+    "order.merchant_ledger.payment.create": AuditActionMeta(
+        label="添加商户账本支付", sensitive=False, module="按揭订单"
+    ),
+    "order.personal_settlement.create": AuditActionMeta(
+        label="销售个人结算", sensitive=False, module="按揭订单"
+    ),
+    "order.sales_fields.update": AuditActionMeta(
+        label="修改买房与客户信息", sensitive=False, module="按揭订单"
+    ),
     "finance.payment.import": AuditActionMeta(label="导入回款", sensitive=False, module="财务订单"),
     "finance.statement.export": AuditActionMeta(
         label="导出对账单", sensitive=False, module="财务订单"
