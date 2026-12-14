@@ -105,6 +105,8 @@ pnpm gen:api
 
 用微信开发者工具导入 `miniapp/` 目录。小程序 AppID 已配置为 `wx3bbcc87eec1c452a`，真机与发布仍需完成微信审核与真机验证。
 
+`pnpm gen:config` 按微信环境版本生成三档接口地址：开发者工具/真机调试/预览走本机（`http://127.0.0.1:8000/api/v1`），体验版与正式版走生产（`https://jiankesh.net/api/v1`）。发布前需在微信公众平台把该域名配置为 request / uploadFile / downloadFile 合法域名，步骤见 [034](docs/To-do/034-小程序生产环境地址与发布配置.md)。
+
 ## OpenAPI 类型
 
 API 类型禁止手写。修改后端 Pydantic/路由后，在仓库根目录执行：
@@ -138,6 +140,8 @@ pnpm typecheck
 ## 生产部署
 
 生产环境使用 `docker-compose.prod.yml` 运行 PostgreSQL、后端与前端。宿主机 nginx 监听 `80/443`，反向代理到前端容器 `127.0.0.1:3000`；后端与数据库不映射宿主端口。nginx 配置在 `deploy/nginx/`，证书由 Certbot 管理，步骤见 [006 域名与 HTTPS](docs/Done/006-域名与HTTPS.md)。
+
+小程序体验版/正式版的接口地址为 `https://jiankesh.net/api/v1`：复用前端容器对 `/api/v1/*` 的 rewrite 转发，不另开 `api.` 子域；前端容器不可用时小程序接口同时不可用（见 [034](docs/To-do/034-小程序生产环境地址与发布配置.md) §6 T3）。
 
 ### 首次部署
 

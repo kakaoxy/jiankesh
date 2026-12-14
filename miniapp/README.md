@@ -17,13 +17,24 @@
    pnpm install
    ```
 
-2. 生成环境配置（默认 `http://127.0.0.1:8000/api/v1`）：
+2. 生成环境配置（按微信 `envVersion` 一次生成三档，`miniprogram/config/env.ts` 勿手改）：
+
+   | `envVersion` | 场景 | 默认地址 |
+   |---|---|---|
+   | `develop` | 开发者工具 / 真机调试 / 预览 | `http://127.0.0.1:8000/api/v1` |
+   | `trial` | 体验版 | `https://jiankesh.net/api/v1` |
+   | `release` | 正式版 | `https://jiankesh.net/api/v1` |
 
    ```bash
    pnpm gen:config
-   # 或指定后端地址
+   # 真机调试接局域网后端（develop 档）
    MINIAPP_API_BASE_URL=http://192.168.1.10:8000/api/v1 pnpm gen:config
+   # 生产地址变更（体验版/正式版必须 HTTPS，且不能是本机地址）
+   MINIAPP_API_BASE_URL_TRIAL=https://jiankesh.net/api/v1 \
+   MINIAPP_API_BASE_URL_RELEASE=https://jiankesh.net/api/v1 pnpm gen:config
    ```
+
+   生成器会校验 URL，不满足上述约束直接报错退出；运行时按 `wx.getAccountInfoSync().miniProgram.envVersion` 自动选档，启动日志打印 `[config] env=… API_BASE_URL=…`。
 
 3. 生成 API 类型（后端需先生成 `backend/openapi.json`）：
 
@@ -41,6 +52,15 @@
 
 > 小程序 AppID 已配置为 `wx3bbcc87eec1c452a`。真机预览、订阅消息等能力仍需完成微信审核与真机验证。
 
+## 发布（体验版/正式版）
+
+1. 微信公众平台 → 开发管理 → 开发设置 → 服务器域名：`request` / `uploadFile` / `downloadFile` 三处都填 `https://jiankesh.net`（域名需已 ICP 备案；开发者工具的「不校验合法域名」只对本地生效）。
+2. `pnpm gen:config && pnpm typecheck`，确认输出里 `trial` / `release` 为生产地址。
+3. 微信开发者工具上传 → 公众平台「版本管理」→ 设为体验版 → 真机扫码。启动日志应为 `[config] env=trial API_BASE_URL=https://jiankesh.net/api/v1`。
+4. 预览码的 `envVersion` 是 `develop`，默认走本机地址；要用预览真机验证生产，临时设置 `MINIAPP_API_BASE_URL_DEVELOP=https://jiankesh.net/api/v1 pnpm gen:config`，验证完恢复默认重新生成。
+
+生产 API 入口复用前端域名（`next.config.ts` 把 `/api/v1/*` 反代到后端），详见 [034](../docs/To-do/034-小程序生产环境地址与发布配置.md)。
+
 ## 目录
 
 ```
@@ -48,7 +68,7 @@ miniapp/
 ├── project.config.json          # 微信开发者工具项目配置（TS 编译插件）
 ├── miniprogram/
 │   ├── app.ts/json/wxss        # 全局入口、路由、设计令牌与通用控件
-│   ├── config/env.ts           # 自动生成，勿手改
+│   ├── config/env.ts           # 三档接口地址，自动生成勿手改
 │   ├── custom-tab-bar/         # 原生自定义 TabBar（按工作台渲染）
 │   ├── components/             # app-nav / app-sheet / picker-sheet / order-card / empty-state / app-tabbar
 │   ├── pages/
@@ -60,7 +80,7 @@ miniapp/
 │   │   ├── profile/            # 我的（报单：我的账本；跟单：个人页）
 │   │   ├── ledger/merchant/    # 商户账本
 │   │   └── order/              # 新建/详情/业务确认/过户/派单/签单/批复/放款
-│   ├── utils/                  # request、auth、format、order、options、attachments
+│   ├── utils/                  # env（按 envVersion 选地址）、request、auth、format、order、options、attachments
 │   └── assets/                 # 品牌图与 TabBar 图标
 ├── scripts/gen-config.mjs      # 环境配置生成器
 ├── types/api.d.ts              # OpenAPI 生成类型，勿手改

@@ -1,5 +1,5 @@
-import { API_BASE_URL } from "./config/env";
 import { clearLoginSession, ensureSession, homePath, resolveDefaultWorkbench } from "./utils/auth";
+import { API_BASE_URL, ENV_VERSION } from "./utils/env";
 import { TOKEN_KEY } from "./utils/request";
 
 App<IAppOption>({
@@ -7,7 +7,7 @@ App<IAppOption>({
     apiBaseUrl: API_BASE_URL,
   },
   onLaunch() {
-    console.info(`[config] API_BASE_URL=${API_BASE_URL}`);
+    console.info(`[config] env=${ENV_VERSION} API_BASE_URL=${API_BASE_URL}`);
     const token = wx.getStorageSync<string>(TOKEN_KEY);
     if (!token) {
       return;

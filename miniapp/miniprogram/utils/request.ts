@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../config/env";
+import { API_BASE_URL } from "./env";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -34,7 +34,11 @@ function assertReachableBaseUrl(): void {
     throw new ApiError("未配置后端 API 地址", -1, 0);
   }
   if (API_BASE_URL.includes("127.0.0.1") && wx.getDeviceInfo().platform !== "devtools") {
-    throw new ApiError("真机无法访问 127.0.0.1，请配置可访问的后端地址", -1, 0);
+    throw new ApiError(
+      "真机无法访问 127.0.0.1：请用 MINIAPP_API_BASE_URL 生成局域网或生产地址（pnpm gen:config）",
+      -1,
+      0,
+    );
   }
 }
 
