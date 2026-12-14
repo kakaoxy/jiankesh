@@ -46,6 +46,8 @@ Page({
     merchantCards: [] as MerchantLedgerCard[],
     merchantPage: 1,
     merchantFinished: false,
+    /** 重置装载的序号：切段/下拉刷新会自增，在途的旧响应据此丢弃。 */
+    merchantSeq: 0,
     settleShow: false,
     settleTarget: null as SalesLedgerCard | null,
     settling: false,
@@ -75,10 +77,11 @@ Page({
   },
 
   async loadProfile() {
+    // 先取后清：即便本次会话校验失败，也不会把分段目标留到下一次进入「我的」。
+    const pendingTab = takeProfileLedgerTab();
     try {
       const user = await ensureSession();
       const workbench = getWorkbench();
-      const pendingTab = takeProfileLedgerTab();
       this.setData({
         user,
         avatarChar: user.name ? user.name.slice(0, 1) : "",
@@ -125,9 +128,19 @@ Page({
 
   async loadMerchant(reset: boolean): Promise<void> {
     if (reset) {
-      this.setData({ merchantLoading: true, merchantError: "" });
+      // 重置会作废在途的加载更多响应，避免旧页数据追加到新列表上。
+      const seq = this.data.merchantSeq + 1;
+      this.setData({
+        merchantSeq: seq,
+        merchantLoading: true,
+        merchantLoadingMore: false,
+        merchantError: "",
+      });
       try {
         const result = await loadMerchantLedger(1);
+        if (this.data.merchantSeq !== seq) {
+          return;
+        }
         this.setData({
           merchantSummary: result.summary,
           merchantCards: result.cards,
@@ -136,13 +149,24 @@ Page({
           merchantLoading: false,
         });
       } catch (error) {
+        if (this.data.merchantSeq !== seq) {
+          return;
+        }
         this.setData({ merchantLoading: false, merchantError: errorMessage(error) });
       }
       return;
     }
+    // 首屏未成功或还没有数据时不允许续翻，否则会把第 2 页直接写进空列表。
+    if (this.data.merchantError || this.data.merchantCards.length === 0) {
+      return;
+    }
+    const seq = this.data.merchantSeq;
     this.setData({ merchantLoadingMore: true });
     try {
       const result = await loadMerchantLedger(this.data.merchantPage + 1);
+      if (this.data.merchantSeq !== seq) {
+        return;
+      }
       const cards = this.data.merchantCards.concat(result.cards);
       this.setData({
         merchantCards: cards,
@@ -152,6 +176,9 @@ Page({
         merchantLoadingMore: false,
       });
     } catch (error) {
+      if (this.data.merchantSeq !== seq) {
+        return;
+      }
       this.setData({ merchantLoadingMore: false });
       wx.showToast({ title: errorMessage(error), icon: "none" });
     }

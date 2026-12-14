@@ -76,6 +76,8 @@ export function clearLoginSession(): void {
   wx.removeStorageSync(TOKEN_KEY);
   wx.removeStorageSync(USER_KEY);
   wx.removeStorageSync(WORKBENCH_KEY);
+  // 分段偏好是个跨账号的状态键：退出后不能让下一个账号继承这次的目标分段。
+  wx.removeStorageSync(PROFILE_LEDGER_TAB_KEY);
 }
 
 /** 当前工作台：无缓存或权限变化时回默认台（D15 冷启动回默认）。 */
@@ -103,11 +105,12 @@ export function setProfileLedgerTab(tab: ProfileLedgerTab): void {
 
 export function takeProfileLedgerTab(): ProfileLedgerTab | null {
   const tab = wx.getStorageSync<string>(PROFILE_LEDGER_TAB_KEY);
-  if (tab !== "mine" && tab !== "merchant") {
+  if (!tab) {
     return null;
   }
+  // 一律消费掉：非法值也清理，避免残键在之后任意一次进入「我的」时被误用。
   wx.removeStorageSync(PROFILE_LEDGER_TAB_KEY);
-  return tab;
+  return tab === "mine" || tab === "merchant" ? tab : null;
 }
 
 export function homePath(target: HomeTarget): string {
