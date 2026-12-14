@@ -136,10 +136,12 @@
 </template>
 
 <view wx:if="{{loading}}" class="page">
+  <view class="page-body">
   <view class="skeleton sk-hd"></view>
   <view class="skeleton sk-tl"></view>
   <view class="skeleton sk-card"></view>
   <view class="skeleton sk-card"></view>
+  </view>
 </view>
 
 <view wx:elif="{{forbidden}}" class="page">
@@ -152,6 +154,7 @@
 
 <block wx:else>
   <view class="page {{bar.show ? 'page-with-bar' : ''}}">
+  <view class="page-body">
   <view wx:if="{{attachmentWarning}}" class="notice notice-warn detail-notice">
     报单已提交，有资料没传上；补传请到 PC 或联系跟单。
   </view>
@@ -499,6 +502,7 @@
         </view>
       </view>
     </block>
+  </view>
   </view>
 
   <!-- 底部操作栏 -->

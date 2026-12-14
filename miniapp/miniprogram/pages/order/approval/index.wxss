@@ -1,8 +1,3 @@
-/* 页面纵向节奏由 .page-body 负责；.page 不参与 gap */
-.page {
-  gap: 0;
-}
-
 /* 登记批复页（032 §5.15） */
 .page-with-bar {
   padding-bottom: calc(190rpx + env(safe-area-inset-bottom));

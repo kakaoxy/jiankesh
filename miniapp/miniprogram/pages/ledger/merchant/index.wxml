@@ -1,4 +1,5 @@
 <view class="page page-has-tabbar">
+  <view class="page-body">
   <view class="ledger-head">
     <view class="ledger-date">员工个人账本 · 仅本人可见</view>
     <view class="ledger-name-row">
@@ -91,6 +92,7 @@
   </block>
 
   <empty-state wx:else title="还没有账本记录" desc="填过商户政策或记过支付的单会出现在这里" />
+  </view>
 </view>
 
 <app-tabbar workbench="sales" selected="profile" allowReselect />

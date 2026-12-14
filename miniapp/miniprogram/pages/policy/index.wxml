@@ -1,5 +1,6 @@
 <app-nav title="银行政策" />
 <view class="page page-has-tabbar">
+  <view class="page-body">
   <view class="policy-head">
     <view class="policy-title">银行政策</view>
     <view class="policy-sub">现行版本 · 你能拿的返佣：对公 / 对私 / 对公补贴</view>
@@ -65,4 +66,5 @@
   </block>
 
   <empty-state wx:else title="还没发布政策" desc="等跟单发布银行政策后再来看" />
+  </view>
 </view>

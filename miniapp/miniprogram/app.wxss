@@ -52,9 +52,6 @@ button::after {
   min-height: 100vh;
   padding: 32rpx 32rpx 48rpx;
   background: #fcfaf7;
-  display: flex;
-  flex-direction: column;
-  gap: 24rpx;
 }
 
 .page-body {

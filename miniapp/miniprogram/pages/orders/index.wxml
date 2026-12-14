@@ -1,4 +1,5 @@
 <view class="page {{mode === 'ops' ? 'page-has-tabbar' : ''}}">
+  <view class="page-body">
   <view class="search-row">
     <view class="search-box">
       <text class="search-icon">⌕</text>
@@ -56,6 +57,7 @@
   </block>
 
   <empty-state wx:else title="没有符合的订单" desc="换个筛选或关键词看看" />
+  </view>
 </view>
 
 <app-tabbar wx:if="{{mode === 'ops'}}" workbench="ops" selected="orders" />

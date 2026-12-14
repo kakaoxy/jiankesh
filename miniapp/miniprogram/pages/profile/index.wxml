@@ -1,5 +1,6 @@
 <app-nav title="我的" />
 <view class="page page-has-tabbar">
+  <view class="page-body">
   <block wx:if="{{workbench === 'ops'}}">
     <!-- 跟单工作台「我的」：个人页（032 §5.11-7 最简补页） -->
     <view class="profile-card">
@@ -115,6 +116,7 @@
 
     <empty-state wx:else title="还没有返佣单" desc="签单确认后会在这里显示" />
   </block>
+  </view>
 </view>
 
 <app-sheet show="{{settleShow}}" title="确认这笔返佣到账了吗？" bindclose="onSettleClose">

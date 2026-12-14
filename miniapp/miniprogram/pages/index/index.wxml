@@ -1,5 +1,6 @@
 <app-nav title="首页" />
 <view class="page page-has-tabbar">
+  <view class="page-body">
   <view class="home-greet">
     <view class="flex-1">
       <view class="home-date">{{dateLabel}}</view>
@@ -122,4 +123,5 @@
     bind:action="onQuickEntry"
     data-key="new"
   />
+  </view>
 </view>
