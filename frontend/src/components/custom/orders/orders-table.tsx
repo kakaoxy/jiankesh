@@ -15,6 +15,9 @@ import type { LoadStatus } from "@/lib/orders/use-order-list";
 
 export const PAGE_SIZE = ORDER_PAGE_SIZE;
 
+const ROW_ACTION_CLASS =
+  "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-[6px] px-3 text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus";
+
 function listNumber(order: Order): string {
   return order.orderNo ?? "预约单";
 }
@@ -176,7 +179,7 @@ export function OrdersTable({
           <colgroup>
             <col className="w-[13%]" />
             <col className="w-[8%]" />
-            <col className="w-[14%]" />
+            <col className="w-[12%]" />
             <col className="w-[10%]" />
             <col className="w-[7%]" />
             <col className="w-[9%]" />
@@ -184,7 +187,7 @@ export function OrdersTable({
             <col className="w-[7%]" />
             <col className="w-[6%]" />
             <col className="w-[7%]" />
-            <col className="w-[8%]" />
+            <col className="w-[10%]" />
           </colgroup>
           <thead>
             <tr className="h-12 bg-primary/5 text-left text-[12px] font-semibold tracking-[0.08em] text-primary-text uppercase">
@@ -309,7 +312,7 @@ export function OrdersTable({
                           <button
                             type="button"
                             onClick={() => setDisburseTarget(order)}
-                            className="inline-flex h-[26px] items-center justify-center rounded-[6px] bg-primary px-2.5 text-[12px] font-semibold text-white hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
+                            className={cn(ROW_ACTION_CLASS, "bg-primary text-white hover:bg-primary-strong")}
                           >
                             确认放款
                           </button>
@@ -317,7 +320,7 @@ export function OrdersTable({
                           <Link
                             href={action.href}
                             className={cn(
-                              "inline-flex h-[26px] items-center justify-center rounded-[6px] px-2.5 text-[12px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",
+                              ROW_ACTION_CLASS,
                               action.strong
                                 ? "bg-primary text-white hover:bg-primary-strong"
                                 : "border border-border-strong text-foreground hover:border-primary-border hover:bg-primary-soft hover:text-primary-text",
