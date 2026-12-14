@@ -131,3 +131,9 @@ test("缺经纪人/婚姻/银行时保持空值，不输出占位符", () => {
   assert.doesNotMatch(text, /—/);
   assert.doesNotMatch(text, /undefined/);
 });
+
+test("无经纪人快照占位「未分配经纪人」按空值输出", () => {
+  const text = buildDispatchCopyText({ contactName: "未分配经纪人" });
+  assert.match(text, /对接人：\n/);
+  assert.doesNotMatch(text, /未分配经纪人/);
+});

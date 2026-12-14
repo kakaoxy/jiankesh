@@ -35,6 +35,12 @@ function inlineText(value: string | null | undefined): string {
   return value.replace(/\s+/g, " ").trim();
 }
 
+/** 后端无经纪人时快照占位「未分配经纪人」，复制时按空值处理。 */
+function contactText(value: string | null | undefined): string {
+  const text = inlineText(value);
+  return text === "未分配经纪人" ? "" : text;
+}
+
 /** 万元纯数字：不带单位/千分位，最多 2 位小数去尾零；0 与负数视为未填。 */
 function wanText(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") {
@@ -87,7 +93,7 @@ export function dispatchCopyAmountText(
 export function buildDispatchCopyText(source: DispatchCopySource): string {
   return [
     `地址：${inlineText(source.address)}`,
-    `对接人：${inlineText(source.contactName)}`,
+    `对接人：${contactText(source.contactName)}`,
     `对接人电话：${inlineText(source.contactPhone)}`,
     `时间：${dispatchCopyTimeText(source.appointmentDate, source.appointmentTime)}`,
     `合同价：${wanText(yuanToWanInput(source.contractYuan))}`,
