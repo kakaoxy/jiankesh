@@ -2,21 +2,9 @@ import type { components } from "../../types/api";
 import { downloadFile, uploadFile } from "./request";
 
 export type Attachment = components["schemas"]["AttachmentResponse"];
-export type AttachmentCategory =
-  | "id_card"
-  | "property"
-  | "property_survey"
-  | "credit"
-  | "social_security"
-  | "other"
-  | "contract"
-  | "income_proof"
-  | "mortgage_application"
-  | "loan_contract"
-  | "receipt"
-  | "new_property"
-  | "mortgage_certificate"
-  | "release_property_survey";
+/** 分类/阶段一律取 OpenAPI 生成类型：后端改造分类时小程序在编译期就能发现（C1/MP-01）。 */
+export type AttachmentCategory = Attachment["category"];
+export type AttachmentStage = Attachment["stage"];
 
 export interface AttachmentSlot {
   category: AttachmentCategory;
@@ -30,12 +18,6 @@ export const DISPATCH_SLOTS: AttachmentSlot[] = [
   { category: "credit", label: "征信" },
   { category: "social_security", label: "交金信息" },
   { category: "other", label: "其他" },
-];
-
-export const NEW_PROPERTY_SLOTS: AttachmentSlot[] = [
-  { category: "new_property", label: "产证" },
-  { category: "property_survey", label: "产调" },
-  { category: "mortgage_certificate", label: "抵押证" },
 ];
 
 /** 038：单文件上限放宽到 50MB，三端与后端同口径（docs/Base/字段清单-资料归档.md）。 */
@@ -164,7 +146,7 @@ export async function chooseAttachment(): Promise<PickedFile | null> {
 
 export async function uploadAttachment(
   orderId: number,
-  stage: string,
+  stage: AttachmentStage,
   category: AttachmentCategory,
   file: PickedFile,
 ): Promise<Attachment> {
