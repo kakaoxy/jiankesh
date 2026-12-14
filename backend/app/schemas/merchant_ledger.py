@@ -6,7 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
-from app.schemas.order import ApprovalResult, BusinessConfirm, LoanMethod, Stage, _iso_cn
+from app.schemas.order import ApprovalResult, BusinessConfirm, LoanMethod, Stage
+from app.schemas.order.common import _iso_cn
 
 AdjustDirection = Literal["increase", "decrease", "none"]
 PaymentStatus = Literal["未支付", "部分支付", "已付清"]

@@ -1,0 +1,319 @@
+"""订单写请求契约：报单、派单、签单确认、审批、业务确认、放款与终止。"""
+
+import datetime as dt
+import re
+from datetime import date, time
+from decimal import Decimal
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from app.schemas.order.common import (
+    DisbursementCondition,
+    LoanCount,
+    LoanMethod,
+    Marriage,
+    OrderRequest,
+    SalesPolicySide,
+    Supervision,
+    SupervisionAgency,
+    WorkType,
+    _clean_id_card,
+    _clean_phone,
+    _validate_supervision_fields,
+)
+
+
+class OrderCreate(OrderRequest):
+    """新建预约单（报单）。销售人默认当前登录人，可指定其他有报单权限的员工。"""
+
+    appointment_date: date
+    appointment_time: time
+    appointment_address: str | None = Field(None, max_length=200)
+    sales_id: int | None = Field(None, ge=1)
+    customer_name: str | None = Field(None, min_length=2, max_length=50)
+    customer_phone: str | None = Field(None, max_length=20)
+    customer_id_card: str | None = Field(None, max_length=32)
+    marriage: Marriage | None = None
+    work_type: WorkType | None = None
+    special_note: str | None = Field(None, max_length=500)
+    store_id: int = Field(ge=1)
+    store_name: str | None = Field(None, max_length=30)
+    agent_id: int | None = Field(None, ge=1)
+    agent_name: str | None = Field(None, max_length=20)
+    contract_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_method: LoanMethod | None = None
+    loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount | None = None
+    multi_child: bool = False
+    intention_bank_id: int | None = Field(None, ge=1)
+    intention_bank_name: str | None = Field(None, max_length=100)
+    intention_bank_short: str | None = Field(None, max_length=20)
+    merchant_policy: str | None = Field(None, max_length=200)
+    supervision: Supervision | None = None
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    follow_up_id: int | None = Field(None, ge=1)
+    receiver_id: int | None = Field(None, ge=1)
+
+    _phone = field_validator("customer_phone")(_clean_phone)
+    _id_card = field_validator("customer_id_card")(_clean_id_card)
+
+    @field_validator("customer_name", mode="before")
+    @classmethod
+    def _blank_name_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @model_validator(mode="after")
+    def _validate_amounts(self) -> "OrderCreate":
+        if (
+            self.contract_amount is not None
+            and self.loan_amount is not None
+            and self.contract_amount > 0
+            and self.loan_amount > self.contract_amount
+        ):
+            raise ValueError("按揭金额不能大于合同价")
+        _validate_supervision_fields(
+            self.supervision, self.supervision_agency, self.supervision_agency_name
+        )
+        return self
+
+
+class OrderDispatch(OrderRequest):
+    """派单（配单）：机构、信贷员、跟单人必填；派单页可修正贷款方式与拆分金额。
+
+    贷款方式/金额留空表示沿用订单现值；签单确认仍会按最终商贷金额重算政策。
+    """
+
+    bank_branch_id: int = Field(ge=1)
+    officer_id: int = Field(ge=1)
+    follow_up_id: int = Field(ge=1)
+    receiver_id: int | None = Field(None, ge=1)
+    supervision: Supervision | None = None
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    appointment_date: date | None = None
+    appointment_time: time | None = None
+    # 字段清单-配单.md：派单时签单地址必填且 ≥2 字，与签单确认的 sign_address 同值。
+    appointment_address: str | None = Field(None, min_length=2, max_length=200)
+    sales_id: int | None = Field(None, ge=1)
+    loan_method: LoanMethod | None = None
+    commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+
+    @model_validator(mode="after")
+    def _validate_supervision(self) -> "OrderDispatch":
+        _validate_supervision_fields(
+            self.supervision, self.supervision_agency, self.supervision_agency_name
+        )
+        return self
+
+
+class OrderSignConfirm(OrderRequest):
+    """签单确认：校验必填、生成编号、写政策快照并同步创建财务订单。"""
+
+    sign_date: date
+    sign_address: str = Field(min_length=2, max_length=200)
+    # 029：物业地址为按揭房屋所在地址，与签单地址（本次签约地点）区分；签单确认必填。
+    property_address: str = Field(min_length=2, max_length=200)
+    order_no: str | None = Field(None, max_length=20)
+    contract_amount: Decimal | None = Field(None, gt=0, max_digits=14, decimal_places=2)
+    loan_method: LoanMethod
+    loan_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount
+    customer_name: str = Field(min_length=2, max_length=50)
+    customer_phone: str | None = Field(None, max_length=20)
+    customer_id_card: str | None = Field(None, max_length=32)
+    marriage: Marriage | None = None
+    work_type: WorkType | None = None
+    special_note: str | None = Field(None, max_length=500)
+    bank_branch_id: int | None = Field(None, ge=1)
+    officer_id: int | None = Field(None, ge=1)
+    store_id: int | None = Field(None, ge=1)
+    agent_id: int | None = Field(None, ge=1)
+    sales_id: int | None = Field(None, ge=1)
+    sales_policy_side: SalesPolicySide
+    sales_pub_subsidy: bool = False
+    sales_stage_applied: bool = False
+    sales_special_applied: bool = False
+    sales_policy: str | None = Field(None, max_length=200)
+    supervision: Supervision
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    has_cost: bool
+    cost_amount: Decimal | None = Field(None, max_digits=12, decimal_places=2)
+    cost_note: str | None = Field(None, max_length=200)
+    multi_child: bool | None = None
+
+    _phone = field_validator("customer_phone")(_clean_phone)
+    _id_card = field_validator("customer_id_card")(_clean_id_card)
+
+    @field_validator("order_no", mode="before")
+    @classmethod
+    def _normalize_order_no(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            value = value.strip().upper()
+            return value or None
+        return value
+
+    @field_validator("order_no")
+    @classmethod
+    def _validate_order_no(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not re.fullmatch(r"JK\d{9,}", value) or int(value[8:]) <= 0:
+            raise ValueError("订单编号格式不正确，应为 JK+签单年月+至少 3 位序号")
+        return value
+
+    @field_validator("special_note", mode="before")
+    @classmethod
+    def _blank_note_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @model_validator(mode="after")
+    def _validate_sign(self) -> "OrderSignConfirm":
+        if self.supervision == "暂不确定":
+            raise ValueError("签单确认需选择不监管/纯监管/带押过户")
+        _validate_supervision_fields(
+            self.supervision, self.supervision_agency, self.supervision_agency_name
+        )
+        if self.has_cost:
+            if self.cost_amount is None or self.cost_amount == 0:
+                raise ValueError("有支出时成本金额不能为 0")
+        elif self.cost_amount not in (None, Decimal("0")):
+            raise ValueError("无支出时成本金额必须为 0")
+        return self
+
+
+class OrderSalesFieldsUpdate(OrderRequest):
+    """销售详情页「买房情况/客户与资料」保存：字段均可选，按提交项局部更新。"""
+
+    contract_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    loan_count: LoanCount | None = None
+    multi_child: bool | None = None
+    supervision: Supervision | None = None
+    supervision_agency: SupervisionAgency | None = None
+    supervision_agency_name: str | None = Field(None, max_length=50)
+    customer_name: str | None = Field(None, min_length=2, max_length=50)
+    customer_phone: str | None = Field(None, max_length=20)
+    customer_id_card: str | None = Field(None, max_length=32)
+    marriage: Marriage | None = None
+    work_type: WorkType | None = None
+    special_note: str | None = Field(None, max_length=500)
+
+    _phone = field_validator("customer_phone")(_clean_phone)
+    _id_card = field_validator("customer_id_card")(_clean_id_card)
+
+    @field_validator("customer_name", mode="before")
+    @classmethod
+    def _blank_name_to_none(cls, value: Any) -> Any:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+
+class OrderCancelRequest(OrderRequest):
+    """取消/作废订单：原因必填，长度与模型 cancel_reason 对齐。"""
+
+    reason: str = Field(min_length=2, max_length=200)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value: Any) -> Any:
+        """去首尾空格后再走长度约束，避免纯空格绕过服务端校验。"""
+        return value.strip() if isinstance(value, str) else value
+
+
+class OrderApproval(OrderRequest):
+    """审批登记：通过时审批银行、金额与放款条件必填；金额可为 0。"""
+
+    approval_date: date
+    approval_result: Literal["approved", "rejected"]
+    approval_bank_branch_id: int | None = Field(None, ge=1)
+    approval_bank_name: str | None = Field(None, max_length=50)
+    approval_bank_short: str | None = Field(None, max_length=20)
+    approval_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    approval_commercial_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    approval_fund_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    disbursement_condition: DisbursementCondition | None = None
+    approval_note: str | None = Field(None, max_length=200)
+
+    @model_validator(mode="after")
+    def _validate_approval(self) -> "OrderApproval":
+        if self.approval_result == "approved":
+            if not self.approval_bank_name:
+                raise ValueError("审批通过时审批银行必填")
+            if self.approval_amount is None:
+                raise ValueError("审批通过时审批金额必填")
+            if self.approval_amount <= 0:
+                raise ValueError("审批通过时审批金额必须大于 0")
+            if self.disbursement_condition is None:
+                raise ValueError("审批通过时放款条件必填")
+        return self
+
+
+class OrderBusinessConfirm(OrderRequest):
+    """销售业务确认：确认时对接经纪人必填，可由销售在此补充/更换；驳回必须填写原因。"""
+
+    result: Literal["confirmed", "rejected", "pending"]
+    reason: str | None = Field(None, max_length=200)
+    agent_id: int | None = Field(None, ge=1, description="对接经纪人；业务确认时可补充或更换")
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+    @model_validator(mode="after")
+    def _validate_reason(self) -> "OrderBusinessConfirm":
+        if self.result == "rejected" and not self.reason:
+            raise ValueError("驳回时必须填写原因")
+        return self
+
+
+class OrderDisbursement(OrderRequest):
+    """放款登记：金额必须大于 0；允许与审批金额不一致，须勾选已核对。"""
+
+    disbursement_date: date
+    disbursement_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    disbursement_commercial_amount: Decimal | None = Field(
+        None, ge=0, max_digits=14, decimal_places=2
+    )
+    disbursement_fund_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    amount_consistent: bool = Field(description="已核对放款金额与审批金额（可不同），必须为 true")
+    disbursement_note: str | None = Field(None, max_length=200)
+
+
+class OrderReassignmentCreate(OrderRequest):
+    """已签单订单改派申请。"""
+
+    to_branch_id: int = Field(ge=1)
+    to_officer_id: int = Field(ge=1)
+    reason: str = Field(min_length=2, max_length=200)
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def _strip_reason(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
+
+
+class OrderReassignmentReview(OrderRequest):
+    """改派审批：通过或驳回，备注选填。"""
+
+    note: str | None = Field(None, max_length=500)
+
+
+class TransferMaintenanceUpdate(BaseModel):
+    """保存单组日期；`date=null` 表示清空（状态按剩余材料回退）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    date: dt.date | None = None
