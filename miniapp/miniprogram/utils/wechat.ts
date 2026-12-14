@@ -8,6 +8,8 @@ import type { components } from "../../types/api";
 import { request } from "./request";
 
 export type WechatBindingStatus = components["schemas"]["WechatBindingStatus"];
+type WechatBindTicket = components["schemas"]["WechatBindTicketResponse"];
+type WechatSubscribeRefresh = components["schemas"]["WechatSubscribeRefreshResponse"];
 
 export interface WechatReminderView {
   /** 顶部状态词：已开启 / 待关注 / 未开启 / 暂未开放 */
@@ -23,12 +25,12 @@ export function fetchWechatStatus(): Promise<WechatBindingStatus> {
   return request<WechatBindingStatus>("/wechat/oa/status");
 }
 
-export function createBindTicket(): Promise<{ url: string }> {
-  return request<{ url: string }>("/wechat/oa/bind-ticket", { method: "POST" });
+export function createBindTicket(): Promise<WechatBindTicket> {
+  return request<WechatBindTicket>("/wechat/oa/bind-ticket", { method: "POST" });
 }
 
-export function refreshWechatSubscribe(): Promise<{ subscribe_status: string }> {
-  return request<{ subscribe_status: string }>("/wechat/oa/refresh-status", { method: "POST" });
+export function refreshWechatSubscribe(): Promise<WechatSubscribeRefresh> {
+  return request<WechatSubscribeRefresh>("/wechat/oa/refresh-status", { method: "POST" });
 }
 
 /** 状态 → 文案与唯一动作；页面不自行拼状态判断，避免两处口径不一致。 */

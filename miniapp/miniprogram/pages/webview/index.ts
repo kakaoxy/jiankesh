@@ -6,6 +6,15 @@
  */
 const ALLOWED_PREFIXES = ["https://jiankesh.net/", "http://127.0.0.1:", "http://localhost:"];
 
+/** 参数可能已被微信解码一次；非法百分号编码不能让页面直接抛错（否则白屏）。 */
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return "";
+  }
+}
+
 Page({
   data: {
     url: "",
@@ -13,18 +22,11 @@ Page({
   },
 
   onLoad(options: Record<string, string | undefined>) {
-    const raw = options.url ? decodeURIComponent(options.url) : "";
+    const raw = options.url ? safeDecode(options.url) : "";
     if (!raw || !ALLOWED_PREFIXES.some((prefix) => raw.startsWith(prefix))) {
       this.setData({ invalid: true });
       return;
     }
     this.setData({ url: raw });
-  },
-
-  onCopyUrl() {
-    if (!this.data.url) {
-      return;
-    }
-    wx.setClipboardData({ data: this.data.url });
   },
 });
