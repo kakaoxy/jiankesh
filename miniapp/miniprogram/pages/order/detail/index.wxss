@@ -653,3 +653,12 @@
 .detail-notice {
   margin: 0;
 }
+
+/* ---------- 报单资料列表（038） ---------- */
+.row-arrow-open {
+  transform: rotate(135deg);
+}
+
+.ops-files {
+  padding-bottom: 24rpx;
+}

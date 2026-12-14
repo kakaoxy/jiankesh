@@ -66,12 +66,22 @@ export interface PolicyTagView {
   applied: boolean;
 }
 
-export interface UploadCell {
-  key: string;
+/** 报单资料文件行（038：一类可多份，按分类分组展示）。 */
+export interface AttachmentFileView {
+  id: number;
+  name: string;
+  metaText: string;
+}
+
+export interface AttachmentGroup {
+  category: string;
   label: string;
-  done: boolean;
-  typeLabel: string;
-  attachmentId: number;
+  files: AttachmentFileView[];
+}
+
+export interface AttachmentStats {
+  categories: number;
+  files: number;
 }
 
 export interface BarState {

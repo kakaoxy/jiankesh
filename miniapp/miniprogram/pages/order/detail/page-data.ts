@@ -14,7 +14,8 @@ import type {
   PolicyTagView,
   PolicyValues,
   ReassignmentView,
-  UploadCell,
+  AttachmentGroup,
+  AttachmentStats,
 } from "./types";
 
 /** 订单详情页初始 data 与页面实例类型（供同目录 handlers 复用 this 上下文）。 */
@@ -92,7 +93,9 @@ export function createInitialData() {
     customerSaving: false,
     customerErrors: {} as Record<string, string>,
     customerKey: "",
-    uploadCells: [] as UploadCell[],
+    attachmentGroups: [] as AttachmentGroup[],
+    attachmentStats: { categories: 0, files: 0 } as AttachmentStats,
+    opsFilesOpen: false,
     today: todayISO(),
     paymentSheet: false,
     paymentSubtitle: "",

@@ -1,6 +1,13 @@
 import { resolvePhase } from "../../../utils/order";
 import { buildLedgerPatch } from "./ledger";
-import { amountPart, buildTimeline, headerAmountsOf, headerMetaOf } from "./view-common";
+import {
+  amountPart,
+  attachmentStatsOf,
+  buildAttachmentGroups,
+  buildTimeline,
+  headerAmountsOf,
+  headerMetaOf,
+} from "./view-common";
 import { barForSales, buildSalesPatch } from "./view-sales";
 import { buildOpsPatch, barForOps, hasPendingReassignment } from "./view-ops";
 import type { MerchantLedger, OrderDetail } from "./types";
@@ -16,6 +23,7 @@ export function buildOrderView(
 ): WechatMiniprogram.IAnyObject {
   const phase = resolvePhase(order, mode);
   const totals = headerAmountsOf(order, mode, variant);
+  const attachmentGroups = buildAttachmentGroups(order);
   const modePatch = mode === "sales" ? buildSalesPatch(order, variant) : buildOpsPatch(order);
   const bar =
     mode === "sales"
@@ -32,6 +40,8 @@ export function buildOrderView(
     amountFund: amountPart(totals.fund),
     amountTotal: amountPart(totals.total),
     amountTotalLabel: totals.totalLabel,
+    attachmentGroups,
+    attachmentStats: attachmentStatsOf(attachmentGroups),
     ...modePatch,
     bar,
   };

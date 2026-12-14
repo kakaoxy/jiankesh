@@ -370,19 +370,32 @@
                   <view class="chip {{customerForm.work_type === '其他' ? 'chip-on' : ''}}" data-field="work_type" data-value="其他" bindtap="onCustomerChip">其他</view>
                 </view>
               </view>
-              <view class="up-grid">
-                <block wx:for="{{uploadCells}}" wx:key="key">
-                  <view wx:if="{{item.done}}" class="up-cell up-cell-done" data-id="{{item.attachmentId}}" bindtap="onAttachmentTap">
-                    <view class="up-check">✓</view>
-                    <text class="up-name">{{item.label}}</text>
-                    <text class="up-status">{{item.typeLabel}} · 已上传</text>
+              <view class="up-list">
+                <view wx:for="{{attachmentGroups}}" wx:key="category" wx:for-item="group" class="up-item">
+                  <view class="up-head">
+                    <text class="up-name">{{group.label}}</text>
+                    <text class="up-count">{{group.files.length ? group.files.length + ' 份' : '未传'}}</text>
+                    <text
+                      wx:if="{{group.files.length === 0}}"
+                      class="up-file-act up-file-act-strong up-add"
+                      catchtap="onEmptyUploadTap"
+                    >去补</text>
                   </view>
-                  <view wx:else class="up-cell" bindtap="onEmptyUploadTap">
-                    <view class="up-plus">＋</view>
-                    <text class="up-name">{{item.label}}</text>
-                    <text class="up-status">上传</text>
+                  <view
+                    wx:for="{{group.files}}"
+                    wx:key="id"
+                    wx:for-item="file"
+                    class="up-file-row"
+                    data-id="{{file.id}}"
+                    bindtap="onAttachmentTap"
+                  >
+                    <view class="up-file-main">
+                      <text class="up-file-name">{{file.name}}</text>
+                      <text class="up-file-meta">{{file.metaText}}</text>
+                    </view>
+                    <text class="up-file-act">预览</text>
                   </view>
-                </block>
+                </view>
               </view>
               <view class="acc-actions">
                 <button class="btn-small btn-small-brand" bindtap="onSaveCustomer">{{customerSaving ? '保存中…' : '保存'}}</button>
@@ -450,6 +463,38 @@
             <text class="row-key">{{item.label}}</text>
             <text class="row-value">{{item.value}}</text>
           </view>
+          <view class="row row-tap" bindtap="onToggleOpsFiles">
+            <text class="row-key">报单资料</text>
+            <text class="row-value">已传 {{attachmentStats.categories}}/6 类 · {{attachmentStats.files}} 份</text>
+            <text class="row-arrow {{opsFilesOpen ? 'row-arrow-open' : ''}}"></text>
+          </view>
+        </view>
+        <view wx:if="{{opsFilesOpen}}" class="card-pad ops-files">
+          <view wx:if="{{attachmentStats.files > 0}}" class="up-list">
+            <block wx:for="{{attachmentGroups}}" wx:key="category" wx:for-item="group">
+              <view wx:if="{{group.files.length > 0}}" class="up-item">
+                <view class="up-head">
+                  <text class="up-name">{{group.label}}</text>
+                  <text class="up-count">{{group.files.length}} 份</text>
+                </view>
+                <view
+                  wx:for="{{group.files}}"
+                  wx:key="id"
+                  wx:for-item="file"
+                  class="up-file-row"
+                  data-id="{{file.id}}"
+                  bindtap="onAttachmentTap"
+                >
+                  <view class="up-file-main">
+                    <text class="up-file-name">{{file.name}}</text>
+                    <text class="up-file-meta">{{file.metaText}}</text>
+                  </view>
+                  <text class="up-file-act">预览</text>
+                </view>
+              </view>
+            </block>
+          </view>
+          <text wx:else class="up-file-meta">还没上传报单资料</text>
         </view>
       </view>
 

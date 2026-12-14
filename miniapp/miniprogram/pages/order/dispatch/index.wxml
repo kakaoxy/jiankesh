@@ -31,21 +31,46 @@
           <view wx:if="{{contextAppointmentLine}}" class="ctx-line">{{contextAppointmentLine}}</view>
           <view wx:if="{{contextStoreLine}}" class="ctx-line">{{contextStoreLine}}</view>
           <view class="ctx-link" hover-class="ctx-link-hover" bindtap="onToggleMaterials">
-            <text>报单资料 <text class="ctx-link-strong">已传 {{materialCount}}/6</text> · {{materialsOpen ? '收起' : '查看与补充'}}</text>
+            <text>报单资料 <text class="ctx-link-strong">已传 {{materialStats.categories}}/6 类 · {{materialStats.files}} 份</text> · {{materialsOpen ? '收起' : '查看与补充'}}</text>
             <text class="ctx-link-arrow {{materialsOpen ? 'ctx-link-arrow-up' : ''}}">›</text>
           </view>
-          <view wx:if="{{materialsOpen}}" class="material-grid">
+          <view wx:if="{{uploadingText}}" class="ctx-line ctx-line-strong">{{uploadingText}}</view>
+          <view wx:if="{{materialsOpen}}" class="up-list material-list">
             <view
-              wx:for="{{materialCells}}"
+              wx:for="{{materialGroups}}"
               wx:key="category"
-              class="up-cell {{item.uploaded ? 'up-cell-done' : ''}}"
-              bindtap="onMaterialTap"
-              data-category="{{item.category}}"
+              wx:for-item="group"
+              class="up-item"
             >
-              <view wx:if="{{item.uploaded}}" class="up-check">✓</view>
-              <view wx:else class="up-plus">{{uploadingCategory === item.category ? '…' : '+'}}</view>
-              <text class="up-name">{{item.label}}</text>
-              <text class="up-status">{{uploadingCategory === item.category ? '上传中…' : item.uploaded ? item.fileType : '点这传'}}</text>
+              <view class="up-head">
+                <text class="up-name">{{group.label}}</text>
+                <text class="up-count">{{group.files.length ? group.files.length + ' 份' : '未传'}}</text>
+                <view
+                  wx:if="{{canUploadMaterials}}"
+                  class="btn-small btn-small-plain up-add"
+                  data-category="{{group.category}}"
+                  catchtap="onMaterialAdd"
+                >＋ 上传</view>
+              </view>
+              <view
+                wx:for="{{group.files}}"
+                wx:key="id"
+                wx:for-item="file"
+                class="up-file-row"
+                data-id="{{file.id}}"
+                bindtap="onMaterialPreview"
+              >
+                <view class="up-file-main">
+                  <text class="up-file-name">{{file.name}}</text>
+                  <text class="up-file-meta">{{file.metaText}}</text>
+                </view>
+                <text class="up-file-act">预览</text>
+              </view>
+              <view wx:if="{{group.files.length === 0 && !canUploadMaterials}}" class="up-file-row">
+                <view class="up-file-main">
+                  <text class="up-file-meta">未上传</text>
+                </view>
+              </view>
             </view>
           </view>
         </view>

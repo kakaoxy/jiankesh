@@ -1,12 +1,16 @@
+import { fileTypeLabel, formatFileSize } from "../../../utils/attachments";
 import { formatDate, formatWan } from "../../../utils/format";
 import { TIMELINE_STEPS, type PhaseInfo } from "../../../utils/order";
 import type {
   AmountPart,
+  AttachmentGroup,
+  AttachmentStats,
   BarState,
   HeaderAmounts,
   OrderDetail,
   TimelineStepView,
 } from "./types";
+import { DISPATCH_SLOTS } from "./types";
 
 /** 详情页通用展示映射：数字、头卡金额、时间线、日期与计数（032 §4.5/§4.7）。 */
 
@@ -70,6 +74,34 @@ export function dispatchCategoryCount(order: OrderDetail): number {
     }
   }
   return categories.size;
+}
+
+/** 报单资料按六类分组，每类保留全部文件（038）；后端已按上传时间倒序返回，前端不重排。 */
+export function buildAttachmentGroups(order: OrderDetail): AttachmentGroup[] {
+  const files = (order.attachments || []).filter((item) => item.stage === "dispatch");
+  return DISPATCH_SLOTS.map((slot) => ({
+    category: slot.key,
+    label: slot.label,
+    files: files
+      .filter((item) => item.category === slot.key)
+      .map((item) => ({
+        id: item.id,
+        name: item.original_name,
+        metaText: `${fileTypeLabel(item.original_name)} · ${formatFileSize(item.size_bytes)}${item.uploaded_at ? ` · ${formatDate(item.uploaded_at)}` : ""}`,
+      })),
+  }));
+}
+
+export function attachmentStatsOf(groups: AttachmentGroup[]): AttachmentStats {
+  let categories = 0;
+  let files = 0;
+  groups.forEach((group) => {
+    if (group.files.length > 0) {
+      categories += 1;
+      files += group.files.length;
+    }
+  });
+  return { categories, files };
 }
 
 export function headerAmountsOf(order: OrderDetail, mode: string, variant: string): HeaderAmounts {

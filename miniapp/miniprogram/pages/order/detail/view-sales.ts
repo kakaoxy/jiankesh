@@ -7,9 +7,8 @@ import type {
   HouseForm,
   MerchantLedger,
   OrderDetail,
-  UploadCell,
 } from "./types";
-import { DISPATCH_SLOTS, DISPATCH_SLOT_TOTAL } from "./types";
+import { DISPATCH_SLOT_TOTAL } from "./types";
 import { appointmentLabel, dispatchCategoryCount, emptyBar, maskIdCard } from "./view-common";
 
 /** 销售视角展示映射（032 §5.4 标准变体 + 已放款变体）。 */
@@ -57,32 +56,6 @@ export function buildBasicRows(order: OrderDetail, variant: string): BasicRow[] 
   push("intention_bank", "想办的银行", order.intention_bank_short || order.intention_bank_name);
   push("loan_method", "贷款方式", order.loan_method);
   return rows;
-}
-
-export function buildUploadCells(order: OrderDetail): UploadCell[] {
-  return DISPATCH_SLOTS.map((slot) => {
-    const attachment = (order.attachments || []).find(
-      (item) => item.stage === "dispatch" && item.category === slot.key,
-    );
-    let typeLabel = "";
-    if (attachment) {
-      if (attachment.content_type.indexOf("pdf") >= 0) {
-        typeLabel = "PDF";
-      } else if (attachment.content_type.indexOf("image") >= 0) {
-        typeLabel = "JPG";
-      } else {
-        const extension = attachment.original_name.split(".").pop() || "文件";
-        typeLabel = extension.toUpperCase();
-      }
-    }
-    return {
-      key: slot.key,
-      label: slot.label,
-      done: Boolean(attachment),
-      typeLabel,
-      attachmentId: attachment ? attachment.id : 0,
-    };
-  });
 }
 
 export function houseFormFromOrder(order: OrderDetail): HouseForm {
@@ -190,6 +163,5 @@ export function buildSalesPatch(order: OrderDetail, variant: string): WechatMini
       (order.customer_name || "").indexOf("*") >= 0 ||
       (order.customer_phone || "").indexOf("*") >= 0 ||
       (order.customer_id_card || "").indexOf("*") >= 0,
-    uploadCells: buildUploadCells(order),
   };
 }

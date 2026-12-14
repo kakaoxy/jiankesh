@@ -723,68 +723,96 @@ button::after {
   }
 }
 
-/* ---------- 上传格 ---------- */
-.up-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+/* ---------- 资料列表：分类行 + 文件行（038） ---------- */
+.up-list {
+  display: flex;
+  flex-direction: column;
   gap: 16rpx;
 }
 
-.up-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 160rpx;
-  padding: 16rpx;
-  border: 1rpx solid var(--line-input);
-  border-style: dashed;
+.up-item {
+  overflow: hidden;
+  border: 1rpx solid var(--line);
   border-radius: 18rpx;
-  background: var(--soft-2);
-  text-align: center;
-}
-
-.up-cell-done {
-  border-style: solid;
-  border-color: var(--line);
   background: var(--card);
 }
 
-.up-plus {
+.up-head {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 48rpx;
-  height: 48rpx;
-  border-radius: 50%;
-  background: var(--surface-hover);
-  color: var(--text-4);
-  font-size: 32rpx;
-}
-
-.up-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 50%;
-  background: var(--pill-green-bg);
-  color: var(--pill-green-ink);
-  font-size: 26rpx;
+  gap: 16rpx;
+  height: 96rpx;
+  padding: 0 24rpx;
 }
 
 .up-name {
-  margin-top: 10rpx;
   color: var(--text-2);
-  font-size: 26rpx;
-  font-weight: 550;
+  font-size: 28rpx;
+  font-weight: 600;
 }
 
-.up-status {
-  margin-top: 4rpx;
+.up-count {
   color: var(--text-3);
   font-size: 24rpx;
+}
+
+.up-add {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.up-file-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-height: 88rpx;
+  padding: 8rpx 24rpx;
+  border-top: 1rpx solid var(--line-soft);
+}
+
+.up-file-main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+}
+
+.up-file-name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 26rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.up-file-meta {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 24rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.up-file-meta-fail {
+  color: var(--brand-text);
+}
+
+.up-file-act {
+  flex: 0 0 auto;
+  padding: 24rpx 12rpx;
+  margin: -24rpx 0;
+  color: var(--text-3);
+  font-size: 26rpx;
+}
+
+.up-file-act-strong {
+  color: var(--brand-text);
+  font-weight: 600;
 }
 
 /* ---------- 弹层 ---------- */

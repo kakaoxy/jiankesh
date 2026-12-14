@@ -1,9 +1,9 @@
 import type { components } from "../../../../types/api";
+import { previewAttachment } from "../../../utils/attachments";
 import { canAccessOpsWorkbench, getCachedUser } from "../../../utils/auth";
 import { wanToYuan } from "../../../utils/format";
 import {
   createIdempotencyKey,
-  downloadFile,
   errorMessage,
   isApiError,
   request,
@@ -188,21 +188,9 @@ export const salesHandlers = {
     if (!attachment) {
       return;
     }
-    wx.showLoading({ title: "加载中…", mask: true });
     try {
-      const path = attachment.download_url.replace(/^\/api\/v1/, "");
-      const filePath = await downloadFile(`${path}?inline=1`);
-      wx.hideLoading();
-      if (attachment.content_type.indexOf("image") >= 0) {
-        wx.previewImage({ current: filePath, urls: [filePath] });
-        return;
-      }
-      wx.openDocument({
-        filePath,
-        fileType: attachment.content_type.indexOf("pdf") >= 0 ? "pdf" : undefined,
-      });
+      await previewAttachment(order.id, attachment);
     } catch (error) {
-      wx.hideLoading();
       wx.showToast({ title: errorMessage(error), icon: "none" });
     }
   },

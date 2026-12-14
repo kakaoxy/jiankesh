@@ -5,7 +5,12 @@
 import type { components } from "../../../../types/api";
 import type { LoginUser } from "../../../utils/auth";
 import { addYuan, formatWan, wanToYuan, weekdayLabel } from "../../../utils/format";
-import { DISPATCH_SLOTS, type AttachmentCategory, type PickedFile } from "../../../utils/attachments";
+import {
+  DISPATCH_SLOTS,
+  formatFileSize,
+  type AttachmentCategory,
+  type PickedFile,
+} from "../../../utils/attachments";
 
 export interface OptionItem {
   id: number;
@@ -57,14 +62,41 @@ export interface NewOrderForm {
   merchant_adjust_amount: string;
 }
 
-export interface AttachmentDraft {
+/** 038：一类可多份，草稿按「分类 → 文件列表」组织。 */
+export type DraftFileStatus = "ready" | "uploading" | "done" | "failed";
+
+export interface DraftAttachmentFile {
+  tempId: string;
+  path: string;
+  name: string;
+  sizeText: string;
+  status: DraftFileStatus;
+  statusText: string;
+  error: string;
+}
+
+export interface AttachmentSlotDraft {
   category: AttachmentCategory;
   label: string;
-  status: "empty" | "ready" | "uploading" | "failed" | "done";
-  filePath: string;
-  fileName: string;
-  sizeText: string;
-  error: string;
+  files: DraftAttachmentFile[];
+}
+
+export interface AttachmentStats {
+  /** 已传分类数（口径同后端按分类聚合）。 */
+  categories: number;
+  /** 已选/已传总份数。 */
+  files: number;
+}
+
+const DRAFT_STATUS_TEXT: Record<DraftFileStatus, string> = {
+  ready: "待上传",
+  uploading: "上传中…",
+  done: "已上传",
+  failed: "没传上",
+};
+
+export function draftStatusText(status: DraftFileStatus): string {
+  return DRAFT_STATUS_TEXT[status];
 }
 
 export type FormErrors = Record<string, string>;
@@ -117,38 +149,52 @@ export function defaultForm(user: LoginUser): NewOrderForm {
   };
 }
 
-export function emptyAttachments(): AttachmentDraft[] {
+export function emptyAttachments(): AttachmentSlotDraft[] {
   return DISPATCH_SLOTS.map((slot) => ({
     category: slot.category,
     label: slot.label,
-    status: "empty",
-    filePath: "",
-    fileName: "",
-    sizeText: "",
-    error: "",
+    files: [],
   }));
 }
 
-export function attachmentCount(list: AttachmentDraft[]): number {
-  return list.filter((item) => item.status !== "empty").length;
+export function attachmentStats(list: AttachmentSlotDraft[]): AttachmentStats {
+  let categories = 0;
+  let files = 0;
+  list.forEach((item) => {
+    if (item.files.length > 0) {
+      categories += 1;
+      files += item.files.length;
+    }
+  });
+  return { categories, files };
 }
 
-export function fileSizeText(size: number): string {
-  if (size >= 1024 * 1024) {
-    return `${(size / 1024 / 1024).toFixed(1)}MB`;
-  }
-  return `${Math.max(1, Math.round(size / 1024))}KB`;
+function createTempFileId(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function applyPickedFile(draft: AttachmentDraft, file: PickedFile): AttachmentDraft {
-  return {
-    ...draft,
-    status: "ready",
-    filePath: file.path,
-    fileName: file.name,
-    sizeText: fileSizeText(file.size),
+/** 追加多份文件到某分类（草稿状态 ready，提交成功后逐份上传）。 */
+export function appendPickedFiles(
+  slot: AttachmentSlotDraft,
+  picked: PickedFile[],
+): AttachmentSlotDraft {
+  const files = picked.map((file) => ({
+    tempId: createTempFileId(),
+    path: file.path,
+    name: file.name,
+    sizeText: formatFileSize(file.size),
+    status: "ready" as DraftFileStatus,
+    statusText: draftStatusText("ready"),
     error: "",
-  };
+  }));
+  return { ...slot, files: slot.files.concat(files) };
+}
+
+export function removeDraftFile(
+  slot: AttachmentSlotDraft,
+  tempId: string,
+): AttachmentSlotDraft {
+  return { ...slot, files: slot.files.filter((file) => file.tempId !== tempId) };
 }
 
 export function dateMeta(iso: string): { text: string; weekday: string } {

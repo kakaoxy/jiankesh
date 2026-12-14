@@ -13,7 +13,7 @@ import {
 } from "../../../utils/options";
 import { createIdempotencyKey, errorMessage } from "../../../utils/request";
 import {
-  attachmentCount,
+  attachmentStats,
   dateMeta,
   defaultForm,
   emptyAttachments,
@@ -24,7 +24,7 @@ import {
   SUPERVISION_AGENCY_OPTIONS,
   SUPERVISION_OPTIONS,
   WORK_OPTIONS,
-  type AttachmentDraft,
+  type AttachmentSlotDraft,
   type FormErrors,
   type LoanCount,
   type LoanMethod,
@@ -76,9 +76,9 @@ import {
   type OptionPage,
 } from "./option-actions";
 import {
-  clearAttachment,
-  pickAttachment,
-  tapAttachment,
+  addAttachments,
+  previewAttachment,
+  removeAttachment,
   uploadAllAttachments,
   type AttachmentPage,
 } from "./attachment-actions";
@@ -128,8 +128,8 @@ Page({
     createAgentPhone: "",
     createAgentError: "",
     creatingAgent: false,
-    attachments: emptyAttachments() as AttachmentDraft[],
-    attachmentCount: 0,
+    attachments: emptyAttachments() as AttachmentSlotDraft[],
+    attachmentStats: { categories: 0, files: 0 },
     canAttach: true,
     salesHint: "",
     submitting: false,
@@ -226,7 +226,7 @@ Page({
       dateWeekday: date.weekday,
       totalDisplay: total.display,
       totalSub: total.sub,
-      attachmentCount: attachmentCount(this.data.attachments),
+      attachmentStats: attachmentStats(this.data.attachments),
       canAttach: isSelf,
       salesHint: isSelf ? "" : "订单归属改为所选销售人",
     });
@@ -399,16 +399,34 @@ Page({
   },
 
   // ---------- 资料 ----------
-  onAttachmentTap(event: WechatMiniprogram.TouchEvent) {
-    tapAttachment(this.context<AttachmentPage>(), event.currentTarget.dataset.category as string);
+  async onAttachmentAdd(event: WechatMiniprogram.TouchEvent) {
+    const { category } = event.currentTarget.dataset as { category?: string };
+    if (!category) {
+      return;
+    }
+    await addAttachments(this.context<AttachmentPage>(), category);
   },
 
-  async pickAttachment(index: number) {
-    await pickAttachment(this.context<AttachmentPage>(), index);
+  onAttachmentPreview(event: WechatMiniprogram.TouchEvent) {
+    const { category, tempid } = event.currentTarget.dataset as {
+      category?: string;
+      tempid?: string;
+    };
+    if (!category || !tempid) {
+      return;
+    }
+    previewAttachment(this.context<AttachmentPage>(), category, tempid);
   },
 
-  clearAttachment(index: number) {
-    clearAttachment(this.context<AttachmentPage>(), index);
+  onAttachmentRemove(event: WechatMiniprogram.TouchEvent) {
+    const { category, tempid } = event.currentTarget.dataset as {
+      category?: string;
+      tempid?: string;
+    };
+    if (!category || !tempid) {
+      return;
+    }
+    removeAttachment(this.context<AttachmentPage>(), category, tempid);
   },
 
   async uploadAllAttachments(orderId: number): Promise<number> {

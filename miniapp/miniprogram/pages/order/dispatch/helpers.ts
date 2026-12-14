@@ -1,4 +1,5 @@
 import type { components } from "../../../../types/api";
+import { DISPATCH_SLOTS, fileTypeLabel, formatFileSize } from "../../../utils/attachments";
 import {
   addYuan,
   formatDate,
@@ -12,57 +13,48 @@ export type LoanMethod = "组合贷" | "商贷" | "公积金";
 export type Supervision = "暂不确定" | "不监管" | "纯监管" | "带押过户";
 export type SupervisionAgency = "置业担保" | "同策" | "其他";
 
-export interface MaterialDefinition {
-  category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other";
-  label: string;
+export interface MaterialFile {
+  id: number;
+  name: string;
+  metaText: string;
 }
 
-export const MATERIAL_DEFINITIONS: MaterialDefinition[] = [
-  { category: "id_card", label: "身份证" },
-  { category: "property", label: "产证" },
-  { category: "property_survey", label: "产调" },
-  { category: "credit", label: "征信" },
-  { category: "social_security", label: "交金信息" },
-  { category: "other", label: "其他" },
-];
-
-export interface MaterialCell {
+export interface MaterialGroup {
   category: string;
   label: string;
-  uploaded: boolean;
-  fileType: string;
-  downloadUrl: string;
-  contentType: string;
+  files: MaterialFile[];
 }
 
-export function materialFileType(name: string | null | undefined): string {
-  if (!name) {
-    return "文件";
-  }
-  const dot = name.lastIndexOf(".");
-  if (dot < 0 || dot === name.length - 1) {
-    return "文件";
-  }
-  return name.slice(dot + 1).toUpperCase();
+export interface MaterialStats {
+  categories: number;
+  files: number;
 }
 
-export function buildMaterialCells(attachments: Attachment[]): {
-  cells: MaterialCell[];
-  count: number;
+/** 报单资料按六个固定分类分组，每类保留全部文件（038，后端本就允许多份）。 */
+export function buildMaterialGroups(attachments: Attachment[]): {
+  groups: MaterialGroup[];
+  stats: MaterialStats;
 } {
   const dispatchFiles = attachments.filter((item) => item.stage === "dispatch");
-  const cells = MATERIAL_DEFINITIONS.map((definition) => {
-    const file = dispatchFiles.find((item) => item.category === definition.category);
-    return {
-      category: definition.category,
-      label: definition.label,
-      uploaded: Boolean(file),
-      fileType: file ? materialFileType(file.original_name) : "",
-      downloadUrl: file ? file.download_url : "",
-      contentType: file ? file.content_type : "",
-    };
-  });
-  return { cells, count: cells.filter((item) => item.uploaded).length };
+  const groups = DISPATCH_SLOTS.map((definition) => ({
+    category: definition.category,
+    label: definition.label,
+    files: dispatchFiles
+      .filter((item) => item.category === definition.category)
+      .map((item) => ({
+        id: item.id,
+        name: item.original_name,
+        metaText: `${fileTypeLabel(item.original_name)} · ${formatFileSize(item.size_bytes)}`,
+      })),
+  }));
+  const stats = groups.reduce<MaterialStats>(
+    (acc, group) => ({
+      categories: acc.categories + (group.files.length > 0 ? 1 : 0),
+      files: acc.files + group.files.length,
+    }),
+    { categories: 0, files: 0 },
+  );
+  return { groups, stats };
 }
 
 export interface ContextLines {

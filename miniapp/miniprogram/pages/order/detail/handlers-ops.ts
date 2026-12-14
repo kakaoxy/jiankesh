@@ -39,6 +39,11 @@ async function submitReassignmentReview(
 }
 
 export const opsHandlers = {
+  /** 报单资料展开/收起（038：跟单详情可看全部报单文件）。 */
+  onToggleOpsFiles(this: DetailPageLike) {
+    this.setData({ opsFilesOpen: !this.data.opsFilesOpen });
+  },
+
   onApproveReassignment(this: DetailPageLike) {
     const reassignment = this.data.reassignment;
     if (!reassignment) {

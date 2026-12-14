@@ -339,27 +339,41 @@
               ></textarea>
               <text wx:if="{{errors.special_note}}" class="field-error">{{errors.special_note}}</text>
             </view>
-            <view class="subhead">报单文件<text class="field-soft">已传 {{attachmentCount}}/6</text></view>
-            <view id="new-attachments" class="up-grid">
-              <view
-                wx:for="{{attachments}}"
-                wx:key="category"
-                class="up-cell {{item.status !== 'empty' ? 'up-cell-done' : ''}}"
-                data-category="{{item.category}}"
-                bindtap="onAttachmentTap"
-              >
-                <view wx:if="{{item.status !== 'empty'}}" class="up-check">✓</view>
-                <view wx:else class="up-plus">＋</view>
-                <text class="up-name">{{item.label}}</text>
-                <text wx:if="{{item.status === 'empty'}}" class="up-status">上传</text>
-                <text wx:elif="{{item.status === 'ready'}}" class="up-status up-file">{{item.fileName}} · {{item.sizeText}}</text>
-                <text wx:elif="{{item.status === 'uploading'}}" class="up-status">上传中…</text>
-                <text wx:elif="{{item.status === 'failed'}}" class="up-status up-fail">没传上，点重试</text>
-                <text wx:else class="up-status up-ok">已上传</text>
+            <view class="subhead">报单文件<text class="field-soft">已传 {{attachmentStats.categories}}/6 类 · {{attachmentStats.files}} 份</text></view>
+            <view id="new-attachments" class="up-list">
+              <view wx:for="{{attachments}}" wx:key="category" wx:for-item="slot" class="up-item">
+                <view class="up-head">
+                  <text class="up-name">{{slot.label}}</text>
+                  <text class="up-count">{{slot.files.length ? slot.files.length + ' 份' : '未传'}}</text>
+                  <view
+                    class="btn-small btn-small-plain up-add"
+                    data-category="{{slot.category}}"
+                    catchtap="onAttachmentAdd"
+                  >＋ 上传</view>
+                </view>
+                <view wx:for="{{slot.files}}" wx:key="tempId" wx:for-item="file" class="up-file-row">
+                  <view class="up-file-main">
+                    <text class="up-file-name">{{file.name}}</text>
+                    <text class="up-file-meta {{file.status === 'failed' ? 'up-file-meta-fail' : ''}}">{{file.sizeText}} · {{file.status === 'failed' && file.error ? file.error : file.statusText}}</text>
+                  </view>
+                  <text
+                    class="up-file-act"
+                    data-category="{{slot.category}}"
+                    data-tempid="{{file.tempId}}"
+                    catchtap="onAttachmentPreview"
+                  >预览</text>
+                  <text
+                    wx:if="{{file.status !== 'uploading'}}"
+                    class="up-file-act up-file-act-strong"
+                    data-category="{{slot.category}}"
+                    data-tempid="{{file.tempId}}"
+                    catchtap="onAttachmentRemove"
+                  >移除</text>
+                </view>
               </view>
             </view>
             <text wx:if="{{errors.attachments}}" class="field-error">{{errors.attachments}}</text>
-            <text class="hint">照片或文件，别超 10MB。</text>
+            <text class="hint">照片或文件，单个别超 50MB；每类可以传多份。</text>
           </view>
         </view>
       </view>

@@ -1,4 +1,5 @@
 import type { components } from "../../../../types/api";
+import { previewAttachment, type AttachmentCategory } from "../../../utils/attachments";
 import { ensureSession, getCachedUser, hasPermission } from "../../../utils/auth";
 import { displayName, yuanToWanInput } from "../../../utils/format";
 import { canDispatch, type Order } from "../../../utils/order";
@@ -8,17 +9,16 @@ import { createDispatchData, type PickerField } from "./defaults";
 import {
   buildContextLines,
   buildDispatchPayload,
-  buildMaterialCells,
+  buildMaterialGroups,
   computeTotalText,
   scrollToDispatchField,
   validateDispatchForm,
   type DispatchFormInput,
   type LoanMethod,
-  type MaterialCell,
   type Supervision,
   type SupervisionAgency,
 } from "./helpers";
-import { pickAndUploadMaterial, previewMaterial } from "./materials";
+import { pickAndUploadMaterials } from "./materials";
 
 const OPS_HOME_FILTER_KEY = "ops_home_filter";
 Page({
@@ -61,7 +61,7 @@ Page({
         return;
       }
       const lines = buildContextLines(order);
-      const materials = buildMaterialCells(order.attachments);
+      const materials = buildMaterialGroups(order.attachments);
       const method = (order.loan_method || "商贷") as LoanMethod;
       const commercial = yuanToWanInput(order.commercial_loan_amount);
       const fund = yuanToWanInput(order.fund_loan_amount);
@@ -76,8 +76,8 @@ Page({
         contextLoanLine: lines.loanLine,
         contextAppointmentLine: lines.appointmentLine,
         contextStoreLine: lines.storeLine,
-        materialCells: materials.cells,
-        materialCount: materials.count,
+        materialGroups: materials.groups,
+        materialStats: materials.stats,
         canUploadMaterials: hasPermission(user, "order.case.update"),
         bankOptions: banks,
         bankBranchId: order.bank_branch_id || 0,
@@ -323,36 +323,49 @@ Page({
     this.setData({ materialsOpen: !this.data.materialsOpen });
   },
 
-  onMaterialTap(event: WechatMiniprogram.TouchEvent) {
+  async onMaterialPreview(event: WechatMiniprogram.TouchEvent) {
+    const { id } = event.currentTarget.dataset as { id?: number };
+    const order = this.data.order;
+    if (!id || !order) {
+      return;
+    }
+    const attachment = (order.attachments || []).find((item) => item.id === id);
+    if (!attachment) {
+      return;
+    }
+    try {
+      await previewAttachment(order.id, attachment);
+    } catch (error) {
+      wx.showToast({ title: errorMessage(error), icon: "none" });
+    }
+  },
+
+  onMaterialAdd(event: WechatMiniprogram.TouchEvent) {
     const { category } = event.currentTarget.dataset as { category?: string };
     if (!category) {
-      return;
-    }
-    const cell = this.data.materialCells.find((item) => item.category === category);
-    if (!cell) {
-      return;
-    }
-    if (cell.uploaded) {
-      previewMaterial(cell);
       return;
     }
     const order = this.data.order;
     if (!order) {
       return;
     }
-    pickAndUploadMaterial({
-      category,
+    pickAndUploadMaterials({
+      category: category as AttachmentCategory,
       orderId: order.id,
       canUpload: this.data.canUploadMaterials,
-      onUploading: (value: string) => this.setData({ uploadingCategory: value }),
+      onProgress: (text: string) => this.setData({ uploadingText: text }),
       onUploaded: () => this.refreshAttachments(),
     });
   },
 
   async refreshAttachments() {
     const order = await request<Order>(`/orders/${encodeURIComponent(this.data.orderKey)}`);
-    const materials = buildMaterialCells(order.attachments);
-    this.setData({ order, materialCells: materials.cells, materialCount: materials.count });
+    const materials = buildMaterialGroups(order.attachments);
+    this.setData({
+      order,
+      materialGroups: materials.groups,
+      materialStats: materials.stats,
+    });
   },
 
   buildFormInput(): DispatchFormInput {

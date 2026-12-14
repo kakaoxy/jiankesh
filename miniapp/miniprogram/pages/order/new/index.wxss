@@ -306,22 +306,6 @@
   line-height: 1.5;
 }
 
-.up-file {
-  max-width: 100%;
-  color: var(--pill-green-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.up-fail {
-  color: var(--brand);
-}
-
-.up-ok {
-  color: var(--pill-green-ink);
-}
-
 .sheet-form {
   display: flex;
   flex-direction: column;

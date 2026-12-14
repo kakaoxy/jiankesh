@@ -1,6 +1,16 @@
 /** 新建报单提交（032 §5.3/§4.9）：本地校验 → OrderCreate → 并行上传资料 → 跳详情。 */
 import { request, errorMessage, isApiError } from "../../../utils/request";
-import { buildOrderCreate, mapApiFieldErrors, validateNewOrder, FIELD_GROUP, FIELD_SELECTOR, type AttachmentDraft, type FormErrors, type NewOrderForm } from "./helpers";
+import {
+  attachmentStats,
+  buildOrderCreate,
+  mapApiFieldErrors,
+  validateNewOrder,
+  FIELD_GROUP,
+  FIELD_SELECTOR,
+  type AttachmentSlotDraft,
+  type FormErrors,
+  type NewOrderForm,
+} from "./helpers";
 import type { components } from "../../../../types/api";
 
 type Order = components["schemas"]["OrderResponse"];
@@ -33,7 +43,7 @@ export interface SubmitPage {
   data: {
     form: NewOrderForm;
     canAttach: boolean;
-    attachments: AttachmentDraft[];
+    attachments: AttachmentSlotDraft[];
     submitKey: string;
   };
   setData(patch: Record<string, unknown>): void;
@@ -59,7 +69,7 @@ export async function submitOrder(page: SubmitPage): Promise<void> {
   const errors = validateNewOrder(
     page.data.form,
     page.data.canAttach,
-    page.data.attachments.some((item) => item.status !== "empty"),
+    attachmentStats(page.data.attachments).files > 0,
   );
   page.setData({ errors, submitError: "" });
   if (Object.keys(errors).length > 0) {

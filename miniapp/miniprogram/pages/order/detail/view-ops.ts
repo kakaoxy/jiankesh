@@ -17,10 +17,8 @@ import type {
 } from "./types";
 import {
   appointmentLabel,
-  dispatchCategoryCount,
   emptyBar,
 } from "./view-common";
-import { DISPATCH_SLOT_TOTAL } from "./types";
 
 /** 跟单视角展示映射（032 §5.12）。 */
 
@@ -38,11 +36,6 @@ export function buildOpsReportRows(order: OrderDetail): BasicRow[] {
   push("intention_bank", "想办的银行", order.intention_bank_short || order.intention_bank_name);
   push("appointment", "预约签单", appointmentLabel(order));
   push("sign_address", "签单地址", order.sign_address || order.appointment_address);
-  rows.push({
-    key: "dispatch_files",
-    label: "报单文件",
-    value: `已传 ${dispatchCategoryCount(order)}/${DISPATCH_SLOT_TOTAL}`,
-  });
   return rows;
 }
 

@@ -23,6 +23,11 @@
     "backgroundColor": "#fcfaf7",
     "backgroundTextStyle": "light"
   },
+  "networkTimeout": {
+    "request": 60000,
+    "uploadFile": 180000,
+    "downloadFile": 180000
+  },
   "tabBar": {
     "custom": true,
     "color": "#797067",

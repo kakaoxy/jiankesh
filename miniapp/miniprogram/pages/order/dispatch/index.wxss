@@ -46,6 +46,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.ctx-line-strong {
+  color: var(--text-2);
+}
+
 .ctx-link {
   display: flex;
   align-items: center;
@@ -83,10 +87,7 @@
   transform: rotate(90deg);
 }
 
-.material-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16rpx;
+.material-list {
   padding-top: 12rpx;
 }
 

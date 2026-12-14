@@ -1,104 +1,156 @@
-/** 新建报单报单文件（032 §4.10/§5.3）：先存页内存、创建成功后并行上传；失败保留可重试。 */
-import { chooseAttachment, uploadAttachment, validatePickedFile, type PickedFile } from "../../../utils/attachments";
+/**
+ * 新建报单报单文件（032 §4.10/§5.3，038 改为同类多份）：
+ * 先存页内存、创建成功后逐份上传；失败的份保留可重试。
+ */
+import {
+  chooseAttachments,
+  previewLocalFile,
+  uploadAttachment,
+  validatePickedFiles,
+  type PickedFile,
+} from "../../../utils/attachments";
 import { errorMessage } from "../../../utils/request";
-import { applyPickedFile, attachmentCount, type AttachmentDraft } from "./helpers";
+import {
+  appendPickedFiles,
+  attachmentStats,
+  draftStatusText,
+  removeDraftFile,
+  type AttachmentSlotDraft,
+  type DraftFileStatus,
+} from "./helpers";
 
 export interface AttachmentPage {
   data: {
-    attachments: AttachmentDraft[];
+    attachments: AttachmentSlotDraft[];
   };
   setData(patch: Record<string, unknown>): void;
 }
 
-export async function tapAttachment(page: AttachmentPage, category: string): Promise<void> {
-  const index = page.data.attachments.findIndex((item) => item.category === category);
+interface UploadTask {
+  slotIndex: number;
+  fileIndex: number;
+}
+
+function slotIndex(page: AttachmentPage, category: string): number {
+  return page.data.attachments.findIndex((item) => item.category === category);
+}
+
+function syncAttachments(page: AttachmentPage, next: AttachmentSlotDraft[]): void {
+  page.setData({ attachments: next, attachmentStats: attachmentStats(next) });
+}
+
+/** 追加一份或多份文件到同一分类（相册/文件可多选）。 */
+export async function addAttachments(page: AttachmentPage, category: string): Promise<void> {
+  const index = slotIndex(page, category);
   if (index < 0) {
     return;
   }
-  const draft = page.data.attachments[index];
-  if (draft.status === "ready") {
-    wx.showActionSheet({
-      itemList: ["预览", "移除"],
-      success: (result) => {
-        if (result.tapIndex === 0) {
-          previewLocal(draft);
-        } else {
-          clearAttachment(page, index);
-        }
-      },
-    });
+  const picked = await chooseAttachments();
+  if (picked.length === 0) {
     return;
   }
-  await pickAttachment(page, index);
+  const { valid, invalid } = validatePickedFiles(picked);
+  if (invalid.length > 0) {
+    wx.showToast({
+      title: invalid.length === 1 ? invalid[0] : `${invalid.length} 类文件不符合要求`,
+      icon: "none",
+    });
+  }
+  if (valid.length === 0) {
+    return;
+  }
+  const next = page.data.attachments.slice();
+  next[index] = appendPickedFiles(next[index], valid);
+  syncAttachments(page, next);
 }
 
-export async function pickAttachment(page: AttachmentPage, index: number): Promise<void> {
-  const file = await chooseAttachment();
+/** 移除某一类里的某一份（上传中不允许移除）。 */
+export function removeAttachment(
+  page: AttachmentPage,
+  category: string,
+  tempId: string,
+): void {
+  const index = slotIndex(page, category);
+  if (index < 0) {
+    return;
+  }
+  const file = page.data.attachments[index].files.find((item) => item.tempId === tempId);
+  if (!file || file.status === "uploading") {
+    return;
+  }
+  const next = page.data.attachments.slice();
+  next[index] = removeDraftFile(next[index], tempId);
+  syncAttachments(page, next);
+}
+
+/** 预览某一类里的某一份暂存文件。 */
+export function previewAttachment(
+  page: AttachmentPage,
+  category: string,
+  tempId: string,
+): void {
+  const index = slotIndex(page, category);
+  if (index < 0) {
+    return;
+  }
+  const file = page.data.attachments[index].files.find((item) => item.tempId === tempId);
   if (!file) {
     return;
   }
-  const invalid = validatePickedFile(file);
-  if (invalid) {
-    wx.showToast({ title: invalid, icon: "none" });
+  previewLocalFile(file.path, file.name);
+}
+
+function setFileStatus(
+  page: AttachmentPage,
+  task: UploadTask,
+  status: DraftFileStatus,
+  error: string,
+): void {
+  const slot = page.data.attachments[task.slotIndex];
+  const file = slot && slot.files[task.fileIndex];
+  if (!file) {
     return;
   }
   const next = page.data.attachments.slice();
-  next[index] = applyPickedFile(next[index], file);
-  page.setData({ attachments: next, attachmentCount: attachmentCount(next) });
-}
-
-export function clearAttachment(page: AttachmentPage, index: number): void {
-  const next = page.data.attachments.slice();
-  next[index] = {
-    ...next[index],
-    status: "empty",
-    filePath: "",
-    fileName: "",
-    sizeText: "",
-    error: "",
+  const files = next[task.slotIndex].files.slice();
+  files[task.fileIndex] = {
+    ...file,
+    status,
+    statusText: draftStatusText(status),
+    error,
   };
-  page.setData({ attachments: next, attachmentCount: attachmentCount(next) });
+  next[task.slotIndex] = { ...next[task.slotIndex], files };
+  page.setData({ attachments: next });
 }
 
-export function previewLocal(draft: AttachmentDraft): void {
-  const lower = draft.fileName.toLowerCase();
-  if (lower.endsWith(".pdf")) {
-    wx.openDocument({
-      filePath: draft.filePath,
-      fileType: "pdf",
-      showMenu: false,
-      fail: () => wx.showToast({ title: "打开失败，再试一次", icon: "none" }),
-    });
-    return;
-  }
-  wx.previewImage({ urls: [draft.filePath], current: draft.filePath });
-}
-
+/** 创建订单成功后逐份上传（顺序执行，避免多份大文件并发）；返回失败份数。 */
 export async function uploadAllAttachments(page: AttachmentPage, orderId: number): Promise<number> {
-  const files = page.data.attachments.filter((item) => item.status === "ready");
-  if (files.length === 0) {
+  const tasks: UploadTask[] = [];
+  page.data.attachments.forEach((slot, slotIndexValue) => {
+    slot.files.forEach((file, fileIndexValue) => {
+      if (file.status === "ready") {
+        tasks.push({ slotIndex: slotIndexValue, fileIndex: fileIndexValue });
+      }
+    });
+  });
+  if (tasks.length === 0) {
     return 0;
   }
   let failed = 0;
-  await Promise.all(
-    files.map(async (draft) => {
-      const index = page.data.attachments.findIndex((item) => item.category === draft.category);
-      if (index < 0) {
-        return;
-      }
-      page.setData({ [`attachments[${index}].status`]: "uploading" });
-      try {
-        const picked: PickedFile = { path: draft.filePath, name: draft.fileName, size: 0 };
-        await uploadAttachment(orderId, "dispatch", draft.category, picked);
-        page.setData({ [`attachments[${index}].status`]: "done" });
-      } catch (error) {
-        failed += 1;
-        page.setData({
-          [`attachments[${index}].status`]: "failed",
-          [`attachments[${index}].error`]: errorMessage(error),
-        });
-      }
-    }),
-  );
+  wx.showLoading({ title: "上传资料中…", mask: true });
+  for (const task of tasks) {
+    const slot = page.data.attachments[task.slotIndex];
+    const file = slot.files[task.fileIndex];
+    setFileStatus(page, task, "uploading", "");
+    try {
+      const picked: PickedFile = { path: file.path, name: file.name, size: 0 };
+      await uploadAttachment(orderId, "dispatch", slot.category, picked);
+      setFileStatus(page, task, "done", "");
+    } catch (error) {
+      failed += 1;
+      setFileStatus(page, task, "failed", errorMessage(error));
+    }
+  }
+  wx.hideLoading();
   return failed;
 }
