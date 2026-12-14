@@ -1,12 +1,12 @@
 import type { components } from "../../../../types/api";
 import { previewAttachment, type AttachmentCategory } from "../../../utils/attachments";
 import { ensureSession, getCachedUser, hasPermission } from "../../../utils/auth";
+import { buildDispatchCopyText } from "../../../utils/dispatch-copy";
 import { displayName, yuanToWanInput } from "../../../utils/format";
 import { canDispatch, goAfterStageAction, type Order } from "../../../utils/order";
 import { loadBranches, loadFollowUpOptions, loadLoanOfficers, loadSalesOptions, type OptionItem } from "../../../utils/options";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import { createDispatchData, type PickerField } from "./defaults";
-import { buildDispatchCopyText } from "./copy";
 import {
   buildContextLines,
   buildDispatchPayload,

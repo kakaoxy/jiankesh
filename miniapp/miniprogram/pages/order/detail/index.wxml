@@ -457,6 +457,12 @@
           <view class="card-no">1</view>
           <text class="card-title">报单信息</text>
           <text class="card-aside">不能改</text>
+          <view
+            wx:if="{{mode === 'ops' && order.stage === 'dispatch'}}"
+            class="card-copy"
+            hover-class="card-copy-hover"
+            catchtap="onCopyOrderInfo"
+          >复制</view>
         </view>
         <view class="rows">
           <view wx:for="{{opsReportRows}}" wx:key="key" class="row">

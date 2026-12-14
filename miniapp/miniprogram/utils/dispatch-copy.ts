@@ -1,11 +1,12 @@
 /**
- * 派单页一键复制文本（039）：输出契约与 PC `dispatch-copy.ts` 一致，
+ * 派单信息一键复制文本（039）：派单页与订单详情（派单状态）共用，
+ * 输出契约与 PC `dispatch-copy.ts` 一致，
  * 见 docs/To-do/039-派单页一键复制订单信息.md §3.2。
  *
  * 金额入参已是万元字符串；合同价传订单原始「元」字符串，内部转万。
  * 不加入客户姓名/电话/证件号/订单编号。
  */
-import { yuanToWanInput } from "../../../utils/format";
+import { yuanToWanInput } from "./format";
 
 export interface DispatchCopySource {
   /** 签单地址（appointment_address）。 */
