@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PREFIXES = ["/login", "/design-system", "/_next", "/brand", "/api"];
+// /wx 是服务号绑定 H5（042）：微信内置浏览器里没有 PC 会话 Cookie，鉴权靠一次性票据，
+// 漏掉它会被下面的预检重定向到 /login，整条绑定链路（含回调回跳）直接不可用。
+const PUBLIC_PREFIXES = ["/login", "/design-system", "/_next", "/brand", "/api", "/wx"];
 
 /**
  * Cookie 存在性预检 + 注入当前路径，真正的会话校验在 (workspace)/layout.tsx。

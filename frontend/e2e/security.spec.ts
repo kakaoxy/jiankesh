@@ -85,6 +85,18 @@ test.describe("安全边界", () => {
     expect(new URL(page.url()).host).toBe("127.0.0.1:3000");
   });
 
+  test("微信绑定页免登录可访问（微信内置浏览器没有会话 Cookie）", async ({ page }) => {
+    // 042：小程序 web-view 直达 /wx/bind，鉴权靠一次性票据；被预检重定向到 /login 则整条绑定链路中断。
+    await page.goto("/wx/bind?ticket=ticket.1.9999999999.stub");
+    await expect(page).toHaveURL(/\/wx\/bind/);
+    await expect(page.getByRole("heading", { name: "微信报单提醒", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "微信授权绑定" })).toBeVisible();
+
+    // 微信授权回调 302 回跳的成功页同样免登录，否则员工在微信里看到的是登录页。
+    await page.goto("/wx/bind?result=ok");
+    await expect(page.getByText("微信绑定成功")).toBeVisible();
+  });
+
   test("跨站 Origin 的写请求被拒绝（CSRF）", async ({ page, request }) => {
     await loginAsAdmin(page);
     const cookies = await page.context().cookies();
