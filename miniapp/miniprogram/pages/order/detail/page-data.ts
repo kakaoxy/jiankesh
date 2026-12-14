@@ -135,6 +135,8 @@ export function createInitialData() {
     reassignSubmitting: false,
     reassignRequestKey: "",
     bar: emptyBar() as BarState,
+    /** 最近一次由服务端渲染出的表单指纹：用于识别用户未保存的编辑（onShow 静默刷新保护）。 */
+    formsBaseline: "",
   };
 }
 
@@ -144,8 +146,8 @@ export type DetailPageData = ReturnType<typeof createInitialData>;
 export interface DetailPageLike {
   data: DetailPageData;
   setData(data: WechatMiniprogram.IAnyObject, callback?: () => void): void;
-  applyOrder(order: OrderDetail): void;
+  applyOrder(order: OrderDetail, options?: { preserveForms?: boolean }): void;
   applyLedger(ledger: MerchantLedger): void;
-  loadPage(): Promise<void>;
+  loadPage(options?: { silent?: boolean }): Promise<void>;
   loadLedger(): Promise<void>;
 }

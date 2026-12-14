@@ -10,6 +10,13 @@ import { createInitialData } from "./page-data";
 import type { MerchantLedger, OrderDetail } from "./types";
 import { buildLedgerBar, buildOrderView } from "./view-model";
 
+/** 销售视角的两块可编辑表单：onShow 静默刷新时必须保护未保存的草稿。 */
+const FORM_KEYS = ["houseForm", "houseSummary", "customerForm", "customerSummary"] as const;
+
+function formBaseline(data: WechatMiniprogram.IAnyObject): string {
+  return JSON.stringify(FORM_KEYS.map((key) => data[key] ?? null));
+}
+
 /**
  * 订单详情页（032 §5.4 销售视角标准/已放款变体 + §5.12 跟单视角）。
  * 路由：/pages/order/detail/index?id=&mode=sales|ops&tab=ledger
@@ -54,22 +61,31 @@ Page({
   /**
    * 038：从阶段页返回（含完成动作后回退）时刷新订单，避免看到旧阶段。
    * 首次 onShow 发生在 onLoad 的 loadPage 完成前，此时 order 为空，不会重复请求。
+   * 静默刷新：不切骨架屏（不闪屏、不丢滚动位置），也不覆盖用户未保存的表单草稿。
    */
   onShow() {
     if (!this.data.order || this.data.loading) {
       return;
     }
-    void this.loadPage();
+    void this.loadPage({ silent: true });
   },
 
-  async loadPage() {
-    this.setData({ loading: true, error: "", forbidden: false });
+  async loadPage(options: { silent?: boolean } = {}) {
+    const silent = Boolean(options.silent) && Boolean(this.data.order);
+    if (silent) {
+      this.setData({ error: "", forbidden: false });
+    } else {
+      this.setData({ loading: true, error: "", forbidden: false });
+    }
     try {
-      await ensureSession();
+      // 静默刷新跳过 /auth/me：token 失效时请求层会统一 401 跳登录，不必每次多打一次会话校验。
+      if (!silent) {
+        await ensureSession();
+      }
       const order = await request<OrderDetail>(
         `/orders/${encodeURIComponent(this.data.orderId)}`,
       );
-      this.applyOrder(order);
+      this.applyOrder(order, { preserveForms: silent });
       this.setData({ loading: false });
       if (this.data.mode === "sales") {
         await this.loadLedger();
@@ -79,12 +95,25 @@ Page({
         this.setData({ loading: false, forbidden: true });
         return;
       }
+      // 静默刷新失败时保留当前画面（展开态/滚动/草稿），不做整页报错。
+      if (silent) {
+        return;
+      }
       this.setData({ loading: false, error: errorMessage(error) });
     }
   },
 
-  applyOrder(order: OrderDetail) {
-    this.setData(buildOrderView(order, this.data.mode, this.data.variant, this.data.ledger));
+  applyOrder(order: OrderDetail, options: { preserveForms?: boolean } = {}) {
+    const patch = buildOrderView(order, this.data.mode, this.data.variant, this.data.ledger);
+    const dirty = formBaseline(this.data) !== this.data.formsBaseline;
+    if (options.preserveForms && dirty) {
+      // 有未保存输入：保留本地草稿（含错误提示），只用服务端值刷新只读部分。
+      for (const key of FORM_KEYS) {
+        patch[key] = this.data[key];
+      }
+    }
+    patch.formsBaseline = formBaseline({ ...this.data, ...patch });
+    this.setData(patch);
   },
 
   async loadLedger() {
