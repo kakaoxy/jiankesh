@@ -1,48 +1,129 @@
-<view class="page">
-  <view class="eyebrow">PROFILE</view>
-  <view class="page-title">我的</view>
-  <view class="page-subtitle">账号信息与常用服务</view>
-
-  <view class="profile-card card">
-    <view class="avatar">销</view>
-    <view class="profile-copy">
-      <view class="profile-name-row">
-        <text class="profile-name">演示账号</text>
-        <text class="profile-tag">内部账号</text>
+<app-nav title="我的" />
+<view class="page page-has-tabbar">
+  <block wx:if="{{workbench === 'ops'}}">
+    <!-- 跟单工作台「我的」：个人页（032 §5.11-7 最简补页） -->
+    <view class="profile-card">
+      <view class="profile-avatar">{{avatarChar}}</view>
+      <view class="profile-name">{{user.name}}</view>
+      <view class="profile-phone">{{user.phone_masked}}</view>
+      <view class="profile-dept">{{user.department.name}}</view>
+      <view wx:if="{{canSwitchSales}}" class="role-pill role-sales" bindtap="onSwitchSales">
+        <view class="role-dot"></view><text>报单人</text><text class="role-swap">⇄</text>
       </view>
-      <text class="profile-role">销售 / 报单人</text>
     </view>
-  </view>
+    <button class="btn btn-ghost profile-logout" bindtap="onLogout">退出登录</button>
+    <view class="profile-foot">仅限内部作业使用，客户资料请勿外传</view>
+  </block>
 
-  <view class="menu-card card">
-    <view
-      wx:for="{{menuItems}}"
-      wx:key="key"
-      class="menu-item {{index === menuItems.length - 1 ? 'menu-item-last' : ''}}"
-      hover-class="menu-item-hover"
-      data-label="{{item.label}}"
-      bindtap="onMenuTap"
-    >
-      <view class="menu-icon">{{item.icon}}</view>
-      <view class="menu-copy">
-        <text class="menu-label">{{item.label}}</text>
-        <text class="menu-desc">{{item.description}}</text>
+  <block wx:else>
+    <view class="ledger-head">
+      <view class="ledger-date">员工个人账本 · 仅本人可见</view>
+      <view class="ledger-name-row">
+        <text class="ledger-name">{{user.name}}</text>
+        <text class="ledger-cross">我的账本</text>
       </view>
-      <text wx:if="{{item.badge}}" class="menu-badge">{{item.badge}}</text>
-      <text class="menu-arrow">›</text>
     </view>
-  </view>
 
-  <view class="env-card card">
-    <view class="env-row">
-      <text class="env-label">环境</text>
-      <text class="env-value">开发环境</text>
+    <view class="switch">
+      <view class="switch-item switch-on">我的账本</view>
+      <view class="switch-item" bindtap="onSwitchLedger">商户账本</view>
     </view>
-    <view class="env-row env-row-last">
-      <text class="env-label">API 地址</text>
-      <text class="env-value env-url">{{apiBaseUrl}}</text>
-    </view>
-  </view>
 
-  <view class="version">间客权证 v0.1.0</view>
+    <view class="hero">
+      <view class="hero-head">
+        <text class="hero-title">返佣汇总</text>
+        <text class="hero-note">公司结算给员工</text>
+      </view>
+      <view class="hero-main">
+        <view>
+          <text class="hero-number">{{summary.totalText}}</text>
+          <text class="hero-unit">元 一共能拿</text>
+        </view>
+      </view>
+      <view class="hero-kpis">
+        <view class="hero-kpi">
+          <view class="hero-kpi-value">{{summary.settledText}}</view>
+          <view class="hero-kpi-label">已经到账</view>
+        </view>
+        <view class="hero-kpi">
+          <view class="hero-kpi-value">{{summary.pendingText}}</view>
+          <view class="hero-kpi-label">还没到账</view>
+        </view>
+        <view class="hero-kpi">
+          <view class="hero-kpi-value">{{summary.count}}</view>
+          <view class="hero-kpi-label">已定的单</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="mini-stats">
+      <view class="mini-stat"><text class="mini-value">{{summary.settledCount}}</text><text class="mini-label">已结算（单）</text></view>
+      <view class="mini-stat"><text class="mini-value">{{summary.pendingPaymentCount}}</text><text class="mini-label">待回款（单）</text></view>
+      <view class="mini-stat"><text class="mini-value">{{summary.pendingSettleCount}}</text><text class="mini-label">待结算（单）</text></view>
+      <view class="mini-stat"><text class="mini-value">{{summary.avg}}</text><text class="mini-label">平均每单（元）</text></view>
+    </view>
+
+    <view class="section-head">
+      <text class="section-title">我的单子</text>
+      <text class="section-note">仅本人订单</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="ledger-list">
+      <view class="skeleton ledger-skeleton"></view>
+      <view class="skeleton ledger-skeleton"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="empty">
+      <view class="empty-icon">!</view>
+      <text class="empty-title">{{error}}</text>
+      <button class="btn btn-primary retry-btn" bindtap="loadData">再试一次</button>
+    </view>
+
+    <block wx:elif="{{cards.length > 0}}">
+      <view class="ledger-list">
+        <view wx:for="{{cards}}" wx:key="id" class="card ledger-card" bindtap="onCardTap" data-id="{{item.id}}">
+          <view class="lc-top">
+            <text class="lc-no">{{item.orderNo}}</text>
+            <text class="pill pill-{{item.statusTone}}">{{item.status}}</text>
+          </view>
+          <view class="lc-name">{{item.name}}</view>
+          <view class="lc-store">{{item.storeLine}}</view>
+          <view class="lc-tags">
+            <text wx:for="{{item.tags}}" wx:key="text" class="tag {{item.tone}}">{{item.text}}</text>
+          </view>
+          <view class="lc-amounts">
+            <view class="lc-amount"><text class="lc-label">一共能拿</text><text class="lc-value">{{item.total}}<text class="lc-unit">元</text></text></view>
+            <view class="lc-amount"><text class="lc-label">已结算</text><text class="lc-value">{{item.settled}}<text class="lc-unit">元</text></text></view>
+            <view class="lc-amount"><text class="lc-label">待结算</text><text class="lc-value lc-value-red">{{item.pending}}<text class="lc-unit">元</text></text></view>
+          </view>
+          <view class="lc-foot">
+            <view class="flex-1">
+              <text class="lc-status">{{item.footLeft}}</text>
+            </view>
+            <button
+              wx:if="{{item.canSettle}}"
+              class="btn-small btn-small-brand"
+              catchtap="onSettleTap"
+              data-id="{{item.id}}"
+            >结算</button>
+            <text wx:else class="lc-view">看详情 ›</text>
+          </view>
+        </view>
+      </view>
+      <view class="ledger-foot">签单时定好，放款后算、完结后结。</view>
+    </block>
+
+    <empty-state wx:else title="还没有返佣单" desc="签单确认后会在这里显示" />
+  </block>
+
+  <app-sheet show="{{settleShow}}" title="确认这笔返佣到账了吗？" bindclose="onSettleClose">
+    <view class="settle-body">
+      <view class="settle-line">{{settleTarget.orderNo}} · {{settleTarget.total}} 元</view>
+      <view class="settle-note">确认后将标记为已结算，这只是你的个人确认，不影响财务订单。</view>
+    </view>
+    <view slot="footer" class="sheet-foot">
+      <button class="btn btn-ghost" bindtap="onSettleClose">取消</button>
+      <button class="btn btn-primary {{settling ? 'btn-disabled' : ''}}" disabled="{{settling}}" bindtap="onSettleConfirm">{{settling ? '提交中…' : '确认结算'}}</button>
+    </view>
+  </app-sheet>
 </view>

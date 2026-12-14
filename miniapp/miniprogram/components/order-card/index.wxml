@@ -1,0 +1,38 @@
+<view class="oc" bindtap="onTap">
+  <view class="oc-top">
+    <text class="oc-no">{{isOps && view.topLeft ? view.topLeft : view.orderNo}}</text>
+    <text class="{{view.pillClass}}">{{view.pillText}}</text>
+  </view>
+
+  <block wx:if="{{isOps}}">
+    <view class="oc-main">
+      <view class="flex-1">
+        <view class="oc-name">{{view.name}}</view>
+        <view class="oc-store">{{view.store}}</view>
+      </view>
+      <view class="oc-amount-right">
+        <text class="oc-amount-label">{{view.amountLabel}}</text>
+        <text class="oc-amount">{{view.amountValue}}<text wx:if="{{view.amountValue !== '—'}}" class="oc-amount-unit">万</text></text>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="oc-main">
+      <view class="flex-1">
+        <view class="oc-name">{{view.name}}</view>
+        <view class="oc-store">{{view.store}}</view>
+      </view>
+      <view class="oc-amount-right">
+        <text class="oc-amount-label">{{view.amountLabel}}</text>
+        <text class="oc-amount">{{view.amountValue}}<text wx:if="{{view.amountValue !== '—'}}" class="oc-amount-unit">万</text></text>
+      </view>
+    </view>
+    <view class="oc-sub">{{view.subLine}}</view>
+  </block>
+
+  <view class="oc-foot">
+    <text class="oc-foot-left">{{view.footerLeft}}</text>
+    <text class="oc-foot-action">{{view.footerAction}} ›</text>
+  </view>
+</view>

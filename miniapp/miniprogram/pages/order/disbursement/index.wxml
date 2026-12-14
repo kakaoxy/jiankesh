@@ -1,0 +1,160 @@
+<view class="page page-with-bar">
+  <view wx:if="{{loading}}" class="page-body">
+    <view class="skeleton sk-strip"></view>
+    <view class="skeleton sk-card-sm"></view>
+    <view class="skeleton sk-card"></view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="empty state-full">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{loadError}}</text>
+    <button class="btn btn-primary retry-btn" bindtap="loadOrder">再试一次</button>
+  </view>
+
+  <view wx:elif="{{blocked}}" class="empty state-full">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{blockMessage}}</text>
+  </view>
+
+  <block wx:else>
+    <view class="page-body">
+      <view class="strip">
+        <view class="ctx-top">
+          <text class="mono strip-no">{{order.order_no}}</text>
+          <text class="ctx-name">{{customerNameMasked}}</text>
+          <text class="pill pill-green strip-pill">你已确认</text>
+        </view>
+        <view class="ctx-line">{{ctxMeta}}</view>
+      </view>
+
+      <view wx:if="{{submitError}}" class="notice">{{submitError}}</view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">1</text>
+          <text class="card-title">批复的钱</text>
+          <text class="card-aside">就按这个放</text>
+        </view>
+        <view class="rows">
+          <view class="row"><text class="row-key">批的商贷</text><text class="row-value">{{approvalCommercialText}}</text></view>
+          <view class="row"><text class="row-key">批公积金</text><text class="row-value">{{approvalFundText}}</text></view>
+          <view class="row sum-row"><text class="row-key">审批总额</text><text class="sum-value">{{approvalTotalText}}</text></view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">2</text>
+          <text class="card-title">放款登记</text>
+          <text class="card-aside">默认带审批，可改</text>
+        </view>
+        <view class="rows">
+          <picker mode="date" value="{{form.date}}" start="{{approvalDateStart}}" end="{{today}}" bindchange="onDateChange">
+            <view class="row" id="f-disb-date">
+              <text class="row-key">放款日期<text class="required">*</text></text>
+              <view class="row-value">{{form.date}} <text class="row-sub">{{dateWeekday}}</text></view>
+              <view class="row-arrow"></view>
+            </view>
+          </picker>
+          <view class="amt-row" id="f-disb-commercial">
+            <view class="amt-main">
+              <text class="row-key">放款商贷<text class="required">*</text></text>
+              <text class="row-sub">审批 {{approvalCommercialText}}</text>
+            </view>
+            <view class="money-box amt-money {{order.loan_method === '公积金' ? 'money-box-disabled' : ''}}">
+              <input
+                class="money-input"
+                type="digit"
+                value="{{form.commercialWan}}"
+                disabled="{{order.loan_method === '公积金'}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="commercialWan"
+              />
+              <text class="money-unit">万</text>
+            </view>
+          </view>
+          <view class="amt-row" id="f-disb-fund">
+            <view class="amt-main">
+              <text class="row-key">放款公积金<text class="required">*</text></text>
+              <text class="row-sub">审批 {{approvalFundText}}</text>
+            </view>
+            <view class="money-box amt-money {{order.loan_method === '商贷' ? 'money-box-disabled' : ''}}">
+              <input
+                class="money-input"
+                type="digit"
+                value="{{form.fundWan}}"
+                disabled="{{order.loan_method === '商贷'}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="fundWan"
+              />
+              <text class="money-unit">万</text>
+            </view>
+          </view>
+          <view class="row sum-row">
+            <text class="row-key">放款总额</text>
+            <text class="sum-value">{{totalText}}</text>
+            <text class="sum-note">自动汇总</text>
+          </view>
+        </view>
+        <view wx:if="{{errors.disbursement_date}}" class="inline-error">{{errors.disbursement_date}}</view>
+        <view wx:if="{{errors.disbursement_commercial_amount}}" class="inline-error">{{errors.disbursement_commercial_amount}}</view>
+        <view wx:if="{{errors.disbursement_fund_amount}}" class="inline-error">{{errors.disbursement_fund_amount}}</view>
+        <view class="card-pad card-pad-top">
+          <checkbox-group bindchange="onCheckChange">
+            <label class="check-row" id="f-disb-check">
+              <checkbox value="checked" checked="{{form.checked}}" color="#cc0000" class="check-box" />
+              <text class="check-main">钱要对上才能交</text>
+              <text class="check-pill">必选</text>
+            </label>
+          </checkbox-group>
+          <text wx:if="{{diffText}}" class="diff-hint">{{diffText}}</text>
+          <text wx:if="{{errors.amount_consistent}}" class="field-error">{{errors.amount_consistent}}</text>
+          <view class="field" id="f-disb-note">
+            <text class="field-label">备注<text class="field-soft">选填，最多 200 字</text></text>
+            <textarea
+              class="textarea"
+              value="{{form.note}}"
+              maxlength="200"
+              placeholder="放款说明或异常情况"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="note"
+            />
+            <text wx:if="{{errors.disbursement_note}}" class="field-error">{{errors.disbursement_note}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="mat-row" bindtap="onTransferTap">
+        <view class="mat-icon">▤</view>
+        <view class="mat-text">
+          <text class="mat-title">过户文件</text>
+          <text class="mat-sub">还能后补</text>
+        </view>
+        <text class="mat-go">去维护 ›</text>
+      </view>
+
+      <view class="note-weak">
+        <text>金额有改动，先核对再交。</text>
+      </view>
+    </view>
+
+    <view class="bar">
+      <view class="bar-note">
+        <text class="bar-note-main">销售同步看</text>
+        <text class="bar-note-sub">金额要对上</text>
+      </view>
+      <button
+        class="btn btn-primary {{submitDisabled ? 'btn-disabled' : ''}}"
+        disabled="{{submitDisabled}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '提交中…' : '提交放款'}}
+      </button>
+    </view>
+  </block>
+</view>

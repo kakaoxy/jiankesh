@@ -1,0 +1,131 @@
+import type { components } from "../../../../types/api";
+import type { Order } from "../../../utils/order";
+
+/** 订单详情页类型：接口字段均消费 OpenAPI 生成类型（MP-01）。 */
+
+export type OrderReassignment = components["schemas"]["OrderReassignmentResponse"];
+
+/** 订单详情仍以 OrderResponse 为唯一数据源（follow_up_phone 已由生成类型下发）。 */
+export type OrderDetail = Order;
+
+/** 商户账本：D3 新契约，直接使用生成类型。 */
+export type MerchantLedger = components["schemas"]["MerchantLedgerResponse"];
+
+export interface PolicyValues {
+  points_rate: string;
+  stage_enabled: boolean;
+  stage_amount: string;
+  special_enabled: boolean;
+  special_amount: string;
+  adjust_direction: "increase" | "decrease" | "none";
+  adjust_amount: string;
+}
+
+export interface HouseForm {
+  contract_wan: string;
+  loan_count: "首套" | "二套" | "";
+  multi_child: "是" | "否";
+  supervision: "暂不确定" | "不监管" | "纯监管" | "带押过户" | "";
+  supervision_agency: "置业担保" | "同策" | "其他" | "";
+  supervision_agency_name: string;
+}
+
+export interface CustomerForm {
+  customer_name: string;
+  customer_phone: string;
+  customer_id_card: string;
+  marriage: "已婚" | "未婚" | "离异" | "";
+  work_type: "上班族" | "企业主" | "灵活就业" | "其他" | "";
+}
+
+export interface CalcRow {
+  key: string;
+  label: string;
+  note: string;
+  value: string;
+  total?: boolean;
+}
+
+export interface BasicRow {
+  key: string;
+  label: string;
+  value: string;
+  phone?: string;
+  rawPhone?: string;
+}
+
+export interface PaymentRow {
+  id: number;
+  text: string;
+}
+
+export interface PolicyTagView {
+  key: string;
+  text: string;
+  tone: "blue" | "purple" | "green" | "grey";
+  applied: boolean;
+}
+
+export interface UploadCell {
+  key: string;
+  label: string;
+  done: boolean;
+  typeLabel: string;
+  attachmentId: number;
+}
+
+export interface BarState {
+  show: boolean;
+  noteMain: string;
+  noteSub: string;
+  primaryText: string;
+  action: string;
+  /** 次按钮（取消/完结/申请改派等），可选。 */
+  secondaryText?: string;
+  secondaryAction?: string;
+}
+
+export interface ReassignmentView {
+  id: number;
+  branchName: string;
+  officerName: string;
+  reason: string;
+  requestedBy: string;
+  requestedAt: string;
+  canReview: boolean;
+}
+
+export interface OpLogRow {
+  id: number;
+  time: string;
+  title: string;
+  detail: string;
+}
+
+export interface AmountPart {
+  value: string;
+  unit: string;
+}
+
+export interface HeaderAmounts {
+  commercial: string | null;
+  fund: string | null;
+  total: string | null;
+  totalLabel: string;
+}
+
+export interface TimelineStepView {
+  label: string;
+  state: string;
+}
+
+export const DISPATCH_SLOTS: { key: string; label: string }[] = [
+  { key: "id_card", label: "身份证" },
+  { key: "property", label: "产证" },
+  { key: "property_survey", label: "产调" },
+  { key: "credit", label: "征信" },
+  { key: "social_security", label: "交金信息" },
+  { key: "other", label: "其他" },
+];
+
+export const DISPATCH_SLOT_TOTAL = DISPATCH_SLOTS.length;

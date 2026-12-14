@@ -1,0 +1,7 @@
+<view class="app-nav" style="padding-top: {{statusBarHeight}}px">
+  <view class="app-nav-row">
+    <image class="app-nav-logo" src="/assets/brand/logo.png" mode="aspectFit" />
+    <text class="app-nav-title">{{title}}</text>
+  </view>
+</view>
+<view class="app-nav-spacer" style="height: {{statusBarHeight + 50}}px"></view>

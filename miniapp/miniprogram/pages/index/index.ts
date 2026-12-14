@@ -1,63 +1,179 @@
 import type { components } from "../../../types/api";
+import {
+  canAccessOpsWorkbench,
+  canAccessSalesWorkbench,
+  ensureSession,
+  getCachedUser,
+  setWorkbench,
+  type LoginUser,
+} from "../../utils/auth";
+import { formatWan, greeting, todayISO, weekdayLabel } from "../../utils/format";
+import { salesPhaseFilters, type Order } from "../../utils/order";
+import { errorMessage } from "../../utils/request";
 import { request } from "../../utils/request";
 
-type HealthResponse = components["schemas"]["HealthResponse"];
+type OrderStats = components["schemas"]["OrderStatsResponse"] & {
+  sales_total?: number;
+  sales_month_count?: number;
+  sales_month_commercial?: string;
+  missing_materials?: number;
+};
 
-interface QuickAction {
+interface QuickEntry {
   key: string;
   icon: string;
   label: string;
-  description: string;
+  desc: string;
 }
 
-type BackendStatus = "检测中" | "已连接" | "未连接";
-
-const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
-
-const now = new Date();
+const QUICK_ENTRIES: QuickEntry[] = [
+  { key: "new", icon: "＋", label: "新建报单", desc: "预约签单" },
+  { key: "confirm", icon: "确", label: "订单确认", desc: "银行批了多少" },
+  { key: "transfer", icon: "材", label: "过户材料", desc: "已经放款的单" },
+  { key: "orders", icon: "单", label: "我的单子", desc: "看进度和资料" },
+];
 
 Page({
   data: {
-    todayLabel: `${now.getMonth() + 1}月${now.getDate()}日 · 周${WEEKDAYS[now.getDay()]}`,
-    backendStatus: "检测中" as BackendStatus,
-    quickActions: [
-      { key: "report", icon: "＋", label: "新增报单", description: "录入客户与房屋信息" },
-      { key: "orders", icon: "单", label: "我的订单", description: "查看进度与节点" },
-      { key: "contract", icon: "审", label: "合同确认", description: "处理待确认合同" },
-      { key: "notifications", icon: "信", label: "消息通知", description: "审批与进度提醒" },
-    ] satisfies QuickAction[],
+    loading: true,
+    error: "",
+    user: null as LoginUser | null,
+    greetingText: "",
+    dateLabel: "",
+    isDoubleRole: false,
+    activeStage: "all",
+    activeChip: "all",
+    stageFilters: salesPhaseFilters(),
+    pendingCount: 0,
+    missingCount: 0,
+    todoTotal: 0,
+    statsTotal: 0,
+    statsMonthCount: 0,
+    statsMonthCommercial: "—",
+    orders: [] as Order[],
+    listTotal: 0,
+    quickEntries: QUICK_ENTRIES,
   },
 
   onLoad() {
-    this.checkBackend();
+    const today = todayISO();
+    this.setData({
+      dateLabel: `${today.slice(0, 4)}年${today.slice(5, 7)}月${today.slice(8, 10)}日 · ${weekdayLabel(today)}`,
+    });
   },
 
-  async checkBackend() {
+  onShow() {
+    const tabBar = this.getTabBar && this.getTabBar();
+    if (tabBar && typeof (tabBar as unknown as { refresh?: () => void }).refresh === "function") {
+      (tabBar as unknown as { refresh: () => void }).refresh();
+    }
+    this.loadData();
+  },
+
+  onPullDownRefresh() {
+    this.loadData().finally(() => wx.stopPullDownRefresh());
+  },
+
+  async loadData() {
+    this.setData({ loading: true, error: "" });
     try {
-      const health = await request<HealthResponse>("/health");
-      this.setData({ backendStatus: health.status === "ok" ? "已连接" : "未连接" });
-    } catch {
-      this.setData({ backendStatus: "未连接" });
+      const user = getCachedUser() || (await ensureSession());
+      if (!canAccessSalesWorkbench(user)) {
+        wx.reLaunch({ url: "/pages/policy/index" });
+        return;
+      }
+      const filter = this.buildQuery();
+      const [stats, list] = await Promise.all([
+        request<OrderStats>("/orders/stats?scope=sales"),
+        request<components["schemas"]["OrderListResponse"]>(
+          `/orders?scope=sales&page=1&page_size=100${filter.phaseQuery}${filter.confirmQuery}`,
+        ),
+      ]);
+      let items = list.items;
+      if (this.data.activeChip === "materials") {
+        items = items.filter((item) => {
+          const maintained = item.transfer_maintenance ? item.transfer_maintenance.maintained_count : 0;
+          return item.stage === "disbursed" && maintained < 3;
+        });
+      }
+      const pending = stats.pending_confirm_only ?? stats.pending_confirm ?? 0;
+      const missing = stats.missing_materials ?? 0;
+      this.setData({
+        user,
+        greetingText: `${greeting()}，${user.name}`,
+        isDoubleRole: canAccessOpsWorkbench(user),
+        pendingCount: pending,
+        missingCount: missing,
+        todoTotal: pending + missing,
+        statsTotal: stats.sales_total ?? stats.total,
+        statsMonthCount: stats.sales_month_count ?? stats.signed_count_30d ?? 0,
+        statsMonthCommercial: formatWan(stats.sales_month_commercial ?? stats.signed_amount_30d ?? "0"),
+        orders: items.slice(0, 2),
+        listTotal: this.data.activeChip === "materials" ? items.length : list.total,
+        loading: false,
+      });
+    } catch (error) {
+      this.setData({ loading: false, error: errorMessage(error) });
     }
   },
 
-  onQuickAction(event: WechatMiniprogram.TouchEvent) {
-    const { action } = event.currentTarget.dataset as { action?: string };
-
-    if (action === "orders") {
-      wx.switchTab({ url: "/pages/orders/index" });
-      return;
-    }
-
-    if (action === "report") {
-      wx.showToast({ title: "报单功能开发中", icon: "none" });
-      return;
-    }
-
-    wx.showToast({ title: "功能开发中", icon: "none" });
+  buildQuery(): { phaseQuery: string; confirmQuery: string } {
+    const stage = this.data.stageFilters.find((item) => item.key === this.data.activeStage);
+    const phaseQuery = stage && stage.phase ? `&phase=${stage.phase}` : "";
+    const confirmQuery = this.data.activeChip === "confirm" ? "&needs_confirm=1" : "";
+    return { phaseQuery, confirmQuery };
   },
 
-  onViewOrders() {
-    wx.switchTab({ url: "/pages/orders/index" });
+  onStageTap(event: WechatMiniprogram.TouchEvent) {
+    const { key } = event.currentTarget.dataset as { key?: string };
+    if (!key || key === this.data.activeStage) {
+      return;
+    }
+    this.setData({ activeStage: key }, () => this.loadData());
+  },
+
+  onChipTap(event: WechatMiniprogram.TouchEvent) {
+    const { key } = event.currentTarget.dataset as { key?: string };
+    if (!key || key === this.data.activeChip) {
+      return;
+    }
+    this.setData({ activeChip: key }, () => this.loadData());
+  },
+
+  onQuickEntry(event: WechatMiniprogram.TouchEvent) {
+    const { key } = event.currentTarget.dataset as { key?: string };
+    if (key === "new") {
+      wx.navigateTo({ url: "/pages/order/new/index" });
+      return;
+    }
+    if (key === "confirm") {
+      wx.navigateTo({ url: "/pages/orders/index?needs_confirm=1&from=sales" });
+      return;
+    }
+    if (key === "transfer") {
+      wx.navigateTo({ url: "/pages/orders/index?phase=disbursed&materials=1&from=sales" });
+      return;
+    }
+    wx.navigateTo({ url: "/pages/orders/index?from=sales" });
+  },
+
+  onOrderTap(event: WechatMiniprogram.CustomEvent<{ id: number }>) {
+    const id = event.detail.id;
+    if (id) {
+      wx.navigateTo({ url: `/pages/order/detail/index?id=${id}&mode=sales` });
+    }
+  },
+
+  onGoOrders() {
+    wx.navigateTo({ url: "/pages/orders/index?from=sales" });
+  },
+
+  onGoTodo() {
+    wx.navigateTo({ url: "/pages/orders/index?needs_confirm=1&from=sales" });
+  },
+
+  onSwitchWorkbench() {
+    setWorkbench("ops");
+    wx.switchTab({ url: "/pages/ops/index/index" });
   },
 });

@@ -1,0 +1,68 @@
+<app-nav title="银行政策" />
+<view class="page page-has-tabbar">
+  <view class="policy-head">
+    <view class="policy-title">银行政策</view>
+    <view class="policy-sub">现行版本 · 你能拿的返佣：对公 / 对私 / 对公补贴</view>
+    <view class="policy-hint">签单时锁定；「—」就是没有这项。</view>
+  </view>
+
+  <view wx:if="{{pcOnly}}" class="notice notice-warn policy-notice">
+    财务账号：政策只读，业务处理请到 PC 端。
+  </view>
+
+  <view wx:if="{{loading}}" class="policy-list">
+    <view class="skeleton policy-skeleton"></view>
+    <view class="skeleton policy-skeleton"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{error}}</text>
+    <button class="btn btn-primary retry-btn" bindtap="onRetry">再试一次</button>
+  </view>
+
+  <block wx:elif="{{cards.length > 0}}">
+    <view class="policy-list">
+      <view wx:for="{{cards}}" wx:key="key" class="card policy-card">
+        <view class="policy-card-head">
+          <text class="policy-bank">{{item.bank_short_name}}<text wx:if="{{item.branch_label}}" class="policy-branch"> · {{item.branch_label}}</text></text>
+          <view class="version-pill">V{{item.version_no}} · 在用<text wx:if="{{item.rate_tier_count > 0}}"> · {{item.rate_tier_count}} 档</text></view>
+          <text class="policy-from">{{item.effective_from}} 起</text>
+        </view>
+
+        <view class="rate-box">
+          <view class="rate-col">
+            <text class="rate-label">对公</text>
+            <text class="rate-value {{item.pub_rate === null ? 'rate-empty' : ''}}">{{item.ratePub}}<text wx:if="{{item.pub_rate !== null}}" class="rate-unit">‰</text></text>
+          </view>
+          <view class="rate-col">
+            <text class="rate-label">对私</text>
+            <text class="rate-value {{item.pri_rate === null ? 'rate-empty' : ''}}">{{item.ratePri}}<text wx:if="{{item.pri_rate !== null}}" class="rate-unit">‰</text></text>
+          </view>
+          <view class="rate-col">
+            <text class="rate-label">对公补贴</text>
+            <text class="rate-value {{item.sub_rate === null ? 'rate-empty' : ''}}">{{item.rateSub}}<text wx:if="{{item.sub_rate !== null}}" class="rate-unit">‰</text></text>
+          </view>
+        </view>
+
+        <view class="policy-line">
+          <text class="policy-key">阶段政策</text>
+          <view class="policy-val">
+            <text class="{{item.stageText === '未提供' ? 'weak' : ''}}">{{item.stageText}}</text>
+            <text class="policy-note">{{item.stageNote}}</text>
+          </view>
+        </view>
+        <view class="policy-line">
+          <text class="policy-key">特别政策</text>
+          <view class="policy-val">
+            <text class="{{item.specialText === '未提供' ? 'weak' : ''}}">{{item.specialText}}</text>
+            <text class="policy-note">{{item.specialNote}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="policy-foot">这里只看你能拿的；公司结算不显示。</view>
+  </block>
+
+  <empty-state wx:else title="还没发布政策" desc="等跟单发布银行政策后再来看" />
+</view>

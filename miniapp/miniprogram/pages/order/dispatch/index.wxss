@@ -1,0 +1,283 @@
+.dispatch-skeleton {
+  height: 220rpx;
+}
+
+.dispatch-skeleton.short {
+  height: 140rpx;
+}
+
+.ctx {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  padding: 19rpx 25rpx 21rpx;
+}
+
+.ctx-top {
+  display: flex;
+  align-items: center;
+  gap: 13rpx;
+}
+
+.ctx-name {
+  color: #423d38;
+  font-size: 27rpx;
+  font-weight: 650;
+}
+
+.ctx-no {
+  margin-left: auto;
+  padding: 5rpx 13rpx;
+  border: 1rpx solid #e3e0dd;
+  border-radius: 999rpx;
+  color: #797067;
+  font-size: 17rpx;
+  line-height: 1.2;
+}
+
+.ctx-line {
+  color: #797067;
+  font-size: 20rpx;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.ctx-link {
+  display: flex;
+  align-items: center;
+  gap: 11rpx;
+  width: 100%;
+  height: 58rpx;
+  margin-top: 7rpx;
+  padding: 0 17rpx;
+  border: 1rpx solid #efeae4;
+  border-radius: 15rpx;
+  background: #fbf9f7;
+  color: #5f5851;
+  font-size: 19rpx;
+  text-align: left;
+}
+
+.ctx-link-hover {
+  background: #f3f1ee;
+}
+
+.ctx-link-strong {
+  color: #423d38;
+  font-weight: 600;
+}
+
+.ctx-link-arrow {
+  margin-left: auto;
+  color: #a49b93;
+  font-size: 26rpx;
+  line-height: 1;
+  transition: transform 150ms ease;
+}
+
+.ctx-link-arrow-up {
+  transform: rotate(90deg);
+}
+
+.material-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13rpx;
+  padding-top: 9rpx;
+}
+
+.dispatch-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+  padding: 5rpx 25rpx 25rpx;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.field-label {
+  color: #5f5851;
+  font-size: 20rpx;
+  font-weight: 550;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9rpx;
+}
+
+.chip {
+  min-height: 56rpx;
+  padding: 8rpx 17rpx;
+  font-size: 20rpx;
+}
+
+.seg-item {
+  font-size: 21rpx;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15rpx;
+}
+
+.money-box {
+  height: 70rpx;
+  padding: 0 17rpx;
+}
+
+.money-input {
+  text-align: left;
+}
+
+.money-box-disabled {
+  background: #f3f1ee;
+}
+
+.money-box-disabled .money-input {
+  color: #b3aba1;
+}
+
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15rpx;
+  padding: 13rpx 19rpx;
+  border: 1rpx solid #efeae4;
+  border-radius: 17rpx;
+  background: #fbf9f7;
+}
+
+.total-label {
+  color: #797067;
+  font-size: 18rpx;
+}
+
+.total-value {
+  color: #990000;
+  font-size: 25rpx;
+  font-weight: 650;
+}
+
+.hint {
+  color: #797067;
+  font-size: 17rpx;
+  line-height: 1.4;
+}
+
+.row-tap {
+  position: relative;
+}
+
+.row-placeholder {
+  color: #a49b93;
+  font-weight: 400;
+}
+
+.row-sub {
+  color: #797067;
+  font-size: 18rpx;
+  font-weight: 400;
+}
+
+.dispatch-key {
+  width: 154rpx;
+  flex: 0 0 auto;
+}
+
+.row-error {
+  padding: 0 25rpx 12rpx;
+}
+
+.row-picker {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 62%;
+}
+
+.row-picker .row-value {
+  text-align: right;
+}
+
+.dispatch-address {
+  text-align: right;
+  font-size: 23rpx;
+}
+
+.note {
+  display: flex;
+  gap: 13rpx;
+  padding: 15rpx 19rpx;
+  border: 1rpx solid #efeae4;
+  border-radius: 19rpx;
+  background: #fbf9f7;
+  color: #5f5851;
+  font-size: 18rpx;
+  line-height: 1.5;
+}
+
+.note-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24rpx;
+  height: 24rpx;
+  margin-top: 2rpx;
+  border: 1rpx solid #990000;
+  border-radius: 50%;
+  color: #990000;
+  font-size: 16rpx;
+  font-weight: 650;
+}
+
+.bar .bar-ghost {
+  flex: 0 0 auto;
+  height: 92rpx;
+  padding: 0 27rpx;
+  font-size: 24rpx;
+}
+
+.retry-btn {
+  width: 260rpx;
+  height: 72rpx;
+  margin-top: 23rpx;
+  font-size: 23rpx;
+}
+
+.back-btn {
+  width: 260rpx;
+  height: 72rpx;
+  margin-top: 15rpx;
+  font-size: 23rpx;
+}
+
+.cancel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+  padding-top: 9rpx;
+}
+
+.cancel-desc {
+  color: #5f5851;
+  font-size: 21rpx;
+  line-height: 1.55;
+}
+
+.cancel-textarea {
+  min-height: 160rpx;
+}
+
+.sheet-foot .btn-ghost {
+  flex: 0 0 auto;
+  padding: 0 27rpx;
+  font-size: 25rpx;
+}

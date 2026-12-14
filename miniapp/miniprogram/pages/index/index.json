@@ -1,3 +1,10 @@
 {
-  "navigationBarTitleText": "首页"
+  "navigationBarTitleText": "首页",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "order-card": "/components/order-card/index",
+    "empty-state": "/components/empty-state/index",
+    "app-nav": "/components/app-nav/index"
+  },
+  "navigationStyle": "custom"
 }

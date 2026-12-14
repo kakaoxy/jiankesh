@@ -1,0 +1,16 @@
+<view wx:if="{{show}}" class="sheet-mask" catchtap="onClose" catchtouchmove="noop">
+  <view class="sheet" style="max-height: {{maxHeight}}" catchtap="noop">
+    <view class="sheet-bar"></view>
+    <view class="sheet-head">
+      <view class="flex-1">
+        <text class="sheet-title">{{title}}</text>
+        <text wx:if="{{subtitle}}" class="sheet-sub">{{subtitle}}</text>
+      </view>
+      <view wx:if="{{closeable}}" class="sheet-close" catchtap="onClose">✕</view>
+    </view>
+    <view class="sheet-body">
+      <slot></slot>
+    </view>
+    <slot name="footer"></slot>
+  </view>
+</view>

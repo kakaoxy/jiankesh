@@ -1,0 +1,325 @@
+<view class="page page-with-bar">
+  <block wx:if="{{loading}}">
+    <view class="page-body">
+      <view class="skeleton dispatch-skeleton"></view>
+      <view class="skeleton dispatch-skeleton"></view>
+      <view class="skeleton dispatch-skeleton short"></view>
+    </view>
+  </block>
+
+  <block wx:elif="{{error}}">
+    <view class="page-body">
+      <view class="empty">
+        <view class="empty-icon">!</view>
+        <text class="empty-title">{{error}}</text>
+        <button class="btn btn-primary retry-btn" bindtap="onRetry">再试一次</button>
+        <button class="btn btn-ghost back-btn" bindtap="onBack">返回</button>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="page-body">
+      <view class="card">
+        <view class="ctx">
+          <view class="ctx-top">
+            <text class="ctx-name">{{orderName}}</text>
+            <text class="pill pill-amber">待派单</text>
+            <text class="ctx-no">{{orderNo}}</text>
+          </view>
+          <view wx:if="{{contextLoanLine}}" class="ctx-line">{{contextLoanLine}}</view>
+          <view wx:if="{{contextAppointmentLine}}" class="ctx-line">{{contextAppointmentLine}}</view>
+          <view wx:if="{{contextStoreLine}}" class="ctx-line">{{contextStoreLine}}</view>
+          <view class="ctx-link" hover-class="ctx-link-hover" bindtap="onToggleMaterials">
+            <text>报单资料 <text class="ctx-link-strong">已传 {{materialCount}}/6</text> · {{materialsOpen ? '收起' : '查看与补充'}}</text>
+            <text class="ctx-link-arrow {{materialsOpen ? 'ctx-link-arrow-up' : ''}}">›</text>
+          </view>
+          <view wx:if="{{materialsOpen}}" class="material-grid">
+            <view
+              wx:for="{{materialCells}}"
+              wx:key="category"
+              class="up-cell {{item.uploaded ? 'up-cell-done' : ''}}"
+              bindtap="onMaterialTap"
+              data-category="{{item.category}}"
+            >
+              <view wx:if="{{item.uploaded}}" class="up-check">✓</view>
+              <view wx:else class="up-plus">{{uploadingCategory === item.category ? '…' : '+'}}</view>
+              <text class="up-name">{{item.label}}</text>
+              <text class="up-status">{{uploadingCategory === item.category ? '上传中…' : item.uploaded ? item.fileType : '点这传'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">1</text>
+          <text class="card-title">签单机构</text>
+          <text class="card-aside">就认这家银行</text>
+        </view>
+        <view class="rows">
+          <view class="row row-tap" id="field-bank_branch_id" bindtap="onOpenBankPicker">
+            <text class="row-key dispatch-key">办理银行<text class="required">*</text></text>
+            <text class="row-value {{bankName ? '' : 'row-placeholder'}}">{{bankName || '请选择机构'}}</text>
+            <text class="row-arrow"></text>
+          </view>
+          <text wx:if="{{errors.bank_branch_id}}" class="field-error row-error">{{errors.bank_branch_id}}</text>
+
+          <view class="row row-tap" id="field-officer_id" bindtap="onOpenOfficerPicker">
+            <text class="row-key dispatch-key">信贷员<text class="required">*</text></text>
+            <view class="row-value">
+              <text>{{officerName || '选机构后选信贷员'}}</text>
+              <text wx:if="{{officerPhone}}" class="row-sub"> {{officerPhone}}</text>
+            </view>
+            <text class="row-arrow"></text>
+          </view>
+          <text wx:if="{{errors.officer_id}}" class="field-error row-error">{{errors.officer_id}}</text>
+        </view>
+        <view class="card-pad dispatch-pad">
+          <view class="field">
+            <text class="field-label">过户方式</text>
+            <view class="chips">
+              <view
+                wx:for="{{supervisionOptions}}"
+                wx:key="*this"
+                class="chip {{supervision === item ? 'chip-on' : ''}}"
+                bindtap="onSupervisionTap"
+                data-value="{{item}}"
+              >
+                {{item}}
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{needsAgency}}" class="field" id="field-supervision_agency">
+            <text class="field-label">过户公司<text class="required">*</text></text>
+            <view class="chips">
+              <view
+                wx:for="{{agencyOptions}}"
+                wx:key="*this"
+                class="chip {{supervisionAgency === item ? 'chip-on' : ''}}"
+                bindtap="onAgencyTap"
+                data-value="{{item}}"
+              >
+                {{item}}
+              </view>
+            </view>
+            <text wx:if="{{errors.supervision_agency}}" class="field-error">{{errors.supervision_agency}}</text>
+          </view>
+          <view wx:if="{{needsAgency && supervisionAgency === '其他'}}" class="field" id="field-supervision_agency_name">
+            <input
+              class="input"
+              value="{{supervisionAgencyName}}"
+              maxlength="50"
+              placeholder="过户公司名称"
+              placeholder-class="input-placeholder"
+              bindinput="onAgencyNameInput"
+            />
+            <text wx:if="{{errors.supervision_agency_name}}" class="field-error">{{errors.supervision_agency_name}}</text>
+          </view>
+          <text wx:if="{{needsAgency}}" class="hint">带押过户要选这家。</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">2</text>
+          <text class="card-title">贷款金额</text>
+          <text class="card-aside">能改拆分</text>
+        </view>
+        <view class="card-pad dispatch-pad">
+          <view class="field" id="field-loan_method">
+            <text class="field-label">贷款方式</text>
+            <view class="seg">
+              <view
+                wx:for="{{loanMethods}}"
+                wx:key="*this"
+                class="seg-item {{loanMethod === item ? 'seg-item-on' : ''}}"
+                bindtap="onLoanMethodTap"
+                data-value="{{item}}"
+              >
+                {{item}}
+              </view>
+            </view>
+            <text wx:if="{{errors.loan_method}}" class="field-error">{{errors.loan_method}}</text>
+          </view>
+          <view class="two-col">
+            <view class="field" id="field-commercial_loan_amount">
+              <text class="field-label">商贷金额</text>
+              <view class="money-box {{loanMethod === '公积金' ? 'money-box-disabled' : ''}}">
+                <input
+                  class="money-input"
+                  type="digit"
+                  value="{{loanMethod === '公积金' ? '' : commercialInput}}"
+                  disabled="{{loanMethod === '公积金'}}"
+                  placeholder="{{loanMethod === '公积金' ? '0' : '不填沿用'}}"
+                  placeholder-class="input-placeholder"
+                  bindinput="onMoneyInput"
+                  data-field="commercialInput"
+                />
+                <text class="money-unit">万</text>
+              </view>
+              <text wx:if="{{errors.commercial_loan_amount}}" class="field-error">{{errors.commercial_loan_amount}}</text>
+            </view>
+            <view class="field" id="field-fund_loan_amount">
+              <text class="field-label">公积金</text>
+              <view class="money-box {{loanMethod === '商贷' ? 'money-box-disabled' : ''}}">
+                <input
+                  class="money-input"
+                  type="digit"
+                  value="{{loanMethod === '商贷' ? '' : fundInput}}"
+                  disabled="{{loanMethod === '商贷'}}"
+                  placeholder="{{loanMethod === '商贷' ? '0' : '不填沿用'}}"
+                  placeholder-class="input-placeholder"
+                  bindinput="onMoneyInput"
+                  data-field="fundInput"
+                />
+                <text class="money-unit">万</text>
+              </view>
+              <text wx:if="{{errors.fund_loan_amount}}" class="field-error">{{errors.fund_loan_amount}}</text>
+            </view>
+          </view>
+          <view class="total-row" id="field-loan_amount">
+            <text class="total-label">一共多少</text>
+            <text class="total-value">{{totalText}}<text wx:if="{{totalText !== '—'}}"> 万</text></text>
+          </view>
+          <text wx:if="{{errors.loan_amount}}" class="field-error">{{errors.loan_amount}}</text>
+          <text class="hint">不填就用报单的数。</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">3</text>
+          <text class="card-title">交给谁</text>
+          <text class="card-aside">默认你自己</text>
+        </view>
+        <view class="rows">
+          <view class="row row-tap" id="field-follow_up_id" bindtap="onOpenFollowPicker">
+            <text class="row-key dispatch-key">跟单人<text class="required">*</text></text>
+            <view class="row-value">
+              <text>{{followUpName || '请选择'}}</text>
+              <text wx:if="{{followUpIsSelf}}" class="tag">本人</text>
+            </view>
+            <text class="row-arrow"></text>
+          </view>
+          <text wx:if="{{errors.follow_up_id}}" class="field-error row-error">{{errors.follow_up_id}}</text>
+
+          <view class="row row-tap" id="field-receiver_id" bindtap="onOpenReceiverPicker">
+            <text class="row-key dispatch-key">接待人</text>
+            <text class="row-value {{receiverName ? '' : 'row-placeholder'}}">{{receiverName || '选填'}}</text>
+            <text class="row-arrow"></text>
+          </view>
+
+          <view class="row" id="field-appointment_date">
+            <text class="row-key dispatch-key">预约签单日期<text class="required">*</text></text>
+            <picker class="row-picker" mode="date" value="{{appointmentDate}}" bindchange="onAppointmentDateChange">
+              <view class="row-value {{appointmentDate ? '' : 'row-placeholder'}}">{{appointmentDate || '请选择'}}</view>
+            </picker>
+            <text class="row-arrow"></text>
+          </view>
+          <text wx:if="{{errors.appointment_date}}" class="field-error row-error">{{errors.appointment_date}}</text>
+
+          <view class="row" id="field-appointment_time">
+            <text class="row-key dispatch-key">预约签单时间<text class="required">*</text></text>
+            <picker class="row-picker" mode="time" value="{{appointmentTime}}" bindchange="onAppointmentTimeChange">
+              <view class="row-value {{appointmentTime ? '' : 'row-placeholder'}}">{{appointmentTime || '请选择'}}</view>
+            </picker>
+            <text class="row-arrow"></text>
+          </view>
+          <text wx:if="{{errors.appointment_time}}" class="field-error row-error">{{errors.appointment_time}}</text>
+
+          <view class="row" id="field-appointment_address">
+            <text class="row-key dispatch-key">签单地址<text class="required">*</text></text>
+            <input
+              class="row-input dispatch-address"
+              value="{{appointmentAddress}}"
+              maxlength="200"
+              placeholder="至少 2 个字"
+              placeholder-class="input-placeholder"
+              bindinput="onAddressInput"
+            />
+          </view>
+          <text wx:if="{{errors.appointment_address}}" class="field-error row-error">{{errors.appointment_address}}</text>
+
+          <view class="row row-tap" id="field-sales_id" bindtap="onOpenSalesPicker">
+            <text class="row-key dispatch-key">业务员</text>
+            <view class="row-value {{salesName ? '' : 'row-placeholder'}}">
+              <text>{{salesName || '请选择'}}</text>
+              <text wx:if="{{salesIsSelf}}" class="tag">本人</text>
+            </view>
+            <text class="row-arrow"></text>
+          </view>
+          <text wx:if="{{errors.sales_id}}" class="field-error row-error">{{errors.sales_id}}</text>
+
+          <view class="row">
+            <text class="row-key dispatch-key">监管情况</text>
+            <text class="row-value">{{supervisionDisplay}}</text>
+          </view>
+          <view wx:if="{{needsAgency}}" class="row">
+            <text class="row-key dispatch-key">监管机构</text>
+            <text class="row-value">{{supervisionAgencyName || supervisionAgency || '—'}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="note">
+        <text class="note-icon">!</text>
+        <text>先定银行和人，返佣签单时再算。</text>
+      </view>
+    </view>
+
+    <view class="bar">
+      <button class="btn btn-ghost bar-ghost" bindtap="onOpenCancel">反馈取消</button>
+      <button
+        class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}"
+        disabled="{{submitting}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '提交中…' : '提交派单'}}
+      </button>
+    </view>
+  </block>
+
+  <picker-sheet
+    show="{{picker.show}}"
+    title="{{picker.title}}"
+    options="{{picker.options}}"
+    selected-id="{{picker.selectedId}}"
+    search-placeholder="搜索"
+    bind:select="onPickerSelect"
+    bind:close="onPickerClose"
+  />
+
+  <app-sheet
+    show="{{cancelSheet}}"
+    title="反馈取消这单？"
+    subtitle="{{cancelSubtitle}}"
+    bindclose="onCloseCancel"
+  >
+    <view class="cancel-body">
+      <text class="cancel-desc">取消后这单不再进入待办，销售会看到取消原因。</text>
+      <view class="field">
+        <text class="field-label">取消原因<text class="required">*</text></text>
+        <textarea
+          class="textarea cancel-textarea"
+          maxlength="200"
+          value="{{cancelReason}}"
+          placeholder="写两句原因（2–200 字）"
+          placeholder-class="input-placeholder"
+          bindinput="onCancelReasonInput"
+        />
+        <text wx:if="{{cancelError}}" class="field-error">{{cancelError}}</text>
+      </view>
+    </view>
+    <view slot="footer" class="sheet-foot">
+      <button class="btn btn-ghost" bindtap="onCloseCancel">取消</button>
+      <button
+        class="btn btn-primary {{cancelSubmitting ? 'btn-disabled' : ''}}"
+        disabled="{{cancelSubmitting}}"
+        bindtap="onSubmitCancel"
+      >
+        {{cancelSubmitting ? '提交中…' : '确认取消'}}
+      </button>
+    </view>
+  </app-sheet>
+</view>

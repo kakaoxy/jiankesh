@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "新建报单",
+  "usingComponents": {
+    "app-sheet": "/components/app-sheet/index",
+    "picker-sheet": "/components/picker-sheet/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

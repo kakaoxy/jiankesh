@@ -1,4 +1,9 @@
 {
-  "navigationBarTitleText": "我的订单",
-  "enablePullDownRefresh": false
+  "navigationBarTitleText": "订单",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "order-card": "/components/order-card/index",
+    "empty-state": "/components/empty-state/index",
+    "app-tabbar": "/components/app-tabbar/index"
+  }
 }

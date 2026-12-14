@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "确认结果",
+  "usingComponents": {
+    "app-sheet": "/components/app-sheet/index",
+    "picker-sheet": "/components/picker-sheet/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

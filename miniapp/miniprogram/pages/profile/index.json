@@ -1,3 +1,10 @@
 {
-  "navigationBarTitleText": "我的"
+  "navigationBarTitleText": "我的",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "app-sheet": "/components/app-sheet/index",
+    "empty-state": "/components/empty-state/index",
+    "app-nav": "/components/app-nav/index"
+  },
+  "navigationStyle": "custom"
 }

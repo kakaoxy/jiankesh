@@ -1,0 +1,273 @@
+.ops-page {
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.ops-greet {
+  display: flex;
+  align-items: flex-start;
+  gap: 15rpx;
+  padding: 12rpx 2rpx 15rpx;
+}
+
+.ops-date {
+  color: #797067;
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+}
+
+.ops-hello {
+  margin-top: 5rpx;
+  color: #423d38;
+  font-size: 38rpx;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7rpx;
+  height: 46rpx;
+  margin-top: 8rpx;
+  padding: 0 15rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 650;
+  flex: none;
+}
+
+.role-ops {
+  border: 1rpx solid #d1d5dc;
+  background: #f3f4f6;
+  color: #364153;
+}
+
+.role-dot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.role-swap {
+  font-size: 18rpx;
+  opacity: 0.75;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13rpx;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  padding: 15rpx 17rpx 17rpx;
+  border: 1rpx solid #e3e0dd;
+  border-radius: 23rpx;
+  background: #ffffff;
+  text-align: left;
+}
+
+.stat-hover {
+  background: #fbf9f7;
+}
+
+.stat-card-hot {
+  border-color: #f5b5b5;
+  background: #fffafa;
+}
+
+.stat-card-hot .stat-value {
+  color: #990000;
+}
+
+.stat-value {
+  color: #423d38;
+  font-size: 38rpx;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.stat-label {
+  color: #797067;
+  font-size: 17rpx;
+  white-space: nowrap;
+}
+
+.task-skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 19rpx;
+}
+
+.task-skeleton {
+  height: 250rpx;
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9rpx;
+  padding: 19rpx 25rpx 21rpx;
+  border: 1rpx solid #e3e0dd;
+  border-radius: 25rpx;
+  background: #ffffff;
+  box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
+}
+
+.task-hover {
+  background: #fdfcfb;
+}
+
+.task-top {
+  display: flex;
+  align-items: center;
+  gap: 13rpx;
+}
+
+.task-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 7rpx;
+  color: #5f5851;
+  font-size: 19rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-clock {
+  color: #797067;
+  font-size: 20rpx;
+}
+
+.task-top .pill {
+  margin-left: auto;
+}
+
+.task-body {
+  display: flex;
+  align-items: center;
+  gap: 19rpx;
+}
+
+.task-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.task-name {
+  color: #423d38;
+  font-size: 24rpx;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-meta {
+  color: #797067;
+  font-size: 19rpx;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-amount {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.task-amount-label {
+  color: #797067;
+  font-size: 17rpx;
+  line-height: 1.2;
+}
+
+.task-amount-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.task-amount-value {
+  color: #990000;
+  font-size: 36rpx;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.2rpx;
+  white-space: nowrap;
+}
+
+.task-amount-unit {
+  margin-left: 3rpx;
+  color: #990000;
+  font-size: 18rpx;
+  font-weight: 600;
+}
+
+.task-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15rpx;
+  padding-top: 9rpx;
+  border-top: 1rpx solid #f2eee9;
+  color: #797067;
+  font-size: 18rpx;
+}
+
+.task-foot-left {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-foot-action {
+  flex: none;
+  color: #990000;
+  font-weight: 650;
+}
+
+.ops-note {
+  display: flex;
+  gap: 13rpx;
+  padding: 15rpx 19rpx;
+  border: 1rpx solid #efeae4;
+  border-radius: 19rpx;
+  background: #fbf9f7;
+  color: #5f5851;
+  font-size: 18rpx;
+  line-height: 1.5;
+}
+
+.ops-note-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24rpx;
+  height: 24rpx;
+  margin-top: 2rpx;
+  border: 1rpx solid #990000;
+  border-radius: 50%;
+  color: #990000;
+  font-size: 16rpx;
+  font-weight: 650;
+}
+
+.retry-btn {
+  width: 260rpx;
+  height: 72rpx;
+  margin-top: 23rpx;
+  font-size: 23rpx;
+}

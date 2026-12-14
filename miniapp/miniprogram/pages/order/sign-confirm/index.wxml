@@ -1,0 +1,495 @@
+<view class="page page-with-bar">
+  <view wx:if="{{loading}}" class="page-body">
+    <view class="skeleton sk-ctx"></view>
+    <view class="skeleton sk-card"></view>
+    <view class="skeleton sk-card"></view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="empty state-full">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{loadError}}</text>
+    <button class="btn btn-primary retry-btn" bindtap="loadOrder">再试一次</button>
+  </view>
+
+  <view wx:elif="{{blocked}}" class="empty state-full">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{blockMessage}}</text>
+  </view>
+
+  <block wx:else>
+    <view class="page-body">
+      <view class="ctx">
+        <view class="ctx-top">
+          <text class="ctx-name">{{customerNameMasked}}</text>
+          <text class="pill pill-orange">待签单</text>
+          <button class="ctx-no" id="f-sign-order-no" bindtap="openOrderNoSheet">
+            <text class="mono">{{form.orderNo || suggestedOrderNo || '编号待生成'}}</text>
+            <text class="ctx-no-edit">✎</text>
+          </button>
+        </view>
+        <view class="ctx-line">{{ctxLine}}</view>
+      </view>
+      <view wx:if="{{errors.order_no}}" class="inline-error ctx-error">{{errors.order_no}}</view>
+
+      <view wx:if="{{submitError}}" class="notice">{{submitError}}</view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">1</text>
+          <text class="card-title">签单信息</text>
+          <text class="card-aside">能改报单内容</text>
+        </view>
+        <view class="rows">
+          <picker mode="date" value="{{form.signDate}}" end="{{today}}" bindchange="onDateChange">
+            <view class="row" id="f-sign-date">
+              <text class="row-key">签单日期<text class="required">*</text></text>
+              <view class="row-value">{{form.signDate}} <text class="row-sub">{{signWeekday}}</text></view>
+              <view class="row-arrow"></view>
+            </view>
+          </picker>
+          <view class="row" id="f-sign-address">
+            <text class="row-key">签单地址<text class="required">*</text></text>
+            <input
+              class="row-input"
+              value="{{form.signAddress}}"
+              maxlength="200"
+              placeholder="签单地点"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="signAddress"
+            />
+          </view>
+          <view class="row" id="f-sign-store" bindtap="openStorePicker">
+            <text class="row-key">签单门店<text class="required">*</text></text>
+            <view class="row-value">{{form.storeName || '请选择'}}</view>
+            <view class="row-arrow"></view>
+          </view>
+          <view class="row" id="f-sign-agent" bindtap="openAgentPicker">
+            <text class="row-key">经纪人</text>
+            <view class="row-value">{{form.agentName || '选填'}} <text wx:if="{{form.agentName}}" class="row-sub">选填</text></view>
+            <view class="row-arrow"></view>
+          </view>
+        </view>
+        <view wx:if="{{errors.sign_date}}" class="inline-error">{{errors.sign_date}}</view>
+        <view wx:if="{{errors.sign_address}}" class="inline-error">{{errors.sign_address}}</view>
+        <view wx:if="{{errors.store_id}}" class="inline-error">{{errors.store_id}}</view>
+        <view wx:if="{{errors.agent_id}}" class="inline-error">{{errors.agent_id}}</view>
+        <view class="card-pad card-pad-top">
+          <view class="field" id="f-sign-property">
+            <text class="field-label">物业地址<text class="required">*</text><text class="field-soft">房子的地址，和签单地方不一样</text></text>
+            <input
+              class="input"
+              value="{{form.propertyAddress}}"
+              maxlength="200"
+              placeholder="请输入物业地址"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="propertyAddress"
+            />
+            <text class="field-hint">签单时必填，至少 2 个字。</text>
+            <text wx:if="{{errors.property_address}}" class="field-error">{{errors.property_address}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">2</text>
+          <text class="card-title">银行和过户</text>
+          <text class="card-aside">换银行重算</text>
+        </view>
+        <view class="rows">
+          <view class="row" id="f-sign-bank" bindtap="openBranchPicker">
+            <text class="row-key">办理银行<text class="required">*</text></text>
+            <view class="row-value">{{form.bankName || '请选择'}}</view>
+            <view class="row-arrow"></view>
+          </view>
+          <view class="row" id="f-sign-officer" bindtap="openOfficerPicker">
+            <text class="row-key">信贷员<text class="required">*</text></text>
+            <view class="row-value">{{form.officerName || '请选择'}} <text wx:if="{{form.officerPhone}}" class="row-sub">{{form.officerPhone}}</text></view>
+            <view class="row-arrow"></view>
+          </view>
+        </view>
+        <view wx:if="{{errors.bank_branch_id}}" class="inline-error">{{errors.bank_branch_id}}</view>
+        <view wx:if="{{errors.officer_id}}" class="inline-error">{{errors.officer_id}}</view>
+        <view class="card-pad card-pad-top">
+          <view class="pick-row" id="f-sign-supervision">
+            <text class="pick-key">过户方式<text class="required">*</text></text>
+            <view class="chips chips-end">
+              <view
+                wx:for="{{supervisionOptions}}"
+                wx:key="*this"
+                class="chip {{form.supervision === item ? 'chip-on' : ''}}"
+                bindtap="onSupervisionTap"
+                data-value="{{item}}"
+              >{{item}}</view>
+            </view>
+          </view>
+          <view wx:if="{{form.supervision === '纯监管' || form.supervision === '带押过户'}}" class="pick-row" id="f-sign-agency">
+            <text class="pick-key">过户公司<text class="required">*</text></text>
+            <view class="chips chips-end">
+              <view
+                wx:for="{{agencyOptions}}"
+                wx:key="*this"
+                class="chip {{form.agency === item ? 'chip-on' : ''}}"
+                bindtap="onAgencyTap"
+                data-value="{{item}}"
+              >{{item}}</view>
+            </view>
+          </view>
+          <view wx:if="{{form.agency === '其他'}}" class="field" id="f-sign-agency-name">
+            <text class="field-label">过户公司名称<text class="required">*</text></text>
+            <input
+              class="input"
+              value="{{form.agencyName}}"
+              maxlength="50"
+              placeholder="请输入机构名称"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="agencyName"
+            />
+          </view>
+          <text class="field-hint">就这几家过户公司。</text>
+          <view wx:if="{{errors.supervision}}" class="field-error">{{errors.supervision}}</view>
+          <view wx:if="{{errors.supervision_agency}}" class="field-error">{{errors.supervision_agency}}</view>
+          <view wx:if="{{errors.supervision_agency_name}}" class="field-error">{{errors.supervision_agency_name}}</view>
+
+          <view class="field" id="f-sign-contract">
+            <text class="field-label">合同价<text class="field-soft">选填，默认带报单值</text></text>
+            <view class="money-box">
+              <input
+                class="money-input"
+                type="digit"
+                value="{{form.contractWan}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="contractWan"
+              />
+              <text class="money-unit">万</text>
+            </view>
+            <text wx:if="{{errors.contract_amount}}" class="field-error">{{errors.contract_amount}}</text>
+          </view>
+
+          <view class="field" id="f-sign-loan-method">
+            <text class="field-label">贷款方式<text class="required">*</text></text>
+            <view class="seg">
+              <view
+                wx:for="{{loanMethods}}"
+                wx:key="*this"
+                class="seg-item {{form.loanMethod === item ? 'seg-item-on' : ''}}"
+                bindtap="onLoanMethodTap"
+                data-method="{{item}}"
+              >{{item}}</view>
+            </view>
+            <text wx:if="{{errors.loan_method}}" class="field-error">{{errors.loan_method}}</text>
+          </view>
+          <view class="grid-2">
+            <view class="field" id="f-sign-commercial">
+              <text class="field-label">商贷金额<text wx:if="{{form.loanMethod !== '公积金'}}" class="required">*</text></text>
+              <view class="money-box {{form.loanMethod === '公积金' ? 'money-box-disabled' : ''}}">
+                <input
+                  class="money-input"
+                  type="digit"
+                  value="{{form.commercialWan}}"
+                  disabled="{{form.loanMethod === '公积金'}}"
+                  placeholder="0"
+                  placeholder-class="input-placeholder"
+                  bindinput="onTextInput"
+                  data-field="commercialWan"
+                />
+                <text class="money-unit">万</text>
+              </view>
+              <text wx:if="{{errors.commercial_loan_amount}}" class="field-error">{{errors.commercial_loan_amount}}</text>
+            </view>
+            <view class="field" id="f-sign-fund">
+              <text class="field-label">公积金<text wx:if="{{form.loanMethod !== '商贷'}}" class="required">*</text></text>
+              <view class="money-box {{form.loanMethod === '商贷' ? 'money-box-disabled' : ''}}">
+                <input
+                  class="money-input"
+                  type="digit"
+                  value="{{form.fundWan}}"
+                  disabled="{{form.loanMethod === '商贷'}}"
+                  placeholder="0"
+                  placeholder-class="input-placeholder"
+                  bindinput="onTextInput"
+                  data-field="fundWan"
+                />
+                <text class="money-unit">万</text>
+              </view>
+              <text wx:if="{{errors.fund_loan_amount}}" class="field-error">{{errors.fund_loan_amount}}</text>
+            </view>
+          </view>
+          <view class="total-box" id="f-sign-total">
+            <text class="total-label">贷款总额</text>
+            <text class="total-value">{{loanTotalText}}</text>
+          </view>
+          <text wx:if="{{errors.loan_amount}}" class="field-error">{{errors.loan_amount}}</text>
+          <view class="pick-row" id="f-sign-loan-count">
+            <text class="pick-key">套数<text class="required">*</text></text>
+            <view class="chips chips-end">
+              <view class="chip {{form.loanCount === '首套' ? 'chip-on' : ''}}" bindtap="onLoanCountTap" data-value="首套">首套</view>
+              <view class="chip {{form.loanCount === '二套' ? 'chip-on' : ''}}" bindtap="onLoanCountTap" data-value="二套">二套</view>
+            </view>
+          </view>
+          <text wx:if="{{errors.loan_count}}" class="field-error">{{errors.loan_count}}</text>
+        </view>
+      </view>
+
+      <view class="card" id="f-sign-policy">
+        <view class="card-head">
+          <text class="card-no">3</text>
+          <text class="card-title">销售的返佣</text>
+          <text class="card-aside">按商贷算</text>
+        </view>
+        <view class="card-pad">
+          <view class="pick-row">
+            <text class="pick-key">怎么拿钱<text class="required">*</text></text>
+            <view class="seg flex-1">
+              <view
+                class="seg-item {{form.side === 'pub' ? 'seg-item-on' : ''}} {{policyView.pubAvailable ? '' : 'seg-item-disabled'}}"
+                bindtap="onSideTap"
+                data-side="pub"
+              >{{policyView.pubSideText}}</view>
+              <view
+                class="seg-item {{form.side === 'pri' ? 'seg-item-on' : ''}} {{policyView.priAvailable ? '' : 'seg-item-disabled'}}"
+                bindtap="onSideTap"
+                data-side="pri"
+              >{{policyView.priSideText}}</view>
+            </view>
+          </view>
+          <text wx:if="{{policyView.sideMissingText}}" class="field-hint">{{policyView.sideMissingText}}</text>
+          <view class="pick-row">
+            <text class="pick-key">还能加的</text>
+            <view class="chips chips-end">
+              <view class="chip {{form.pubSubsidy ? 'chip-on' : ''}} {{policyView.subsidyAvailable ? '' : 'chip-disabled'}}" bindtap="onSubsidyToggle">
+                {{policyView.subsidyChipText}}
+              </view>
+              <view class="chip {{form.stageApplied ? 'chip-on' : ''}} {{policyView.stageAvailable ? '' : 'chip-disabled'}}" bindtap="onStageToggle">
+                {{policyView.stageChipText}}
+              </view>
+              <view class="chip {{form.specialApplied ? 'chip-on' : ''}} {{policyView.specialAvailable ? '' : 'chip-disabled'}}" bindtap="onSpecialToggle">
+                {{policyView.specialChipText}}
+              </view>
+            </view>
+          </view>
+          <view class="policy-total">
+            <text class="policy-total-label">一共能拿</text>
+            <text wx:if="{{policyView.versionNo}}" class="policy-version">用的版本 V{{policyView.versionNo}}</text>
+            <text class="policy-total-value">{{policyView.totalText}}</text>
+          </view>
+          <text wx:if="{{policyView.error}}" class="field-error">{{policyView.error}}</text>
+          <text wx:elif="{{errors.sales_policy_side}}" class="field-error">{{errors.sales_policy_side}}</text>
+          <text wx:elif="{{policyView.hint}}" class="field-hint">{{policyView.hint}}</text>
+          <text class="field-hint">签单时按这家银行算，不能手改。</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">4</text>
+          <text class="card-title">客户与监管</text>
+          <text class="card-aside">签单时补齐</text>
+        </view>
+        <view class="card-pad">
+          <view class="grid-2">
+            <view class="field" id="f-sign-customer-name">
+              <text class="field-label">主贷人姓名<text class="required">*</text></text>
+              <input
+                class="input"
+                value="{{form.customerName}}"
+                maxlength="50"
+                placeholder="请输入姓名"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="customerName"
+              />
+              <text wx:if="{{errors.customer_name}}" class="field-error">{{errors.customer_name}}</text>
+            </view>
+            <view class="field" id="f-sign-customer-phone">
+              <text class="field-label">手机号码</text>
+              <input
+                class="input"
+                type="text"
+                value="{{form.customerPhone}}"
+                maxlength="20"
+                placeholder="选填"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="customerPhone"
+              />
+              <text wx:if="{{errors.customer_phone}}" class="field-error">{{errors.customer_phone}}</text>
+            </view>
+          </view>
+          <view class="field" id="f-sign-customer-id">
+            <text class="field-label">身份证号<text wx:if="{{form.customerIdCardLocked}}" class="field-soft">已有值不可在小程序修改</text></text>
+            <input
+              class="input {{form.customerIdCardLocked ? 'input-disabled' : ''}}"
+              value="{{form.customerIdCard}}"
+              maxlength="18"
+              disabled="{{form.customerIdCardLocked}}"
+              placeholder="选填"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="customerIdCard"
+            />
+            <text wx:if="{{errors.customer_id_card}}" class="field-error">{{errors.customer_id_card}}</text>
+          </view>
+          <view class="pick-row">
+            <text class="pick-key">婚姻</text>
+            <view class="chips chips-end">
+              <view
+                wx:for="{{marriageOptions}}"
+                wx:key="*this"
+                class="chip {{form.marriage === item ? 'chip-on' : ''}}"
+                bindtap="onMarriageTap"
+                data-value="{{item}}"
+              >{{item}}</view>
+            </view>
+          </view>
+          <view class="pick-row">
+            <text class="pick-key">工作情况</text>
+            <view class="chips chips-end">
+              <view
+                wx:for="{{workOptions}}"
+                wx:key="*this"
+                class="chip {{form.workType === item ? 'chip-on' : ''}}"
+                bindtap="onWorkTap"
+                data-value="{{item}}"
+              >{{item}}</view>
+            </view>
+          </view>
+          <view class="field" id="f-sign-special-note">
+            <text class="field-label">特殊情况备注</text>
+            <textarea
+              class="textarea"
+              value="{{form.specialNote}}"
+              maxlength="500"
+              placeholder="没有可不填"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="specialNote"
+            />
+            <text wx:if="{{errors.special_note}}" class="field-error">{{errors.special_note}}</text>
+          </view>
+          <view class="supervision-echo">
+            <text class="pick-key">监管情况</text>
+            <text class="supervision-echo-value">{{supervisionEcho}}</text>
+          </view>
+          <text class="field-hint">监管情况在上面选好，签单时不能再选“暂不确定”。</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="cost-head">
+          <view class="cost-title">
+            <text class="cost-title-main">这单有花费吗</text>
+            <text class="cost-title-sub">比如过户费，选是再填钱。</text>
+          </view>
+          <view class="seg cost-seg">
+            <view class="seg-item {{form.costIncurred ? '' : 'seg-item-on'}}" bindtap="onCostToggle" data-value="no">否</view>
+            <view class="seg-item {{form.costIncurred ? 'seg-item-on' : ''}}" bindtap="onCostToggle" data-value="yes">是</view>
+          </view>
+        </view>
+        <view wx:if="{{form.costIncurred}}" class="card-pad">
+          <view class="field" id="f-sign-cost">
+            <text class="field-label">成本金额<text class="field-soft">选是才填，可为负数</text></text>
+            <view class="money-box">
+              <input
+                class="money-input"
+                type="text"
+                value="{{form.costAmount}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="costAmount"
+              />
+              <text class="money-unit">元</text>
+            </view>
+            <text wx:if="{{errors.cost_amount}}" class="field-error">{{errors.cost_amount}}</text>
+          </view>
+          <view class="field" id="f-sign-cost-note">
+            <text class="field-label">成本备注</text>
+            <input
+              class="input"
+              value="{{form.costNote}}"
+              maxlength="200"
+              placeholder="比如带押过户费"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="costNote"
+            />
+            <text wx:if="{{errors.cost_note}}" class="field-error">{{errors.cost_note}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bar">
+      <view class="bar-note">
+        <text class="bar-note-main">生成单号</text>
+        <text class="bar-note-sub">政策一次锁好</text>
+      </view>
+      <button class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}" disabled="{{submitting}}" bindtap="onSubmit">
+        {{submitting ? '提交中…' : '提交签单'}}
+      </button>
+    </view>
+  </block>
+
+  <app-sheet show="{{orderNoSheet}}" title="修改订单编号" bindclose="closeOrderNoSheet">
+    <view class="field">
+      <text class="field-label">订单编号</text>
+      <input
+        class="input mono"
+        value="{{orderNoDraft}}"
+        maxlength="20"
+        placeholder="JK+年月+至少3位序号"
+        placeholder-class="input-placeholder"
+        bindinput="onOrderNoDraftInput"
+      />
+      <text class="field-hint">JK+年月+至少3位序号，提交前可改</text>
+      <text wx:if="{{errors.order_no}}" class="field-error">{{errors.order_no}}</text>
+    </view>
+    <view slot="footer" class="sheet-foot">
+      <button class="btn btn-ghost" bindtap="closeOrderNoSheet">取消</button>
+      <button class="btn btn-primary" bindtap="saveOrderNo">存好</button>
+    </view>
+  </app-sheet>
+
+  <picker-sheet
+    show="{{storePicker}}"
+    title="选择签单门店"
+    options="{{stores}}"
+    selected-id="{{form.storeId}}"
+    empty-text="没有可选的门店"
+    bind:select="onStoreSelect"
+    bind:close="closeStorePicker"
+  />
+  <picker-sheet
+    show="{{agentPicker}}"
+    title="选择经纪人"
+    options="{{agents}}"
+    selected-id="{{form.agentId}}"
+    empty-text="这个门店还没有经纪人"
+    bind:select="onAgentSelect"
+    bind:close="closeAgentPicker"
+  />
+  <picker-sheet
+    show="{{branchPicker}}"
+    title="选择办理银行"
+    options="{{branches}}"
+    selected-id="{{form.bankBranchId}}"
+    empty-text="没有可选的银行机构"
+    bind:select="onBranchSelect"
+    bind:close="closeBranchPicker"
+  />
+  <picker-sheet
+    show="{{officerPicker}}"
+    title="选择信贷员"
+    options="{{officers}}"
+    selected-id="{{form.officerId}}"
+    empty-text="这家机构还没有信贷员"
+    bind:select="onOfficerSelect"
+    bind:close="closeOfficerPicker"
+  />
+</view>

@@ -1,8 +1,20 @@
 {
   "pages": [
+    "pages/login/index",
     "pages/index/index",
+    "pages/ops/index/index",
+    "pages/policy/index",
     "pages/orders/index",
-    "pages/profile/index"
+    "pages/profile/index",
+    "pages/ledger/merchant/index",
+    "pages/order/new/index",
+    "pages/order/detail/index",
+    "pages/order/business-confirm/index",
+    "pages/order/transfer/index",
+    "pages/order/dispatch/index",
+    "pages/order/sign-confirm/index",
+    "pages/order/approval/index",
+    "pages/order/disbursement/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#fcfaf7",
@@ -12,6 +24,7 @@
     "backgroundTextStyle": "light"
   },
   "tabBar": {
+    "custom": true,
     "color": "#797067",
     "selectedColor": "#cc0000",
     "backgroundColor": "#fcfaf7",
@@ -24,20 +37,34 @@
         "selectedIconPath": "assets/tab/home-active.png"
       },
       {
-        "pagePath": "pages/orders/index",
-        "text": "订单",
-        "iconPath": "assets/tab/orders.png",
-        "selectedIconPath": "assets/tab/orders-active.png"
+        "pagePath": "pages/policy/index",
+        "text": "政策",
+        "iconPath": "assets/tab/policy.png",
+        "selectedIconPath": "assets/tab/policy-active.png"
       },
       {
         "pagePath": "pages/profile/index",
         "text": "我的",
         "iconPath": "assets/tab/profile.png",
         "selectedIconPath": "assets/tab/profile-active.png"
+      },
+      {
+        "pagePath": "pages/ops/index/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
       }
     ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {
+    "app-sheet": "/components/app-sheet/index",
+    "picker-sheet": "/components/picker-sheet/index",
+    "empty-state": "/components/empty-state/index",
+    "order-card": "/components/order-card/index",
+    "app-tabbar": "/components/app-tabbar/index",
+    "app-nav": "/components/app-nav/index"
+  }
 }

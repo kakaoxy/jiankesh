@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "首页",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty-state": "/components/empty-state/index",
+    "app-nav": "/components/app-nav/index"
+  },
+  "navigationStyle": "custom"
+}

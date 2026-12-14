@@ -1,0 +1,6 @@
+.empty-action {
+  width: 320rpx;
+  height: 76rpx;
+  margin-top: 27rpx;
+  font-size: 24rpx;
+}

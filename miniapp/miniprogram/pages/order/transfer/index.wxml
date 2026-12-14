@@ -1,0 +1,153 @@
+<view class="page page-with-bar">
+  <view wx:if="{{loading}}" class="page-body">
+    <view class="skeleton sk-strip"></view>
+    <view class="skeleton sk-sum"></view>
+    <view class="skeleton sk-card"></view>
+    <view class="skeleton sk-card"></view>
+  </view>
+
+  <empty-state
+    wx:elif="{{permissionError}}"
+    title="这单不在你名下"
+    desc="当前账号无权维护这单的过户资料。"
+    action-text="返回"
+    bind:action="onBack"
+  ></empty-state>
+
+  <empty-state
+    wx:elif="{{blocked}}"
+    title="现在还不能补过户资料"
+    desc="审批通过或已放款的单才能维护；当前阶段请先去处理审批。"
+    action-text="返回"
+    bind:action="onBack"
+  ></empty-state>
+
+  <empty-state
+    wx:elif="{{error}}"
+    title="载入失败"
+    desc="{{error}}"
+    action-text="再试一次"
+    bind:action="onRetry"
+  ></empty-state>
+
+  <block wx:else>
+    <view class="page-body">
+      <!-- 单条信息 -->
+      <view class="strip">
+        <view class="sttop">
+          <text class="no">{{orderNo}}</text>
+          <text class="pill pill-{{pillTone}}">{{pillText}}</text>
+        </view>
+        <view class="stmeta">
+          <text>{{nameLine}}</text>
+          <text wx:if="{{metaLine}}">{{metaLine}}</text>
+        </view>
+      </view>
+
+      <!-- 汇总条 -->
+      <view class="sum">
+        <view class="sumtop">
+          <text class="sum-title">补了 {{maintainedCount}}/3</text>
+          <text class="sum-note">自己存自己</text>
+        </view>
+        <view class="track"><view class="track-fill" style="width: {{progress}}%"></view></view>
+      </view>
+
+      <!-- 三组卡 -->
+      <view wx:for="{{groups}}" wx:key="key" wx:for-index="gi" class="card">
+        <view class="gh">
+          <view class="gn">{{item.no}}</view>
+          <text class="gt">{{item.title}}</text>
+          <text class="pill pill-{{item.stateTone}}">{{item.stateText}}</text>
+          <button
+            wx:if="{{!readonly}}"
+            class="save-btn {{savingGroup === item.key ? 'btn-disabled' : ''}}"
+            disabled="{{savingGroup === item.key}}"
+            data-index="{{gi}}"
+            bindtap="onSaveGroup"
+          >{{savingGroup === item.key ? '保存中…' : '保存'}}</button>
+        </view>
+        <view class="gbody">
+          <picker
+            class="drow"
+            mode="date"
+            start="2000-01-01"
+            end="{{today}}"
+            value="{{item.date}}"
+            disabled="{{readonly}}"
+            data-index="{{gi}}"
+            bindchange="onDateChange"
+          >
+            <text class="drow-label">{{item.dateLabel}}</text>
+            <text wx:if="{{item.hasDate}}" class="drow-value">{{item.dateDisplay}}</text>
+            <text wx:else class="drow-mut">选择日期</text>
+            <text wx:if="{{item.hasDate && !readonly}}" class="drow-clear" data-index="{{gi}}" catchtap="onClearDate">清空</text>
+            <text class="drow-cal">▦</text>
+          </picker>
+          <text wx:if="{{item.error}}" class="field-error">{{item.error}}</text>
+
+          <!-- 组 2：三格 -->
+          <view wx:if="{{item.key === 'certificate'}}" class="ups">
+            <view
+              wx:for="{{item.slots}}"
+              wx:for-item="slot"
+              wx:for-index="si"
+              wx:key="key"
+              class="up {{slot.attachment ? 'up-has' : ''}}"
+              data-group-index="{{gi}}"
+              data-slot-index="{{si}}"
+              bindtap="onSlotTap"
+            >
+              <view wx:if="{{slot.attachment}}" class="up-ok">✓</view>
+              <view wx:elif="{{slot.uploading}}" class="up-plus up-loading">…</view>
+              <view wx:else class="up-plus">＋</view>
+              <text class="up-name">{{slot.label}}</text>
+              <text wx:if="{{slot.attachment}}" class="up-status up-ok-text">已上传</text>
+              <text wx:elif="{{slot.uploading}}" class="up-status">上传中…</text>
+              <text wx:elif="{{slot.error}}" class="up-status up-fail">没传上，点重试</text>
+              <text wx:else class="up-status">上传</text>
+            </view>
+          </view>
+
+          <!-- 组 1、3：单资料位 -->
+          <block wx:if="{{item.key !== 'certificate'}}">
+            <view
+              wx:for="{{item.slots}}"
+              wx:for-item="slot"
+              wx:for-index="si"
+              wx:key="key"
+              class="mat {{slot.attachment ? '' : 'mat-empty'}}"
+              data-group-index="{{gi}}"
+              data-slot-index="{{si}}"
+              bindtap="onSlotTap"
+            >
+              <view class="mico">{{slot.attachment ? '文' : '＋'}}</view>
+              <view class="mtxt">
+                <text class="mname">{{slot.label}}</text>
+                <text wx:if="{{slot.attachment}}" class="mmeta">{{slot.meta}}</text>
+                <text wx:elif="{{slot.uploading}}" class="mmeta">上传中…</text>
+                <text wx:elif="{{slot.error}}" class="mmeta up-fail">{{slot.error}}</text>
+                <text wx:else class="mmeta">点这里传</text>
+              </view>
+              <view wx:if="{{slot.attachment}}" class="mact">
+                <text class="mact-btn" catchtap="onPreviewMaterial" data-group-index="{{gi}}" data-slot-index="{{si}}">预览</text>
+                <text wx:if="{{!readonly}}" class="mact-btn" catchtap="onRemoveMaterial" data-group-index="{{gi}}" data-slot-index="{{si}}">移除</text>
+              </view>
+              <view wx:else class="chev">›</view>
+            </view>
+          </block>
+        </view>
+      </view>
+
+      <view class="note">钱到了也能补，别人看不到。</view>
+    </view>
+
+    <view class="bar">
+      <view class="bar-note">
+        <view class="bar-note-main">补了 {{maintainedCount}}/3</view>
+        <view class="bar-note-sub">不耽误放款</view>
+      </view>
+      <button class="btn btn-primary" bindtap="onDone">完成</button>
+    </view>
+  </block>
+</view>

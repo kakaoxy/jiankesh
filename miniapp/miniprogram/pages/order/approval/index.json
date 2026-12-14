@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "登记批复",
+  "usingComponents": {
+    "picker-sheet": "/components/picker-sheet/index"
+  }
+}

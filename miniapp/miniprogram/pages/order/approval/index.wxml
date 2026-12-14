@@ -1,0 +1,167 @@
+<view class="page page-with-bar">
+  <view wx:if="{{loading}}" class="page-body">
+    <view class="skeleton sk-strip"></view>
+    <view class="skeleton sk-note"></view>
+    <view class="skeleton sk-card"></view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="empty state-full">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{loadError}}</text>
+    <button class="btn btn-primary retry-btn" bindtap="loadOrder">再试一次</button>
+  </view>
+
+  <view wx:elif="{{blocked}}" class="empty state-full">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{blockMessage}}</text>
+  </view>
+
+  <block wx:else>
+    <view class="page-body">
+      <view class="strip">
+        <view class="ctx-top">
+          <text class="mono strip-no">{{order.order_no}}</text>
+          <text class="ctx-name">{{customerNameMasked}}</text>
+          <text class="pill pill-blue strip-pill">等登记</text>
+        </view>
+        <view class="ctx-line">{{ctxMeta}}</view>
+      </view>
+
+      <view class="notice notice-blue">
+        <text>交了就等你去确认。</text>
+      </view>
+
+      <view wx:if="{{submitError}}" class="notice">{{submitError}}</view>
+
+      <view class="card">
+        <view class="card-head">
+          <text class="card-no">1</text>
+          <text class="card-title">银行结果</text>
+          <text class="card-aside">默认带申请的，能改</text>
+        </view>
+        <view class="rows">
+          <view class="row">
+            <text class="row-key">审批结果<text class="required">*</text></text>
+            <view class="chips chips-end">
+              <view class="chip {{form.passed ? 'chip-on' : ''}}" bindtap="onResultTap" data-passed="1">通过</view>
+              <view class="chip {{form.passed ? '' : 'chip-on'}}" bindtap="onResultTap" data-passed="0">未通过</view>
+            </view>
+          </view>
+          <picker mode="date" value="{{form.date}}" start="{{signDateStart}}" end="{{today}}" bindchange="onDateChange">
+            <view class="row" id="f-approval-date">
+              <text class="row-key">批复日期<text class="required">*</text></text>
+              <view class="row-value">{{form.date}} <text class="row-sub">{{dateWeekday}}</text></view>
+              <view class="row-arrow"></view>
+            </view>
+          </picker>
+          <view class="row" id="f-approval-bank" bindtap="openBankPicker">
+            <text class="row-key">批复银行<text wx:if="{{form.passed}}" class="required">*</text></text>
+            <view class="row-value">{{form.bankName || '请选择'}}</view>
+            <view class="row-arrow"></view>
+          </view>
+          <view class="amt-row" id="f-approval-commercial">
+            <view class="amt-main">
+              <text class="row-key">批的商贷<text wx:if="{{form.passed}}" class="required">*</text></text>
+              <text class="row-sub">申请 {{appliedCommercialText}}</text>
+            </view>
+            <view class="money-box amt-money {{order.loan_method === '公积金' ? 'money-box-disabled' : ''}}">
+              <input
+                class="money-input"
+                type="digit"
+                value="{{form.commercialWan}}"
+                disabled="{{order.loan_method === '公积金'}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="commercialWan"
+              />
+              <text class="money-unit">万</text>
+            </view>
+          </view>
+          <view class="amt-row" id="f-approval-fund">
+            <view class="amt-main">
+              <text class="row-key">批公积金<text wx:if="{{form.passed}}" class="required">*</text></text>
+              <text class="row-sub">申请 {{appliedFundText}}</text>
+            </view>
+            <view class="money-box amt-money {{order.loan_method === '商贷' ? 'money-box-disabled' : ''}}">
+              <input
+                class="money-input"
+                type="digit"
+                value="{{form.fundWan}}"
+                disabled="{{order.loan_method === '商贷'}}"
+                placeholder="0"
+                placeholder-class="input-placeholder"
+                bindinput="onTextInput"
+                data-field="fundWan"
+              />
+              <text class="money-unit">万</text>
+            </view>
+          </view>
+          <view class="row sum-row" id="f-approval-total">
+            <text class="row-key">一共多少</text>
+            <text class="sum-hint">申请 {{appliedTotalText}}</text>
+            <text class="sum-value">{{approvalTotalText}}</text>
+          </view>
+        </view>
+        <view wx:if="{{errors.approval_date}}" class="inline-error">{{errors.approval_date}}</view>
+        <view wx:if="{{errors.approval_bank_branch_id}}" class="inline-error">{{errors.approval_bank_branch_id}}</view>
+        <view wx:if="{{errors.approval_commercial_amount}}" class="inline-error">{{errors.approval_commercial_amount}}</view>
+        <view wx:if="{{errors.approval_fund_amount}}" class="inline-error">{{errors.approval_fund_amount}}</view>
+        <view wx:if="{{errors.approval_amount}}" class="inline-error">{{errors.approval_amount}}</view>
+        <view class="card-pad card-pad-top">
+          <view wx:if="{{form.passed}}" class="field" id="f-approval-condition">
+            <text class="field-label">放款条件<text class="required">*</text></text>
+            <view class="chips">
+              <view
+                wx:for="{{conditions}}"
+                wx:key="*this"
+                class="chip {{form.condition === item ? 'chip-on' : ''}}"
+                bindtap="onConditionTap"
+                data-value="{{item}}"
+              >{{item}}</view>
+            </view>
+            <text wx:if="{{errors.disbursement_condition}}" class="field-error">{{errors.disbursement_condition}}</text>
+          </view>
+          <view class="field" id="f-approval-note">
+            <text class="field-label">备注<text class="field-soft">选填，最多 200 字</text></text>
+            <textarea
+              class="textarea"
+              value="{{form.note}}"
+              maxlength="200"
+              placeholder="审批说明、补件要求或未通过原因"
+              placeholder-class="input-placeholder"
+              bindinput="onTextInput"
+              data-field="note"
+            />
+            <text wx:if="{{errors.approval_note}}" class="field-error">{{errors.approval_note}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!form.passed}}" class="notice notice-warn">
+        <text>没过也能改金额再交。</text>
+      </view>
+    </view>
+
+    <view class="bar">
+      <view class="bar-note">
+        <text class="bar-note-main">交完去确认</text>
+        <text class="bar-note-sub">以这次为准</text>
+      </view>
+      <button class="btn btn-ghost bar-ghost" bindtap="onCancel">取消</button>
+      <button class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}" disabled="{{submitting}}" bindtap="onSubmit">
+        {{submitting ? '提交中…' : '交上去'}}
+      </button>
+    </view>
+  </block>
+
+  <picker-sheet
+    show="{{bankPicker}}"
+    title="选择批复银行"
+    options="{{branches}}"
+    selected-id="{{form.bankId}}"
+    empty-text="没有可选的银行机构"
+    bind:select="onBankSelect"
+    bind:close="closeBankPicker"
+  />
+</view>

@@ -1,0 +1,91 @@
+<app-nav title="首页" />
+<view class="page ops-page">
+  <view class="page-body">
+    <view class="ops-greet">
+      <view class="flex-1">
+        <view class="ops-date">{{dateLabel}}</view>
+        <view class="ops-hello">{{greetingText}}</view>
+      </view>
+      <view wx:if="{{isDoubleRole}}" class="role-pill role-ops" bindtap="onSwitchWorkbench">
+        <view class="role-dot"></view>
+        <text>跟单人</text>
+        <text class="role-swap">⇄</text>
+      </view>
+    </view>
+
+    <view class="stat-grid" role="group" aria-label="按阶段筛选待办">
+      <view
+        wx:for="{{statItems}}"
+        wx:key="key"
+        class="stat-card {{activeStat === item.key ? 'stat-card-hot' : ''}}"
+        hover-class="stat-hover"
+        aria-pressed="{{activeStat === item.key}}"
+        bindtap="onStatTap"
+        data-key="{{item.key}}"
+      >
+        <text class="stat-value">{{item.count}}</text>
+        <text class="stat-label">{{item.label}}</text>
+      </view>
+    </view>
+
+    <view class="section-head">
+      <text class="section-title">要办的事</text>
+      <text class="section-note">{{queueHint}}</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="task-skeletons">
+      <view class="skeleton task-skeleton"></view>
+      <view class="skeleton task-skeleton"></view>
+    </view>
+
+    <view wx:elif="{{error}}" class="empty">
+      <view class="empty-icon">!</view>
+      <text class="empty-title">{{error}}</text>
+      <text class="empty-desc">下拉刷新或点重试</text>
+      <button class="btn btn-primary retry-btn" bindtap="onRetry">再试一次</button>
+    </view>
+
+    <block wx:elif="{{tasks.length > 0}}">
+      <view
+        wx:for="{{tasks}}"
+        wx:key="id"
+        class="task-card"
+        hover-class="task-hover"
+        bindtap="onTaskTap"
+        data-id="{{item.id}}"
+      >
+        <view class="task-top">
+          <view class="task-time">
+            <text wx:if="{{item.hasClock}}" class="task-clock">◷</text>
+            <text>{{item.topLeft}}</text>
+          </view>
+          <text class="{{item.pillClass}}">{{item.pillText}}</text>
+        </view>
+        <view class="task-body">
+          <view class="task-info">
+            <view class="task-name">{{item.nameLine}}</view>
+            <view class="task-meta">{{item.metaLine}}</view>
+          </view>
+          <view class="task-amount">
+            <text class="task-amount-label">商贷</text>
+            <view class="task-amount-line">
+              <text class="task-amount-value">{{item.amountValue}}</text>
+              <text wx:if="{{item.amountValue !== '—'}}" class="task-amount-unit">万</text>
+            </view>
+          </view>
+        </view>
+        <view class="task-foot">
+          <text class="task-foot-left">{{item.footerLeft}}</text>
+          <text class="task-foot-action">{{item.actionText}} ›</text>
+        </view>
+      </view>
+    </block>
+
+    <empty-state wx:else title="这边都办完了" desc="换个分类看看" />
+
+    <view class="ops-note">
+      <text class="ops-note-icon">!</text>
+      <text>{{isAdminUser ? '管理员看全部单。' : '没派的单和派给本人的单能看；全部单只有管理员看。'}}</text>
+    </view>
+  </view>
+</view>

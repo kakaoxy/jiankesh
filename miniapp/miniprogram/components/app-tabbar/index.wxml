@@ -1,0 +1,16 @@
+<view class="app-tabbar">
+  <view
+    wx:for="{{items}}"
+    wx:key="key"
+    class="app-tab {{item.key === selected ? 'app-tab-on' : ''}}"
+    bindtap="onTap"
+    data-key="{{item.key}}"
+  >
+    <image
+      class="app-tab-icon"
+      src="{{item.key === selected ? item.activeIcon : item.icon}}"
+      mode="aspectFit"
+    />
+    <text class="app-tab-text">{{item.text}}</text>
+  </view>
+</view>

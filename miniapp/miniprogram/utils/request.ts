@@ -1,11 +1,15 @@
 import { API_BASE_URL } from "../config/env";
 
-type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 interface RequestOptions {
   method?: HttpMethod;
   data?: WechatMiniprogram.IAnyObject | string | ArrayBuffer;
   header?: Record<string, string>;
+  /** 登录等公开接口传 true，不注入 token、401 不跳登录页。 */
+  skipAuth?: boolean;
+  /** 弱网重试幂等键：页面进入时生成，重试复用，成功后作废（032 §4.9）。 */
+  idempotencyKey?: string;
 }
 
 interface ErrorBody {
@@ -14,7 +18,11 @@ interface ErrorBody {
   fieldErrors?: Record<string, string>;
 }
 
-const TOKEN_KEY = "access_token";
+export const TOKEN_KEY = "access_token";
+export const USER_KEY = "auth_user";
+export const WORKBENCH_KEY = "workbench";
+
+let redirectingToLogin = false;
 
 function authHeader(): Record<string, string> {
   const token = wx.getStorageSync<string>(TOKEN_KEY);
@@ -49,6 +57,53 @@ export class ApiError extends Error {
   }
 }
 
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError;
+}
+
+export function errorMessage(error: unknown): string {
+  if (isApiError(error)) {
+    return error.message;
+  }
+  return "网络开小差了，再试一次";
+}
+
+/** 401 统一回登录页；多个并发请求只跳一次。 */
+function handleUnauthorized(): void {
+  wx.removeStorageSync(TOKEN_KEY);
+  wx.removeStorageSync(USER_KEY);
+  if (redirectingToLogin) {
+    return;
+  }
+  const pages = getCurrentPages();
+  const current = pages[pages.length - 1];
+  const route = current ? current.route : "";
+  if (route === "pages/login/index") {
+    return;
+  }
+  redirectingToLogin = true;
+  wx.reLaunch({
+    url: "/pages/login/index",
+    complete() {
+      redirectingToLogin = false;
+    },
+  });
+}
+
+function parseErrorBody(data: unknown): ErrorBody | undefined {
+  if (typeof data === "string") {
+    try {
+      return JSON.parse(data) as ErrorBody;
+    } catch {
+      return undefined;
+    }
+  }
+  if (data && typeof data === "object") {
+    return data as ErrorBody;
+  }
+  return undefined;
+}
+
 export function request<TResponse>(
   path: string,
   options: RequestOptions = {},
@@ -59,30 +114,29 @@ export function request<TResponse>(
     return Promise.reject(error);
   }
   return new Promise((resolve, reject) => {
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+      "X-Client": "miniapp",
+      ...(options.skipAuth ? {} : authHeader()),
+      ...options.header,
+    };
+    if (options.idempotencyKey) {
+      headers["Idempotency-Key"] = options.idempotencyKey;
+    }
     wx.request({
       url: `${API_BASE_URL}${path}`,
-      method: options.method ?? "GET",
+      method: (options.method ?? "GET") as WechatMiniprogram.RequestOption["method"],
       data: options.data,
-      header: {
-        "content-type": "application/json",
-        "X-Client": "miniapp",
-        ...authHeader(),
-        ...options.header,
-      },
+      header: headers,
       success(response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
           resolve(response.data as TResponse);
           return;
         }
 
-        const body = response.data as ErrorBody | undefined;
-        if (response.statusCode === 401) {
-          wx.removeStorageSync(TOKEN_KEY);
-          wx.showModal({
-            title: "登录已过期",
-            content: "请重新登录后再试",
-            showCancel: false,
-          });
+        const body = parseErrorBody(response.data);
+        if (response.statusCode === 401 && !options.skipAuth) {
+          handleUnauthorized();
         }
         reject(
           new ApiError(
@@ -94,8 +148,99 @@ export function request<TResponse>(
         );
       },
       fail(error) {
-        reject(new ApiError(error.errMsg || "网络请求失败", -1, 0));
+        reject(new ApiError(error.errMsg || "网络开小差了，再试一次", -1, 0));
       },
     });
   });
+}
+
+interface UploadOptions {
+  name?: string;
+  formData?: Record<string, string>;
+  header?: Record<string, string>;
+}
+
+/** 附件上传：multipart/form-data，鉴权头与 request 一致（032 §4.10）。 */
+export function uploadFile<TResponse>(
+  path: string,
+  filePath: string,
+  options: UploadOptions = {},
+): Promise<TResponse> {
+  try {
+    assertReachableBaseUrl();
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  return new Promise((resolve, reject) => {
+    wx.uploadFile({
+      url: `${API_BASE_URL}${path}`,
+      filePath,
+      name: options.name ?? "file",
+      formData: options.formData,
+      header: {
+        "X-Client": "miniapp",
+        ...authHeader(),
+        ...options.header,
+      },
+      success(response) {
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          const data = parseErrorBody(response.data);
+          resolve((data ?? response.data) as TResponse);
+          return;
+        }
+        const body = parseErrorBody(response.data);
+        if (response.statusCode === 401) {
+          handleUnauthorized();
+        }
+        reject(
+          new ApiError(
+            body?.message ?? `上传失败（${response.statusCode}）`,
+            body?.code ?? response.statusCode * 100,
+            response.statusCode,
+            body?.fieldErrors ?? {},
+          ),
+        );
+      },
+      fail(error) {
+        reject(new ApiError(error.errMsg || "网络开小差了，再试一次", -1, 0));
+      },
+    });
+  });
+}
+
+/** 附件下载到临时文件：带 Bearer 头，禁止直连 OSS / 预签名（032 §4.10）。 */
+export function downloadFile(path: string): Promise<string> {
+  try {
+    assertReachableBaseUrl();
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  return new Promise((resolve, reject) => {
+    wx.downloadFile({
+      url: `${API_BASE_URL}${path}`,
+      header: {
+        "X-Client": "miniapp",
+        ...authHeader(),
+      },
+      success(response) {
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          resolve(response.tempFilePath);
+          return;
+        }
+        if (response.statusCode === 401) {
+          handleUnauthorized();
+        }
+        reject(new ApiError(`下载失败（${response.statusCode}）`, response.statusCode * 100, response.statusCode));
+      },
+      fail(error) {
+        reject(new ApiError(error.errMsg || "下载失败，再试一次", -1, 0));
+      },
+    });
+  });
+}
+
+/** 生成一次性幂等键（页面进入时生成，同表单重试复用）。 */
+export function createIdempotencyKey(): string {
+  const random = Math.random().toString(36).slice(2, 10);
+  return `${Date.now().toString(36)}-${random}`;
 }

@@ -1,75 +1,105 @@
-.summary-row {
+.page-has-tabbar {
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.search-row {
   display: flex;
-  justify-content: space-between;
-  margin-top: 32rpx;
+  align-items: center;
+  gap: 13rpx;
+  margin-bottom: 15rpx;
 }
 
-.summary-card {
+.search-box {
+  position: relative;
+  flex: 1 1 auto;
   display: flex;
-  width: 31.5%;
-  box-sizing: border-box;
-  flex-direction: column;
-  padding: 24rpx;
-}
-
-.summary-value {
-  color: #423d38;
-  font-size: 44rpx;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.summary-label {
-  margin-top: 4rpx;
-  color: #797067;
-  font-size: 23rpx;
-}
-
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 32rpx;
-}
-
-.filter-chip {
-  margin: 0 16rpx 16rpx 0;
-  padding: 10rpx 26rpx;
-  border: 1rpx solid #e3e0dd;
-  border-radius: 999rpx;
+  align-items: center;
+  height: 76rpx;
+  padding: 0 19rpx;
+  border: 1rpx solid #d9d3cc;
+  border-radius: 17rpx;
   background: #ffffff;
-  color: #797067;
+}
+
+.search-icon {
+  margin-right: 11rpx;
+  color: #a49b93;
+  font-size: 30rpx;
+}
+
+.search-input {
+  flex: 1 1 auto;
   font-size: 24rpx;
 }
 
-.filter-chip-active {
-  border-color: #cc0000;
-  background: #cc0000;
-  color: #ffffff;
+.search-clear {
+  color: #a49b93;
+  font-size: 22rpx;
+}
+
+.search-btn {
+  flex: 0 0 auto;
+  height: 76rpx;
+  padding: 0 27rpx;
+  border-radius: 17rpx;
+  background: #fff1f1;
+  color: #990000;
+  font-size: 23rpx;
   font-weight: 600;
 }
 
-.orders-empty {
-  margin-top: 12rpx;
-  padding-bottom: 56rpx;
+.stage-scroll {
+  width: 100%;
+  margin-bottom: 15rpx;
+  white-space: nowrap;
 }
 
-.create-button {
-  width: 280rpx;
-  margin: 32rpx 0 0;
-  padding: 0;
-  border-radius: 999rpx;
-  background: #cc0000;
-  color: #ffffff;
-  font-size: 26rpx;
-  font-weight: 600;
-  line-height: 80rpx;
+.stage-row {
+  display: flex;
+  gap: 4rpx;
+  border-bottom: 1rpx solid #f2eee9;
 }
 
-.create-button::after {
-  border: none;
+.stage-item {
+  flex: 0 0 auto;
+  padding: 15rpx 17rpx 13rpx;
+  color: #797067;
+  font-size: 22rpx;
+  border-bottom: 3rpx solid transparent;
 }
 
-.create-button-hover {
-  background: #8f0000;
-  opacity: 0.9;
+.stage-item-on {
+  color: #423d38;
+  font-weight: 650;
+  border-bottom-color: #cc0000;
+}
+
+.filter-tip {
+  margin-bottom: 12rpx;
+  color: #990000;
+  font-size: 19rpx;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+}
+
+.order-skeleton {
+  height: 250rpx;
+}
+
+.list-foot {
+  padding: 21rpx 0;
+  text-align: center;
+  color: #a49b93;
+  font-size: 19rpx;
+}
+
+.retry-btn {
+  width: 260rpx;
+  height: 72rpx;
+  margin-top: 23rpx;
+  font-size: 23rpx;
 }

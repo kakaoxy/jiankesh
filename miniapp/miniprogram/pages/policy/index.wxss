@@ -1,0 +1,152 @@
+.policy-head {
+  padding: 12rpx 2rpx 19rpx;
+}
+
+.policy-title {
+  color: #423d38;
+  font-size: 38rpx;
+  font-weight: 650;
+}
+
+.policy-sub {
+  margin-top: 7rpx;
+  color: #5f5851;
+  font-size: 21rpx;
+}
+
+.policy-hint {
+  margin-top: 4rpx;
+  color: #797067;
+  font-size: 19rpx;
+}
+
+.policy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 19rpx;
+}
+
+.policy-skeleton {
+  height: 340rpx;
+}
+
+.policy-card {
+  padding: 23rpx 25rpx 19rpx;
+}
+
+.policy-card-head {
+  display: flex;
+  align-items: center;
+  gap: 11rpx;
+}
+
+.policy-bank {
+  color: #423d38;
+  font-size: 27rpx;
+  font-weight: 650;
+}
+
+.policy-branch {
+  color: #5f5851;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.version-pill {
+  padding: 4rpx 11rpx;
+  border-radius: 999rpx;
+  background: #fff1f1;
+  color: #990000;
+  font-size: 17rpx;
+  font-weight: 650;
+}
+
+.policy-from {
+  margin-left: auto;
+  color: #797067;
+  font-size: 18rpx;
+}
+
+.rate-box {
+  display: flex;
+  margin: 17rpx 0 15rpx;
+  padding: 17rpx 0;
+  border: 1rpx solid #f0ebe4;
+  border-radius: 19rpx;
+  background: #faf7f3;
+}
+
+.rate-col {
+  flex: 1 1 0;
+  text-align: center;
+}
+
+.rate-label {
+  display: block;
+  color: #797067;
+  font-size: 18rpx;
+}
+
+.rate-value {
+  display: block;
+  margin-top: 4rpx;
+  color: #423d38;
+  font-size: 35rpx;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.rate-empty {
+  color: #a49b93;
+}
+
+.rate-unit {
+  margin-left: 2rpx;
+  font-size: 19rpx;
+  font-weight: 500;
+}
+
+.policy-line {
+  display: flex;
+  gap: 15rpx;
+  padding: 12rpx 0;
+  border-top: 1rpx solid #f2eee9;
+}
+
+.policy-key {
+  flex: 0 0 112rpx;
+  color: #797067;
+  font-size: 20rpx;
+}
+
+.policy-val {
+  flex: 1 1 auto;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.policy-note {
+  display: block;
+  margin-top: 2rpx;
+  color: #797067;
+  font-size: 18rpx;
+  font-weight: 400;
+}
+
+.policy-foot {
+  padding: 23rpx 0 9rpx;
+  text-align: center;
+  color: #a49b93;
+  font-size: 19rpx;
+}
+
+.retry-btn {
+  width: 260rpx;
+  height: 72rpx;
+  margin-top: 23rpx;
+  font-size: 23rpx;
+}
+
+.policy-notice {
+  margin-bottom: 15rpx;
+}

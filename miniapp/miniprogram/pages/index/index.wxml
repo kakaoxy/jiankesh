@@ -1,27 +1,43 @@
-<view class="page">
-  <view class="intro">
-    <view class="intro-copy">
-      <view class="eyebrow">HOUSE FINANCE / 按揭作业</view>
-      <view class="page-title">早上好，欢迎回来</view>
-      <view class="page-subtitle">{{todayLabel}} · 把每一单跟好</view>
+<app-nav title="首页" />
+<view class="page page-has-tabbar">
+  <view class="home-greet">
+    <view class="flex-1">
+      <view class="home-date">{{dateLabel}}</view>
+      <view class="home-hello">{{greetingText}}</view>
     </view>
-    <view class="service-pill {{backendStatus === '已连接' ? 'service-pill-online' : ''}}">
-      <view class="service-dot"></view>
-      <text>{{backendStatus}}</text>
+    <view wx:if="{{isDoubleRole}}" class="role-pill role-sales" bindtap="onSwitchWorkbench">
+      <view class="role-dot"></view>
+      <text>报单人</text>
+      <text class="role-swap">⇄</text>
     </view>
   </view>
 
-  <view class="todo-card">
-    <view class="todo-glow"></view>
-    <view class="todo-head">
-      <text class="todo-label">今日待办</text>
-      <text class="todo-chip">实时</text>
+  <view class="hero" bindtap="onGoTodo">
+    <view class="hero-head">
+      <text class="hero-title">今天要办的</text>
+      <text class="hero-note">待确认 {{pendingCount}} · 缺资料 {{missingCount}}</text>
     </view>
-    <view class="todo-count">0<text class="todo-unit">单</text></view>
-    <text class="todo-desc">暂无待处理事项，保持关注订单进度</text>
-    <button class="todo-action" hover-class="todo-action-hover" bindtap="onQuickAction" data-action="report">
-      ＋ 新增报单
-    </button>
+    <view class="hero-main">
+      <view>
+        <text class="hero-number">{{todoTotal}}</text>
+        <text class="hero-unit">单待处理</text>
+      </view>
+      <view class="hero-action">去处理 →</view>
+    </view>
+    <view class="hero-kpis">
+      <view class="hero-kpi">
+        <view class="hero-kpi-value">{{statsTotal}}</view>
+        <view class="hero-kpi-label">总共报过</view>
+      </view>
+      <view class="hero-kpi">
+        <view class="hero-kpi-value">{{statsMonthCount}}</view>
+        <view class="hero-kpi-label">本月报单</view>
+      </view>
+      <view class="hero-kpi">
+        <view class="hero-kpi-value">{{statsMonthCommercial}}</view>
+        <view class="hero-kpi-label">本月商贷（万）</view>
+      </view>
+    </view>
   </view>
 
   <view class="section-head">
@@ -29,30 +45,79 @@
   </view>
   <view class="quick-grid">
     <view
-      wx:for="{{quickActions}}"
+      wx:for="{{quickEntries}}"
       wx:key="key"
       class="quick-item card"
-      hover-class="quick-item-hover"
-      bindtap="onQuickAction"
-      data-action="{{item.key}}"
+      hover-class="quick-hover"
+      bindtap="onQuickEntry"
+      data-key="{{item.key}}"
     >
-      <view class="quick-icon quick-icon-{{item.key}}">{{item.icon}}</view>
+      <view class="quick-icon">{{item.icon}}</view>
       <view class="quick-copy">
         <text class="quick-label">{{item.label}}</text>
-        <text class="quick-desc">{{item.description}}</text>
+        <text class="quick-desc">{{item.desc}}</text>
       </view>
     </view>
   </view>
 
   <view class="section-head">
     <text class="section-title">最近订单</text>
-    <text class="section-link" bindtap="onViewOrders">查看全部</text>
-  </view>
-  <view class="empty-state">
-    <view class="empty-icon">单</view>
-    <text class="empty-title">还没有订单</text>
-    <text class="empty-desc">新增报单后，订单进度会显示在这里</text>
+    <text class="section-note">仅本人可见</text>
   </view>
 
-  <view class="footer-note">数据仅供内部作业使用，请勿外传</view>
+  <scroll-view scroll-x class="stage-scroll" show-scrollbar="{{false}}">
+    <view class="stage-row">
+      <view
+        wx:for="{{stageFilters}}"
+        wx:key="key"
+        class="stage-item {{activeStage === item.key ? 'stage-item-on' : ''}}"
+        bindtap="onStageTap"
+        data-key="{{item.key}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </scroll-view>
+
+  <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
+    <view class="chips chip-row">
+      <view class="chip {{activeChip === 'all' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="all">全部待办 {{todoTotal}}</view>
+      <view class="chip {{activeChip === 'confirm' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="confirm">待确认 {{pendingCount}}</view>
+      <view class="chip {{activeChip === 'materials' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="materials">缺资料 {{missingCount}}</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="order-skeletons">
+    <view class="skeleton order-skeleton"></view>
+    <view class="skeleton order-skeleton"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="empty">
+    <view class="empty-icon">!</view>
+    <text class="empty-title">{{error}}</text>
+    <text class="empty-desc">下拉刷新或点重试</text>
+    <button class="btn btn-primary retry-btn" bindtap="loadData">再试一次</button>
+  </view>
+
+  <block wx:elif="{{orders.length > 0}}">
+    <view class="order-list">
+      <order-card
+        wx:for="{{orders}}"
+        wx:key="id"
+        order="{{item}}"
+        mode="sales"
+        bind:tap="onOrderTap"
+      />
+    </view>
+    <view class="list-foot">共 {{listTotal}} 单，点我的单子看全部</view>
+  </block>
+
+  <empty-state
+    wx:else
+    title="{{activeStage === 'all' && activeChip === 'all' ? '还没有订单，去新建一单' : '这个阶段没有单'}}"
+    desc="{{activeStage === 'all' && activeChip === 'all' ? '提交报单后订单进度会显示在这里' : '换个筛选看看'}}"
+    actionText="{{activeStage === 'all' && activeChip === 'all' ? '新建报单' : ''}}"
+    bind:action="onQuickEntry"
+    data-key="new"
+  />
 </view>

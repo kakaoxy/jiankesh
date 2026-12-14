@@ -1,0 +1,42 @@
+.app-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 40;
+  background: rgba(252, 250, 247, 0.96);
+  border-bottom: 1rpx solid #efeae4;
+}
+
+.app-nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 96rpx;
+  padding: 0 24rpx;
+}
+
+.app-nav-logo {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 14rpx;
+}
+
+.app-nav-title {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 400rpx;
+  color: #423d38;
+  font-size: 31rpx;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-nav-spacer {
+  width: 100%;
+}

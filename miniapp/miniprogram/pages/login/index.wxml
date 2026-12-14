@@ -1,0 +1,83 @@
+<view class="login-page">
+  <view class="login-brand">
+    <image class="login-logo" src="/assets/brand/logo.png" mode="aspectFit" />
+    <text class="login-name">间客权证</text>
+    <text class="login-slogan">按揭作业 · 双工作台</text>
+  </view>
+
+  <view class="card login-card">
+    <view class="login-field">
+      <text class="login-label">账号</text>
+      <input
+        class="input"
+        value="{{account}}"
+        placeholder="请输入公司账号"
+        placeholder-class="input-placeholder"
+        maxlength="64"
+        bindinput="onAccountInput"
+      />
+      <text wx:if="{{errors.account}}" class="field-error">{{errors.account}}</text>
+    </view>
+
+    <view class="login-field">
+      <text class="login-label">密码</text>
+      <view class="login-password">
+        <input
+          class="input login-password-input"
+          value="{{password}}"
+          password="{{!showPassword}}"
+          placeholder="请输入密码"
+          placeholder-class="input-placeholder"
+          maxlength="128"
+          bindinput="onPasswordInput"
+        />
+        <text class="login-eye" bindtap="onTogglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
+      </view>
+      <text wx:if="{{errors.password}}" class="field-error">{{errors.password}}</text>
+    </view>
+
+    <button
+      class="btn btn-primary login-submit {{submitting ? 'btn-disabled' : ''}}"
+      hover-class="btn-primary-hover"
+      disabled="{{submitting}}"
+      bindtap="onSubmit"
+    >
+      {{submitting ? '登录中…' : '登录'}}
+    </button>
+
+    <text class="login-note">用公司账号登录</text>
+  </view>
+
+  <view class="login-footer">仅限内部作业使用，客户资料请勿外传</view>
+
+  <app-sheet
+    show="{{mustChangePassword}}"
+    title="修改初始密码"
+    subtitle="首次登录需修改密码后才能继续使用"
+    closeable="{{false}}"
+    bindclose="onCloseChangePassword"
+  >
+    <view class="cp-form">
+      <view class="cp-field">
+        <text class="cp-label">当前密码 <text class="required">*</text></text>
+        <input class="input" password value="{{cpCurrent}}" maxlength="128" data-field="cpCurrent" bindinput="onCpInput" />
+        <text wx:if="{{cpErrors.cpCurrent}}" class="field-error">{{cpErrors.cpCurrent}}</text>
+      </view>
+      <view class="cp-field">
+        <text class="cp-label">新密码 <text class="required">*</text></text>
+        <input class="input" password value="{{cpNew}}" maxlength="128" data-field="cpNew" bindinput="onCpInput" />
+        <text wx:if="{{cpErrors.cpNew}}" class="field-error">{{cpErrors.cpNew}}</text>
+      </view>
+      <view class="cp-field">
+        <text class="cp-label">确认新密码 <text class="required">*</text></text>
+        <input class="input" password value="{{cpConfirm}}" maxlength="128" data-field="cpConfirm" bindinput="onCpInput" />
+        <text wx:if="{{cpErrors.cpConfirm}}" class="field-error">{{cpErrors.cpConfirm}}</text>
+      </view>
+    </view>
+    <view slot="footer" class="sheet-foot">
+      <button class="btn btn-primary {{cpSubmitting ? 'btn-disabled' : ''}}" disabled="{{cpSubmitting}}" bindtap="onSubmitChangePassword">
+        {{cpSubmitting ? '提交中…' : '确认修改'}}
+      </button>
+    </view>
+  </app-sheet>
+</view>

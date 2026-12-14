@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "派单",
+  "usingComponents": {
+    "app-sheet": "/components/app-sheet/index",
+    "picker-sheet": "/components/picker-sheet/index"
+  }
+}

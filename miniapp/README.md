@@ -1,6 +1,12 @@
 # 间客权证 · 微信小程序
 
-原生微信小程序（TypeScript），仅做展示与轻交互，业务逻辑与持久化全部在后端。
+原生微信小程序（TypeScript），只做展示与轻交互，业务逻辑与持久化全部在后端；接口类型由后端 OpenAPI 生成（MP-01）。
+
+当前已按 [032 小程序订单模块-设计稿落地前端规格](../docs/To-do/032-小程序订单模块-设计稿落地前端规格.md) 与 `designs/miniapp-orders/` 实现双工作台：
+
+- 报单工作台：登录、首页、新建报单、订单列表、订单详情（标准/已放款）、业务确认、过户文件、银行政策、商户账本、添加支付、我的账本。
+- 跟单工作台：首页、订单列表、订单详情（跟单视角）、派单、签单确认、登记批复、登记放款。
+- 自定义 TabBar 按当前工作台渲染（报单：首页/政策/我的；跟单：首页/订单/我的），财务角色只落只读政策页。
 
 ## 本地开发
 
@@ -39,15 +45,25 @@
 
 ```
 miniapp/
-├── project.config.json      # 微信开发者工具项目配置（TS 编译插件）
+├── project.config.json          # 微信开发者工具项目配置（TS 编译插件）
 ├── miniprogram/
-│   ├── app.ts/json/wxss    # 全局入口与主题
-│   ├── config/env.ts       # 自动生成，勿手改
-│   ├── pages/              # 首页 / 订单 / 我的
-│   ├── utils/request.ts    # wx.request 统一封装
-│   └── assets/tab/         # tabBar 图标
-├── scripts/gen-config.mjs  # 环境配置生成器
-├── types/api.d.ts          # OpenAPI 生成类型，勿手改
+│   ├── app.ts/json/wxss        # 全局入口、路由、设计令牌与通用控件
+│   ├── config/env.ts           # 自动生成，勿手改
+│   ├── custom-tab-bar/         # 原生自定义 TabBar（按工作台渲染）
+│   ├── components/             # app-nav / app-sheet / picker-sheet / order-card / empty-state / app-tabbar
+│   ├── pages/
+│   │   ├── login/              # 登录与首次改密
+│   │   ├── index/              # 报单首页
+│   │   ├── ops/index/          # 跟单首页
+│   │   ├── orders/             # 订单列表（双工作台共用）
+│   │   ├── policy/             # 银行政策（员工端只读）
+│   │   ├── profile/            # 我的（报单：我的账本；跟单：个人页）
+│   │   ├── ledger/merchant/    # 商户账本
+│   │   └── order/              # 新建/详情/业务确认/过户/派单/签单/批复/放款
+│   ├── utils/                  # request、auth、format、order、options、attachments
+│   └── assets/                 # 品牌图与 TabBar 图标
+├── scripts/gen-config.mjs      # 环境配置生成器
+├── types/api.d.ts              # OpenAPI 生成类型，勿手改
 └── types/global.d.ts
 ```
 
@@ -55,5 +71,7 @@ miniapp/
 
 - 不引入跨端框架（MP-03）。
 - API 类型只能由 `pnpm gen:api` 生成，禁止手写或修改 `types/api.d.ts`（MP-01）。
-- 页面数据使用假数据；真实客户姓名、手机号、身份证、合同、凭证禁止进入代码库（C2）。
-- 当前页面为工程初始化占位，业务接口尚未接入。
+- 视觉令牌统一在 `miniprogram/app.wxss`，页面不写内联样式；设计基准 390px，按 750rpx 换算。
+- 客户 PII 只允许来自接口；代码、演示与测试数据禁止真实客户信息（C2）。
+- 幂等键：写操作进入页面时生成 `Idempotency-Key`，失败重试复用、成功后作废（后端去重落地前为 Temporary）。
+- 微信订阅消息/真机能力不本地模拟；条件缺失按 Temporary 处理并在需求文档标注（C4）。

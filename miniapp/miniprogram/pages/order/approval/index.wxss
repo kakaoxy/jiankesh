@@ -1,0 +1,160 @@
+/* 登记批复页（032 §5.15） */
+.page-with-bar {
+  padding-bottom: calc(170rpx + env(safe-area-inset-bottom));
+}
+
+.state-full {
+  min-height: 60vh;
+  justify-content: center;
+}
+
+.sk-strip {
+  height: 150rpx;
+}
+
+.sk-note {
+  height: 84rpx;
+}
+
+.sk-card {
+  height: 560rpx;
+}
+
+.retry-btn {
+  width: 260rpx;
+  height: 72rpx;
+  margin-top: 23rpx;
+  font-size: 23rpx;
+}
+
+.strip {
+  padding: 15rpx 25rpx 17rpx;
+  border: 1rpx solid #e3e0dd;
+  border-radius: 25rpx;
+  background: #ffffff;
+  box-shadow: 0 2rpx 4rpx rgba(66, 61, 56, 0.04);
+}
+
+.ctx-top {
+  display: flex;
+  align-items: center;
+  gap: 13rpx;
+}
+
+.strip-no {
+  color: #5f5851;
+  font-size: 21rpx;
+  letter-spacing: 0.02em;
+}
+
+.ctx-name {
+  font-size: 23rpx;
+  font-weight: 650;
+}
+
+.strip-pill {
+  margin-left: auto;
+}
+
+.ctx-line {
+  margin-top: 8rpx;
+  color: #797067;
+  font-size: 19rpx;
+  line-height: 1.5;
+}
+
+.notice-blue {
+  border-color: #c9d8fb;
+  background: #f0f5ff;
+  color: #17408f;
+}
+
+.card-pad-top {
+  padding-top: 19rpx;
+  border-top: 1rpx solid #f2eee9;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.field + .field {
+  margin-top: 12rpx;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  color: #5f5851;
+  font-size: 20rpx;
+  font-weight: 550;
+}
+
+.field-soft {
+  margin-left: 6rpx;
+  color: #797067;
+  font-size: 17rpx;
+  font-weight: 400;
+}
+
+.chips-end {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.amt-row {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  min-height: 82rpx;
+  padding: 11rpx 25rpx;
+  border-top: 1rpx solid #f2eee9;
+}
+
+.amt-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  min-width: 0;
+}
+
+.amt-money {
+  width: 230rpx;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.money-box-disabled {
+  background: #f3f1ee;
+}
+
+.sum-row {
+  background: #fffafa;
+}
+
+.sum-hint {
+  margin-left: auto;
+  color: #797067;
+  font-size: 17rpx;
+}
+
+.sum-value {
+  color: #990000;
+  font-size: 29rpx;
+  font-weight: 650;
+}
+
+.bar .bar-ghost {
+  flex: 0 0 auto;
+  padding: 0 31rpx;
+  font-size: 25rpx;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+}
