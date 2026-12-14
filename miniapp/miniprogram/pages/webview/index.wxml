@@ -1,0 +1,8 @@
+<web-view wx:if="{{url}}" src="{{url}}" />
+<view wx:elif="{{invalid}}" class="webview-fallback">
+  <text class="webview-title">绑定链接不可用</text>
+  <text class="webview-note">请回到「我的」→「微信提醒」重新点击开启。</text>
+</view>
+<view wx:else class="webview-fallback">
+  <text class="webview-title">正在打开绑定页…</text>
+</view>

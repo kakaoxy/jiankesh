@@ -70,6 +70,62 @@
   font-size: 24rpx;
 }
 
+/* 042：微信提醒绑定卡片 */
+.wx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  padding: 28rpx 32rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 28rpx;
+  background: var(--card);
+}
+
+.wx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wx-title {
+  color: var(--text);
+  font-size: 30rpx;
+  font-weight: 650;
+}
+
+.wx-state {
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.wx-state-ok {
+  background: var(--pill-green-bg);
+  color: var(--pill-green-ink);
+}
+
+.wx-state-warn {
+  background: var(--pill-amber-bg);
+  color: var(--pill-amber-ink);
+}
+
+.wx-state-off {
+  background: var(--pill-grey-bg);
+  color: var(--pill-grey-ink);
+}
+
+.wx-note {
+  color: var(--text-3);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.wx-action {
+  align-self: flex-start;
+  margin-top: 8rpx;
+}
+
 .profile-logout {
   margin-top: 0;
 }

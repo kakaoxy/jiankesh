@@ -14,6 +14,13 @@ import {
 } from "../../utils/auth";
 import { errorMessage, request } from "../../utils/request";
 import {
+  fetchWechatStatus,
+  openBindPage,
+  refreshWechatSubscribe,
+  toReminderView,
+  type WechatReminderView,
+} from "../../utils/wechat";
+import {
   emptyMerchantSummary,
   loadMerchantLedger,
   type MerchantLedgerCard,
@@ -51,6 +58,13 @@ Page({
     settleShow: false,
     settleTarget: null as SalesLedgerCard | null,
     settling: false,
+    // 微信提醒（042）：跟单人接收报单推送的绑定状态
+    wechatTone: "off" as WechatReminderView["tone"],
+    wechatStateText: "加载中",
+    wechatNote: "",
+    wechatActionText: "",
+    wechatAction: "" as WechatReminderView["action"],
+    wechatBusy: false,
   },
 
   onShow() {
@@ -91,6 +105,7 @@ Page({
       });
       if (workbench === "ops") {
         this.setData({ mineLoading: false, merchantLoading: false });
+        void this.loadWechat();
         return;
       }
       await this.loadActiveTab();
@@ -252,6 +267,62 @@ Page({
   onSwitchSales() {
     setWorkbench("sales");
     wx.switchTab({ url: "/pages/index/index" });
+  },
+
+  /** 042：拉取服务号绑定与关注状态，只渲染 utils/wechat 给出的唯一文案口径。 */
+  async loadWechat() {
+    try {
+      const view = toReminderView(await fetchWechatStatus());
+      this.setData({
+        wechatTone: view.tone,
+        wechatStateText: view.stateText,
+        wechatNote: view.note,
+        wechatActionText: view.actionText,
+        wechatAction: view.action,
+      });
+    } catch (error) {
+      this.setData({
+        wechatTone: "off",
+        wechatStateText: "状态未知",
+        wechatNote: errorMessage(error),
+        wechatActionText: "",
+        wechatAction: "",
+      });
+    }
+  },
+
+  async onWechatAction() {
+    if (this.data.wechatBusy || !this.data.wechatAction) {
+      return;
+    }
+    this.setData({ wechatBusy: true });
+    try {
+      if (this.data.wechatAction === "bind") {
+        await openBindPage();
+        return;
+      }
+      const result = await refreshWechatSubscribe();
+      if (result.subscribe_status !== "subscribed") {
+        wx.showModal({
+          title: "还没检测到关注",
+          content: "微信只把提醒发给关注了服务号的用户。请先关注「间客权证」服务号，或重新发起绑定。",
+          confirmText: "重新绑定",
+          cancelText: "稍后再说",
+          success: (res) => {
+            if (res.confirm) {
+              void openBindPage().catch((error) => {
+                wx.showToast({ title: errorMessage(error), icon: "none" });
+              });
+            }
+          },
+        });
+      }
+      await this.loadWechat();
+    } catch (error) {
+      wx.showToast({ title: errorMessage(error), icon: "none" });
+    } finally {
+      this.setData({ wechatBusy: false });
+    }
   },
 
   onLogout() {

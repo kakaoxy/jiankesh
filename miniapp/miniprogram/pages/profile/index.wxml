@@ -12,6 +12,21 @@
         <view class="role-dot"></view><text>报单人</text><text class="role-swap">⇄</text>
       </view>
     </view>
+    <!-- 042：报单提醒的服务号微信绑定（跟单人收推送的唯一入口） -->
+    <view class="wx-card">
+      <view class="wx-head">
+        <text class="wx-title">微信提醒</text>
+        <text class="wx-state wx-state-{{wechatTone}}">{{wechatStateText}}</text>
+      </view>
+      <text class="wx-note">{{wechatNote}}</text>
+      <button
+        wx:if="{{wechatActionText}}"
+        class="btn btn-small btn-small-brand wx-action"
+        bindtap="onWechatAction"
+        loading="{{wechatBusy}}"
+        disabled="{{wechatBusy}}"
+      >{{wechatActionText}}</button>
+    </view>
     <button class="btn btn-ghost profile-logout" bindtap="onLogout">退出登录</button>
     <view class="profile-foot">仅限内部作业使用，客户资料请勿外传</view>
   </block>
