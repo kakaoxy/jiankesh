@@ -11,6 +11,7 @@ from app.services.auth import CurrentUser
 from app.services.orders.common import (
     add_event,
     can_view_full,
+    is_sales_only,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -54,7 +55,7 @@ def cancel_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, current=current)
+    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
 
 
 def complete_order(

@@ -23,7 +23,7 @@ def mark_personal_settled(
     if order.sales_id != current.id:
         raise AppError(MSG_FORBIDDEN, code=40301, status_code=403)
     if order.personal_settled_at is not None:
-        return serialize_order(db, order, with_relations=True, current=current)
+        return serialize_order(db, order, with_relations=True, sales_view=True, current=current)
     if order.stage not in ("disbursed", "done"):
         raise AppError(MSG_NOT_DISBURSED, code=40930, status_code=409)
 
@@ -45,4 +45,4 @@ def mark_personal_settled(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, with_relations=True, current=current)
+    return serialize_order(db, order, with_relations=True, sales_view=True, current=current)

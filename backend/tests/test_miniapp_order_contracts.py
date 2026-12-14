@@ -407,7 +407,6 @@ def test_merchant_ledger_formula_payment_and_logs(client, env):
     assert three_decimals.status_code == 422
     assert "amount" in three_decimals.json()["fieldErrors"]
 
-
 def test_merchant_ledger_rounding_half_up(client, env):
     order = _create_order(client, env, loan_amount="1000.00", commercial_loan_amount="1000.00")
     response = client.put(
@@ -656,6 +655,29 @@ def test_personal_settlement_is_idempotent_and_owner_only(client, env):
     _login(client, "viewer", "Viewer@12345")
     denied = client.post(url, headers=ORIGIN)
     assert denied.status_code == 403
+
+
+def test_personal_settlement_response_is_masked_for_sales(client, env):
+    """032 §4.5：结算接口同样按销售视图下发脱敏值，不能成为 PII 明文旁路。"""
+    order = _disbursed_order(client, env)
+    env["db"].execute(
+        update(MortgageOrder).where(MortgageOrder.id == order["id"]).values(sales_id=2)
+    )
+    env["db"].commit()
+
+    _login(client, "viewer", "Viewer@12345")
+    settled = client.post(f"{ORDERS}/{order['id']}/personal-settlement", headers=ORIGIN)
+    assert settled.status_code == 200, settled.text
+    body = settled.json()
+    assert body["customer_name"] == "测**"
+    assert body["customer_phone"] == "138****1111"
+    assert body["customer_id_card"] == "310101********1234"
+    assert body["bank_full_name"] is None
+
+    # 幂等重复请求走同一脱敏口径。
+    again = client.post(f"{ORDERS}/{order['id']}/personal-settlement", headers=ORIGIN)
+    assert again.status_code == 200, again.text
+    assert again.json()["customer_name"] == "测**"
 
 
 # ---------------------------------------------------------------- 银行政策裁剪视图

@@ -13,6 +13,7 @@ from app.services.auth import CurrentUser
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
+    is_sales_only,
     order_snapshot,
     record_order_audit,
     resolve_agent,
@@ -156,5 +157,9 @@ def create_order(
     db.refresh(order)
     # 复用已校验的经纪人对象，避免 serialize_order 再次按主键查询。
     return serialize_order(
-        db, order, agents={agent.id: agent} if agent is not None else {}, current=current
+        db,
+        order,
+        agents={agent.id: agent} if agent is not None else {},
+        sales_view=is_sales_only(current),
+        current=current,
     )
