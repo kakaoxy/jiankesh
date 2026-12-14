@@ -1,4 +1,4 @@
-/** 新建报单提交（032 §5.3/§4.9）：本地校验 → OrderCreate → 并行上传资料 → 跳详情。 */
+/** 新建报单提交（032 §5.3/§4.9）：本地校验 → OrderCreate → 顺序上传资料 → 跳详情。 */
 import { request, errorMessage, isApiError } from "../../../utils/request";
 import {
   attachmentStats,

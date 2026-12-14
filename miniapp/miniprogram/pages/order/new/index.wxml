@@ -364,7 +364,7 @@
                     catchtap="onAttachmentPreview"
                   >预览</text>
                   <text
-                    wx:if="{{!submitting && file.status !== 'uploading'}}"
+                    wx:if="{{!submitting && (file.status === 'ready' || file.status === 'failed')}}"
                     class="up-file-act up-file-act-strong"
                     data-category="{{slot.category}}"
                     data-tempid="{{file.tempId}}"
