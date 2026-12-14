@@ -19,4 +19,22 @@ nginx -t && systemctl reload nginx
 
 续期钩子：`/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh`，内容为 `systemctl reload nginx`。
 
+## 微信域名校验文件
+
+`wx-verify/` 存放微信「网页授权域名」「小程序业务域名」的所有权校验文件。nginx 用
+`location ^~ /MP_verify_ { root /var/www/wx-verify; }` 直接静态返回，**不走 301**——
+跟随跳转会被微信判定校验失败。
+
+```bash
+# 首次（或换服务器）需要建目录并同步全部校验文件
+install -d -m 0755 /var/www/wx-verify
+install -m 0644 deploy/nginx/wx-verify/MP_verify_*.txt /var/www/wx-verify/
+nginx -t && systemctl reload nginx   # 仅在改了 nginx 配置时需要 reload
+
+# 微信再发新文件（含小程序业务域名）：只传文件，不用改配置
+install -m 0644 deploy/nginx/wx-verify/MP_verify_新文件.txt /var/www/wx-verify/
+```
+
+验收：`curl -s http://jiankesh.net/MP_verify_<文件名>.txt` 与 https 同地址都应返回文件原文。
+
 完整步骤与验收记录见 [006 域名与 HTTPS](../../docs/Done/006-域名与HTTPS.md)。
