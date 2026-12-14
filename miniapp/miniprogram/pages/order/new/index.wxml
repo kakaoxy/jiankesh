@@ -346,6 +346,7 @@
                   <text class="up-name">{{slot.label}}</text>
                   <text class="up-count">{{slot.files.length ? slot.files.length + ' 份' : '未传'}}</text>
                   <view
+                    wx:if="{{!submitting}}"
                     class="btn-small btn-small-plain up-add"
                     data-category="{{slot.category}}"
                     catchtap="onAttachmentAdd"
@@ -363,7 +364,7 @@
                     catchtap="onAttachmentPreview"
                   >预览</text>
                   <text
-                    wx:if="{{file.status !== 'uploading'}}"
+                    wx:if="{{!submitting && file.status !== 'uploading'}}"
                     class="up-file-act up-file-act-strong"
                     data-category="{{slot.category}}"
                     data-tempid="{{file.tempId}}"

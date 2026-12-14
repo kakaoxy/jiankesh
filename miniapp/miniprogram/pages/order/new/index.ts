@@ -82,7 +82,7 @@ import {
   uploadAllAttachments,
   type AttachmentPage,
 } from "./attachment-actions";
-import { focusFirstError, submitOrder, type SubmitPage } from "./submit-actions";
+import { clearSubmitTimer, focusFirstError, submitOrder, type SubmitPage } from "./submit-actions";
 
 interface PageQuery {
   from?: string;
@@ -140,6 +140,11 @@ Page({
   onLoad(_query: PageQuery) {
     this.setData({ today: "", submitKey: createIdempotencyKey() });
     this.initialize();
+  },
+
+  /** 提交成功后是延时跳转：离开本页时取消，避免从别的页面被拽进新单详情。 */
+  onUnload() {
+    clearSubmitTimer(this.context<SubmitPage>());
   },
 
   async initialize() {

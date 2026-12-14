@@ -48,6 +48,18 @@ export interface SubmitPage {
   };
   setData(patch: Record<string, unknown>): void;
   uploadAllAttachments(orderId: number): Promise<number>;
+  /** 提交成功后的延时跳转句柄：页面卸载时清掉，避免把用户从别的页面拽走。 */
+  submitTimer?: ReturnType<typeof setTimeout>;
+}
+
+const NEW_ORDER_ROUTE = "pages/order/new/index";
+
+/** 页面卸载时调用：取消待执行的跳转，并复位提交态。 */
+export function clearSubmitTimer(page: SubmitPage): void {
+  if (page.submitTimer !== undefined) {
+    clearTimeout(page.submitTimer);
+    page.submitTimer = undefined;
+  }
 }
 
 export function focusFirstError(page: { setData(patch: Record<string, unknown>): void }, errors: FormErrors): void {
@@ -111,8 +123,27 @@ export async function submitOrder(page: SubmitPage): Promise<void> {
     const message = warnings.length > 0 ? `报单已提交，${warnings.join("，")}` : "提交成功";
     wx.showToast({ title: message, icon: "none", duration: 1800 });
     const highlight = failed > 0 ? "&highlight=dispatch-attachments" : "";
-    setTimeout(() => {
-      wx.redirectTo({ url: `/pages/order/detail/index?id=${created.id}&mode=sales${highlight}` });
+    clearSubmitTimer(page);
+    page.submitTimer = setTimeout(() => {
+      page.submitTimer = undefined;
+      // 用户可能在 900ms 内返回列表：只在仍停留在本页时才跳转。
+      const pages = getCurrentPages();
+      const current = pages[pages.length - 1];
+      if (!current || current.route !== NEW_ORDER_ROUTE) {
+        return;
+      }
+      wx.redirectTo({
+        url: `/pages/order/detail/index?id=${created.id}&mode=sales${highlight}`,
+        fail: () => {
+          // 单已创建：跳转失败也要解锁页面，避免按钮永久停在「提交中…」。
+          page.setData({ submitting: false });
+          wx.showToast({
+            title: "报单已提交，请到订单列表查看",
+            icon: "none",
+            duration: 2500,
+          });
+        },
+      });
     }, 900);
   } catch (error) {
     page.setData({ submitting: false });
