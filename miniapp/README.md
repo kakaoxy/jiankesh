@@ -77,10 +77,9 @@ miniapp/
 │   │   ├── ops/index/          # 跟单首页
 │   │   ├── orders/             # 订单列表（双工作台共用）
 │   │   ├── policy/             # 银行政策（员工端只读）
-│   │   ├── profile/            # 我的（报单：我的账本；跟单：个人页）
-│   │   ├── ledger/merchant/    # 商户账本
+│   │   ├── profile/            # 我的（报单：我的账本/商户账本页内切换；跟单：个人页）
 │   │   └── order/              # 新建/详情/业务确认/过户/派单/签单/批复/放款
-│   ├── utils/                  # env（按 envVersion 选地址）、request、auth、format、order、options、attachments
+│   ├── utils/                  # env（按 envVersion 选地址）、request、auth、format、order、options、attachments、dispatch-copy
 │   └── assets/                 # 品牌图与 TabBar 图标
 ├── scripts/gen-config.mjs      # 环境配置生成器
 ├── types/api.d.ts              # OpenAPI 生成类型，勿手改
