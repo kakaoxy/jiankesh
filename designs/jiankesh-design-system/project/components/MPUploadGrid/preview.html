@@ -1,0 +1,44 @@
+<!-- @dsCard group="小程序" width=390 height=250 subtitle="3 列资料上传格：虚线待传 / 已传 / 上传中 / 失败" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPUploadGrid</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .cell { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:80px; padding:8px;
+    border:1px dashed var(--mp-line-input); border-radius:var(--radius-mp-input); background:var(--mp-soft-2); text-align:center; }
+  .done { border-style:solid; border-color:var(--border); background:var(--card); }
+  .fail { border-style:solid; border-color:var(--primary-border); background:var(--primary-soft); }
+  .plus { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--surface-hover);
+    color:var(--mp-text-4); font-size:16px; }
+  .check { display:grid; place-items:center; width:22px; height:22px; border-radius:50%;
+    background:var(--pill-green-bg); color:var(--pill-green-ink); font-size:12px; }
+  .spinner { width:22px; height:22px; border-radius:50%; border:2px solid var(--border); border-top-color:var(--primary); }
+  .name { margin-top:5px; font-size:13px; font-weight:550; color:var(--mp-text-2); width:100%;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .st { margin-top:2px; font-size:12px; color:var(--mp-text-4); }
+  .st.bad { color:var(--primary); }
+  .cap { font-size:12px; color:var(--mp-text-4); margin:0 0 8px; }
+  .card { border:1px solid var(--border); border-radius:var(--radius-mp-card); background:var(--card);
+    padding:14px 12px; box-shadow:var(--shadow-mp-card); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <div class="cap">报单资料 · 4 份</div>
+    <div class="grid">
+      <div class="cell done"><div class="check">✓</div><div class="name">身份证正面</div><div class="st">已上传</div></div>
+      <div class="cell done"><div class="check">✓</div><div class="name">房产证.pdf</div><div class="st">已上传</div></div>
+      <div class="cell"><div class="spinner"></div><div class="name">收入证明</div><div class="st">上传中 40%</div></div>
+      <div class="cell fail"><div class="plus">!</div><div class="name">征信报告</div><div class="st bad">重试</div></div>
+      <div class="cell"><div class="plus">＋</div><div class="name">添加资料</div><div class="st">可选</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

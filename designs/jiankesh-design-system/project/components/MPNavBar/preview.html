@@ -1,0 +1,43 @@
+<!-- @dsCard group="小程序" width=390 height=150 subtitle="自定义导航 100rpx + 胶囊避让 + 状态栏占位" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPNavBar</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .phone { width:390px; background:var(--background); }
+  .status { height:var(--mp-statusbar); display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px; font-size:12px; font-weight:600; color:var(--foreground); }
+  .nav { position:relative; display:flex; align-items:center; height:var(--mp-nav); padding:0 16px;
+    background:rgba(252,250,247,.96); border-bottom:1px solid var(--mp-line-soft); }
+  .brand { width:28px; height:28px; border-radius:8px; display:block; }
+  .title { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); max-width:210px;
+    font-size:17px; font-weight:650; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .capsule { margin-left:auto; width:87px; height:32px; display:flex; align-items:center; justify-content:space-evenly;
+    border:1px solid var(--mp-line-input); border-radius:999px; background:rgba(255,255,255,.72); color:var(--foreground); }
+  .capsule i { font-style:normal; font-size:14px; line-height:1; }
+  .capsule .sep { width:1px; height:15px; background:var(--border); }
+  .back { margin-left:auto; width:87px; height:32px; display:flex; align-items:center; }
+  .back span { font-size:17px; color:var(--foreground); }
+  .note { padding:10px 16px 6px; font-size:12px; color:var(--mp-text-4); line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="nav">
+    <img class="brand" src="../../assets/Logos/logo-miniapp.png" alt="间客权证">
+    <div class="title">订单详情</div>
+    <div class="capsule"><i>···</i><span class="sep"></span><i>◉</i></div>
+  </div>
+  <div class="note">一级页：品牌标记 56rpx + 居中标题 34rpx + 微信胶囊</div>
+  <div class="nav">
+    <div class="title">签单确认</div>
+    <div class="back"><span>‹ 返回</span></div>
+  </div>
+  <div class="note">流程页：返回键在左，右侧仍留 87px 给胶囊</div>
+</div>
+</body>
+</html>

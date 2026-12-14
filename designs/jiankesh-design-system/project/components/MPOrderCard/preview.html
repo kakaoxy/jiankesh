@@ -1,0 +1,71 @@
+<!-- @dsCard group="小程序" width=390 height=340 subtitle="订单卡：编号 + 状态 → 客户 + 金额 → 副信息 → 脚注动作" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPOrderCard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; display:flex; flex-direction:column; gap:var(--mp-gap); }
+  .oc { padding:12px 14px 0; border:1px solid var(--border); border-radius:var(--radius-mp-card);
+    background:var(--card); box-shadow:var(--shadow-mp-card); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .no { font-family:var(--font-mono); font-size:13px; letter-spacing:.02em; color:var(--mp-text-3);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; border-radius:999px;
+    font-size:12px; font-weight:650; white-space:nowrap; flex:none; }
+  .pill::before { content:""; width:4px; height:4px; border-radius:50%; background:currentColor; }
+  .blue { background:var(--pill-blue-bg); color:var(--pill-blue-ink); }
+  .green { background:var(--pill-green-bg); color:var(--pill-green-ink); }
+  .amber { background:var(--pill-amber-bg); color:var(--pill-amber-ink); }
+  .red { background:var(--pill-red-bg); color:var(--pill-red-ink); }
+  .main { display:flex; align-items:flex-end; gap:10px; margin-top:10px; }
+  .who { flex:1 1 auto; min-width:0; }
+  .name { font-size:14px; font-weight:600; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .store { margin-top:3px; font-size:13px; color:var(--muted-foreground); line-height:1.4;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .amt { flex:none; text-align:right; }
+  .amt span { display:block; font-size:12px; color:var(--mp-text-4); }
+  .amt b { display:block; font-size:20px; line-height:1.1; font-weight:650; color:var(--primary-text); font-variant-numeric:tabular-nums; }
+  .amt b small { font-size:12px; font-weight:500; margin-left:1px; }
+  .sub { margin-top:7px; font-size:13px; color:var(--mp-text-2); line-height:1.4;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px -14px 0;
+    padding:9px 14px 11px; border-top:1px solid var(--mp-line-soft); }
+  .foot span { font-size:13px; color:var(--muted-foreground); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .foot b { flex:none; font-size:13px; font-weight:600; color:var(--primary-text); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="oc">
+    <div class="top"><div class="no">JK202612006</div><div class="pill blue">审批中</div></div>
+    <div class="main">
+      <div class="who"><div class="name">张伟</div><div class="store">静安 · 中信银行 · 徐汇</div></div>
+      <div class="amt"><span>商贷</span><b>286.5<small>万</small></b></div>
+    </div>
+    <div class="sub">预约签单 12-14 14:00 · 跟单 李敏</div>
+    <div class="foot"><span>更新于 2 小时前</span><b>查看详情 ›</b></div>
+  </div>
+  <div class="oc">
+    <div class="top"><div class="no">JK202612005</div><div class="pill green">已放款</div></div>
+    <div class="main">
+      <div class="who"><div class="name">王芳</div><div class="store">浦东 · 招商银行 · 静安</div></div>
+      <div class="amt"><span>放款商贷</span><b>198.0<small>万</small></b></div>
+    </div>
+    <div class="sub">放款 12-12 · 待银行回款</div>
+    <div class="foot"><span>返佣节点：次月 15 日</span><b>查看详情 ›</b></div>
+  </div>
+  <div class="oc">
+    <div class="top"><div class="no">JK202612004</div><div class="pill amber">等你确认</div></div>
+    <div class="main">
+      <div class="who"><div class="name">李强</div><div class="store">徐汇 · 工商银行 · 浦东</div></div>
+      <div class="amt"><span>审批总额</span><b>420.0<small>万</small></b></div>
+    </div>
+    <div class="sub">业务确认待处理 · 剩余 2 项</div>
+    <div class="foot"><span>驳回需填写原因</span><b>去确认 ›</b></div>
+  </div>
+</div>
+</body>
+</html>

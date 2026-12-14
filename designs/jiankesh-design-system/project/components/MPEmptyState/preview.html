@@ -1,0 +1,42 @@
+<!-- @dsCard group="小程序" width=390 height=320 subtitle="空态（图标 + 结论 + 下一步）与骨架屏" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPEmptyState</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; display:flex; flex-direction:column; gap:var(--mp-gap); }
+  .empty { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 16px; }
+  .icon { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:var(--surface-hover);
+    color:var(--mp-text-4); font-size:20px; }
+  .title { margin-top:12px; font-size:15px; font-weight:600; }
+  .desc { margin-top:4px; font-size:13px; color:var(--mp-text-3); }
+  .btn { display:flex; align-items:center; justify-content:center; width:160px; height:44px; margin-top:16px;
+    border:0; border-radius:var(--radius-mp-button); background:linear-gradient(135deg, var(--primary), var(--primary-strong));
+    color:#fff; font-family:inherit; font-size:15px; font-weight:650; }
+  .sk { border-radius:var(--radius-mp-card); background:linear-gradient(90deg, #f3f1ee 25%, #faf8f5 37%, #f3f1ee 63%);
+    background-size:400% 100%; animation:skeleton-loading 1.4s ease infinite; }
+  @keyframes skeleton-loading { 0% { background-position:100% 50%; } 100% { background-position:0 50%; } }
+  .sk-card { height:104px; }
+  .cap { font-size:12px; color:var(--mp-text-4); margin-bottom:2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="cap">空态</div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-mp-card);box-shadow:var(--shadow-mp-card)">
+    <div class="empty">
+      <div class="icon">☰</div>
+      <div class="title">还没有报单</div>
+      <div class="desc">选择门店与经纪人后即可提交</div>
+      <button class="btn">新建报单</button>
+    </div>
+  </div>
+  <div class="cap">骨架屏（首屏至少 3 块）</div>
+  <div class="sk sk-card"></div>
+  <div class="sk sk-card"></div>
+</div>
+</body>
+</html>

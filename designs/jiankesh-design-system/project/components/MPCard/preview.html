@@ -1,0 +1,56 @@
+<!-- @dsCard group="小程序" width=390 height=300 subtitle="卡片头 24/28/16rpx + 信息行（键左值右，96rpx 高）" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPCard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; display:flex; flex-direction:column; gap:var(--mp-gap); }
+  .card { border:1px solid var(--border); border-radius:var(--radius-mp-card); background:var(--card);
+    box-shadow:var(--shadow-mp-card); overflow:hidden; }
+  .head { display:flex; align-items:center; gap:8px; padding:12px 14px 8px; }
+  .no { display:flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:6px;
+    background:var(--primary-soft); color:var(--primary-text); font-size:12px; font-weight:700; flex:none; }
+  .title { flex:none; font-size:15px; font-weight:650; white-space:nowrap; }
+  .aside { flex:none; margin-left:auto; font-size:13px; color:var(--muted-foreground); white-space:nowrap; }
+  .pad { padding:0 14px 14px; }
+  .row { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 14px; border-top:1px solid var(--mp-line-soft); }
+  .row:first-child { border-top:0; }
+  .k { flex:none; font-size:13px; color:var(--mp-text-3); }
+  .v { flex:1 1 auto; min-width:0; text-align:right; font-size:14px; font-weight:600;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .v.left { text-align:left; }
+  .sub { color:var(--mp-text-4); font-size:12px; font-weight:400; }
+  .arrow { flex:none; width:8px; height:8px; border-top:1.5px solid var(--mp-text-4); border-right:1.5px solid var(--mp-text-4); transform:rotate(45deg); }
+  .tag { display:inline-flex; align-items:center; height:22px; padding:0 8px; border-radius:999px;
+    background:var(--pill-grey-bg); color:var(--pill-grey-ink); font-size:12px; font-weight:650; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <div class="head"><span class="no">1</span><span class="title">客户信息</span><span class="aside">签单确认后锁定</span></div>
+    <div class="pad">
+      <div class="row"><span class="k">主贷人</span><span class="v">张伟</span></div>
+      <div class="row"><span class="k">手机号</span><span class="v">138****8888</span></div>
+      <div class="row"><span class="k">物业地址</span><span class="v">静安区愚园路 108 弄 3 号</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head"><span class="no">2</span><span class="title">贷款信息</span><span class="aside">只读</span></div>
+    <div class="pad">
+      <div class="row"><span class="k">首套/二套</span><span class="v">首套 <span class="sub">· 多孩家庭</span></span></div>
+      <div class="row"><span class="k">商贷金额</span><span class="v">286.5 万</span></div>
+      <div class="row"><span class="k">公积金</span><span class="v">—</span></div>
+      <div class="row"><span class="k">签单机构</span><span class="v left">中信银行 · 徐汇 <span class="tag">待确认</span></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="head"><span class="no">3</span><span class="title">更多资料</span></div>
+    <div class="row"><span class="k">查看附件</span><span class="v">3 份</span><span class="arrow"></span></div>
+  </div>
+</div>
+</body>
+</html>

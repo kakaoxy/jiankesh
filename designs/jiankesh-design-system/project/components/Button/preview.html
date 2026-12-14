@@ -1,0 +1,56 @@
+<!-- @dsCard group="桌面" width=560 height=200 subtitle="主/次/描边/外壳/危险 + 尺寸" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Button</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .wrap { padding:24px; display:flex; flex-direction:column; gap:18px; }
+  .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px;
+    border:1px solid transparent; border-radius:var(--radius-sm); font-family:inherit; font-size:14px; font-weight:500;
+    cursor:pointer; transition:background-color 150ms var(--easing-standard), border-color 150ms var(--easing-standard); }
+  .btn:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+  .primary { background:var(--primary); color:var(--primary-foreground); }
+  .primary:hover { background:var(--primary-strong); }
+  .secondary { background:var(--card); border-color:var(--border); color:var(--foreground); }
+  .secondary:hover { border-color:var(--border-hover); background:var(--surface-hover); }
+  .ghost { background:transparent; color:var(--primary-text); }
+  .ghost:hover { background:var(--primary-soft); }
+  .danger { background:var(--destructive); color:var(--destructive-foreground); }
+  .danger:hover { filter:brightness(.94); }
+  .disabled { background:var(--primary); color:#fff; opacity:.42; cursor:not-allowed; }
+  .sm { height:32px; padding:0 12px; font-size:13px; border-radius:var(--radius-sm); }
+  .shell { background:var(--sidebar); padding:16px; border-radius:var(--radius-md); }
+  .shellbtn { background:transparent; border:1px solid var(--sidebar-border); color:var(--sidebar-foreground); }
+  .shellbtn:hover { background:var(--sidebar-accent); }
+  .shellbtn:focus-visible { outline-color:var(--focus-inverse); }
+  .note { font-size:12px; color:var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row">
+    <button class="btn primary">提交报单</button>
+    <button class="btn secondary">导出明细</button>
+    <button class="btn ghost">查看政策</button>
+    <button class="btn danger">驳回</button>
+    <button class="btn disabled" disabled>提交中</button>
+  </div>
+  <div class="row">
+    <button class="btn secondary sm">修改</button>
+    <button class="btn ghost sm">复制编号</button>
+    <span class="note">小号 32px 只用表格行内与工具栏，不用于流程主操作</span>
+  </div>
+  <div class="shell">
+    <div class="row">
+      <button class="btn shellbtn">筛选</button>
+      <button class="btn shellbtn">刷新</button>
+      <span class="note" style="color:rgba(255,255,255,.55)">外壳内的描边按钮：白 10% 描边，悬停白 10% 底</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

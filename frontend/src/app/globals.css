@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 设计 token 唯一来源：DESIGN.md（Evreghen Command Center）。 */
+/* 设计 token 唯一来源：DESIGN.md（间客权证）。 */
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

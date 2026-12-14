@@ -1,0 +1,50 @@
+<!-- @dsCard group="小程序" width=390 height=380 subtitle="选择器弹层：搜索 88rpx + 104rpx 行 + 选中态 + 新建入口" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPPickerSheet</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .screen { position:relative; width:390px; height:380px; background:var(--background); overflow:hidden; }
+  .mask { position:absolute; inset:0; background:rgba(66,61,56,.45); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column;
+    background:var(--card); border-radius:var(--radius-mp-sheet) var(--radius-mp-sheet) 0 0; overflow:hidden; }
+  .bar { width:36px; height:4px; margin:8px auto 0; border-radius:999px; background:var(--mp-line-input); }
+  .head { display:flex; align-items:center; padding:8px 16px; }
+  .head b { font-size:17px; font-weight:650; }
+  .close { margin-left:auto; display:grid; place-items:center; width:40px; height:40px; border-radius:50%;
+    background:var(--mp-soft); color:var(--muted-foreground); font-size:16px; }
+  .body { padding:0 16px 6px; }
+  .search { display:flex; align-items:center; height:44px; padding:0 12px; margin-bottom:8px;
+    border:1px solid var(--mp-line-input); border-radius:var(--radius-mp-input); background:var(--card);
+    color:var(--mp-text-4); font-size:14px; }
+  .item { display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 4px;
+    border-bottom:1px solid var(--mp-line-soft); }
+  .item:last-of-type { border-bottom:0; }
+  .name { display:block; font-size:15px; font-weight:600; color:var(--foreground); }
+  .sub { display:block; margin-top:2px; font-size:13px; color:var(--muted-foreground); }
+  .on .name { color:var(--primary-text); font-weight:650; }
+  .check { margin-left:auto; color:var(--primary-text); font-size:16px; font-weight:700; }
+  .quick { margin:4px 0 0; padding:12px 0 14px; border-top:1px solid var(--mp-line-soft);
+    color:var(--primary-text); font-size:13px; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="mask"></div>
+  <div class="sheet">
+    <div class="bar"></div>
+    <div class="head"><b>选择签单门店</b><div class="close">✕</div></div>
+    <div class="body">
+      <div class="search">搜索门店名称</div>
+      <div class="item on"><div><span class="name">静安 · 愚园路店</span><span class="sub">静安区 · 4 名经纪人</span></div><span class="check">✓</span></div>
+      <div class="item"><div><span class="name">徐汇 · 漕河泾店</span><span class="sub">徐汇区 · 2 名经纪人</span></div><span class="check"></span></div>
+      <div class="item"><div><span class="name">浦东 · 陆家嘴店</span><span class="sub">浦东新区 · 6 名经纪人</span></div><span class="check"></span></div>
+      <div class="quick">＋ 新建门店</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

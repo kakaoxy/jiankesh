@@ -1,0 +1,59 @@
+<!-- @dsCard group="小程序" width=390 height=400 subtitle="底部弹层 88vh：把手 + 标题 + 内容 + 按钮区" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPSheet</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .screen { position:relative; width:390px; height:400px; overflow:hidden; }
+  .under { position:absolute; inset:0; padding:16px; opacity:.4; }
+  .card { border:1px solid var(--border); border-radius:var(--radius-mp-card); background:var(--card); padding:14px; margin-bottom:12px; }
+  .card b { font-size:15px; }
+  .card p { margin:6px 0 0; font-size:13px; color:var(--muted-foreground); }
+  .mask { position:absolute; inset:0; background:rgba(66,61,56,.45); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; max-height:88%; display:flex; flex-direction:column;
+    background:var(--card); border-radius:var(--radius-mp-sheet) var(--radius-mp-sheet) 0 0; overflow:hidden;
+    box-shadow:0 -8px 32px rgba(0,0,0,.12); }
+  .bar { width:36px; height:4px; margin:8px auto 0; border-radius:999px; background:var(--mp-line-input); }
+  .head { display:flex; align-items:center; gap:8px; padding:8px 16px; }
+  .head b { font-size:17px; font-weight:650; }
+  .sub { display:block; margin-top:2px; font-size:13px; color:var(--muted-foreground); }
+  .close { margin-left:auto; display:grid; place-items:center; width:40px; height:40px; border-radius:50%;
+    background:var(--mp-soft); color:var(--muted-foreground); font-size:16px; }
+  .body { padding:0 16px 12px; overflow:hidden; }
+  .opt { display:flex; align-items:center; gap:10px; min-height:52px; border-top:1px solid var(--mp-line-soft); }
+  .opt:first-child { border-top:0; }
+  .opt span { font-size:15px; font-weight:600; }
+  .opt em { display:block; font-style:normal; margin-top:2px; font-size:13px; color:var(--muted-foreground); }
+  .opt .check { margin-left:auto; color:var(--primary-text); font-size:16px; font-weight:700; }
+  .foot { display:flex; gap:10px; padding:10px 16px 14px; border-top:1px solid var(--mp-line-soft); }
+  .btn { flex:1 1 0; height:44px; border:0; border-radius:var(--radius-mp-button); font-family:inherit; font-size:15px; font-weight:650; }
+  .ghost { background:var(--card); border:1px solid var(--mp-line-input); color:var(--mp-text-2); }
+  .primary { background:linear-gradient(135deg, var(--primary), var(--primary-strong)); color:#fff; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="under">
+    <div class="card"><b>签单信息</b><p>中信银行 · 徐汇 · 信贷员 陈涛</p></div>
+    <div class="card"><b>销售政策</b><p>对公 · 基础费率 3‰</p></div>
+    <div class="card"><b>成本金额</b><p>1,200.00 元 · 带押过户</p></div>
+  </div>
+  <div class="mask"></div>
+  <div class="sheet">
+    <div class="bar"></div>
+    <div class="head">
+      <div><b>选择签单机构</b><span class="sub">按已发布政策排序</span></div>
+      <div class="close">✕</div>
+    </div>
+    <div class="body">
+      <div class="opt"><div><span>中信银行 · 徐汇</span><em>3‰ · 现行 2026-11 版</em></div><span class="check">✓</span></div>
+      <div class="opt"><div><span>招商银行 · 静安</span><em>2.8‰ · 现行 2026-10 版</em></div><span class="check"></span></div>
+    </div>
+    <div class="foot"><button class="btn ghost">取消</button><button class="btn primary">确认</button></div>
+  </div>
+</div>
+</body>
+</html>

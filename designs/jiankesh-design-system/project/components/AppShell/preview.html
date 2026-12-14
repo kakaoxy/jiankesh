@@ -1,0 +1,81 @@
+<!-- @dsCard group="桌面" width=960 height=416 subtitle="毛玻璃侧栏 256 + 顶栏 64 + 居中内容" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AppShell</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); -webkit-font-smoothing:antialiased; }
+  .shell { display:flex; height:416px; overflow:hidden; }
+  .side { width:var(--shell-sidebar); flex:none; display:flex; flex-direction:column; gap:2px; padding:18px 14px 16px;
+    background:var(--sidebar); backdrop-filter:blur(12px); border-right:1px solid var(--sidebar-border); }
+  .brand { display:flex; align-items:center; gap:10px; padding:0 4px 18px; }
+  .brand img { width:32px; height:32px; border-radius:var(--radius-sm); display:block; }
+  .brand b { color:var(--sidebar-foreground); font-size:13px; font-weight:600; letter-spacing:.02em; }
+  .label { margin:10px 10px 6px; color:rgba(255,255,255,.36); font-size:9.5px; font-weight:600; letter-spacing:.14em; }
+  .nav { display:flex; align-items:center; gap:10px; height:34px; padding:0 10px; border-radius:var(--radius-md);
+    color:rgba(255,255,255,.7); font-size:12.5px; transition:background-color 150ms var(--easing-standard), color 150ms var(--easing-standard); }
+  .nav i { width:14px; height:14px; flex:none; border-radius:3px; border:1.5px solid currentColor; opacity:.75; }
+  .nav:hover { background:var(--sidebar-accent); color:var(--sidebar-foreground); }
+  .nav.on { background:var(--sidebar-primary); color:var(--sidebar-primary-foreground); font-weight:600; }
+  .col { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .top { display:flex; align-items:center; gap:16px; height:var(--shell-header); padding:0 28px; flex:none;
+    background:var(--sidebar); backdrop-filter:blur(12px); border-bottom:1px solid var(--sidebar-border); }
+  .crumb { color:rgba(255,255,255,.55); font-size:12px; }
+  .crumb b { color:#fff; font-weight:600; }
+  .search { margin-left:auto; width:260px; height:36px; display:flex; align-items:center; gap:8px; padding:0 12px;
+    border-radius:var(--radius-sm); background:rgba(255,255,255,.1); color:rgba(255,255,255,.6); font-size:12.5px; }
+  .kbd { margin-left:auto; font-size:10px; padding:1px 5px; border-radius:4px; background:rgba(255,255,255,.14); color:rgba(255,255,255,.75); }
+  .avatar { width:28px; height:28px; border-radius:999px; background:var(--primary); color:#fff; font-size:11px; font-weight:600; display:grid; place-items:center; }
+  .main { flex:1; overflow:hidden; padding:26px 32px 40px; }
+  .head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:24px; }
+  .head h1 { margin:0; font-size:24px; line-height:32px; font-weight:700; letter-spacing:-.01em; }
+  .head p { margin:6px 0 0; font-size:13px; color:var(--muted-foreground); }
+  .btn { height:40px; padding:0 16px; border:0; border-radius:var(--radius-sm); background:var(--primary); color:#fff;
+    font-family:inherit; font-size:14px; font-weight:500; }
+  .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  .card { padding:20px; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--card); box-shadow:var(--shadow-subtle); }
+  .card span { display:block; font-size:12px; font-weight:600; letter-spacing:.05em; color:var(--muted-foreground); }
+  .card b { display:block; margin-top:10px; font-size:28px; line-height:1.1; font-weight:650; font-variant-numeric:tabular-nums; }
+  .card small { font-size:12px; font-weight:500; color:var(--muted-foreground); margin-left:3px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><img src="../../assets/Logos/logo-quanjianzhengke.png" alt="间客权证"><b>间客权证</b></div>
+    <div class="label">作业</div>
+    <a class="nav on"><i></i>订单作业台</a>
+    <a class="nav"><i></i>合作银行</a>
+    <a class="nav"><i></i>商户门店</a>
+    <div class="label">财务</div>
+    <a class="nav"><i></i>应收应付</a>
+    <a class="nav"><i></i>回款匹配</a>
+    <div class="label">系统</div>
+    <a class="nav"><i></i>用户与权限</a>
+  </aside>
+  <div class="col">
+    <header class="top">
+      <div class="crumb">作业 / <b>订单作业台</b></div>
+      <div class="search">搜索订单号、客户、门店<span class="kbd">⌘K</span></div>
+      <div class="avatar">李</div>
+    </header>
+    <main class="main">
+      <div class="head">
+        <div>
+          <h1>订单作业台</h1>
+          <p>2026 年 12 月 · 待处理 12 单</p>
+        </div>
+        <button class="btn">导出明细</button>
+      </div>
+      <div class="cards">
+        <div class="card"><span>今日预约签单</span><b>6<small>单</small></b></div>
+        <div class="card"><span>审批通过待放款</span><b>12<small>单</small></b></div>
+        <div class="card"><span>本月应收</span><b>86.4<small>万</small></b></div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

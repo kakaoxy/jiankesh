@@ -1,0 +1,47 @@
+<!-- @dsCard group="小程序" width=390 height=320 subtitle="底部操作栏：左侧备注 + 右侧主动作 96rpx，含安全区" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPActionBar</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .screen { width:390px; display:flex; flex-direction:column; }
+  .body { padding:16px 16px 12px; }
+  .card { border:1px solid var(--border); border-radius:var(--radius-mp-card); background:var(--card); padding:14px; }
+  .card b { font-size:15px; }
+  .card p { margin:6px 0 0; font-size:13px; color:var(--muted-foreground); }
+  .bar { display:flex; align-items:center; gap:12px; padding:12px 16px;
+    border-top:1px solid var(--border); background:rgba(252,250,247,.97); }
+  .note { flex:0 0 auto; max-width:42%; }
+  .note b { display:block; font-size:13px; font-weight:600; }
+  .note span { display:block; font-size:13px; color:var(--muted-foreground); }
+  .btn { flex:1 1 auto; height:48px; border:0; border-radius:var(--radius-mp-button);
+    background:linear-gradient(135deg, var(--primary), var(--primary-strong)); color:#fff;
+    font-family:inherit; font-size:15px; font-weight:650; box-shadow:var(--shadow-mp-primary); }
+  .safe { height:17px; background:rgba(252,250,247,.97); }
+  .cap { padding:8px 0 0; font-size:12px; color:var(--mp-text-4); }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="body">
+    <div class="card"><b>签单确认</b><p>已填 12 项，剩余 3 项必填</p></div>
+    <div class="cap">表单页底部：备注靠左，主操作独占剩余宽度</div>
+  </div>
+  <div class="bar">
+    <div class="note"><b>可提交</b><span>提交后生成订单编号</span></div>
+    <button class="btn">确认签单</button>
+  </div>
+  <div class="safe"></div>
+  <div class="body" style="padding-top:0">
+    <div class="card"><b>登记放款</b><p>商贷 286.5 万 · 公积金 60.0 万</p></div>
+  </div>
+  <div class="bar">
+    <div class="note"><b>合计 346.5 万</b><span>核对金额一致后确认</span></div>
+    <button class="btn">确认放款</button>
+  </div>
+</div>
+</body>
+</html>

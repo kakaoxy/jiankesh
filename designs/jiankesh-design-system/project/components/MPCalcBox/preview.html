@@ -1,0 +1,43 @@
+<!-- @dsCard group="小程序" width=390 height=260 subtitle="计算盒：分行 + 合计（金额红色，不可编辑）" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPCalcBox</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; display:flex; flex-direction:column; gap:var(--mp-gap); }
+  .calc { border:1px solid var(--mp-line-soft); border-radius:12px; background:var(--mp-soft); overflow:hidden; }
+  .r { display:flex; align-items:center; justify-content:space-between; padding:7px 12px; color:var(--mp-text-2); font-size:13px; }
+  .r b { font-weight:600; font-variant-numeric:tabular-nums; }
+  .total { border-top:1px solid #e9e2d9; color:var(--foreground); font-weight:650; }
+  .total b { color:var(--primary-text); font-size:16px; font-weight:650; }
+  .title { padding:0 2px 5px; font-size:12px; color:var(--mp-text-4); }
+  .note { padding:8px 2px 0; font-size:12px; color:var(--muted-foreground); line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div>
+    <div class="title">销售政策 · 预估</div>
+    <div class="calc">
+      <div class="r"><span>基础费率（286.5 万 × 3‰）</span><b>8,595.00</b></div>
+      <div class="r"><span>对公补贴</span><b>0.00</b></div>
+      <div class="r"><span>阶段政策</span><b>0.00</b></div>
+      <div class="r"><span>特别政策</span><b>0.00</b></div>
+      <div class="r total"><span>销售政策合计（元）</span><b>8,595.00</b></div>
+    </div>
+    <div class="note">签单确认时按机构 + 签单日期 + 商贷金额匹配政策版本；放款后按放款商贷额重算为结算值。</div>
+  </div>
+  <div>
+    <div class="title">组合贷拆分</div>
+    <div class="calc">
+      <div class="r"><span>商贷</span><b>286.5 万</b></div>
+      <div class="r"><span>公积金</span><b>60.0 万</b></div>
+      <div class="r total"><span>合计</span><b>346.5 万</b></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

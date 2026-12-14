@@ -1,0 +1,26 @@
+<!-- @dsCard group="小程序" width=390 height=190 subtitle="提示条：错误/驳回（红）与警示（黄）" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPNotice</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .notice { padding:10px 12px; border:1px solid var(--primary-border); border-radius:var(--radius-mp-input);
+    background:var(--primary-soft); color:var(--primary-text); font-size:13px; line-height:1.5; }
+  .notice b { display:block; font-size:13px; font-weight:650; margin-bottom:2px; }
+  .warn { border-color:#f0d9a8; background:#fff8e6; color:#8a5a00; }
+  .cap { font-size:12px; color:var(--mp-text-4); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="cap">驳回原因回显 / 需要关注</div>
+  <div class="notice"><b>业务确认被驳回</b>实际审批商贷金额与合同不一致，请核对后重新提交。</div>
+  <div class="cap">流程提醒（不阻断操作）</div>
+  <div class="notice warn"><b>政策即将到期</b>本机构现行政策执行到 2026-12-31，跨年后签单将按新版本计算。</div>
+</div>
+</body>
+</html>

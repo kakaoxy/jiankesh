@@ -1,0 +1,52 @@
+<!-- @dsCard group="小程序" width=390 height=380 subtitle="输入行 88rpx / 金额右对齐 / 只读金额 / 字段错误" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPField</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .page { width:390px; padding:16px; }
+  .card { border:1px solid var(--border); border-radius:var(--radius-mp-card); background:var(--card);
+    box-shadow:var(--shadow-mp-card); overflow:hidden; }
+  .row { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 14px; border-top:1px solid var(--mp-line-soft); }
+  .row:first-child { border-top:0; }
+  .k { flex:none; font-size:13px; color:var(--mp-text-3); }
+  .req { color:var(--primary); margin-left:2px; }
+  .input { flex:1 1 auto; min-width:0; height:44px; padding:0 12px; border:1px solid var(--mp-line-input);
+    border-radius:var(--radius-mp-input); background:var(--card); font-family:inherit; font-size:14px; color:var(--foreground); }
+  .input::placeholder { color:var(--mp-text-4); }
+  .input:focus { outline:none; border-color:var(--primary-border); box-shadow:0 0 0 3px var(--primary-soft); }
+  .input.err { border-color:var(--primary); }
+  .money { flex:1 1 auto; display:flex; align-items:center; gap:6px; height:44px; padding:0 12px;
+    border:1px solid var(--mp-line-input); border-radius:var(--radius-mp-input); background:var(--card); }
+  .money b { flex:1 1 auto; text-align:right; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .money span { flex:none; font-size:12px; color:var(--muted-foreground); }
+  .readonly { flex:1 1 auto; text-align:right; font-size:16px; font-weight:650; color:var(--primary-text);
+    font-variant-numeric:tabular-nums; }
+  .hint { padding:4px 14px 12px; font-size:12px; color:var(--mp-text-4); }
+  .err { padding:4px 14px 12px; font-size:13px; color:var(--primary); }
+  .textarea { margin:10px 14px 6px; min-height:70px; padding:10px 12px; border:1px solid var(--mp-line-input);
+    border-radius:var(--radius-mp-input); font-size:14px; line-height:1.55; color:var(--mp-text-2); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <div class="row"><span class="k">主贷人<span class="req">*</span></span><input class="input" value="张伟"></div>
+    <div class="row"><span class="k">手机号</span><input class="input" value="13800008888"></div>
+    <div class="row"><span class="k">商贷金额<span class="req">*</span></span><div class="money"><b>286.5</b><span>万</span></div></div>
+    <div class="row"><span class="k">公积金</span><div class="money"><b>0</b><span>万</span></div></div>
+    <div class="row"><span class="k">销售政策合计</span><span class="readonly">8,595.00 元</span></div>
+    <div class="hint">按商贷金额 × 基础费率自动计算，不可修改</div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row"><span class="k">签单日期<span class="req">*</span></span><input class="input err" placeholder="请选择日期"></div>
+    <div class="err">签单日期不能为空</div>
+    <div class="row" style="align-items:flex-start"><span class="k" style="padding-top:8px">成本备注</span><div class="textarea">带押过户支出，凭证见附件 2</div></div>
+    <div class="hint">成本金额可为负数，负数表示补贴或冲减</div>
+  </div>
+</div>
+</body>
+</html>

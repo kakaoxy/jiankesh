@@ -1,0 +1,50 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>间客权证</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; }
+  body { background:var(--background); color:var(--foreground); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; width:960px; height:288px; overflow:hidden; background:var(--background); }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .seal { fill:var(--primary); }
+  .rose { fill:var(--primary-warm); }
+  .ink { fill:var(--foreground); }
+  .cut { fill:var(--background); }
+  .r-lg { rx:var(--radius-lg); }
+  .r-sm { rx:var(--radius-sm); }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); max-width:440px; }
+  .name { margin:0; font-size:104px; line-height:.95; font-weight:600; letter-spacing:-.01em; color:var(--foreground); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--muted-foreground); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 480 288" width="480" height="288">
+      <!--
+        blocks      primary 360×288, bled off the right edge (the seal red, the brand's one saturated field) · foreground 84×84 (the frosted shell) · primary-warm 84×88 (the decorative rose) — ≈41% of 960×288
+        arrangement one tall red slab with two square satellites stacked at its left edge, gutters of space-6; the slab runs the full height and off the right edge
+        pattern     tiles cut from the slab at radius-lg, one merged two-wide like the component system's cards, from "geometric, modular, dense UI → tiles cut by the radius tokens, some merged two-wide"
+        steps       left inset space-8, slab from x=120, tile gutters space-4 / space-6; radii radius-lg for slabs and tiles, radius-sm for the mark-sized satellites
+      -->
+      <rect class="seal r-lg" x="120" y="0" width="360" height="288"/>
+      <rect class="ink r-sm" x="24" y="64" width="84" height="84"/>
+      <rect class="rose r-sm" x="24" y="168" width="84" height="88"/>
+      <rect class="cut r-lg" x="148" y="48" width="272" height="48"/>
+      <rect class="cut r-lg" x="148" y="112" width="124" height="64"/>
+      <rect class="cut r-lg" x="296" y="112" width="124" height="64"/>
+      <rect class="cut r-lg" x="148" y="192" width="272" height="48"/>
+    </svg>
+  </div>
+  <div class="words">
+    <h1 class="name">间客权证</h1>
+    <p class="tag">房屋交易按揭 · 作业后台与小程序</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,362 @@
+/* 间客权证设计系统 — generated from tokens.json */
+:root, [data-theme="light"] {
+  --background: #fcfaf7; /* 页面底色：PC 工作区、小程序 page、登录页左侧。暖纸白，不是纯白。 */
+  --foreground: #423d38; /* 正文与标题，读在 `background`、`surface`、`card` 上。 */
+  --surface: #f3f4f6; /* 工具栏、次要面板、分段控件底，读在其上的正文用 `foreground`。 */
+  --surface-soft: #edebe9; /* 更深一级的容器底：表格斑马、分组标题底。 */
+  --surface-raised: #faf9f7; /* 表头底、行悬停前的默认底。 */
+  --surface-input: #fcfaf7; /* 输入框、搜索框底色。 */
+  --surface-group: #fbfaf8; /* 权限分组行、只读信息块底。 */
+  --surface-hover: #f3f1ee; /* 表格行、导航项、列表项悬停底。 */
+  --card: #ffffff; /* 卡片、抽屉、弹层内容底，读在其上的正文用 `card-foreground`。 */
+  --card-foreground: #423d38; /* 卡片内的正文与标题。 */
+  --popover: #ffffff; /* 下拉、日期面板、气泡的底。 */
+  --popover-foreground: #423d38; /* 下拉与气泡里的文字。 */
+  --muted-foreground: #797067; /* 次要文字、表格说明、行内键名，读在 `background`、`card` 上（≈4.6:1）。 */
+  --text-faint: #9b948c; /* 单位、时间戳等极弱信息。⚠ 对 `background` 仅 ≈2.9:1，不得承载正文或表单值，只用于可省读的装饰性文字。 */
+  --primary: #cc0000; /* 品牌红：主按钮、当前导航项、图表柱、链表头。与 `primary-foreground` 配对（≈5.9:1）。 */
+  --primary-strong: #8f0000; /* 红色渐变终点、主按钮 hover/pressed。 */
+  --primary-deep: #7a0000; /* 最强按压态、登录页渐变最深处。 */
+  --primary-text: #990000; /* 浅色底上的红色文字、链接、金额强调；读在 `background`、`card`、`primary-soft` 上。 */
+  --primary-soft: #fff1f1; /* 淡红底：图标胶囊、选中行、提示条；其上的文字用 `primary-text`。 */
+  --primary-soft-strong: #fde8e8; /* 比 `primary-soft` 再深一档的选中/悬停底。 */
+  --primary-border: #f5b5b5; /* 红色控件的描边与分割线：选中 chip、提示条、hero 边框。 */
+  --primary-warm: #f2b8b8; /* 头像与装饰性暖色填充，永不作主动作色。 */
+  --primary-focus: #a30000; /* 焦点描边与选中轮廓，在浅色面上 ≥3:1。 */
+  --primary-foreground: #ffffff; /* 红色实底上的文字与图标，不要用纯白以外的高亮色。 */
+  --ring: #a30000; /* `:focus-visible` 焦点环（2px，offset 2px）。 */
+  --focus-inverse: #ffb3b3; /* 深色毛玻璃外壳（侧栏/顶栏）内的焦点环，替代 `ring`。 */
+  --border: #e3e0dd; /* 卡片描边、表格行线、分割线。 */
+  --border-hover: #b8b2aa; /* 可点击容器悬停时的描边。 */
+  --input: #d1d5dc; /* 输入框默认描边；错误态用 `destructive`。 */
+  --divider-soft: #f1efec; /* 比 `border` 更浅的行线，用于密集表格内部。 */
+  --divider-users: #edebe9; /* 用户/角色列表的分隔线。 */
+  --secondary: #f3f4f6; /* 次级按钮底（与 `secondary-foreground` 配对）。 */
+  --secondary-foreground: #423d38; /* 次级按钮上的文字。 */
+  --muted: #edebe9; /* 禁用、占位块、骨架底。 */
+  --accent: #f3f4f6; /* 列表项高亮底（shadcn `accent`）。 */
+  --accent-foreground: #423d38; /* 高亮项上的文字。 */
+  --destructive: #fb2c36; /* 删除/拒单等破坏性动作与错误描边；文字态用 `danger-deep`。 */
+  --destructive-foreground: #ffffff; /* 破坏性实底按钮上的文字。 */
+  --danger-soft: #ffe2e2; /* 失败结果胶囊的底，其上的文字用 `danger-deep`。 */
+  --danger-deep: #a3001b; /* 失败/驳回文字，读在 `danger-soft`、`card` 上。 */
+  --danger-row: #fffbfa; /* 失败行的整行底。 */
+  --success: #00c758; /* 成功状态点（5px）与对勾图标；不作文字色。 */
+  --warning: #edb200; /* 待办/待激活状态点与警示图标；不作文字色。 */
+  --danger: #fb2c36; /* 错误状态点与错误图标；不作文字色。 */
+  --info: #3080ff; /* 信息图标与中性状态点。 */
+  --status-mock-bg: #fef9c2; /* 系统状态徽标：待激活/演示态底，配 `status-mock-fg`。 */
+  --status-mock-fg: #874b00; /* 待激活/演示态文字。 */
+  --status-planned-bg: #f3f4f6; /* 系统状态徽标：停用/规划中底，配 `status-planned-fg`。 */
+  --status-planned-fg: #364153; /* 停用/规划中文字。 */
+  --status-development-bg: #dbeafe; /* 系统状态徽标：进行中底，配 `status-development-fg`。 */
+  --status-development-fg: #1447e6; /* 进行中文字。 */
+  --status-integrated-bg: #f3e8ff; /* 系统状态徽标：已接入底，配 `status-integrated-fg`。 */
+  --status-integrated-fg: #8200da; /* 已接入文字。 */
+  --status-production-bg: #dcfce7; /* 系统状态徽标：启用/生产可用底，配 `status-production-fg`。 */
+  --status-production-fg: #016630; /* 启用/生产可用文字。 */
+  --pill-green-bg: #e7f8ec; /* 小程序订单状态胶囊：已放款/已完结底，配 `pill-green-ink`。 */
+  --pill-green-ink: #016630; /* 已放款/已完结文字。 */
+  --pill-amber-bg: #fff8e6; /* 小程序订单状态胶囊：等你确认/待办底，配 `pill-amber-ink`。 */
+  --pill-amber-ink: #8a5a00; /* 等你确认/待办文字。 */
+  --pill-blue-bg: #eaf1ff; /* 小程序订单状态胶囊：审批中/进行中底，配 `pill-blue-ink`。 */
+  --pill-blue-ink: #1447e6; /* 审批中/进行中文字。 */
+  --pill-orange-bg: #fff1e6; /* 小程序订单状态胶囊：待处理底，配 `pill-orange-ink`。 */
+  --pill-orange-ink: #9a4a00; /* 待处理文字。 */
+  --pill-plum-bg: #f3e8ff; /* 小程序订单状态胶囊：已标记/特殊态底，配 `pill-plum-ink`。 */
+  --pill-plum-ink: #6b21a8; /* 已标记/特殊态文字。 */
+  --pill-grey-bg: #f3f1ee; /* 小程序订单状态胶囊：已取消/无状态底，配 `pill-grey-ink`。 */
+  --pill-grey-ink: #5f5851; /* 已取消/中性文字。 */
+  --pill-red-bg: #fff1f1; /* 小程序订单状态胶囊：驳回/需关注底，配 `pill-red-ink`。 */
+  --pill-red-ink: #990000; /* 驳回/需关注文字。 */
+  --sidebar: rgba(0, 0, 0, 0.7); /* PC 侧栏与顶栏底：黑色 70% + 12px 毛玻璃。永远不写纯黑实底。 */
+  --sidebar-foreground: #ffffff; /* 毛玻璃外壳内的文字，不透明度 70% 起的白。 */
+  --sidebar-primary: #cc0000; /* 外壳内的当前导航项底色。 */
+  --sidebar-primary-foreground: #ffffff; /* 外壳内当前导航项的文字。 */
+  --sidebar-accent: rgba(255, 255, 255, 0.1); /* 外壳内导航项悬停底、顶栏搜索框底。 */
+  --sidebar-accent-foreground: #ffffff; /* 外壳内悬停导航项的文字。 */
+  --sidebar-border: rgba(255, 255, 255, 0.1); /* 外壳与工作区之间的 1px 白色描边。 */
+  --sidebar-ring: #a30000; /* 外壳内控件的焦点环（与 `focus-inverse` 二选一，深色底上优先 `focus-inverse`）。 */
+  --chart-1: #cc0000; /* 图表主色（单量、应收），填充用 60% 不透明度。 */
+  --chart-2: #00c758; /* 图表第二色：回款、已结。 */
+  --chart-3: #3080ff; /* 图表第三色：公积金、对比组。 */
+  --chart-4: #edb200; /* 图表第四色：应付、待办。 */
+  --chart-5: #fb2c36; /* 图表第五色：负值、异常。 */
+  --avatar-blue: #e8effd; /* 头像底色（无照片时），其上文字用 `foreground`。 */
+  --mp-soft: #fbf9f7; /* 小程序计算盒、只读块底（≈桌面 `surface-raised`）。 */
+  --mp-soft-2: #fdfcfb; /* 小程序上传格等最浅底。 */
+  --mp-line-soft: #f2eee9; /* 小程序信息行分隔线（比 `border` 更浅）。 */
+  --mp-line-input: #d9d3cc; /* 小程序输入框描边。⚠ 与桌面 `input`（#d1d5dc）不一致，统一前按端各自取值。 */
+  --mp-text-2: #5f5851; /* 小程序次级正文（订单副标题、行值弱化）。 */
+  --mp-text-3: #797067; /* 小程序说明文字与键名，与 `muted-foreground` 同值。 */
+  --mp-text-4: #a49b93; /* 小程序最弱信息（单位、时间、金额标签）。⚠ 与桌面 `text-faint`（#9b948c）不同值；12–13px 下对比度偏低，035 审查已记录，待无障碍专项统一。 */
+  --shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06); /* 静态卡片、表卡。 */
+  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.12); /* 浮层、下拉、popover。 */
+  --shadow-dialog: 0 20px 25px rgba(0, 0, 0, 0.1), 0 8px 10px rgba(0, 0, 0, 0.04); /* 对话框、确认框。 */
+  --shadow-drawer: -24px 0 64px rgba(0, 0, 0, 0.18); /* 右侧作业抽屉（`overlay-panel-drawer`，560px 宽）。 */
+  --shadow-mp-card: 0 1px 2px rgba(66, 61, 56, 0.04); /* 小程序卡片（0 2rpx 4rpx）。近乎无感的微阴影，不叠加。 */
+  --shadow-mp-primary: 0 5.5px 13.5px rgba(204, 0, 0, 0.18); /* 小程序主按钮（0 11rpx 27rpx）；禁用态移除。 */
+  --shadow-mp-hero: 0 9.5px 21px rgba(204, 0, 0, 0.18); /* 小程序红色 hero 卡（0 19rpx 42rpx）。 */
+}
+[data-theme="dark"] {
+  --background: #413830;
+  --foreground: #fafaf9;
+  --surface: #4a423a;
+  --surface-soft: #4a423a;
+  --surface-raised: #4a423a;
+  --surface-input: #453c35;
+  --surface-group: #453c35;
+  --surface-hover: #4a423a;
+  --card: #4a423a;
+  --card-foreground: #fafaf9;
+  --popover: #4a423a;
+  --popover-foreground: #fafaf9;
+  --muted-foreground: #b9b3ac;
+  --text-faint: #b9b3ac;
+  --primary-text: #ffb3b3;
+  --primary-soft: rgba(204, 0, 0, 0.18);
+  --primary-soft-strong: rgba(204, 0, 0, 0.28);
+  --primary-border: rgba(204, 0, 0, 0.44);
+  --primary-focus: #ff6b6b;
+  --ring: #ff6b6b;
+  --border: rgba(250, 250, 249, 0.12);
+  --border-hover: rgba(250, 250, 249, 0.28);
+  --input: rgba(250, 250, 249, 0.16);
+  --divider-soft: rgba(250, 250, 249, 0.1);
+  --divider-users: rgba(250, 250, 249, 0.1);
+  --secondary: #4a423a;
+  --secondary-foreground: #fafaf9;
+  --muted: #4a423a;
+  --accent: #4a423a;
+  --accent-foreground: #fafaf9;
+  --danger-soft: rgba(251, 44, 54, 0.18);
+  --danger-deep: #ffb3b3;
+  --danger-row: rgba(251, 44, 54, 0.06);
+  --sidebar-ring: #ff6b6b;
+  --chart-1: #ff6b6b;
+  --avatar-blue: #2b3a55;
+}
+:root {
+  --space-1: 4px; /* 图标与文字、胶囊内边距。 */
+  --space-2: 8px; /* 控件内间距、单元格纵向内边距、状态点与文字。 */
+  --space-3: 12px; /* 表单字段之间、按钮组、工具栏控件间距。 */
+  --space-4: 16px; /* 卡片内元素间距、控件横向内边距、移动端页面左右内边距。 */
+  --space-6: 24px; /* 标准卡片内边距（PC）、区块纵向间距。 */
+  --space-8: 32px; /* 1400 容器左右内边距、登录页分栏内边距。 */
+  --space-10: 40px; /* 页面底部留白、大区块间距。 */
+  --space-16: 64px; /* 登录页/引导页的大留白与分栏间距。 */
+  --container-padding: 32px; /* `.app-main` 左右内边距；≤960px 收窄为 20px。 */
+  --card-padding: 24px; /* 标准内容卡 padding；密集表卡可用 `space-4`。 */
+  --mp-page-pad: 16px; /* 小程序页面左右与顶部内边距（32rpx）。 */
+  --mp-page-bottom: 24px; /* 小程序页面底部内边距（48rpx）；有 tabbar 或操作栏时改用 `mp-page-bottom-*`。 */
+  --mp-gap: 12px; /* 小程序纵向节奏的唯一来源（`.page-body` gap 24rpx）。 */
+  --mp-card-pad: 14px; /* 小程序卡片内边距（28rpx）。 */
+  --mp-row-min: 48px; /* 小程序信息行最小高度（96rpx），保证单行可点。 */
+  --mp-control: 44px; /* 小程序输入框、金额框高度（88rpx）。 */
+  --mp-touch: 44px; /* 最小热区（88rpx）：行、主按钮、chip、输入框都不得更小。 */
+  --mp-action-h: 48px; /* 小程序主按钮与底部操作栏按钮高度（96rpx）。 */
+  --mp-small: 36px; /* 小程序小按钮、分段项高度（72rpx）。 */
+  --mp-chip: 44px; /* 小程序 chip 最小高度（88rpx），相邻 gap 16rpx。 */
+  --mp-sheet-pad: 16px; /* 小程序弹层左右内边距（32rpx）。 */
+  --mp-page-bottom-tabbar: 80px; /* 有 tabbar 的页面底部留白（160rpx + safe-area）。 */
+  --mp-page-bottom-bar: 95px; /* 有底部操作栏的页面底部留白（190rpx + safe-area）。 */
+  --radius-xs: 4px; /* 图表柱、标签、小头像。 */
+  --radius-sm: 6px; /* 主/次按钮、输入框、品牌标记。 */
+  --radius-md: 8px; /* 控件默认圆角：导航项、图标按钮、下拉项。 */
+  --radius-lg: 12px; /* 卡片、表卡、抽屉内容块。 */
+  --radius-xl: 16px; /* 大面板、登录卡、移动端 hero。 */
+  --radius-pill: 9999px; /* 状态徽标、chip、角色标签、胶囊按钮。 */
+  --radius-mp-card: 14px; /* 小程序卡片与订单卡（28rpx）。 */
+  --radius-mp-button: 12px; /* 小程序主按钮（24rpx）。 */
+  --radius-mp-input: 9px; /* 小程序输入框、计算盒、提示条（18rpx）。 */
+  --radius-mp-sheet: 20px; /* 小程序底部弹层上圆角（40rpx）。 */
+  --radius-mp-hero: 16px; /* 小程序红色 hero 卡（32rpx）。 */
+  --container-max: 1400px; /* PC 内容容器最大宽度，居中。 */
+  --shell-header: 64px; /* PC 顶栏高度（sticky）。 */
+  --shell-sidebar: 256px; /* PC 侧栏展开宽度。 */
+  --shell-sidebar-collapsed: 64px; /* PC 侧栏折叠宽度。 */
+  --bp-compact: 960px; /* ≤960：侧栏改为顶部横条、工具栏换行、metric 网格两列。 */
+  --bp-mobile: 640px; /* ≤640：单列、工具栏全宽、分页隐藏页码。 */
+  --mp-rpx: 0.5px; /* rpx 换算基准：1rpx = 0.5px（375pt）。本表所有 `mp-*` 数字按此折算，括号内为设计稿 rpx。 */
+  --mp-viewport: 390px; /* 小程序设计画板宽度（390×844）；实现按 750rpx 自适应，不写死。 */
+  --mp-statusbar: 44px; /* 状态栏高度占位；真机必须取 `getWindowInfo().statusBarHeight`，不得写死。 */
+  --mp-nav: 50px; /* 自定义导航条（100rpx），与状态栏叠加。 */
+  --mp-capsule: 87px; /* 右上角微信胶囊避让宽度（约 87×32）；标题居中，右侧留白不得小于此宽度。 */
+  --mp-tabbar: 44px; /* 自定义 tabbar 单项高度（88rpx），加安全区留白。 */
+  --mp-action-bar: 72px; /* 底部操作栏总高（24rpx + 96rpx + 24rpx），再加安全区。 */
+  --mp-sheet-max: 88%; /* 底部弹层最大高度（max-height: 88vh）。 */
+  --mp-upload-cols: 3; /* 资料上传格列数（3 列，gap 16rpx）。 */
+  --duration-fast: 150ms; /* 导航项、按钮、行悬停与按压。 */
+  --duration-normal: 200ms; /* 下拉、popover、徽标切换。 */
+  --duration-slow: 300ms; /* 抽屉、菜单展开。 */
+  --duration-panel: 500ms; /* 整屏面板、弹层进出（`.sheet` 上滑）。 */
+  --duration-skeleton: 1400ms; /* 骨架屏流光循环（`skeleton-loading`）。 */
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1); /* 所有位移与颜色过渡；不使用回弹曲线。 */
+  --z-bar: 20; /* 小程序底部操作栏（`.bar`）。 */
+  --z-header: 40; /* PC sticky 顶栏、小程序自定义导航。 */
+  --z-tabbar: 50; /* 小程序自定义 tabbar、PC 抽屉。 */
+  --z-sheet-mask: 90; /* 弹层遮罩（rgba(66,61,56,.45)）。 */
+  --z-sheet: 91; /* 弹层本身。 */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-display-hero: 600 96px/1 var(--font-sans); /* 登录页/引导页的品牌大标题，全站仅此一次。 */
+  --text-headline-xl: 700 32px/40px var(--font-sans); /* 登录页副标题、极少数空态主标题。 */
+  --text-headline-lg: 700 24px/32px var(--font-sans); /* 页面主标题（PageHeader 的 h1），每页一个。 */
+  --text-title-md: 700 18px/28px var(--font-sans); /* 卡片/区块标题、抽屉标题。 */
+  --text-body-lg: 400 16px/24px var(--font-sans); /* 登录表单、引导文案、弹窗正文。 */
+  --text-body-md: 400 14px/20px var(--font-sans); /* 表格单元格、表单值、默认正文。 */
+  --text-body-sm: 700 13px/16px var(--font-sans); /* 侧栏导航项文字（外壳内），字重 700 但字号压小。 */
+  --text-label-md: 500 14px/20px var(--font-sans); /* 表单标签、按钮文字、工具栏控件。 */
+  --text-label-sm: 600 12px/16px var(--font-sans); /* 表头、卡片分组标签、状态徽标；小字加宽字距以显得结构化。 */
+  --text-mp-caption: 400 12px/1.55 var(--font-sans); /* 最小文字（24rpx）：单位、时间、胶囊与标签文字、字段提示。全站不再低于 12px。 */
+  --text-mp-label: 400 13px/1.55 var(--font-sans); /* 信息行键名、卡头附注、链接、说明文字（26rpx）。 */
+  --text-mp-body: 400 14px/1.55 var(--font-sans); /* 正文基准（28rpx / page 默认 1.55）：输入值、行值、列表说明。 */
+  --text-mp-body-lg: 650 15px/1.4 var(--font-sans); /* 卡片标题、区块标题（30rpx）。 */
+  --text-mp-title-sm: 650 16px/1.4 var(--font-sans); /* 表单分组标题、金额输入数字（32rpx）。 */
+  --text-mp-title: 650 17px/1.35 var(--font-sans); /* 导航标题、弹层标题（34rpx）。 */
+  --text-mp-number: 650 20px/1.25 var(--font-sans); /* 订单金额、KPI 数字（40rpx），用 `primary-text`。 */
+  --text-mp-display: 650 38px/1.05 var(--font-sans); /* 首页 hero 主数字（76rpx），一屏只有一处。 */
+  --text-mp-button: 650 15px/1.2 var(--font-sans); /* 主按钮文字（30rpx），配 96rpx 高按钮。 */
+  --text-mp-mono: 400 13px/1.25 var(--font-sans); /* 小程序订单编号（26rpx）。 */
+  --text-code-sm: 400 14px/20px var(--font-mono); /* 订单编号、金额列、代码/ID；桌面端与 `tabular-nums` 一起用。 */
+}
+.display-hero {
+  font-family: var(--font-sans);
+  font-size: 96px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.headline-xl {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.headline-lg {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.title-md {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-md {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.label-md {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.label-sm {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.mp-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.mp-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.mp-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.mp-body-lg {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.mp-title-sm {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.mp-title {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.mp-number {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.mp-display {
+  font-family: var(--font-sans);
+  font-size: 38px;
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.mp-button {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.mp-mono {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.code-sm {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

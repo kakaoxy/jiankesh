@@ -1,0 +1,53 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-14T04:36:00Z"
+  },
+  "title": "间客权证设计系统",
+  "namespace": "Jianke",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Logos",
+    "Icons"
+  ],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "logo-quanjianzhengke.png",
+        "logo-miniapp.png"
+      ],
+      "files": {}
+    },
+    "Icons": {
+      "name": "Icons",
+      "tile": "s",
+      "order": [
+        "home.png",
+        "home-active.png",
+        "orders.png",
+        "orders-active.png",
+        "policy.png",
+        "policy-active.png",
+        "profile.png",
+        "profile-active.png"
+      ],
+      "files": {}
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "bugco",
+    "at": "2026-12-14T05:17:14Z",
+    "via": "DeepSeek Harness",
+    "note": "按 035 小程序可读性与触控基线重算 mp-* 字号/间距/触控尺寸，规范迁至 designs/"
+  }
+}

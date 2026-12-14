@@ -1,0 +1,39 @@
+<!-- @dsCard group="小程序" width=390 height=230 subtitle="自定义 tabbar：单项 88rpx + 安全区，选中红/未选中灰" -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>MPTabBar</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:var(--font-sans); }
+  .screen { width:390px; }
+  .hint { padding:10px 16px 4px; font-size:12px; color:var(--mp-text-4); }
+  .tabbar { display:flex; gap:4px; padding:4px 8px 6px; border-top:1px solid var(--border);
+    background:rgba(252,250,247,.98); }
+  .tab { flex:1 1 0; height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    border-radius:10px; color:var(--muted-foreground); font-size:12px; line-height:1; }
+  .tab img { width:20px; height:20px; display:block; }
+  .tab.on { color:var(--primary); font-weight:650; }
+  .safe { height:17px; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--mp-text-4);
+    background:rgba(252,250,247,.98); }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="hint">首页选中</div>
+  <div class="tabbar">
+    <div class="tab on"><img src="../../assets/Icons/home-active.png" alt="">首页</div>
+    <div class="tab"><img src="../../assets/Icons/policy.png" alt="">政策</div>
+    <div class="tab"><img src="../../assets/Icons/profile.png" alt="">我的</div>
+  </div>
+  <div class="safe">env(safe-area-inset-bottom)</div>
+  <div class="hint">「我的」选中</div>
+  <div class="tabbar">
+    <div class="tab"><img src="../../assets/Icons/home.png" alt="">首页</div>
+    <div class="tab"><img src="../../assets/Icons/policy.png" alt="">政策</div>
+    <div class="tab on"><img src="../../assets/Icons/profile-active.png" alt="">我的</div>
+  </div>
+</div>
+</body>
+</html>
