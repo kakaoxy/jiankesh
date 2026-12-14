@@ -40,6 +40,7 @@ from app.services.orders.common import (
     order_or_404,
     serialize_order,
 )
+from app.services.orders.maintenance import GROUP_SPECS
 
 # 待业务确认的展示范围：审批通过或未通过后到放款后都算销售待确认窗口。
 _CONFIRM_STAGES = ("approval", "disbursed")
@@ -60,10 +61,9 @@ _PHASE_KEYS = (
     "cancelled",
 )
 # 过户资料维护三组（026）：组完成 = 日期非空 + 该组至少一份放款阶段附件。
-_MAINTENANCE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("transfer_date", ("receipt",)),
-    ("cert_date", ("new_property", "property_survey", "mortgage_certificate")),
-    ("release_date", ("release_property_survey",)),
+# 组定义与资料位以 `maintenance.GROUP_SPECS` 为唯一来源（C3），此处只做视图派生。
+_MAINTENANCE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = tuple(
+    (spec.date_field, spec.slot_categories) for spec in GROUP_SPECS.values()
 )
 
 
