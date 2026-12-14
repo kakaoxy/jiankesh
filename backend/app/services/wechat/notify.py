@@ -157,6 +157,14 @@ def _send_one(db: Session, row: WechatNotification) -> None:
         )
     except WechatTransportError as exc:
         _record_failure(db, row, "NETWORK", str(exc), retryable=True, unsubscribed=False)
+    except Exception as exc:  # 兜底：单条异常不能让整批停滞在 pending 而无痕迹
+        logger.warning(
+            "服务号模板消息未预期异常 order_id=%s user_id=%s",
+            row.order_id,
+            row.user_id,
+            exc_info=True,
+        )
+        _record_failure(db, row, "EXCEPTION", str(exc), retryable=True, unsubscribed=False)
     else:
         row.status = STATUS_SENT
         row.sent_at = datetime.now(UTC)

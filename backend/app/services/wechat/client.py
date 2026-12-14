@@ -64,7 +64,9 @@ def _request(
 ) -> dict[str, Any]:
     url = f"{settings.wechat_api_base.rstrip('/')}{path}"
     try:
-        with httpx.Client(timeout=REQUEST_TIMEOUT_SECONDS) as client:
+        # trust_env=False：不继承 ALL_PROXY/HTTP_PROXY 等环境变量。
+        # 服务器到微信是固定出站直连，继承代理会导致 SOCKS 未安装或被代理拦截而整条链路失败。
+        with httpx.Client(timeout=REQUEST_TIMEOUT_SECONDS, trust_env=False) as client:
             response = client.request(method, url, params=params, json=body)
     except httpx.HTTPError as exc:  # 连接/超时/DNS 等
         raise WechatTransportError(f"请求微信接口失败：{exc}") from exc

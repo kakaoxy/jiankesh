@@ -315,6 +315,22 @@ def test_network_error_is_retried(client, db: Session, wechat_env, monkeypatch):
     assert row.error_code == "NETWORK"
 
 
+def test_unexpected_exception_is_recorded(client, db: Session, wechat_env, monkeypatch):
+    """兜底：非 HTTP 异常（如依赖缺失）也必须落失败痕迹，不能让记录停在 pending。"""
+
+    def _raise(_body):
+        raise ImportError("Using SOCKS proxy, but the 'socksio' package is not installed.")
+
+    monkeypatch.setattr(wechat_notify, "send_template_message", _raise)
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    wechat_service.drain_pending(db)
+
+    row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert row.error_code == "EXCEPTION"
+    assert row.attempts == 1
+    assert row.status == wechat_notify.STATUS_PENDING
+
+
 def test_access_token_cached_and_refreshed(monkeypatch):
     """token 命中缓存只取一次；40001 时强制刷新并重试成功。"""
     wechat_client.reset_token_cache()
