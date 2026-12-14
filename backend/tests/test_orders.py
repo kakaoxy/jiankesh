@@ -594,6 +594,24 @@ def test_disbursement_not_blocked_by_pending_business_confirm(client, order_env)
     assert "业务未确认" in complete.json()["message"]
 
 
+def test_order_write_response_is_masked_for_sales_role(client, order_env):
+    """032 §4.5/C2：纯销售角色即使被额外授予办理权限，写接口也不得下发客户明文 PII。"""
+    db: Session = order_env["db"]
+    order = _signed_order(client, order_env)
+    _grant(db, 2, ("order.case.update",))
+    _login(client, "viewer", "Viewer@12345")
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    body = approved.json()
+    assert body["customer_name"] == "测**"
+    assert body["customer_phone"] == "138****1111"
+    assert body["customer_id_card"] == "310101********1234"
+    assert body["bank_full_name"] is None
+
+
 def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     viewer_store, viewer_agent = _store_with_agent(
         order_env["db"], 2, "销售视角门店", "销售视角经纪人"

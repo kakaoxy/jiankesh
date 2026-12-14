@@ -9,6 +9,7 @@ from app.services.auth import CurrentUser
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
+    is_sales_only,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -173,4 +174,4 @@ def dispatch_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, current=current)
+    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)

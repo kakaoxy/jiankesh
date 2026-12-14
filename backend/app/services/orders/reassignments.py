@@ -18,6 +18,7 @@ from app.schemas.order import (
 from app.services.auth import CurrentUser
 from app.services.orders.common import (
     add_event,
+    is_sales_only,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -196,4 +197,4 @@ def review_reassignment(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, current=current)
+    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)

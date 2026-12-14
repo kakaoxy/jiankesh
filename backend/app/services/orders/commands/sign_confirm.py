@@ -15,6 +15,7 @@ from app.services.banks.common import today_shanghai
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
+    is_sales_only,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -262,4 +263,4 @@ def sign_confirm_order(
         db.rollback()
         raise AppError("订单编号冲突，请重试", code=40931, status_code=409) from exc
     db.refresh(order)
-    return serialize_order(db, order, current=current)
+    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)

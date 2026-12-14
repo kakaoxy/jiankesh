@@ -89,4 +89,4 @@ def complete_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, current=current)
+    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
