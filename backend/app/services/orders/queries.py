@@ -81,10 +81,10 @@ def _phase_conditions(phase: Phase) -> list[Any]:
     if phase == "approval_approved":
         return [MortgageOrder.stage == "approval", MortgageOrder.approval_result == "approved"]
     if phase == "pending_disbursement":
+        # 041：业务确认不阻塞放款（业务规范第 9 条），审批通过即可登记。
         return [
             MortgageOrder.stage == "approval",
             MortgageOrder.approval_result == "approved",
-            MortgageOrder.business_confirm == "confirmed",
         ]
     return [MortgageOrder.stage == phase]
 
@@ -262,30 +262,30 @@ def _commercial_amount_expr():
 
 
 def _phase_counts(db: Session, scope_conditions: list[Any]) -> tuple[dict[str, int], int]:
-    """按 7 个筛选键口径统计（另含 pending_disbursement 细分），供首页 chip。"""
+    """按 7 个筛选键口径统计（另含 pending_disbursement 细分），供首页 chip。
+
+    pending_disbursement = 已审批通过且尚未放款，不要求业务确认（041）。
+    """
     rows = db.execute(
         select(
             MortgageOrder.stage,
             MortgageOrder.approval_result,
-            MortgageOrder.business_confirm,
             func.count(),
         )
         .where(*scope_conditions)
         .group_by(
             MortgageOrder.stage,
             MortgageOrder.approval_result,
-            MortgageOrder.business_confirm,
         )
     ).all()
     counts = {key: 0 for key in _PHASE_KEYS}
     total = 0
-    for stage, approval_result, business_confirm, count in rows:
+    for stage, approval_result, count in rows:
         total += count
         if stage == "approval":
             if approval_result == "approved":
                 counts["approval_approved"] += count
-                if business_confirm == "confirmed":
-                    counts["pending_disbursement"] += count
+                counts["pending_disbursement"] += count
             else:
                 counts["approval_unapproved"] += count
         elif stage in counts:

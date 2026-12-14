@@ -154,10 +154,8 @@ export function barForOps(order: OrderDetail, pendingReassignment: boolean): Bar
   const appointment = order.appointment_date
     ? `签单时间${relativeAppointment(order)}`
     : "签单时间还没约";
-  const needDisburse =
-    order.stage === "approval" &&
-    order.approval_result === "approved" &&
-    order.business_confirm === "confirmed";
+  // 041：业务确认不阻塞放款，审批通过即可登记；待审改派仍优先阻断。
+  const needDisburse = order.stage === "approval" && order.approval_result === "approved";
   if (pendingReassignment && needDisburse) {
     return {
       show: true,
@@ -206,16 +204,6 @@ export function barForOps(order: OrderDetail, pendingReassignment: boolean): Bar
       noteSub: order.approval_date ? `审批通过 ${formatDate(order.approval_date)}` : "审批已通过",
       primaryText: "去登记",
       action: "disbursement",
-      ...(pendingReassignment ? {} : { secondaryText: "申请改派", secondaryAction: "reassign" }),
-    };
-  }
-  if (order.stage === "approval" && order.approval_result === "approved") {
-    return {
-      show: true,
-      noteMain: order.business_confirm === "rejected" ? "已驳回" : "等业务确认",
-      noteSub: order.approval_date ? `审批通过 ${formatDate(order.approval_date)}` : "审批已通过",
-      primaryText: "",
-      action: "",
       ...(pendingReassignment ? {} : { secondaryText: "申请改派", secondaryAction: "reassign" }),
     };
   }

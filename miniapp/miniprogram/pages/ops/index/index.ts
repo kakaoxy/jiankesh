@@ -77,9 +77,8 @@ function resolveTaskKey(order: Order): StatKey | null {
     if (order.approval_result !== "approved") {
       return "update";
     }
-    if (order.business_confirm === "confirmed") {
-      return "disburse";
-    }
+    // 041：业务确认不阻塞放款，审批通过即归「等放款」。
+    return "disburse";
   }
   return null;
 }
@@ -127,7 +126,7 @@ function buildTaskView(order: Order): TaskView {
   } else if (taskKey === "update") {
     footerLeft = `报单人 ${order.sales_name || "—"} · 等待登记批复日期与金额`;
   } else {
-    footerLeft = `报单人 ${order.sales_name || "—"} · 业务确认已通过，等待银行放款`;
+    footerLeft = `报单人 ${order.sales_name || "—"} · 审批已通过，等待登记放款`;
   }
 
   const amountValue =

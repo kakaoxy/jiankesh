@@ -795,7 +795,8 @@ def test_phase_filters_and_stats_fields(client, env):
     assert counts["sign"] == 1
     assert counts["approval_unapproved"] == 2
     assert counts["approval_approved"] == 2
-    assert counts["pending_disbursement"] == 1
+    # 041：业务确认不阻塞放款，approved+pending 与 approved+confirmed 都算待放款。
+    assert counts["pending_disbursement"] == 2
     assert counts["disbursed"] == 1
     assert counts["done"] == 1
     assert counts["cancelled"] == 1
@@ -805,7 +806,7 @@ def test_phase_filters_and_stats_fields(client, env):
         "sign": 1,
         "approval_unapproved": 2,
         "approval_approved": 2,
-        "pending_disbursement": 1,
+        "pending_disbursement": 2,
         "disbursed": 1,
         "done": 1,
         "cancelled": 1,

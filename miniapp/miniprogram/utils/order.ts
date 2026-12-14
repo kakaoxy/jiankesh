@@ -74,6 +74,17 @@ export function resolvePhaseState(
   }
   if (stage === "approval") {
     if (approval_result === "approved") {
+      // 041：跟单视角不区分业务确认状态，审批通过即可登记放款。
+      if (mode === "ops") {
+        return {
+          key: "pending_disbursement",
+          label: "等放款",
+          headerLabel: "等放款",
+          tone: "plum",
+          timelineOn: 3,
+          timelineDone: buildDone(3),
+        };
+      }
       if (business_confirm === "confirmed") {
         return {
           key: "pending_disbursement",
@@ -96,9 +107,10 @@ export function resolvePhaseState(
       }
       return {
         key: "business_pending",
-        label: mode === "ops" ? "审批通过" : "审批通过",
-        headerLabel: mode === "ops" ? "审批通过" : "等你确认",
-        tone: mode === "ops" ? "blue" : "amber",
+        // 走到这里只剩销售视角（跟单 approved 已在上方统一返回「等放款」）。
+        label: "审批通过",
+        headerLabel: "等你确认",
+        tone: "amber",
         timelineOn: 3,
         timelineDone: buildDone(3),
       };
@@ -210,11 +222,11 @@ export function canBusinessConfirm(order: Order): boolean {
 }
 
 export function canRegisterDisbursement(order: Order): boolean {
-  return (
-    order.stage === "approval" &&
-    order.approval_result === "approved" &&
-    order.business_confirm === "confirmed"
-  );
+  if (order.stage !== "approval" || order.approval_result !== "approved") {
+    return false;
+  }
+  // 041：业务确认不阻塞放款；待审改派仍按 lifecycle 拦截（与 PC/后端一致）。
+  return !(order.reassignments || []).some((item) => item.status === "pending");
 }
 
 export function canComplete(order: Order): boolean {

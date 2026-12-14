@@ -89,7 +89,7 @@ Page({
           loading: false,
           order,
           blocked: true,
-          blockMessage: "这单当前不能登记放款（需审批通过且销售已确认）。",
+          blockMessage: "这单当前不能登记放款（需审批通过且无待审改派）。",
         });
         return;
       }

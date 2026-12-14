@@ -562,6 +562,38 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     assert f"JK{TODAY:%Y%m}001" == detail.json()["order_no"]
 
 
+def test_disbursement_not_blocked_by_pending_business_confirm(client, order_env):
+    """041：业务确认不阻塞放款；完结仍要求业务确认。"""
+    order = _signed_order(client, order_env)
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["business_confirm"] == "pending"
+
+    # 跟单「等放款」阶段键应包含该单（业务确认未完成也算待放款）。
+    listing = client.get(f"{ORDERS}?phase=pending_disbursement&page_size=100", headers=ORIGIN)
+    assert listing.status_code == 200, listing.text
+    assert order["id"] in [item["id"] for item in listing.json()["items"]]
+
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "2000000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    assert disbursed.json()["stage"] == "disbursed"
+
+    complete = client.post(f"{ORDERS}/{order['id']}/complete", headers=ORIGIN)
+    assert complete.status_code == 409, complete.text
+    assert complete.json()["code"] == 40930
+    assert "业务未确认" in complete.json()["message"]
+
+
 def test_sales_scope_masks_and_cannot_dispatch(client, order_env):
     viewer_store, viewer_agent = _store_with_agent(
         order_env["db"], 2, "销售视角门店", "销售视角经纪人"
