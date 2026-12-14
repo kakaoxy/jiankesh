@@ -1,4 +1,4 @@
-/** 422 字段错误定位与提交后返回详情页。 */
+/** 422 字段错误定位。 */
 import { SIGN_FIELD_IDS } from "./types";
 
 export function focusSignError(errors: Record<string, string>): void {
@@ -23,14 +23,4 @@ export function focusSignError(errors: Record<string, string>): void {
       });
     });
   }, 60);
-}
-
-export function leaveToOrderDetail(orderId: number): void {
-  const pages = getCurrentPages();
-  const previous = pages.length > 1 ? pages[pages.length - 2] : null;
-  if (previous && previous.route && previous.route.indexOf("pages/order/detail") >= 0) {
-    wx.navigateBack();
-    return;
-  }
-  wx.redirectTo({ url: `/pages/order/detail/index?id=${orderId}&mode=ops` });
 }

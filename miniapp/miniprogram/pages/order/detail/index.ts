@@ -51,6 +51,17 @@ Page({
     );
   },
 
+  /**
+   * 038：从阶段页返回（含完成动作后回退）时刷新订单，避免看到旧阶段。
+   * 首次 onShow 发生在 onLoad 的 loadPage 完成前，此时 order 为空，不会重复请求。
+   */
+  onShow() {
+    if (!this.data.order || this.data.loading) {
+      return;
+    }
+    void this.loadPage();
+  },
+
   async loadPage() {
     this.setData({ loading: true, error: "", forbidden: false });
     try {
@@ -176,4 +187,3 @@ Page({
   ...salesHandlers,
   ...opsHandlers,
 });
-

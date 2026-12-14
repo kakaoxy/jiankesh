@@ -2,7 +2,7 @@ import type { components } from "../../../../types/api";
 import { previewAttachment, type AttachmentCategory } from "../../../utils/attachments";
 import { ensureSession, getCachedUser, hasPermission } from "../../../utils/auth";
 import { displayName, yuanToWanInput } from "../../../utils/format";
-import { canDispatch, type Order } from "../../../utils/order";
+import { canDispatch, goAfterStageAction, type Order } from "../../../utils/order";
 import { loadBranches, loadFollowUpOptions, loadLoanOfficers, loadSalesOptions, type OptionItem } from "../../../utils/options";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import { createDispatchData, type PickerField } from "./defaults";
@@ -20,7 +20,8 @@ import {
 } from "./helpers";
 import { pickAndUploadMaterials } from "./materials";
 
-const OPS_HOME_FILTER_KEY = "ops_home_filter";
+let leaveTimer: number | null = null;
+
 Page({
   data: createDispatchData(),
 
@@ -32,6 +33,13 @@ Page({
       return;
     }
     this.loadPage(orderKey);
+  },
+
+  onUnload() {
+    if (leaveTimer !== null) {
+      clearTimeout(leaveTimer);
+      leaveTimer = null;
+    }
   },
 
   async loadPage(orderKey?: string) {
@@ -407,20 +415,15 @@ Page({
         ...this.buildFormInput(),
         receiverId: this.data.receiverId,
       });
-      await request<Order>(`/orders/${order.id}/dispatch`, {
+      const updated = await request<Order>(`/orders/${order.id}/dispatch`, {
         method: "PATCH",
         data: payload,
         idempotencyKey: this.data.idempotencyKey || createIdempotencyKey(),
       });
       this.setData({ idempotencyKey: "" });
-      wx.setStorageSync(OPS_HOME_FILTER_KEY, "sign");
       wx.showToast({ title: "派好了", icon: "success" });
-      setTimeout(() => {
-        wx.switchTab({
-          url: "/pages/ops/index/index",
-          fail: () => this.setData({ submitting: false }),
-        });
-      }, 600);
+      // 038：派单成功直接进签单确认页，不再回首页/停留当前页。
+      leaveTimer = setTimeout(() => goAfterStageAction("dispatch", updated, "ops"), 600);
     } catch (error) {
       this.setData({ submitting: false });
       this.handleSubmitError(error);

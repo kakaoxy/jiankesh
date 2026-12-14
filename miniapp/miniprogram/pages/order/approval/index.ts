@@ -2,7 +2,7 @@
 import { ensureSession } from "../../../utils/auth";
 import { displayName, formatDate, todayISO } from "../../../utils/format";
 import { loadBranches, type OptionItem } from "../../../utils/options";
-import { canRegisterApproval } from "../../../utils/order";
+import { canRegisterApproval, goAfterStageAction } from "../../../utils/order";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import {
   APPROVAL_FIELD_IDS,
@@ -288,7 +288,11 @@ Page({
       });
       this.setData({ submitting: false });
       wx.showToast({ title: "批复登记好了", icon: "success", duration: 2000 });
-      leaveTimer = setTimeout(() => this.leaveToDetail(response.id), 800) as unknown as number;
+      // 038：批复成功后等销售业务确认，落点回订单详情并刷新阶段。
+      leaveTimer = setTimeout(
+        () => goAfterStageAction("approval", response, "ops"),
+        800,
+      ) as unknown as number;
     } catch (error) {
       const mapped: Record<string, string> = {};
       let unmapped = false;
@@ -324,16 +328,6 @@ Page({
 
   onCancel() {
     wx.reLaunch({ url: "/pages/ops/index/index" });
-  },
-
-  leaveToDetail(orderId: number) {
-    const pages = getCurrentPages();
-    const previous = pages.length > 1 ? pages[pages.length - 2] : null;
-    if (previous && previous.route && previous.route.indexOf("pages/order/detail") >= 0) {
-      wx.navigateBack();
-      return;
-    }
-    wx.redirectTo({ url: `/pages/order/detail/index?id=${orderId}&mode=ops` });
   },
 });
 

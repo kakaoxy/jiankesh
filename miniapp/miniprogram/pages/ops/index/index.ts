@@ -61,9 +61,6 @@ const STAT_DEFINITIONS: StatDefinition[] = [
   { key: "disburse", label: "等放款", phase: "pending_disbursement", action: "去登记", tone: "plum" },
 ];
 
-/** 派单成功回首页时写入的筛选（与 pages/order/dispatch 约定，switchTab 无法带参）。 */
-const PENDING_FILTER_KEY = "ops_home_filter";
-
 function clockText(value: string | null | undefined): string {
   return value ? value.slice(0, 5) : "";
 }
@@ -191,14 +188,6 @@ Page({
     const tabBar = this.getTabBar && this.getTabBar();
     if (tabBar && typeof (tabBar as unknown as { refresh?: () => void }).refresh === "function") {
       (tabBar as unknown as { refresh: () => void }).refresh();
-    }
-    const pendingFilter = wx.getStorageSync<string>(PENDING_FILTER_KEY);
-    if (pendingFilter && STAT_DEFINITIONS.some((item) => item.key === pendingFilter)) {
-      wx.removeStorageSync(PENDING_FILTER_KEY);
-      this.setData({
-        activeStat: pendingFilter as StatKey,
-        queueHint: this.queueHintOf(pendingFilter as StatKey),
-      });
     }
     this.loadData();
   },

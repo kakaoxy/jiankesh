@@ -269,3 +269,50 @@ export function approvalDateLabel(order: Order): string {
 export function orderDisplayNo(order: Order): string {
   return order.order_no || "还没编号";
 }
+
+/** 阶段动作名（与 pages/order/* 页面一一对应）。 */
+export type StageActionName =
+  | "dispatch"
+  | "sign-confirm"
+  | "approval"
+  | "disbursement"
+  | "transfer";
+
+export function orderDetailPath(orderId: number | string, mode: WorkbenchMode): string {
+  return `/pages/order/detail/index?id=${orderId}&mode=${mode}`;
+}
+
+/**
+ * 动作完成后的落点（038 D5）：做完这一步就进下一阶段页面，没有可做的下一步回订单详情。
+ * 批复成功后要等销售业务确认，登记批复/过户维护都落到详情，避免自跳同页。
+ */
+export function pathAfterStageAction(
+  action: StageActionName,
+  order: Order,
+  mode: WorkbenchMode,
+): string {
+  if (mode === "ops") {
+    if (action === "dispatch") {
+      return `/pages/order/sign-confirm/index?id=${order.id}`;
+    }
+    if (action === "sign-confirm") {
+      return `/pages/order/approval/index?id=${order.id}`;
+    }
+    if (action === "disbursement") {
+      return `/pages/order/transfer/index?id=${order.id}&mode=ops`;
+    }
+  }
+  return orderDetailPath(order.id, mode);
+}
+
+/** 成功后替换当前页跳下一阶段；目标页打不开时兜底回详情（避免停在已完成页）。 */
+export function goAfterStageAction(
+  action: StageActionName,
+  order: Order,
+  mode: WorkbenchMode,
+): void {
+  wx.redirectTo({
+    url: pathAfterStageAction(action, order, mode),
+    fail: () => wx.redirectTo({ url: orderDetailPath(order.id, mode) }),
+  });
+}

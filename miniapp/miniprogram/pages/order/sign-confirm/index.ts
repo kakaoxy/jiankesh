@@ -1,7 +1,8 @@
 /** 签单确认（032 §5.14）：只做页面编排，字段/政策/选择器动作拆到同目录模块。 */
 import { weekdayLabel } from "../../../utils/format";
+import { goAfterStageAction } from "../../../utils/order";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
-import { focusSignError, leaveToOrderDetail } from "./focus";
+import { focusSignError } from "./focus";
 import {
   buildSignPayload,
   formErrorKey,
@@ -353,7 +354,11 @@ Page({
         icon: "none",
         duration: 2500,
       });
-      leaveTimer = setTimeout(() => leaveToOrderDetail(response.id), 900) as unknown as number;
+      // 038：签单成功直接进登记批复页，不再退回详情/当前页。
+      leaveTimer = setTimeout(
+        () => goAfterStageAction("sign-confirm", response, "ops"),
+        900,
+      ) as unknown as number;
     } catch (error) {
       const mapped: Record<string, string> = {};
       let unmapped = false;

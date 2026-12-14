@@ -1,7 +1,7 @@
 /** 登记放款（032 §5.16）：默认带审批金额可改、核对勾选前禁止提交、差额弱提示、幂等。 */
 import { ensureSession } from "../../../utils/auth";
 import { displayName, formatDate, todayISO } from "../../../utils/format";
-import { canRegisterDisbursement } from "../../../utils/order";
+import { canRegisterDisbursement, goAfterStageAction } from "../../../utils/order";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import {
   DISBURSEMENT_FIELD_IDS,
@@ -211,7 +211,11 @@ Page({
       });
       this.setData({ submitting: false });
       wx.showToast({ title: "放款登记好了", icon: "success", duration: 2000 });
-      leaveTimer = setTimeout(() => this.leaveToDetail(response.id), 800) as unknown as number;
+      // 038：放款登记完成后进过户资料维护页，不再回当前详情。
+      leaveTimer = setTimeout(
+        () => goAfterStageAction("disbursement", response, "ops"),
+        800,
+      ) as unknown as number;
     } catch (error) {
       const mapped: Record<string, string> = {};
       let unmapped = false;
@@ -262,13 +266,4 @@ Page({
     });
   },
 
-  leaveToDetail(orderId: number) {
-    const pages = getCurrentPages();
-    const previous = pages.length > 1 ? pages[pages.length - 2] : null;
-    if (previous && previous.route && previous.route.indexOf("pages/order/detail") >= 0) {
-      wx.navigateBack();
-      return;
-    }
-    wx.redirectTo({ url: `/pages/order/detail/index?id=${orderId}&mode=ops` });
-  },
 });
