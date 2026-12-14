@@ -56,7 +56,8 @@ class Settings(BaseSettings):
     # 按揭订单附件：开发默认本地磁盘；生产强制 OSS（见 storage_backend 校验）。
     order_attachment_backend: Literal["local", "oss"] = "local"
     order_attachment_dir: str = "var/order-attachments"
-    order_attachment_max_bytes: int = 10 * 1024 * 1024
+    # 038：单文件上限放宽到 50MB（三端与 docs/Base/字段清单-资料归档.md 同口径）。
+    order_attachment_max_bytes: int = 50 * 1024 * 1024
     # 阿里云 OSS：生产使用同地域内网 endpoint；AccessKey 只从环境变量读取。
     oss_endpoint: str = ""
     oss_bucket: str = ""

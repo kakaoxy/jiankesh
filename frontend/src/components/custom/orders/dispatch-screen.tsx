@@ -420,7 +420,7 @@ export function DispatchScreen({
                     onUploaded={() => {
                       void refresh();
                     }}
-                    hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；跟单可在此补充客户资料。"
+                    hint="支持 JPG/PNG/WebP/PDF，单文件不超过 50MB；跟单可在此补充客户资料。"
                   />
                 </div>
               </div>
@@ -731,7 +731,7 @@ export function DispatchScreen({
                   onUploaded={() => {
                     void refresh();
                   }}
-                  hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；跟单可在此补充客户资料。"
+                  hint="支持 JPG/PNG/WebP/PDF，单文件不超过 50MB；跟单可在此补充客户资料。"
                 />
               </div>
             </div>

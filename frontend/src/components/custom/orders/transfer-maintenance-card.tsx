@@ -313,7 +313,7 @@ export function TransferMaintenanceCard({
 
         <p className="text-[12px] leading-[1.55] text-muted-foreground">
           过户、新产证、撤押信息均为选填维护项：不填写不影响放款登记、订单流转与归档，放款登记后仍可继续补充。支持 JPG /
-          PNG / WebP / PDF，单文件不超过 10MB。
+          PNG / WebP / PDF，单文件不超过 50MB。
         </p>
 
         {!canEdit ? (

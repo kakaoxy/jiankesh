@@ -62,7 +62,7 @@ export function SignConfirmCustomerPanel({
         ]}
         canUpload={canUpload}
         onUploaded={onUploaded}
-        hint="支持 JPG/PNG/WebP/PDF，单文件不超过 10MB；报单阶段资料可在此补充。"
+        hint="支持 JPG/PNG/WebP/PDF，单文件不超过 50MB；报单阶段资料可在此补充。"
       />
     </div>
   );

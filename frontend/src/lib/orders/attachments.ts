@@ -46,7 +46,9 @@ export const ATTACHMENT_CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const ATTACHMENT_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
-export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+/** 038：单文件上限 50MB，与后端 `ORDER_ATTACHMENT_MAX_BYTES`、小程序同口径。 */
+export const ATTACHMENT_MAX_MB = 50;
+export const ATTACHMENT_MAX_BYTES = ATTACHMENT_MAX_MB * 1024 * 1024;
 
 const ATTACHMENT_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "pdf"];
 const ATTACHMENT_MIME_TYPES = ATTACHMENT_ACCEPT.split(",");
@@ -81,7 +83,7 @@ export function isPdfAttachment(contentType: string): boolean {
 
 /** 与后端 `app/services/orders/attachments.py` 三重校验对齐：大小 → 扩展名 → 声明 MIME。 */
 export function validateAttachmentFile(file: File): string | null {
-  if (file.size > ATTACHMENT_MAX_BYTES) return "附件不能超过 10MB";
+  if (file.size > ATTACHMENT_MAX_BYTES) return `附件不能超过 ${ATTACHMENT_MAX_MB}MB`;
   // 取文件名后缀（大小写不敏感）；无后缀或以点开头的隐藏文件名均视为无扩展名。
   const dot = file.name.lastIndexOf(".");
   const extension = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : "";

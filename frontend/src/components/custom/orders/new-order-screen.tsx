@@ -711,7 +711,7 @@ export function NewOrderScreen({
                 pending={pendingAttachments}
                 onPickPending={pickPending}
                 onRemovePending={removePending}
-                hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 10MB。未上传资料请联系跟单人补传。"
+                hint="提交报单后自动上传；支持 JPG/PNG/WebP/PDF，单文件不超过 50MB。未上传资料请联系跟单人补传。"
               />
             </div>
           </OrderSection>

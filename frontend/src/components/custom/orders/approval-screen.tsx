@@ -348,7 +348,7 @@ export function ApprovalScreen({ orderKey }: { orderKey: string }) {
                   onUploaded={() => {
                     void refresh();
                   }}
-                  hint="支持登记证书、贷款合同及其他材料；单文件不超过 10MB。"
+                  hint="支持登记证书、贷款合同及其他材料；单文件不超过 50MB。"
                 />
               </div>
             </div>

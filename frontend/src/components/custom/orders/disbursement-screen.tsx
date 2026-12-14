@@ -348,7 +348,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
                   onUploaded={() => {
                     void refresh();
                   }}
-                  hint="收件收据、新产证、产调、抵押证请在本页「过户资料维护」中维护；此处仅保留其他材料，单文件不超过 10MB。"
+                  hint="收件收据、新产证、产调、抵押证请在本页「过户资料维护」中维护；此处仅保留其他材料，单文件不超过 50MB。"
                 />
               </div>
             </div>

@@ -93,7 +93,7 @@ export function TransferMaintenanceEntry({
         open={open}
         onOpenChange={handleOpenChange}
         title="过户资料维护"
-        description={`已维护 ${maintainedCount}/3 · 独立保存，不参与放款校验。支持 JPG / PNG / WebP / PDF，单文件不超过 10MB。`}
+        description={`已维护 ${maintainedCount}/3 · 独立保存，不参与放款校验。支持 JPG / PNG / WebP / PDF，单文件不超过 50MB。`}
         widthClassName="w-[min(860px,calc(100vw-32px))]"
         dirty={dirty}
         footer={(requestClose) => (

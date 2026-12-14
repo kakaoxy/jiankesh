@@ -5,6 +5,7 @@ import {
   ATTACHMENT_CATEGORIES,
   ATTACHMENT_CATEGORY_LABELS,
   ATTACHMENT_MAX_BYTES,
+  ATTACHMENT_MAX_MB,
   ATTACHMENT_STAGES,
   attachmentCategories,
   attachmentCategoryLabel,
@@ -45,11 +46,14 @@ test("预览地址：下载地址追加 inline=1，已有查询串用 & 连接",
 
 test("附件校验：先大小、再扩展名、最后声明 MIME", () => {
   assert.equal(validateAttachmentFile(fakeFile(ATTACHMENT_MAX_BYTES, "image/png")), null);
-  assert.equal(validateAttachmentFile(fakeFile(ATTACHMENT_MAX_BYTES + 1, "image/png")), "附件不能超过 10MB");
+  assert.equal(
+    validateAttachmentFile(fakeFile(ATTACHMENT_MAX_BYTES + 1, "image/png")),
+    `附件不能超过 ${ATTACHMENT_MAX_MB}MB`,
+  );
   // 超限优先报大小，即使扩展名也不合法。
   assert.equal(
     validateAttachmentFile(fakeFile(ATTACHMENT_MAX_BYTES + 1, "text/plain", "附件.txt")),
-    "附件不能超过 10MB",
+    `附件不能超过 ${ATTACHMENT_MAX_MB}MB`,
   );
   assert.equal(validateAttachmentFile(fakeFile(1024, "application/pdf", "合同.pdf")), null);
   // 扩展名大小写不敏感。

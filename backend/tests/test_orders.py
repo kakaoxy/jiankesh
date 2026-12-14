@@ -647,6 +647,23 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     assert attachment["size_bytes"] == len(png)
     assert attachment["download_url"].endswith(f"/{attachment['id']}")
 
+    # 038：同阶段同分类允许多份（小程序按「分类 → 文件列表」展示，不再一类只留一份）。
+    second = client.post(
+        url,
+        files={"file": ("第二份.png", png, "image/png")},
+        data={"stage": "dispatch", "category": "id_card"},
+        headers=ORIGIN,
+    )
+    assert second.status_code == 201, second.text
+    detail = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN)
+    assert detail.status_code == 200
+    same_category = [
+        item
+        for item in detail.json()["attachments"]
+        if item["stage"] == "dispatch" and item["category"] == "id_card"
+    ]
+    assert len(same_category) == 2
+
     download = client.get(attachment["download_url"], headers=ORIGIN)
     assert download.status_code == 200
     assert download.content == png
@@ -672,6 +689,19 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
     )
     assert spoofed.status_code == 422
 
+    # 038：单文件上限放宽到 50MB，>10MB 的文件应能通过；默认值断言防回退。
+    default_max_bytes = settings.order_attachment_max_bytes
+    assert default_max_bytes == 50 * 1024 * 1024
+    large_png = b"\x89PNG\r\n\x1a\n" + b"0" * (11 * 1024 * 1024)
+    large_uploaded = client.post(
+        url,
+        files={"file": ("大图11M.png", large_png, "image/png")},
+        data={"stage": "dispatch", "category": "other"},
+        headers=ORIGIN,
+    )
+    assert large_uploaded.status_code == 201, large_uploaded.text
+    assert large_uploaded.json()["size_bytes"] == len(large_png)
+
     monkeypatch.setattr(settings, "order_attachment_max_bytes", 8)
     oversized = client.post(
         url,
@@ -680,7 +710,9 @@ def test_attachment_upload_download_delete(client, order_env, tmp_path, monkeypa
         headers=ORIGIN,
     )
     assert oversized.status_code == 422
-    monkeypatch.setattr(settings, "order_attachment_max_bytes", 10 * 1024 * 1024)
+    assert oversized.json()["code"] == 42236
+    assert "file" in oversized.json()["fieldErrors"]
+    monkeypatch.setattr(settings, "order_attachment_max_bytes", default_max_bytes)
 
     removed = client.delete(attachment["download_url"], headers=ORIGIN)
     assert removed.status_code == 204
