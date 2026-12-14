@@ -22,6 +22,7 @@ from app.services.orders.common import (
     resolve_user_name,
     serialize_order,
 )
+from app.services.wechat.notify import enqueue_order_created
 
 
 def create_order(
@@ -153,6 +154,8 @@ def create_order(
         f"创建预约单 {order.appointment_no}",
         after=order_snapshot(order),
     )
+    # 042：跟单提醒与报单同事务入队（只写记录不外发）；开关关闭时为空操作。
+    enqueue_order_created(db, order)
     db.commit()
     db.refresh(order)
     # 复用已校验的经纪人对象，避免 serialize_order 再次按主键查询。

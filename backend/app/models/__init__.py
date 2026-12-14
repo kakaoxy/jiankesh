@@ -27,6 +27,7 @@ from app.models.order import (
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
 from app.models.user import User
+from app.models.wechat import UserWechatBinding, WechatNotification
 
 __all__ = [
     "AuditExportTask",
@@ -57,4 +58,6 @@ __all__ = [
     "RolePermission",
     "User",
     "UserRole",
+    "UserWechatBinding",
+    "WechatNotification",
 ]

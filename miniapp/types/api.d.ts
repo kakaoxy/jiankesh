@@ -1323,6 +1323,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wechat/oa/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 服务号绑定状态 */
+        get: operations["wechat_status_api_v1_wechat_oa_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wechat/oa/bind-ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 生成一次性微信绑定链接 */
+        post: operations["create_bind_ticket_api_v1_wechat_oa_bind_ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wechat/oa/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 跳转服务号网页授权（浏览器整页） */
+        get: operations["authorize_api_v1_wechat_oa_authorize_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wechat/oa/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 服务号网页授权回调 */
+        get: operations["callback_api_v1_wechat_oa_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wechat/oa/refresh-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 刷新服务号关注状态 */
+        post: operations["refresh_status_api_v1_wechat_oa_refresh_status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wechat/oa/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 报单提醒下发记录（验收与排查） */
+        get: operations["notification_list_api_v1_wechat_oa_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3995,6 +4097,78 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * WechatBindTicketResponse
+         * @description 一次性绑定链接（5 分钟有效），小程序用 web-view 打开。
+         */
+        WechatBindTicketResponse: {
+            /** Url */
+            url: string;
+        };
+        /**
+         * WechatBindingStatus
+         * @description 小程序「我的」与 H5 绑定页共用的状态。
+         */
+        WechatBindingStatus: {
+            /** Bound */
+            bound: boolean;
+            /** Openid Masked */
+            openid_masked?: string | null;
+            /**
+             * Subscribe Status
+             * @default unknown
+             * @enum {string}
+             */
+            subscribe_status: "unknown" | "subscribed" | "unsubscribed";
+            /** Enabled */
+            enabled: boolean;
+            /** Template Ready */
+            template_ready: boolean;
+        };
+        /** WechatNotificationItem */
+        WechatNotificationItem: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Order Id */
+            order_id: number;
+            /** User Id */
+            user_id: number;
+            /** User Name */
+            user_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sent" | "failed" | "skipped";
+            /** Attempts */
+            attempts: number;
+            /** Error Code */
+            error_code?: string | null;
+            /** Error Msg */
+            error_msg?: string | null;
+            /** Sent At */
+            sent_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** WechatNotificationListResponse */
+        WechatNotificationListResponse: {
+            /** Items */
+            items: components["schemas"]["WechatNotificationItem"][];
+        };
+        /** WechatSubscribeRefreshResponse */
+        WechatSubscribeRefreshResponse: {
+            /**
+             * Subscribe Status
+             * @enum {string}
+             */
+            subscribe_status: "unknown" | "subscribed" | "unsubscribed";
         };
     };
     responses: never;
@@ -6946,6 +7120,162 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransferMaintenanceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    wechat_status_api_v1_wechat_oa_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WechatBindingStatus"];
+                };
+            };
+        };
+    };
+    create_bind_ticket_api_v1_wechat_oa_bind_ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WechatBindTicketResponse"];
+                };
+            };
+        };
+    };
+    authorize_api_v1_wechat_oa_authorize_get: {
+        parameters: {
+            query?: {
+                ticket?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    callback_api_v1_wechat_oa_callback_get: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_status_api_v1_wechat_oa_refresh_status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WechatSubscribeRefreshResponse"];
+                };
+            };
+        };
+    };
+    notification_list_api_v1_wechat_oa_notifications_get: {
+        parameters: {
+            query?: {
+                order_id?: number | null;
+                status?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WechatNotificationListResponse"];
                 };
             };
             /** @description Validation Error */

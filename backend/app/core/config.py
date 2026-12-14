@@ -68,6 +68,19 @@ class Settings(BaseSettings):
     # 监控指标（阶段 6）：Token 为空时 /metrics 返回 404，不默认暴露内部计数。
     metrics_token: str = ""
 
+    # 服务号微信通知（042）：报单后向具备跟单权限的员工推送模板消息。
+    # T#WX-OA-1 ~ T#WX-OA-7：认证服务号资质、网页授权域名、IP 白名单、模板审核、小程序关联、
+    # 小程序业务域名与真机联调未完成前保持 false，链路照常写库但不外发（C4）。
+    wechat_oa_enabled: bool = False
+    wechat_oa_appid: str = ""
+    wechat_oa_appsecret: str = ""
+    wechat_oa_template_id: str = ""
+    wechat_oa_miniprogram_appid: str = "wx3bbcc87eec1c452a"
+    wechat_oa_miniprogram_page: str = "pages/ops/index/index"
+    wechat_oa_send_interval_seconds: int = Field(default=10, ge=1, le=300)
+    wechat_oa_batch_size: int = Field(default=50, ge=1, le=500)
+    wechat_api_base: str = "https://api.weixin.qq.com"
+
     # 初始管理员：密码只从未入库的 backend/.env / 部署环境变量读取，仓库不提供默认密码。
     initial_admin_account: str = "admin"
     initial_admin_password: str = ""
@@ -112,6 +125,25 @@ class Settings(BaseSettings):
             raise ValueError("OSS_ATTACHMENT_PREFIX 不能包含 ..")
         if f"//{self.oss_bucket}." in self.oss_endpoint:
             raise ValueError("OSS_ENDPOINT 只填地域域名，不要包含 bucket 名称")
+        return self
+
+    @model_validator(mode="after")
+    def _guard_wechat_oa(self) -> "Settings":
+        if not self.wechat_oa_enabled:
+            return self
+        missing = [
+            name
+            for name, value in (
+                ("WECHAT_OA_APPID", self.wechat_oa_appid),
+                ("WECHAT_OA_APPSECRET", self.wechat_oa_appsecret),
+                ("WECHAT_OA_TEMPLATE_ID", self.wechat_oa_template_id),
+            )
+            if not value.strip()
+        ]
+        if missing:
+            raise ValueError(f"服务号通知已启用但缺少配置：{', '.join(missing)}")
+        if not self.wechat_api_base.startswith("https://") and self.environment == "production":
+            raise ValueError("WECHAT_API_BASE 必须以 https:// 开头")
         return self
 
 

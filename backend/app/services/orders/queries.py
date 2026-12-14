@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.business_permissions import FOLLOW_UP_PERMISSION_KEYS
 from app.core.errors import AppError
 from app.models import (
     MerchantAgent,
@@ -164,7 +165,7 @@ def list_follow_up_options(db: Session) -> list[OrderOption]:
         .join(RolePermission, RolePermission.role_id == Role.id)
         .where(
             User.status == "active",
-            RolePermission.permission_key.in_(("order.dispatch.view", "order.case.update")),
+            RolePermission.permission_key.in_(FOLLOW_UP_PERMISSION_KEYS),
         )
         .distinct()
         .order_by(User.name, User.id)

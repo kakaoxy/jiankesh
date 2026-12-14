@@ -21,6 +21,7 @@ from app.core.middleware import (
 from app.services.audit import cleanup_audit_exports, purge_expired_audit_logs
 from app.services.audit.common import SHANGHAI
 from app.services.auth import cleanup_expired_sessions
+from app.services.wechat import drain_pending
 
 logger = logging.getLogger(__name__)
 
@@ -91,17 +92,39 @@ async def _cleanup_loop() -> None:
         await asyncio.to_thread(_run_purge, "每日 03:00")
 
 
+def _drain_wechat_notifications() -> None:
+    """发送待发的服务号模板消息；失败只写日志，绝不影响请求与启动。"""
+    try:
+        handled = drain_pending()
+        if handled:
+            logger.info("服务号模板消息处理 %s 条", handled)
+    except Exception:
+        logger.warning("服务号模板消息下发异常", exc_info=True)
+
+
+async def _wechat_notify_loop() -> None:
+    """042：报单提醒的独立发送循环；开关关闭时不启动。"""
+    while True:
+        await asyncio.to_thread(_drain_wechat_notifications)
+        await asyncio.sleep(settings.wechat_oa_send_interval_seconds)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await asyncio.to_thread(_run_cleanup, "启动")
     await asyncio.to_thread(_run_export_cleanup, "启动")
     cleanup_task = asyncio.create_task(_cleanup_loop())
+    notify_task = asyncio.create_task(_wechat_notify_loop()) if settings.wechat_oa_enabled else None
     try:
         yield
     finally:
         cleanup_task.cancel()
         with suppress(asyncio.CancelledError):
             await cleanup_task
+        if notify_task is not None:
+            notify_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await notify_task
 
 
 def create_app() -> FastAPI:

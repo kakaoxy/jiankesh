@@ -32,6 +32,8 @@ from app.models import (
     RolePermission,
     User,
     UserRole,
+    UserWechatBinding,
+    WechatNotification,
 )
 
 TEST_DATABASE_URL = os.environ.get(
@@ -80,6 +82,8 @@ def _clean_tables() -> Generator[None, None, None]:
             OrderNumberSequence,
             UserRole,
             RolePermission,
+            WechatNotification,
+            UserWechatBinding,
             User,
             Role,
             Department,

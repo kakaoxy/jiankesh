@@ -67,3 +67,24 @@ def test_local_development_allows_oss_without_production_fields():
     )
     assert settings.environment == "local"
     assert settings.order_attachment_backend == "oss"
+
+
+def test_wechat_oa_enabled_requires_credentials():
+    with pytest.raises(ValidationError, match="WECHAT_OA_APPID"):
+        _settings(wechat_oa_enabled=True)
+
+
+def test_wechat_oa_enabled_with_credentials_is_accepted():
+    settings = _settings(
+        wechat_oa_enabled=True,
+        wechat_oa_appid="wx-test-appid",
+        wechat_oa_appsecret="test-secret",
+        wechat_oa_template_id="test-template",
+    )
+    assert settings.wechat_oa_enabled is True
+    assert settings.wechat_oa_miniprogram_page == "pages/ops/index/index"
+
+
+def test_wechat_oa_disabled_allows_empty_credentials():
+    settings = _settings(wechat_oa_enabled=False)
+    assert settings.wechat_oa_template_id == ""

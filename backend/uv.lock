@@ -388,6 +388,7 @@ dependencies = [
     { name = "alembic" },
     { name = "bcrypt" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "oss2" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
@@ -399,7 +400,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "coverage" },
-    { name = "httpx" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -409,6 +409,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.13,<2" },
     { name = "bcrypt", specifier = ">=4.1,<5" },
     { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "httpx", specifier = ">=0.27,<1" },
     { name = "oss2", specifier = ">=2.19,<2.20" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pydantic-settings", specifier = ">=2.4,<3" },
@@ -420,7 +421,6 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "coverage", specifier = ">=7,<8" },
-    { name = "httpx", specifier = ">=0.27,<1" },
     { name = "pytest", specifier = ">=9.0.3,<10" },
     { name = "ruff", specifier = ">=0.6,<1" },
 ]

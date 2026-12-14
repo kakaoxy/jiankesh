@@ -27,6 +27,7 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "role.delete": AuditActionMeta(label="删除角色", sensitive=True, module="角色权限"),
     "role.member.remove": AuditActionMeta(label="移除成员", sensitive=True, module="角色权限"),
     "audit.export": AuditActionMeta(label="导出日志", sensitive=False, module="系统管理"),
+    "wechat.oa.bind": AuditActionMeta(label="绑定服务号微信", sensitive=True, module="系统管理"),
     "order.progress.update": AuditActionMeta(label="更新进度", sensitive=False, module="按揭订单"),
     "order.create": AuditActionMeta(label="创建预约单", sensitive=False, module="按揭订单"),
     "order.dispatch": AuditActionMeta(label="派单", sensitive=False, module="按揭订单"),

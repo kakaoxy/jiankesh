@@ -1,6 +1,6 @@
 """进程内指标计数器（06-验收与发布.md §8.3 ⑩ 的最小可核查实现）。
 
-只统计发布关注的四类信号：5xx 响应、登录失败、审计写失败、导出失败。进程重启归零，
+只统计发布关注的五类信号：5xx 响应、登录失败、审计写失败、导出失败、微信通知终态失败。进程重启归零，
 多实例部署需要换成 Prometheus 等外部汇聚（见 06-验收与发布.md §10 已知限制）。
 """
 
@@ -11,12 +11,14 @@ HTTP_5XX = "http_5xx_total"
 LOGIN_FAILED = "login_failed_total"
 AUDIT_WRITE_FAILED = "audit_write_failed_total"
 EXPORT_FAILED = "export_failed_total"
+WECHAT_SEND_FAILED = "wechat_send_failed_total"
 
 HELP: dict[str, str] = {
     HTTP_5XX: "HTTP 响应状态码 >= 500 的请求数",
     LOGIN_FAILED: "登录失败次数（含限流、锁定、密码错误、账号停用）",
     AUDIT_WRITE_FAILED: "审计日志写入失败次数",
     EXPORT_FAILED: "导出任务失败次数",
+    WECHAT_SEND_FAILED: "服务号模板消息终态失败次数（超过重试上限或不可恢复错误）",
 }
 
 _LOCK = Lock()

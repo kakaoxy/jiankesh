@@ -1,0 +1,448 @@
+"""服务号微信通知（042）：报单入队、下发状态机、绑定与授权回调。
+
+微信接口全部用 monkeypatch 顶替（C4：模板审核与真机行为不可本地模拟），
+测试数据均为虚构员工与门店，不含真实客户信息。
+"""
+
+from datetime import UTC, date, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.security import hash_password
+from app.models import (
+    AuditLog,
+    MerchantStore,
+    Role,
+    RolePermission,
+    User,
+    UserRole,
+    UserWechatBinding,
+    WechatNotification,
+)
+from app.services import wechat as wechat_service
+from app.services.wechat import client as wechat_client
+from app.services.wechat import notify as wechat_notify
+
+ORIGIN = {"origin": settings.app_origin}
+LOGIN = "/api/v1/auth/login"
+ORDERS = "/api/v1/orders"
+WECHAT = "/api/v1/wechat/oa"
+
+PASSWORD = "Admin@12345"
+TEMPLATE_ID = "test-template-order-created"
+OPENID = "o_test_openid_follow_up"
+
+
+def _login(client, account: str = "admin", password: str = PASSWORD) -> None:
+    response = client.post(LOGIN, json={"account": account, "password": password}, headers=ORIGIN)
+    assert response.status_code == 200, response.text
+
+
+def _login_miniapp(client, account: str = "admin") -> str:
+    """小程序登录拿 Bearer Token：幂等中间件只对 Bearer + Idempotency-Key 生效。"""
+    response = client.post(
+        LOGIN,
+        json={"account": account, "password": PASSWORD},
+        headers={**ORIGIN, "x-client": "miniapp"},
+    )
+    assert response.status_code == 200, response.text
+    token = response.json()["access_token"]
+    assert token
+    client.cookies.clear()
+    return token
+
+
+def _grant(db: Session, role_id: int, keys: tuple[str, ...]) -> None:
+    existing = set(
+        db.scalars(select(RolePermission.permission_key).where(RolePermission.role_id == role_id))
+    )
+    db.add_all(
+        [RolePermission(role_id=role_id, permission_key=key) for key in keys if key not in existing]
+    )
+    db.commit()
+
+
+def _ensure_sales_only_role(db: Session) -> int:
+    """无跟单权限的角色：用来证明「有账号但没跟单权限」不推送。"""
+    role = db.scalar(select(Role).where(Role.code == "sales_only_test"))
+    if role is None:
+        role = Role(code="sales_only_test", name="纯销售测试", data_scope="self_store")
+        db.add(role)
+        db.commit()
+    return role.id
+
+
+def _add_user(
+    db: Session,
+    *,
+    role_id: int,
+    name: str,
+    phone: str,
+    status: str = "active",
+) -> User:
+    suffix = uuid4().hex[:6]
+    user = User(
+        name=name,
+        account=f"wx{suffix}",
+        phone=phone,
+        password_hash=hash_password(PASSWORD),
+        department_id=1,
+        status=status,
+        must_change_password=False,
+    )
+    db.add(user)
+    db.flush()
+    db.add(UserRole(user_id=user.id, role_id=role_id))
+    db.commit()
+    return user
+
+
+@pytest.fixture
+def wechat_env(client, db: Session, monkeypatch: pytest.MonkeyPatch):
+    """开启开关并造：管理员+跟单人+纯销售+停用跟单人、一家门店、一个已绑定微信。"""
+    monkeypatch.setattr(settings, "wechat_oa_enabled", True)
+    monkeypatch.setattr(settings, "wechat_oa_template_id", TEMPLATE_ID)
+    db.execute(update(User).where(User.id.in_([1, 2])).values(must_change_password=False))
+    db.commit()
+    # 角色 1（管理员）可报单；角色 1/2 都具备跟单权限，故 user 1 与 user 2 同为收件人。
+    _grant(db, 1, ("order.appointment.create", "order.dispatch.view", "order.case.update"))
+    _grant(db, 2, ("order.case.update",))
+
+    sales_only_role_id = _ensure_sales_only_role(db)
+    follow_up = _add_user(db, role_id=2, name="跟单甲", phone="13900000003")
+    sales_only = _add_user(db, role_id=sales_only_role_id, name="纯销售乙", phone="13900000004")
+    disabled = _add_user(db, role_id=2, name="停用丙", phone="13900000005", status="disabled")
+
+    store = MerchantStore(owner_id=1, name=f"测试报单门店{uuid4().hex[:4]}", status="active")
+    db.add(store)
+    db.flush()
+    db.add(
+        UserWechatBinding(
+            user_id=follow_up.id,
+            openid=OPENID,
+            subscribe_status="subscribed",
+        )
+    )
+    db.commit()
+
+    client.headers["origin"] = settings.app_origin
+    _login(client)
+    return {
+        "store_id": store.id,
+        "follow_up_id": follow_up.id,
+        "sales_only": sales_only,
+        "disabled_id": disabled.id,
+    }
+
+
+def _order_payload(store_id: int, **overrides) -> dict:
+    data = {
+        "appointment_date": date.today().isoformat(),
+        "appointment_time": "14:30",
+        "appointment_address": "上海市浦东新区测试路 1 号",
+        "customer_name": "测试客户甲",
+        "customer_phone": "13800001111",
+        "store_id": store_id,
+        "store_name": "测试门店",
+        "contract_amount": "3000000.00",
+        "loan_method": "商贷",
+        "loan_amount": "2000000.00",
+        "commercial_loan_amount": "2000000.00",
+        "special_note": "演示假数据",
+    }
+    data.update(overrides)
+    return data
+
+
+def _create_order(client, payload: dict, *, idem_key: str | None = None):
+    headers = dict(ORIGIN)
+    if idem_key:
+        headers["Idempotency-Key"] = idem_key
+    response = client.post(ORDERS, json=payload, headers=headers)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def _bound_notification(db: Session, order_id: int, user_id: int) -> WechatNotification:
+    db.expire_all()
+    row = db.scalar(
+        select(WechatNotification).where(
+            WechatNotification.order_id == order_id, WechatNotification.user_id == user_id
+        )
+    )
+    assert row is not None
+    return row
+
+
+def _notifications(db: Session, order_id: int) -> list[WechatNotification]:
+    db.expire_all()
+    return list(
+        db.scalars(
+            select(WechatNotification)
+            .where(WechatNotification.order_id == order_id)
+            .order_by(WechatNotification.user_id)
+        )
+    )
+
+
+def test_order_created_enqueues_only_follow_up_active_users(client, db: Session, wechat_env):
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    rows = _notifications(db, order["id"])
+
+    assert {row.user_id for row in rows} == {1, 2, wechat_env["follow_up_id"]}
+    assert wechat_env["sales_only"].id not in {row.user_id for row in rows}
+    assert wechat_env["disabled_id"] not in {row.user_id for row in rows}
+
+    bound = next(row for row in rows if row.user_id == wechat_env["follow_up_id"])
+    assert bound.status == wechat_notify.STATUS_PENDING
+    assert bound.to_openid == OPENID
+    assert bound.template_id == TEMPLATE_ID
+    assert bound.page == settings.wechat_oa_miniprogram_page
+    # C2：消息内容不含客户姓名/手机号。
+    flattened = str(bound.payload)
+    assert "测试客户甲" not in flattened
+    assert "13800001111" not in flattened
+    assert bound.payload["character_string2"]["value"] == order["appointment_no"]
+
+    unbound = next(row for row in rows if row.user_id == 1)
+    assert unbound.status == wechat_notify.STATUS_SKIPPED
+    assert unbound.error_code == "NO_BINDING"
+    assert unbound.to_openid is None
+
+
+def test_disabled_switch_writes_nothing(client, db: Session, wechat_env, monkeypatch):
+    monkeypatch.setattr(settings, "wechat_oa_enabled", False)
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    assert _notifications(db, order["id"]) == []
+
+
+def test_replayed_order_does_not_duplicate_notifications(client, db: Session, wechat_env):
+    payload = _order_payload(wechat_env["store_id"])
+    key = uuid4().hex
+    token = _login_miniapp(client)
+    headers = {**ORIGIN, "Authorization": f"Bearer {token}", "Idempotency-Key": key}
+    created = client.post(ORDERS, json=payload, headers=headers)
+    assert created.status_code == 201, created.text
+    first = created.json()
+    before = len(_notifications(db, first["id"]))
+    response = client.post(ORDERS, json=payload, headers=headers)
+    assert response.status_code == 201
+    assert response.json()["id"] == first["id"]
+    assert len(_notifications(db, first["id"])) == before
+
+
+def test_drain_sends_bound_notifications(client, db: Session, wechat_env, monkeypatch):
+    sent: list[dict] = []
+    monkeypatch.setattr(wechat_notify, "send_template_message", sent.append)
+
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    handled = wechat_service.drain_pending(db)
+
+    assert handled == 1  # 只有一个已绑定用户
+    assert len(sent) == 1
+    assert sent[0]["touser"] == OPENID
+    assert sent[0]["template_id"] == TEMPLATE_ID
+    assert sent[0]["client_msg_id"] == f"order.created:{order['id']}:{wechat_env['follow_up_id']}"
+    assert sent[0]["miniprogram"]["pagepath"] == settings.wechat_oa_miniprogram_page
+
+    row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert row.status == wechat_notify.STATUS_SENT
+    assert row.sent_at is not None
+    # 重复 drain 不会重发已发记录。
+    assert wechat_service.drain_pending(db) == 0
+    assert len(sent) == 1
+
+
+def test_unsubscribed_error_marks_binding(client, db: Session, wechat_env, monkeypatch):
+    def _raise(_body):
+        raise wechat_client.WechatApiError(40003, "invalid openid")
+
+    monkeypatch.setattr(wechat_notify, "send_template_message", _raise)
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    wechat_service.drain_pending(db)
+
+    row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert row.status == wechat_notify.STATUS_FAILED
+    assert row.error_code == "40003"
+    binding = db.scalar(
+        select(UserWechatBinding).where(UserWechatBinding.user_id == wechat_env["follow_up_id"])
+    )
+    assert binding is not None
+    assert binding.subscribe_status == "unsubscribed"
+
+
+def test_transient_error_retries_then_fails(client, db: Session, wechat_env, monkeypatch):
+    def _raise(_body):
+        raise wechat_client.WechatApiError(45009, "api freq out of limit")
+
+    monkeypatch.setattr(wechat_notify, "send_template_message", _raise)
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+
+    wechat_service.drain_pending(db)
+    row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert row.status == wechat_notify.STATUS_PENDING
+    assert row.attempts == 1
+    assert row.next_attempt_at > datetime.now(UTC)
+
+    # 退避到期后仍未恢复，累计到上限转终态失败。
+    for _ in range(wechat_notify.MAX_ATTEMPTS):
+        db.execute(
+            WechatNotification.__table__.update()
+            .where(WechatNotification.id == row.id)
+            .values(next_attempt_at=datetime.now(UTC) - timedelta(seconds=1))
+        )
+        db.commit()
+        wechat_service.drain_pending(db)
+    final = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert final.status == wechat_notify.STATUS_FAILED
+    assert final.attempts >= wechat_notify.MAX_ATTEMPTS
+
+
+def test_network_error_is_retried(client, db: Session, wechat_env, monkeypatch):
+    def _raise(_body):
+        raise wechat_client.WechatTransportError("timeout")
+
+    monkeypatch.setattr(wechat_notify, "send_template_message", _raise)
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    wechat_service.drain_pending(db)
+
+    row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert row.status == wechat_notify.STATUS_PENDING
+    assert row.error_code == "NETWORK"
+
+
+def test_access_token_cached_and_refreshed(monkeypatch):
+    """token 命中缓存只取一次；40001 时强制刷新并重试成功。"""
+    wechat_client.reset_token_cache()
+    calls: list[str] = []
+    state = {"fail_next_send": False}
+
+    def _fake_post(path: str, body: dict) -> dict:
+        calls.append(path)
+        if path.startswith("/cgi-bin/stable_token"):
+            return {"access_token": "T", "expires_in": 7200}
+        if state["fail_next_send"]:
+            state["fail_next_send"] = False
+            raise wechat_client.WechatApiError(40001, "invalid credential")
+        return {"errcode": 0, "errmsg": "ok", "msgid": 1}
+
+    monkeypatch.setattr(wechat_client, "_post_json", _fake_post)
+    monkeypatch.setattr(settings, "wechat_oa_appid", "appid")
+    monkeypatch.setattr(settings, "wechat_oa_appsecret", "secret")
+
+    wechat_client.send_template_message({"touser": "o1"})
+    wechat_client.send_template_message({"touser": "o1"})
+    token_calls = [path for path in calls if path.startswith("/cgi-bin/stable_token")]
+    assert len(token_calls) == 1
+
+    state["fail_next_send"] = True
+    wechat_client.send_template_message({"touser": "o1"})
+    token_calls = [path for path in calls if path.startswith("/cgi-bin/stable_token")]
+    assert len(token_calls) == 2
+    wechat_client.reset_token_cache()
+
+
+def test_bind_ticket_authorize_and_callback(client, db: Session, wechat_env, monkeypatch):
+    response = client.post(f"{WECHAT}/bind-ticket", headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    bind_url = response.json()["url"]
+    assert "/wx/bind?ticket=" in bind_url
+    ticket = bind_url.split("ticket=", 1)[1]
+
+    authorize = client.get(f"{WECHAT}/authorize?ticket={ticket}", follow_redirects=False)
+    assert authorize.status_code == 302
+    location = authorize.headers["location"]
+    assert location.startswith("https://open.weixin.qq.com/connect/oauth2/authorize")
+    state = location.split("&state=", 1)[1].split("#", 1)[0]
+
+    monkeypatch.setattr(
+        wechat_client,
+        "_get_json",
+        lambda path, params: {"openid": "o_admin_openid", "errcode": 0},
+    )
+    callback = client.get(f"{WECHAT}/callback?code=fakecode&state={state}", follow_redirects=False)
+    assert callback.status_code == 302
+    assert "/wx/bind?result=ok" in callback.headers["location"]
+
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1))
+    assert binding is not None
+    assert binding.openid == "o_admin_openid"
+    audit = db.scalar(select(AuditLog).where(AuditLog.action_code == "wechat.oa.bind"))
+    assert audit is not None
+    assert audit.sensitive is True
+
+
+def test_callback_rejects_tampered_state(client):
+    response = client.get(
+        f"{WECHAT}/callback?code=abc&state=state.1.9999999999", follow_redirects=False
+    )
+    assert response.status_code == 302
+    assert "result=expired" in response.headers["location"]
+
+
+def test_callback_conflict_when_openid_belongs_to_other(
+    client, db: Session, wechat_env, monkeypatch
+):
+    response = client.post(f"{WECHAT}/bind-ticket", headers=ORIGIN)
+    ticket = response.json()["url"].split("ticket=", 1)[1]
+    authorize = client.get(f"{WECHAT}/authorize?ticket={ticket}", follow_redirects=False)
+    state = authorize.headers["location"].split("&state=", 1)[1].split("#", 1)[0]
+
+    monkeypatch.setattr(
+        wechat_client,
+        "_get_json",
+        lambda path, params: {"openid": OPENID, "errcode": 0},
+    )
+    callback = client.get(f"{WECHAT}/callback?code=fakecode&state={state}", follow_redirects=False)
+    assert callback.status_code == 302
+    assert "result=conflict" in callback.headers["location"]
+    # 冲突不能改坏原绑定。
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.openid == OPENID))
+    assert binding is not None
+    assert binding.user_id == wechat_env["follow_up_id"]
+
+
+def test_status_reports_binding_and_switch(client, db: Session, wechat_env, monkeypatch):
+    monkeypatch.setattr(settings, "wechat_oa_template_id", "")
+    status = client.get(f"{WECHAT}/status", headers=ORIGIN)
+    assert status.status_code == 200
+    body = status.json()
+    assert body["enabled"] is True
+    assert body["template_ready"] is False
+    assert body["bound"] is False
+
+    monkeypatch.setattr(settings, "wechat_oa_enabled", False)
+    ticket = client.post(f"{WECHAT}/bind-ticket", headers=ORIGIN)
+    assert ticket.status_code == 409
+    assert ticket.json()["code"] == 40910
+
+
+def test_notifications_endpoint_requires_follow_up_permission(client, db: Session, wechat_env):
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    listing = client.get(f"{WECHAT}/notifications?order_id={order['id']}", headers=ORIGIN)
+    assert listing.status_code == 200
+    items = listing.json()["items"]
+    assert len(items) == 3
+    assert {item["status"] for item in items} == {"pending", "skipped"}
+    assert all(item["user_name"] for item in items)
+
+    # 无跟单权限的纯销售看不到下发记录。
+    client.post(f"{LOGIN}/logout", headers=ORIGIN)
+    _login(client, account=wechat_env["sales_only"].account)
+    forbidden = client.get(f"{WECHAT}/notifications?order_id={order['id']}", headers=ORIGIN)
+    assert forbidden.status_code == 403
+
+
+def test_follow_up_recipients_match_dispatch_candidates(client, db: Session, wechat_env):
+    """提醒收件人必须与「跟单人/接待人候选」同口径（C3）。"""
+    from app.services.orders.queries import list_follow_up_options
+
+    options = {option.id for option in list_follow_up_options(db)}
+    recipients = {user_id for user_id, _ in wechat_notify.follow_up_recipients(db)}
+    assert recipients == options
+    assert db.scalar(select(func.count()).select_from(UserWechatBinding)) == 1
+    assert wechat_env["follow_up_id"] in recipients
