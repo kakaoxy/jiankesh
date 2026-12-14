@@ -86,6 +86,20 @@ const REPORT_SLOTS = ATTACHMENT_CATEGORIES.dispatch.map((category) => ({
   category,
 }));
 
+/** 039：复制入口固定在「报单摘要」卡右上角（可编辑态与只读态共用）。 */
+function CopyOrderButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+    >
+      <Copy aria-hidden="true" className="size-3.5" />
+      复制订单信息
+    </button>
+  );
+}
+
 export type DispatchBranch = {
   id: string;
   bankId: number;
@@ -386,22 +400,12 @@ export function DispatchScreen({
             </>
           }
           actions={
-            <>
-              <button
-                type="button"
-                onClick={copyOrderInfo}
-                className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-              >
-                <Copy aria-hidden="true" className="size-3.5" />
-                复制订单信息
-              </button>
-              <Link
-                href={`/orders/${order.key}`}
-                className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-              >
-                查看订单详情
-              </Link>
-            </>
+            <Link
+              href={`/orders/${order.key}`}
+              className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
+            >
+              查看订单详情
+            </Link>
           }
           back={{ href: "/orders", label: "返回名册" }}
         />
@@ -437,7 +441,12 @@ export function DispatchScreen({
           <div className="flex min-w-0 flex-col gap-4">
             <OrderPanel>
               <div className="flex flex-col gap-4">
-                <SectionTitle index={1} title="报单摘要" hint="只读 · 来自销售报单" />
+                <SectionTitle
+                  index={1}
+                  title="报单摘要"
+                  hint="只读 · 来自销售报单"
+                  action={<CopyOrderButton onClick={copyOrderInfo} />}
+                />
                 <div className="rounded-[8px] bg-surface-raised px-[14px] py-3">
                   <InfoGrid
                     columns={3}
@@ -739,17 +748,7 @@ export function DispatchScreen({
           </>
         }
         actions={
-          <>
-            <button
-              type="button"
-              onClick={copyOrderInfo}
-              className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus"
-            >
-              <Copy aria-hidden="true" className="size-3.5" />
-              复制订单信息
-            </button>
-            <Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>
-          </>
+          <Link href={`/orders/${order.key}`} className="inline-flex h-7 items-center rounded-[6px] border border-border-strong bg-card px-2.5 text-[12px] font-semibold text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary-focus">查看原始报单</Link>
         }
         back={{ href: "/orders", label: "返回名册" }}
       />
@@ -760,7 +759,12 @@ export function DispatchScreen({
           {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
           <OrderPanel>
             <div className="flex flex-col gap-4">
-              <SectionTitle index={1} title="报单摘要" hint="只读 · 来自销售报单" />
+              <SectionTitle
+                index={1}
+                title="报单摘要"
+                hint="只读 · 来自销售报单"
+                action={<CopyOrderButton onClick={copyOrderInfo} />}
+              />
               <div className="rounded-[8px] bg-surface-raised px-[14px] py-3">
                 <InfoGrid
                   columns={3}

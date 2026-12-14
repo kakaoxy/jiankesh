@@ -130,7 +130,17 @@ export function OrderPanel({
   );
 }
 
-export function SectionTitle({ index, title, hint }: { index: number; title: string; hint?: string }) {
+export function SectionTitle({
+  index,
+  title,
+  hint,
+  action,
+}: {
+  index: number;
+  title: string;
+  hint?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <div className="flex items-center gap-2">
       <span className="flex size-[18px] items-center justify-center rounded-[6px] bg-primary-soft text-[12px] font-bold text-primary-text">
@@ -138,6 +148,7 @@ export function SectionTitle({ index, title, hint }: { index: number; title: str
       </span>
       <h2 className="text-[13px] font-semibold text-foreground">{title}</h2>
       {hint ? <span className="text-[12px] text-muted-foreground">{hint}</span> : null}
+      {action ? <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div> : null}
     </div>
   );
 }
