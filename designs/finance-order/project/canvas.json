@@ -1,0 +1,182 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-15T01:26:37Z"
+  },
+  "title": "财务订单模块",
+  "launch": {
+    "view": "canvas",
+    "page": "orders"
+  },
+  "pages": [
+    {
+      "id": "orders",
+      "name": "财务订单"
+    },
+    {
+      "id": "settlements",
+      "name": "结算汇总"
+    },
+    {
+      "id": "reminders",
+      "name": "到期提醒"
+    },
+    {
+      "id": "notes",
+      "name": "规则与交接"
+    },
+    {
+      "id": "audit",
+      "name": "字段核对"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1480,
+      "page": "orders",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "财务订单总览"
+    },
+    "OrderDetail.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2150,
+      "page": "orders",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "财务订单详情 · 订单内登记到账与付款"
+    },
+    "BankSettlements.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1360,
+      "page": "settlements",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "银行结算 · 机构汇总"
+    },
+    "EmployeeSettlements.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1380,
+      "page": "settlements",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "员工结算 · 员工汇总"
+    },
+    "Reminders.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "page": "reminders",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "到期提醒与规则"
+    },
+    "Handoff.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1580,
+      "page": "notes",
+      "expand": "fill",
+      "is_interactive": false,
+      "title": "规则口径与设计交接"
+    },
+    "FieldAudit.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1500,
+      "page": "audit",
+      "expand": "fill",
+      "is_interactive": false,
+      "title": "字段核对 · 线下 Excel 对照"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "OrderDetail.dc.html",
+    "BankSettlements.dc.html",
+    "EmployeeSettlements.dc.html",
+    "Reminders.dc.html",
+    "Handoff.dc.html",
+    "FieldAudit.dc.html"
+  ],
+  "notes": {
+    "orders-title": {
+      "kind": "title1",
+      "maxW": 2880,
+      "page": "orders",
+      "text": "01 · 财务订单 · 应收、应付与到期提醒在一张账上",
+      "x": 0,
+      "y": -320
+    },
+    "orders-hint": {
+      "page": "orders",
+      "size": "s",
+      "w": 760,
+      "x": 0,
+      "y": -190,
+      "text": "可点击：状态页签、机构与提醒筛选、关键词搜索、导出反馈。点“查看”进入同一财务订单详情示例 FD-JK202612013；详情内新增了只读的「按揭订单摘录」，到账与付款仍在本单登记。"
+    },
+    "settlements-title": {
+      "kind": "title1",
+      "maxW": 2880,
+      "page": "settlements",
+      "text": "02 · 结算汇总 · 银行按机构、员工按人，从订单自动归集",
+      "x": 0,
+      "y": -320
+    },
+    "settlements-hint": {
+      "page": "settlements",
+      "size": "s",
+      "w": 800,
+      "x": 0,
+      "y": -190,
+      "text": "可点击：汇总表内切换查看某家机构 / 某位员工的订单、到账或付款记录；两页均只读汇总，不提供统一登记入口。实际登记在「财务订单」页的订单详情中完成（示例 FD-JK202612013）。跨画板汇总为同一组示例订单的静态快照。"
+    },
+    "reminders-hint": {
+      "page": "reminders",
+      "size": "s",
+      "w": 760,
+      "x": 0,
+      "y": -170,
+      "text": "可点击：逾期/到期筛选、类型筛选；右侧可直接调整应付/应收提醒天数并保存；行内“去订单登记”进入订单详情登记到账或付款。"
+    },
+    "notes-hint": {
+      "page": "notes",
+      "size": "s",
+      "w": 680,
+      "x": 0,
+      "y": -170,
+      "text": "规则口径与交接页：说明订单内登记、按机构/员工汇总与 6 项待确认设计假设；底部画布导航可直接跳到对应画板。"
+    },
+    "audit-hint": {
+      "page": "audit",
+      "size": "s",
+      "w": 720,
+      "x": 0,
+      "y": -170,
+      "text": "字段核对页：逐项标出线下 Excel 表头在财务设计中的落点；20 个有歧义的字段只登记、不处理。示例行的业务数据未复制到画布。"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "间客权证设计系统",
+      "namespace": "jiankesh-design-system",
+      "artifact": "/Users/bugco/Desktop/jiankesh/designs/jiankesh-design-system",
+      "version": null,
+      "copiedAt": "2026-12-15T01:26:37Z"
+    }
+  ]
+}
