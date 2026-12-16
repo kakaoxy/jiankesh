@@ -63,6 +63,14 @@ MSG_REMINDER_DAYS = "请输入 1–180 的整数天数"
 MSG_REMINDER_DUPLICATE_BRANCH = "同一机构不能重复设置"
 MSG_REMINDER_BRANCH_MISSING = "机构不存在"
 
+# PostgreSQL INTEGER 上限：超出范围的 id 视作不存在，避免查询参数越界触发 500。
+DB_ID_MAX = 2_147_483_647
+
+
+def _ensure_order_id_range(finance_order_id: int) -> None:
+    if not 1 <= finance_order_id <= DB_ID_MAX:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+
 
 @dataclass
 class FinanceData:
@@ -168,6 +176,7 @@ def load_all_computed(
 def load_one_computed(
     db: Session, finance_order_id: int, *, today: date | None = None
 ) -> tuple[FinanceData, ComputedOrder]:
+    _ensure_order_id_range(finance_order_id)
     data = load_finance_data(db, [finance_order_id], today=today)
     pairs = load_pairs(db, [finance_order_id])
     if not pairs:
@@ -178,6 +187,7 @@ def load_one_computed(
 def finance_order_or_404(
     db: Session, finance_order_id: int, *, for_update: bool = False
 ) -> FinanceOrder:
+    _ensure_order_id_range(finance_order_id)
     stmt = select(FinanceOrder).where(FinanceOrder.id == finance_order_id)
     if for_update:
         stmt = stmt.with_for_update()

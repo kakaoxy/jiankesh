@@ -274,7 +274,12 @@ def compute_order(
     branch_id, bank_id, bank_name, institution_name = _resolve_institution(
         order, ctx.banks, ctx.branches
     )
-    branch_days = (branch_id is not None and cfg.branch_days.get(branch_id)) or DEFAULT_BRANCH_DAYS
+    # 049 §10.2 #8：仅 bank_branches 仍存在的机构可单独覆盖回款天数；悬空 branch_id 的
+    # 历史订单按默认 90 天（与提醒设置列表只列仍存在机构保持一致，孤立设置行不生效）。
+    branch_exists = branch_id is not None and branch_id in ctx.branches
+    branch_days = (
+        cfg.branch_days.get(branch_id) if branch_exists and branch_id is not None else None
+    ) or DEFAULT_BRANCH_DAYS
     sales_name = order.sales_name or None
     employee_id = order.sales_id
     employee_key = f"u:{employee_id}" if employee_id is not None else f"n:{sales_name or '未登记'}"

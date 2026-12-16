@@ -92,6 +92,8 @@ _HEADER_FILL = PatternFill("solid", fgColor="F2F2F2")
 _HEADER_FONT = Font(bold=True)
 _HEADER_ALIGN = Alignment(horizontal="center", vertical="center", wrap_text=True)
 _POSITIVE_INT_RE = re.compile(r"[1-9]\d*")
+# openpyxl/XML 1.0 不允许这些控制字符；遇到时保存会抛 IllegalCharacterError。
+_ILLEGAL_XML_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
 @dataclass(frozen=True)
@@ -133,6 +135,11 @@ def _row_values(calc: ComputedOrder) -> list[object]:
     ]
 
 
+def _safe_text(value: str) -> str:
+    """清除文本中的 XML 非法控制字符，避免导出 500。"""
+    return _ILLEGAL_XML_CHARS_RE.sub("", value)
+
+
 def build_workbook(calcs: list[ComputedOrder]) -> bytes:
     """生成「财务订单」工作表：两行表头 + 每单一行，金额数值、日期字符串、空值空串。"""
     workbook = Workbook()
@@ -153,9 +160,14 @@ def build_workbook(calcs: list[ComputedOrder]) -> bytes:
         cell.fill = _HEADER_FILL
         cell.alignment = _HEADER_ALIGN
     for row_index, calc in enumerate(calcs, start=3):
-        for col_index, value in enumerate(_row_values(calc), start=1):
+        for col_index, raw_value in enumerate(_row_values(calc), start=1):
+            value = _safe_text(raw_value) if isinstance(raw_value, str) else raw_value
             cell = sheet.cell(row=row_index, column=col_index, value=value)
-            if isinstance(value, Decimal):
+            if isinstance(value, str):
+                # 强制字符串类型：openpyxl 默认把 "=" 开头的文本写成公式单元格，
+                # 客户姓名/成本备注等可被构造为公式注入（打开即执行）。
+                cell.data_type = "s"
+            elif isinstance(value, Decimal):
                 cell.number_format = _NUMBER_FORMAT
     for index, width in enumerate(COLUMN_WIDTHS, start=1):
         sheet.column_dimensions[get_column_letter(index)].width = width
@@ -176,7 +188,9 @@ def _parse_ids(raw: str | None) -> list[int]:
     parsed: list[int] = []
     for token in raw.split(","):
         value = token.strip()
-        if not _POSITIVE_INT_RE.fullmatch(value):
+        # 财务订单 id 为 PostgreSQL INTEGER（最多 10 位）；同时拦住超长数字串，
+        # 避免 Python 3.12 int() 的 4300 位限制抛 ValueError 导致 500。
+        if not _POSITIVE_INT_RE.fullmatch(value) or len(value) > 10:
             raise AppError(
                 MSG_EXPORT_IDS_INVALID,
                 code=CODE_EXPORT_IDS_INVALID,

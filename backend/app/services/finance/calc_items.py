@@ -116,6 +116,15 @@ def policy_component(base: Decimal, mode: str | None, value: Decimal | None) -> 
     return ZERO
 
 
+def _raw_policy_component(base: Decimal, mode: str | None, value: Decimal | None) -> Decimal:
+    """未舍入的阶段/特别分项：与 sales_policy._compute_policy_total 同口径，求和后只舍入一次。"""
+    if mode == "amount" and value is not None:
+        return value
+    if mode == "ratio" and value is not None:
+        return base * value / THOUSAND
+    return ZERO
+
+
 def policy_formula(base: Decimal, mode: str | None, value: Decimal | None) -> str:
     if mode == "amount" and value is not None:
         return "按单一次性计入"
@@ -175,14 +184,13 @@ def _receivable_items(
 
 
 def _sign_estimate(order: MortgageOrder, sign_base: Decimal) -> Decimal | None:
+    """签单预估销售政策合计：与签单落库 sales_policy_amount 同口径——原始分项求和后一次 q2。"""
     rate = order.sales_policy_rate
     if rate is None:
         return None
-    total = (
-        sign_base * rate / THOUSAND
-        + policy_component(sign_base, order.sales_stage_mode, order.sales_stage_value)
-        + policy_component(sign_base, order.sales_special_mode, order.sales_special_value)
-    )
+    total = sign_base * rate / THOUSAND
+    total += _raw_policy_component(sign_base, order.sales_stage_mode, order.sales_stage_value)
+    total += _raw_policy_component(sign_base, order.sales_special_mode, order.sales_special_value)
     if order.sales_pub_subsidy and order.sales_pub_subsidy_rate is not None:
         total += sign_base * order.sales_pub_subsidy_rate / THOUSAND
     return q2(total)
@@ -198,7 +206,8 @@ def _payable_items(
     advance_amount: Decimal,
     payable_total: Decimal,
 ) -> list[PayableItemCalc]:
-    base_name = "对公基础积分" if order.sales_policy_side == "pub" else "对私基础积分"
+    # 与 views.build_policy_text 同口径：仅明确 pri 为对私，其余/缺失（历史单）归对公。
+    base_name = "对私基础积分" if order.sales_policy_side == "pri" else "对公基础积分"
     display_rate = order.sales_policy_rate if order.sales_policy_rate is not None else ZERO
     base_formula = f"{fmt_money(base)} × {fmt_rate(display_rate)}‰（积分比例，销售政策二选一）"
     extra: list[PayableItemCalc] = []

@@ -6,6 +6,7 @@
 
 import logging
 import re
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
@@ -65,10 +66,16 @@ class StoredVoucher:
 
 
 def sanitize_filename(name: str) -> str:
-    """清洗原始文件名：去路径、控制字符与危险符号，限长 120。"""
+    """清洗原始文件名：去路径、控制字符与危险符号，限长 120（超长时保留扩展名）。"""
     base = Path(name or "attachment").name
     cleaned = _UNSAFE.sub("_", base).strip("._ ") or "attachment"
-    return cleaned[:120]
+    if len(cleaned) <= 120:
+        return cleaned
+    suffix = Path(cleaned).suffix
+    if not suffix or len(suffix) >= 120:
+        return cleaned[:120]
+    stem = cleaned[: -len(suffix)].rstrip("._ ")
+    return f"{stem[: 120 - len(suffix)].rstrip('._ ')}{suffix}"
 
 
 def _invalid(message: str) -> AppError:
@@ -164,11 +171,19 @@ def store_voucher(voucher: VoucherUpload) -> StoredVoucher:
         return StoredVoucher(storage=OSS_BACKEND, key=key, name=voucher.name)
 
     key = f"{LOCAL_FINANCE_DIR}/{uuid4().hex}.{voucher.extension}"
+    temp: Path | None = None
     try:
         path = _local_path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(voucher.data)
+        # 先写同目录临时文件再原子替换：写入/落位失败不留下部分凭证文件。
+        temp = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+        temp.write_bytes(voucher.data)
+        temp.replace(path)
+        temp = None
     except OSError as exc:
+        if temp is not None:
+            with suppress(OSError):
+                temp.unlink(missing_ok=True)
         raise _unavailable(exc) from exc
     except AppError:
         raise

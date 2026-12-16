@@ -3,7 +3,7 @@
 from datetime import UTC, date, datetime
 
 from fastapi import Request
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -38,11 +38,15 @@ from app.services.finance.common import (
     MSG_REMINDER_BRANCH_MISSING,
     MSG_REMINDER_DAYS,
     MSG_REMINDER_DUPLICATE_BRANCH,
+    FinanceData,
     load_all_computed,
     record_finance_audit,
 )
 
 _ACTION_INVALID = "finance.reminder.settings.update"
+# 事务级 advisory lock key（仅规则保存使用）：首保存时 finance_settings 行尚不存在，
+# 仅靠 SELECT FOR UPDATE 无法互斥两个同时 INSERT 的请求，会触发唯一键 500。
+_SETTINGS_LOCK_KEY = 2026121601
 
 
 def _build_reminder_items(calcs: list[ComputedOrder]) -> list[tuple[AlertEntry, ComputedOrder]]:
@@ -60,7 +64,7 @@ def _build_reminder_items(calcs: list[ComputedOrder]) -> list[tuple[AlertEntry, 
     return rows
 
 
-def _settings_response(data, calcs: list[ComputedOrder]) -> FinanceReminderSettings:
+def _settings_response(data: FinanceData, calcs: list[ComputedOrder]) -> FinanceReminderSettings:
     setting = data.setting
     branch_rows = {row.branch_id: row.days for row in data.branch_settings}
     institutions: dict[int, str] = {}
@@ -200,6 +204,10 @@ def update_reminder_settings(
                 field_errors={"branches": MSG_REMINDER_BRANCH_MISSING},
             )
 
+    db.execute(
+        text("SELECT pg_advisory_xact_lock(CAST(:key AS bigint))"),
+        {"key": _SETTINGS_LOCK_KEY},
+    )
     setting = db.get(FinanceSetting, 1, with_for_update=True)
     all_branch_rows = list(db.scalars(select(FinanceBranchReminderSetting)))
     locked_rows = (

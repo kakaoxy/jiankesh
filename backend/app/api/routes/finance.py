@@ -172,7 +172,7 @@ def create_finance_receipt(
     db: DbDep,
     received_date: Annotated[date, Form()],
     item_keys: Annotated[list[str] | None, Form()] = None,
-    remark: Annotated[str | None, Form(max_length=200)] = None,
+    remark: Annotated[str | None, Form()] = None,
     voucher: Annotated[UploadFile | None, File()] = None,
 ) -> FinanceOrderDetailResponse:
     return finance_service.create_receipt(
@@ -200,7 +200,7 @@ def create_finance_payment(
     db: DbDep,
     amount: Annotated[str, Form()],
     paid_date: Annotated[date, Form()],
-    remark: Annotated[str | None, Form(max_length=200)] = None,
+    remark: Annotated[str | None, Form()] = None,
     voucher: Annotated[UploadFile | None, File()] = None,
 ) -> FinanceOrderDetailResponse:
     return finance_service.create_payment(

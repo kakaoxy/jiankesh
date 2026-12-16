@@ -66,11 +66,13 @@ MSG_PAYMENT_DATE_FUTURE = "付款日期不能晚于今天"
 MSG_AMOUNT_FORMAT = "请输入正确的积分数值（最多两位小数）"
 MSG_AMOUNT_ZERO = "本次付款积分需大于 0"
 MSG_REMARK_TOO_LONG = "备注不能超过 200 个字符"
+MSG_ADVANCE_OVERPAID = "取消后员工应付将低于已付积分，不可取消垫付补贴"
 MSG_AMOUNT_MAX = Decimal("999999999999.99")
 _AMOUNT_RE = re.compile(r"[+-]?\d+(?:\.\d{1,2})?")
 _RECEIPT_AUDIT_ACTION = "finance.receipt.create"
 _PAYMENT_AUDIT_ACTION = "finance.payment.create"
 _ADVANCE_AUDIT_ACTION = "finance.advance_subsidy.update"
+_DB_ID_MAX = 2_147_483_647  # PostgreSQL INTEGER 上限；越界 id 视作不存在，避免绑定报错 500。
 
 
 def _next_id(db: Session, table: str) -> int:
@@ -160,6 +162,8 @@ def update_advance_subsidy(
 ) -> FinanceAdvanceSubsidyResponse:
     """批量标记/取消垫付补贴：按 id 升序锁行，逐单重算应付与到期日并写审计。"""
     ids = payload.ids
+    if any(order_id < 1 or order_id > _DB_ID_MAX for order_id in ids):
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
     target = payload.mode == "mark"
     now = datetime.now(UTC)
     locked = list(
@@ -201,6 +205,19 @@ def update_advance_subsidy(
                     finance_order_id=order_id,
                     finance_no=finance.order_no,
                     reason="员工应付已结清，不可变更垫付补贴",
+                )
+            )
+            continue
+        if not target and before_calc.payable_paid > (
+            before_calc.payable_total - before_calc.advance_subsidy_amount
+        ):
+            # 取消垫付补贴后应付合计 = 当前应付合计 − 垫付补贴；已付高于该值时跳过不变更，
+            # 避免 payable_paid > payable_total 破坏“付款不得超过未付余额”不变式。
+            skipped.append(
+                FinanceAdvanceSkippedItem(
+                    finance_order_id=order_id,
+                    finance_no=finance.order_no,
+                    reason=MSG_ADVANCE_OVERPAID,
                 )
             )
             continue
@@ -312,12 +329,13 @@ def create_receipt(
         )
     selected = [by_key[key] for key in keys]
     amount = q2(sum((item.total for item in selected), ZERO))
-    stored = storage.store_voucher(voucher_file) if voucher_file is not None else None
-
-    receipt_id = _next_id(db, "finance_receipts")
-    receipt_no = f"RC-{received_date:%Y%m%d}-{receipt_id:04d}"
-    now = datetime.now(UTC)
+    stored: storage.StoredVoucher | None = None
     try:
+        receipt_id = _next_id(db, "finance_receipts")
+        receipt_no = f"RC-{received_date:%Y%m%d}-{receipt_id:04d}"
+        now = datetime.now(UTC)
+        # 先取号再落凭证且整体在 try 内：任一步失败都会回滚并清理已写文件。
+        stored = storage.store_voucher(voucher_file) if voucher_file is not None else None
         receipt = FinanceReceipt(
             id=receipt_id,
             receipt_no=receipt_no,
@@ -430,12 +448,14 @@ def create_payment(
             status_code=422,
             field_errors={"amount": message},
         )
-    stored = storage.store_voucher(voucher_file) if voucher_file is not None else None
-    payment_id = _next_id(db, "finance_payments")
-    payment_no = f"PAY-{paid_date:%Y%m%d}-{payment_id:04d}"
-    now = datetime.now(UTC)
-    remaining = calc.payable_out - amount_value
+    stored: storage.StoredVoucher | None = None
     try:
+        payment_id = _next_id(db, "finance_payments")
+        payment_no = f"PAY-{paid_date:%Y%m%d}-{payment_id:04d}"
+        now = datetime.now(UTC)
+        remaining = calc.payable_out - amount_value
+        # 先取号再落凭证且整体在 try 内：任一步失败都会回滚并清理已写文件。
+        stored = storage.store_voucher(voucher_file) if voucher_file is not None else None
         payment = FinancePayment(
             id=payment_id,
             payment_no=payment_no,
