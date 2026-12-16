@@ -1343,6 +1343,227 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Finance Orders */
+        get: operations["list_finance_orders_api_v1_finance_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/selectable-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Finance Selectable Ids */
+        get: operations["list_finance_selectable_ids_api_v1_finance_orders_selectable_ids_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Finance Orders */
+        get: operations["export_finance_orders_api_v1_finance_orders_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/advance-subsidy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Update Finance Advance Subsidy */
+        post: operations["update_finance_advance_subsidy_api_v1_finance_orders_advance_subsidy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/{finance_order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Finance Order */
+        get: operations["get_finance_order_api_v1_finance_orders__finance_order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/{finance_order_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Finance Order Detail */
+        get: operations["export_finance_order_detail_api_v1_finance_orders__finance_order_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/{finance_order_id}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Finance Receipt */
+        post: operations["create_finance_receipt_api_v1_finance_orders__finance_order_id__receipts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/orders/{finance_order_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Finance Payment */
+        post: operations["create_finance_payment_api_v1_finance_orders__finance_order_id__payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/settlements/bank": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bank Settlements */
+        get: operations["get_bank_settlements_api_v1_finance_settlements_bank_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/settlements/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Employee Settlements */
+        get: operations["get_employee_settlements_api_v1_finance_settlements_employees_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Finance Reminders */
+        get: operations["get_finance_reminders_api_v1_finance_reminders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reminders/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Finance Reminder Summary */
+        get: operations["get_finance_reminder_summary_api_v1_finance_reminders_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/reminders/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Finance Reminder Settings */
+        put: operations["update_finance_reminder_settings_api_v1_finance_reminders_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wechat/oa/status": {
         parameters: {
             query?: never;
@@ -1926,6 +2147,34 @@ export interface components {
             /** Remark */
             remark?: string | null;
         };
+        /** Body_create_finance_payment_api_v1_finance_orders__finance_order_id__payments_post */
+        Body_create_finance_payment_api_v1_finance_orders__finance_order_id__payments_post: {
+            /** Amount */
+            amount: string;
+            /**
+             * Paid Date
+             * Format: date
+             */
+            paid_date: string;
+            /** Remark */
+            remark?: string | null;
+            /** Voucher */
+            voucher?: string | null;
+        };
+        /** Body_create_finance_receipt_api_v1_finance_orders__finance_order_id__receipts_post */
+        Body_create_finance_receipt_api_v1_finance_orders__finance_order_id__receipts_post: {
+            /**
+             * Received Date
+             * Format: date
+             */
+            received_date: string;
+            /** Item Keys */
+            item_keys?: string[] | null;
+            /** Remark */
+            remark?: string | null;
+            /** Voucher */
+            voucher?: string | null;
+        };
         /** Body_upload_attachment_api_v1_orders__order_id__attachments_post */
         Body_upload_attachment_api_v1_orders__order_id__attachments_post: {
             /** File */
@@ -2120,6 +2369,951 @@ export interface components {
             download_url?: string | null;
             /** Error */
             error?: string | null;
+        };
+        /** FinanceAdvanceChangedItem */
+        FinanceAdvanceChangedItem: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Advance Subsidy */
+            advance_subsidy: boolean;
+            /** Subsidy Amount */
+            subsidy_amount: string;
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Payable Due Date */
+            payable_due_date: string | null;
+            /** Is Estimate */
+            is_estimate: boolean;
+            /**
+             * Payable State
+             * @enum {string}
+             */
+            payable_state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Payable Note */
+            payable_note: string;
+        };
+        /** FinanceAdvanceSkippedItem */
+        FinanceAdvanceSkippedItem: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Reason */
+            reason: string;
+        };
+        /** FinanceAdvanceSubsidyRequest */
+        FinanceAdvanceSubsidyRequest: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "mark" | "unmark";
+            /** Ids */
+            ids: number[];
+        };
+        /** FinanceAdvanceSubsidyResponse */
+        FinanceAdvanceSubsidyResponse: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "mark" | "unmark";
+            /** Changed Count */
+            changed_count: number;
+            /** Skipped Count */
+            skipped_count: number;
+            /** Delta Total */
+            delta_total: string;
+            /** Changed */
+            changed: components["schemas"]["FinanceAdvanceChangedItem"][];
+            /** Skipped */
+            skipped: components["schemas"]["FinanceAdvanceSkippedItem"][];
+        };
+        /** FinanceBankCard */
+        FinanceBankCard: {
+            /** Branch Name */
+            branch_name: string;
+            /** Bank Name */
+            bank_name: string | null;
+            /** Policy Version No */
+            policy_version_no: number | null;
+            /** Policy Effective From */
+            policy_effective_from: string | null;
+            /** Snapshot Missing */
+            snapshot_missing: boolean;
+            /** Base Label */
+            base_label: string;
+            /** Commercial Amount */
+            commercial_amount: string;
+            /** Fund Amount */
+            fund_amount: string;
+            /** Total Amount */
+            total_amount: string;
+            /** Items */
+            items: components["schemas"]["FinanceReceivableItem"][];
+            /** Receipt Count */
+            receipt_count: number;
+            /** Last Receipt Date */
+            last_receipt_date: string | null;
+            /** Last Receipt Channel */
+            last_receipt_channel: string | null;
+            /** Last Receipt Amount */
+            last_receipt_amount: string | null;
+            /** Receivable Total */
+            receivable_total: string;
+            /** Receivable Paid */
+            receivable_paid: string;
+            /** Receivable Out */
+            receivable_out: string;
+            /** Paid Pct */
+            paid_pct: number;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Due State
+             * @enum {string}
+             */
+            due_state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Due Label */
+            due_label: string;
+        };
+        /** FinanceBankOption */
+        FinanceBankOption: {
+            /** Bank Id */
+            bank_id: number;
+            /** Bank Name */
+            bank_name: string;
+        };
+        /** FinanceBankReceipt */
+        FinanceBankReceipt: {
+            /** Id */
+            id: number;
+            /** Receipt No */
+            receipt_no: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Amount */
+            amount: string;
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Channel */
+            channel: string;
+            /** Operator Name */
+            operator_name: string | null;
+        };
+        /** FinanceBankSettlementGroup */
+        FinanceBankSettlementGroup: {
+            /** Branch Id */
+            branch_id: number | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Bank Name */
+            bank_name: string | null;
+            /** Disbursed Order Count */
+            disbursed_order_count: number;
+            /** Pending Order Count */
+            pending_order_count: number;
+            /** Receivable Total */
+            receivable_total: string;
+            /** Receivable Paid */
+            receivable_paid: string;
+            /** Receivable Out */
+            receivable_out: string;
+            /** Receipt Count */
+            receipt_count: number;
+            /** Receipts */
+            receipts: components["schemas"]["FinanceBankReceipt"][];
+            /** Orders */
+            orders: components["schemas"]["FinanceBankSettlementOrder"][];
+            /** Pending Receivable Total */
+            pending_receivable_total: string;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Soon Count */
+            soon_count: number;
+            /**
+             * Due State
+             * @enum {string}
+             */
+            due_state: "over" | "soon" | "none";
+            /** Due Main */
+            due_main: string;
+            /** Due Sub */
+            due_sub: string;
+        };
+        /** FinanceBankSettlementOrder */
+        FinanceBankSettlementOrder: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Sign Date */
+            sign_date: string | null;
+            /** Disbursement Date */
+            disbursement_date: string | null;
+            /** Receivable Total */
+            receivable_total: string;
+            /** Receivable Paid */
+            receivable_paid: string;
+            /** Receivable Out */
+            receivable_out: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Note */
+            note: string;
+            /** Due Date */
+            due_date: string | null;
+        };
+        /** FinanceBankSettlementStats */
+        FinanceBankSettlementStats: {
+            /** Receivable Total */
+            receivable_total: string;
+            /** Receivable Paid */
+            receivable_paid: string;
+            /** Receivable Out */
+            receivable_out: string;
+            /** Institution Count */
+            institution_count: number;
+            /** Disbursed Order Count */
+            disbursed_order_count: number;
+            /** Paid Pct */
+            paid_pct: number;
+            /** Receipt Count */
+            receipt_count: number;
+            /** Pending Count */
+            pending_count: number;
+            /** Institutions With Out */
+            institutions_with_out: number;
+            /** Overdue Institution Count */
+            overdue_institution_count: number;
+            /** Pending Receivable Total */
+            pending_receivable_total: string;
+        };
+        /** FinanceBankSettlementsResponse */
+        FinanceBankSettlementsResponse: {
+            stats: components["schemas"]["FinanceBankSettlementStats"];
+            /** Groups */
+            groups: components["schemas"]["FinanceBankSettlementGroup"][];
+        };
+        /** FinanceBranchReminderSetting */
+        FinanceBranchReminderSetting: {
+            /** Branch Id */
+            branch_id: number;
+            /** Institution Name */
+            institution_name: string;
+            /** Days */
+            days: number;
+            /** Is Custom */
+            is_custom: boolean;
+        };
+        /** FinanceBranchReminderUpdate */
+        FinanceBranchReminderUpdate: {
+            /** Branch Id */
+            branch_id: number;
+            /** Days */
+            days: number;
+        };
+        /** FinanceEmployeePayment */
+        FinanceEmployeePayment: {
+            /** Id */
+            id: number;
+            /** Payment No */
+            payment_no: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Amount */
+            amount: string;
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Channel */
+            channel: string;
+            /** Operator Name */
+            operator_name: string | null;
+        };
+        /** FinanceEmployeeSettlementGroup */
+        FinanceEmployeeSettlementGroup: {
+            /** Employee Key */
+            employee_key: string;
+            /** Employee Id */
+            employee_id: number | null;
+            /** Employee Name */
+            employee_name: string;
+            /** Initial */
+            initial: string;
+            /** Disbursed Order Count */
+            disbursed_order_count: number;
+            /** Pending Order Count */
+            pending_order_count: number;
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Paid */
+            payable_paid: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Payment Count */
+            payment_count: number;
+            /** Payments */
+            payments: components["schemas"]["FinanceEmployeePayment"][];
+            /** Orders */
+            orders: components["schemas"]["FinanceEmployeeSettlementOrder"][];
+            /** Pending Payable Total */
+            pending_payable_total: string;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Soon Count */
+            soon_count: number;
+            /**
+             * Due State
+             * @enum {string}
+             */
+            due_state: "over" | "soon" | "none";
+            /** Due Main */
+            due_main: string;
+            /** Due Sub */
+            due_sub: string;
+        };
+        /** FinanceEmployeeSettlementOrder */
+        FinanceEmployeeSettlementOrder: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Sign Date */
+            sign_date: string | null;
+            /** Disbursement Date */
+            disbursement_date: string | null;
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Paid */
+            payable_paid: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Advance Subsidy */
+            advance_subsidy: boolean;
+            /** Advance Subsidy Amount */
+            advance_subsidy_amount: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Note */
+            note: string;
+            /** Due Date */
+            due_date: string | null;
+        };
+        /** FinanceEmployeeSettlementStats */
+        FinanceEmployeeSettlementStats: {
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Paid */
+            payable_paid: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Overdue Amount */
+            overdue_amount: string;
+            /** Employee Count */
+            employee_count: number;
+            /** Disbursed Order Count */
+            disbursed_order_count: number;
+            /** Paid Pct */
+            paid_pct: number;
+            /** Payment Count */
+            payment_count: number;
+            /** Employees With Out */
+            employees_with_out: number;
+            /** Unpaid Order Count */
+            unpaid_order_count: number;
+            /** Overdue Employee Count */
+            overdue_employee_count: number;
+            /** Overdue Order Count */
+            overdue_order_count: number;
+            /** Overdue Earliest Due */
+            overdue_earliest_due: string | null;
+        };
+        /** FinanceEmployeeSettlementsResponse */
+        FinanceEmployeeSettlementsResponse: {
+            stats: components["schemas"]["FinanceEmployeeSettlementStats"];
+            /** Groups */
+            groups: components["schemas"]["FinanceEmployeeSettlementGroup"][];
+        };
+        /** FinanceOrderDetailResponse */
+        FinanceOrderDetailResponse: {
+            /** Id */
+            id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Bank Name */
+            bank_name: string | null;
+            /** Bank Branch Id */
+            bank_branch_id: number | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Sales Id */
+            sales_id: number | null;
+            /** Sales Name */
+            sales_name: string | null;
+            /** Sign Date */
+            sign_date: string | null;
+            /** Disbursement Date */
+            disbursement_date: string | null;
+            /** Disbursed */
+            disbursed: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "wait_disburse" | "todo" | "partial" | "done";
+            /** Status Label */
+            status_label: string;
+            /** Advance Subsidy */
+            advance_subsidy: boolean;
+            /** Has Cost */
+            has_cost: boolean;
+            /** Cost Amount */
+            cost_amount: string;
+            /** Cost Note */
+            cost_note: string | null;
+            /** Receivable Total */
+            receivable_total: string;
+            /** Receivable Paid */
+            receivable_paid: string;
+            /** Receivable Out */
+            receivable_out: string;
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Paid */
+            payable_paid: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Advance Subsidy Amount */
+            advance_subsidy_amount: string;
+            /** Advance Subsidy If Marked */
+            advance_subsidy_if_marked: string;
+            /** Advance Subsidy Base */
+            advance_subsidy_base: string;
+            /** Advance Subsidy Base Label */
+            advance_subsidy_base_label: string;
+            /** Receivable Due Date */
+            receivable_due_date: string | null;
+            /** Payable Due Date */
+            payable_due_date: string | null;
+            /**
+             * Receivable State
+             * @enum {string}
+             */
+            receivable_state: "over" | "soon" | "later" | "pending" | "settled";
+            /**
+             * Payable State
+             * @enum {string}
+             */
+            payable_state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Receivable Note */
+            receivable_note: string;
+            /** Payable Note */
+            payable_note: string;
+            /** Receivable Paid Pct */
+            receivable_paid_pct: number;
+            /** Payable Paid Pct */
+            payable_paid_pct: number;
+            /** Selectable */
+            selectable: boolean;
+            /** Select Disabled Reason */
+            select_disabled_reason: string | null;
+            bank: components["schemas"]["FinanceBankCard"];
+            payable: components["schemas"]["FinancePayableCard"];
+            excerpt: components["schemas"]["FinanceOrderExcerpt"];
+            /** Records */
+            records: components["schemas"]["FinanceSettlementRecord"][];
+            /** Timeline */
+            timeline: components["schemas"]["FinanceTimelineItem"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /** FinanceOrderExcerpt */
+        FinanceOrderExcerpt: {
+            /** Contract Amount */
+            contract_amount: string | null;
+            /** Loan Method */
+            loan_method: string | null;
+            /** Loan Amount */
+            loan_amount: string | null;
+            /** Commercial Loan Amount */
+            commercial_loan_amount: string | null;
+            /** Fund Loan Amount */
+            fund_loan_amount: string | null;
+            /** Property Address */
+            property_address: string | null;
+            /** Officer Name */
+            officer_name: string | null;
+            /** Follow Up Name */
+            follow_up_name: string | null;
+            /** Receiver Name */
+            receiver_name: string | null;
+            /** Supervision */
+            supervision: string | null;
+            /** Supervision Agency Name */
+            supervision_agency_name: string | null;
+            /** Sales Name */
+            sales_name: string | null;
+            /** Secondary Sales Name */
+            secondary_sales_name: string | null;
+            /** Secondary Sales Contribution Percent */
+            secondary_sales_contribution_percent: string | null;
+            /** Primary Contribution Percent */
+            primary_contribution_percent: string;
+            /** Contribution Locked */
+            contribution_locked: boolean;
+        };
+        /** FinanceOrderListItem */
+        FinanceOrderListItem: {
+            /** Id */
+            id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Bank Id */
+            bank_id: number | null;
+            /** Bank Name */
+            bank_name: string | null;
+            /** Bank Branch Id */
+            bank_branch_id: number | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Sales Id */
+            sales_id: number | null;
+            /** Sales Name */
+            sales_name: string | null;
+            /** Sign Date */
+            sign_date: string | null;
+            /** Disbursement Date */
+            disbursement_date: string | null;
+            /** Disbursed */
+            disbursed: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "wait_disburse" | "todo" | "partial" | "done";
+            /** Status Label */
+            status_label: string;
+            /** Advance Subsidy */
+            advance_subsidy: boolean;
+            /** Has Cost */
+            has_cost: boolean;
+            /** Cost Amount */
+            cost_amount: string;
+            /** Cost Note */
+            cost_note: string | null;
+            /** Receivable Total */
+            receivable_total: string;
+            /** Receivable Paid */
+            receivable_paid: string;
+            /** Receivable Out */
+            receivable_out: string;
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Paid */
+            payable_paid: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Advance Subsidy Amount */
+            advance_subsidy_amount: string;
+            /** Advance Subsidy If Marked */
+            advance_subsidy_if_marked: string;
+            /** Advance Subsidy Base */
+            advance_subsidy_base: string;
+            /** Advance Subsidy Base Label */
+            advance_subsidy_base_label: string;
+            /** Receivable Due Date */
+            receivable_due_date: string | null;
+            /** Payable Due Date */
+            payable_due_date: string | null;
+            /**
+             * Receivable State
+             * @enum {string}
+             */
+            receivable_state: "over" | "soon" | "later" | "pending" | "settled";
+            /**
+             * Payable State
+             * @enum {string}
+             */
+            payable_state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Receivable Note */
+            receivable_note: string;
+            /** Payable Note */
+            payable_note: string;
+            /** Receivable Paid Pct */
+            receivable_paid_pct: number;
+            /** Payable Paid Pct */
+            payable_paid_pct: number;
+            /** Selectable */
+            selectable: boolean;
+            /** Select Disabled Reason */
+            select_disabled_reason: string | null;
+        };
+        /** FinanceOrderListResponse */
+        FinanceOrderListResponse: {
+            /** Items */
+            items: components["schemas"]["FinanceOrderListItem"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total Orders */
+            total_orders: number;
+            /** Tabs */
+            tabs: components["schemas"]["FinanceOrderTabItem"][];
+            stats: components["schemas"]["FinanceOrderStats"];
+            /** Bank Options */
+            bank_options: components["schemas"]["FinanceBankOption"][];
+            /** Advance Rate */
+            advance_rate: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /** FinanceOrderStats */
+        FinanceOrderStats: {
+            /** Bank Total */
+            bank_total: string;
+            /** Bank Paid */
+            bank_paid: string;
+            /** Bank Out */
+            bank_out: string;
+            /** Bank Paid Pct */
+            bank_paid_pct: number;
+            /** Pay Total */
+            pay_total: string;
+            /** Pay Paid */
+            pay_paid: string;
+            /** Pay Out */
+            pay_out: string;
+            /** Pay Paid Pct */
+            pay_paid_pct: number;
+            /** Reminder Count */
+            reminder_count: number;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Soon Count */
+            soon_count: number;
+            /** Oldest Overdue Days */
+            oldest_overdue_days: number;
+            /** Pending Count */
+            pending_count: number;
+            /** Pending Receivable Total */
+            pending_receivable_total: string;
+        };
+        /** FinanceOrderTabItem */
+        FinanceOrderTabItem: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "all" | "wait_disburse" | "todo" | "partial" | "done";
+            /** Label */
+            label: string;
+            /** Count */
+            count: number;
+        };
+        /** FinancePayableCard */
+        FinancePayableCard: {
+            /** Sale Name */
+            sale_name: string;
+            /** Policy Text */
+            policy_text: string;
+            /** Subsidy Rate */
+            subsidy_rate: string;
+            /** Sign Base Label */
+            sign_base_label: string;
+            /** Sign Commercial Amount */
+            sign_commercial_amount: string;
+            /** Current Base Label */
+            current_base_label: string;
+            /** Current Commercial Amount */
+            current_commercial_amount: string;
+            /** Sign Estimate Total */
+            sign_estimate_total: string | null;
+            /** Policy Total */
+            policy_total: string;
+            /** Recalc Delta */
+            recalc_delta: string | null;
+            /** Subsidy Amount */
+            subsidy_amount: string;
+            /** Subsidy Estimate */
+            subsidy_estimate: boolean;
+            /** Items */
+            items: components["schemas"]["FinancePayableItem"][];
+            /** Payable Total */
+            payable_total: string;
+            /** Payable Paid */
+            payable_paid: string;
+            /** Payable Out */
+            payable_out: string;
+            /** Paid Pct */
+            paid_pct: number;
+            /** Due Date */
+            due_date: string | null;
+            /**
+             * Due State
+             * @enum {string}
+             */
+            due_state: "over" | "soon" | "later" | "pending" | "settled";
+            /** Due Label */
+            due_label: string;
+            /** Recalc Note */
+            recalc_note: string | null;
+        };
+        /** FinancePayableItem */
+        FinancePayableItem: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Formula */
+            formula: string;
+            /** Amount */
+            amount: string;
+            /** Included */
+            included: boolean;
+            /** Tag */
+            tag: ("垫付政策" | "历史对公补贴") | null;
+        };
+        /** FinanceReceivableItem */
+        FinanceReceivableItem: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Tag */
+            tag: string;
+            /** Formula */
+            formula: string;
+            /** Total */
+            total: string;
+            /** Paid */
+            paid: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Settled */
+            settled: boolean;
+            /** Settled At */
+            settled_at: string | null;
+        };
+        /** FinanceReminderItem */
+        FinanceReminderItem: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "payable" | "receivable";
+            /** Kind Label */
+            kind_label: string;
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Party Name */
+            party_name: string;
+            /** Institution Name */
+            institution_name: string;
+            /**
+             * Due Date
+             * Format: date
+             */
+            due_date: string;
+            /** Due Short */
+            due_short: string;
+            /** Days */
+            days: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "over" | "soon";
+            /** Note */
+            note: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Action Label */
+            action_label: string;
+            /** Action Href */
+            action_href: string;
+        };
+        /** FinanceReminderSettings */
+        FinanceReminderSettings: {
+            /** Employee Non Advance Days */
+            employee_non_advance_days: number;
+            /** Employee Advance Days */
+            employee_advance_days: number;
+            /** Advance Subsidy Rate */
+            advance_subsidy_rate: string;
+            /** Updated By Name */
+            updated_by_name: string | null;
+            /** Updated At */
+            updated_at: string | null;
+            /** Branches */
+            branches: components["schemas"]["FinanceBranchReminderSetting"][];
+        };
+        /** FinanceReminderSettingsUpdate */
+        FinanceReminderSettingsUpdate: {
+            /** Employee Non Advance Days */
+            employee_non_advance_days: number;
+            /** Employee Advance Days */
+            employee_advance_days: number;
+            /** Branches */
+            branches?: components["schemas"]["FinanceBranchReminderUpdate"][];
+        };
+        /** FinanceReminderStats */
+        FinanceReminderStats: {
+            /** Total Count */
+            total_count: number;
+            /** Payable Count */
+            payable_count: number;
+            /** Receivable Count */
+            receivable_count: number;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Soon Count */
+            soon_count: number;
+            /** Overdue Amount */
+            overdue_amount: string;
+            /** Soon Amount */
+            soon_amount: string;
+            /** Overdue Earliest Due */
+            overdue_earliest_due: string | null;
+            /** Soon Nearest Due */
+            soon_nearest_due: string | null;
+            /** Overdue Earliest Days */
+            overdue_earliest_days: number | null;
+            /** Soon Nearest Days */
+            soon_nearest_days: number | null;
+        };
+        /** FinanceReminderSummary */
+        FinanceReminderSummary: {
+            /** Reminder Count */
+            reminder_count: number;
+            /** Overdue Count */
+            overdue_count: number;
+            /** Soon Count */
+            soon_count: number;
+        };
+        /** FinanceRemindersResponse */
+        FinanceRemindersResponse: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            settings: components["schemas"]["FinanceReminderSettings"];
+            stats: components["schemas"]["FinanceReminderStats"];
+            /** Items */
+            items: components["schemas"]["FinanceReminderItem"][];
+        };
+        /** FinanceSelectableIdsResponse */
+        FinanceSelectableIdsResponse: {
+            /** Ids */
+            ids: number[];
+            /** Count */
+            count: number;
+        };
+        /** FinanceSettlementRecord */
+        FinanceSettlementRecord: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "receipt" | "payment";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Amount */
+            amount: string;
+            /** Type Label */
+            type_label: string;
+            /** Party */
+            party: string;
+            /** Channel */
+            channel: string;
+            /** Allocation Text */
+            allocation_text: string;
+            /** Reference Text */
+            reference_text: string;
+            /** Operator Name */
+            operator_name: string | null;
+            /** Created At */
+            created_at: string;
+        };
+        /** FinanceTimelineItem */
+        FinanceTimelineItem: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "today" | "soon" | "over" | "pending";
+            /** Date */
+            date: string | null;
+            /** Title */
+            title: string;
+            /** Note */
+            note: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -7187,6 +8381,396 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TransferMaintenanceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_finance_orders_api_v1_finance_orders_get: {
+        parameters: {
+            query?: {
+                tab?: "all" | "wait_disburse" | "todo" | "partial" | "done";
+                q?: string | null;
+                bank_id?: number | null;
+                risk?: "all" | "over" | "soon" | "clear";
+                cost?: "all" | "has" | "none";
+                advance?: "all" | "marked" | "unmarked";
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceOrderListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_finance_selectable_ids_api_v1_finance_orders_selectable_ids_get: {
+        parameters: {
+            query?: {
+                tab?: "all" | "wait_disburse" | "todo" | "partial" | "done";
+                q?: string | null;
+                bank_id?: number | null;
+                risk?: "all" | "over" | "soon" | "clear";
+                cost?: "all" | "has" | "none";
+                advance?: "all" | "marked" | "unmarked";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceSelectableIdsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_finance_orders_api_v1_finance_orders_export_get: {
+        parameters: {
+            query?: {
+                tab?: "all" | "wait_disburse" | "todo" | "partial" | "done";
+                q?: string | null;
+                bank_id?: number | null;
+                risk?: "all" | "over" | "soon" | "clear";
+                cost?: "all" | "has" | "none";
+                advance?: "all" | "marked" | "unmarked";
+                scope?: "filtered" | "selected";
+                ids?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 财务订单 xlsx 文件 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_finance_advance_subsidy_api_v1_finance_orders_advance_subsidy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceAdvanceSubsidyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceAdvanceSubsidyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_finance_order_api_v1_finance_orders__finance_order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finance_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_finance_order_detail_api_v1_finance_orders__finance_order_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finance_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 财务订单 xlsx 文件 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_finance_receipt_api_v1_finance_orders__finance_order_id__receipts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finance_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_finance_receipt_api_v1_finance_orders__finance_order_id__receipts_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_finance_payment_api_v1_finance_orders__finance_order_id__payments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                finance_order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_finance_payment_api_v1_finance_orders__finance_order_id__payments_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceOrderDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bank_settlements_api_v1_finance_settlements_bank_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceBankSettlementsResponse"];
+                };
+            };
+        };
+    };
+    get_employee_settlements_api_v1_finance_settlements_employees_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceEmployeeSettlementsResponse"];
+                };
+            };
+        };
+    };
+    get_finance_reminders_api_v1_finance_reminders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceRemindersResponse"];
+                };
+            };
+        };
+    };
+    get_finance_reminder_summary_api_v1_finance_reminders_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceReminderSummary"];
+                };
+            };
+        };
+    };
+    update_finance_reminder_settings_api_v1_finance_reminders_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReminderSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceRemindersResponse"];
                 };
             };
             /** @description Validation Error */
