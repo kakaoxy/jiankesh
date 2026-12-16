@@ -334,7 +334,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item" href="BankSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item" href="EmployeeSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
     <a class="nav-item" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
-    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
+    <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
   <div class="nav-group">
@@ -367,8 +367,9 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
         <h1>FD-JK202612013</h1>
         <span class="{{ statusCls }}">{{ statusLabel }}</span>
         <span class="badge b-grey">已放款</span>
+        <span class="badge b-amber">已标记垫付</span>
       </div>
-      <p class="detail-meta"><b>张伟</b> · 按揭单 JK202612013 · 中信银行上海静安支行 · 签单确认 2026-11-02 · 放款登记 2026-11-12</p>
+      <p class="detail-meta"><b>张伟</b> · 按揭单 JK202612013 · 中信银行上海静安支行 · 签单确认 2026-08-20 · 放款登记 2026-09-18（到期提醒 D0）</p>
     </div>
     <div class="head-actions">
       <button type="button" class="btn ghost" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出明细</button>
@@ -381,15 +382,15 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 <sc-if value="{{ alertPay }}" hint-placeholder-val="{{ true }}">
   <div class="alert" role="status">
     <span class="alert-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg></span>
-    <div class="alert-body"><b>应付员工已逾期 13 天</b> · {{ alertPayBody }}</div>
+    <div class="alert-body"><b>{{ payAlertTitle }}</b> · {{ alertPayBody }}</div>
     <button type="button" class="alert-link" style="border:0;background:transparent" onClick="{{ openPay }}">去登记付款 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
   </div>
 </sc-if>
-<sc-if value="{{ alertRecv }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ alertRecv }}" hint-placeholder-val="{{ true }}">
   <div class="alert" role="status">
     <span class="alert-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-    <div class="alert-body"><b>银行应收将在 2 天后到期</b> · {{ alertRecvBody }}</div>
-    <button type="button" class="alert-link" style="border:0;background:transparent" onClick="{{ openBank }}">登记银行结算 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
+    <div class="alert-body"><b>{{ recvAlertTitle }}</b> · {{ alertRecvBody }}</div>
+    <button type="button" class="alert-link" style="border:0;background:transparent" onClick="{{ openBank }}">去单笔登记回款 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>
   </div>
 </sc-if>
 <sc-if value="{{ alertClear }}" hint-placeholder-val="{{ false }}">
@@ -421,6 +422,11 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <div class="ctx-item"><span>跟单人 / 接待人</span><b>顾清和 / 唐思远</b></div>
     <div class="ctx-item"><span>监管情况</span><b>纯监管 · 置业担保</b></div>
   </div>
+  <div class="ctx-line ctx-line-2">
+    <div class="ctx-item wide"><span>销售人分配（财务在按揭订单维护）</span><b>报单人 林晓 70% · 协作销售人 周宁 30%</b></div>
+    <div class="ctx-item"><span>影响范围</span><b>仅销售人绩效提成基数</b></div>
+    <div class="ctx-item"><span>锁定规则</span><b>锁定后不可修改</b></div>
+  </div>
 </section>
 
 <section class="grid-2" aria-label="应收与应付计算">
@@ -440,19 +446,19 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <div class="money-hero">
       <div class="sub">未结应收</div>
       <div class="money-amount">¥{{ recvOutText }}</div>
-      <div class="money-meta"><span>应收合计 <b>¥9,800.00</b></span><span>已收 <b>¥{{ recvPaidText }}</b></span><span>已收 {{ recvPct }}%</span></div>
+      <div class="money-meta"><span>应收合计 <b>¥{{ recvTotalText }}</b></span><span>已收 <b>¥{{ recvPaidText }}</b></span><span>已收 {{ recvPct }}%</span></div>
       <div class="meter" aria-hidden="true"><i style="width:{{ recvPct }}%"></i></div>
     </div>
 
-    <div class="calc-label"><span>应收结算项</span><span>放款后确定 · 在本单登记到账</span></div>
-    <sc-for list="{{ recvRows }}" as="it" hint-placeholder-count="4">
+    <div class="calc-label"><span>应收结算项</span><span>放款后确定 · 按结算项整项结清</span></div>
+    <sc-for list="{{ recvRows }}" as="it" hint-placeholder-count="5">
       <div class="calc-row">
         <div><div class="calc-name">{{ it.name }}</div><div class="calc-formula">{{ it.formula }}</div><div class="calc-alloc">{{ it.alloc }}</div></div>
         <div class="calc-side"><span class="calc-amt">{{ it.totalText }}</span><span class="{{ it.remainCls }}">{{ it.remainText }}</span></div>
       </div>
     </sc-for>
-    <div class="calc-total"><span>应收合计</span><span class="amount">¥9,800.00</span></div>
-    <p class="card-note">一条应收主记录下挂 4 个结算项与 {{ bankRecCount }} 笔到账记录。<a class="link" href="#settlement-records">查看结算记录 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><span class="note"> · </span><a class="link" href="BankSettlements.dc.html">查看机构汇总 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></p>
+    <div class="calc-total"><span>应收合计</span><span class="amount">¥{{ recvTotalText }}</span></div>
+    <p class="card-note">一条应收主记录下挂 {{ recvItemCount }} 个结算项与 {{ bankRecCount }} 笔到账记录；回款以银行对账单批量导入为主，本单支持单笔补录，所选结算项整项结清。<a class="link" href="#settlement-records">查看结算记录 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><span class="note"> · </span><a class="link" href="ReceiptImport.dc.html">去批量导入回款 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></p>
     <div class="calc-snapshot">
       <div class="calc-label"><span>计算快照</span><span>签单确认时锁定</span></div>
       <div class="snap-row"><span>银行政策</span><b>中信银行上海静安支行 · 版本 v2026.09</b></div>
@@ -465,7 +471,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap">
       <div style="display:flex;align-items:flex-start;gap:10px">
         <span class="money-icon red"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-        <div><h2 class="money-title" id="pay-title">对员工应付 · 销售返佣</h2><div class="sub">林晓 · 按签单确认的销售政策快照计算</div></div>
+        <div><h2 class="money-title" id="pay-title">对员工应付 · 销售政策</h2><div class="sub">{{ paySubtitle }}</div></div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
         <span class="{{ payDueCls }}">{{ payDueLabel }}</span>
@@ -474,26 +480,26 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     </div>
 
     <div class="money-hero">
-      <div class="sub">未付销售返佣</div>
+      <div class="sub">未付员工应付</div>
       <div class="money-amount">¥{{ payOutText }}</div>
-      <div class="money-meta"><span>应付合计 <b>¥9,050.00</b></span><span>已付 <b>¥{{ payPaidText }}</b></span><span>已付 {{ payPct }}%</span></div>
+      <div class="money-meta"><span>应付合计 <b>¥{{ payTotalText }}</b></span><span>已付 <b>¥{{ payPaidText }}</b></span><span>已付 {{ payPct }}%</span></div>
       <div class="meter" aria-hidden="true"><i style="width:{{ payPct }}%"></i></div>
     </div>
 
     <div class="delta">
-      <div><b>签单预估 → 放款重算</b><span class="sub">¥9,200.00 → ¥9,050.00</span></div>
-      <span class="delta-amt">减少 ¥150.00</span>
+      <div><b>签单预估 → 放款重算 + 垫付补贴</b><span class="sub">¥8,350.00 → ¥8,225.00 + 垫付 ¥825.00 = ¥9,050.00</span></div>
+      <span class="delta-amt">重算 −¥125.00 · 垫付 +¥825.00</span>
     </div>
-    <p class="delta-note">基数由签单商贷额 2,800,000.00 调整为放款商贷额 2,750,000.00；政策版本与所选政策沿用签单快照，不随政策维护变化。</p>
+    <p class="delta-note">签单商贷 2,800,000.00 → 放款商贷 2,750,000.00；销售政策版本、所选对公/对私及阶段/特别沿用签单快照，重算减少 ¥125.00。财务标记垫付后，按放款商贷额 × 0.3‰（配置项）加计 ¥825.00，合计应付 ¥9,050.00；不计入绩效内佣。</p>
 
-    <div class="calc-label"><span>应付结算项</span><span>以放款商贷额重算 · 在本单登记付款</span></div>
+    <div class="calc-label"><span>应付构成（只读）</span><span>员工付款只冲减总额，不按政策项分配</span></div>
     <sc-for list="{{ payRows }}" as="it" hint-placeholder-count="4">
       <div class="calc-row">
-        <div><div class="calc-name">{{ it.name }}<sc-if value="{{ it.muted }}" hint-placeholder-val="{{ false }}"><span class="muted-inline">不享受</span></sc-if></div><div class="calc-formula">{{ it.formula }}</div><div class="calc-alloc">{{ it.alloc }}</div></div>
-        <div class="calc-side"><span class="calc-amt">{{ it.totalText }}</span><span class="{{ it.remainCls }}">{{ it.remainText }}</span></div>
+        <div><div class="calc-name">{{ it.name }}<sc-if value="{{ it.muted }}" hint-placeholder-val="{{ false }}"><span class="muted-inline">不享受</span></sc-if></div><div class="calc-formula">{{ it.formula }}</div></div>
+        <div class="calc-side"><span class="calc-amt">{{ it.totalText }}</span><span class="{{ it.tagCls }}">{{ it.tagText }}</span></div>
       </div>
     </sc-for>
-    <div class="calc-total"><span>应付合计</span><span class="amount">¥9,050.00</span></div>
+    <div class="calc-total"><span>应付合计</span><span class="amount">¥{{ payTotalText }}</span></div>
     <p class="card-note">{{ payNotePrefix }} <a class="link" href="#settlement-records">查看付款记录 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><span class="note"> · </span><a class="link" href="EmployeeSettlements.dc.html">查看员工汇总 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></p>
   </article>
 </section>
@@ -501,8 +507,8 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 <div class="card other-cost">
   <span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg></span>
   <div class="grow">
-    <b>其他成本 ¥0.00</b>
-    <div class="note">签单确认时登记；本单无其他成本。负数用于补贴或冲减，并单独归集。</div>
+    <b>成本金额 · 不计入本财务订单</b>
+    <div class="note">签单确认登记的成本金额归属另一笔交易/金融类应收应扣，不参与本单应收应付、不冲减余额；本期仅在订单列表支持“是否有成本”筛选与导出。</div>
   </div>
   <div class="note">销售提成由「绩效佣金」模块单独结算，不并入本笔应付。</div>
 </div>
@@ -511,9 +517,9 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div class="panel-head" style="padding-bottom:14px">
     <div>
       <h2 class="panel-title" id="records-title">本单结算记录</h2>
-      <p class="panel-sub">共 {{ recordCount }} 笔 · 每次到账或付款都分摊到结算项，并保留凭证与登记人</p>
+      <p class="panel-sub">共 {{ recordCount }} 笔 · 银行回款按结算项整项结清，员工付款只记金额、不按政策项分摊</p>
     </div>
-    <div class="panel-tools"><span class="note">到账与付款均在本单直接登记</span></div>
+    <div class="panel-tools"><span class="note">财务仅新增；修改/删除仅管理员 · 操作留审计</span></div>
   </div>
   <div class="tablewrap">
     <table class="ledger detail-ledger">
@@ -521,9 +527,9 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
         <tr>
           <th scope="col" style="width:12%">发生日期</th>
           <th scope="col" style="width:12%">类型</th>
-          <th scope="col" style="width:24%">对方 / 结算渠道</th>
+          <th scope="col" style="width:24%">对方 / 录入入口</th>
           <th scope="col" class="r" style="width:15%">发生金额</th>
-          <th scope="col" style="width:29%">分摊与凭证</th>
+          <th scope="col" style="width:29%">结算项 / 凭证</th>
           <th scope="col" style="width:8%">登记人</th>
         </tr>
       </thead>
@@ -545,8 +551,8 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 
 <section class="card pad" aria-labelledby="dates-title">
   <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
-    <div><h2 class="panel-title" id="dates-title">关键日期</h2><p class="panel-sub">提醒从签单确认日起算；放款、到账与付款不重置到期日，结清后自动移出提醒。</p></div>
-    <a class="link" href="Reminders.dc.html">修改提醒天数 30 / 45 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    <div><h2 class="panel-title" id="dates-title">关键日期</h2><p class="panel-sub">到期提醒从确认放款的放款日（D0）起算，按自然日；到账与付款不重置起算日，结清后自动移出提醒。</p></div>
+    <a class="link" href="Reminders.dc.html">查看提醒规则 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
   </div>
   <div class="timeline" style="margin-top:18px">
     <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="5">
@@ -554,78 +560,65 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     </sc-for>
   </div>
   <div class="timeline-foot">
-    <span class="note grow">当前规则：对员工应付满 30 天提醒，对银行应收满 45 天提醒；订单仍有未结金额时每天保留在提醒队列，结清后自动移出。</span>
+    <span class="note grow">当前规则：员工付款按是否垫付取全局默认两档（本单已垫付 90 天 / 未垫付 60 天）；银行回款按签单机构配置（中信银行上海静安支行 90 天）；确认放款日 + 配置天数，未结时进入右上角提醒小铃铛。</span>
     <a class="btn sm" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg>查看提醒规则</a>
   </div>
 </section>
 
-<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>金额来源：签单确认的销售政策快照、银行政策快照与放款登记金额。计算金额只读；银行到账与员工付款均在本订单内登记，自动回写已收/已付与结算项，并归集到银行/员工汇总。支持分批，不限制先后顺序。</span></p>
+<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>金额来源：签单确认的销售政策快照、银行政策快照与放款登记金额。银行应收 = 对公 + 对私 + 对公补贴 + 阶段政策 + 特别政策全部计入，与销售政策选对公/对私无关；销售政策 = 对公/对私二选一 + 阶段 + 特别，财务标记垫付后按放款商贷额×0.3‰加计、不计入绩效内佣。银行回款以对账单批量导入为主，本单可单笔补录（所选结算项整项结清）；员工付款只冲减应付总额。成本金额不计入本单；财务仅新增，改/删由管理员操作并留审计。</span></p>
 
 <sc-if value="{{ bankDrawer }}" hint-placeholder-val="{{ false }}">
   <div class="overlay">
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="detail-bank-title">
       <div class="drawer-head">
-        <div><h2 id="detail-bank-title">登记银行结算</h2><p>在本单登记银行到账，自动分摊到应收结算项并回写已收金额。</p></div>
-        <button type="button" class="drawer-close" aria-label="关闭登记银行结算" onClick="{{ closeBank }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <div><h2 id="detail-bank-title">单笔登记银行回款</h2><p>回款以银行对账单批量导入为主；本单仅补录单笔到账。选择本次结清的应收结算项，整项结清，不按金额拆分。</p></div>
+        <button type="button" class="drawer-close" aria-label="关闭单笔登记银行回款" onClick="{{ closeBank }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="drawer-body">
         <div class="drawer-summary">
-          <div><b>FD-JK202612013 · 张伟</b><span class="sub">中信银行上海静安支行 · 应收 12-17 到期</span></div>
+          <div><b>FD-JK202612013 · 张伟</b><span class="sub">中信银行上海静安支行 · 签单机构（管理主体） · 到账 D0 2026-09-18</span></div>
           <div style="text-align:right;flex:none"><span class="sub">未结应收</span><div class="amount red" style="font-size:16px;line-height:22px">¥{{ recvOutText }}</div></div>
         </div>
         <div class="form-grid">
-          <div class="form-field">
-            <label class="form-label" for="detail-bank-amount">到账金额 <em>元</em></label>
-            <input class="input mono" id="detail-bank-amount" type="text" inputMode="decimal" value="{{ bankInputVal }}" onChange="{{ onBankInput }}" aria-describedby="detail-bank-amount-help">
-            <sc-if value="{{ bankErr }}" hint-placeholder-val="{{ false }}"><span class="field-error" id="detail-bank-amount-help">{{ bankError }}</span></sc-if>
-            <sc-if value="{{ bankOkHint }}" hint-placeholder-val="{{ true }}"><span class="form-hint" id="detail-bank-amount-help">最多可登记 ¥{{ recvOutText }}，可分批到账</span></sc-if>
-          </div>
           <div class="form-field">
             <label class="form-label" for="detail-bank-date">到账日期</label>
             <input class="input" id="detail-bank-date" type="date" value="2026-12-15">
           </div>
           <div class="form-field">
-            <label class="form-label" for="detail-bank-payer">付款机构</label>
+            <label class="form-label" for="detail-bank-payer">签单机构</label>
             <input class="input" id="detail-bank-payer" type="text" value="中信银行上海静安支行" readOnly>
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="detail-bank-channel">结算渠道</label>
-            <span class="select-wrap"><select class="select" id="detail-bank-channel"><option>企业网银</option><option>批量回款</option><option>柜面转账</option></select><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="detail-bank-serial">银行流水号</label>
-            <input class="input mono" id="detail-bank-serial" type="text" value="202612150026">
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="detail-bank-account">收款账户</label>
-            <input class="input" id="detail-bank-account" type="text" value="公司基本户 · 尾号 0281" readOnly>
-          </div>
-        </div>
-        <div class="form-field full">
-          <div class="form-label">到账凭证</div>
-          <div class="upload-box">
-            <span class="up-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7L9 17.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span>
-            <div style="flex:1;min-width:0"><b>银行回单.pdf</b><div class="sub">248 KB · 已上传，可点击更换</div></div>
-            <span class="note">PDF / JPG / PNG</span>
           </div>
         </div>
         <div>
-          <div class="drawer-section-title"><span>分配到应收结算项</span><span class="muted-inline" style="background:var(--pill-green-bg);color:var(--pill-green-ink)">按未结自动分配</span></div>
-          <div class="alloc" style="margin-top:10px">
-            <div class="alloc-row head"><span class="name">结算项</span><span class="col">未结</span><span class="col">本次分配</span></div>
-            <sc-for list="{{ bankAllocRows }}" as="a" hint-placeholder-count="3"><div class="alloc-row"><span class="name">{{ a.name }}</span><span class="col">{{ a.remainText }}</span><span class="{{ a.allocCls }}">{{ a.allocText }}</span></div></sc-for>
-            <div class="alloc-row total"><span class="name">本次分配合计</span><span class="col">未结 ¥{{ recvOutText }}</span><span class="col allocated">¥{{ bankAllocTotalText }}</span></div>
+          <div class="drawer-section-title"><span>本次结清的应收结算项</span><span class="muted-inline">勾选整项 · 不支持部分结清</span></div>
+          <div class="check-list" style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ bankPickRows }}" as="p" hint-placeholder-count="5">
+              <label class="check-row" style="cursor:{{ p.cursor }}">
+                <input type="checkbox" checked="{{ p.checked }}" disabled="{{ p.disabled }}" onChange="{{ p.onToggle }}">
+                <span class="grow"><b>{{ p.name }}</b><span class="sub" style="display:block">{{ p.stateText }} · 整项金额 ¥{{ p.amountText }}</span></span>
+                <span class="muted-inline">{{ p.tag }}</span>
+              </label>
+            </sc-for>
           </div>
+          <div class="calc-total" style="margin-top:12px"><span>本次到账金额（按所选结算项汇总）</span><span class="amount">¥{{ bankSelectedTotalText }}</span></div>
+          <sc-if value="{{ bankErr }}" hint-placeholder-val="{{ false }}"><div class="field-error" style="margin-top:8px">{{ bankError }}</div></sc-if>
           <p class="form-hint" style="margin:8px 0 0">{{ bankResultHint }}</p>
         </div>
         <div class="form-field full">
+          <div class="form-label">批次/到账凭证 <span class="note" style="font-weight:400;margin-left:auto">选填</span></div>
+          <div class="upload-box">
+            <span class="up-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7L9 17.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span>
+            <div style="flex:1;min-width:0"><b>未上传凭证</b><div class="sub">不强制；批量回款可在导入批次上传批次凭证</div></div>
+          </div>
+        </div>
+        <div class="form-field full">
           <label class="form-label" for="detail-bank-note">备注 <span class="note" style="font-weight:400;margin-left:auto">选填</span></label>
-          <textarea id="detail-bank-note" placeholder="例如：本次到账为商贷基础返点尾款。"></textarea>
+          <textarea id="detail-bank-note" placeholder="例如：银行结款，财务根据对账明细单笔补录。"></textarea>
         </div>
       </div>
       <div class="drawer-foot">
         <button type="button" class="btn ghost" onClick="{{ closeBank }}">取消</button>
-        <button type="button" class="btn primary" onClick="{{ submitBank }}" disabled="{{ bankSubmitDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>登记到账 {{ bankSubmitLabel }}</button>
+        <button type="button" class="btn primary" onClick="{{ submitBank }}" disabled="{{ bankSubmitDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>确认到账 {{ bankSubmitLabel }}</button>
       </div>
     </aside>
   </div>
@@ -635,54 +628,40 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div class="overlay">
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="detail-pay-title">
       <div class="drawer-head">
-        <div><h2 id="detail-pay-title">登记员工付款</h2><p>在本单登记给销售员工的付款，自动分摊到应付项并回写已付金额。</p></div>
+        <div><h2 id="detail-pay-title">登记员工付款</h2><p>登记本次实付金额，只冲减订单的应付总额与未付余额，不按销售政策/垫付补贴分项归集。</p></div>
         <button type="button" class="drawer-close" aria-label="关闭登记员工付款" onClick="{{ closePay }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="drawer-body">
         <div class="drawer-summary">
-          <div><b>林晓 · 销售</b><span class="sub">FD-JK202612013 · 张伟 · 应付 12-02 到期</span></div>
-          <div style="text-align:right;flex:none"><span class="sub">未付销售返佣</span><div class="amount red" style="font-size:16px;line-height:22px">¥{{ payOutText }}</div></div>
+          <div><b>林晓 · 销售</b><span class="sub">FD-JK202612013 · 张伟 · 已标记垫付 · 到期 2026-12-17</span></div>
+          <div style="text-align:right;flex:none"><span class="sub">未付员工应付</span><div class="amount red" style="font-size:16px;line-height:22px">¥{{ payOutText }}</div></div>
         </div>
         <div class="form-grid">
           <div class="form-field">
             <label class="form-label" for="detail-pay-amount">本次实付金额 <em>元</em></label>
             <input class="input mono" id="detail-pay-amount" type="text" inputMode="decimal" value="{{ payInputVal }}" onChange="{{ onPayInput }}" aria-describedby="detail-pay-amount-help">
             <sc-if value="{{ payErr }}" hint-placeholder-val="{{ false }}"><span class="field-error" id="detail-pay-amount-help">{{ payError }}</span></sc-if>
-            <sc-if value="{{ payOkHint }}" hint-placeholder-val="{{ true }}"><span class="form-hint" id="detail-pay-amount-help">最多可登记 ¥{{ payOutText }}，可分批付款</span></sc-if>
+            <sc-if value="{{ payOkHint }}" hint-placeholder-val="{{ true }}"><span class="form-hint" id="detail-pay-amount-help">最多可登记 ¥{{ payOutText }}，可一次或分笔付款</span></sc-if>
           </div>
           <div class="form-field">
             <label class="form-label" for="detail-pay-date">付款日期</label>
             <input class="input" id="detail-pay-date" type="date" value="2026-12-15">
           </div>
-          <div class="form-field">
-            <label class="form-label" for="detail-pay-method">付款方式</label>
-            <span class="select-wrap"><select class="select" id="detail-pay-method"><option>银行转账</option><option>现金</option><option>其他</option></select><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="detail-pay-account">付款账户</label>
-            <input class="input" id="detail-pay-account" type="text" value="公司基本户 · 尾号 0281" readOnly>
-          </div>
         </div>
         <div class="form-field full">
-          <div class="form-label">付款凭证</div>
+          <div class="form-label">付款附件 <span class="note" style="font-weight:400;margin-left:auto">选填</span></div>
           <div class="upload-box">
             <span class="up-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-9 9a6 6 0 0 1-8.5-8.5l9.5-9.5a4 4 0 0 1 5.7 5.7L9 17.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></span>
-            <div style="flex:1;min-width:0"><b>付款回单.pdf</b><div class="sub">162 KB · 已上传，可点击更换</div></div>
-            <span class="note">PDF / JPG / PNG</span>
+            <div style="flex:1;min-width:0"><b>未上传附件</b><div class="sub">上传入口选填，不作付款前置条件</div></div>
           </div>
         </div>
-        <div>
-          <div class="drawer-section-title"><span>分配到应付结算项</span><span class="muted-inline" style="background:var(--pill-green-bg);color:var(--pill-green-ink)">按未付自动分配</span></div>
-          <div class="alloc" style="margin-top:10px">
-            <div class="alloc-row head"><span class="name">结算项</span><span class="col">未付</span><span class="col">本次分配</span></div>
-            <sc-for list="{{ payAllocRows }}" as="a" hint-placeholder-count="3"><div class="alloc-row"><span class="name">{{ a.name }}</span><span class="col">{{ a.remainText }}</span><span class="{{ a.allocCls }}">{{ a.allocText }}</span></div></sc-for>
-            <div class="alloc-row total"><span class="name">本次付款合计</span><span class="col">未付 ¥{{ payOutText }}</span><span class="col allocated">¥{{ payAllocTotalText }}</span></div>
-          </div>
-          <p class="form-hint" style="margin:8px 0 0">{{ payResultHint }}</p>
+        <div class="drawer-summary" style="background:var(--surface-raised)">
+          <div><b>本次付款只冲减应付总额</b><span class="sub">应付合计 ¥{{ payTotalText }} · 累计已付 ¥{{ payPaidText }} · 未付 ¥{{ payOutText }}。不把本次金额分配到对公/对私/阶段/特别/垫付等具体政策项。</span></div>
         </div>
+        <p class="form-hint" style="margin:0">{{ payResultHint }}</p>
         <div class="form-field full">
           <label class="form-label" for="detail-pay-note">备注 <span class="note" style="font-weight:400;margin-left:auto">选填</span></label>
-          <textarea id="detail-pay-note" placeholder="例如：本次支付剩余销售返佣。"></textarea>
+          <textarea id="detail-pay-note" placeholder="例如：本次支付销售返佣部分款项。"></textarea>
         </div>
       </div>
       <div class="drawer-foot">
@@ -700,22 +679,26 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2150}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2437}}'>
+const TODAY = '2026-12-15';
+const PAY_DUE = '2026-12-17';
+const RECV_DUE = '2026-12-17';
 const RECV_INIT = [
-  { name: '商贷基础返点', formula: '2,750,000.00 × 2.4‰', totalC: 660000, paidC: 480000 },
-  { name: '公积金基础返点', formula: '600,000.00 × 1.0‰', totalC: 60000, paidC: 60000 },
-  { name: '阶段奖励', formula: '按单一次性计入', totalC: 150000, paidC: 60000 },
-  { name: '对公补贴', formula: '2,750,000.00 × 0.4‰', totalC: 110000, paidC: 0 }
+  { name: '对公返点', tag: '公司端', formula: '2,750,000.00 × 1.8‰', totalC: 495000, paidC: 495000 },
+  { name: '对私返点', tag: '公司端', formula: '2,750,000.00 × 0.8‰', totalC: 220000, paidC: 0 },
+  { name: '对公补贴', tag: '公司端', formula: '2,750,000.00 × 0.4‰', totalC: 110000, paidC: 0 },
+  { name: '阶段政策', tag: '公司端', formula: '按单一次性计入', totalC: 105000, paidC: 105000 },
+  { name: '特别政策', tag: '公司端', formula: '按单一次性计入', totalC: 50000, paidC: 0 }
 ];
-const PAY_INIT = [
-  { name: '对公基础返佣', formula: '2,750,000.00 × 2.5‰', totalC: 687500, paidC: 400000 },
-  { name: '对公补贴', formula: '2,750,000.00 × 0.5‰', totalC: 137500, paidC: 0 },
-  { name: '阶段政策', formula: '按单一次性计入', totalC: 80000, paidC: 0 },
-  { name: '特别政策', formula: '签单确认时未勾选', totalC: 0, paidC: 0, muted: true }
+const PAY_COMPONENTS = [
+  { name: '对公基础返佣', formula: '2,750,000.00 × 2.5‰（销售政策二选一）', totalC: 687500 },
+  { name: '阶段政策', formula: '按单一次性计入', totalC: 100000 },
+  { name: '特别政策', formula: '按单一次性计入', totalC: 35000 },
+  { name: '垫付补贴', formula: '2,750,000.00 × 0.3‰（财务已标记垫付，可配置）', totalC: 82500, tag: '垫付政策' }
 ];
 const RECORDS_INIT = [
-  { date: '2026-12-05', dateSub: '已入账', typeLabel: '员工付款', typeCls: 'badge b-orange', kind: 'emp', party: '林晓 · 银行转账', channel: '公司基本户 · 尾号 0281', amountText: '−¥4,000.00', allocation: '对公基础返佣 ¥4,000.00', ref: '付款回单.pdf · 批次 PAY-20261205-01', operator: '周岚' },
-  { date: '2026-11-28', dateSub: '已到账', typeLabel: '银行到账', typeCls: 'badge b-green', kind: 'bank', party: '中信银行上海静安支行', channel: '企业网银 · 流水 202611280034', amountText: '+¥6,000.00', allocation: '商贷基础返点 ¥4,800.00 · 公积金基础返点 ¥600.00 · 阶段奖励 ¥600.00', ref: '银行回单.pdf · 已分配 3 个结算项', operator: '周岚' }
+  { date: '2026-12-05', dateSub: '已入账', typeLabel: '员工付款', typeCls: 'badge b-orange', kind: 'emp', party: '林晓 · 员工付款', channel: '订单详情 · 单笔登记', amountText: '−¥4,000.00', allocation: '冲减员工应付总额（不按政策项归集）', ref: '付款回单.pdf（选填）· 操作留审计', operator: '周岚' },
+  { date: '2026-11-28', dateSub: '已到账', typeLabel: '银行到账', typeCls: 'badge b-green', kind: 'bank', party: '中信银行上海静安支行', channel: '银行对账单批量导入 · 批次 20261128', amountText: '+¥6,000.00', allocation: '对公返点 ¥4,950.00 · 阶段政策 ¥1,050.00', ref: '批次凭证（选填）· 已确认 2 个结算项', operator: '周岚' }
 ];
 const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sumC = items => items.reduce((s, it) => s + it.paidC, 0);
@@ -727,32 +710,46 @@ function parseCents(raw) {
   if (!Number.isFinite(n)) return null;
   return Math.round(n * 100);
 }
-function allocate(items, cents) {
-  let left = cents;
-  const takes = items.map(it => {
-    const rem = Math.max(0, it.totalC - it.paidC);
-    const take = Math.max(0, Math.min(rem, left));
-    left -= take;
-    return take;
-  });
-  return { takes: takes, left: left };
+function shortDate(dateStr) { return dateStr.slice(5, 7) + '-' + dateStr.slice(8, 10); }
+function daysUntil(due) { return Math.round((new Date(due + 'T00:00:00Z') - new Date(TODAY + 'T00:00:00Z')) / 86400000); }
+function dueLabel(due, outstanding) {
+  if (outstanding <= 0) return '已结清';
+  const n = daysUntil(due);
+  if (n < 0) return shortDate(due) + ' 到期 · 已逾期 ' + (-n) + ' 天';
+  if (n === 0) return shortDate(due) + ' 到期 · 今天';
+  return shortDate(due) + ' 到期 · 剩 ' + n + ' 天';
+}
+function alertTitle(kind, due, outstanding) {
+  const n = daysUntil(due);
+  if (n < 0) return kind + '已逾期 ' + (-n) + ' 天';
+  if (n === 0) return kind + '今天到期';
+  return kind + '将在 ' + n + ' 天后到期';
 }
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { recvItems: RECV_INIT, payItems: PAY_INIT, records: RECORDS_INIT, bankDrawer: false, payDrawer: false, bankInput: null, payInput: null, toast: '' };
+    this.state = { recvItems: RECV_INIT, payPaidC: 400000, records: RECORDS_INIT, bankDrawer: false, payDrawer: false, bankPicked: [], payInput: null, toast: '' };
   }
   flash(msg) {
     clearTimeout(this._toastTimer);
     this.setState({ toast: msg });
     this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 3000);
   }
+  toggleBankPick(index) {
+    const st = this.state;
+    const it = st.recvItems[index];
+    if (!it || it.paidC >= it.totalC) return;
+    const pos = st.bankPicked.indexOf(index);
+    const next = pos >= 0 ? st.bankPicked.filter(x => x !== index) : st.bankPicked.concat([index]);
+    this.setState({ bankPicked: next });
+  }
   renderVals() {
     const st = this.state;
-    const recvTotalC = totalC(st.recvItems), payTotalC = totalC(st.payItems);
-    const recvPaidC = sumC(st.recvItems), payPaidC = sumC(st.payItems);
-    const recvOutC = Math.max(0, recvTotalC - recvPaidC), payOutC = Math.max(0, payTotalC - payPaidC);
+    const recvTotalC = totalC(st.recvItems), recvPaidC = sumC(st.recvItems);
+    const recvOutC = Math.max(0, recvTotalC - recvPaidC);
+    const payTotalC = totalC(PAY_COMPONENTS), payPaidC = st.payPaidC;
+    const payOutC = Math.max(0, payTotalC - payPaidC);
     const recvPct = Math.round(recvPaidC / recvTotalC * 100), payPct = Math.round(payPaidC / payTotalC * 100);
     const allClear = recvOutC === 0 && payOutC === 0;
     const recvOutText = fmt(recvOutC / 100), payOutText = fmt(payOutC / 100);
@@ -768,27 +765,34 @@ class Component extends DCLogic {
         remainCls: 'calc-remain ' + (rem === 0 ? 'paid' : 'owe')
       };
     });
-    const payRows = st.payItems.map(it => {
-      const rem = it.totalC - it.paidC;
-      const isZero = it.totalC === 0 && it.paidC === 0;
+    const payRows = PAY_COMPONENTS.map(it => {
+      const isZero = it.totalC === 0;
       return {
-        name: it.name, formula: it.formula, muted: !!it.muted,
-        alloc: isZero ? '未发生' : '已付 ¥' + fmt(it.paidC / 100) + ' · 未付 ¥' + fmt(rem / 100),
+        name: it.name, formula: it.formula, muted: false,
         totalText: '¥' + fmt(it.totalC / 100),
-        remainText: isZero ? '无需支付' : (rem === 0 ? '已结清' : '未付 ¥' + fmt(rem / 100)),
-        remainCls: 'calc-remain ' + ((isZero || rem === 0) ? 'paid' : 'owe')
+        tagText: it.tag ? it.tag : (isZero ? '不享受' : '计入应付'),
+        tagCls: it.tag ? 'muted-inline' : 'note'
       };
     });
 
-    const bankInputVal = st.bankInput !== null ? st.bankInput : recvOutText;
+    const pickedValid = st.bankPicked.filter(i => st.recvItems[i] && st.recvItems[i].paidC < st.recvItems[i].totalC);
+    const bankSelectedC = pickedValid.reduce((sum, i) => sum + st.recvItems[i].totalC, 0);
+    const bankPickRows = st.recvItems.map((it, i) => {
+      const settled = it.paidC >= it.totalC;
+      return {
+        name: it.name, tag: it.tag || '公司端', amountText: fmt(it.totalC / 100),
+        stateText: settled ? '已结清' : '未结', checked: pickedValid.indexOf(i) >= 0,
+        disabled: settled, cursor: settled ? 'not-allowed' : 'pointer',
+        onToggle: () => this.toggleBankPick(i)
+      };
+    });
+
     const payInputVal = st.payInput !== null ? st.payInput : payOutText;
-    const bankParsed = parseCents(bankInputVal), payParsed = parseCents(payInputVal);
+    const payParsed = parseCents(payInputVal);
     let bankError = '', payError = '';
     if (st.bankDrawer) {
       if (recvOutC <= 0) bankError = '本单应收已结清';
-      else if (bankParsed === null) bankError = '请输入正确的金额（最多两位小数）';
-      else if (bankParsed <= 0) bankError = '本次到账金额需大于 0';
-      else if (bankParsed > recvOutC) bankError = '本次到账不能超过未结应收 ¥' + recvOutText;
+      else if (pickedValid.length === 0) bankError = '请勾选本次结清的应收结算项（整项结清）';
     }
     if (st.payDrawer) {
       if (payOutC <= 0) payError = '本单应付已结清';
@@ -797,112 +801,93 @@ class Component extends DCLogic {
       else if (payParsed > payOutC) payError = '本次付款不能超过未付金额 ¥' + payOutText;
     }
     const bankErr = !!bankError, payErr = !!payError;
-    const bankValid = st.bankDrawer && !bankErr && bankParsed > 0;
+    const bankValid = st.bankDrawer && !bankErr && pickedValid.length > 0;
     const payValid = st.payDrawer && !payErr && payParsed > 0;
-    const bankAlloc = bankValid ? allocate(st.recvItems, bankParsed) : null;
-    const payAlloc = payValid ? allocate(st.payItems, payParsed) : null;
-
-    const makeAllocRows = (items, alloc, isPay) => items.map((it, i) => {
-      const rem = it.totalC - it.paidC;
-      const take = alloc ? alloc.takes[i] : null;
-      return {
-        name: it.name, remainText: '¥' + fmt(rem / 100),
-        allocText: take === null ? '—' : (take > 0 ? '¥' + fmt(take / 100) : '—'),
-        allocCls: take > 0 ? 'col allocated' : 'col',
-        show: rem > 0 || (take !== null && take > 0)
-      };
-    }).filter(r => r.show);
-    const bankAllocRows = makeAllocRows(st.recvItems, bankAlloc, false);
-    const payAllocRows = makeAllocRows(st.payItems, payAlloc, true);
-
-    const bankOkHint = st.bankDrawer && !bankErr;
-    const payOkHint = st.payDrawer && !payErr;
-    const bankResultHint = !bankValid ? '输入有效金额后显示分配结果。' : (bankParsed === recvOutC ? '本次登记后本单应收全部结清，提醒自动关闭。' : '登记后仍有未结应收 ¥' + fmt((recvOutC - bankParsed) / 100) + '，可继续分批到账。');
-    const payResultHint = !payValid ? '输入有效金额后显示分配结果。' : (payParsed === payOutC ? '本次登记后本单销售返佣全部付清，提醒自动关闭。' : '登记后仍有未付返佣 ¥' + fmt((payOutC - payParsed) / 100) + '，可继续分批付款。');
+    const bankResultHint = !bankValid ? (st.bankDrawer && pickedValid.length === 0 ? '勾选本次结清的应收结算项；支持同时勾选多个未结项，单项整项结清，不按金额拆分。' : '勾选本次结清的应收结算项；支持同时勾选多个未结项，单项整项结清，不按金额拆分。') : (bankSelectedC === recvOutC ? '本次登记后本单应收全部结清，提醒自动关闭。' : '登记后仍有未结应收 ¥' + fmt((recvOutC - bankSelectedC) / 100) + '，可继续分批到账。');
+    const payResultHint = !payValid ? '输入有效金额后显示付款结果。' : (payParsed === payOutC ? '本次登记后本单员工应付全部付清，提醒自动关闭。' : '登记后仍有未付员工应付 ¥' + fmt((payOutC - payParsed) / 100) + '，可继续分笔付款。');
 
     const bankRecCount = st.records.filter(r => r.kind === 'bank').length;
-    const payRecCount = st.records.filter(r => r.kind === 'emp').length;
     const lastBank = st.records.find(r => r.kind === 'bank');
-    const lastBankText = lastBank ? lastBank.date + ' · 企业网银 · ' + lastBank.amountText.replace('+', '') : '暂无到账';
-
-    const payNotePrefix = payOutC === 0 ? '本单销售返佣已全部付清，累计已付 ¥' + fmt(payPaidC / 100) + '。' : '已付 ¥' + fmt(payPaidC / 100) + '，按最早应付项分摊；剩余未付 ¥' + payOutText + '。';
+    const lastBankText = lastBank ? lastBank.date + ' · ' + lastBank.channel + ' · ' + lastBank.amountText.replace('+', '') : '暂无到账';
+    const payNotePrefix = payOutC === 0 ? '本单员工应付已全部付清，累计已付 ¥' + fmt(payPaidC / 100) + '。' : '已付 ¥' + fmt(payPaidC / 100) + '，剩余未付 ¥' + payOutText + '；员工付款只记应付/已付总额，不按政策项归集。';
 
     const timeline = [
-      { cls: 'done', date: '2026-11-02', title: '签单确认', note: '财务订单生成 · 应付计时起点 D0' },
-      { cls: 'done', date: '2026-11-12', title: '放款登记', note: '应收确定 · 应付按放款商贷 2,750,000.00 重算' },
+      { cls: 'done', date: '2026-08-20', title: '签单确认', note: '财务订单生成 · 签单应收/应付为预估' },
+      { cls: 'done', date: '2026-09-18', title: '放款登记', note: '到期提醒起算 D0 · 按放款商贷 2,750,000 重算' },
+      { cls: 'today', date: '2026-12-15', title: '今天', note: allClear ? '应收与应付均已结清 · 已移出提醒队列' : '距到期还有 2 天 · 未付 ¥' + payOutText + ' · 未收 ¥' + recvOutText },
       payOutC === 0
-        ? { cls: 'done', date: '2026-12-02', title: '应付到期 · 已结清', note: '原到期 12-02 · 剩余应付已在本单登记付清（演示）' }
-        : { cls: 'overdue', date: '2026-12-02', title: '应付到期 · 已逾期', note: '满 30 天 · 逾期 13 天 · 未付 ¥' + payOutText },
-      { cls: 'today', date: '2026-12-15', title: '今天', note: allClear ? '应收与应付均已结清 · 已移出提醒队列' : (payOutC > 0 ? '应付提醒处理中' + (recvOutC > 0 ? ' · 应收将在 2 天后到期' : ' · 应收已结清') : '应付已结清' + (recvOutC > 0 ? ' · 应收将在 2 天后到期' : '')) },
+        ? { cls: 'done', date: '2026-12-17', title: '应付到期 · 已结清', note: '原到期 12-17 · 员工应付已付清（演示）' }
+        : { cls: 'soon', date: '2026-12-17', title: '应付到期', note: '已标记垫付 · 90 天 · 未付 ¥' + payOutText },
       recvOutC === 0
-        ? { cls: 'done', date: '2026-12-17', title: '应收到期 · 已结清', note: '原到期 12-17 · 剩余应收已在本单登记到账（演示）' }
-        : { cls: 'soon', date: '2026-12-17', title: '应收到期', note: '满 45 天 · 未收 ¥' + recvOutText + ' 待结清' }
+        ? { cls: 'done', date: '2026-12-17', title: '应收到期 · 已结清', note: '原到期 12-17 · 应收已结清（演示）' }
+        : { cls: 'soon', date: '2026-12-17', title: '应收到期', note: '中信静安 90 天 · 未收 ¥' + recvOutText }
     ];
 
     const payActionLabel = payOutC > 0 ? '登记员工付款' : '员工应付已结清';
-    const bankActionLabel = recvOutC > 0 ? '登记银行结算' : '银行应收已结清';
+    const bankActionLabel = recvOutC > 0 ? '单笔登记回款' : '银行应收已结清';
     const payActionCls = payOutC > 0 ? 'btn primary' : 'btn';
-    const bankActionCls = (payOutC === 0 && recvOutC > 0) ? 'btn primary' : 'btn';
+    const bankActionCls = 'btn';
 
-    const openBank = () => { if (recvOutC <= 0) return; this.setState({ bankDrawer: true, bankInput: fmt(recvOutC / 100) }); };
+    const openBank = () => { if (recvOutC <= 0) return; this.setState({ bankDrawer: true, bankPicked: [] }); };
     const openPay = () => { if (payOutC <= 0) return; this.setState({ payDrawer: true, payInput: fmt(payOutC / 100) }); };
 
     const submitBank = () => {
       if (!bankValid) return;
-      const alloc = allocate(st.recvItems, bankParsed);
-      if (alloc.left !== 0) return;
-      const nextItems = st.recvItems.map((it, i) => ({ ...it, paidC: it.paidC + alloc.takes[i] }));
-      const parts = [];
-      alloc.takes.forEach((t, i) => { if (t > 0) parts.push(st.recvItems[i].name + ' ¥' + fmt(t / 100)); });
-      const amt = fmt(bankParsed / 100);
-      const newRecord = { date: '2026-12-15', dateSub: '已到账', typeLabel: '银行到账', typeCls: 'badge b-green', kind: 'bank', party: '中信银行上海静安支行', channel: '企业网银 · 流水 202612150026', amountText: '+¥' + amt, allocation: parts.join(' · '), ref: '银行回单.pdf · 本次登记（演示）', operator: '周岚' };
-      this.setState({ recvItems: nextItems, records: [newRecord, ...st.records], bankDrawer: false, bankInput: null });
-      this.flash('已登记银行到账 ¥' + amt + '，分摊至 ' + parts.length + ' 个应收结算项（演示）');
+      const amountC = bankSelectedC;
+      const nextItems = st.recvItems.map((it, i) => pickedValid.indexOf(i) >= 0 ? Object.assign({}, it, { paidC: it.totalC }) : it);
+      const parts = pickedValid.map(i => st.recvItems[i].name + ' ¥' + fmt(st.recvItems[i].totalC / 100));
+      const newRecord = { date: '2026-12-15', dateSub: '已到账', typeLabel: '银行到账', typeCls: 'badge b-green', kind: 'bank', party: '中信银行上海静安支行', channel: '单笔补录 · 订单详情', amountText: '+¥' + fmt(amountC / 100), allocation: parts.join(' · '), ref: '未上传凭证（选填）· 本次登记（演示）', operator: '周岚' };
+      this.setState({ recvItems: nextItems, records: [newRecord].concat(st.records), bankDrawer: false, bankPicked: [] });
+      this.flash('已按 ' + pickedValid.length + ' 个应收结算项登记到账 ¥' + fmt(amountC / 100) + '（整项结清，演示）');
     };
     const submitPay = () => {
       if (!payValid) return;
-      const alloc = allocate(st.payItems, payParsed);
-      if (alloc.left !== 0) return;
-      const nextItems = st.payItems.map((it, i) => ({ ...it, paidC: it.paidC + alloc.takes[i] }));
-      const parts = [];
-      alloc.takes.forEach((t, i) => { if (t > 0) parts.push(st.payItems[i].name + ' ¥' + fmt(t / 100)); });
+      const nextPaid = st.payPaidC + payParsed;
+      if (nextPaid > payTotalC) return;
       const amt = fmt(payParsed / 100);
-      const newRecord = { date: '2026-12-15', dateSub: '已入账', typeLabel: '员工付款', typeCls: 'badge b-orange', kind: 'emp', party: '林晓 · 银行转账', channel: '公司基本户 · 尾号 0281', amountText: '−¥' + amt, allocation: parts.join(' · '), ref: '付款回单.pdf · 本次登记（演示）', operator: '周岚' };
-      this.setState({ payItems: nextItems, records: [newRecord, ...st.records], payDrawer: false, payInput: null });
-      this.flash('已登记员工付款 ¥' + amt + '，分摊至 ' + parts.length + ' 个应付结算项（演示）');
+      const newRecord = { date: '2026-12-15', dateSub: '已入账', typeLabel: '员工付款', typeCls: 'badge b-orange', kind: 'emp', party: '林晓 · 员工付款', channel: '订单详情 · 单笔登记', amountText: '−¥' + amt, allocation: '冲减员工应付总额（不按政策项归集）', ref: '付款附件（选填）· 本次登记（演示）', operator: '周岚' };
+      this.setState({ payPaidC: nextPaid, records: [newRecord].concat(st.records), payDrawer: false, payInput: null });
+      this.flash('已登记员工付款 ¥' + amt + '，只冲减应付总额（演示）');
     };
+
+    const payAlertTitle = alertTitle('员工应付', PAY_DUE, payOutC);
+    const recvAlertTitle = alertTitle('银行应收', RECV_DUE, recvOutC);
 
     return {
       statusLabel: status.label, statusCls: status.cls,
-      alertPay: payOutC > 0, alertRecv: payOutC === 0 && recvOutC > 0, alertClear: allClear,
-      alertPayBody: '到期日 2026-12-02，当前未付余额 ¥' + payOutText + '。',
+      alertPay: payOutC > 0, alertRecv: recvOutC > 0, alertClear: allClear,
+      payAlertTitle: payAlertTitle, recvAlertTitle: recvAlertTitle,
+      alertPayBody: '到期日 2026-12-17，当前未付余额 ¥' + payOutText + '。',
       alertRecvBody: '到期日 2026-12-17，当前未收余额 ¥' + recvOutText + '。',
       recvOutText: recvOutText, recvPaidText: fmt(recvPaidC / 100), recvPct: recvPct,
       payOutText: payOutText, payPaidText: fmt(payPaidC / 100), payPct: payPct,
-      bankDueCls: recvOutC === 0 ? 'badge b-green' : 'badge b-amber', bankDueLabel: recvOutC === 0 ? '应收已结清' : '12-17 到期 · 剩 2 天',
-      payDueCls: payOutC === 0 ? 'badge b-green' : 'badge b-red', payDueLabel: payOutC === 0 ? '应付已结清' : '12-02 到期 · 逾期 13 天',
+      recvTotalText: fmt(recvTotalC / 100), payTotalText: fmt(payTotalC / 100),
+      bankDueCls: recvOutC === 0 ? 'badge b-green' : 'badge b-amber',
+      bankDueLabel: recvOutC === 0 ? '应收已结清' : dueLabel(RECV_DUE, recvOutC),
+      payDueCls: payOutC === 0 ? 'badge b-green' : 'badge b-red',
+      payDueLabel: payOutC === 0 ? '应付已结清' : dueLabel(PAY_DUE, payOutC),
       recvRows: recvRows, payRows: payRows, records: st.records, recordCount: st.records.length,
-      bankRecCount: bankRecCount, payRecCount: payRecCount, lastBankText: lastBankText, payNotePrefix: payNotePrefix,
+      bankRecCount: bankRecCount, lastBankText: lastBankText, payNotePrefix: payNotePrefix,
+      paySubtitle: '林晓 · 销售政策（对公 2.5‰ + 阶段 + 特别）+ 垫付补贴 0.3‰（财务已标记垫付）',
+      recvItemCount: st.recvItems.length,
       timeline: timeline,
       payActionLabel: payActionLabel, bankActionLabel: bankActionLabel, payActionCls: payActionCls, bankActionCls: bankActionCls,
       payActionDisabled: payOutC === 0, bankActionDisabled: recvOutC === 0,
-      bankCardBtnLabel: recvOutC > 0 ? '登记到账' : '应收已结清', payCardBtnLabel: payOutC > 0 ? '登记付款' : '应付已结清',
+      bankCardBtnLabel: recvOutC > 0 ? '单笔补录回款' : '应收已结清', payCardBtnLabel: payOutC > 0 ? '登记付款' : '应付已结清',
       bankBtnDisabled: recvOutC === 0, payBtnDisabled: payOutC === 0,
       bankDrawer: st.bankDrawer, payDrawer: st.payDrawer,
-      bankInputVal: bankInputVal, payInputVal: payInputVal,
+      payInputVal: payInputVal,
       bankErr: bankErr, payErr: payErr, bankError: bankError, payError: payError,
-      bankOkHint: bankOkHint, payOkHint: payOkHint,
-      bankAllocRows: bankAllocRows, payAllocRows: payAllocRows,
-      bankAllocTotalText: bankAlloc ? fmt(bankParsed / 100) : '—', payAllocTotalText: payAlloc ? fmt(payParsed / 100) : '—',
+      payOkHint: payValid,
+      bankPickRows: bankPickRows, bankSelectedTotalText: bankValid ? fmt(bankSelectedC / 100) : '0.00',
       bankResultHint: bankResultHint, payResultHint: payResultHint,
-      bankSubmitLabel: bankValid ? '¥' + fmt(bankParsed / 100) : '—', paySubmitLabel: payValid ? '¥' + fmt(payParsed / 100) : '—',
+      bankSubmitLabel: bankValid ? '¥' + fmt(bankSelectedC / 100) : '—', paySubmitLabel: payValid ? '¥' + fmt(payParsed / 100) : '—',
       bankSubmitDisabled: !bankValid, paySubmitDisabled: !payValid,
       toast: st.toast,
       onExport: () => this.flash('已导出本单应收应付明细（演示）'),
       openBank: openBank, openPay: openPay,
-      closeBank: () => this.setState({ bankDrawer: false, bankInput: null }),
+      closeBank: () => this.setState({ bankDrawer: false, bankPicked: [] }),
       closePay: () => this.setState({ payDrawer: false, payInput: null }),
-      onBankInput: e => this.setState({ bankInput: e.target.value }),
       onPayInput: e => this.setState({ payInput: e.target.value }),
       submitBank: submitBank, submitPay: submitPay
     };

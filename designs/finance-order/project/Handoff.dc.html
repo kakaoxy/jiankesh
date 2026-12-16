@@ -295,19 +295,19 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       <div class="hand-brand"><img src="ds/jiankesh-design-system/assets/Logos/logo-quanjianzhengke.png" alt="间客权证"><span>间客权证 · 财务作业台</span></div>
       <div class="eyebrow">设计交接 · 财务订单模块</div>
       <h1>口径、状态与关键交互</h1>
-      <p class="lede">这套画布覆盖财务订单的生成与计算依据、订单内登记的到账与付款、按机构/员工汇总的结算视图，以及可手动配置天数的到期提醒。所有页面共用一套暖纸白工作区、黑色毛玻璃外壳与克制的红色信号。</p>
+      <p class="lede">这套画布覆盖财务订单的生成与计算依据、银行回款批量导入与单笔补录、员工付款、按签单机构/销售员工汇总的结算视图，以及以确认放款日起算的到期提醒。口径以 2026-12-15 确认的 <b>docs/Base</b> 为准。</p>
     </div>
-    <div class="hand-stamp"><b>财务订单 · V1.1 设计稿</b><span>2026-12-15 · 间客权证设计系统</span></div>
+    <div class="hand-stamp"><b>财务订单 · V1.2 设计稿</b><span>2026-12-15 · 间客权证设计系统</span></div>
   </header>
 
   <section class="card flow-card" aria-labelledby="flow-title">
     <div class="flow-title"><h2 id="flow-title">一张财务订单的路径</h2><span>应收与应付的先后顺序不互相限制；结清后自动移出提醒</span></div>
     <div class="flow">
-      <div class="flow-step"><div class="flow-num">01</div><div class="flow-name">签单确认</div><div class="flow-desc">生成订单编号、政策快照与财务订单；此时为签单预估。</div></div>
-      <div class="flow-step"><div class="flow-num">02</div><div class="flow-name">放款登记</div><div class="flow-desc">按实际放款金额确定应收，按放款商贷额重算应付。</div></div>
-      <div class="flow-step"><div class="flow-num">03</div><div class="flow-name">到期提醒</div><div class="flow-desc">签单满配置天数且仍有未结金额，进入财务工作台提醒。</div></div>
-      <div class="flow-step"><div class="flow-num">04</div><div class="flow-name">银行到账</div><div class="flow-desc">在财务订单详情登记实收，按未结应收结算项分摊，可分批到账。</div></div>
-      <div class="flow-step"><div class="flow-num">05</div><div class="flow-name">员工付款</div><div class="flow-desc">在财务订单详情登记实付，按应付项分摊，可分批付款。</div></div>
+      <div class="flow-step"><div class="flow-num">01</div><div class="flow-name">签单确认</div><div class="flow-desc">生成订单编号、政策快照与一对一财务订单；签单应收/应付为预估。</div></div>
+      <div class="flow-step"><div class="flow-num">02</div><div class="flow-name">放款登记</div><div class="flow-desc">确认放款日为提醒起算 D0；按放款商贷额与政策快照重算应收与应付。</div></div>
+      <div class="flow-step"><div class="flow-num">03</div><div class="flow-name">批量回款</div><div class="flow-desc">银行对账单 Excel 批量导入为主：按签单机构 + 主贷人姓名匹配，逐项确认结算项后整项结清。</div></div>
+      <div class="flow-step"><div class="flow-num">04</div><div class="flow-name">员工付款</div><div class="flow-desc">在财务订单详情按金额登记；只记应付/已付总额，不按政策项分摊。</div></div>
+      <div class="flow-step"><div class="flow-num">05</div><div class="flow-name">到期提醒</div><div class="flow-desc">确认放款日 + 配置天数（自然日）：员工按是否垫付取两档，银行回款按签单机构配置。</div></div>
       <div class="flow-step"><div class="flow-num">06</div><div class="flow-name">结清关闭</div><div class="flow-desc">订单结清后自动移出提醒；银行/员工汇总同步减少。</div></div>
     </div>
   </section>
@@ -315,54 +315,54 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div class="hand-grid">
     <section class="card hand-card" aria-labelledby="basis-title">
       <h2 id="basis-title">计算与记录口径</h2>
-      <div class="card-sub">同一指标只有一个来源：以订单上的政策快照与放款登记金额为准。</div>
+      <div class="card-sub">同一指标只有一个来源：以订单上的政策快照、财务订单上的标记与放款登记金额为准。</div>
       <dl style="margin:0">
-        <div class="rule-row"><dt>财务订单生成</dt><dd>签单确认时与订单编号、政策快照在同一事务内生成。未放款前展示<b>签单预估</b>，不计入“已确定应收 / 应付”合计。</dd></div>
-        <div class="rule-row"><dt>对银行应收</dt><dd>放款后按<b>实际放款金额 + 银行政策快照</b>确定。一条应收主记录下挂多个结算项与多条实收记录，未结金额 = 应收 − 已收。</dd></div>
-        <div class="rule-row"><dt>对员工应付</dt><dd>签单确认时按销售政策生成预估；放款后以<b>放款商贷额</b>重算为结算值，金额不可手工修改。差额与政策版本保留在详情中。</dd></div>
-        <div class="rule-row"><dt>结算登记</dt><dd>银行到账和员工付款都在<b>对应财务订单详情</b>内登记，按结算项分摊；支持分批，<b>不限制到账与付款的先后顺序</b>；每次登记保留金额、日期、渠道、凭证和操作人。</dd></div>
-        <div class="rule-row"><dt>汇总视图</dt><dd>「银行结算」按<b>签单机构</b>汇总应收、已收、待收与到账记录；「员工结算」按<b>销售员工</b>汇总应付、已付、未付与付款记录。两者均由财务订单自动归集，不提供独立的收付款登记入口。</dd></div>
-        <div class="rule-row"><dt>不并入本模块</dt><dd>销售提成由「绩效佣金」按自然月单独结算；其他成本单独归集；个人备忘、给商户政策属于员工个人记录，均不进入公司账。</dd></div>
+        <div class="rule-row"><dt>财务订单生成</dt><dd>签单确认时与订单编号、政策快照在同一事务内生成，与按揭订单一对一。未放款前展示<b>签单预估</b>，不计入“已确定应收 / 应付”合计；放款登记后按放款商贷额重算。</dd></div>
+        <div class="rule-row"><dt>对银行应收（公司端）</dt><dd>放款后按<b>放款商贷额 + 签单确认时适用的银行政策快照</b>确定：<b>对公返点 + 对私返点 + 对公补贴 + 阶段政策 + 特别政策全部计入</b>。公司端的对公/对私/对公补贴与销售政策所选对公/对私不是同一概念，销售政策二选一不影响银行结算。</dd></div>
+        <div class="rule-row"><dt>对员工应付</dt><dd>销售政策 = 对公/对私二选一 + 阶段 + 特别（<b>不含对公补贴</b>）。签单确认时按销售政策生成预估，放款后以<b>放款商贷额</b>重算；财务在<b>财务订单</b>上按月（按签单日期归月）标记是否垫付，标记为垫付的订单按<b>放款商贷额×0.3‰</b>（配置项）加计垫付补贴，随销售政策一起发放、<b>不计入绩效内佣</b>。</dd></div>
+        <div class="rule-row"><dt>银行回款</dt><dd>以<b>银行对账 Excel 批量导入为主</b>：按<b>签单机构 + 主贷人姓名</b>匹配内部订单，<b>贷款金额保留为辅助校验</b>；同一组合命中多单/无法唯一匹配<b>报异常</b>转人工；财务在确认界面勾选本次结清的应收结算项，<b>单项整项结清、不做单项部分结清</b>，不同结算项可分批次/分时到账；订单详情支持单笔补录。不要求到账账户，凭证（批次/单笔）非必填。</dd></div>
+        <div class="rule-row"><dt>员工付款与权限</dt><dd>财务订单详情内按金额登记员工付款，<b>只记应付总额/已付总额</b>，不把实付拆分/归集到对公、对私、阶段、特别、垫付等政策项；可分笔，通常一次结清，附件非必填。财务只能新增录入，已录入收付款的<b>修改/删除仅管理员</b>，录入、删除等操作留审计日志。</dd></div>
+        <div class="rule-row"><dt>销售人贡献比例</dt><dd>报单人之外可再添加一名销售人及其贡献比例（最多两名销售人），<b>报单人自动取得剩余比例</b>、合计 100%；由财务在按揭订单维护；<b>只影响销售人绩效提成</b>的计算基数，不影响财务订单应收应付、销售政策返佣、银行结算及其他角色佣金；锁定后不可修改。</dd></div>
+        <div class="rule-row"><dt>汇总视图</dt><dd>「银行结算」按<b>签单机构</b>汇总应收、已收、待收与到账记录；「员工结算」按<b>销售员工</b>汇总应付、已付、未付与付款记录。两者均由财务订单自动归集；回款导入与单笔补录是登记入口。</dd></div>
+        <div class="rule-row"><dt>不并入本模块</dt><dd>成本金额<b>不计入财务订单</b>（属于另一笔交易/金融类应收应扣；本期只做订单“是否有成本”筛选与导出）；销售提成由「绩效佣金」单独结算；事实上的绩效佣金细节尚未确定；个人备忘、给商户政策属于员工个人记录。</dd></div>
       </dl>
     </section>
 
     <section class="card hand-card" aria-labelledby="remind-title">
       <h2 id="remind-title">提醒规则</h2>
-      <div class="card-sub">天数可手动配置；本稿默认对员工应付 30 天、对银行应收 45 天。</div>
+      <div class="card-sub">起算日统一为<b>确认放款日（D0）</b>，按自然日；到期后未结清即进入右上角提醒小铃铛与到期提醒页。</div>
       <div class="formula-box">
         <span class="label">到期日</span>
-        <span class="formula">签单确认日（D0）+ 配置天数</span>
+        <span class="formula">确认放款日（D0）+ 配置天数</span>
       </div>
       <div class="formula-box">
         <span class="label">进入提醒队列</span>
-        <span class="formula red">今天 ≥ 到期日 且 仍未结清</span>
+        <span class="formula red">仍有未结金额 且 今天 ≥ 到期日（列表预提示 7 天内到期）</span>
       </div>
       <table class="rule-example-table" aria-label="默认提醒示例">
-        <thead><tr><th scope="col" style="width:26%">提醒类型</th><th scope="col" style="width:24%">默认天数</th><th scope="col" style="width:26%">签单日示例</th><th scope="col" style="width:24%">到期日</th></tr></thead>
+        <thead><tr><th scope="col" style="width:31%">提醒类型</th><th scope="col" style="width:21%">默认天数</th><th scope="col" style="width:24%">放款日示例</th><th scope="col" style="width:24%">到期日</th></tr></thead>
         <tbody>
-          <tr><td>对员工应付</td><td class="num">30 天</td><td class="num">2026-11-02</td><td class="num">2026-12-02</td></tr>
-          <tr><td>对银行应收</td><td class="num">45 天</td><td class="num">2026-11-02</td><td class="num">2026-12-17</td></tr>
+          <tr><td>对员工应付 · 非垫付</td><td class="num">60 天（全局默认）</td><td class="num">2026-09-18</td><td class="num">2026-11-17</td></tr>
+          <tr><td>对员工应付 · 垫付</td><td class="num">90 天（全局默认）</td><td class="num">2026-09-18</td><td class="num">2026-12-17</td></tr>
+          <tr><td>对银行应收 · 签单机构</td><td class="num">90 天（机构默认）</td><td class="num">2026-09-18</td><td class="num">2026-12-17</td></tr>
         </tbody>
       </table>
-      <p class="hand-mini-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>可填 1–180 的整数天数。保存后未结订单按新天数重算到期日；提醒在仍有未结金额期间每天保留，结清后自动移出。</span></p>
+      <p class="hand-mini-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>员工付款两档为全局配置；银行回款天数挂在签单机构上（机构可单独覆盖，默认 90 天）；可填 1–180 的整数天数。保存后未结订单按新天数重算到期日，已结清不变；未放款订单不起算、不提醒。</span></p>
     </section>
   </div>
 
   <section class="card assumptions" aria-labelledby="assume-title">
     <div class="assumptions-head">
       <div>
-        <h2 id="assume-title">设计假设 · 待业务确认</h2>
-        <p>以下为本稿为完成交互先行采用的口径。它们不属于已确认的业务规则，开发前请逐条确认；确认后再进入需求文档。</p>
+        <h2 id="assume-title">仍待确认 · 未画入设计</h2>
+        <p>以下事项已记录在 docs/Base 的待确认区，不在本稿中猜测实现；其余原有假设已由 2026-12-15 口径确认并替换。</p>
       </div>
-      <span class="badge b-amber">6 项待确认</span>
+      <span class="badge b-amber">3 项待确认</span>
     </div>
     <div class="assume-grid">
-      <div class="assume"><span class="assume-num">01</span><div><b>提醒起算日</b><p>按用户原话“订单满 xx 天”暂取<em>签单确认日（D0）</em>，放款、到账与付款不重置计时。如果实际应按放款日或结算日起算，只需替换起算字段与示例日期。</p></div></div>
-      <div class="assume"><span class="assume-num">02</span><div><b>修改天数后的生效范围</b><p>暂按<em>保存后重算全部未结订单</em>、已结清订单不变设计，并在设置卡片持续提示。是否只影响新订单或仅向前生效需确认。</p></div></div>
-      <div class="assume"><span class="assume-num">03</span><div><b>未放款订单的应收与提醒</b><p>待放款订单展示签单预估、不进入“已确定应收”合计；达到应收提醒天数时仍进入提醒队列，并标注“待放款”。</p></div></div>
-      <div class="assume"><span class="assume-num">04</span><div><b>银行应收结算项</b><p>详情示例把应收拆为商贷基础返点、公积金基础返点、阶段奖励、对公补贴等结算项；这是为展示“一条应收 + 多结算项”结构的<em>假设示例</em>，实际项目名、费率与取数公式需业务和后端确认。</p></div></div>
-      <div class="assume"><span class="assume-num">05</span><div><b>财务订单状态命名</b><p>使用<em>待放款 / 待结算 / 部分结算 / 已结清</em>四种结算状态；“已逾期、剩 N 天”属于到期提醒的派生态，不写入结算状态，避免两套口径并存。</p></div></div>
-      <div class="assume"><span class="assume-num">06</span><div><b>提醒只进入 PC 财务工作台</b><p>本稿按内部到期待办设计，不自动向银行或员工发送消息。若后续需要外发通知，需另行确认渠道、模板与权限。</p></div></div>
+      <div class="assume"><span class="assume-num">01</span><div><b>垫付标记的时限与已结算后修改</b><p>财务在财务订单上按签单日期归月标记/取消垫付的时限、已结算后是否允许修改，以及按人/按月批量核对时例外订单的剔除交互待细化。</p></div></div>
+      <div class="assume"><span class="assume-num">02</span><div><b>提醒的接收角色与小铃铛范围</b><p>到期提醒展示在右上角小铃铛（站内）与到期提醒页；哪些角色能看到、小铃铛展示未读/全部的范围尚未明确。</p></div></div>
+      <div class="assume"><span class="assume-num">03</span><div><b>绩效佣金细节（暂未确定）</b><p>销售提成按哪个日期所在自然月累计、跟单人/主管具体佣金规则、接待人单笔定额与配置位置、月度锁定或已回款后撤单/调金额是否追溯重算，均待后续绩效模块确认；本模块只明确销售人贡献比例影响销售人绩效提成基数。</p></div></div>
     </div>
   </section>
 
@@ -371,6 +371,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="jump" href="Main.dc.html">财务订单总览 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     <a class="jump" href="OrderDetail.dc.html">财务订单详情 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     <a class="jump" href="BankSettlements.dc.html">银行结算 · 机构汇总 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    <a class="jump" href="ReceiptImport.dc.html">回款导入 · 批量匹配确认 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     <a class="jump" href="EmployeeSettlements.dc.html">员工结算 · 员工汇总 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     <a class="jump" href="Reminders.dc.html">到期提醒 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     <a class="jump" href="FieldAudit.dc.html">字段核对 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
@@ -383,7 +384,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1580}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
 class Component extends DCLogic {}
 </script>
 </body>

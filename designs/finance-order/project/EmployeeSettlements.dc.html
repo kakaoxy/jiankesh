@@ -308,7 +308,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item" href="BankSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item active" href="EmployeeSettlements.dc.html" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
     <a class="nav-item" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
-    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
+    <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
   <div class="nav-group">
@@ -337,7 +337,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div>
     <div class="eyebrow">财务与绩效 · 对员工端汇总</div>
     <div class="summary-heading"><h1>员工结算</h1><span class="summary-chip">按员工汇总</span></div>
-    <p class="lede">把每张财务订单的销售返佣应付、已付与未付，按销售员工自动归集。付款登记只在对应财务订单详情内完成；本页用于看清还欠谁多少、来自哪几张订单。</p>
+    <p class="lede">把每张财务订单的员工应付（销售政策 + 已标记垫付补贴）、已付与未付，按销售员工自动归集。付款只记订单应付/已付总额，不按政策项分配；登记在对应财务订单详情内完成。</p>
   </div>
   <div class="head-actions">
     <button type="button" class="btn" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出员工汇总</button>
@@ -356,7 +356,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">已付</span><span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg></span></div>
     <div class="kpi-num">¥15,700.00</div>
-    <div class="kpi-sub"><b>3 笔</b>付款记录 · 均已留存付款回单</div>
+    <div class="kpi-sub"><b>3 笔</b>付款记录 · 只冲减应付总额 · 附件选填</div>
   </article>
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">未付余额</span><span class="kpi-icon amber"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
@@ -365,9 +365,9 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </article>
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">逾期未付</span><span class="kpi-icon red"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg></span></div>
-    <div class="kpi-num red">¥21,650.00</div>
+    <div class="kpi-num red">¥16,600.00</div>
     <div class="kpi-foot">
-      <div class="kpi-sub"><b>3 位员工</b> · 4 笔订单 · 最早到期 11-15</div>
+      <div class="kpi-sub"><b>2 位员工</b> · 3 笔订单 · 最早到期 10-24</div>
       <a class="link" href="Reminders.dc.html">查看到期提醒 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     </div>
   </article>
@@ -466,7 +466,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
           </table>
         </div>
         <sc-if value="{{ sel.hasWait }}" hint-placeholder-val="{{ false }}">
-          <p class="sum-extra-note">另有 {{ sel.waitCount }} 张待放款订单不计入合计，签单预估应付 ¥{{ sel.waitEstText }}；放款登记后重算并进入应付汇总。</p>
+          <p class="sum-extra-note">另有 {{ sel.waitCount }} 张待放款订单不计入合计、不起算提醒，签单预估应付 ¥{{ sel.waitEstText }}；放款登记后按放款商贷额重算并进入应付汇总。</p>
         </sc-if>
       </div>
       <aside class="sum-aside">
@@ -492,13 +492,13 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
             <span>请在对应财务订单详情中点击「登记员工付款」；登记后会自动归集到这里。</span>
           </div>
         </sc-if>
-        <p class="aside-note">本页只读汇总。付款在财务订单详情中登记，自动归集到这里。</p>
+        <p class="aside-note">本页只读汇总。付款在财务订单详情中登记，只冲减订单应付总额；自动归集到这里。</p>
       </aside>
     </div>
   </section>
 </sc-if>
 
-<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>汇总口径：应付 = 各财务订单按销售政策快照与放款商贷额重算的应付合计；已付 = 各订单内登记的付款累计；未付余额 = 应付 − 已付。付款登记只在对应财务订单详情中完成，回写该订单的应付项后自动归集到本页与相应员工。</span></p>
+<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>汇总口径：应付 = 各财务订单签单预估按放款商贷额重算的销售政策合计（对公/对私二选一 + 阶段 + 特别，不含对公补贴）+ 财务标记垫付后的垫付补贴（放款商贷额×0.3‰，可配置）；已付 = 各订单内登记的员工付款累计；未付余额 = 应付 − 已付。员工付款只记总额、不按政策项分配；到期提醒按放款日后垫付/非垫付全局天数起算。</span></p>
 
 <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
   <div class="toast" role="status"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>{{ toast }}</span></div>
@@ -508,7 +508,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
-const ORDERS = [{"id":"013","no":"JK202612013","financeNo":"FD-JK202612013","client":"张伟","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-11-02","signShort":"11-02","disburse":"2026-11-12","disbursed":true,"status":"partial","recvTotal":9800,"recvPaid":6000,"payTotal":9050,"payPaid":4000,"recvDue":"2026-12-17","recvDueShort":"12-17","recvState":"soon","recvNote":"剩 2 天","payDue":"2026-12-02","payDueShort":"12-02","payState":"over","payNote":"逾期 13 天"},{"id":"017","no":"JK202612017","financeNo":"FD-JK202612017","client":"李娜","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"周宁","sign":"2026-11-10","signShort":"11-10","disburse":"2026-11-20","disbursed":true,"status":"todo","recvTotal":12600,"recvPaid":0,"payTotal":6800,"payPaid":0,"recvDue":"2026-12-25","recvDueShort":"12-25","recvState":"later","recvNote":"剩 10 天","payDue":"2026-12-10","payDueShort":"12-10","payState":"over","payNote":"逾期 5 天"},{"id":"021","no":"JK202612021","financeNo":"FD-JK202612021","client":"王芳","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"陈嘉","sign":"2026-11-13","signShort":"11-13","disburse":"2026-11-24","disbursed":true,"status":"partial","recvTotal":8400,"recvPaid":4200,"payTotal":4200,"payPaid":0,"recvDue":"2026-12-28","recvDueShort":"12-28","recvState":"later","recvNote":"剩 13 天","payDue":"2026-12-13","payDueShort":"12-13","payState":"over","payNote":"逾期 2 天"},{"id":"004","no":"JK202612004","financeNo":"FD-JK202612004","client":"陈浩","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"周宁","sign":"2026-10-16","signShort":"10-16","disburse":"2026-10-28","disbursed":true,"status":"partial","recvTotal":7200,"recvPaid":2600,"payTotal":5600,"payPaid":0,"recvDue":"2026-11-30","recvDueShort":"11-30","recvState":"over","recvNote":"逾期 15 天","payDue":"2026-11-15","payDueShort":"11-15","payState":"over","payNote":"逾期 30 天"},{"id":"024","no":"JK202612024","financeNo":"FD-JK202612024","client":"孙悦","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"沈妍","sign":"2026-11-19","signShort":"11-19","disburse":"2026-12-01","disbursed":true,"status":"partial","recvTotal":6800,"recvPaid":0,"payTotal":7650,"payPaid":7650,"recvDue":"2027-01-03","recvDueShort":"01-03","recvState":"later","recvNote":"剩 19 天","payDue":"2026-12-19","payDueShort":"12-19","payState":"settled","payNote":""},{"id":"028","no":"JK202612028","financeNo":"FD-JK202612028","client":"赵磊","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-11-20","signShort":"11-20","disburse":"2026-12-02","disbursed":true,"status":"partial","recvTotal":11200,"recvPaid":11200,"payTotal":6400,"payPaid":0,"recvDue":"2027-01-04","recvDueShort":"01-04","recvState":"settled","recvNote":"","payDue":"2026-12-20","payDueShort":"12-20","payState":"soon","payNote":"剩 5 天"},{"id":"034","no":"JK202612034","financeNo":"FD-JK202612034","client":"周敏","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"沈妍","sign":"2026-12-14","signShort":"12-14","disburse":null,"disbursed":false,"status":"wait_disburse","recvTotal":5200,"recvPaid":null,"payTotal":3400,"payPaid":null,"recvDue":"2027-01-28","recvDueShort":"01-28","recvState":"later","recvNote":"剩 44 天","payDue":"2027-01-13","payDueShort":"01-13","payState":"later","payNote":"剩 29 天"},{"id":"026","no":"JK202611026","financeNo":"FD-JK202611026","client":"吴迪","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"陈嘉","sign":"2026-10-28","signShort":"10-28","disburse":"2026-11-06","disbursed":true,"status":"done","recvTotal":6300,"recvPaid":6300,"payTotal":4050,"payPaid":4050,"recvDue":"2026-12-12","recvDueShort":"12-12","recvState":"settled","recvNote":"","payDue":"2026-11-27","payDueShort":"11-27","payState":"settled","payNote":""}];
+const ORDERS = [{"id":"013","no":"JK202612013","financeNo":"FD-JK202612013","client":"张伟","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-08-20","signShort":"08-20","disburse":"2026-09-18","disbursed":true,"advance":true,"status":"partial","recvTotal":9800,"recvPaid":6000,"payTotal":9050,"payPaid":4000,"recvDue":"2026-12-17","recvDueShort":"12-17","recvState":"soon","recvNote":"剩 2 天","payDue":"2026-12-17","payDueShort":"12-17","payState":"soon","payNote":"剩 2 天","hasCost":false,"costAmount":0},{"id":"017","no":"JK202612017","financeNo":"FD-JK202612017","client":"李娜","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"周宁","sign":"2026-09-12","signShort":"09-12","disburse":"2026-10-05","disbursed":true,"advance":false,"status":"todo","recvTotal":12600,"recvPaid":0,"payTotal":6800,"payPaid":0,"recvDue":"2027-01-03","recvDueShort":"01-03","recvState":"later","recvNote":"剩 19 天","payDue":"2026-12-04","payDueShort":"12-04","payState":"over","payNote":"逾期 11 天","hasCost":false,"costAmount":0},{"id":"021","no":"JK202612021","financeNo":"FD-JK202612021","client":"王芳","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"陈嘉","sign":"2026-08-22","signShort":"08-22","disburse":"2026-09-20","disbursed":true,"advance":false,"status":"partial","recvTotal":8400,"recvPaid":4200,"payTotal":4200,"payPaid":0,"recvDue":"2026-12-19","recvDueShort":"12-19","recvState":"soon","recvNote":"剩 4 天","payDue":"2026-11-19","payDueShort":"11-19","payState":"over","payNote":"逾期 26 天","hasCost":false,"costAmount":0},{"id":"004","no":"JK202612004","financeNo":"FD-JK202612004","client":"陈浩","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"周宁","sign":"2026-07-25","signShort":"07-25","disburse":"2026-08-25","disbursed":true,"advance":false,"status":"partial","recvTotal":7200,"recvPaid":2600,"payTotal":5600,"payPaid":0,"recvDue":"2026-11-23","recvDueShort":"11-23","recvState":"over","recvNote":"逾期 22 天","payDue":"2026-10-24","payDueShort":"10-24","payState":"over","payNote":"逾期 52 天","hasCost":true,"costAmount":4000},{"id":"024","no":"JK202612024","financeNo":"FD-JK202612024","client":"孙悦","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"沈妍","sign":"2026-09-26","signShort":"09-26","disburse":"2026-10-25","disbursed":true,"advance":false,"status":"partial","recvTotal":6800,"recvPaid":0,"payTotal":7650,"payPaid":7650,"recvDue":"2027-01-23","recvDueShort":"01-23","recvState":"later","recvNote":"剩 39 天","payDue":"2026-12-24","payDueShort":"12-24","payState":"settled","payNote":"","hasCost":false,"costAmount":0},{"id":"028","no":"JK202612028","financeNo":"FD-JK202612028","client":"赵磊","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-09-28","signShort":"09-28","disburse":"2026-10-20","disbursed":true,"advance":true,"status":"partial","recvTotal":11200,"recvPaid":11200,"payTotal":6400,"payPaid":0,"recvDue":"2027-01-18","recvDueShort":"01-18","recvState":"settled","recvNote":"","payDue":"2027-01-18","payDueShort":"01-18","payState":"later","payNote":"剩 34 天","hasCost":false,"costAmount":0},{"id":"034","no":"JK202612034","financeNo":"FD-JK202612034","client":"周敏","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"沈妍","sign":"2026-12-14","signShort":"12-14","disburse":null,"disbursed":false,"advance":false,"status":"wait_disburse","recvTotal":5200,"recvPaid":null,"payTotal":3400,"payPaid":null,"recvDue":null,"recvDueShort":"—","recvState":"pending","recvNote":"待放款后起算","payDue":null,"payDueShort":"—","payState":"pending","payNote":"待放款后起算","hasCost":true,"costAmount":2000},{"id":"026","no":"JK202611026","financeNo":"FD-JK202611026","client":"吴迪","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"陈嘉","sign":"2026-08-28","signShort":"08-28","disburse":"2026-09-06","disbursed":true,"advance":false,"status":"done","recvTotal":6300,"recvPaid":6300,"payTotal":4050,"payPaid":4050,"recvDue":"2026-12-05","recvDueShort":"12-05","recvState":"settled","recvNote":"","payDue":"2026-11-05","payDueShort":"11-05","payState":"settled","payNote":"","hasCost":false,"costAmount":0}];
 const PAYMENTS = [
   { date: '2026-12-05', dateShort: '12-05', batch: 'PAY-20261205-01', employee: '林晓', order: 'FD-JK202612013', amount: 4000, method: '银行转账' },
   { date: '2026-12-01', dateShort: '12-01', batch: 'PAY-20261201-02', employee: '沈妍', order: 'FD-JK202612024', amount: 7650, method: '银行转账' },

@@ -276,6 +276,12 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 .why-note{display:flex;align-items:flex-start;gap:8px;padding:0 4px;color:var(--muted-foreground);font-size:12px;line-height:18px}
 .why-note .ic{width:14px;height:14px;margin-top:2px;flex:none}
 .reminder-type-select{height:32px;font-size:13px;min-width:132px}
+.rule-row-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 0 4px}
+.rule-row-toggle b{display:block;font-size:13px;line-height:18px;font-weight:600}
+.rule-row-toggle .note{display:block;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.rule-base .form-label{font-size:12px;color:var(--muted-foreground);font-weight:500}
+.rule-base .select-wrap{width:100%;display:flex;margin-top:5px}
+.rule-base .select{width:100%;height:34px}
 @media (max-width:1100px){.reminder-layout{grid-template-columns:1fr}.rule-card{max-width:none}}
 @media (max-width:720px){.mini-stats{grid-template-columns:1fr}}
 </style>
@@ -299,7 +305,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item" href="BankSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item" href="EmployeeSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
     <a class="nav-item active" href="Reminders.dc.html" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
-    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
+    <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
   <div class="nav-group">
@@ -327,7 +333,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div>
     <div class="eyebrow">财务与绩效 · 到期提醒</div>
     <h1>到期提醒</h1>
-    <p class="lede">订单满设定天数且仍有未结金额，自动进入提醒队列。起算日统一为签单确认日，放款、到账与付款不重置计时；结清后自动移出。</p>
+    <p class="lede">以订单确认放款的放款日为 D0，按自然日计算。员工付款按财务订单是否垫付取全局两档天数，银行回款按签单机构配置；未结金额到期即进入右上角提醒小铃铛与到期提醒页，结清后自动移出。</p>
   </div>
   <div class="head-actions">
     <button type="button" class="btn" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出提醒清单</button>
@@ -339,18 +345,18 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <section class="mini-stats" aria-label="提醒概览">
       <article class="card mini-kpi">
         <span class="mini-label">待处理提醒</span>
-        <span class="mini-num">7<small style="font-size:14px;font-weight:500;color:var(--muted-foreground);margin-left:4px">笔</small></span>
-        <span class="mini-sub">员工应付 5 笔 · 银行应收 2 笔</span>
+        <span class="mini-num">{{ total }}<small style="font-size:14px;font-weight:500;color:var(--muted-foreground);margin-left:4px">笔</small></span>
+        <span class="mini-sub">{{ miniQueueSub }}</span>
       </article>
       <article class="card mini-kpi">
-        <span class="mini-label">已逾期 · 5 笔</span>
-        <span class="mini-num red">¥26,250.00</span>
-        <span class="mini-sub">最早到期 11-15，已逾期 30 天</span>
+        <span class="mini-label">{{ miniOverTitle }}</span>
+        <span class="mini-num red">{{ miniOverAmount }}</span>
+        <span class="mini-sub">{{ miniOverSub }}</span>
       </article>
       <article class="card mini-kpi">
-        <span class="mini-label">7 天内到期 · 2 笔</span>
-        <span class="mini-num">¥10,200.00</span>
-        <span class="mini-sub">应付 12-20 · 应收 12-17</span>
+        <span class="mini-label">{{ miniSoonTitle }}</span>
+        <span class="mini-num">{{ miniSoonAmount }}</span>
+        <span class="mini-sub">{{ miniSoonSub }}</span>
       </article>
     </section>
 
@@ -420,41 +426,71 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       </sc-if>
     </section>
 
-    <div class="why-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>只有达到设定天数的未结订单才会进入提醒队列；未达到天数的订单仍可在财务订单页查看。到账与付款在对应财务订单详情内登记，结清后自动移出；提醒只进入 PC 财务工作台，不自动向银行或员工发送消息。</span></div>
+    <div class="why-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>未放款订单不起算、不进提醒；达到到期日或 7 天内到期的未结项进入队列。银行回款到期去「回款导入」批量处理，也可在订单详情单笔登记；员工付款在订单详情登记。提醒展示在 PC 右上角小铃铛（站内），不自动向银行或员工发送外部消息。</span></div>
   </div>
 
   <aside class="card rule-card" aria-labelledby="rule-title">
     <div class="rule-head">
       <div>
         <h2 class="rule-title" id="rule-title"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg>提醒规则</h2>
-        <p class="rule-sub">修改天数后，未结订单的到期日按签单确认日重算。</p>
+        <p class="rule-sub">修改天数后，未结订单的到期日按确认放款日重算。</p>
       </div>
       <span class="badge b-grey">手动配置</span>
     </div>
 
     <div class="rule-base">
-      <div class="rule-base-row"><span>起算日</span><b>签单确认日（D0）</b></div>
-      <div class="sub">签单当天为第 0 天；放款、到账与付款不重置计时。</div>
+      <div class="rule-base-row"><span>起算日</span><b>确认放款日（D0）</b></div>
+      <div class="sub">订单确认放款的放款日；按自然日计算，到账与付款不重置计时；未放款不进提醒。</div>
     </div>
 
     <div class="rule-block">
       <div class="rule-block-title">
         <span class="rule-name"><span class="rule-ico red"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>对员工应付</span>
-        <div class="stepper" role="group" aria-label="调整对员工应付提醒天数">
-          <button type="button" class="step-btn" aria-label="减少应付提醒天数" onClick="{{ payMinus }}" disabled="{{ payMinusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-          <input class="{{ payInputCls }}" type="number" min="1" max="180" step="1" value="{{ payInput }}" onChange="{{ onPayInput }}" aria-label="对员工应付提醒天数">
-          <button type="button" class="step-btn" aria-label="增加应付提醒天数" onClick="{{ payPlus }}" disabled="{{ payPlusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <span class="badge b-grey">全局默认</span>
+      </div>
+      <div class="rule-row-toggle">
+        <div><b>非垫付订单</b><span class="note">财务订单未标记垫付</span></div>
+        <div class="stepper" role="group" aria-label="调整非垫付订单应付提醒天数">
+          <button type="button" class="step-btn" aria-label="减少非垫付应付提醒天数" onClick="{{ normMinus }}" disabled="{{ normMinusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input class="{{ normInputCls }}" type="number" min="1" max="180" step="1" value="{{ normInput }}" onChange="{{ onNormInput }}" aria-label="非垫付订单应付提醒天数">
+          <button type="button" class="step-btn" aria-label="增加非垫付应付提醒天数" onClick="{{ normPlus }}" disabled="{{ normPlusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <span class="day-unit">天</span>
         </div>
       </div>
-      <div class="rule-copy">签单满 <b>{{ payEffective }}</b> 天，仍有未付余额即提醒。</div>
-      <sc-if value="{{ payInvalid }}" hint-placeholder-val="{{ false }}"><div class="field-error">{{ payError }}</div></sc-if>
-      <div class="rule-example">示例：11-02 签单 → <b>{{ payExample }}</b></div>
+      <sc-if value="{{ normInvalid }}" hint-placeholder-val="{{ false }}"><div class="field-error">{{ normError }}</div></sc-if>
+      <div class="rule-row-toggle">
+        <div><b>垫付订单</b><span class="note">财务订单标记为垫付</span></div>
+        <div class="stepper" role="group" aria-label="调整垫付订单应付提醒天数">
+          <button type="button" class="step-btn" aria-label="减少垫付应付提醒天数" onClick="{{ advMinus }}" disabled="{{ advMinusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <input class="{{ advInputCls }}" type="number" min="1" max="180" step="1" value="{{ advInput }}" onChange="{{ onAdvInput }}" aria-label="垫付订单应付提醒天数">
+          <button type="button" class="step-btn" aria-label="增加垫付应付提醒天数" onClick="{{ advPlus }}" disabled="{{ advPlusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <span class="day-unit">天</span>
+        </div>
+      </div>
+      <sc-if value="{{ advInvalid }}" hint-placeholder-val="{{ false }}"><div class="field-error">{{ advError }}</div></sc-if>
+      <div class="rule-copy">非垫付：放款满 <b>{{ normEffective }}</b> 天·垫付：放款满 <b>{{ advEffective }}</b> 天，仍有未付余额即提醒。</div>
+      <div class="rule-example">示例（2026-09-18 放款）：非垫付 <b>{{ normExample }}</b> 到期 · 垫付 <b>{{ advExample }}</b> 到期</div>
     </div>
 
     <div class="rule-block">
       <div class="rule-block-title">
         <span class="rule-name"><span class="rule-ico blue"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg></span>对银行应收</span>
+        <span class="badge b-grey">按机构配置</span>
+      </div>
+      <div class="rule-base" style="margin-top:0">
+        <label class="form-label" for="bank-org">签单机构（底层管理主体）</label>
+        <span class="select-wrap">
+          <select class="select" id="bank-org" aria-label="选择签单机构" value="{{ bankOrg }}" onChange="{{ onBankOrg }}">
+            <option value="中信银行上海静安支行">中信银行上海静安支行</option>
+            <option value="招商银行上海浦东支行">招商银行上海浦东支行</option>
+            <option value="工商银行上海徐汇支行">工商银行上海徐汇支行</option>
+            <option value="建设银行上海闵行支行">建设银行上海闵行支行</option>
+          </select>
+          <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </div>
+      <div class="rule-row-toggle">
+        <div><b>{{ bankOrg }}</b><span class="note">全局默认 90 天，此机构可单独覆盖</span></div>
         <div class="stepper" role="group" aria-label="调整对银行应收提醒天数">
           <button type="button" class="step-btn" aria-label="减少应收提醒天数" onClick="{{ recvMinus }}" disabled="{{ recvMinusDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
           <input class="{{ recvInputCls }}" type="number" min="1" max="180" step="1" value="{{ recvInput }}" onChange="{{ onRecvInput }}" aria-label="对银行应收提醒天数">
@@ -462,20 +498,20 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
           <span class="day-unit">天</span>
         </div>
       </div>
-      <div class="rule-copy">签单满 <b>{{ recvEffective }}</b> 天，仍有未收余额即提醒。</div>
       <sc-if value="{{ recvInvalid }}" hint-placeholder-val="{{ false }}"><div class="field-error">{{ recvError }}</div></sc-if>
-      <div class="rule-example">示例：11-02 签单 → <b>{{ recvExample }}</b></div>
+      <div class="rule-copy">放款满 <b>{{ recvEffective }}</b> 天，仍有未收余额即提醒。</div>
+      <div class="rule-example">示例：2026-09-18 放款 → <b>{{ recvExample }}</b> 到期</div>
     </div>
 
-    <div class="rule-warning"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>保存后，全部未结订单按新天数重算到期日；已结清订单不变。待放款订单达到应收天数时仍会提醒，并标注“待放款”。</span></div>
+    <div class="rule-warning"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>保存后，全部未结订单按新天数重算到期日；已结清订单不变。未放款订单不进入提醒；员工付款按财务订单是否垫付取对应档位，机构回款按各自机构配置。</span></div>
 
     <div class="rule-actions">
       <button type="button" class="btn primary block" onClick="{{ onSave }}" disabled="{{ saveDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>保存设置</button>
       <div class="rule-meta">
         <span class="{{ dirtyCls }}">{{ saveHint }}</span>
-        <button type="button" class="rule-link" onClick="{{ restoreDefault }}">恢复默认 30 / 45</button>
+        <button type="button" class="rule-link" onClick="{{ restoreDefault }}">恢复默认 90 / 60 · 机构 90</button>
       </div>
-      <div class="rule-meta"><span>最近保存：周岚 · 2026-12-08 14:20</span><span>演示数据</span></div>
+      <div class="rule-meta"><span>最近保存：周岚 · 2026-12-15 09:10</span><span>演示数据</span></div>
     </div>
   </aside>
 </div>
@@ -486,8 +522,21 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
-const REMINDERS = [{"type":"payable","typeLabel":"员工应付","who":"林晓","order":"FD-JK202612013","no":"JK202612013","client":"张伟","org":"中信银行上海静安支行","dueShort":"12-02","bucket":"over","dueNote":"逾期 13 天","amount":5050,"action":"去订单登记","href":"OrderDetail.dc.html"},{"type":"payable","typeLabel":"员工应付","who":"周宁","order":"FD-JK202612017","no":"JK202612017","client":"李娜","org":"招商银行上海浦东支行","dueShort":"12-10","bucket":"over","dueNote":"逾期 5 天","amount":6800,"action":"去订单登记","href":"OrderDetail.dc.html"},{"type":"payable","typeLabel":"员工应付","who":"陈嘉","order":"FD-JK202612021","no":"JK202612021","client":"王芳","org":"工商银行上海徐汇支行","dueShort":"12-13","bucket":"over","dueNote":"逾期 2 天","amount":4200,"action":"去订单登记","href":"OrderDetail.dc.html"},{"type":"payable","typeLabel":"员工应付","who":"周宁","order":"FD-JK202612004","no":"JK202612004","client":"陈浩","org":"工商银行上海徐汇支行","dueShort":"11-15","bucket":"over","dueNote":"逾期 30 天","amount":5600,"action":"去订单登记","href":"OrderDetail.dc.html"},{"type":"receivable","typeLabel":"银行应收","who":"工商银行上海徐汇支行","order":"FD-JK202612004","no":"JK202612004","client":"陈浩","org":"签单销售：周宁","dueShort":"11-30","bucket":"over","dueNote":"逾期 15 天","amount":4600,"action":"去订单登记","href":"OrderDetail.dc.html"},{"type":"receivable","typeLabel":"银行应收","who":"中信银行上海静安支行","order":"FD-JK202612013","no":"JK202612013","client":"张伟","org":"签单销售：林晓","dueShort":"12-17","bucket":"soon","dueNote":"剩 2 天","amount":3800,"action":"去订单登记","href":"OrderDetail.dc.html"},{"type":"payable","typeLabel":"员工应付","who":"林晓","order":"FD-JK202612028","no":"JK202612028","client":"赵磊","org":"中信银行上海静安支行","dueShort":"12-20","bucket":"soon","dueNote":"剩 5 天","amount":6400,"action":"去订单登记","href":"OrderDetail.dc.html"}];
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1440}}'>
+const TODAY = '2026-12-15';
+const BANKS = ['中信银行上海静安支行', '招商银行上海浦东支行', '工商银行上海徐汇支行', '建设银行上海闵行支行'];
+const BASE = [
+  { type: 'payable', who: '林晓', order: 'FD-JK202612013', no: 'JK202612013', client: '张伟', org: '中信银行上海静安支行', amount: 5050, disb: '2026-09-18', advance: true },
+  { type: 'payable', who: '周宁', order: 'FD-JK202612017', no: 'JK202612017', client: '李娜', org: '招商银行上海浦东支行', amount: 6800, disb: '2026-10-05', advance: false },
+  { type: 'payable', who: '陈嘉', order: 'FD-JK202612021', no: 'JK202612021', client: '王芳', org: '工商银行上海徐汇支行', amount: 4200, disb: '2026-09-20', advance: false },
+  { type: 'payable', who: '周宁', order: 'FD-JK202612004', no: 'JK202612004', client: '陈浩', org: '工商银行上海徐汇支行', amount: 5600, disb: '2026-08-25', advance: false },
+  { type: 'payable', who: '林晓', order: 'FD-JK202612028', no: 'JK202612028', client: '赵磊', org: '中信银行上海静安支行', amount: 6400, disb: '2026-10-20', advance: true },
+  { type: 'receivable', who: '工商银行上海徐汇支行', order: 'FD-JK202612004', no: 'JK202612004', client: '陈浩', org: '工商银行上海徐汇支行', amount: 4600, disb: '2026-08-25', advance: false },
+  { type: 'receivable', who: '中信银行上海静安支行', order: 'FD-JK202612013', no: 'JK202612013', client: '张伟', org: '中信银行上海静安支行', amount: 3800, disb: '2026-09-18', advance: false },
+  { type: 'receivable', who: '工商银行上海徐汇支行', order: 'FD-JK202612021', no: 'JK202612021', client: '王芳', org: '工商银行上海徐汇支行', amount: 4200, disb: '2026-09-20', advance: false },
+  { type: 'receivable', who: '招商银行上海浦东支行', order: 'FD-JK202612017', no: 'JK202612017', client: '李娜', org: '招商银行上海浦东支行', amount: 12600, disb: '2026-10-05', advance: false },
+  { type: 'receivable', who: '建设银行上海闵行支行', order: 'FD-JK202612024', no: 'JK202612024', client: '孙悦', org: '建设银行上海闵行支行', amount: 6800, disb: '2026-10-25', advance: false }
+];
 const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 function addDays(dateStr, days) {
@@ -498,17 +547,27 @@ function addDays(dateStr, days) {
   const day = String(d.getUTCDate()).padStart(2, '0');
   return y + '-' + m + '-' + day;
 }
+function shortDate(dateStr) { return dateStr.slice(5, 7) + '-' + dateStr.slice(8, 10); }
 function validDays(raw) {
   const s = String(raw).trim();
   if (!/^\d+$/.test(s)) return null;
   const n = parseInt(s, 10);
   return (n >= 1 && n <= 180) ? n : null;
 }
+function defaultBankInputs() {
+  return { '中信银行上海静安支行': '90', '招商银行上海浦东支行': '90', '工商银行上海徐汇支行': '90', '建设银行上海闵行支行': '90' };
+}
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { filter: 'all', type: 'all', payInput: '30', recvInput: '45', savedPay: 30, savedRecv: 45, toast: '' };
+    this.state = {
+      filter: 'all', type: 'all',
+      normInput: '60', advInput: '90', savedNorm: 60, savedAdv: 90,
+      bankOrg: BANKS[0], bankInputs: defaultBankInputs(),
+      savedBank: { '中信银行上海静安支行': 90, '招商银行上海浦东支行': 90, '工商银行上海徐汇支行': 90, '建设银行上海闵行支行': 90 },
+      toast: ''
+    };
   }
   flash(msg) {
     clearTimeout(this._toastTimer);
@@ -518,9 +577,37 @@ class Component extends DCLogic {
 
   renderVals() {
     const st = this.state;
-    const countAll = REMINDERS.length;
-    const countOver = REMINDERS.filter(r => r.bucket === 'over').length;
-    const countSoon = REMINDERS.filter(r => r.bucket === 'soon').length;
+    const all = BASE.map(r => {
+      const days = r.type === 'payable' ? (r.advance ? st.savedAdv : st.savedNorm) : st.savedBank[r.org];
+      const due = addDays(r.disb, days);
+      const diff = Math.round((new Date(due + 'T00:00:00Z') - new Date(TODAY + 'T00:00:00Z')) / 86400000);
+      if (diff > 7) return null;
+      const bucket = diff < 0 ? 'over' : 'soon';
+      const dueNote = diff < 0 ? '逾期 ' + (-diff) + ' 天' : (diff === 0 ? '今天到期' : '剩 ' + diff + ' 天');
+      return {
+        type: r.type,
+        typeLabel: r.type === 'payable' ? '员工应付' : '银行应收',
+        who: r.who, order: r.order, no: r.no, client: r.client,
+        due: due, dueShort: shortDate(due), bucket: bucket, dueNote: dueNote, amount: r.amount,
+        href: r.type === 'payable' ? 'OrderDetail.dc.html' : 'ReceiptImport.dc.html',
+        action: r.type === 'payable' ? '去订单登记' : '去回款导入'
+      };
+    }).filter(Boolean).sort((a, b) => a.due < b.due ? -1 : (a.due > b.due ? 1 : 0));
+    const countAll = all.length;
+    const countOver = all.filter(r => r.bucket === 'over').length;
+    const countSoon = all.filter(r => r.bucket === 'soon').length;
+    const overRows = all.filter(r => r.bucket === 'over');
+    const soonRows = all.filter(r => r.bucket === 'soon');
+    const sum = rows => rows.reduce((s, r) => s + r.amount, 0);
+    const payCount = all.filter(r => r.type === 'payable').length;
+    const recvCount = all.filter(r => r.type === 'receivable').length;
+    const earliestOver = overRows.length ? overRows[0] : null;
+    let overSub = '暂无逾期';
+    if (earliestOver) {
+      const n = Math.round((new Date(TODAY + 'T00:00:00Z') - new Date(earliestOver.due + 'T00:00:00Z')) / 86400000);
+      overSub = '最早到期 ' + earliestOver.dueShort + '，已逾期 ' + n + ' 天';
+    }
+    const soonSub = soonRows.length ? '最近到期 ' + soonRows[0].dueShort + ' · ' + soonRows[0].dueNote : '暂无临期';
     const tabs = [
       { key: 'all', label: '全部', count: countAll },
       { key: 'over', label: '已逾期', count: countOver },
@@ -531,7 +618,7 @@ class Component extends DCLogic {
       selected: st.filter === t.key ? 'true' : 'false',
       on: () => this.setState({ filter: t.key })
     }));
-    const list = REMINDERS.filter(r => {
+    const list = all.filter(r => {
       if (st.filter !== 'all' && r.bucket !== st.filter) return false;
       if (st.type !== 'all' && r.type !== st.type) return false;
       return true;
@@ -545,58 +632,84 @@ class Component extends DCLogic {
       dueShort: r.dueShort, amountText: '¥' + fmt(r.amount), href: r.href, action: r.action
     }));
 
-    const pay = validDays(st.payInput);
-    const recv = validDays(st.recvInput);
-    const payInvalid = pay === null;
+    const norm = validDays(st.normInput);
+    const adv = validDays(st.advInput);
+    const recv = validDays(st.bankInputs[st.bankOrg]);
+    const normInvalid = norm === null;
+    const advInvalid = adv === null;
     const recvInvalid = recv === null;
-    const payEffective = pay === null ? '—' : String(pay);
-    const recvEffective = recv === null ? '—' : String(recv);
-    const dirty = pay !== null && recv !== null && (pay !== st.savedPay || recv !== st.savedRecv);
-    const payMinusDisabled = pay === null ? false : pay <= 1;
-    const payPlusDisabled = pay === null ? false : pay >= 180;
-    const recvMinusDisabled = recv === null ? false : recv <= 1;
-    const recvPlusDisabled = recv === null ? false : recv >= 180;
-    const setBase = (key, delta) => {
-      const n = validDays(st[key]);
-      const base = n === null ? (key === 'payInput' ? st.savedPay : st.savedRecv) : n;
-      const next = Math.max(1, Math.min(180, base + delta));
-      const patch = {};
-      patch[key] = String(next);
-      this.setState(patch);
+    const bankInvalidAny = BANKS.some(b => validDays(st.bankInputs[b]) === null);
+    const dirty = (norm !== null && norm !== st.savedNorm) || (adv !== null && adv !== st.savedAdv) ||
+      BANKS.some(b => { const n = validDays(st.bankInputs[b]); return n !== null && n !== st.savedBank[b]; });
+    const stepDisabled = (v, d) => v === null ? false : (d < 0 ? v <= 1 : v >= 180);
+    const clampStep = (raw, saved, delta) => {
+      const n = validDays(raw);
+      const base = n === null ? saved : n;
+      return String(Math.max(1, Math.min(180, base + delta)));
     };
+    const setBank = (value) => {
+      const next = Object.assign({}, st.bankInputs);
+      next[st.bankOrg] = value;
+      this.setState({ bankInputs: next });
+    };
+    const bankDays = (org) => validDays(st.bankInputs[org]) === null ? '—' : st.bankInputs[org];
+    const saveDisabled = normInvalid || advInvalid || recvInvalid || bankInvalidAny;
 
     return {
       tabs: tabs, rows: rows, hasRows: rows.length > 0, isEmpty: rows.length === 0,
       total: countAll, totalBadge: countAll + ' 笔待处理',
-      queueSub: (st.filter === 'all' && st.type === 'all') ? '按到期日从早到晚 · 仅展示仍有未结金额的订单' : '筛选后 ' + list.length + ' 笔 · 按到期日从早到晚',
+      miniQueueSub: '员工应付 ' + payCount + ' 笔 · 银行应收 ' + recvCount + ' 笔',
+      miniOverTitle: '已逾期 · ' + countOver + ' 笔',
+      miniOverAmount: '¥' + fmt(sum(overRows)),
+      miniOverSub: overSub,
+      miniSoonTitle: '7 天内到期 · ' + countSoon + ' 笔',
+      miniSoonAmount: '¥' + fmt(sum(soonRows)),
+      miniSoonSub: soonSub,
+      queueSub: (st.filter === 'all' && st.type === 'all') ? '按到期日从早到晚 · 仅展示已到期与 7 天内到期的未结项' : '筛选后 ' + list.length + ' 笔 · 按到期日从早到晚',
       type: st.type,
-      payInput: st.payInput, recvInput: st.recvInput,
-      payInputCls: 'day-input' + (payInvalid ? ' invalid' : ''),
+      normInput: st.normInput, advInput: st.advInput,
+      normInputCls: 'day-input' + (normInvalid ? ' invalid' : ''),
+      advInputCls: 'day-input' + (advInvalid ? ' invalid' : ''),
+      recvInput: st.bankInputs[st.bankOrg],
       recvInputCls: 'day-input' + (recvInvalid ? ' invalid' : ''),
-      payInvalid: payInvalid, recvInvalid: recvInvalid,
-      payError: '请输入 1–180 的整数天数', recvError: '请输入 1–180 的整数天数',
-      payEffective: payEffective, recvEffective: recvEffective,
-      payExample: pay === null ? '请输入有效天数' : addDays('2026-11-02', pay) + ' 到期',
-      recvExample: recv === null ? '请输入有效天数' : addDays('2026-11-02', recv) + ' 到期',
-      payMinusDisabled: payMinusDisabled, payPlusDisabled: payPlusDisabled,
-      recvMinusDisabled: recvMinusDisabled, recvPlusDisabled: recvPlusDisabled,
-      saveDisabled: payInvalid || recvInvalid,
-      saveHint: (payInvalid || recvInvalid) ? '请先修正天数' : (dirty ? '有未保存修改' : '当前设置已生效'),
+      normInvalid: normInvalid, advInvalid: advInvalid, recvInvalid: recvInvalid,
+      normError: '请输入 1–180 的整数天数', advError: '请输入 1–180 的整数天数', recvError: '请输入 1–180 的整数天数',
+      normEffective: norm === null ? '—' : String(norm),
+      advEffective: adv === null ? '—' : String(adv),
+      recvEffective: recv === null ? '—' : String(recv),
+      normExample: norm === null ? '请输入有效天数' : addDays('2026-09-18', norm),
+      advExample: adv === null ? '请输入有效天数' : addDays('2026-09-18', adv),
+      recvExample: recv === null ? '请输入有效天数' : addDays('2026-09-18', recv),
+      normMinusDisabled: stepDisabled(norm, -1), normPlusDisabled: stepDisabled(norm, 1),
+      advMinusDisabled: stepDisabled(adv, -1), advPlusDisabled: stepDisabled(adv, 1),
+      recvMinusDisabled: stepDisabled(recv, -1), recvPlusDisabled: stepDisabled(recv, 1),
+      bankOrg: st.bankOrg,
+      saveDisabled: saveDisabled,
+      saveHint: saveDisabled ? '请先修正天数' : (dirty ? '有未保存修改' : '当前设置已生效'),
       dirtyCls: dirty ? 'dirty-note' : 'note',
       toast: st.toast,
       onType: e => this.setState({ type: e.target.value }),
       onReset: () => this.setState({ filter: 'all', type: 'all' }),
-      onPayInput: e => this.setState({ payInput: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }),
-      onRecvInput: e => this.setState({ recvInput: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }),
-      payMinus: () => setBase('payInput', -1),
-      payPlus: () => setBase('payInput', 1),
-      recvMinus: () => setBase('recvInput', -1),
-      recvPlus: () => setBase('recvInput', 1),
-      restoreDefault: () => this.setState({ payInput: '30', recvInput: '45' }),
+      onNormInput: e => this.setState({ normInput: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }),
+      onAdvInput: e => this.setState({ advInput: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) }),
+      onRecvInput: e => setBank(e.target.value.replace(/[^0-9]/g, '').slice(0, 3)),
+      onBankOrg: e => this.setState({ bankOrg: e.target.value }),
+      normMinus: () => this.setState({ normInput: clampStep(st.normInput, st.savedNorm, -1) }),
+      normPlus: () => this.setState({ normInput: clampStep(st.normInput, st.savedNorm, 1) }),
+      advMinus: () => this.setState({ advInput: clampStep(st.advInput, st.savedAdv, -1) }),
+      advPlus: () => this.setState({ advInput: clampStep(st.advInput, st.savedAdv, 1) }),
+      recvMinus: () => setBank(clampStep(st.bankInputs[st.bankOrg], st.savedBank[st.bankOrg], -1)),
+      recvPlus: () => setBank(clampStep(st.bankInputs[st.bankOrg], st.savedBank[st.bankOrg], 1)),
+      restoreDefault: () => this.setState({ normInput: '60', advInput: '90', bankInputs: defaultBankInputs() }),
       onSave: () => {
-        if (payInvalid || recvInvalid) return;
-        this.setState({ savedPay: pay, savedRecv: recv, payInput: String(pay), recvInput: String(recv) });
-        this.flash('提醒规则已保存：应付 ' + pay + ' 天 / 应收 ' + recv + ' 天，未结订单将按新天数重算（演示）');
+        if (saveDisabled) return;
+        const nextSavedBank = {};
+        BANKS.forEach(b => { nextSavedBank[b] = validDays(st.bankInputs[b]); });
+        this.setState({
+          savedNorm: norm, savedAdv: adv, savedBank: nextSavedBank,
+          normInput: String(norm), advInput: String(adv)
+        });
+        this.flash('提醒规则已保存：非垫付 ' + norm + ' 天 / 垫付 ' + adv + ' 天；已保存 ' + BANKS.length + ' 家签单机构的回款提醒天数（演示）');
       },
       onExport: () => this.flash('已导出待处理提醒清单（演示）')
     };
