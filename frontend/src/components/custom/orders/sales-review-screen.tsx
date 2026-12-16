@@ -344,7 +344,10 @@ export function SalesReviewScreen({
                   审批未通过 · 审批商贷{" "}
                   <strong className="font-semibold text-foreground">0 万</strong> · 成本{" "}
                   <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>
-                  。请复核审批未通过信息、成本与对接经纪人；确认后订单保留，归档、结算与绩效保持锁定，等待跟单人重新登记审批。
+                  。
+                  {status === "pending" && !canConfirm
+                    ? "待报单人复核审批未通过信息、成本与对接经纪人；确认后订单保留，归档、结算与绩效保持锁定，等待跟单人重新登记审批。"
+                    : "请复核审批未通过信息、成本与对接经纪人；确认后订单保留，归档、结算与绩效保持锁定，等待跟单人重新登记审批。"}
                 </>
               ) : (
                 <>
@@ -354,7 +357,10 @@ export function SalesReviewScreen({
                   </strong>
                   {approvalHint ? `（${approvalHint}）` : ""} · {condition} · 成本{" "}
                   <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>
-                  。请确认银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。
+                  。
+                  {status === "pending" && !canConfirm
+                    ? "待报单人复核银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。"
+                    : "请确认银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。"}
                 </>
               )}
             </p>
@@ -411,7 +417,13 @@ export function SalesReviewScreen({
                 </span>
                 <div>
                   <h2 className="text-[14px] font-semibold text-foreground">
-                    {status === "pending" ? "请复核业务确认" : status === "confirmed" ? "业务确认已确认" : "业务确认已驳回"}
+                    {status === "pending"
+                      ? canConfirm
+                        ? "请复核业务确认"
+                        : "待报单人复核"
+                      : status === "confirmed"
+                        ? "业务确认已确认"
+                        : "业务确认已驳回"}
                   </h2>
                   <p className="mt-0.5 text-[12px] text-muted-foreground">
                     {status === "pending"

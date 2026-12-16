@@ -108,6 +108,12 @@ export function SalesAllocationDialog({
   const previewPercent = validateContributionPercent(percent)
     ? "—"
     : formatContributionPercent(percent.trim());
+  const candidateDescribedBy = errors.candidate
+    ? `${candidateInputId}-error`
+    : `${candidateInputId}-description`;
+  const percentDescribedBy = errors.percent
+    ? `${percentInputId}-error`
+    : `${percentInputId}-description`;
 
   function clearErrors() {
     setErrors({});
@@ -125,7 +131,11 @@ export function SalesAllocationDialog({
             : error.message,
       };
       setErrors(next);
-      if (error.status === 409) void onUpdated();
+      if (error.status === 409) {
+        // 锁定/取消等状态冲突：父级刷新后卡片会收起本弹层，用 toast 保留失败原因。
+        toast({ title: error.message, variant: "error" });
+        void onUpdated();
+      }
       return;
     }
     setErrors({ general: fallback });
@@ -282,6 +292,8 @@ export function SalesAllocationDialog({
                   aria-expanded={listOpen}
                   aria-controls={candidateListId}
                   aria-autocomplete="list"
+                  aria-required="true"
+                  aria-describedby={candidateDescribedBy}
                   aria-invalid={errors.candidate ? true : undefined}
                   autoComplete="off"
                   value={query}
@@ -392,6 +404,8 @@ export function SalesAllocationDialog({
                 autoComplete="off"
                 value={percent}
                 placeholder="如 30 或 12.5"
+                aria-required="true"
+                aria-describedby={percentDescribedBy}
                 aria-invalid={errors.percent ? true : undefined}
                 onChange={(event) => {
                   setPercent(event.target.value);

@@ -144,7 +144,8 @@ export function SalesAllocationCard({
         </div>
       </OrderPanel>
 
-      {editing ? (
+      {/* 保存/清除返回 409 后会刷新订单：一旦锁定、取消或权限变化导致不可维护，立即收起弹层（原因由 toast 提示）。 */}
+      {editing && editable ? (
         <SalesAllocationDialog
           order={order}
           primaryName={primaryName}
