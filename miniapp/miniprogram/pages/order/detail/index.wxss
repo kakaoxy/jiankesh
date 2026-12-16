@@ -682,3 +682,88 @@
 .ops-files {
   padding-bottom: 24rpx;
 }
+
+/* ---------- 046 销售人分配（第二销售人只读） ---------- */
+.alloc-list {
+  overflow: hidden;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--soft);
+}
+
+.alloc-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 24rpx;
+  border-bottom: 1rpx solid var(--line-soft);
+}
+
+.alloc-row:last-child {
+  border-bottom: 0;
+}
+
+.alloc-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-text);
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.alloc-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.alloc-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.alloc-name {
+  color: var(--text);
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.alloc-hint {
+  display: block;
+  margin-top: 4rpx;
+  color: var(--text-3);
+  font-size: 24rpx;
+}
+
+.alloc-percent {
+  flex: none;
+  color: var(--text);
+  font-size: 36rpx;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.alloc-percent-unit {
+  margin-left: 2rpx;
+  color: var(--text-3);
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.alloc-note {
+  margin-top: 20rpx;
+  padding: 20rpx 22rpx;
+  border: 1rpx solid var(--line);
+  border-radius: 18rpx;
+  background: var(--soft);
+  color: var(--text-3);
+  font-size: 24rpx;
+  line-height: 1.6;
+}

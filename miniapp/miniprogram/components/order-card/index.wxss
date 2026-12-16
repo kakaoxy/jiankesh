@@ -13,6 +13,24 @@
   gap: 20rpx;
 }
 
+.oc-top-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.oc-collab {
+  flex: none;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: var(--pill-blue-bg);
+  color: var(--pill-blue-ink);
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .oc-no {
   color: var(--text-3);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

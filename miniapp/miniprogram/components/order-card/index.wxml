@@ -1,6 +1,9 @@
 <view class="oc" bindtap="onTap">
   <view class="oc-top">
-    <text class="oc-no">{{isOps && view.topLeft ? view.topLeft : view.orderNo}}</text>
+    <view class="oc-top-left">
+      <text class="oc-no">{{isOps && view.topLeft ? view.topLeft : view.orderNo}}</text>
+      <text wx:if="{{view.collaboration}}" class="oc-collab">协作销售</text>
+    </view>
     <text class="{{view.pillClass}}">{{view.pillText}}</text>
   </view>
 

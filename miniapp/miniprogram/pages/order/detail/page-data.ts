@@ -14,6 +14,7 @@ import type {
   PolicyTagView,
   PolicyValues,
   ReassignmentView,
+  SalesAllocationRowView,
   AttachmentGroup,
   AttachmentStats,
 } from "./types";
@@ -24,6 +25,8 @@ export function createInitialData() {
   return {
     mode: "sales" as "sales" | "ops",
     variant: "standard" as "standard" | "ledger",
+    /** 046：第二销售人的协作订单只读态。 */
+    readOnly: false,
     orderId: "",
     loading: true,
     error: "",
@@ -40,6 +43,7 @@ export function createInitialData() {
     amountTotal: { value: "—", unit: "" },
     amountTotalLabel: "审批总额",
     basicRows: [] as BasicRow[],
+    salesAllocationRows: [] as SalesAllocationRowView[],
     sections: { policy: false, payment: true, house: false, customer: false },
     attachmentWarning: false,
     ledger: null as MerchantLedger | null,

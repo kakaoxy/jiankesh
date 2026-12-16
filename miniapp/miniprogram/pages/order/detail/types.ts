@@ -55,6 +55,16 @@ export interface BasicRow {
   rawPhone?: string;
 }
 
+/** 046：第二销售人只读视图的销售人分配行。 */
+export interface SalesAllocationRowView {
+  key: string;
+  initial: string;
+  name: string;
+  tag: string;
+  hint: string;
+  percent: string;
+}
+
 export interface PaymentRow {
   id: number;
   text: string;

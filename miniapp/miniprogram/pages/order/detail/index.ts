@@ -1,4 +1,4 @@
-import { ensureSession, setProfileLedgerTab } from "../../../utils/auth";
+import { ensureSession, getCachedUser, setProfileLedgerTab } from "../../../utils/auth";
 import { todayISO } from "../../../utils/format";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import { actionHandlers } from "./handlers-actions";
@@ -8,6 +8,7 @@ import { salesHandlers } from "./handlers-sales";
 import { buildLedgerPatch } from "./ledger";
 import { createInitialData } from "./page-data";
 import type { MerchantLedger, OrderDetail } from "./types";
+import { emptyBar } from "./view-common";
 import { buildLedgerBar, buildOrderView } from "./view-model";
 
 /** 销售视角的两块可编辑表单：onShow 静默刷新时必须保护未保存的草稿。 */
@@ -15,6 +16,12 @@ const FORM_KEYS = ["houseForm", "houseSummary", "customerForm", "customerSummary
 
 function formBaseline(data: WechatMiniprogram.IAnyObject): string {
   return JSON.stringify(FORM_KEYS.map((key) => data[key] ?? null));
+}
+
+/** 046：第二销售人只看协作订单，不进入销售编辑态。 */
+function isSalesReadOnly(order: OrderDetail, mode: "sales" | "ops"): boolean {
+  const user = getCachedUser();
+  return mode === "sales" && Boolean(order.sales_id) && Boolean(user) && order.sales_id !== user?.id;
 }
 
 /**
@@ -85,9 +92,10 @@ Page({
       const order = await request<OrderDetail>(
         `/orders/${encodeURIComponent(this.data.orderId)}`,
       );
+      const readOnly = isSalesReadOnly(order, this.data.mode);
       this.applyOrder(order, { preserveForms: silent });
       this.setData({ loading: false });
-      if (this.data.mode === "sales") {
+      if (this.data.mode === "sales" && !readOnly) {
         await this.loadLedger();
       }
     } catch (error) {
@@ -104,7 +112,14 @@ Page({
   },
 
   applyOrder(order: OrderDetail, options: { preserveForms?: boolean } = {}) {
-    const patch = buildOrderView(order, this.data.mode, this.data.variant, this.data.ledger);
+    const readOnly = isSalesReadOnly(order, this.data.mode);
+    const variant = readOnly ? "standard" : this.data.variant;
+    const patch = buildOrderView(order, this.data.mode, variant, this.data.ledger);
+    patch.readOnly = readOnly;
+    if (readOnly) {
+      patch.variant = "standard";
+      patch.bar = emptyBar();
+    }
     const dirty = formBaseline(this.data) !== this.data.formsBaseline;
     if (options.preserveForms && dirty) {
       // 有未保存输入：保留本地草稿（含错误提示），只用服务端值刷新只读部分。

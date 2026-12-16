@@ -1,5 +1,6 @@
 /** 我的账本（销售返佣，032 §5.10）：数据装载与卡片/汇总映射，供 pages/profile 页内切换使用。 */
 import { formatRate, formatWan, formatYuan } from "../../utils/format";
+import { getCachedUser } from "../../utils/auth";
 import type { Order } from "../../utils/order";
 import { request } from "../../utils/request";
 
@@ -95,9 +96,14 @@ export async function loadSalesLedger(): Promise<{
       break;
     }
   }
+  const userId = getCachedUser()?.id;
   const signed = orders
     .filter(
-      (order) => order.sales_policy_amount !== null && order.sales_policy_amount !== undefined,
+      (order) =>
+        Boolean(userId) &&
+        order.sales_id === userId &&
+        order.sales_policy_amount !== null &&
+        order.sales_policy_amount !== undefined,
     )
     .sort((left, right) => (right.sign_date || "").localeCompare(left.sign_date || ""));
   const summary = emptySalesSummary();

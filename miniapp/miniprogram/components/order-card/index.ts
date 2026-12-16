@@ -5,6 +5,7 @@ import {
   formatWan,
   relativeDateTime,
 } from "../../utils/format";
+import { getCachedUser } from "../../utils/auth";
 import {
   loanMethodShort,
   mainCommercialAmount,
@@ -28,6 +29,7 @@ interface CardView {
   footerAction: string;
   topLeft: string;
   detailLine: string;
+  collaboration: boolean;
 }
 
 function buildSalesView(order: Order): CardView {
@@ -35,6 +37,8 @@ function buildSalesView(order: Order): CardView {
   const name = displayName(order.customer_name);
   const store = order.store_name || "";
   const amount = mainCommercialAmount(order);
+  const user = getCachedUser();
+  const collaboration = Boolean(user && order.sales_id && order.sales_id !== user.id);
   const amountLabel = order.loan_method === "公积金" ? "公积金" : "商贷";
   const subParts = [
     order.intention_bank_short || order.bank_short_name || "",
@@ -69,9 +73,13 @@ function buildSalesView(order: Order): CardView {
     amountValue: amount === null ? "—" : formatWan(amount),
     subLine: subParts.join(" · "),
     footerLeft,
-    footerAction: phase.key === "disbursed" && maintainedCount(order) < 3 ? "去补材料" : "查看详情",
+    footerAction:
+      !collaboration && phase.key === "disbursed" && maintainedCount(order) < 3
+        ? "去补材料"
+        : "查看详情",
     topLeft: "",
     detailLine: "",
+    collaboration,
   };
 }
 
@@ -113,6 +121,7 @@ function buildOpsView(order: Order): CardView {
       ? order.order_no || ""
       : relativeDateTime(order.appointment_date, order.appointment_time),
     detailLine: "",
+    collaboration: false,
   };
 }
 

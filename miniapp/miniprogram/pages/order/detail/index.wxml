@@ -162,6 +162,9 @@
   <view wx:if="{{attachmentWarning}}" class="notice notice-warn detail-notice">
     报单已提交，有资料没传上；补传请到 PC 或联系跟单。
   </view>
+  <view wx:if="{{readOnly}}" class="notice detail-notice">
+    协作销售只读：可以查看订单与销售人分配，不能修改资料、确认、取消或维护其他内容。
+  </view>
     <!-- 头卡 -->
     <view class="hd-card">
       <view class="hd-top">
@@ -202,7 +205,7 @@
         <view class="card-head">
           <view class="card-no">1</view>
           <text class="card-title">基本情况</text>
-          <text class="card-aside">{{variant === 'ledger' ? '只读' : '不能改'}}</text>
+          <text class="card-aside">{{variant === 'ledger' || readOnly ? '只读' : '不能改'}}</text>
         </view>
         <view class="rows">
           <view wx:for="{{basicRows}}" wx:key="key" class="row">
@@ -217,7 +220,31 @@
         </view>
       </view>
 
-      <block wx:if="{{variant === 'standard'}}">
+      <view wx:if="{{readOnly}}" class="card">
+        <view class="card-head">
+          <view class="card-no">2</view>
+          <text class="card-title">销售人分配</text>
+          <text class="card-aside">只读</text>
+        </view>
+        <view class="card-body">
+          <view class="alloc-list">
+            <view wx:for="{{salesAllocationRows}}" wx:key="key" class="alloc-row">
+              <view class="alloc-avatar">{{item.initial}}</view>
+              <view class="alloc-main">
+                <view class="alloc-name-line">
+                  <text class="alloc-name">{{item.name}}</text>
+                  <text class="tag {{item.tag === '报单人' ? 'tag-grey' : 'tag-blue'}}">{{item.tag}}</text>
+                </view>
+                <text class="alloc-hint">{{item.hint}}</text>
+              </view>
+              <text class="alloc-percent">{{item.percent}}<text class="alloc-percent-unit">%</text></text>
+            </view>
+          </view>
+          <view class="alloc-note">只影响销售人绩效提成的计算基数，不改变财务订单应收应付、销售政策返佣、银行结算及其他角色佣金。</view>
+        </view>
+      </view>
+
+      <block wx:if="{{variant === 'standard' && !readOnly}}">
         <view class="section-head">
           <text class="section-title">还能补的</text>
           <text class="section-note">商户政策能改</text>
@@ -406,7 +433,7 @@
       </block>
 
       <!-- 已放款账本变体：三张独立编号卡 -->
-      <block wx:elif="{{variant === 'ledger'}}">
+      <block wx:elif="{{variant === 'ledger' && !readOnly}}">
         <view wx:if="{{!ledgerDenied}}" class="card">
           <view class="card-head">
             <view class="card-no">2</view>

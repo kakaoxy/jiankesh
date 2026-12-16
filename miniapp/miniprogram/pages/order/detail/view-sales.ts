@@ -154,6 +154,17 @@ export function buildSalesPatch(order: OrderDetail, variant: string): WechatMini
   };
   return {
     basicRows: buildBasicRows(order, variant),
+    salesAllocationRows: (order.sales_allocations ?? []).map((item) => ({
+      key: `${item.role}-${item.sales_id}`,
+      initial: item.sales_name.slice(0, 1) || "—",
+      name: item.sales_name || "—",
+      tag: item.role === "secondary" ? "第二销售人 · 我" : "报单人",
+      hint:
+        item.role === "secondary"
+          ? "贡献比例用于销售人绩效提成计算基数"
+          : "自动取得剩余比例",
+      percent: String(item.contribution_percent),
+    })),
     houseForm,
     houseSummary: houseSummaryOf(houseForm),
     customerForm,
