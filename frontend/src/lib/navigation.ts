@@ -5,6 +5,9 @@ export type NavIcon =
   | "banks"
   | "merchants"
   | "finance"
+  | "settlements-bank"
+  | "settlements-employee"
+  | "reminders"
   | "imports"
   | "performance"
   | "users"
@@ -15,7 +18,7 @@ export type NavItem = {
   label: string;
   href: string;
   icon: NavIcon;
-  badge?: "users" | "roles";
+  badge?: "users" | "roles" | "reminders";
   /** 有该权限码时才在侧栏显示；未设置表示所有登录用户可见。 */
   permission?: string;
   /** 需要同时具备的权限码（与 permission 二选一）。 */
@@ -77,8 +80,37 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "财务与绩效",
     items: [
-      { label: "财务订单", href: "/finance/orders", icon: "finance" },
-      { label: "回款导入", href: "/finance/imports", icon: "imports" },
+      {
+        label: "财务订单",
+        href: "/finance/orders",
+        icon: "finance",
+        permission: "finance.order.view",
+      },
+      {
+        label: "银行结算",
+        href: "/finance/bank-settlements",
+        icon: "settlements-bank",
+        permission: "finance.order.view",
+      },
+      {
+        label: "员工结算",
+        href: "/finance/employee-settlements",
+        icon: "settlements-employee",
+        permission: "finance.order.view",
+      },
+      {
+        label: "到期提醒",
+        href: "/finance/reminders",
+        icon: "reminders",
+        permission: "finance.order.view",
+        badge: "reminders",
+      },
+      {
+        label: "回款导入",
+        href: "/finance/imports",
+        icon: "imports",
+        permission: "finance.order.view",
+      },
       { label: "绩效佣金", href: "/performance", icon: "performance" },
     ],
   },

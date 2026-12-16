@@ -4,10 +4,12 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   Building2,
   ClipboardList,
   CreditCard,
   FileText,
+  Landmark,
   LayoutGrid,
   LogOut,
   ShieldCheck,
@@ -32,6 +34,9 @@ const iconMap: Record<NavIcon, React.ComponentType<{ className?: string; strokeW
   banks: Building2,
   merchants: Store,
   finance: CreditCard,
+  "settlements-bank": Landmark,
+  "settlements-employee": Users,
+  reminders: Bell,
   imports: Upload,
   performance: BarChart3,
   users: Users,
@@ -138,10 +143,11 @@ export function AccountMenu({
   );
 }
 
-export function Sidebar({ permissions, userCount, roleCount }: {
+export function Sidebar({ permissions, userCount, roleCount, reminderCount }: {
   permissions: string[];
   userCount?: number | null;
   roleCount?: number | null;
+  reminderCount?: number | null;
 }) {
   const pathname = usePathname();
 
@@ -167,11 +173,21 @@ export function Sidebar({ permissions, userCount, roleCount }: {
               <p className={cn("app-nav-group-label", groupIndex > 0 && "mt-4")}>{group.label}</p>
               {visibleItems.map((item) => {
                 const Icon = iconMap[item.icon];
-                const badgeCount = item.badge === "users" ? userCount : item.badge === "roles" ? roleCount : null;
+                const badgeCount =
+                  item.badge === "users"
+                    ? userCount
+                    : item.badge === "roles"
+                      ? roleCount
+                      : item.badge === "reminders"
+                        ? reminderCount
+                        : null;
                 const showBadge =
-                  badgeCount !== null &&
-                  badgeCount !== undefined &&
-                  (item.badge === "users" || (item.badge === "roles" && permissions.includes("system.role.view")));
+                  item.badge === "reminders"
+                    ? typeof badgeCount === "number" && badgeCount > 0
+                    : badgeCount !== null &&
+                      badgeCount !== undefined &&
+                      (item.badge === "users" ||
+                        (item.badge === "roles" && permissions.includes("system.role.view")));
                 return (
                   <a
                     key={item.href}

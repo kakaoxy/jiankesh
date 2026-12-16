@@ -10,19 +10,26 @@ export function AppShell({
   permissions,
   userCount,
   roleCount,
+  reminderCount,
   children,
 }: {
   user: ShellUser;
   permissions: string[];
   userCount?: number | null;
   roleCount?: number | null;
+  reminderCount?: number | null;
   children: ReactNode;
 }) {
   return (
     <div className="app-shell">
-      <Sidebar permissions={permissions} userCount={userCount} roleCount={roleCount} />
+      <Sidebar
+        permissions={permissions}
+        userCount={userCount}
+        roleCount={roleCount}
+        reminderCount={reminderCount}
+      />
       <div className="app-column">
-        <AppHeader user={user} />
+        <AppHeader user={user} reminderCount={reminderCount} />
         <main className="app-main">{children}</main>
       </div>
     </div>

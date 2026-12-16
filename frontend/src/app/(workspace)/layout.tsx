@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/custom/app-shell";
 import { DATA_SCOPE_LABELS } from "@/lib/data-scope";
+import { serverGet } from "@/lib/server-api";
 import { getCurrentUser } from "@/lib/session";
 
 // 工作台布局按服务端会话渲染用户信息与权限，属于阻塞式路由，不参与预渲染。
@@ -29,6 +30,15 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const primaryRole = user.roles[0];
   const dataScopeLabel =
     user.effective_scopes.map((scope) => DATA_SCOPE_LABELS[scope] ?? scope).join("、") || "本人";
+  const hasFinanceAccess = user.permissions.includes("finance.order.view");
+  const reminderSummary = hasFinanceAccess
+    ? await serverGet<{ reminder_count: number }>("/finance/reminders/summary")
+    : null;
+  const reminderCount = hasFinanceAccess
+    ? reminderSummary?.ok
+      ? reminderSummary.data.reminder_count
+      : 0
+    : null;
 
   return (
     <AppShell
@@ -41,6 +51,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
       permissions={user.permissions}
       userCount={null}
       roleCount={null}
+      reminderCount={reminderCount}
     >
       {children}
     </AppShell>
