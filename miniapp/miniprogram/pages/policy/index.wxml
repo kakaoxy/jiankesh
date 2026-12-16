@@ -3,7 +3,7 @@
   <view class="page-body">
   <view class="policy-head">
     <view class="policy-title">银行政策</view>
-    <view class="policy-sub">现行版本 · 你能拿的返佣：对公 / 对私 / 对公补贴</view>
+    <view class="policy-sub">现行版本 · 你能拿的返佣：对公 / 对私</view>
     <view class="policy-hint">签单时锁定；「—」就是没有这项。</view>
   </view>
 
@@ -39,10 +39,6 @@
           <view class="rate-col">
             <text class="rate-label">对私</text>
             <text class="rate-value {{item.pri_rate === null ? 'rate-empty' : ''}}">{{item.ratePri}}<text wx:if="{{item.pri_rate !== null}}" class="rate-unit">‰</text></text>
-          </view>
-          <view class="rate-col">
-            <text class="rate-label">对公补贴</text>
-            <text class="rate-value {{item.sub_rate === null ? 'rate-empty' : ''}}">{{item.rateSub}}<text wx:if="{{item.sub_rate !== null}}" class="rate-unit">‰</text></text>
           </view>
         </view>
 

@@ -53,7 +53,6 @@ export function blankSignForm(): SignForm {
     costAmount: "",
     costNote: "",
     side: "pub",
-    pubSubsidy: false,
     stageApplied: false,
     specialApplied: false,
   };
@@ -124,7 +123,6 @@ export function initialSignForm(order: Order): SignForm {
     costAmount: order.cost_amount ? String(Number(order.cost_amount)) : "",
     costNote: order.cost_note ?? "",
     side: order.sales_policy_side ?? "pub",
-    pubSubsidy: order.sales_pub_subsidy,
     stageApplied: order.sales_stage_value !== null && order.sales_stage_value !== undefined,
     specialApplied:
       order.sales_special_value !== null && order.sales_special_value !== undefined,
@@ -386,7 +384,6 @@ export function buildSignPayload(
     bank_branch_id: form.bankBranchId || null,
     officer_id: form.officerId || null,
     sales_policy_side: form.side,
-    sales_pub_subsidy: !fundOnly && form.side === "pub" && form.pubSubsidy,
     sales_stage_applied: !fundOnly && form.stageApplied,
     sales_special_applied: !fundOnly && form.specialApplied,
     supervision: form.supervision as SignConfirmPayload["supervision"],

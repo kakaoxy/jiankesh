@@ -190,18 +190,22 @@ export function salesPolicyView(order: Order): SalesPolicyView {
   const stageText = policyItemText(order.sales_stage_mode, order.sales_stage_value);
   const specialText = policyItemText(order.sales_special_mode, order.sales_special_value);
   const stageSpecial = [stageText, specialText].filter(Boolean).join(" · ") || "不享受";
-  const pubSubsidy = order.sales_pub_subsidy
-    ? order.sales_pub_subsidy_rate
-      ? `${formatRate(order.sales_pub_subsidy_rate)}‰`
-      : "有"
-    : "未提供";
+  const rows: SalesPolicyView["rows"] = [
+    { key: "side", label: "怎么拿钱", value: rateText ? `${sideText} ${rateText}` : sideText },
+  ];
+  if (order.sales_pub_subsidy) {
+    rows.push({
+      key: "subsidy",
+      label: "历史对公补贴",
+      value: order.sales_pub_subsidy_rate
+        ? `${formatRate(order.sales_pub_subsidy_rate)}‰`
+        : "有",
+    });
+  }
+  rows.push({ key: "stage", label: "阶段和特别", value: stageSpecial });
   return {
     visible: true,
-    rows: [
-      { key: "side", label: "怎么拿钱", value: rateText ? `${sideText} ${rateText}` : sideText },
-      { key: "subsidy", label: "对公补贴", value: pubSubsidy },
-      { key: "stage", label: "阶段和特别", value: stageSpecial },
-    ],
+    rows,
     total: order.sales_policy_amount ? `¥${formatYuan(order.sales_policy_amount)}` : "政策待解析",
   };
 }

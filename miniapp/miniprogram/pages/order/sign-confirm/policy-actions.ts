@@ -88,14 +88,11 @@ export function applyPolicyView(page: SignPageContext): void {
   let view = buildPolicyView(state, form);
   if (state.status === "ready" && state.data && state.data.matched) {
     if (!view.pubAvailable && view.priAvailable && form.side === "pub") {
-      form = { ...form, side: "pri", pubSubsidy: false };
+      form = { ...form, side: "pri" };
     } else if (!view.priAvailable && view.pubAvailable && form.side === "pri") {
-      form = { ...form, side: "pub", pubSubsidy: false };
+      form = { ...form, side: "pub" };
     }
     view = buildPolicyView(state, form);
-    if (!view.subsidyAvailable && form.pubSubsidy) {
-      form = { ...form, pubSubsidy: false };
-    }
     if (!view.stageAvailable && form.stageApplied) {
       form = { ...form, stageApplied: false };
     }

@@ -57,7 +57,10 @@ function buildTags(order: Order): { text: string; tone: string }[] {
     tags.push({ text: "对私", tone: "tag-blue" });
   }
   if (order.sales_pub_subsidy) {
-    tags.push({ text: `对公补贴 ${formatRate(order.sales_pub_subsidy_rate)}‰`, tone: "tag-green" });
+    tags.push({
+      text: `历史对公补贴 ${formatRate(order.sales_pub_subsidy_rate)}‰`,
+      tone: "tag-green",
+    });
   }
   if (order.sales_stage_value !== null && order.sales_stage_value !== undefined) {
     const mode = order.sales_stage_mode === "ratio" ? "‰" : "元";

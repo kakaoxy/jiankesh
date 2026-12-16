@@ -14,7 +14,6 @@ interface PolicyCard extends PolicyViewItem {
   key: string;
   ratePub: string;
   ratePri: string;
-  rateSub: string;
   stageText: string;
   stageNote: string;
   specialText: string;
@@ -65,7 +64,6 @@ Page({
           key: `${item.bank_short_name}-${item.branch_label}-${item.version_no}`,
           ratePub: item.pub_rate === null ? "—" : formatRate(item.pub_rate),
           ratePri: item.pri_rate === null ? "—" : formatRate(item.pri_rate),
-          rateSub: item.sub_rate === null ? "—" : formatRate(item.sub_rate),
           stageText: stage.value,
           stageNote: stage.note,
           specialText: special.value,

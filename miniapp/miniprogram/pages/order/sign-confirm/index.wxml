@@ -246,9 +246,6 @@
           <view class="pick-row">
             <text class="pick-key">还能加的</text>
             <view class="chips chips-end">
-              <view class="chip {{form.pubSubsidy ? 'chip-on' : ''}} {{policyView.subsidyAvailable ? '' : 'chip-disabled'}}" bindtap="onSubsidyToggle">
-                {{policyView.subsidyChipText}}
-              </view>
               <view class="chip {{form.stageApplied ? 'chip-on' : ''}} {{policyView.stageAvailable ? '' : 'chip-disabled'}}" bindtap="onStageToggle">
                 {{policyView.stageChipText}}
               </view>

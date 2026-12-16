@@ -84,7 +84,7 @@ export function buildPolicyTags(order: OrderDetail): PolicyTagView[] {
   if (side === "pub" && order.sales_pub_subsidy && order.sales_pub_subsidy_rate !== null) {
     tags.push({
       key: "subsidy",
-      text: `对公补贴 ${formatRate(order.sales_pub_subsidy_rate)}‰`,
+      text: `历史对公补贴 ${formatRate(order.sales_pub_subsidy_rate)}‰`,
       tone: "green",
       applied: true,
     });

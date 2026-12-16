@@ -232,20 +232,9 @@ Page({
         form: {
           ...this.data.form,
           side,
-          pubSubsidy: side === "pub" ? this.data.form.pubSubsidy : false,
         },
         errors,
       },
-      () => applyPolicyView(this as SignPageContext),
-    );
-  },
-
-  onSubsidyToggle() {
-    if (!this.data.policyView.subsidyAvailable) {
-      return;
-    }
-    this.setData(
-      { form: { ...this.data.form, pubSubsidy: !this.data.form.pubSubsidy } },
       () => applyPolicyView(this as SignPageContext),
     );
   },

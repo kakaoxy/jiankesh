@@ -50,7 +50,6 @@ export interface SignForm {
   costAmount: string;
   costNote: string;
   side: PolicySide;
-  pubSubsidy: boolean;
   stageApplied: boolean;
   specialApplied: boolean;
 }
@@ -71,10 +70,8 @@ export interface PolicyView {
   priAvailable: boolean;
   pubSideText: string;
   priSideText: string;
-  subsidyAvailable: boolean;
   stageAvailable: boolean;
   specialAvailable: boolean;
-  subsidyChipText: string;
   stageChipText: string;
   specialChipText: string;
   sideMissingText: string;
@@ -84,7 +81,6 @@ export interface PolicyView {
 export interface PolicyChoice {
   side: PolicySide;
   rate: number;
-  pubSubsidyRate: number | null;
   stageMode: "amount" | "ratio" | null;
   stageValue: number | null;
   specialMode: "amount" | "ratio" | null;

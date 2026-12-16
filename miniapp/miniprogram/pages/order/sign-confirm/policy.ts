@@ -29,7 +29,6 @@ export function amountToYuanParam(wan: string): string {
 function effectiveRates(data: PolicyResolveResponse): {
   pub: string | null;
   pri: string | null;
-  sub: string | null;
 } {
   const summary = data.matched as PolicySummary;
   const tier = data.matched_tier as PolicyRateTier | null | undefined;
@@ -38,7 +37,6 @@ function effectiveRates(data: PolicyResolveResponse): {
   return {
     pub: pick(tier ? tier.pub_rate : null, summary.pub_rate),
     pri: pick(tier ? tier.pri_rate : null, summary.pri_rate),
-    sub: pick(tier ? tier.sub_rate : null, summary.sub_rate),
   };
 }
 
@@ -60,10 +58,8 @@ export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView 
     priAvailable: false,
     pubSideText: "对公",
     priSideText: "对私",
-    subsidyAvailable: false,
     stageAvailable: false,
     specialAvailable: false,
-    subsidyChipText: "对公补贴 未提供",
     stageChipText: "阶段政策未提供",
     specialChipText: "特别政策未提供",
     sideMissingText: "",
@@ -102,7 +98,6 @@ export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView 
   const baseWan = policyBaseWan(form);
   const base = Number(baseWan) || 0;
   const baseIsZero = base <= 0;
-  empty.subsidyAvailable = form.side === "pub" && rates.sub !== null && !baseIsZero;
   const stageMode = data.matched.stage_mode;
   const stageValue = data.matched.stage_value;
   const specialMode = data.matched.special_mode;
@@ -116,7 +111,6 @@ export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView 
   } else if (!empty.priAvailable) {
     empty.sideMissingText = "这家对私未提供。";
   }
-  empty.subsidyChipText = `对公补贴 ${rates.sub !== null ? `+${formatRate(rates.sub)}‰` : "未提供"}`;
   empty.stageChipText = empty.stageAvailable
     ? `阶段 ${chipValue(stageMode, stageValue)}`
     : "阶段政策未提供";
@@ -166,8 +160,6 @@ export function policyChoiceFrom(state: PolicyState, form: SignForm): PolicyChoi
   return {
     side: form.side,
     rate: Number(rateText),
-    pubSubsidyRate:
-      form.side === "pub" && form.pubSubsidy && rates.sub !== null ? Number(rates.sub) : null,
     stageMode:
       form.stageApplied && !baseIsZero && stageMode && stageValue !== null ? stageMode : null,
     stageValue:
@@ -187,7 +179,6 @@ export function computePolicyTotal(baseWan: string, choice: PolicyChoice): numbe
     return 0;
   }
   const base = (yuan * choice.rate) / 1000;
-  const subsidy = choice.pubSubsidyRate !== null ? (yuan * choice.pubSubsidyRate) / 1000 : 0;
   const stage =
     choice.stageMode === "amount"
       ? (choice.stageValue ?? 0)
@@ -200,5 +191,5 @@ export function computePolicyTotal(baseWan: string, choice: PolicyChoice): numbe
       : choice.specialMode === "ratio"
         ? (yuan * (choice.specialValue ?? 0)) / 1000
         : 0;
-  return Math.round((base + subsidy + stage + special + Number.EPSILON) * 100) / 100;
+  return Math.round((base + stage + special + Number.EPSILON) * 100) / 100;
 }
