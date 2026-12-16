@@ -153,6 +153,7 @@ class BankPolicyVersion(Base):
     version_no: Mapped[int] = mapped_column(Integer, nullable=False)
     pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    # 员工端对公补贴已废止；列仅作历史归档，新政策不再写入、业务接口不下发。
     sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     company_pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     company_pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
@@ -225,6 +226,7 @@ class BankPolicyRateTier(Base):
     min_amount: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
     pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    # 员工端对公补贴已废止；列仅作历史归档，新档位不再写入、业务接口不下发。
     sub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     company_pub_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     company_pri_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)

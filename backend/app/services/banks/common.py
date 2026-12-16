@@ -162,7 +162,7 @@ def validate_policy_terms(
     *,
     require_any: bool,
 ) -> None:
-    """校验 6 个返点与阶段/特别政策；档位模式下 require_any=False（平铺返点已被拒）。"""
+    """校验 5 个返点与阶段/特别政策；档位模式下 require_any=False（平铺返点已被拒）。"""
     _validate_policy_value("阶段政策", stage_mode, stage_value)
     _validate_policy_value("特别政策", special_mode, special_value)
     if (
@@ -215,7 +215,6 @@ def validate_rate_tiers(
         if (
             tier.pub_rate is None
             and tier.pri_rate is None
-            and tier.sub_rate is None
             and tier.company_pub_rate is None
             and tier.company_pri_rate is None
             and tier.company_sub_rate is None
@@ -229,7 +228,6 @@ def validate_rate_tiers(
         validate_rates(
             tier.pub_rate,
             tier.pri_rate,
-            tier.sub_rate,
             tier.company_pub_rate,
             tier.company_pri_rate,
             tier.company_sub_rate,
@@ -251,7 +249,6 @@ def rate_tier_response(tier: BankPolicyRateTier) -> PolicyRateTier:
         min_amount=tier.min_amount,
         pub_rate=tier.pub_rate,
         pri_rate=tier.pri_rate,
-        sub_rate=tier.sub_rate,
         company_pub_rate=tier.company_pub_rate,
         company_pri_rate=tier.company_pri_rate,
         company_sub_rate=tier.company_sub_rate,
@@ -301,7 +298,6 @@ def policy_response(
         version_no=version.version_no,
         pub_rate=version.pub_rate,
         pri_rate=version.pri_rate,
-        sub_rate=version.sub_rate,
         company_pub_rate=version.company_pub_rate,
         company_pri_rate=version.company_pri_rate,
         company_sub_rate=version.company_sub_rate,
@@ -334,7 +330,6 @@ def policy_summary(
         version_no=version.version_no,
         pub_rate=version.pub_rate,
         pri_rate=version.pri_rate,
-        sub_rate=version.sub_rate,
         company_pub_rate=version.company_pub_rate,
         company_pri_rate=version.company_pri_rate,
         company_sub_rate=version.company_sub_rate,

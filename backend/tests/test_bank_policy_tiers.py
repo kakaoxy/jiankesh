@@ -17,7 +17,6 @@ def _tiers_payload(**overrides: object) -> dict[str, object]:
                 "min_amount": "0",
                 "pub_rate": "5",
                 "pri_rate": "6",
-                "sub_rate": "1",
                 "company_pub_rate": "5.5",
                 "company_pri_rate": "6.5",
                 "company_sub_rate": "1.1",
@@ -26,7 +25,6 @@ def _tiers_payload(**overrides: object) -> dict[str, object]:
                 "min_amount": "1000000",
                 "pub_rate": "6",
                 "pri_rate": "7",
-                "sub_rate": "1",
                 "company_pub_rate": "6.5",
                 "company_pri_rate": "7.5",
                 "company_sub_rate": "1.2",
@@ -46,7 +44,7 @@ def test_publish_tiered_version(client: TestClient, bank_env: Session) -> None:
     assert body["version_no"] == 5
     assert body["pub_rate"] is None
     assert body["pri_rate"] is None
-    assert body["sub_rate"] is None
+    assert "sub_rate" not in body
     assert [tier["min_amount"] for tier in body["rate_tiers"]] == ["0", "1000000"]
     assert [tier["pub_rate"] for tier in body["rate_tiers"]] == ["5", "6"]
     assert [tier["company_pub_rate"] for tier in body["rate_tiers"]] == ["5.5", "6.5"]

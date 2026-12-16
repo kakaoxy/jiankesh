@@ -39,12 +39,11 @@ class BankPolicyViewItem(BaseModel):
     effective_from: date
     pub_rate: Decimal | None
     pri_rate: Decimal | None
-    sub_rate: Decimal | None
     stage: PolicyStageView
     special: PolicyStageView
     rate_tier_count: int = 0
 
-    @field_serializer("pub_rate", "pri_rate", "sub_rate")
+    @field_serializer("pub_rate", "pri_rate")
     def _serialize_rates(self, value: Decimal | None) -> str | None:
         return _serialize_decimal(value)
 

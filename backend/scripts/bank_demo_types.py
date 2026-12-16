@@ -54,7 +54,6 @@ class PolicySeed:
     version_no: int
     pub_rate: Decimal | None
     pri_rate: Decimal | None
-    sub_rate: Decimal | None
     company_pub_rate: Decimal | None
     company_pri_rate: Decimal | None
     company_sub_rate: Decimal | None

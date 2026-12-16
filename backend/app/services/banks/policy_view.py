@@ -58,7 +58,6 @@ def list_policy_view(db: Session) -> list[BankPolicyViewItem]:
                 effective_from=policy.effective_from,
                 pub_rate=_top_rate("pub_rate", policy, tiers),
                 pri_rate=_top_rate("pri_rate", policy, tiers),
-                sub_rate=_top_rate("sub_rate", policy, tiers),
                 stage=PolicyStageView(
                     mode=policy.stage_mode,
                     value=policy.stage_value,

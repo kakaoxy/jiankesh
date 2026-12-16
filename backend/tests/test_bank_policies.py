@@ -18,7 +18,6 @@ def _publish_payload(**overrides: object) -> dict[str, object]:
     payload: dict[str, object] = {
         "pub_rate": "6.4",
         "pri_rate": "2.5",
-        "sub_rate": "1",
         "effective_from": "2026-12-15",
         "change_note": "测试发布",
     }
@@ -119,7 +118,8 @@ def test_publish_company_rates_only(client: TestClient, bank_env: Session) -> No
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["version_no"] == 5
-    assert (body["pub_rate"], body["pri_rate"], body["sub_rate"]) == (None, None, None)
+    assert (body["pub_rate"], body["pri_rate"]) == (None, None)
+    assert "sub_rate" not in body
     assert (body["company_pub_rate"], body["company_pri_rate"], body["company_sub_rate"]) == (
         "10",
         "2.5",
@@ -395,12 +395,28 @@ def test_publish_serializes_round_rates_without_scientific_notation(
 ) -> None:
     """10/20/30‰ 是合法值，不能被 Decimal.normalize() 序列化成 1E+1。"""
     payload = _publish_payload(
-        pub_rate="10", pri_rate="20", sub_rate="30", effective_from="2026-12-16"
+        pub_rate="10", pri_rate="20", company_sub_rate="30", effective_from="2026-12-16"
     )
     response = client.post(f"{BRANCHES}/2/policies", json=payload)
     assert response.status_code == 201, response.text
     body = response.json()
-    assert (body["pub_rate"], body["pri_rate"], body["sub_rate"]) == ("10", "20", "30")
+    assert (body["pub_rate"], body["pri_rate"], body["company_sub_rate"]) == ("10", "20", "30")
+    assert "sub_rate" not in body
 
     listing = client.get(f"{BRANCHES}/2/policies").json()["items"][0]
-    assert (listing["pub_rate"], listing["pri_rate"], listing["sub_rate"]) == ("10", "20", "30")
+    assert (listing["pub_rate"], listing["pri_rate"], listing["company_sub_rate"]) == (
+        "10",
+        "20",
+        "30",
+    )
+
+
+def test_publish_rejects_retired_employee_subsidy(client: TestClient, bank_env: Session) -> None:
+    response = client.post(
+        f"{BRANCHES}/2/policies",
+        json=_publish_payload(sub_rate="1"),
+    )
+    assert response.status_code == 422
+
+    versions = client.get(f"{BRANCHES}/2/policies").json()["items"]
+    assert [item["version_no"] for item in versions] == [4, 3, 2, 1]

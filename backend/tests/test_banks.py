@@ -39,7 +39,7 @@ def test_roster_aggregates_and_items(client: TestClient, bank_env: Session) -> N
     assert zhongxin["district"] == "黄浦区"
     assert zhongxin["pub_rate"] == "6.3"
     assert zhongxin["pri_rate"] is None
-    assert zhongxin["sub_rate"] == "1"
+    assert "sub_rate" not in zhongxin
     assert zhongxin["company_pub_rate"] == "6.5"
     assert zhongxin["company_pri_rate"] is None
     assert zhongxin["company_sub_rate"] == "0.8"

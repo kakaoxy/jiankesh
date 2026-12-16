@@ -175,7 +175,6 @@ class PolicyRateTier(BaseModel):
     min_amount: Decimal
     pub_rate: Decimal | None
     pri_rate: Decimal | None
-    sub_rate: Decimal | None
     company_pub_rate: Decimal | None
     company_pri_rate: Decimal | None
     company_sub_rate: Decimal | None
@@ -184,7 +183,6 @@ class PolicyRateTier(BaseModel):
         "min_amount",
         "pub_rate",
         "pri_rate",
-        "sub_rate",
         "company_pub_rate",
         "company_pri_rate",
         "company_sub_rate",
@@ -199,7 +197,6 @@ class PolicyRateTierRequest(BaseModel):
     min_amount: Decimal
     pub_rate: Decimal | None = None
     pri_rate: Decimal | None = None
-    sub_rate: Decimal | None = None
     company_pub_rate: Decimal | None = None
     company_pri_rate: Decimal | None = None
     company_sub_rate: Decimal | None = None
@@ -210,7 +207,6 @@ class PolicySummary(BaseModel):
     version_no: int
     pub_rate: Decimal | None
     pri_rate: Decimal | None
-    sub_rate: Decimal | None
     company_pub_rate: Decimal | None
     company_pri_rate: Decimal | None
     company_sub_rate: Decimal | None
@@ -229,7 +225,6 @@ class PolicySummary(BaseModel):
     @field_serializer(
         "pub_rate",
         "pri_rate",
-        "sub_rate",
         "company_pub_rate",
         "company_pri_rate",
         "company_sub_rate",
@@ -281,7 +276,6 @@ class BankRosterItem(BaseModel):
     status: BankStatus
     pub_rate: Decimal | None
     pri_rate: Decimal | None
-    sub_rate: Decimal | None
     company_pub_rate: Decimal | None
     company_pri_rate: Decimal | None
     company_sub_rate: Decimal | None
@@ -300,7 +294,6 @@ class BankRosterItem(BaseModel):
     @field_serializer(
         "pub_rate",
         "pri_rate",
-        "sub_rate",
         "company_pub_rate",
         "company_pri_rate",
         "company_sub_rate",
@@ -491,7 +484,6 @@ class PolicyVersionResponse(BaseModel):
     version_no: int
     pub_rate: Decimal | None
     pri_rate: Decimal | None
-    sub_rate: Decimal | None
     company_pub_rate: Decimal | None
     company_pri_rate: Decimal | None
     company_sub_rate: Decimal | None
@@ -515,7 +507,6 @@ class PolicyVersionResponse(BaseModel):
     @field_serializer(
         "pub_rate",
         "pri_rate",
-        "sub_rate",
         "company_pub_rate",
         "company_pri_rate",
         "company_sub_rate",
@@ -535,7 +526,6 @@ class PolicyPublishRequest(BaseModel):
 
     pub_rate: Decimal | None = None
     pri_rate: Decimal | None = None
-    sub_rate: Decimal | None = None
     company_pub_rate: Decimal | None = None
     company_pri_rate: Decimal | None = None
     company_sub_rate: Decimal | None = None

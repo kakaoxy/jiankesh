@@ -46,7 +46,6 @@ def _top_rates(
     fields = (
         "pub_rate",
         "pri_rate",
-        "sub_rate",
         "company_pub_rate",
         "company_pri_rate",
         "company_sub_rate",
@@ -276,8 +275,8 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
         if policy is not None and policy.published_at > updated_at:
             updated_at = policy.published_at
         policy_tiers = tiers_by_policy.get(policy.id) if policy else None
-        pub_rate, pri_rate, sub_rate, company_pub_rate, company_pri_rate, company_sub_rate = (
-            _top_rates(policy, policy_tiers)
+        pub_rate, pri_rate, company_pub_rate, company_pri_rate, company_sub_rate = _top_rates(
+            policy, policy_tiers
         )
         items.append(
             BankRosterItem(
@@ -294,7 +293,6 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
                 status=branch.status,
                 pub_rate=pub_rate,
                 pri_rate=pri_rate,
-                sub_rate=sub_rate,
                 company_pub_rate=company_pub_rate,
                 company_pri_rate=company_pri_rate,
                 company_sub_rate=company_sub_rate,
