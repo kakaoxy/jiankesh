@@ -67,7 +67,6 @@ export function buildSignConfirmPayload({
     bank_branch_id: bankBranchId,
     officer_id: officerId,
     sales_policy_side: policyForm.side,
-    sales_pub_subsidy: !fundOnly && policyForm.side === "pub" && policyForm.pubSubsidy,
     sales_stage_applied: !fundOnly && policyForm.stageApplied,
     sales_special_applied: !fundOnly && policyForm.specialApplied,
     sales_policy: salesPolicy,

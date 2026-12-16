@@ -78,7 +78,6 @@ export function SignConfirmScreen({
   const [selectedOfficerId, setSelectedOfficerId] = useState<string | null>(null);
   const [policyForm, setPolicyForm] = useState<SignPolicyForm>({
     side: "pri",
-    pubSubsidy: false,
     stageApplied: false,
     specialApplied: false,
   });
@@ -127,7 +126,6 @@ export function SignConfirmScreen({
     const detail = order.salesPolicyDetail;
     const nextPolicyForm: SignPolicyForm = {
       side: detail?.side ?? "pri",
-      pubSubsidy: detail?.pubSubsidy ?? false,
       stageApplied: detail?.stageValue !== null && detail?.stageValue !== undefined,
       specialApplied: detail?.specialValue !== null && detail?.specialValue !== undefined,
     };

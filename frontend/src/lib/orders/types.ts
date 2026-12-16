@@ -26,8 +26,6 @@ export type SalesPolicyMode = "amount" | "ratio";
 export type SalesPolicyChoice = {
   side: SalesPolicySide;
   rate: number;
-  pubSubsidy: boolean;
-  pubSubsidyRate: number | null;
   stageMode: SalesPolicyMode | null;
   stageValue: number | null;
   specialMode: SalesPolicyMode | null;
@@ -37,6 +35,8 @@ export type SalesPolicyChoice = {
 export type SalesPolicyDetail = SalesPolicyChoice & {
   amount: number;
   versionNo: number | null;
+  /** 仅已签单历史订单可能带有已废止的员工端对公补贴，只读展示且不参与新单试算。 */
+  legacyPubSubsidyRate: number | null;
 };
 
 export type AttachmentStage =

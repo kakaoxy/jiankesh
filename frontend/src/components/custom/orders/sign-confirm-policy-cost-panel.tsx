@@ -91,7 +91,6 @@ export function SignConfirmPolicyCostPanel({
   const matched = resolved?.matched ?? null;
   const pubRate = matched?.pub_rate ? Number(matched.pub_rate) : null;
   const priRate = matched?.pri_rate ? Number(matched.pri_rate) : null;
-  const subRate = matched?.sub_rate ? Number(matched.sub_rate) : null;
   const rate = policyForm.side === "pub" ? pubRate : priRate;
   const stageMode = matched?.stage_mode ?? null;
   const stageValue = matched?.stage_value ? Number(matched.stage_value) : null;
@@ -101,7 +100,6 @@ export function SignConfirmPolicyCostPanel({
   const specialEnabled = specialMode !== null && specialValue !== null;
   // 纯公积金没有商贷金额：政策基数为 0，阶段/特别政策是按单固定金额，同样不参与，政策合计为 0。
   const baseIsZero = baseAmountWan <= 0;
-  const subsidyAvailable = subRate !== null && policyForm.side === "pub" && !baseIsZero;
   const stageAvailable = stageEnabled && !baseIsZero;
   const specialAvailable = specialEnabled && !baseIsZero;
 
@@ -111,22 +109,16 @@ export function SignConfirmPolicyCostPanel({
     const next: Partial<SignPolicyForm> = {};
     if (policyForm.side === "pri" && priRate === null && pubRate !== null) {
       next.side = "pub";
-      next.pubSubsidy = false;
     } else if (policyForm.side === "pub" && pubRate === null && priRate !== null) {
       next.side = "pri";
-      next.pubSubsidy = false;
     }
     if (!stageAvailable && policyForm.stageApplied) next.stageApplied = false;
     if (!specialAvailable && policyForm.specialApplied) next.specialApplied = false;
-    if (policyForm.pubSubsidy && !subsidyAvailable) {
-      next.pubSubsidy = false;
-    }
     if (Object.keys(next).length > 0) onPolicyChange(next);
   }, [
     matched,
     priRate,
     pubRate,
-    subsidyAvailable,
     stageAvailable,
     specialAvailable,
     policyForm,
@@ -151,8 +143,6 @@ export function SignConfirmPolicyCostPanel({
     return {
       side: policyForm.side,
       rate,
-      pubSubsidy: subsidyAvailable && policyForm.pubSubsidy,
-      pubSubsidyRate: subRate,
       stageMode: stageApplied ? stageMode : null,
       stageValue: stageApplied ? stageValue : null,
       specialMode: specialApplied ? specialMode : null,
@@ -162,13 +152,10 @@ export function SignConfirmPolicyCostPanel({
     matched,
     rate,
     policyForm.side,
-    policyForm.pubSubsidy,
     policyForm.stageApplied,
     policyForm.specialApplied,
-    subsidyAvailable,
     stageAvailable,
     specialAvailable,
-    subRate,
     stageMode,
     stageValue,
     specialMode,
@@ -183,7 +170,12 @@ export function SignConfirmPolicyCostPanel({
   // 必须 memo：它同时是下面 onStatus effect 的依赖，每次渲染新建对象会让父级反复 setState。
   const liveDetail = useMemo<SalesPolicyDetail | undefined>(() => {
     if (!policyChoice || totalYuan === null) return undefined;
-    return { ...policyChoice, amount: totalYuan, versionNo: matched?.version_no ?? null };
+    return {
+      ...policyChoice,
+      amount: totalYuan,
+      versionNo: matched?.version_no ?? null,
+      legacyPubSubsidyRate: null,
+    };
   }, [policyChoice, totalYuan, matched]);
 
   // 政策状态统一出口：读取结果与失败原因的 onStatus 只在这里写，避免异步回调与渲染 effect
@@ -271,10 +263,7 @@ export function SignConfirmPolicyCostPanel({
                 { value: "pub", label: pubRate !== null ? `对公 ${formatRate(pubRate)}` : "对公 未配置", disabled: pubRate === null },
               ]}
               value={policyForm.side}
-              onChange={(next) => {
-                const side = next as SignPolicyForm["side"];
-                onPolicyChange({ side, pubSubsidy: side === "pub" ? policyForm.pubSubsidy : false });
-              }}
+              onChange={(next) => onPolicyChange({ side: next as SignPolicyForm["side"] })}
             />
             {policyError ? <p className="mt-1 text-[13px] text-destructive">{policyError}</p> : null}
           </div>
@@ -288,21 +277,7 @@ export function SignConfirmPolicyCostPanel({
             </p>
             <p className={state.status === "ready" && matched ? "text-pill-amber-ink" : "text-destructive"}>{hint}</p>
           </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <label
-              className={cn(
-                "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[12px]",
-                !subsidyAvailable && "opacity-60",
-              )}
-            >
-              <Checkbox
-                checked={subsidyAvailable && policyForm.pubSubsidy}
-                disabled={!subsidyAvailable}
-                onChange={(event) => onPolicyChange({ pubSubsidy: event.target.checked })}
-              />
-              对公补贴{subRate ? ` ${formatRate(subRate)}` : " 未配置"}
-              {baseIsZero ? " · 不参与" : ""}
-            </label>
+          <div className="grid gap-2 sm:grid-cols-2">
             <label
               className={cn(
                 "flex items-center gap-2 rounded-[8px] border border-border px-3 py-2 text-[12px]",

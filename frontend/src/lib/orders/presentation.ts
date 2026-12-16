@@ -199,16 +199,12 @@ export function salesPolicyRebate(detail?: SalesPolicyDetail): number | null {
 function salesPolicyRawParts(
   loanAmountWan: number,
   choice: SalesPolicyChoice,
-): { base: number; subsidy: number; stage: number; special: number } {
+): { base: number; stage: number; special: number } {
   if (!Number.isFinite(loanAmountWan) || loanAmountWan <= 0) {
-    return { base: 0, subsidy: 0, stage: 0, special: 0 };
+    return { base: 0, stage: 0, special: 0 };
   }
   const yuan = Math.round(loanAmountWan * 10000);
   const base = (yuan * choice.rate) / 1000;
-  const subsidy =
-    choice.pubSubsidy && choice.pubSubsidyRate !== null
-      ? (yuan * choice.pubSubsidyRate) / 1000
-      : 0;
   const stage =
     choice.stageMode === "amount"
       ? (choice.stageValue ?? 0)
@@ -221,18 +217,17 @@ function salesPolicyRawParts(
       : choice.specialMode === "ratio"
         ? (yuan * (choice.specialValue ?? 0)) / 1000
         : 0;
-  return { base, subsidy, stage, special };
+  return { base, stage, special };
 }
 
 /** 销售政策分项（元，仅供展示）；合计一律用 salesPolicyTotal，不能把舍入后的分项相加。 */
 export function salesPolicyBreakdown(
   loanAmountWan: number,
   choice: SalesPolicyChoice,
-): { base: number; subsidy: number; stage: number; special: number } {
+): { base: number; stage: number; special: number } {
   const raw = salesPolicyRawParts(loanAmountWan, choice);
   return {
     base: roundMoney(raw.base),
-    subsidy: roundMoney(raw.subsidy),
     stage: roundMoney(raw.stage),
     special: roundMoney(raw.special),
   };
@@ -241,7 +236,7 @@ export function salesPolicyBreakdown(
 /** 销售政策合计（元）：原始分项求和后一次 2 位小数舍入，与后端落库值同口径。 */
 export function salesPolicyTotal(loanAmountWan: number, choice: SalesPolicyChoice): number {
   const raw = salesPolicyRawParts(loanAmountWan, choice);
-  return roundMoney(raw.base + raw.subsidy + raw.stage + raw.special);
+  return roundMoney(raw.base + raw.stage + raw.special);
 }
 
 /** 销售政策对公/对私文案。 */
@@ -258,7 +253,7 @@ export function salesPolicyOptionLabel(
   return mode === "amount" ? `${formatMoney(value)} 元/单` : formatRate(value);
 }
 
-/** 单个销售政策标签：政策类型恒有，补贴仅享受时出现，阶段/特别用 applied 区分是否享受。 */
+/** 单个销售政策标签：政策类型恒有，阶段/特别用 applied 区分是否享受；历史补贴只读展示。 */
 export type SalesPolicyTagItem = {
   key: "side" | "subsidy" | "stage" | "special";
   label: string;
@@ -268,7 +263,7 @@ export type SalesPolicyTagItem = {
 };
 
 /**
- * 销售政策标签（031）：各页面统一“对公/对私 + 补贴 + 阶段/特别”的展示与色调，
+ * 销售政策标签（031）：各页面统一“对公/对私 + 阶段/特别”的展示与色调，
  * 未享受的阶段/特别也输出灰色标签，回答“是否享受”，不靠颜色单独表达。
  */
 export function salesPolicyTags(detail: SalesPolicyDetail): SalesPolicyTagItem[] {
@@ -283,11 +278,11 @@ export function salesPolicyTags(detail: SalesPolicyDetail): SalesPolicyTagItem[]
       applied: true,
     },
   ];
-  if (detail.pubSubsidy && detail.pubSubsidyRate !== null) {
+  if (detail.legacyPubSubsidyRate !== null) {
     tags.push({
       key: "subsidy",
-      label: "对公补贴",
-      value: formatRate(detail.pubSubsidyRate),
+      label: "历史对公补贴",
+      value: formatRate(detail.legacyPubSubsidyRate),
       tone: "green",
       applied: true,
     });

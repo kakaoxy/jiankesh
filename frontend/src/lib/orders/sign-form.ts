@@ -92,7 +92,6 @@ export type SignFormState = {
 
 export type SignPolicyForm = {
   side: SalesPolicySide;
-  pubSubsidy: boolean;
   stageApplied: boolean;
   specialApplied: boolean;
 };
@@ -134,7 +133,6 @@ export const SERVER_FIELDS: Record<string, FieldErrorKey> = {
   bank_branch_id: "bank",
   officer_id: "officer",
   sales_policy_side: "policy",
-  sales_pub_subsidy: "policy",
   sales_stage_applied: "policy",
   sales_special_applied: "policy",
 };

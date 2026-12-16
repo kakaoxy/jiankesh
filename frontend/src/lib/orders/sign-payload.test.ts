@@ -47,7 +47,7 @@ function makeForm(overrides: Partial<SignFormState>): SignFormState {
 const base = {
   bankBranchId: 101,
   officerId: 202,
-  policyForm: { side: "pri" as const, pubSubsidy: false, stageApplied: false, specialApplied: false },
+  policyForm: { side: "pri" as const, stageApplied: false, specialApplied: false },
   salesPolicy: null,
   contractValue: 500,
   loanValue: 300,
@@ -147,15 +147,15 @@ test("负成本与监管机构别名原样提交", () => {
   assert.equal(payload.supervision_agency_name, "某某担保");
 });
 
-test("纯公积金没有商贷金额：政策基数 0，阶段/特别/对公补贴一律不提交", () => {
+test("纯公积金没有商贷金额：政策基数 0，阶段/特别一律不提交", () => {
   const payload = buildSignConfirmPayload({
     ...base,
     order: makeOrder({ loanMethod: "公积金" }),
     form: makeForm({ loanMethod: "公积金", storeId: 11, agentId: 22, salesId: 33 }),
-    policyForm: { side: "pub", pubSubsidy: true, stageApplied: true, specialApplied: true },
+    policyForm: { side: "pub", stageApplied: true, specialApplied: true },
     loanValue: 300,
   });
-  assert.equal(payload.sales_pub_subsidy, false);
+  assert.equal("sales_pub_subsidy" in payload, false);
   assert.equal(payload.sales_stage_applied, false);
   assert.equal(payload.sales_special_applied, false);
 });

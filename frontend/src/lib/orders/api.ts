@@ -62,9 +62,6 @@ function toSalesPolicyDetail(api: ApiOrder): SalesPolicyDetail | undefined {
   return {
     side: api.sales_policy_side,
     rate: Number(api.sales_policy_rate),
-    pubSubsidy: api.sales_pub_subsidy,
-    pubSubsidyRate:
-      api.sales_pub_subsidy_rate === null ? null : Number(api.sales_pub_subsidy_rate),
     stageMode: api.sales_stage_mode,
     stageValue: api.sales_stage_value === null ? null : Number(api.sales_stage_value),
     specialMode: api.sales_special_mode,
@@ -72,6 +69,10 @@ function toSalesPolicyDetail(api: ApiOrder): SalesPolicyDetail | undefined {
       api.sales_special_value === null ? null : Number(api.sales_special_value),
     amount: Number(api.sales_policy_amount),
     versionNo: api.sales_policy_version_no,
+    legacyPubSubsidyRate:
+      api.sales_pub_subsidy && api.sales_pub_subsidy_rate !== null
+        ? Number(api.sales_pub_subsidy_rate)
+        : null,
   };
 }
 
