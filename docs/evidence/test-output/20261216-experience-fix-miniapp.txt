@@ -1,0 +1,49 @@
+# 2026-12-17 全角色体验报告问题修复 — 小程序校验与运行时复验（微信开发者工具 0.3.16）
+
+$ cd miniapp && pnpm typecheck
+> tsc --noEmit
+exit 0（无错误）
+
+# 2026-12-16 全角色体验报告修复：小程序开发者工具运行时复验（shenjh 已登录）
+
+## shenjh 首页 isDoubleRole（旧为 true，出现「报单人 ⇄」）
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/index/index",
+        "user": "沈嘉禾",
+        "isDoubleRole": false,
+        "modeCount": 2
+      }
+    }
+  }
+
+## 直接打开跟单订单列表 ?from=ops：应退回报单首页且不发出 scope=ops 请求
+    "currentPage": {
+      "pageId": 74,
+      "path": "pages/index/index",
+      "query": {}
+    }
+  }
+
+## 过户材料入口（phase=disbursed&materials=1&from=sales）：请求只带一个 phase 且 scope=sales
+  "result": {
+    "success": true,
+    "result": {
+      "result": {
+        "route": "pages/orders/index",
+        "mode": "sales",
+        "activeFilter": "disbursed",
+        "materialsOnly": true,
+        "total": 0,
+        "loading": false,
+        "error": ""
+      }
+    }
+  }
+过户材料页订单列表请求（网络日志）：
+http://127.0.0.1:8000/api/v1/orders?page=1&page_size=20&scope=sales&phase=disbursed
+（仅一个 phase 参数；无 scope=ops 请求；随后回首页产生首页列表请求 orders?scope=sales&page=1&page_size=100）
+
+截图：tmp/verify-20261216/miniapp-shenjh-home-after.jpg（沈嘉禾首页右上无「报单人 ⇄」；仅本人报单可见，底部为报单台 TabBar）。

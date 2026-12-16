@@ -1,0 +1,38 @@
+# 2026-12-16 全角色体验报告修复：本地开发栈实时接口复验（开发库已执行迁移 0027）
+
+## 迁移
+20261216_0027 (head)
+
+## P1-01 财务权限（运营/跟单 linwq）
+auth/me roles=['operations'] perm_count= 25 has_finance_order_view= False
+linwq GET /api/v1/finance/orders -> 403 40301 无访问权限
+linwq GET /api/v1/finance/reminders -> 403 40301 无访问权限
+linwq GET /api/v1/finance/reminders/summary -> 403 40301 无访问权限
+linwq GET /api/v1/finance/orders/1 -> 403 40301 无访问权限
+linwq POST /api/v1/finance/orders/advance-subsidy -> 403 40301 无访问权限
+zhouya GET /api/v1/finance/orders -> 200
+chenzx GET /api/v1/finance/orders -> 200
+
+## P2-02 搜索（门店名仍不匹配，占位文案已改为真实可搜字段）
+keyword=体验门店 -> total 0
+keyword=体验客户 -> total 2
+keyword=A-1001 -> total 1
+
+## P1-02 数据范围（scope=ops / scope=sales）
+shenjh scope=ops orders: 403 40301 无访问权限
+shenjh scope=ops stats: 403 40301 无访问权限
+shenjh scope=ops detail(id=1): 403 40301 无访问权限
+shenjh scope=sales list: total 2 [(2, '体**', None), (1, '体**', None)]
+shenjh scope=sales detail(id=1): {'customer_name': '体**', 'customer_phone': '138****1216', 'bank_full_name': None}
+shenjh legacy no-scope list: total 2 all_masked= True
+linwq scope=ops list: total 2 [(2, 2, '体验客户甲'), (1, 2, '体验客户1216')]
+linwq scope=ops stats: total 2
+linwq scope=ops detail(id=1): 200
+chenzx(admin) scope=ops list: total 2
+
+## 迁移实库验证（开发库）
+$ cd backend && ./.venv/bin/alembic upgrade head
+INFO  [alembic.runtime.migration] Running upgrade 20261216_0026 -> 20261216_0027, 回收内置跟单角色的财务订单查看权限（P1-01）。
+$ ./.venv/bin/alembic current
+20261216_0027 (head)
+$ ./.venv/bin/alembic upgrade head   # 再次执行幂等，无操作

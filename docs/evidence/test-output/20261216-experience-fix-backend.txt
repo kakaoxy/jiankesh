@@ -1,0 +1,21 @@
+# 2026-12-17 全角色体验报告问题修复 — 后端校验基线
+
+$ cd backend && ./.venv/bin/ruff check .
+All checks passed!
+$ cd backend && ./.venv/bin/ruff format --check .
+226 files already formatted
+$ cd backend && ./.venv/bin/pytest -q
+.........s.............................................................. [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+..
+= 508 passed, 1 skipped, 1 warning in 397.04s (0:06:37)
+
+说明：
+- 基线 498 passed / 1 skipped（第三轮审查后）；本轮新增 10 条回归：tests/test_finance_access.py 3 条、tests/test_order_ops_scope.py 7 条。
+- 首次全量运行（23:55–00:02 跨零点）为 504 passed / 4 failed：3 条为跨零点日期用例（test_orders.py 模块导入时 TODAY=12-16，后端 today_shanghai() 已到 12-17，00:05 复跑 3 条均通过）；1 条为本轮商户账本 updated_at 断言在测试修改落盘前已由旧进程加载（且旧断言用响应 seconds 截断，后改为 DB 精度断言，复跑通过）。过零点后全量复跑即上述 508 passed / 1 skipped。
+- 针对性复跑：tests/test_finance_access.py + tests/test_order_ops_scope.py + tests/test_roles.py + tests/test_miniapp_order_contracts.py + tests/test_order_scope_review3.py（修正后）全通过；4 条受影响用例复跑 4 passed。

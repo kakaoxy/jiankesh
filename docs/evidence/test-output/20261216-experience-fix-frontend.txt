@@ -1,0 +1,52 @@
+# 2026-12-17 全角色体验报告问题修复 — PC 端校验基线
+
+$ cd frontend && pnpm typecheck
+exit 0（无错误输出）
+$ cd frontend && pnpm lint
+✖ 8 problems (0 errors, 8 warnings)  # 均为既有未改动文件的 react-hooks 告警
+$ cd frontend && pnpm test
+tests 100 / pass 100 / fail 0
+$ cd frontend && pnpm build
+exit 0；✓ Generating static pages (38/38)
+
+# OpenAPI 类型重建（等价 gen-api.sh 三步；uv run 在本机沙箱无法写 ~/.cache/uv，改用同一 venv 直跑）
+$ cd backend && ./.venv/bin/python scripts/export_openapi.py
+OpenAPI written to .../backend/openapi.json
+$ cd frontend && pnpm gen:api
+🚀 ../backend/openapi.json → src/types/api.ts
+$ cd miniapp && pnpm gen:api
+🚀 ../backend/openapi.json → types/api.d.ts
+生成 diff 仅：/orders 与 /orders/stats 的 scope 增加 "ops"；/orders/{key} 新增可选 scope ("sales"|"ops")；未手改生成文件。
+
+# Playwright 真实页面复验（localhost:3000，tmp/verify-20261216/ui-verify.mjs）
+{
+  "orderDetail": {
+    "hasNewOwnership": true,
+    "hasNewNotCounted": true,
+    "hasOldOtherCost": false,
+    "hasOldIncluded": false,
+    "hasOldWritten": false,
+    "hasLegacyBothLine": false
+  },
+  "opsNav": {
+    "hasFinanceOrdersLink": 0,
+    "hasBankSettlementsLink": 0,
+    "hasRemindersLink": 0,
+    "bellFinanceLink": 0,
+    "staticBell": 1,
+    "navHasFinanceOrdersText": false,
+    "navHasBankSettlementsText": false,
+    "navHasPerformanceText": true
+  },
+  "opsFinancePage": {
+    "forbidden": true,
+    "hasExportButton": false,
+    "hasSaveRule": false
+  },
+  "financeStillWorks": {
+    "hasTitle": true,
+    "forbidden": false,
+    "hasFinanceNav": 1
+  }
+}
+截图：tmp/verify-20261216/pc-order-detail-after.png、pc-ops-home-after.png、pc-ops-finance-forbidden-after.png（仅 tmp，不入库）。

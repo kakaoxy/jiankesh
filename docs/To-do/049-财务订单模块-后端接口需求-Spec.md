@@ -78,7 +78,7 @@
 ## 3. 通用约定
 
 - 前缀 `/api/v1/finance`；新路由文件 `backend/app/api/routes/finance.py`，注册到 `api_router`；业务拆到 `app/services/finance/`（`orders.py` / `settlements.py` / `reminders.py` / `receipts.py` / `exports.py` 等，单文件 >500 行必须拆；`router` 不查库、不做跨模型编排，遵循 BE-01）。
-- 权限：**所有** `/finance/*` 端点使用 `Depends(require_permission("finance.order.view"))`（含 GET 导出/写操作）。无权限 → `AppError("无访问权限", code=40301, status_code=403)`。不新增权限键/不改角色默认权限/55 项矩阵。
+- 权限：**所有** `/finance/*` 端点使用 `Depends(require_permission("finance.order.view"))`（含 GET 导出/写操作）。无权限 → `AppError("无访问权限", code=40301, status_code=403)`。不新增权限键/不改 55 项矩阵结构；`finance`/`admin` 默认含该键，`operations`/`sales` 默认不含（2026-12-16 体验修复，见 §9）。
 - 响应：成功 200/201 + Pydantic；错误沿用统一 `{code≠0,message,fieldErrors?,detail}`；`fieldErrors` 键与请求字段同名；中文文案。
 - 金额序列化：所有 `Decimal` 金额/积分数值 `field_serializer` 输出**固定 2 位小数字符串**（如 `"0.00"`、`"9800.00"`、`"-125.00"`）；比率/费率 `advance_rate` 输出去尾零字符串（`"0.3"`）；百分比为整数（`0–100`，四舍五入 `ROUND_HALF_UP`）。前端只做千分位显示。
 - 日期时间：业务日一律 `today_shanghai()`（Asia/Shanghai；禁止 `date.today()`）；日期 `YYYY-MM-DD`；`datetime` 序列化为 ISO-8601 上海时区（沿用 `_serialize_datetime` 风格，`+08:00`）。
@@ -389,7 +389,7 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 
 ## 6. 权限、审计与附件
 
-- 权限：所有 `/finance/*` 依赖 `require_permission("finance.order.view")`；403 `code=40301` 沿用现有。财务角色（`finance`，默认含该键）与管理员可用；`operations`/`sales` 不可用（即使其可看按揭订单）。**不改** `app/core/business_permissions.py`。
+- 权限：所有 `/finance/*` 依赖 `require_permission("finance.order.view")`；403 `code=40301` 沿用现有。财务角色（`finance`，默认含该键）与管理员可用；`operations`/`sales` 不可用（即使其可看按揭订单）。2026-12-16 体验修复：移除 `OPERATIONS_DEFAULTS` 中的 `finance.order.view` 并用迁移 `20261216_0027` 回收既有内置 operations 授权（见 §9）；权限键定义/可授予项/矩阵结构不变。
 - 审计新增 `app/core/audit_actions.py`（module 均为「财务订单」）：
   - `finance.order.export`：label「导出财务订单」，sensitive=false
   - `finance.receipt.create`：label「登记银行回款」
@@ -430,6 +430,7 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 ## 9. 实施记录
 
 - 2026-12-16：按用户确认 D1–D6 新增本后端接口需求；本期范围为财务订单/详情/批量垫付/单笔收付款/结算汇总/到期提醒与配置/21 列导出；回款导入与其余导出暂不做。
+- 2026-12-16（全角色体验修复 P1-01）：发现 `OPERATIONS_DEFAULTS` 仍含 `finance.order.view`，导致跟单人（运营）账号（如 `linwq`）可进入财务模块并看到写入口，与 §6「`operations`/`sales` 不可用」及 048 D1「财务与管理员可用」冲突；旧 `docs/Done/003` 角色矩阵已归档，不作约束。按 §6 口径修正：`OPERATIONS_DEFAULTS` 移除该键（26→25），新增幂等迁移 `20261216_0027_operations_finance_access` 回收 built-in `operations` 既有授权；`finance`/`admin` 默认不变，权限键定义与 42 项可授予项不变（`finance.order.view` 仍可由管理员显式授予自定义角色）。回归见 `backend/tests/test_roles.py`、`backend/tests/test_finance_access.py` 与 [体验报告修复验证](../evidence/REPORT-20261216-full-experience-fix.md)。
 
 ## 10. 实施结果与契约补充（2026-12-16）
 
