@@ -1,0 +1,16 @@
+# 2026-12-16 最近 5 小时提交第三轮审查前端基线
+
+$ cd frontend && pnpm typecheck
+tsc --noEmit：0 error（exit 0）
+
+$ cd frontend && pnpm test
+tests 100 / pass 100 / fail 0 / skipped 0
+
+$ cd frontend && pnpm lint
+✖ 8 problems (0 errors, 8 warnings) —— 均为既有文件 warning（login/bank-drawer/policy-drawer/form-controls/agent-drawer/store-drawer/officer-drawer）
+
+$ cd frontend && NEXT_TELEMETRY_DISABLED=1 pnpm build
+✓ Compiled successfully in 488ms
+✓ Generating static pages using 9 workers (38/38) in 288ms
+exit 0；包含 /finance/orders、/finance/orders/[id]、/finance/bank-settlements、/finance/employee-settlements、/finance/reminders、/finance/imports。
+原始日志：tmp/lead-r3-frontend-check.log、tmp/lead-r3-frontend-build.log（gitignored）

@@ -1,0 +1,5 @@
+# 2026-12-16 最近 5 小时提交第三轮审查小程序类型基线
+
+$ cd miniapp && pnpm typecheck
+> tsc --noEmit
+exit 0（无错误）

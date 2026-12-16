@@ -1,0 +1,29 @@
+# 2026-12-16 最近 5 小时提交第三轮审查真实浏览器复验（Next 3000，只读 + route mock）
+
+环境：本地 Next dev :3000、FastAPI :8000；所有写请求由 Playwright route mock 拦截，未写开发库；脚本与截图在 tmp/audit-fe/（gitignored）。
+
+1) detail-payment-409.mjs（F1/M2 修复）
+   - 409「本单应付已结清」→ GET 最新详情 payable_out=0：输入 amount=""，aria-invalid=false，alerts=["本单应付已结清"]，无「超过未付 0.00」；按钮「本单应付已结清」disabled；页面无矛盾旧金额。
+2) detail-receipt-409.mjs（F2）
+   - 409「部分结算项已结清，请刷新后重试」→ 刷新后 alerts=[]；已结清项自动取消勾选+disabled，company_pri 保持勾选，按钮「确认到账 10,500.00 积分」enabled；旧「请刷新后重试」清除。
+3) detail-422.mjs / amount-hints.mjs（F1/F8 文案）
+   - 并发超付 422 + GET 返回 9000 → 输入重置 9000.00、amount 错误清除、其他 fieldErrors 保留；修改金额 8000 恢复可提交；-100/-1,000.00/－１００/-0.00/0.00 →「本次付款积分需大于 0」；+100/-100.999 → 格式错误。
+4) reminders-ui.mjs（F3/F4 修复）
+   - 当前机构输入 0 后切到另一合法机构：saveDisabled=true、org aria-invalid=true、aria-describedby 含 reminder-bank-invalid-hint、option 显示「（天数待修正）」、提示「待修正机构：中信银行（天数需为 1–180 的整数）」；修正为 60 后恢复可保存。
+   - 提醒零数据：显示「暂无待处理提醒」+ 说明，无「清空筛选」按钮；无 a11y/运行错误。
+   - CHECKS {"activeInvalidInline":true,"switchedStillExplains":true,"fixedRestores":true,"zeroStateCopy":true,"noErrors":true}
+5) list-empty.mjs（F4）
+   - total_orders=0 且无筛选 →「暂无财务订单」+ 建单说明、清空按钮 0 个；total_orders=0 + 筛选 → 保留「没有符合条件的财务订单」+ 清空筛选；有数据筛选无结果 → 保留旧空态；点清空筛选发起新请求并回到零数据态。
+   - checks 全 true。
+6) init-selectall-perm.mjs（F5）
+   - 首屏 0.5s：表头 checkbox 已可用，title/aria「全选当前筛选结果中可处理的订单」，无 loading；首屏浏览器端无 /api/v1/finance/orders* 重复请求。
+   - 延迟请求切「待放款」加载中：disabled=true、title/aria「正在加载可处理订单…」、wrapper aria-busy=true、loadingBar=true；加载完成恢复。
+   - 销售账号 shenjh 访问 6 个财务路由均 200 + ForbiddenState，侧栏财务项 0、顶栏无提醒链接。
+   - CHECKS {"initialReady":true,"noInitialClientFetch":true,"pendingNeutral":true,"loadedReady":true}
+7) verify-idempotency.mjs（M1 + 前端幂等键）
+   - 付款 6 次请求 key 均为 UUID：网络错误→40934→201 三次同 key；40934 无新 toast、无 GET 刷新、抽屉保持、按钮恢复可点；成功关闭并 toast；重开改金额后 key 变化；同内容 40934 复用。
+   - 回款 422→40934→201 同 key；改备注后 key 变化且同内容 40934 复用。
+   - checks 全 true：paymentKeysAreUuid、paymentRetryReusesKey、payment40934Ignored、paymentSuccessClosed、paymentResetOnFieldChange、receiptKeysAreUuid、receiptRetry422ReusesKey、receipt40934Ignored、receiptSuccessClosed、receiptResetOnFieldChange、noClientDetailGets、noPageErrors。
+
+原始日志：tmp/lead-r3-detail-payment-409.mjs.log、tmp/lead-r3-detail-receipt-409.mjs.log、tmp/lead-r3-reminders-ui.mjs.log、tmp/lead-r3-list-empty.mjs.log、tmp/lead-r3-init-selectall-perm.mjs.log、tmp/lead-r3-verify-idempotency.mjs.log、tmp/audit-fe/（均 gitignored）。
+注：以上 POST 均为 route mock 或 409/422 失败路径；真实写路径由独立库 pytest 覆盖（21 条新增回归 + 全量 498 passed）。

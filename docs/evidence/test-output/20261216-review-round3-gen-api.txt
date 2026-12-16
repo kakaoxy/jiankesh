@@ -1,0 +1,11 @@
+# 2026-12-16 最近 5 小时提交第三轮审查 API 类型生成（NO_DRIFT）
+
+$ cd backend && .venv/bin/python scripts/export_openapi.py
+OpenAPI written to backend/openapi.json
+$ cd frontend && pnpm gen:api && cd ../miniapp && pnpm gen:api
+$ git status --short -- frontend/src/types/api.ts miniapp/types/api.d.ts
+（空 = NO_DRIFT）
+sha256：
+7f0597543e4978c16b6820c4effb79a842f94eedea0d41046969f9cab171a5db  frontend/src/types/api.ts
+7f0597543e4978c16b6820c4effb79a842f94eedea0d41046969f9cab171a5db  miniapp/types/api.d.ts
+d8847110a0da3804ce46f4ad17eb40c543aabdc4ff0fb0f7ef9b00d8f01c77d9  backend/openapi.json (gitignored 中间产物)
