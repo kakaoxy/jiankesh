@@ -17,7 +17,7 @@ export function OrdersKpi({ stats }: { stats: FinanceOrderStats }) {
     <div className="flex flex-col gap-4">
       <section
         aria-label="财务概览"
-        className="grid grid-cols-1 gap-4 min-[641px]:grid-cols-2 min-[1101px]:grid-cols-4"
+        className="grid grid-cols-1 gap-4 min-[641px]:grid-cols-2 min-[1380px]:grid-cols-4"
       >
         <FinanceKpiCard
           label="对银行应收 · 已确定"

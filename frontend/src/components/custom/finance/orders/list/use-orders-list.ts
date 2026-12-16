@@ -34,11 +34,8 @@ import {
   type ResultState,
 } from "@/components/custom/finance/orders/list/order-list-helpers";
 
-/**
- * 财务订单总览数据/交互状态（拆出 Client 以保持单文件 ≤500 行）。
- * 筛选/分页 -> listKey -> 单次请求；loading 由 key 与重试 token 派生，effect 内不同步 setState；
- * requestSeq + canceled 防旧响应覆盖；首屏先渲染服务端 initial，再客户端刷新补齐 selectable-ids。
- */
+/** 财务订单总览数据/交互状态（拆出 Client 以保持单文件 ≤500 行）：筛选/分页 → listKey → 单次请求，
+ * requestSeq + canceled 防旧响应覆盖；loading 由 key 与重试 token 派生；首屏先渲染服务端 initial。 */
 export function useOrdersList({
   initial,
   failed,
@@ -94,12 +91,10 @@ export function useOrdersList({
       : null,
   );
   const requestSeq = useRef(0);
-  // 选择代次：筛选/页签/搜索/清空选择时递增；异步「全选当前筛选」返回时若代次已变则丢弃，
-  // 避免旧筛选的勾选在切换后重新出现（或覆盖用户已清空的选择）。
+  // 选择代次：筛选/页签/搜索/清空选择时递增，异步「全选」返回时若代次已变则丢弃旧筛选快照。
   const selectionEpochRef = useRef(0);
   useEffect(() => () => {
-    // 卸载后令进行中的全选响应失效，避免离开页面后回写选择状态。
-    selectionEpochRef.current += 1;
+    selectionEpochRef.current += 1; // 卸载后令进行中的全选响应失效
   }, []);
 
   const hasCurrentResult = result?.key === listKey;
@@ -123,6 +118,12 @@ export function useOrdersList({
           fetchFinanceSelectableIds(filterParams),
         ]);
         if (cancelled || current !== requestSeq.current) return;
+        // 后端对越界 page 返回空 items；筛选/批量变更导致总数缩水时回退到最后一页，避免误报空态。
+        const lastPage = Math.max(1, Math.ceil(list.total / ORDERS_PAGE_SIZE));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
         setResult({ key: listKey, token, data: list, selectableIds: ids.ids });
         setErrorState(null);
       } catch (caught) {
@@ -139,7 +140,7 @@ export function useOrdersList({
       cancelled = true;
       requestSeq.current += 1;
     };
-  }, [filterParams, listKey, listParams, reloadToken]);
+  }, [filterParams, listKey, listParams, page, reloadToken]);
 
   // 重新拉列表与可处理 ID；用于失败重试、批量垫付成功后的刷新。
   const reload = useCallback(() => {
@@ -150,6 +151,7 @@ export function useOrdersList({
   const clearSelection = useCallback(() => {
     selectionEpochRef.current += 1;
     setSelectedMap(new Map());
+    setAdvanceState(null); // 筛选/搜索清空勾选时，已打开的批量确认弹窗失去依据
   }, []);
 
   useEffect(() => {
@@ -389,9 +391,9 @@ export function useOrdersList({
   const searchPending = qInput.trim() !== q;
 
   const openExport = useCallback(() => {
-    if (!data || loading || searchPending) return;
+    if (!data || loading || searchPending || error || !hasCurrentResult) return;
     setExportOpen(true);
-  }, [data, loading, searchPending]);
+  }, [data, error, hasCurrentResult, loading, searchPending]);
 
   const closeExport = useCallback(() => {
     if (!exportBusy) setExportOpen(false);
@@ -399,7 +401,7 @@ export function useOrdersList({
 
   const runExport = useCallback(
     async (scope: ExportScope) => {
-      if (exportBusy || !data || loading) return;
+      if (exportBusy || !data || loading || error || !hasCurrentResult) return;
       setExportBusy(true);
       try {
         const res = await fetchFinanceOrdersExport({
@@ -423,7 +425,7 @@ export function useOrdersList({
         setExportBusy(false);
       }
     },
-    [data, exportBusy, filterParams, loading, selectedCount, selectedMap, toast],
+    [data, error, exportBusy, filterParams, hasCurrentResult, loading, selectedCount, selectedMap, toast],
   );
 
   const activeFilters = countActiveFilters({ tab, bankId, risk, cost, advance, q });

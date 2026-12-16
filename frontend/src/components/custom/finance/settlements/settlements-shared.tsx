@@ -11,9 +11,14 @@ import { cn } from "@/lib/utils";
 export const EXPORT_PENDING_MESSAGE =
   "导出列口径待确认，本期仅支持财务订单 21 列导出";
 
-/** KPI 栅格：≤1100px 两列、≤640px 单列（与设计稿断点一致）。 */
+/**
+ * KPI 栅格：≤640px 单列，其余两列；仅当主内容区足够宽（≥1380px 视口）时四列。
+ * 设计稿在 1101px 即切四列，但 32px KPI 数字（DESIGN 固定档位）在真实金额
+ * （如「287,950.00 积分」）下放不进 183px 卡片，会溢出卡片并撑出整页横向滚动，
+ * 故四列断点后移到 1380px（1379px 及以下用两列，卡片内容宽 ≥ 338px）。
+ */
 export const KPI_GRID_CLASS =
-  "grid grid-cols-1 gap-4 min-[641px]:grid-cols-2 min-[1101px]:grid-cols-4";
+  "grid grid-cols-1 gap-4 min-[641px]:grid-cols-2 min-[1380px]:grid-cols-4";
 
 /** 链接形态的主按钮（与 ActionButton primary/lg 同款视觉）。 */
 export const PRIMARY_ACTION_LINK_CLASS =

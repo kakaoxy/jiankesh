@@ -222,7 +222,11 @@ export function BankSettlementsClient({ data, failed }: Props) {
                   }`;
                   return (
                     <tr
-                      key={group.branch_id != null ? `branch-${group.branch_id}` : "branch-none"}
+                      key={
+                        group.branch_id != null
+                          ? `branch-${group.branch_id}`
+                          : `name-${group.institution_name}`
+                      }
                       onClick={(event) => handleRowClick(event, index)}
                       className={cn(
                         "cursor-pointer transition-colors",

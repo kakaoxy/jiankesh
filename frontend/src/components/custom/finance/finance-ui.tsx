@@ -150,13 +150,13 @@ export function FinanceKpiCard({
       </div>
       <div
         className={cn(
-          "flex items-baseline gap-1 text-[32px] leading-10 font-bold tracking-[-0.02em] whitespace-nowrap tabular-nums",
+          "flex flex-wrap items-baseline gap-x-1 text-[32px] leading-10 font-bold tracking-[-0.02em] tabular-nums",
           valueTone === "red" ? "text-primary-text" : "text-foreground",
         )}
       >
-        <span>{value}</span>
+        <span className="whitespace-nowrap">{value}</span>
         {unit ? (
-          <small className="ml-1 text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
+          <small className="whitespace-nowrap text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
             {unit}
           </small>
         ) : null}

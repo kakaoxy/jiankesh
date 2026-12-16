@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { AppShell } from "@/components/custom/app-shell";
 import { DATA_SCOPE_LABELS } from "@/lib/data-scope";
+import type { FinanceReminderSummary } from "@/lib/api/finance";
 import { serverGet } from "@/lib/server-api";
 import { getCurrentUser } from "@/lib/session";
 
@@ -32,7 +33,7 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
     user.effective_scopes.map((scope) => DATA_SCOPE_LABELS[scope] ?? scope).join("、") || "本人";
   const hasFinanceAccess = user.permissions.includes("finance.order.view");
   const reminderSummary = hasFinanceAccess
-    ? await serverGet<{ reminder_count: number }>("/finance/reminders/summary")
+    ? await serverGet<FinanceReminderSummary>("/finance/reminders/summary")
     : null;
   const reminderCount = hasFinanceAccess
     ? reminderSummary?.ok

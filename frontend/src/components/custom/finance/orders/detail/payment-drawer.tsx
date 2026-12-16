@@ -38,15 +38,15 @@ type AmountCheck =
   | { state: "invalid"; message: string; cents: number | null };
 
 function checkAmount(raw: string, maxCents: number): AmountCheck {
-  const cleaned = raw.replace(/[,\s¥￥]/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) {
+  // raw 已经过 sanitizeAmountInput：只接受纯数字小数；千分位/全角已在清洗时按规范分组归一。
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
     return { state: "invalid", message: "请输入正确的积分数值（最多两位小数）", cents: null };
   }
-  const numeric = Number(cleaned);
+  const numeric = Number(raw);
   if (!Number.isFinite(numeric)) {
     return { state: "invalid", message: "请输入正确的积分数值（最多两位小数）", cents: null };
   }
-  const parsed = parsePositiveAmount(cleaned);
+  const parsed = parsePositiveAmount(raw);
   if (!parsed.ok) {
     return { state: "invalid", message: "本次付款积分需大于 0", cents: Math.round(numeric * 100) };
   }

@@ -81,15 +81,14 @@ export function formatDateTime(value: string | null | undefined): string {
 export type ParsedAmount = { ok: true; cents: number; normalized: string } | { ok: false };
 
 /**
- * 解析用户输入的积分数值（最多两位小数、正数）。
+ * 解析已清洗的积分数值（仅纯数字小数、最多两位小数、正数；不接受千分位/货币符号）。
  * 仅用于前端即时提示；最终以服务端校验为准。
  */
 export function parsePositiveAmount(raw: string): ParsedAmount {
-  const cleaned = raw.replace(/[,\s¥￥]/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return { ok: false };
-  const numeric = Number(cleaned);
+  if (!/^\d+(\.\d{1,2})?$/.test(raw)) return { ok: false };
+  const numeric = Number(raw);
   if (!Number.isFinite(numeric) || numeric <= 0) return { ok: false };
-  return { ok: true, cents: Math.round(numeric * 100), normalized: cleaned };
+  return { ok: true, cents: Math.round(numeric * 100), normalized: raw };
 }
 
 /** 把服务端两位小数字符串按分比较（避免浮点误差）。 */
@@ -98,12 +97,27 @@ export function amountToCents(value: string | number | null | undefined): number
 }
 
 /**
- * 金额输入清洗：仅保留数字、小数点与正负号（复制带来的 ¥、千分位、空格、字母清理）。
- * 不截断小数位、不吞掉正负号：负数/正数/超两位小数交给 checkAmount 明确报错，
- * 禁止静默改写用户输入的金额（如 -100 变成 100、100.999 变成 100.99）。
+ * 金额输入清洗：做无歧义的格式归一（全角数字/小数点/逗号/正负号转半角，去掉首尾 ¥/￥ 与首尾空白）。
+ * 仅当输入为纯数字小数，或规范千分位分组（1–3 位 + 若干 3 位，逗号或空格分隔，如 1,000.50 / 1 000.50）
+ * 时才去掉分隔符；其余输入原样保留，由 checkAmount 明确报错——禁止把未知字符或错误分隔删掉后
+ * 拼成另一个合法金额（如 1００→1、100．50→10050、1e3→13、1 0 0→100、1,2,3→123）。
  */
 export function sanitizeAmountInput(raw: string): string {
-  return raw.replace(/[^\d.+−－＋-]/g, "");
+  const normalized = raw
+    .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+    .replace(/＋/g, "+")
+    .replace(/[−－]/g, "-")
+    .replace(/．/g, ".")
+    .replace(/，/g, ",");
+  const stripped = normalized.replace(/^[\s¥￥]+/, "").replace(/[\s¥￥]+$/, "");
+  if (/^\d+(?:\.\d*)?$/.test(stripped)) return stripped;
+  if (
+    /^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(stripped) ||
+    /^\d{1,3}(?:[ \u00a0\u2009\u202f\u3000]\d{3})+(?:\.\d*)?$/.test(stripped)
+  ) {
+    return stripped.replace(/[, \u00a0\u2009\u202f\u3000]/g, "");
+  }
+  return stripped;
 }
 
 /** 文件名安全的客户/机构文本（仅用于前端构造下载 name 属性，实际文件名取响应头）。 */

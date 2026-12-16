@@ -24,15 +24,15 @@ export function ReminderOverview({ stats }: { stats: FinanceReminderStats }) {
   return (
     <section
       aria-label="提醒概览"
-      className="grid grid-cols-1 gap-4 min-[721px]:grid-cols-3"
+      className="grid grid-cols-1 gap-4 min-[721px]:grid-cols-3 min-[1101px]:grid-cols-1 min-[1350px]:grid-cols-3"
     >
       <article className={cn(FINANCE_CARD_CLASS, "flex min-w-0 flex-col gap-[3px] px-[18px] py-4")}>
         <span className="text-[13px] leading-[18px] font-medium text-muted-foreground">
           待处理提醒
         </span>
-        <span className="whitespace-nowrap text-[24px] leading-8 font-bold tracking-[-0.01em] tabular-nums text-foreground">
-          {stats.total_count}
-          <small className="ml-1 text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
+        <span className="flex flex-wrap items-baseline gap-x-1 text-[24px] leading-8 font-bold tracking-[-0.01em] tabular-nums text-foreground">
+          <span className="whitespace-nowrap">{stats.total_count}</span>
+          <small className="whitespace-nowrap text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
             笔
           </small>
         </span>
@@ -45,9 +45,9 @@ export function ReminderOverview({ stats }: { stats: FinanceReminderStats }) {
         <span className="text-[13px] leading-[18px] font-medium text-muted-foreground">
           已逾期 · {stats.overdue_count} 笔
         </span>
-        <span className="whitespace-nowrap text-[24px] leading-8 font-bold tracking-[-0.01em] tabular-nums text-primary-text">
-          {formatAmount(stats.overdue_amount)}
-          <small className="ml-1 text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
+        <span className="flex flex-wrap items-baseline gap-x-1 text-[24px] leading-8 font-bold tracking-[-0.01em] tabular-nums text-primary-text">
+          <span className="whitespace-nowrap">{formatAmount(stats.overdue_amount)}</span>
+          <small className="whitespace-nowrap text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
             积分
           </small>
         </span>
@@ -58,9 +58,9 @@ export function ReminderOverview({ stats }: { stats: FinanceReminderStats }) {
         <span className="text-[13px] leading-[18px] font-medium text-muted-foreground">
           7 天内到期 · {stats.soon_count} 笔
         </span>
-        <span className="whitespace-nowrap text-[24px] leading-8 font-bold tracking-[-0.01em] tabular-nums text-foreground">
-          {formatAmount(stats.soon_amount)}
-          <small className="ml-1 text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
+        <span className="flex flex-wrap items-baseline gap-x-1 text-[24px] leading-8 font-bold tracking-[-0.01em] tabular-nums text-foreground">
+          <span className="whitespace-nowrap">{formatAmount(stats.soon_amount)}</span>
+          <small className="whitespace-nowrap text-[14px] leading-5 font-medium tracking-normal text-muted-foreground">
             积分
           </small>
         </span>

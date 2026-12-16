@@ -95,7 +95,7 @@ export function OrdersListClient({
               variant="secondary"
               size="lg"
               onClick={openExport}
-              disabled={!data || loading || searchPending}
+              disabled={!data || loading || searchPending || Boolean(error) || !hasCurrentResult}
             >
               <Download aria-hidden="true" className="size-4" />
               导出 Excel
@@ -111,7 +111,7 @@ export function OrdersListClient({
       {!data ? (
         loading ? (
           <div className="flex flex-col gap-4" aria-busy="true" aria-label="正在加载财务订单">
-            <div className="grid grid-cols-1 gap-4 min-[641px]:grid-cols-2 min-[1101px]:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 min-[641px]:grid-cols-2 min-[1380px]:grid-cols-4">
               {Array.from({ length: 4 }, (_, index) => (
                 <div
                   key={index}
