@@ -92,8 +92,10 @@ _HEADER_FILL = PatternFill("solid", fgColor="F2F2F2")
 _HEADER_FONT = Font(bold=True)
 _HEADER_ALIGN = Alignment(horizontal="center", vertical="center", wrap_text=True)
 _POSITIVE_INT_RE = re.compile(r"[1-9]\d*")
-# openpyxl/XML 1.0 不允许这些控制字符；遇到时保存会抛 IllegalCharacterError。
-_ILLEGAL_XML_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+# XML 1.0 不允许 C0 控制字符（除 \t/\n/\r）与 U+FFFE/U+FFFF 非字符：
+# 前者会让 openpyxl 保存抛 IllegalCharacterError，后者虽能写出 ZIP，但 XML 无法解析、
+# 生成的 .xlsx 会损坏（Excel/openpyxl 打不开）。两类都必须在写入前清除。
+_ILLEGAL_XML_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 
 @dataclass(frozen=True)
@@ -136,7 +138,7 @@ def _row_values(calc: ComputedOrder) -> list[object]:
 
 
 def _safe_text(value: str) -> str:
-    """清除文本中的 XML 非法控制字符，避免导出 500。"""
+    """清除文本中的 XML 1.0 非法字符（C0 控制字符 / U+FFFE、U+FFFF），避免导出 500 或坏文件。"""
     return _ILLEGAL_XML_CHARS_RE.sub("", value)
 
 

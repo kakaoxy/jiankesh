@@ -66,9 +66,15 @@ MSG_PAYMENT_DATE_FUTURE = "付款日期不能晚于今天"
 MSG_AMOUNT_FORMAT = "请输入正确的积分数值（最多两位小数）"
 MSG_AMOUNT_ZERO = "本次付款积分需大于 0"
 MSG_REMARK_TOO_LONG = "备注不能超过 200 个字符"
+MSG_REMARK_INVALID = "备注包含不支持的字符"
 MSG_ADVANCE_OVERPAID = "取消后员工应付将低于已付积分，不可取消垫付补贴"
 MSG_AMOUNT_MAX = Decimal("999999999999.99")
-_AMOUNT_RE = re.compile(r"[+-]?\d+(?:\.\d{1,2})?")
+# 仅接受普通小数或规范千分位（`,` 或单个空格分组，1–3 位 + 若干 3 位）；不得通过删除
+# 逗号/空格把 "1,2,3"、"1 2 3" 静默改写成 123。与前端 checkAmount 一致：不收 `+`，负号
+# 保留用于返回「本次付款积分需大于 0」。
+_AMOUNT_RE = re.compile(
+    r"-?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?: [0-9]{3})+)(?:\.[0-9]{1,2})?"
+)
 _RECEIPT_AUDIT_ACTION = "finance.receipt.create"
 _PAYMENT_AUDIT_ACTION = "finance.payment.create"
 _ADVANCE_AUDIT_ACTION = "finance.advance_subsidy.update"
@@ -100,6 +106,15 @@ def _clean_remark(remark: str | None) -> str | None:
             status_code=422,
             field_errors={"remark": MSG_REMARK_TOO_LONG},
         )
+    if "\x00" in trimmed:
+        # PostgreSQL text 不接受 NUL：不拦截会在 flush 时抛 DataError → 500；显式拒绝，
+        # 不静默删除/改写用户备注。
+        raise AppError(
+            MSG_REMARK_INVALID,
+            code=CODE_INPUT_INVALID,
+            status_code=422,
+            field_errors={"remark": MSG_REMARK_INVALID},
+        )
     return trimmed or None
 
 
@@ -111,7 +126,7 @@ def _check_not_future(value: date, message: str, field: str) -> None:
 
 
 def _parse_amount(raw: str) -> Decimal:
-    text_value = (raw or "").strip().replace(",", "").replace(" ", "")
+    text_value = (raw or "").strip()
     if not _AMOUNT_RE.fullmatch(text_value):
         raise AppError(
             MSG_AMOUNT_FORMAT,
@@ -120,7 +135,7 @@ def _parse_amount(raw: str) -> Decimal:
             field_errors={"amount": MSG_AMOUNT_FORMAT},
         )
     try:
-        value = Decimal(text_value)
+        value = Decimal(text_value.replace(",", "").replace(" ", ""))
     except InvalidOperation:
         raise AppError(
             MSG_AMOUNT_FORMAT,

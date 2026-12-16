@@ -230,12 +230,9 @@ def _resolve_institution(
     bank = banks.get(order.bank_id) if order.bank_id is not None else None
     if bank is None and branch is not None:
         bank = banks.get(branch.bank_id)
-    bank_id = (
-        order.bank_id
-        if order.bank_id is not None
-        else (branch.bank_id if branch is not None else None)
-    )
-    branch_id = branch.id if branch is not None else order.bank_branch_id
+    # 049 §4.5：归属/筛选只下发仍存在的机构/银行 id；悬空历史 id 不作为真实机构返回。
+    branch_id = branch.id if branch is not None else None
+    bank_id = bank.id if bank is not None else None
     raw = order.bank_full_name or (branch.full_name if branch is not None else None)
     if not raw and bank is not None and branch is not None:
         raw = f"{bank.name}{branch.name}"
