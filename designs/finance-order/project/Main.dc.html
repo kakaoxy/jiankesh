@@ -177,6 +177,51 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;background:var(--foreground);color:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-raised);padding:12px 16px;font-size:13px;line-height:18px;display:flex;align-items:center;gap:8px;max-width:min(560px,calc(100vw - 32px))}
 .toast .ic{width:16px;height:16px;color:var(--pill-green-ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.muted-inline{font-size:12px;line-height:18px;color:var(--muted-foreground);font-weight:400}
+.ledger th.sel,.ledger td.sel{padding-left:24px;padding-right:2px}
+.ledger .sel-check{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 0 -4px -6px;border-radius:var(--radius-sm);cursor:pointer}
+.ledger .sel-check:hover{background:var(--surface-hover)}
+.ledger .sel-check.disabled{cursor:not-allowed;opacity:.4}
+.ledger .sel-check.disabled:hover{background:transparent}
+.ledger input[type="checkbox"]{width:16px;height:16px;margin:0;accent-color:var(--primary);cursor:pointer;vertical-align:middle}
+.ledger tbody tr.selected td{background:var(--primary-soft)}
+.ledger tbody tr.selected:hover td{background:var(--primary-soft-strong)}
+.bulkbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 24px;background:var(--primary-soft);border-bottom:1px solid var(--primary-border)}
+.bulk-info{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--foreground)}
+.bulk-info b{font-weight:700;color:var(--primary-text);font-variant-numeric:tabular-nums}
+.bulk-info .sub{font-variant-numeric:tabular-nums}
+.bulk-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.overlay.center{justify-content:center;align-items:center;padding:24px}
+.dialog{width:560px;max-width:100%;max-height:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-dialog);display:flex;flex-direction:column;overflow:hidden}
+.dialog-head{padding:20px 24px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.dialog-head h2{margin:0;font-size:18px;line-height:28px;font-weight:700}
+.dialog-head p{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.dialog-body{padding:4px 24px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.dialog-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--border);background:var(--card);flex-wrap:wrap}
+.confirm-list{border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden;max-height:248px;overflow-y:auto}
+.confirm-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--divider-soft);font-size:13px;line-height:18px}
+.confirm-row:last-child{border-bottom:0}
+.confirm-row b{display:block;font-size:13px;line-height:18px;font-weight:600}
+.confirm-row .sub{margin-top:2px}
+.confirm-row .amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;flex:none}
+.rulebox{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);padding:12px 14px;font-size:12px;line-height:18px;color:var(--muted-foreground);display:flex;gap:8px;align-items:flex-start}
+.rulebox .ic{margin-top:2px}
+.rulebox b{color:var(--foreground);font-weight:600}
+.export-scope{display:flex;flex-direction:column;gap:8px}
+.scope-card{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;cursor:pointer;background:var(--card)}
+.scope-card:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.scope-card.on{border-color:var(--primary-border);background:var(--primary-soft)}
+.scope-card input{margin-top:2px;accent-color:var(--primary);width:16px;height:16px;flex:none}
+.scope-card b{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--foreground)}
+.scope-card .sub{margin-top:2px;display:block}
+.scope-card.disabled{opacity:.55;cursor:not-allowed}
+.scope-card.disabled:hover{border-color:var(--border);background:var(--card)}
+.field-groups{display:flex;flex-direction:column;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px}
+.field-group b{display:block;font-size:12px;line-height:18px;font-weight:600;color:var(--muted-foreground);margin-bottom:6px;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:1px 8px;border-radius:var(--radius-xs);background:var(--surface);color:var(--foreground);font-size:12px;line-height:18px;white-space:nowrap}
+.chip.cost{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
 .overlay{position:fixed;inset:0;z-index:150;background:rgba(66,61,56,.45);display:flex;justify-content:flex-end}
 .drawer{width:560px;max-width:100%;height:100%;background:var(--card);border-left:1px solid var(--border);box-shadow:var(--shadow-drawer);display:flex;flex-direction:column}
 .drawer-head{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
@@ -243,7 +288,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item active" href="Main.dc.html" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>财务订单</span></a>
     <a class="nav-item" href="BankSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item" href="EmployeeSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
-    <a class="nav-item" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
+    <a class="nav-item" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">{{ reminderCount }}</span></a>
     <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
@@ -263,7 +308,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <label class="topsearch"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" aria-label="全局搜索" placeholder="搜索订单号、客户、机构"></label>
     <span class="topdate">2026年12月15日 · 周二</span>
     <div class="topactions">
-      <a class="icon-btn" href="Reminders.dc.html" aria-label="到期提醒 7 条"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span class="dot">7</span></a>
+      <a class="icon-btn" href="Reminders.dc.html" aria-label="{{ reminderAria }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span class="dot">{{ reminderCount }}</span></a>
       <div class="who"><span class="avatar" aria-hidden="true">岚</span><div><b>周岚</b><span>财务</span></div></div>
     </div>
   </header>
@@ -272,60 +317,62 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div>
     <div class="eyebrow">财务与绩效 · 2026 年 12 月</div>
     <h1>财务订单</h1>
-    <p class="lede">签单确认即生成财务订单。银行应收与员工应付按政策快照计算，放款后以实际商贷额重算；银行回款以对账表批量导入为主，单笔回款与员工付款在订单详情登记，本页只读汇总。</p>
+    <p class="lede">签单确认即生成财务订单。银行应收与员工应付按政策快照计算，放款后以实际商贷额重算；银行回款以对账表批量导入为主，单笔回款与员工付款在订单详情登记。本页汇总并支持筛选、导出与批量标记「垫付补贴」。</p>
   </div>
   <div class="head-actions">
-<button type="button" class="btn" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出当前筛选订单</button>
-    <a class="btn primary" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg>处理到期提醒 · 7</a>
-</div>
+<button type="button" class="btn" onClick="{{ openExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出 Excel</button>
+    <a class="btn primary" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg>处理到期提醒 · {{ reminderCount }}</a>
+  </div>
 </header>
 
 <section class="grid-4" aria-label="财务概览">
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">对银行应收 · 已确定</span><span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg></span></div>
-    <div class="kpi-num">¥62,300.00</div>
+    <div class="kpi-num">¥{{ bankTotalText }}</div>
     <div class="kpi-foot">
-      <div class="meter" aria-hidden="true"><i style="width:49%"></i></div>
-      <div class="kpi-sub"><span style="display:block">已收 <b>¥30,300.00</b></span><span style="display:block">未结 <b>¥32,000.00</b></span></div>
+      <div class="meter" aria-hidden="true"><i style="width:{{ bankPaidPct }}%"></i></div>
+      <div class="kpi-sub"><span style="display:block">已收 <b>¥{{ bankPaidText }}</b></span><span style="display:block">未结 <b>¥{{ bankOutText }}</b></span></div>
     </div>
   </article>
   <article class="card kpi">
-    <div class="kpi-head"><span class="kpi-label">对员工应付 · 销售政策</span><span class="kpi-icon red"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
-    <div class="kpi-num">¥43,750.00</div>
+    <div class="kpi-head"><span class="kpi-label">对员工应付 · 含垫付补贴</span><span class="kpi-icon red"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+    <div class="kpi-num">¥{{ payAllTotalText }}</div>
     <div class="kpi-foot">
-      <div class="meter" aria-hidden="true"><i style="width:36%"></i></div>
-      <div class="kpi-sub"><span style="display:block">已付 <b>¥15,700.00</b></span><span style="display:block">未付 <b>¥28,050.00</b></span></div>
+      <div class="meter" aria-hidden="true"><i style="width:{{ payPaidPct }}%"></i></div>
+      <div class="kpi-sub"><span style="display:block">已付 <b>¥{{ payPaidTotalText }}</b></span><span style="display:block">未付 <b>¥{{ payOutTotalText }}</b></span></div>
     </div>
   </article>
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">到期提醒</span><span class="kpi-icon amber"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg></span></div>
-    <div class="kpi-num">7<small>笔</small></div>
+    <div class="kpi-num">{{ reminderCount }}<small>笔</small></div>
     <div class="kpi-foot">
-      <div class="kpi-sub"><b>4 笔</b>已逾期 · <b>3 笔</b> 7 天内到期</div>
+      <div class="kpi-sub"><b>{{ overdueCount }} 笔</b>已逾期 · <b>{{ soonCount }} 笔</b> 7 天内到期</div>
       <a class="link" href="Reminders.dc.html">查看到期提醒 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
     </div>
   </article>
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">待放款订单</span><span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
-    <div class="kpi-num">1<small>笔</small></div>
+    <div class="kpi-num">{{ pendingCount }}<small>笔</small></div>
     <div class="kpi-foot">
-      <div class="kpi-sub">签单预估应收 <b>¥5,200.00</b></div>
+      <div class="kpi-sub">签单预估应收 <b>¥{{ pendingRecvText }}</b></div>
       <div class="note">放款登记后确定应收并重算应付</div>
     </div>
   </article>
 </section>
 
+<sc-if value="{{ hasReminders }}" hint-placeholder-val="{{ true }}">
 <div class="alert" role="status">
   <span class="alert-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg></span>
-  <div class="alert-body">有 <b>7 笔</b> 到期提醒待处理，其中 <b>4 笔</b> 已逾期；最早一笔已逾期 52 天。</div>
+  <div class="alert-body">有 <b>{{ reminderCount }} 笔</b> 到期提醒待处理<sc-if value="{{ hasOverdue }}" hint-placeholder-val="{{ true }}">，其中 <b>{{ overdueCount }} 笔</b> 已逾期；最早一笔已逾期 {{ oldestOverdueDays }} 天</sc-if>。</div>
   <a class="alert-link" href="Reminders.dc.html">查看到期提醒 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
 </div>
+</sc-if>
 
 <section class="card" aria-labelledby="orders-title">
   <div class="panel-head">
     <div>
       <h2 class="panel-title" id="orders-title">财务订单账簿</h2>
-      <p class="panel-sub">共 8 张 · 待放款订单显示签单预估，其余为放款后确定值</p>
+      <p class="panel-sub">共 {{ totalCount }} 张 · 待放款订单显示签单预估，其余为放款后确定值</p>
     </div>
     <div class="panel-tools">
       <span class="note">金额单位：人民币元</span>
@@ -341,29 +388,43 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <span class="select-wrap"><select class="select" aria-label="按签单机构筛选" value="{{ bank }}" onChange="{{ onBank }}"><option value="all">全部签单机构</option><option value="中信银行">中信银行</option><option value="招商银行">招商银行</option><option value="工商银行">工商银行</option><option value="建设银行">建设银行</option></select><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
     <span class="select-wrap"><select class="select" aria-label="按提醒状态筛选" value="{{ risk }}" onChange="{{ onRisk }}"><option value="all">全部提醒状态</option><option value="over">有逾期</option><option value="soon">7 天内到期</option><option value="clear">无临期 / 逾期</option></select><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
     <span class="select-wrap"><select class="select" aria-label="按是否有成本筛选" value="{{ cost }}" onChange="{{ onCost }}"><option value="all">成本：全部</option><option value="has">成本：有成本</option><option value="none">成本：无成本</option></select><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+    <span class="select-wrap"><select class="select" aria-label="按垫付补贴标记筛选" value="{{ advance }}" onChange="{{ onAdvanceFilter }}"><option value="all">垫付补贴：全部</option><option value="marked">垫付补贴：已标记</option><option value="unmarked">垫付补贴：未标记</option></select><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
     <span class="spacer"></span>
     <span class="filter-summary">{{ filterSummary }}</span>
   </div>
+
+  <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
+    <div class="bulkbar" role="region" aria-label="批量操作">
+      <div class="bulk-info"><b>已选 {{ selectedCount }} 单</b><span class="sub">应付合计 ¥{{ selectedPayText }} · 其中垫付补贴 ¥{{ selectedSubsidyText }}</span></div>
+      <div class="bulk-actions">
+        <button type="button" class="btn sm primary" onClick="{{ openMark }}" disabled="{{ markDisabled }}">标记垫付补贴</button>
+        <button type="button" class="btn sm" onClick="{{ openUnmark }}" disabled="{{ unmarkDisabled }}">取消垫付补贴</button>
+        <button type="button" class="btn sm ghost" onClick="{{ clearSelection }}">清空选择</button>
+      </div>
+    </div>
+  </sc-if>
 
   <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
     <div class="tablewrap">
       <table class="ledger">
         <thead>
           <tr>
-            <th scope="col" style="width:25%">财务订单 / 客户</th>
-            <th scope="col" style="width:19%">签单机构 / 签单日</th>
-            <th scope="col" class="r" style="width:16%">对银行应收</th>
-            <th scope="col" class="r" style="width:16%">对员工应付</th>
-            <th scope="col" style="width:16%">到期提醒</th>
+            <th scope="col" class="sel" style="width:40px"><label class="{{ selectAllCls }}" title="{{ selectAllTitle }}"><input type="checkbox" aria-label="全选当前筛选结果中可处理的订单" checked="{{ allSelected }}" disabled="{{ selectAllDisabled }}" onChange="{{ toggleAll }}"><span class="sr-only">全选</span></label></th>
+            <th scope="col" style="width:24%">财务订单 / 客户</th>
+            <th scope="col" style="width:17.5%">签单机构 / 签单日</th>
+            <th scope="col" class="r" style="width:15.5%">对银行应收</th>
+            <th scope="col" class="r" style="width:15.5%">对员工应付</th>
+            <th scope="col" style="width:15%">到期提醒</th>
             <th scope="col" class="r" style="width:8%">操作</th>
           </tr>
         </thead>
         <tbody>
           <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
-            <tr>
+            <tr class="{{ r.rowCls }}">
+              <td class="sel"><label class="{{ r.selCls }}" title="{{ r.selTitle }}"><input type="checkbox" aria-label="{{ r.selAria }}" checked="{{ r.selected }}" disabled="{{ r.selectDisabled }}" onChange="{{ r.toggle }}"><span class="sr-only">选择 {{ r.financeNo }}</span></label></td>
               <td>
                 <div class="cellstack">
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="ord-no" href="OrderDetail.dc.html">{{ r.financeNo }}</a><span class="{{ r.statusCls }}">{{ r.statusLabel }}</span><sc-if value="{{ r.advance }}" hint-placeholder-val="{{ false }}"><span class="badge b-grey" style="height:20px">已垫付</span></sc-if><sc-if value="{{ r.hasCost }}" hint-placeholder-val="{{ false }}"><span class="badge b-amber" style="height:20px">有成本</span></sc-if></div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="ord-no" href="OrderDetail.dc.html">{{ r.financeNo }}</a><span class="{{ r.statusCls }}">{{ r.statusLabel }}</span><sc-if value="{{ r.advance }}" hint-placeholder-val="{{ false }}"><span class="badge b-grey" style="height:20px">垫付补贴</span></sc-if><sc-if value="{{ r.hasCost }}" hint-placeholder-val="{{ false }}"><span class="badge b-amber" style="height:20px">{{ r.costBadge }}</span></sc-if></div>
                   <div class="sub">{{ r.client }} · 按揭单 {{ r.no }}</div>
                 </div>
               </td>
@@ -407,7 +468,109 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </sc-if>
 </section>
 
-<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>口径说明：财务订单在签单确认后生成；放款后按放款商贷额与公司端政策快照确定应收（对公 + 对私 + 对公补贴 + 阶段 + 特别全部计入，与销售政策选对公/对私无关），并按放款商贷额重算销售返佣；回款以银行对账单批量导入为主，单笔回款与员工付款在订单详情登记；员工付款只记应付/已付总额、不按政策项分配；成本金额不计入财务订单，本页支持“是否有成本”筛选与导出；绩效提成单独结算。</span></p>
+<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>口径说明：财务订单在签单确认后生成；放款后按放款商贷额与公司端政策快照确定应收（对公 + 对私 + 对公补贴 + 阶段 + 特别全部计入，与销售政策选对公/对私无关），并按放款商贷额重算销售返佣；回款以银行对账单批量导入为主，单笔回款与员工付款在订单详情登记；员工付款只记应付/已付总额、不按政策项分配；财务可对订单按单或批量标记「垫付补贴」，标记后按放款商贷额×0.3‰（配置项）加计员工应付、不计入绩效内佣；成本金额与备注取自签单确认「政策与成本」，不计入本单应收应付，仅随订单筛选与导出显示；绩效提成单独结算。</span></p>
+
+<sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="export-title">
+      <div class="drawer-head">
+        <div>
+          <h2 id="export-title">导出财务订单</h2>
+          <p>生成 Excel 工作簿（.xlsx），用于银行对账与内部核对。每张财务订单一行的汇总表，固定列、不按分页拆表。</p>
+        </div>
+        <button type="button" class="drawer-close" aria-label="关闭导出财务订单" onClick="{{ closeExport }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-section-title"><span>导出范围</span><span class="muted-inline">按订单当前口径导出</span></div>
+        <div class="export-scope" role="radiogroup" aria-label="导出范围">
+          <label class="{{ exportFilteredCls }}">
+            <input type="radio" name="export-scope" checked="{{ exportScopeFiltered }}" onChange="{{ pickExportFiltered }}">
+            <span class="grow">
+              <b>当前筛选结果 · {{ filteredCount }} 张</b>
+              <span class="sub">{{ exportFilteredHint }}</span>
+            </span>
+          </label>
+          <label class="{{ exportSelectedCls }}">
+            <input type="radio" name="export-scope" checked="{{ exportScopeSelected }}" onChange="{{ pickExportSelected }}" disabled="{{ exportSelectedDisabled }}">
+            <span class="grow">
+              <b>已勾选订单 · {{ selectedCount }} 张</b>
+              <span class="sub">{{ exportSelectedHint }}</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="drawer-summary">
+          <div><b>本次导出 {{ exportCount }} 张财务订单</b><span class="sub">状态、金额、到期日取导出时点的订单数据</span></div>
+          <div style="text-align:right;flex:none"><span class="sub">文件名</span><div class="mono" style="font-size:13px;line-height:18px;margin-top:2px">{{ exportFileName }}</div></div>
+        </div>
+
+        <div class="drawer-section-title"><span>导出字段 · 固定 {{ exportColCount }} 列</span><span class="muted-inline">含成本金额与成本备注</span></div>
+        <div class="field-groups">
+          <sc-for list="{{ exportGroups }}" as="g" hint-placeholder-count="4">
+            <div class="field-group">
+              <b>{{ g.name }}</b>
+              <div class="chips">
+                <sc-for list="{{ g.cols }}" as="c" hint-placeholder-count="6"><span class="{{ c.cls }}">{{ c.label }}</span></sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="rulebox">
+          <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg>
+          <div><b>成本字段口径：</b>成本金额与成本备注取自签单确认「政策与成本」，仅随订单导出显示，<b>不计入</b>本单对银行应收 / 对员工应付，也不冲减余额。金额按元保留 2 位小数，日期为 YYYY-MM-DD，金额为空的待放款订单留空。</div>
+        </div>
+        <div class="rulebox">
+          <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div>导出范围遵循当前账号在财务订单的数据权限；「已勾选订单」仅导出勾选行，不受当前筛选影响。</div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn" onClick="{{ closeExport }}">取消</button>
+        <button type="button" class="btn primary" onClick="{{ doExport }}" disabled="{{ exportDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出 Excel · {{ exportCount }} 张</button>
+      </div>
+    </aside>
+  </div>
+</sc-if>
+
+<sc-if value="{{ advanceConfirmOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay center">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="advance-title">
+      <div class="dialog-head">
+        <div>
+          <h2 id="advance-title">{{ advanceTitle }}</h2>
+          <p>{{ advanceSubtitle }}</p>
+        </div>
+        <button type="button" class="drawer-close" aria-label="关闭垫付补贴确认" onClick="{{ closeAdvance }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <div class="drawer-summary">
+          <div><b>本次变更 {{ advanceChangeCount }} 张财务订单</b><span class="sub">{{ advanceSkippedText }}</span></div>
+          <div style="text-align:right;flex:none"><span class="sub">{{ advanceAmountLabel }}</span><div class="amount red" style="font-size:16px;line-height:22px">{{ advanceDeltaText }}</div></div>
+        </div>
+        <div class="confirm-list" aria-label="本次变更订单">
+          <sc-for list="{{ advanceRows }}" as="a" hint-placeholder-count="3">
+            <div class="confirm-row">
+              <div>
+                <b class="mono">{{ a.financeNo }}</b>
+                <div class="sub">{{ a.client }} · 销售 {{ a.sale }} · {{ a.note }}</div>
+              </div>
+              <span class="amt">{{ a.amountText }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="rulebox">
+          <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg>
+          <div><b>生效口径：</b>垫付补贴 = 放款商贷额 × 0.3‰（配置项），随销售政策一起发放、<b>不计入绩效内佣</b>；标记或取消后，员工应付合计与员工付款到期日（垫付 90 天 / 未垫付 60 天）按订单同步重算，银行应收不受影响。本操作仅变更所选订单，不影响其他订单。</div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn" onClick="{{ closeAdvance }}">取消</button>
+        <button type="button" class="btn primary" onClick="{{ submitAdvance }}">{{ advanceSubmitLabel }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
 
 <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
   <div class="toast" role="status"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>{{ toast }}</span></div>
@@ -416,60 +579,108 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1644}}'>
-const ORDERS = [{"id":"013","no":"JK202612013","financeNo":"FD-JK202612013","client":"张伟","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-08-20","signShort":"08-20","disburse":"2026-09-18","disbursed":true,"advance":true,"status":"partial","recvTotal":9800,"recvPaid":6000,"payTotal":9050,"payPaid":4000,"recvDue":"2026-12-17","recvDueShort":"12-17","recvState":"soon","recvNote":"剩 2 天","payDue":"2026-12-17","payDueShort":"12-17","payState":"soon","payNote":"剩 2 天","hasCost":false,"costAmount":0},{"id":"017","no":"JK202612017","financeNo":"FD-JK202612017","client":"李娜","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"周宁","sign":"2026-09-12","signShort":"09-12","disburse":"2026-10-05","disbursed":true,"advance":false,"status":"todo","recvTotal":12600,"recvPaid":0,"payTotal":6800,"payPaid":0,"recvDue":"2027-01-03","recvDueShort":"01-03","recvState":"later","recvNote":"剩 19 天","payDue":"2026-12-04","payDueShort":"12-04","payState":"over","payNote":"逾期 11 天","hasCost":false,"costAmount":0},{"id":"021","no":"JK202612021","financeNo":"FD-JK202612021","client":"王芳","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"陈嘉","sign":"2026-08-22","signShort":"08-22","disburse":"2026-09-20","disbursed":true,"advance":false,"status":"partial","recvTotal":8400,"recvPaid":4200,"payTotal":4200,"payPaid":0,"recvDue":"2026-12-19","recvDueShort":"12-19","recvState":"soon","recvNote":"剩 4 天","payDue":"2026-11-19","payDueShort":"11-19","payState":"over","payNote":"逾期 26 天","hasCost":false,"costAmount":0},{"id":"004","no":"JK202612004","financeNo":"FD-JK202612004","client":"陈浩","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"周宁","sign":"2026-07-25","signShort":"07-25","disburse":"2026-08-25","disbursed":true,"advance":false,"status":"partial","recvTotal":7200,"recvPaid":2600,"payTotal":5600,"payPaid":0,"recvDue":"2026-11-23","recvDueShort":"11-23","recvState":"over","recvNote":"逾期 22 天","payDue":"2026-10-24","payDueShort":"10-24","payState":"over","payNote":"逾期 52 天","hasCost":true,"costAmount":4000},{"id":"024","no":"JK202612024","financeNo":"FD-JK202612024","client":"孙悦","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"沈妍","sign":"2026-09-26","signShort":"09-26","disburse":"2026-10-25","disbursed":true,"advance":false,"status":"partial","recvTotal":6800,"recvPaid":0,"payTotal":7650,"payPaid":7650,"recvDue":"2027-01-23","recvDueShort":"01-23","recvState":"later","recvNote":"剩 39 天","payDue":"2026-12-24","payDueShort":"12-24","payState":"settled","payNote":"","hasCost":false,"costAmount":0},{"id":"028","no":"JK202612028","financeNo":"FD-JK202612028","client":"赵磊","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-09-28","signShort":"09-28","disburse":"2026-10-20","disbursed":true,"advance":true,"status":"partial","recvTotal":11200,"recvPaid":11200,"payTotal":6400,"payPaid":0,"recvDue":"2027-01-18","recvDueShort":"01-18","recvState":"settled","recvNote":"","payDue":"2027-01-18","payDueShort":"01-18","payState":"later","payNote":"剩 34 天","hasCost":false,"costAmount":0},{"id":"034","no":"JK202612034","financeNo":"FD-JK202612034","client":"周敏","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"沈妍","sign":"2026-12-14","signShort":"12-14","disburse":null,"disbursed":false,"advance":false,"status":"wait_disburse","recvTotal":5200,"recvPaid":null,"payTotal":3400,"payPaid":null,"recvDue":null,"recvDueShort":"—","recvState":"pending","recvNote":"待放款后起算","payDue":null,"payDueShort":"—","payState":"pending","payNote":"待放款后起算","hasCost":true,"costAmount":2000},{"id":"026","no":"JK202611026","financeNo":"FD-JK202611026","client":"吴迪","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"陈嘉","sign":"2026-08-28","signShort":"08-28","disburse":"2026-09-06","disbursed":true,"advance":false,"status":"done","recvTotal":6300,"recvPaid":6300,"payTotal":4050,"payPaid":4050,"recvDue":"2026-12-05","recvDueShort":"12-05","recvState":"settled","recvNote":"","payDue":"2026-11-05","payDueShort":"11-05","payState":"settled","payNote":"","hasCost":false,"costAmount":0}];
+const ORDERS = [{"id":"013","no":"JK202612013","financeNo":"FD-JK202612013","client":"张伟","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-08-20","signShort":"08-20","disburse":"2026-09-18","disbursed":true,"advance":true,"status":"partial","recvTotal":9800,"recvPaid":6000,"payTotal":9050,"payPaid":4000,"payBase":8225,"commercial":2750000,"recvDue":"2026-12-17","recvDueShort":"12-17","recvState":"soon","recvNote":"剩 2 天","payDue":"2026-12-17","payDueShort":"12-17","payState":"soon","payNote":"剩 2 天","hasCost":false,"costAmount":0},{"id":"017","no":"JK202612017","financeNo":"FD-JK202612017","client":"李娜","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"周宁","sign":"2026-09-12","signShort":"09-12","disburse":"2026-10-05","disbursed":true,"advance":false,"status":"todo","recvTotal":12600,"recvPaid":0,"payTotal":6800,"payPaid":0,"payBase":6800,"commercial":2000000,"recvDue":"2027-01-03","recvDueShort":"01-03","recvState":"later","recvNote":"剩 19 天","payDue":"2026-12-04","payDueShort":"12-04","payState":"over","payNote":"逾期 11 天","hasCost":false,"costAmount":0},{"id":"021","no":"JK202612021","financeNo":"FD-JK202612021","client":"王芳","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"陈嘉","sign":"2026-08-22","signShort":"08-22","disburse":"2026-09-20","disbursed":true,"advance":false,"status":"partial","recvTotal":8400,"recvPaid":4200,"payTotal":4200,"payPaid":0,"payBase":4200,"commercial":1500000,"recvDue":"2026-12-19","recvDueShort":"12-19","recvState":"soon","recvNote":"剩 4 天","payDue":"2026-11-19","payDueShort":"11-19","payState":"over","payNote":"逾期 26 天","hasCost":false,"costAmount":0},{"id":"004","no":"JK202612004","financeNo":"FD-JK202612004","client":"陈浩","bank":"工商银行上海徐汇支行","bankKey":"工商银行","sale":"周宁","sign":"2026-07-25","signShort":"07-25","disburse":"2026-08-25","disbursed":true,"advance":false,"status":"partial","recvTotal":7200,"recvPaid":2600,"payTotal":5600,"payPaid":0,"payBase":5600,"commercial":1600000,"recvDue":"2026-11-23","recvDueShort":"11-23","recvState":"over","recvNote":"逾期 22 天","payDue":"2026-10-24","payDueShort":"10-24","payState":"over","payNote":"逾期 52 天","hasCost":true,"costAmount":4000,"costNote":"代押过户支出（演示）"},{"id":"024","no":"JK202612024","financeNo":"FD-JK202612024","client":"孙悦","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"沈妍","sign":"2026-09-26","signShort":"09-26","disburse":"2026-10-25","disbursed":true,"advance":false,"status":"partial","recvTotal":6800,"recvPaid":0,"payTotal":7650,"payPaid":7650,"payBase":7650,"commercial":2550000,"recvDue":"2027-01-23","recvDueShort":"01-23","recvState":"later","recvNote":"剩 39 天","payDue":"2026-12-24","payDueShort":"12-24","payState":"settled","payNote":"","hasCost":false,"costAmount":0},{"id":"028","no":"JK202612028","financeNo":"FD-JK202612028","client":"赵磊","bank":"中信银行上海静安支行","bankKey":"中信银行","sale":"林晓","sign":"2026-09-28","signShort":"09-28","disburse":"2026-10-20","disbursed":true,"advance":true,"status":"partial","recvTotal":11200,"recvPaid":11200,"payTotal":6400,"payPaid":0,"payBase":5800,"commercial":2000000,"recvDue":"2027-01-18","recvDueShort":"01-18","recvState":"settled","recvNote":"","payDue":"2027-01-18","payDueShort":"01-18","payState":"later","payNote":"剩 34 天","hasCost":false,"costAmount":0},{"id":"034","no":"JK202612034","financeNo":"FD-JK202612034","client":"周敏","bank":"招商银行上海浦东支行","bankKey":"招商银行","sale":"沈妍","sign":"2026-12-14","signShort":"12-14","disburse":null,"disbursed":false,"advance":false,"status":"wait_disburse","recvTotal":5200,"recvPaid":null,"payTotal":3400,"payPaid":null,"payBase":3400,"commercial":1000000,"recvDue":null,"recvDueShort":"—","recvState":"pending","recvNote":"待放款后起算","payDue":null,"payDueShort":"—","payState":"pending","payNote":"待放款后起算","hasCost":true,"costAmount":2000,"costNote":"未收交易费（演示）"},{"id":"026","no":"JK202611026","financeNo":"FD-JK202611026","client":"吴迪","bank":"建设银行上海闵行支行","bankKey":"建设银行","sale":"陈嘉","sign":"2026-08-28","signShort":"08-28","disburse":"2026-09-06","disbursed":true,"advance":false,"status":"done","recvTotal":6300,"recvPaid":6300,"payTotal":4050,"payPaid":4050,"payBase":4050,"commercial":1500000,"recvDue":"2026-12-05","recvDueShort":"12-05","recvState":"settled","recvNote":"","payDue":"2026-11-05","payDueShort":"11-05","payState":"settled","payNote":"","hasCost":false,"costAmount":0}];
 
+const TODAY = '2026-12-15';
+const ADVANCE_RATE_TEXT = '0.3‰';
+const ADVANCE_DAYS = 90;
+const NORMAL_DAYS = 60;
+const BANK_DAYS = 90;
+const EXPORT_GROUPS = [
+  { name: '订单信息', cols: ['财务订单号', '按揭订单号', '客户姓名', '签单机构', '签单日期', '放款日期', '放款商贷额', '销售人', '财务订单状态'] },
+  { name: '对银行应收', cols: ['应收合计', '已收合计', '未收合计', '应收到期日'] },
+  { name: '对员工应付', cols: ['应付合计', '已付合计', '未付合计', '是否垫付', '垫付补贴', '应付到期日'] },
+  { name: '成本（不计入应收应付）', cols: ['成本金额', '成本备注'], cost: true }
+];
 const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const toC = n => Math.round(Number(n) * 100);
 const STATUS = {
   wait_disburse: { label: '待放款', cls: 'badge b-grey' },
   todo: { label: '待结算', cls: 'badge b-amber' },
   partial: { label: '部分结算', cls: 'badge b-blue' },
   done: { label: '已结清', cls: 'badge b-green' }
 };
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function shortDate(dateStr) { return dateStr.slice(5, 7) + '-' + dateStr.slice(8, 10); }
+function daysUntil(due) { return Math.round((new Date(due + 'T00:00:00Z') - new Date(TODAY + 'T00:00:00Z')) / 86400000); }
+function dueStateFor(due) {
+  const n = daysUntil(due);
+  if (n < 0) return { state: 'over', note: '逾期 ' + (-n) + ' 天' };
+  if (n === 0) return { state: 'soon', note: '今天到期' };
+  if (n <= 7) return { state: 'soon', note: '剩 ' + n + ' 天' };
+  return { state: 'later', note: '剩 ' + n + ' 天' };
+}
+function enrich(o) {
+  const recvTotalC = toC(o.recvTotal);
+  const recvPaidC = toC(o.recvPaid || 0);
+  const payBaseC = toC(o.payBase != null ? o.payBase : o.payTotal);
+  const payPaidC = toC(o.payPaid || 0);
+  const baseSubsidyC = Math.round((o.commercial || 0) * 0.03);
+  const subsidyC = o.advance ? baseSubsidyC : 0;
+  const payTotalC = payBaseC + subsidyC;
+  const recvOutC = o.disbursed ? Math.max(0, recvTotalC - recvPaidC) : recvTotalC;
+  const payOutC = o.disbursed ? Math.max(0, payTotalC - payPaidC) : payTotalC;
+  let recvState = 'pending', payState = 'pending', recvDue = null, payDue = null, recvNote = '', payNote = '';
+  if (o.disbursed) {
+    recvDue = addDays(o.disburse, BANK_DAYS);
+    payDue = addDays(o.disburse, o.advance ? ADVANCE_DAYS : NORMAL_DAYS);
+    if (recvOutC <= 0) recvState = 'settled';
+    else { const r = dueStateFor(recvDue); recvState = r.state; recvNote = r.note; }
+    if (payOutC <= 0) payState = 'settled';
+    else { const r = dueStateFor(payDue); payState = r.state; payNote = r.note; }
+  }
+  let status = 'wait_disburse';
+  if (o.disbursed) {
+    if (recvOutC <= 0 && payOutC <= 0) status = 'done';
+    else if (recvPaidC > 0 || payPaidC > 0) status = 'partial';
+    else status = 'todo';
+  }
+  return Object.assign({}, o, {
+    recvTotalC: recvTotalC, recvPaidC: recvPaidC, payBaseC: payBaseC, payPaidC: payPaidC,
+    baseSubsidyC: baseSubsidyC, subsidyC: subsidyC, payTotalC: payTotalC,
+    recvOutC: recvOutC, payOutC: payOutC, recvState: recvState, payState: payState,
+    recvDue: recvDue, payDue: payDue, recvNote: recvNote, payNote: payNote, status: status
+  });
+}
 
-function dueLine(kind, state, shortDate, note) {
+function dueLine(kind, state, due, note) {
   if (state === 'settled') return { kind: kind, text: '已结清', cls: 'due ok' };
-  if (state === 'pending') return { kind: kind, text: '放款后起算', cls: 'due ok' };
+  if (state === 'pending' || !due) return { kind: kind, text: '放款后起算', cls: 'due ok' };
   const cls = state === 'over' ? 'over' : (state === 'soon' ? 'soon' : 'ok');
-  return { kind: kind, text: shortDate + ' · ' + note, cls: 'due ' + cls };
+  return { kind: kind, text: shortDate(due) + ' · ' + note, cls: 'due ' + cls };
 }
 
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'all', bank: 'all', risk: 'all', cost: 'all', q: '', toast: '' };
+    this.state = {
+      orders: ORDERS.map(enrich),
+      tab: 'all', bank: 'all', risk: 'all', cost: 'all', advance: 'all', q: '', toast: '',
+      selected: [], exportOpen: false, exportScope: 'filtered',
+      advanceConfirmOpen: false, advanceMode: null
+    };
   }
 
   flash(msg) {
     clearTimeout(this._toastTimer);
     this.setState({ toast: msg });
-    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 2600);
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 3200);
   }
 
-  renderVals() {
+  filterOrders() {
     const st = this.state;
     const q = st.q.trim().toLowerCase();
-    const counts = {
-      all: ORDERS.length,
-      wait_disburse: ORDERS.filter(o => o.status === 'wait_disburse').length,
-      todo: ORDERS.filter(o => o.status === 'todo').length,
-      partial: ORDERS.filter(o => o.status === 'partial').length,
-      done: ORDERS.filter(o => o.status === 'done').length
-    };
-    const tabs = [
-      { key: 'all', label: '全部' }, { key: 'wait_disburse', label: '待放款' },
-      { key: 'todo', label: '待结算' }, { key: 'partial', label: '部分结算' }, { key: 'done', label: '已结清' }
-    ].map(t => ({
-      label: t.label, count: counts[t.key],
-      cls: 'tab' + (st.tab === t.key ? ' on' : ''),
-      selected: st.tab === t.key ? 'true' : 'false',
-      on: () => this.setState({ tab: t.key })
-    }));
-
-    const list = ORDERS.filter(o => {
+    return st.orders.filter(o => {
       if (st.tab !== 'all' && o.status !== st.tab) return false;
       if (st.bank !== 'all' && o.bankKey !== st.bank) return false;
       if (st.cost === 'has' && !o.hasCost) return false;
       if (st.cost === 'none' && o.hasCost) return false;
+      if (st.advance === 'marked' && !o.advance) return false;
+      if (st.advance === 'unmarked' && o.advance) return false;
       const isOver = o.payState === 'over' || o.recvState === 'over';
       const isSoon = o.payState === 'soon' || o.recvState === 'soon';
       if (st.risk === 'over' && !isOver) return false;
@@ -481,41 +692,235 @@ class Component extends DCLogic {
       }
       return true;
     });
+  }
+
+  toggleSelect(id) {
+    const cur = this.state.selected;
+    this.setState({ selected: cur.indexOf(id) >= 0 ? cur.filter(x => x !== id) : cur.concat([id]) });
+  }
+
+  openAdvance(mode) {
+    const st = this.state;
+    const selected = st.orders.filter(o => st.selected.indexOf(o.id) >= 0);
+    const targets = selected.filter(o => mode === 'mark' ? !o.advance : o.advance);
+    if (!targets.length) {
+      this.flash(mode === 'mark' ? '所选订单均已标记垫付补贴，无需重复处理' : '所选订单均未标记垫付补贴');
+      return;
+    }
+    this.setState({ advanceConfirmOpen: true, advanceMode: mode });
+  }
+
+  submitAdvance() {
+    const st = this.state;
+    const mode = st.advanceMode;
+    if (!mode) return;
+    const targets = st.orders.filter(o => st.selected.indexOf(o.id) >= 0 && (mode === 'mark' ? !o.advance : o.advance));
+    if (!targets.length) { this.setState({ advanceConfirmOpen: false, advanceMode: null }); return; }
+    const deltaC = targets.reduce((sum, o) => sum + o.baseSubsidyC, 0);
+    const next = st.orders.map(o => targets.some(t => t.id === o.id)
+      ? enrich(Object.assign({}, o, { advance: mode === 'mark' }))
+      : o);
+    const count = targets.length;
+    const hasPending = targets.some(o => !o.disbursed);
+    this.setState({ orders: next, selected: [], advanceConfirmOpen: false, advanceMode: null });
+    this.flash((mode === 'mark' ? '已为 ' : '已取消 ') + count + ' 张财务订单' + (mode === 'mark' ? '标记' : '的') + '「垫付补贴」' + (mode === 'mark' ? '，新增 ' : '，调减 ') + '¥' + fmt(deltaC / 100) + (hasPending ? '（含待放款订单，放款后按放款商贷额重算）' : '') + '（演示）');
+  }
+
+  doExport() {
+    const st = this.state;
+    const list = this.filterOrders();
+    const selected = st.orders.filter(o => st.selected.indexOf(o.id) >= 0);
+    const targets = st.exportScope === 'selected' ? selected : list;
+    if (!targets.length) { this.flash('没有可导出的财务订单'); return; }
+    const name = (st.exportScope === 'selected' ? '财务订单_已选' + selected.length + '单' : '财务订单') + '_20261215.xlsx';
+    this.setState({ exportOpen: false });
+    this.flash('已导出 ' + targets.length + ' 张财务订单 · ' + name + '（演示）');
+  }
+
+  renderVals() {
+    const st = this.state;
+    const orders = st.orders;
+    const list = this.filterOrders();
+    const q = st.q.trim().toLowerCase();
+    const counts = { all: orders.length, wait_disburse: 0, todo: 0, partial: 0, done: 0 };
+    orders.forEach(o => { counts[o.status] += 1; });
+    const tabs = [
+      { key: 'all', label: '全部' }, { key: 'wait_disburse', label: '待放款' },
+      { key: 'todo', label: '待结算' }, { key: 'partial', label: '部分结算' }, { key: 'done', label: '已结清' }
+    ].map(t => ({
+      label: t.label, count: counts[t.key],
+      cls: 'tab' + (st.tab === t.key ? ' on' : ''),
+      selected: st.tab === t.key ? 'true' : 'false',
+      on: () => this.setState({ tab: t.key, selected: [] })
+    }));
+
+    const selected = st.selected || [];
+    const selectedOrders = orders.filter(o => selected.indexOf(o.id) >= 0);
+    const hasSelection = selectedOrders.length > 0;
+    const selectedPayC = selectedOrders.reduce((sum, o) => sum + o.payTotalC, 0);
+    const selectedSubsidyC = selectedOrders.reduce((sum, o) => sum + o.subsidyC, 0);
+    const canMark = selectedOrders.some(o => !o.advance);
+    const canUnmark = selectedOrders.some(o => o.advance);
+    const selectable = list.filter(o => !o.disbursed || o.payOutC > 0);
+    const allSelected = selectable.length > 0 && selectable.every(o => selected.indexOf(o.id) >= 0);
 
     const rows = list.map(o => {
       const s = STATUS[o.status];
-      let recvMain = '¥' + fmt(o.recvTotal);
-      let recvSub = o.disbursed ? '已收 ¥' + fmt(o.recvPaid) : '签单预估 · 待放款后确定';
-      let payMain = '¥' + fmt(o.payTotal);
-      let paySub = o.disbursed ? '已付 ¥' + fmt(o.payPaid) : '签单预估 · 放款后重算';
+      let recvMain = '¥' + fmt(o.recvTotalC / 100);
+      let recvSub = o.disbursed ? '已收 ¥' + fmt(o.recvPaidC / 100) : '签单预估 · 待放款后确定';
+      let payMain = '¥' + fmt(o.payTotalC / 100);
+      let paySub = o.disbursed ? '已付 ¥' + fmt(o.payPaidC / 100) : '签单预估 · 放款后重算';
       if (o.status === 'wait_disburse') {
-        recvMain = '预估 ¥' + fmt(o.recvTotal);
-        payMain = '预估 ¥' + fmt(o.payTotal);
+        recvMain = '预估 ¥' + fmt(o.recvTotalC / 100);
+        payMain = '预估 ¥' + fmt(o.payTotalC / 100);
       }
+      let costBadge = '';
+      if (o.hasCost) {
+        costBadge = o.costAmount < 0 ? '有成本 −¥' + fmt(Math.abs(o.costAmount)) : '有成本 ¥' + fmt(o.costAmount);
+      }
+      const selectDisabled = o.disbursed && o.payOutC <= 0;
       return {
         financeNo: o.financeNo, no: o.no, client: o.client, bank: o.bank, sale: o.sale, signShort: o.signShort,
-        statusLabel: s.label, statusCls: s.cls, hasCost: o.hasCost, advance: o.advance,
+        statusLabel: s.label, statusCls: s.cls, hasCost: o.hasCost, costBadge: costBadge, advance: o.advance,
         recvMain: recvMain, recvSub: recvSub, payMain: payMain, paySub: paySub,
+        rowCls: selected.indexOf(o.id) >= 0 ? 'selected' : '',
+        selected: selected.indexOf(o.id) >= 0,
+        selectDisabled: selectDisabled,
+        selCls: 'sel-check' + (selectDisabled ? ' disabled' : ''),
+        selTitle: selectDisabled ? '员工应付已结清，垫付补贴标记变更规则待确认' : '',
+        selAria: '选择财务订单 ' + o.financeNo + (selectDisabled ? '（员工应付已结清，暂不可选）' : ''),
+        toggle: () => { if (!selectDisabled) this.toggleSelect(o.id); },
         reminders: [
-          dueLine('应收', o.recvState, o.recvDueShort, o.recvNote),
-          dueLine('应付', o.payState, o.payDueShort, o.payNote)
+          dueLine('应收', o.recvState, o.recvDue, o.recvNote),
+          dueLine('应付', o.payState, o.payDue, o.payNote)
         ]
       };
     });
 
-    const activeFilters = (st.tab !== 'all' ? 1 : 0) + (st.bank !== 'all' ? 1 : 0) + (st.risk !== 'all' ? 1 : 0) + (st.cost !== 'all' ? 1 : 0) + (q ? 1 : 0);
+    const activeFilters = (st.tab !== 'all' ? 1 : 0) + (st.bank !== 'all' ? 1 : 0) + (st.risk !== 'all' ? 1 : 0) + (st.cost !== 'all' ? 1 : 0) + (st.advance !== 'all' ? 1 : 0) + (q ? 1 : 0);
+
+    const confirmed = orders.filter(o => o.disbursed);
+    const bankTotalC = confirmed.reduce((sum, o) => sum + o.recvTotalC, 0);
+    const bankPaidC = confirmed.reduce((sum, o) => sum + o.recvPaidC, 0);
+    const bankOutC = bankTotalC - bankPaidC;
+    const payTotalAllC = confirmed.reduce((sum, o) => sum + o.payTotalC, 0);
+    const payPaidAllC = confirmed.reduce((sum, o) => sum + o.payPaidC, 0);
+    const payOutAllC = payTotalAllC - payPaidAllC;
+    const pendingOrders = orders.filter(o => !o.disbursed);
+    const pendingRecvC = pendingOrders.reduce((sum, o) => sum + o.recvTotalC, 0);
+    const pct = (paid, total) => total > 0 ? Math.round(paid / total * 100) : 0;
+    let overdueCount = 0, soonCount = 0, oldestOverdueDays = 0;
+    orders.forEach(o => {
+      if (!o.disbursed) return;
+      if (o.payOutC > 0) {
+        const n = daysUntil(o.payDue);
+        if (n < 0) { overdueCount += 1; oldestOverdueDays = Math.max(oldestOverdueDays, -n); }
+        else if (n <= 7) soonCount += 1;
+      }
+      if (o.recvOutC > 0) {
+        const n = daysUntil(o.recvDue);
+        if (n < 0) { overdueCount += 1; oldestOverdueDays = Math.max(oldestOverdueDays, -n); }
+        else if (n <= 7) soonCount += 1;
+      }
+    });
+    const reminderCount = overdueCount + soonCount;
+
+    const exportSelectedDisabled = selectedOrders.length === 0;
+    const exportScope = st.exportScope === 'selected' && !exportSelectedDisabled ? 'selected' : 'filtered';
+    const exportCount = exportScope === 'selected' ? selectedOrders.length : list.length;
+    const exportName = (exportScope === 'selected' ? '财务订单_已选' + selectedOrders.length + '单' : '财务订单') + '_20261215.xlsx';
+    const exportGroups = EXPORT_GROUPS.map(g => ({
+      name: g.name,
+      cols: g.cols.map(c => ({ label: c, cls: 'chip' + (g.cost ? ' cost' : '') }))
+    }));
+    const exportColCount = EXPORT_GROUPS.reduce((sum, g) => sum + g.cols.length, 0);
+    const exportFilteredHint = activeFilters
+      ? '按当前筛选条件导出全部结果，不受当前分页限制 · 已筛选 ' + activeFilters + ' 项'
+      : '按当前筛选条件导出全部结果，不受当前分页限制 · 当前为全部订单';
+    const exportSelectedHint = exportSelectedDisabled
+      ? '先勾选订单后再导出已勾选范围'
+      : '仅导出本次勾选的订单，与当前筛选无关';
+
+    const advanceMode = st.advanceMode;
+    const isMark = advanceMode === 'mark';
+    const advanceTargets = advanceMode ? selectedOrders.filter(o => isMark ? !o.advance : o.advance) : [];
+    const advanceSkipped = selectedOrders.length - advanceTargets.length;
+    const advanceRows = advanceTargets.map(o => ({
+      financeNo: o.financeNo, client: o.client, sale: o.sale,
+      note: o.disbursed
+        ? '放款商贷 ¥' + fmt(o.commercial) + ' × ' + ADVANCE_RATE_TEXT + ' · ' + (isMark ? '未标记 → 垫付补贴' : '已标记 → 未标记')
+        : '待放款 · 放款后按放款商贷额重算（签单商贷 ¥' + fmt(o.commercial) + '）',
+      amountText: (o.disbursed ? '' : '预估 ') + (isMark ? '+' : '−') + '¥' + fmt(o.baseSubsidyC / 100)
+    }));
+    const advanceDeltaC = advanceTargets.reduce((sum, o) => sum + o.baseSubsidyC, 0);
+
     return {
       tabs: tabs, rows: rows, hasRows: rows.length > 0, isEmpty: rows.length === 0,
-      q: st.q, bank: st.bank, risk: st.risk, cost: st.cost,
-      filterSummary: activeFilters ? '已筛选 ' + activeFilters + ' 项 · ' + list.length + ' 张' : '全部 8 张',
+      q: st.q, bank: st.bank, risk: st.risk, cost: st.cost, advance: st.advance,
+      totalCount: orders.length, filteredCount: list.length,
+      filterSummary: activeFilters ? '已筛选 ' + activeFilters + ' 项 · ' + list.length + ' 张' : '全部 ' + orders.length + ' 张',
       paginationMeta: '当前显示 ' + list.length + ' 张财务订单 · 每页 8 条',
       toast: st.toast,
-      onSearch: e => this.setState({ q: e.target.value }),
-      onBank: e => this.setState({ bank: e.target.value }),
-      onRisk: e => this.setState({ risk: e.target.value }),
-      onCost: e => this.setState({ cost: e.target.value }),
-      onReset: () => this.setState({ tab: 'all', bank: 'all', risk: 'all', cost: 'all', q: '' }),
-      onExport: () => this.flash(st.cost === 'has' ? '已导出有成本订单（演示）' : '已导出当前筛选订单（演示）')
+
+      bankTotalText: fmt(bankTotalC / 100), bankPaidText: fmt(bankPaidC / 100), bankOutText: fmt(bankOutC / 100),
+      bankPaidPct: pct(bankPaidC, bankTotalC),
+      payAllTotalText: fmt(payTotalAllC / 100), payPaidTotalText: fmt(payPaidAllC / 100), payOutTotalText: fmt(payOutAllC / 100),
+      payPaidPct: pct(payPaidAllC, payTotalAllC),
+      pendingCount: pendingOrders.length, pendingRecvText: fmt(pendingRecvC / 100),
+      hasReminders: reminderCount > 0, hasOverdue: overdueCount > 0,
+      reminderCount: reminderCount, overdueCount: overdueCount, soonCount: soonCount, oldestOverdueDays: oldestOverdueDays,
+      reminderAria: '到期提醒 ' + reminderCount + ' 条',
+
+      hasSelection: hasSelection, selectedCount: selectedOrders.length,
+      selectedPayText: fmt(selectedPayC / 100), selectedSubsidyText: fmt(selectedSubsidyC / 100),
+      markDisabled: !canMark, unmarkDisabled: !canUnmark,
+      allSelected: allSelected,
+      selectAllDisabled: selectable.length === 0,
+      selectAllCls: 'sel-check' + (selectable.length === 0 ? ' disabled' : ''),
+      selectAllTitle: selectable.length === 0 ? '当前筛选结果没有可处理的订单' : '全选当前筛选结果中可处理的订单',
+      toggleAll: () => {
+        if (allSelected) this.setState({ selected: [] });
+        else this.setState({ selected: selectable.map(o => o.id) });
+      },
+
+      exportOpen: st.exportOpen, exportCount: exportCount,
+      exportFileName: exportName, exportColCount: exportColCount, exportGroups: exportGroups,
+      exportDisabled: exportCount === 0,
+      exportScopeFiltered: exportScope === 'filtered',
+      exportScopeSelected: exportScope === 'selected',
+      exportSelectedDisabled: exportSelectedDisabled,
+      exportFilteredCls: 'scope-card' + (exportScope === 'filtered' ? ' on' : ''),
+      exportSelectedCls: 'scope-card' + (exportSelectedDisabled ? ' disabled' : '') + (exportScope === 'selected' ? ' on' : ''),
+      exportFilteredHint: exportFilteredHint, exportSelectedHint: exportSelectedHint,
+
+      advanceConfirmOpen: st.advanceConfirmOpen && advanceTargets.length > 0,
+      advanceTitle: isMark ? '批量标记「垫付补贴」' : '批量取消「垫付补贴」',
+      advanceSubtitle: isMark ? '确认后为所选订单加计垫付补贴，并同步员工应付与到期提醒。' : '确认后从所选订单调减垫付补贴，并同步员工应付与到期提醒。',
+      advanceChangeCount: advanceTargets.length,
+      advanceSkippedText: advanceSkipped > 0 ? ('另有 ' + advanceSkipped + ' 张' + (isMark ? '已标记' : '未标记') + '，无需重复处理') : '确认后立即生效（演示保存）',
+      advanceAmountLabel: isMark ? '新增垫付补贴' : '调减垫付补贴',
+      advanceDeltaText: (isMark ? '+' : '−') + '¥' + fmt(advanceDeltaC / 100),
+      advanceRows: advanceRows,
+      advanceSubmitLabel: (isMark ? '确认标记 ' : '确认取消 ') + advanceTargets.length + ' 张',
+
+      onSearch: e => this.setState({ q: e.target.value, selected: [] }),
+      onBank: e => this.setState({ bank: e.target.value, selected: [] }),
+      onRisk: e => this.setState({ risk: e.target.value, selected: [] }),
+      onCost: e => this.setState({ cost: e.target.value, selected: [] }),
+      onAdvanceFilter: e => this.setState({ advance: e.target.value, selected: [] }),
+      onReset: () => this.setState({ tab: 'all', bank: 'all', risk: 'all', cost: 'all', advance: 'all', q: '', selected: [] }),
+
+      openExport: () => this.setState({ exportOpen: true, exportScope: selected.length > 0 ? 'selected' : 'filtered' }),
+      closeExport: () => this.setState({ exportOpen: false }),
+      pickExportFiltered: () => this.setState({ exportScope: 'filtered' }),
+      pickExportSelected: () => { if (selected.length > 0) this.setState({ exportScope: 'selected' }); },
+      doExport: () => this.doExport(),
+
+      openMark: () => this.openAdvance('mark'),
+      openUnmark: () => this.openAdvance('unmark'),
+      clearSelection: () => this.setState({ selected: [] }),
+      closeAdvance: () => this.setState({ advanceConfirmOpen: false, advanceMode: null }),
+      submitAdvance: () => this.submitAdvance()
     };
   }
 }

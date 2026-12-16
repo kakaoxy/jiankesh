@@ -295,9 +295,9 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       <div class="hand-brand"><img src="ds/jiankesh-design-system/assets/Logos/logo-quanjianzhengke.png" alt="间客权证"><span>间客权证 · 财务作业台</span></div>
       <div class="eyebrow">设计交接 · 财务订单模块</div>
       <h1>口径、状态与关键交互</h1>
-      <p class="lede">这套画布覆盖财务订单的生成与计算依据、银行回款批量导入与单笔补录、员工付款、按签单机构/销售员工汇总的结算视图，以及以确认放款日起算的到期提醒。口径以 2026-12-15 确认的 <b>docs/Base</b> 为准。</p>
+      <p class="lede">这套画布覆盖财务订单的生成与计算依据、银行回款批量导入与单笔补录、员工付款、按签单机构/销售员工汇总的结算视图，以及以确认放款日起算的到期提醒。口径以 2026-12-15 确认的 <b>docs/Base</b> 为准；2026-12-16 补充财务订单导出、有成本筛选与垫付补贴按单 / 批量标记交互。</p>
     </div>
-    <div class="hand-stamp"><b>财务订单 · V1.2 设计稿</b><span>2026-12-15 · 间客权证设计系统</span></div>
+    <div class="hand-stamp"><b>财务订单 · V1.3 设计稿</b><span>2026-12-16 · 间客权证设计系统</span></div>
   </header>
 
   <section class="card flow-card" aria-labelledby="flow-title">
@@ -320,11 +320,14 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
         <div class="rule-row"><dt>财务订单生成</dt><dd>签单确认时与订单编号、政策快照在同一事务内生成，与按揭订单一对一。未放款前展示<b>签单预估</b>，不计入“已确定应收 / 应付”合计；放款登记后按放款商贷额重算。</dd></div>
         <div class="rule-row"><dt>对银行应收（公司端）</dt><dd>放款后按<b>放款商贷额 + 签单确认时适用的银行政策快照</b>确定：<b>对公返点 + 对私返点 + 对公补贴 + 阶段政策 + 特别政策全部计入</b>。公司端的对公/对私/对公补贴与销售政策所选对公/对私不是同一概念，销售政策二选一不影响银行结算。</dd></div>
         <div class="rule-row"><dt>对员工应付</dt><dd>销售政策 = 对公/对私二选一 + 阶段 + 特别（<b>不含对公补贴</b>）。签单确认时按销售政策生成预估，放款后以<b>放款商贷额</b>重算；财务在<b>财务订单</b>上按月（按签单日期归月）标记是否垫付，标记为垫付的订单按<b>放款商贷额×0.3‰</b>（配置项）加计垫付补贴，随销售政策一起发放、<b>不计入绩效内佣</b>。</dd></div>
+        <div class="rule-row"><dt>垫付补贴标记 · 按单 / 批量</dt><dd>财务在<b>财务订单总览</b>勾选订单（支持全选当前筛选结果、逐行剔除例外、按垫付补贴状态筛选）后，<b>批量标记 / 取消「垫付补贴」</b>；确认弹窗逐单预览变更方向与补贴金额，确认后同步重算<b>员工应付合计</b>与<b>员工付款到期日</b>（垫付 90 天 / 未垫付 60 天），银行应收不变。补贴按放款商贷额×0.3‰（配置项）计算，待放款订单显示预估、放款后按放款商贷额重算；已结清 / 已付清订单在本稿中不可勾选（规则待确认，见下）。</dd></div>
         <div class="rule-row"><dt>银行回款</dt><dd>以<b>银行对账 Excel 批量导入为主</b>：按<b>签单机构 + 主贷人姓名</b>匹配内部订单，<b>贷款金额保留为辅助校验</b>；同一组合命中多单/无法唯一匹配<b>报异常</b>转人工；财务在确认界面勾选本次结清的应收结算项，<b>单项整项结清、不做单项部分结清</b>，不同结算项可分批次/分时到账；订单详情支持单笔补录。不要求到账账户，凭证（批次/单笔）非必填。</dd></div>
         <div class="rule-row"><dt>员工付款与权限</dt><dd>财务订单详情内按金额登记员工付款，<b>只记应付总额/已付总额</b>，不把实付拆分/归集到对公、对私、阶段、特别、垫付等政策项；可分笔，通常一次结清，附件非必填。财务只能新增录入，已录入收付款的<b>修改/删除仅管理员</b>，录入、删除等操作留审计日志。</dd></div>
         <div class="rule-row"><dt>销售人贡献比例</dt><dd>报单人之外可再添加一名销售人及其贡献比例（最多两名销售人），<b>报单人自动取得剩余比例</b>、合计 100%；由财务在按揭订单维护；<b>只影响销售人绩效提成</b>的计算基数，不影响财务订单应收应付、销售政策返佣、银行结算及其他角色佣金；锁定后不可修改。</dd></div>
         <div class="rule-row"><dt>汇总视图</dt><dd>「银行结算」按<b>签单机构</b>汇总应收、已收、待收与到账记录；「员工结算」按<b>销售员工</b>汇总应付、已付、未付与付款记录。两者均由财务订单自动归集；回款导入与单笔补录是登记入口。</dd></div>
-        <div class="rule-row"><dt>不并入本模块</dt><dd>成本金额<b>不计入财务订单</b>（属于另一笔交易/金融类应收应扣；本期只做订单“是否有成本”筛选与导出）；销售提成由「绩效佣金」单独结算；事实上的绩效佣金细节尚未确定；个人备忘、给商户政策属于员工个人记录。</dd></div>
+        <div class="rule-row"><dt>导出（Excel）</dt><dd>财务订单总览右上「导出 Excel」打开导出抽屉：导出范围可选<b>当前筛选结果</b>（全部结果，不受当前分页限制）或<b>已勾选订单</b>；财务订单详情「导出明细」导出本单。格式为 Excel 工作簿（.xlsx），每张订单一行的汇总表，固定 <b>21 列</b>：订单信息、对银行应收、对员工应付（含是否垫付、垫付补贴）、成本字段（成本金额、成本备注）。导出遵循当前数据权限；金额为导出时点口径，待放款订单为空 / 预估。</dd></div>
+        <div class="rule-row"><dt>有成本筛选</dt><dd>财务订单总览按<b>是否有成本</b>筛选（全部 / 有成本 / 无成本），取签单确认「政策与成本」登记的成本金额（负数成本同样记为有成本）；命中行显示「有成本 ¥金额」标签。成本金额 / 成本备注随订单导出显示，<b>不计入</b>应收应付，也不冲减余额；本稿不做交易模块关联。</dd></div>
+        <div class="rule-row"><dt>不并入本模块</dt><dd>成本金额<b>不计入财务订单应收应付</b>（见上，属于另一笔交易/金融类应收应扣）；销售提成由「绩效佣金」单独结算；事实上的绩效佣金细节尚未确定；个人备忘、给商户政策属于员工个人记录。</dd></div>
       </dl>
     </section>
 
@@ -360,7 +363,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       <span class="badge b-amber">3 项待确认</span>
     </div>
     <div class="assume-grid">
-      <div class="assume"><span class="assume-num">01</span><div><b>垫付标记的时限与已结算后修改</b><p>财务在财务订单上按签单日期归月标记/取消垫付的时限、已结算后是否允许修改，以及按人/按月批量核对时例外订单的剔除交互待细化。</p></div></div>
+      <div class="assume"><span class="assume-num">01</span><div><b>垫付标记的时限与已结清订单变更</b><p>财务标记 / 取消垫付补贴的时限（按签单日期归月）、已结清 / 已付清订单是否允许变更仍待确认；本稿暂不开放已结清 / 已付清订单的勾选，其余勾选、全选与批量确认交互已画入总览页。</p></div></div>
       <div class="assume"><span class="assume-num">02</span><div><b>提醒的接收角色与小铃铛范围</b><p>到期提醒展示在右上角小铃铛（站内）与到期提醒页；哪些角色能看到、小铃铛展示未读/全部的范围尚未明确。</p></div></div>
       <div class="assume"><span class="assume-num">03</span><div><b>绩效佣金细节（暂未确定）</b><p>销售提成按哪个日期所在自然月累计、跟单人/主管具体佣金规则、接待人单笔定额与配置位置、月度锁定或已回款后撤单/调金额是否追溯重算，均待后续绩效模块确认；本模块只明确销售人贡献比例影响销售人绩效提成基数。</p></div></div>
     </div>
@@ -384,7 +387,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2140}}'>
 class Component extends DCLogic {}
 </script>
 </body>

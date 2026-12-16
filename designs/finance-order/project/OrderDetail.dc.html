@@ -313,6 +313,14 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 
 
 .drawer{padding-bottom:96px} /* keeps the demo actions above the Open Artifacts Play footer overlay */
+.field-groups{display:flex;flex-direction:column;gap:12px;border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px}
+.field-group b{display:block;font-size:12px;line-height:18px;font-weight:600;color:var(--muted-foreground);margin-bottom:6px;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:1px 8px;border-radius:var(--radius-xs);background:var(--surface);color:var(--foreground);font-size:12px;line-height:18px;white-space:nowrap}
+.chip.cost{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
+.rulebox{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);padding:12px 14px;font-size:12px;line-height:18px;color:var(--muted-foreground);display:flex;gap:8px;align-items:flex-start}
+.rulebox .ic{margin-top:2px}
+.rulebox b{color:var(--foreground);font-weight:600}
 </style>
 </helmet>
 <div class="shell">
@@ -367,12 +375,12 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
         <h1>FD-JK202612013</h1>
         <span class="{{ statusCls }}">{{ statusLabel }}</span>
         <span class="badge b-grey">已放款</span>
-        <span class="badge b-amber">已标记垫付</span>
+        <span class="badge b-amber">已标记垫付补贴</span>
       </div>
       <p class="detail-meta"><b>张伟</b> · 按揭单 JK202612013 · 中信银行上海静安支行 · 签单确认 2026-08-20 · 放款登记 2026-09-18（到期提醒 D0）</p>
     </div>
     <div class="head-actions">
-      <button type="button" class="btn ghost" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出明细</button>
+      <button type="button" class="btn ghost" onClick="{{ openExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出明细</button>
       <button type="button" class="{{ payActionCls }}" onClick="{{ openPay }}" disabled="{{ payActionDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>{{ payActionLabel }}</button>
       <button type="button" class="{{ bankActionCls }}" onClick="{{ openBank }}" disabled="{{ bankActionDisabled }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>{{ bankActionLabel }}</button>
     </div>
@@ -508,7 +516,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg></span>
   <div class="grow">
     <b>成本金额 · 不计入本财务订单</b>
-    <div class="note">签单确认登记的成本金额归属另一笔交易/金融类应收应扣，不参与本单应收应付、不冲减余额；本期仅在订单列表支持“是否有成本”筛选与导出。</div>
+    <div class="note">本单成本金额 <span class="mono">¥0.00</span> · 无成本 · 成本备注：未登记。成本金额与成本备注取自签单确认「政策与成本」，归属另一笔交易/金融类应收应扣，不参与本单应收应付、不冲减余额；列表可按是否有成本筛选，导出时显示成本金额与成本备注。</div>
   </div>
   <div class="note">销售提成由「绩效佣金」模块单独结算，不并入本笔应付。</div>
 </div>
@@ -565,7 +573,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </div>
 </section>
 
-<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>金额来源：签单确认的销售政策快照、银行政策快照与放款登记金额。银行应收 = 对公 + 对私 + 对公补贴 + 阶段政策 + 特别政策全部计入，与销售政策选对公/对私无关；销售政策 = 对公/对私二选一 + 阶段 + 特别，财务标记垫付后按放款商贷额×0.3‰加计、不计入绩效内佣。银行回款以对账单批量导入为主，本单可单笔补录（所选结算项整项结清）；员工付款只冲减应付总额。成本金额不计入本单；财务仅新增，改/删由管理员操作并留审计。</span></p>
+<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>金额来源：签单确认的销售政策快照、银行政策快照与放款登记金额。银行应收 = 对公 + 对私 + 对公补贴 + 阶段政策 + 特别政策全部计入，与销售政策选对公/对私无关；销售政策 = 对公/对私二选一 + 阶段 + 特别，财务标记垫付后按放款商贷额×0.3‰加计、不计入绩效内佣。银行回款以对账单批量导入为主，本单可单笔补录（所选结算项整项结清）；员工付款只冲减应付总额。成本金额与成本备注不计入本单，仅随订单导出显示；财务仅新增，改/删由管理员操作并留审计。</span></p>
 
 <sc-if value="{{ bankDrawer }}" hint-placeholder-val="{{ false }}">
   <div class="overlay">
@@ -672,6 +680,45 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </div>
 </sc-if>
 
+<sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="detail-export-title">
+      <div class="drawer-head">
+        <div>
+          <h2 id="detail-export-title">导出订单明细</h2>
+          <p>生成 Excel 工作簿（.xlsx），每张财务订单一行的汇总表，与财务订单总览导出字段一致。</p>
+        </div>
+        <button type="button" class="drawer-close" aria-label="关闭导出订单明细" onClick="{{ closeExport }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div class="drawer-summary">
+          <div><b>FD-JK202612013 · 张伟</b><span class="sub">本单 · 部分结算 · 已标记垫付补贴</span></div>
+          <div style="text-align:right;flex:none"><span class="sub">文件名</span><div class="mono" style="font-size:13px;line-height:18px;margin-top:2px">FD-JK202612013_订单明细_20261215.xlsx</div></div>
+        </div>
+        <div class="drawer-section-title"><span>导出字段 · 固定 {{ exportColCount }} 列</span><span class="muted-inline">含成本金额与成本备注</span></div>
+        <div class="field-groups">
+          <sc-for list="{{ exportGroups }}" as="g" hint-placeholder-count="4">
+            <div class="field-group">
+              <b>{{ g.name }}</b>
+              <div class="chips">
+                <sc-for list="{{ g.cols }}" as="c" hint-placeholder-count="6"><span class="{{ c.cls }}">{{ c.label }}</span></sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div class="rulebox">
+          <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg>
+          <div><b>导出内容：</b>订单信息、对银行应收、对员工应付（含是否垫付、垫付补贴）与成本字段（成本金额、成本备注）。成本字段取自签单确认「政策与成本」，仅随订单导出显示，<b>不计入</b>本单应收应付、不冲减余额。完整收款/付款流水请在订单详情内查看。</div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="btn" onClick="{{ closeExport }}">取消</button>
+        <button type="button" class="btn primary" onClick="{{ doExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出 Excel · 1 张</button>
+      </div>
+    </aside>
+  </div>
+</sc-if>
+
 <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
   <div class="toast" role="status"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>{{ toast }}</span></div>
 </sc-if>
@@ -699,6 +746,12 @@ const PAY_COMPONENTS = [
 const RECORDS_INIT = [
   { date: '2026-12-05', dateSub: '已入账', typeLabel: '员工付款', typeCls: 'badge b-orange', kind: 'emp', party: '林晓 · 员工付款', channel: '订单详情 · 单笔登记', amountText: '−¥4,000.00', allocation: '冲减员工应付总额（不按政策项归集）', ref: '付款回单.pdf（选填）· 操作留审计', operator: '周岚' },
   { date: '2026-11-28', dateSub: '已到账', typeLabel: '银行到账', typeCls: 'badge b-green', kind: 'bank', party: '中信银行上海静安支行', channel: '银行对账单批量导入 · 批次 20261128', amountText: '+¥6,000.00', allocation: '对公返点 ¥4,950.00 · 阶段政策 ¥1,050.00', ref: '批次凭证（选填）· 已确认 2 个结算项', operator: '周岚' }
+];
+const EXPORT_GROUPS = [
+  { name: '订单信息', cols: ['财务订单号', '按揭订单号', '客户姓名', '签单机构', '签单日期', '放款日期', '放款商贷额', '销售人', '财务订单状态'] },
+  { name: '对银行应收', cols: ['应收合计', '已收合计', '未收合计', '应收到期日'] },
+  { name: '对员工应付', cols: ['应付合计', '已付合计', '未付合计', '是否垫付', '垫付补贴', '应付到期日'] },
+  { name: '成本（不计入应收应付）', cols: ['成本金额', '成本备注'], cost: true }
 ];
 const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sumC = items => items.reduce((s, it) => s + it.paidC, 0);
@@ -729,7 +782,7 @@ function alertTitle(kind, due, outstanding) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { recvItems: RECV_INIT, payPaidC: 400000, records: RECORDS_INIT, bankDrawer: false, payDrawer: false, bankPicked: [], payInput: null, toast: '' };
+    this.state = { recvItems: RECV_INIT, payPaidC: 400000, records: RECORDS_INIT, bankDrawer: false, payDrawer: false, bankPicked: [], payInput: null, exportOpen: false, toast: '' };
   }
   flash(msg) {
     clearTimeout(this._toastTimer);
@@ -884,7 +937,18 @@ class Component extends DCLogic {
       bankSubmitLabel: bankValid ? '¥' + fmt(bankSelectedC / 100) : '—', paySubmitLabel: payValid ? '¥' + fmt(payParsed / 100) : '—',
       bankSubmitDisabled: !bankValid, paySubmitDisabled: !payValid,
       toast: st.toast,
-      onExport: () => this.flash('已导出本单应收应付明细（演示）'),
+      exportOpen: st.exportOpen,
+      exportColCount: EXPORT_GROUPS.reduce((sum, g) => sum + g.cols.length, 0),
+      exportGroups: EXPORT_GROUPS.map(g => ({
+        name: g.name,
+        cols: g.cols.map(c => ({ label: c, cls: 'chip' + (g.cost ? ' cost' : '') }))
+      })),
+      openExport: () => this.setState({ exportOpen: true }),
+      closeExport: () => this.setState({ exportOpen: false }),
+      doExport: () => {
+        this.setState({ exportOpen: false });
+        this.flash('已导出 FD-JK202612013 订单明细 · FD-JK202612013_订单明细_20261215.xlsx（演示）');
+      },
       openBank: openBank, openPay: openPay,
       closeBank: () => this.setState({ bankDrawer: false, bankPicked: [] }),
       closePay: () => this.setState({ payDrawer: false, payInput: null }),
