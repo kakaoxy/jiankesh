@@ -11,12 +11,14 @@ export function ContractAmountField({
   onChange,
   error,
   label = "合同价（万元）",
+  required = false,
 }: {
   idPrefix: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
   label?: string;
+  required?: boolean;
 }) {
   return (
     <MoneyField
@@ -25,6 +27,7 @@ export function ContractAmountField({
       value={value}
       onChange={onChange}
       error={error}
+      required={required}
     />
   );
 }

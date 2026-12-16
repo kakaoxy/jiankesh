@@ -335,7 +335,7 @@ export function SignConfirmPolicyCostPanel({
 
           <div className="border-t border-divider-users pt-4">
             <p className="mb-2 text-[12px] text-muted-foreground">
-              成本单笔计入财务订单「其他成本」，不参与返点计算，负数表示补贴或冲减。
+              成本金额单笔登记于按揭订单，不计入本财务订单应收应付、不冲减余额，可填负数表示补贴或冲减，不参与返点计算。
             </p>
             <Segment
               id="sign-cost-choice"
@@ -369,7 +369,7 @@ export function SignConfirmPolicyCostPanel({
                     allowNegative
                   />
                   <div className="flex items-end pb-2 text-[12px] leading-[1.5] text-muted-foreground">
-                    成本计入“其他成本 · 单笔归集”，审批通过后进入财务订单；可填负数表示补贴或冲减，不能为 0。
+                    成本金额单笔登记于按揭订单，不计入本财务订单应收应付、不冲减余额，不参与返点计算；可填负数表示补贴或冲减，不能为 0。
                   </div>
                 </div>
                 <Field label="成本备注" htmlFor="sign-cost-note" description={`最多 200 字 · ${form.costNote.length}/200`}>

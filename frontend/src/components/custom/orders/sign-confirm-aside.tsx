@@ -175,7 +175,7 @@ export function SignConfirmAside({
           <OrderAttachmentsRail order={order} />
 
           <WarningBanner>
-            提交即视为订单成立；签单日期、金额与成本将写入财务订单，后续变更需走改派/更正审批。
+            提交即视为订单成立；签单日期与金额同步至财务订单，成本金额单笔登记于按揭订单、不计入本财务订单应收应付，不冲减余额；后续变更需走改派/更正审批。
           </WarningBanner>
         </aside>
   );

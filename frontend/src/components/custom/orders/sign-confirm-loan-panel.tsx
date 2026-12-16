@@ -73,6 +73,7 @@ export function SignConfirmLoanPanel({
                 clearError("contractAmount");
               }}
               error={errors.contractAmount}
+              required
             />
             <LoanMethodField
               idPrefix="sign"

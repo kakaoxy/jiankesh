@@ -578,13 +578,17 @@ export function OrderDetailScreen({
                   },
                   { label: "是否有支出", value: order.costIncurred === false ? "无支出" : "有支出" },
                   { label: "成本金额", value: `${formatWan(order.costAmount ?? 0)} 元` },
-                  { label: "成本归属", value: financeNo === "—" ? "未生成财务订单" : "其他成本 · 已归集" },
+                  {
+                    label: "成本归属",
+                    value: financeNo === "—" ? "未生成财务订单" : "单笔登记于按揭订单",
+                    hint: financeNo === "—" ? undefined : "不计入本财务订单应收应付，不冲减余额",
+                  },
                   { label: "财务订单", value: <span className="font-mono">{financeNo}</span>, full: true },
                   { label: "成本备注", value: order.costNote ?? "—", full: true },
                 ]}
               />
               <p className="text-[12px] leading-[1.6] text-muted-foreground">
-                预计返佣为签单政策预估，放款登记后按商贷放款额重算结算；成本单笔计入财务订单「其他成本」，不参与返佣计算。两者共同构成销售利益分配口径，政策快照按签单日期锁定，最终以回款与归档结果结算。
+                预计返佣为签单政策预估，放款登记后按商贷放款额重算结算；成本金额单笔登记于按揭订单，不计入本财务订单应收应付、不冲减余额，可填负数表示补贴或冲减，不参与返佣计算。政策快照按签单日期锁定，最终以回款与归档结果结算。
               </p>
             </div>
           </OrderPanel>
