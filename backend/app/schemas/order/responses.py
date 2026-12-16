@@ -147,6 +147,22 @@ class OrderReassignmentResponse(BaseModel):
         return _iso_cn(value) if value else None
 
 
+SalesAllocationRole = Literal["primary", "secondary"]
+
+
+class OrderSalesAllocationResponse(BaseModel):
+    """销售人分配读取项：报单人取剩余，第二销售人取录入比例；由服务端统一生成。"""
+
+    sales_id: int
+    sales_name: str
+    role: SalesAllocationRole
+    contribution_percent: Decimal
+
+    @field_serializer("contribution_percent", when_used="json")
+    def _serialize_percent(self, value: Decimal) -> str:
+        return f"{value:.2f}"
+
+
 class OrderResponse(BaseModel):
     """订单详情/列表项；销售视图由服务端把敏感字段置空。"""
 
@@ -172,6 +188,8 @@ class OrderResponse(BaseModel):
     agent_name: str | None
     sales_id: int | None
     sales_name: str | None
+    sales_allocations: list[OrderSalesAllocationResponse] = Field(default_factory=list)
+    sales_contribution_locked_at: datetime | None = None
     follow_up_id: int | None
     follow_up_name: str | None
     # D13：完整跟单人电话只对本人/管理员/跟单视角下发，前端负责脱敏展示。
@@ -291,6 +309,7 @@ class OrderResponse(BaseModel):
     @field_serializer(
         "business_confirmed_at",
         "personal_settled_at",
+        "sales_contribution_locked_at",
         "disbursed_at",
         "cancelled_at",
         "completed_at",

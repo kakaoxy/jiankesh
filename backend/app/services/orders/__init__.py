@@ -31,6 +31,7 @@ from app.services.orders.queries import (
     order_stats,
 )
 from app.services.orders.reassignments import request_reassignment, review_reassignment
+from app.services.orders.sales_allocation import update_sales_allocation
 from app.services.orders.sales_fields import update_sales_fields
 from app.services.orders.settlements import mark_personal_settled
 
@@ -63,6 +64,7 @@ __all__ = [
     "save_group_date",
     "sign_confirm_order",
     "summarize_attachments",
+    "update_sales_allocation",
     "update_sales_fields",
     "upsert_ledger",
 ]

@@ -137,6 +137,23 @@ class MortgageOrder(Base):
             name="sales_policy_amount",
         ),
         CheckConstraint(
+            "(secondary_sales_id IS NULL AND secondary_sales_name IS NULL "
+            "AND secondary_sales_contribution_percent IS NULL) "
+            "OR (secondary_sales_id IS NOT NULL AND secondary_sales_name IS NOT NULL "
+            "AND secondary_sales_contribution_percent IS NOT NULL)",
+            name="secondary_sales_pair",
+        ),
+        CheckConstraint(
+            "secondary_sales_contribution_percent IS NULL "
+            "OR (secondary_sales_contribution_percent > 0 "
+            "AND secondary_sales_contribution_percent < 100)",
+            name="secondary_sales_contribution_percent",
+        ),
+        CheckConstraint(
+            "secondary_sales_id IS NULL OR sales_id IS NULL OR secondary_sales_id <> sales_id",
+            name="secondary_sales_not_primary",
+        ),
+        CheckConstraint(
             "sales_policy_version_no IS NULL OR sales_policy_version_no > 0",
             name="sales_policy_version_no",
         ),
@@ -150,6 +167,7 @@ class MortgageOrder(Base):
         Index("ix_mortgage_orders_sales", "sales_id"),
         Index("ix_mortgage_orders_follow_up", "follow_up_id"),
         Index("ix_mortgage_orders_bank_branch", "bank_branch_id"),
+        Index("ix_mortgage_orders_secondary_sales", "secondary_sales_id"),
         Index("ix_mortgage_orders_sign_date", "sign_date"),
         Index("ix_mortgage_orders_appointment_date", "appointment_date"),
         Index("ix_mortgage_orders_stage_appointment", "stage", "appointment_date"),
@@ -184,6 +202,15 @@ class MortgageOrder(Base):
     agent_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     sales_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     sales_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # 第二销售人及贡献比例：报单人取剩余；仅签单成立后由财务维护，随绩效月度锁定只读。
+    secondary_sales_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    secondary_sales_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    secondary_sales_contribution_percent: Mapped[Decimal | None] = mapped_column(
+        Numeric(5, 2), nullable=True
+    )
+    sales_contribution_locked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     follow_up_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     follow_up_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     receiver_id: Mapped[int | None] = mapped_column(Integer, nullable=True)

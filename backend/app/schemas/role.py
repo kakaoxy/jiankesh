@@ -31,7 +31,7 @@ class PermissionGroup(BaseModel):
 
 
 class PermissionCatalog(BaseModel):
-    """50 项权限字典：矩阵渲染以此为准，前端不硬编码（§4.1）。"""
+    """业务权限字典：矩阵渲染以此为准，前端不硬编码（§4.1）。"""
 
     total: int
     applicable_total: int

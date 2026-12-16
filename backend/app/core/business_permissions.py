@@ -1,7 +1,7 @@
-"""50 项业务权限字典（阶段 4 §4.1 与附录 A）：唯一来源，矩阵渲染与种子均以此为准。
+"""业务权限字典（阶段 4 §4.1 与附录 A）：唯一来源，矩阵渲染与种子均以此为准。
 
-权限键格式 `模块.资源.动作`：10 个资源 × 5 个动作 = 50 个定义；其中 9 个不可授予
-（财务订单的新增/编辑/删除/导出 + 绩效佣金整行），可授予 41 个。
+权限键格式 `模块.资源.动作`：11 个资源 × 5 个动作 = 55 个定义；其中 13 个不可授予
+（财务订单的新增/编辑/删除/导出 + 绩效佣金整行 + 销售人分配的四个非编辑动作），可授予 42 个。
 `system.*` 12 项系统权限不在此表内，见 `app.core.permissions`。
 """
 
@@ -43,6 +43,8 @@ RESOURCES: tuple[BusinessResource, ...] = (
     BusinessResource("order.appointment", "预约单与报单", "order", "订单管理"),
     BusinessResource("order.dispatch", "派单配单", "order", "订单管理"),
     BusinessResource("order.case", "按揭订单与案件进度", "order", "订单管理"),
+    # 销售人分配只开放编辑；查看随订单读取权限，不另设授予项。
+    BusinessResource("order.sales_allocation", "销售人分配", "order", "订单管理", ("update",)),
     BusinessResource("bank.branch", "合作银行与支行", "bank", "银行与政策"),
     BusinessResource("bank.loan_officer", "信贷员", "bank", "银行与政策"),
     BusinessResource("bank.policy", "银行合作政策", "bank", "银行与政策"),
@@ -130,6 +132,7 @@ OPERATIONS_DEFAULTS: tuple[str, ...] = (
 
 FINANCE_DEFAULTS: tuple[str, ...] = (
     "finance.order.view",
+    "order.sales_allocation.update",
     "order.appointment.view",
     "order.case.view",
     "merchant.store.view",

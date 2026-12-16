@@ -118,8 +118,16 @@ def _scope_conditions(current: CurrentUser, filters: OrderFilter, *, sales_view:
         conditions.append(MortgageOrder.stage.in_(_CONFIRM_STAGES))
         conditions.append(MortgageOrder.approval_result.in_(_CONFIRM_RESULTS))
         conditions.append(MortgageOrder.business_confirm.in_(("pending", "rejected")))
+        if sales_view:
+            # “待我确认”只统计当前报单人；第二销售人只读，不能确认。
+            conditions.append(MortgageOrder.sales_id == current.id)
     if sales_view:
-        conditions.append(MortgageOrder.sales_id == current.id)
+        conditions.append(
+            or_(
+                MortgageOrder.sales_id == current.id,
+                MortgageOrder.secondary_sales_id == current.id,
+            )
+        )
     elif not can_view_all_orders(current):
         # D5：非管理员跟单人只看「未分配 + 分配给本人」的订单。
         conditions.append(
@@ -139,9 +147,9 @@ def _conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: bool)
     return conditions
 
 
-def list_sales_options(db: Session) -> list[OrderOption]:
-    """报单销售人候选：在职且具备报单权限的员工，按姓名排序。"""
-    rows = db.execute(
+def sales_options_statement() -> Any:
+    """销售候选的唯一定义：在职且具备报单权限（报单与第二销售人共用）。"""
+    return (
         select(User.id, User.name)
         .join(UserRole, UserRole.user_id == User.id)
         .join(Role, Role.id == UserRole.role_id)
@@ -151,8 +159,18 @@ def list_sales_options(db: Session) -> list[OrderOption]:
             RolePermission.permission_key == "order.appointment.create",
         )
         .distinct()
-        .order_by(User.name, User.id)
-    ).all()
+    )
+
+
+def active_sales_option(db: Session, user_id: int) -> tuple[int, str] | None:
+    """按订单候选同一口径校验单个销售人；不存在/停用/无报单权限返回 None。"""
+    row = db.execute(sales_options_statement().where(User.id == user_id)).first()
+    return (row[0], row[1]) if row else None
+
+
+def list_sales_options(db: Session) -> list[OrderOption]:
+    """报单销售候选人：在职且具备报单权限的员工，按姓名排序。"""
+    rows = db.execute(sales_options_statement().order_by(User.name, User.id)).all()
     return [OrderOption(id=user_id, name=name) for user_id, name in rows]
 
 
@@ -408,6 +426,9 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
     )
     phase_counts, sales_total = _phase_counts(db, scope_conditions)
     missing_materials = _missing_materials_count(db, conditions)
+    confirm_conditions = (
+        [*conditions, MortgageOrder.sales_id == current.id] if sales_view else conditions
+    )
 
     return OrderStatsResponse(
         total=sum(by_stage.values()),
@@ -417,10 +438,10 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         disbursed=by_stage.get("disbursed", 0),
         done=by_stage.get("done", 0),
         cancelled=by_stage.get("cancelled", 0),
-        pending_confirm=_confirm_count(db, conditions, "pending")
-        + _confirm_count(db, conditions, "rejected"),
-        pending_confirm_only=_confirm_count(db, conditions, "pending"),
-        rejected_confirm=_confirm_count(db, conditions, "rejected"),
+        pending_confirm=_confirm_count(db, confirm_conditions, "pending")
+        + _confirm_count(db, confirm_conditions, "rejected"),
+        pending_confirm_only=_confirm_count(db, confirm_conditions, "pending"),
+        rejected_confirm=_confirm_count(db, confirm_conditions, "rejected"),
         total_approved=Decimal(str(approved_sum or 0)),
         signed_amount_30d=Decimal(str(signed_sum or 0)),
         signed_count_30d=signed_count,

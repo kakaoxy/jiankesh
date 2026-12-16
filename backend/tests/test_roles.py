@@ -104,7 +104,7 @@ def _revoke_admin(db: Session, *keys: str) -> None:
 # --- 字典与列表 -------------------------------------------------------------
 
 
-def test_permission_catalog_has_50_items(client: TestClient, db: Session) -> None:
+def test_permission_catalog_has_55_items(client: TestClient, db: Session) -> None:
     _admin_ready(db)
     _grant_admin(db, "system.role.view")
     _login(client)
@@ -112,8 +112,8 @@ def test_permission_catalog_has_50_items(client: TestClient, db: Session) -> Non
     response = client.get(PERMISSIONS, headers=ORIGIN)
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["total"] == 50
-    assert body["applicable_total"] == 41
+    assert body["total"] == 55
+    assert body["applicable_total"] == 42
     keys = [
         permission["key"]
         for group in body["groups"]
@@ -134,7 +134,7 @@ def test_permission_catalog_has_50_items(client: TestClient, db: Session) -> Non
         for permission in resource["permissions"]
         if not permission["applicable"]
     ]
-    assert len(non_applicable) == 9
+    assert len(non_applicable) == 13
     assert "finance.order.create" in non_applicable
     assert "performance.commission.view" in non_applicable
 
@@ -205,7 +205,7 @@ def test_role_detail_reports_granted_and_applicable(client: TestClient, db: Sess
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["granted_count"] == 3
-    assert len(body["permissions"]) == 50
+    assert len(body["permissions"]) == 55
     granted = {item["key"] for item in body["permissions"] if item["granted"]}
     assert granted == {
         "order.appointment.view",
@@ -217,13 +217,13 @@ def test_role_detail_reports_granted_and_applicable(client: TestClient, db: Sess
     assert states["finance.order.view"] is True
 
 
-def test_admin_role_detail_is_fixed_at_41(client: TestClient, db: Session) -> None:
+def test_admin_role_detail_is_fixed_at_42(client: TestClient, db: Session) -> None:
     _admin_ready(db)
     _grant_admin(db, "system.role.view")
     _login(client)
 
     body = client.get(f"{ROLES}/1", headers=ORIGIN).json()
-    assert body["granted_count"] == 41
+    assert body["granted_count"] == 42
     assert all(item["granted"] == item["applicable"] for item in body["permissions"])
 
 
@@ -395,7 +395,7 @@ def test_update_permissions_replaces_keys_and_scope(client: TestClient, db: Sess
 
 
 def test_update_permissions_keeps_system_keys(client: TestClient, db: Session) -> None:
-    """保存 50 项矩阵不得连带删除该角色的 system.*（§4.1 system.* 不在矩阵内）。"""
+    """保存业务权限矩阵不得连带删除该角色的 system.*（§4.1 system.* 不在矩阵内）。"""
     _admin_ready(db)
     _grant_admin(db, "system.role.update")
     _seed_role(
@@ -607,10 +607,11 @@ def test_role_endpoints_block_unfinished_password_change(client: TestClient, db:
 
 def test_business_defaults_match_spec() -> None:
     # 003 商户门店模块 additive 追加 merchant.* 默认键（docs/To-do/003 §7）。
-    assert len(APPLICABLE_KEYS) == 41
+    assert len(APPLICABLE_KEYS) == 42
     assert len(DEFAULT_ROLE_PERMISSIONS["operations"]) == 26
     assert set(DEFAULT_ROLE_PERMISSIONS["finance"]) == {
         "finance.order.view",
+        "order.sales_allocation.update",
         "order.appointment.view",
         "order.case.view",
         "merchant.store.view",
@@ -634,4 +635,4 @@ def test_business_defaults_match_spec() -> None:
         "merchant.agent.delete",
         "merchant.agent.export",
     }
-    assert len(ALL_BUSINESS_KEYS) == 50
+    assert len(ALL_BUSINESS_KEYS) == 55

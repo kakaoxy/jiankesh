@@ -41,6 +41,7 @@ from app.schemas.order import (
     OrderReassignmentResponse,
     OrderReassignmentReview,
     OrderResponse,
+    OrderSalesAllocationUpdate,
     OrderSalesFieldsUpdate,
     OrderSignConfirm,
     OrderStatsResponse,
@@ -62,11 +63,17 @@ APPOINTMENT_VIEW = [Depends(require_permission("order.appointment.view"))]
 # 销售人候选：报单、派单、签单都需要读取，不能只依赖报单权限。
 SALES_OPTIONS = [
     Depends(
-        require_permission("order.appointment.create", "order.dispatch.update", "order.case.update")
+        require_permission(
+            "order.appointment.create",
+            "order.dispatch.update",
+            "order.case.update",
+            "order.sales_allocation.update",
+        )
     )
 ]
 # 跟单人/接待人候选：派单、签单确认等跟单办理角色可读。
 FOLLOW_UP_OPTIONS = [Depends(require_permission("order.dispatch.view", "order.case.update"))]
+SALES_ALLOCATION_UPDATE = [Depends(require_permission("order.sales_allocation.update"))]
 # 资料上传：跟单/办理角色，或本人补传；服务层再校验订单归属与阶段（D20）。
 ATTACHMENT_UPLOAD = [
     Depends(
@@ -382,6 +389,22 @@ def update_sales_fields(
 ) -> OrderResponse:
     """销售详情页「买房情况/客户与资料」局部保存（仅本人、终态不可改）。"""
     return order_service.update_sales_fields(db, current, order_id, payload, request)
+
+
+@router.put(
+    "/{order_id}/sales-allocation",
+    response_model=OrderResponse,
+    dependencies=SALES_ALLOCATION_UPDATE,
+)
+def update_sales_allocation(
+    order_id: int,
+    request: Request,
+    current: CurrentUserDep,
+    db: DbDep,
+    payload: OrderSalesAllocationUpdate,
+) -> OrderResponse:
+    """财务维护第二销售人及贡献比例；锁定后拒绝。"""
+    return order_service.update_sales_allocation(db, current, order_id, payload, request)
 
 
 @router.post(

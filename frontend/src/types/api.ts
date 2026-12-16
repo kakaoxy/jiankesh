@@ -1196,6 +1196,26 @@ export interface paths {
         patch: operations["update_sales_fields_api_v1_orders__order_id__sales_fields_patch"];
         trace?: never;
     };
+    "/api/v1/orders/{order_id}/sales-allocation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Sales Allocation
+         * @description 财务维护第二销售人及贡献比例；锁定后拒绝。
+         */
+        put: operations["update_sales_allocation_api_v1_orders__order_id__sales_allocation_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{order_id}/personal-settlement": {
         parameters: {
             query?: never;
@@ -3085,6 +3105,10 @@ export interface components {
             sales_id: number | null;
             /** Sales Name */
             sales_name: string | null;
+            /** Sales Allocations */
+            sales_allocations?: components["schemas"]["OrderSalesAllocationResponse"][];
+            /** Sales Contribution Locked At */
+            sales_contribution_locked_at?: string | null;
             /** Follow Up Id */
             follow_up_id: number | null;
             /** Follow Up Name */
@@ -3260,6 +3284,33 @@ export interface components {
              */
             reassignments: components["schemas"]["OrderReassignmentResponse"][];
             transfer_maintenance?: components["schemas"]["TransferMaintenanceResponse"] | null;
+        };
+        /**
+         * OrderSalesAllocationResponse
+         * @description 销售人分配读取项：报单人取剩余，第二销售人取录入比例；由服务端统一生成。
+         */
+        OrderSalesAllocationResponse: {
+            /** Sales Id */
+            sales_id: number;
+            /** Sales Name */
+            sales_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "primary" | "secondary";
+            /** Contribution Percent */
+            contribution_percent: string;
+        };
+        /**
+         * OrderSalesAllocationUpdate
+         * @description 销售人分配目标状态：报单人固定，第二销售人与贡献比例同时设置或同时清空。
+         */
+        OrderSalesAllocationUpdate: {
+            /** Secondary Sales Id */
+            secondary_sales_id: number | null;
+            /** Contribution Percent */
+            contribution_percent: number | string | null;
         };
         /**
          * OrderSalesFieldsUpdate
@@ -3490,7 +3541,7 @@ export interface components {
         };
         /**
          * PermissionCatalog
-         * @description 50 项权限字典：矩阵渲染以此为准，前端不硬编码（§4.1）。
+         * @description 业务权限字典：矩阵渲染以此为准，前端不硬编码（§4.1）。
          */
         PermissionCatalog: {
             /** Total */
@@ -6787,6 +6838,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["OrderSalesFieldsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_sales_allocation_api_v1_orders__order_id__sales_allocation_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderSalesAllocationUpdate"];
             };
         };
         responses: {

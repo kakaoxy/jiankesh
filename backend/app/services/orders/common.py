@@ -34,6 +34,7 @@ from app.schemas.order import (
     OrderEventResponse,
     OrderReassignmentResponse,
     OrderResponse,
+    OrderSalesAllocationResponse,
 )
 from app.services.audit import record_audit
 from app.services.auth import CurrentUser
@@ -364,11 +365,18 @@ def policy_snapshot_of(result: PolicyResolveResponse) -> dict[str, Any]:
     return snapshot
 
 
+def is_sales_participant(order: MortgageOrder, current: CurrentUser | None) -> bool:
+    """销售参与人：当前报单人或当前第二销售人；只用于只读可见性。"""
+    if current is None:
+        return False
+    return order.sales_id == current.id or order.secondary_sales_id == current.id
+
+
 def can_view_follow_up_phone(order: MortgageOrder, current: CurrentUser | None) -> bool:
-    """D13：本人订单销售人、管理员、该单跟单人可见完整跟单人电话。"""
+    """D13：本人订单销售人（含第二销售人）、管理员、该单跟单人可见完整跟单人电话。"""
     if current is None or order.follow_up_id is None:
         return False
-    if can_view_all_orders(current) or order.sales_id == current.id:
+    if can_view_all_orders(current) or is_sales_participant(order, current):
         return True
     if order.follow_up_id == current.id:
         return bool(
@@ -387,7 +395,9 @@ def serialize_order(
     current: CurrentUser | None = None,
     follow_up_phones: dict[int, str] | None = None,
 ) -> OrderResponse:
-    response = OrderResponse.model_validate(order)
+    response = OrderResponse.model_validate(order).model_copy(
+        update={"sales_allocations": build_sales_allocations(order)}
+    )
     if sales_view:
         # D16：销售视角不下发机构全称；D21：保留信贷员电话供前端脱敏展示与直拨。
         # 032 §4.5：客户姓名/电话/证件号仅以脱敏值下发销售端，前端原样展示、不做二次截断。
@@ -467,6 +477,32 @@ def serialize_order(
     )
 
 
+def build_sales_allocations(order: MortgageOrder) -> list[OrderSalesAllocationResponse]:
+    """订单上唯一的分配读取模型：报单人取剩余，第二销售人取录入比例。"""
+    if order.sales_id is None:
+        return []
+    second_percent = order.secondary_sales_contribution_percent
+    primary_percent = Decimal("100.00") - (second_percent or Decimal("0"))
+    items = [
+        OrderSalesAllocationResponse(
+            sales_id=order.sales_id,
+            sales_name=order.sales_name or "",
+            role="primary",
+            contribution_percent=primary_percent.quantize(Decimal("0.01")),
+        )
+    ]
+    if second_percent is not None and order.secondary_sales_id is not None:
+        items.append(
+            OrderSalesAllocationResponse(
+                sales_id=order.secondary_sales_id,
+                sales_name=order.secondary_sales_name or "",
+                role="secondary",
+                contribution_percent=second_percent.quantize(Decimal("0.01")),
+            )
+        )
+    return items
+
+
 def serialize_attachment(attachment: OrderAttachment) -> AttachmentResponse:
     response = AttachmentResponse.model_validate(attachment)
     return response.model_copy(
@@ -524,7 +560,7 @@ def ensure_transfer_write_permission(order: MortgageOrder, current: CurrentUser)
 def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
     """返回是否按销售视图裁剪；非管理员跟单人只能看未分配 + 本人跟单（D5）。"""
     if is_sales_only(current):
-        if "order.appointment.view" in current.permissions and order.sales_id == current.id:
+        if "order.appointment.view" in current.permissions and is_sales_participant(order, current):
             return True
         raise AppError("无访问权限", code=40301, status_code=403)
     if can_view_all_orders(current):
@@ -535,7 +571,7 @@ def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
         "order.case.update",
     } & current.permissions:
         return False
-    if "order.appointment.view" in current.permissions and order.sales_id == current.id:
+    if "order.appointment.view" in current.permissions and is_sales_participant(order, current):
         return True
     raise AppError("无访问权限", code=40301, status_code=403)
 

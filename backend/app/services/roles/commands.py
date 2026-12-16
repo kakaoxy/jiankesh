@@ -163,11 +163,11 @@ def update_permissions(
 ) -> RoleDetail:
     role = _role_or_404(db, role_id)
     if role.code == ADMIN_CODE:
-        # 管理员角色固定 41 项 + all，不允许通过接口修改（§4.3）。
+        # 管理员角色固定 42 项 + all，不允许通过接口修改（§4.3）。
         raise AppError(MSG_ADMIN_FIXED, code=40301, status_code=403)
 
     next_keys = _validate_granted_keys(payload.granted_keys)
-    # 只比对/重建业务权限：system.* 不在 50 项矩阵内，保存矩阵不得连带删除（§4.1/§5.3）。
+    # 只比对/重建业务权限：system.* 不在 55 项矩阵内，保存矩阵不得连带删除（§4.1/§5.3）。
     previous_keys = _stored_keys(db, role.id).intersection(APPLICABLE_KEYS)
     previous_scope = role.data_scope
 

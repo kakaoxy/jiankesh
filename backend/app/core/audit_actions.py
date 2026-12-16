@@ -62,6 +62,9 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "order.sales_fields.update": AuditActionMeta(
         label="修改买房与客户信息", sensitive=False, module="按揭订单"
     ),
+    "order.sales_allocation.update": AuditActionMeta(
+        label="维护销售人分配", sensitive=False, module="按揭订单"
+    ),
     "finance.payment.import": AuditActionMeta(label="导入回款", sensitive=False, module="财务订单"),
     "finance.statement.export": AuditActionMeta(
         label="导出对账单", sensitive=False, module="财务订单"

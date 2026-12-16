@@ -219,6 +219,25 @@ class OrderSalesFieldsUpdate(OrderRequest):
         return value
 
 
+class OrderSalesAllocationUpdate(OrderRequest):
+    """销售人分配目标状态：报单人固定，第二销售人与贡献比例同时设置或同时清空。"""
+
+    secondary_sales_id: int | None = Field(..., ge=1)
+    contribution_percent: Decimal | None = Field(
+        ...,
+        ge=Decimal("0.01"),
+        le=Decimal("99.99"),
+        max_digits=5,
+        decimal_places=2,
+    )
+
+    @model_validator(mode="after")
+    def _validate_pair(self) -> "OrderSalesAllocationUpdate":
+        if (self.secondary_sales_id is None) != (self.contribution_percent is None):
+            raise ValueError("第二销售人和贡献比例必须同时填写或同时为空")
+        return self
+
+
 class OrderCancelRequest(OrderRequest):
     """取消/作废订单：原因必填，长度与模型 cancel_reason 对齐。"""
 

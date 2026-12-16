@@ -37,7 +37,7 @@ from app.services.roles.common import (
 
 
 def permission_catalog() -> PermissionCatalog:
-    """50 项定义按分组/资源组织；矩阵以此渲染，前端不硬编码（§4.1）。"""
+    """55 项定义按分组/资源组织；矩阵以此渲染，前端不硬编码（§4.1）。"""
     groups: list[PermissionGroup] = []
     for group_key, group_name in GROUPS:
         resources = [
