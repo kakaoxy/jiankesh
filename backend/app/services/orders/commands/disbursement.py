@@ -16,10 +16,11 @@ from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     _decimal_text,
     add_event,
-    is_sales_only,
+    ensure_order_writable,
     order_or_404,
     order_snapshot,
     record_order_audit,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
@@ -35,6 +36,7 @@ def register_disbursement(
 ) -> OrderResponse:
     """放款登记：金额允许与审批金额不一致（须勾选已核对），并按放款商贷额重算返佣。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.DISBURSE)
     if order.approval_result != "approved":
         raise AppError("审批未通过，不能登记放款", code=40930, status_code=409)
@@ -148,4 +150,6 @@ def register_disbursement(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )

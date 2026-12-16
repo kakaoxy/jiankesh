@@ -11,10 +11,11 @@ from app.services.auth import CurrentUser
 from app.services.orders.common import (
     add_event,
     can_view_full,
-    is_sales_only,
+    ensure_order_writable,
     order_or_404,
     order_snapshot,
     record_order_audit,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
@@ -29,6 +30,7 @@ def cancel_order(
 ) -> OrderResponse:
     """取消订单：仅待签单/已派单可取消；审批通过后不允许再取消。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     if not can_view_full(current) and order.sales_id != current.id:
         raise AppError("无访问权限", code=40301, status_code=403)
     assert_action(db, order, OrderAction.CANCEL)
@@ -55,7 +57,9 @@ def cancel_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )
 
 
 def complete_order(
@@ -66,6 +70,7 @@ def complete_order(
 ) -> OrderResponse:
     """完结订单：必须已放款且业务确认通过。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.COMPLETE)
     if order.business_confirm != "confirmed":
         raise AppError("业务未确认，不能完结订单", code=40930, status_code=409)
@@ -89,4 +94,6 @@ def complete_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )

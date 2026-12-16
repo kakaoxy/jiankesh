@@ -10,10 +10,11 @@ from app.services.banks.common import today_shanghai
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
-    is_sales_only,
+    ensure_order_writable,
     order_or_404,
     order_snapshot,
     record_order_audit,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
@@ -28,6 +29,7 @@ def register_approval(
 ) -> OrderResponse:
     """登记审批结果；审批通过后等待销售业务确认。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.REGISTER_APPROVAL)
     if order.approval_result == "approved":
         raise AppError("审批已登记通过，请勿重复提交", code=40930, status_code=409)
@@ -108,4 +110,6 @@ def register_approval(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )

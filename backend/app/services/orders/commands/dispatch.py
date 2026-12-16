@@ -9,13 +9,14 @@ from app.services.auth import CurrentUser
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
-    is_sales_only,
+    ensure_order_writable,
     order_or_404,
     order_snapshot,
     record_order_audit,
     resolve_branch_officer,
     resolve_sales,
     resolve_user_name,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
@@ -30,6 +31,7 @@ def dispatch_order(
 ) -> OrderResponse:
     """派单：机构/信贷员/跟单人/接待人/监管写入，状态推进到待签单。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.DISPATCH)
     branch, bank, officer = resolve_branch_officer(db, payload.bank_branch_id, payload.officer_id)
     follow_up_id, follow_up_name = resolve_user_name(
@@ -174,4 +176,6 @@ def dispatch_order(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )

@@ -275,15 +275,24 @@ def resolve_sales(db: Session, current: CurrentUser, sales_id: int | None) -> tu
 
 
 def resolve_branch_officer(
-    db: Session, branch_id: int | None, officer_id: int | None
+    db: Session,
+    branch_id: int | None,
+    officer_id: int | None,
+    *,
+    branch_field: str = "bank_branch_id",
+    officer_field: str = "officer_id",
 ) -> tuple[BankBranch, Bank, LoanOfficer]:
-    """解析机构、所属银行与在册信贷员，并校验归属关系。"""
+    """解析机构、所属银行与在册信贷员，并校验归属关系。
+
+    `branch_field`/`officer_field` 用于把字段错误映射到调用方的请求契约
+    （签单/派单用 `bank_branch_id`/`officer_id`，改派用 `to_branch_id`/`to_officer_id`）。
+    """
     if branch_id is None:
         raise AppError(
             "签单机构必填",
             code=42230,
             status_code=422,
-            field_errors={"bank_branch_id": "签单机构必填"},
+            field_errors={branch_field: "签单机构必填"},
         )
     branch = db.get(BankBranch, branch_id) if is_valid_db_id(branch_id) else None
     if branch is None:
@@ -291,7 +300,7 @@ def resolve_branch_officer(
             "银行机构不存在",
             code=40423,
             status_code=404,
-            field_errors={"bank_branch_id": "银行机构不存在"},
+            field_errors={branch_field: "银行机构不存在"},
         )
     bank = db.get(Bank, branch.bank_id)
     if bank is None:
@@ -299,18 +308,18 @@ def resolve_branch_officer(
             "合作银行不存在",
             code=40423,
             status_code=404,
-            field_errors={"bank_branch_id": "合作银行不存在"},
+            field_errors={branch_field: "合作银行不存在"},
         )
     if branch.status != "active" or bank.status != "active":
         raise AppError(
             "银行机构已停用",
             code=42234,
             status_code=422,
-            field_errors={"bank_branch_id": "银行机构已停用"},
+            field_errors={branch_field: "银行机构已停用"},
         )
     if officer_id is None:
         raise AppError(
-            "信贷员必填", code=42230, status_code=422, field_errors={"officer_id": "信贷员必填"}
+            "信贷员必填", code=42230, status_code=422, field_errors={officer_field: "信贷员必填"}
         )
     officer = db.get(LoanOfficer, officer_id) if is_valid_db_id(officer_id) else None
     if officer is None or officer.branch_id != branch.id:
@@ -318,11 +327,14 @@ def resolve_branch_officer(
             "信贷员不属于该机构",
             code=40424,
             status_code=404,
-            field_errors={"officer_id": "信贷员不属于该机构"},
+            field_errors={officer_field: "信贷员不属于该机构"},
         )
     if officer.status != "active":
         raise AppError(
-            "信贷员已离职", code=42235, status_code=422, field_errors={"officer_id": "信贷员已离职"}
+            "信贷员已离职",
+            code=42235,
+            status_code=422,
+            field_errors={officer_field: "信贷员已离职"},
         )
     return branch, bank, officer
 
@@ -526,10 +538,33 @@ def serialize_attachment(attachment: OrderAttachment) -> AttachmentResponse:
     )
 
 
+# 销售叠加其他自定义角色时，只有并集权限新增了这些跟单办理类订单权限，才脱离 sales-only；
+# 仅追加银行/商户等无关角色的销售仍按本人订单脱敏，避免多角色导致未分配单 PII 外泄。
+_SALES_BREAKOUT_ORDER_KEYS = frozenset(
+    {
+        "order.dispatch.view",
+        "order.dispatch.create",
+        "order.dispatch.update",
+        "order.case.update",
+    }
+)
+
+
 def is_sales_only(current: CurrentUser) -> bool:
-    """仅销售角色才自动收窄为本人订单；叠加任何其他角色都按合并后的权限处理。"""
+    """仅销售身份才自动收窄为本人订单并强制销售脱敏；叠加角色按合并后的订单权限判断。
+
+    - 角色恰为 `sales`：永远 sales-only（即使该角色被额外授予 case.update 等权限）；
+    - 无 `sales`，或叠加 admin/operations/finance：不是 sales-only；
+    - `sales` + 其他自定义角色：并集权限新增跟单办理类订单权限才脱离 sales-only。
+    """
     codes = {role.code for role in current.roles}
-    return bool(codes) and codes == {"sales"}
+    if "sales" not in codes:
+        return False
+    if codes == {"sales"}:
+        return True
+    if codes & {"admin", "operations", "finance"}:
+        return False
+    return not bool(current.permissions & _SALES_BREAKOUT_ORDER_KEYS)
 
 
 def is_admin(current: CurrentUser) -> bool:
@@ -604,6 +639,19 @@ def sales_view_for_response(order: MortgageOrder, current: CurrentUser) -> bool:
         {"order.dispatch.view", "order.case.view", "order.case.update"} & current.permissions
     )
     return not full_view
+
+
+def ensure_order_writable(order: MortgageOrder, current: CurrentUser) -> None:
+    """写操作数据范围守卫：admin/finance 与 sales-only 放行，其余仅未分配/本人跟单。
+
+    纯销售继续由各写服务已有的显式授权规则约束（如仅本人取消/保存资料），此处不收紧；
+    非销售角色必须落在 `ensure_order_visible` 的跟单数据范围内，越界统一 403 40301。
+    """
+    if can_view_all_orders(current) or is_sales_only(current):
+        return
+    if order.follow_up_id is None or order.follow_up_id == current.id:
+        return
+    raise AppError("无访问权限", code=40301, status_code=403)
 
 
 def iso_or_none(value: datetime | None) -> str | None:

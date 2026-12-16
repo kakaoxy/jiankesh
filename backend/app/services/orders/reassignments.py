@@ -19,12 +19,13 @@ from app.services.auth import CurrentUser
 from app.services.orders.common import (
     MSG_REASSIGNMENT_NOT_FOUND,
     add_event,
-    is_sales_only,
+    ensure_order_writable,
     is_valid_db_id,
     order_or_404,
     order_snapshot,
     record_order_audit,
     resolve_branch_officer,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.lifecycle import (
@@ -48,14 +49,22 @@ def request_reassignment(
 ) -> OrderReassignmentResponse:
     """提交改派申请；同一订单只允许一条待审批申请。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.REQUEST_REASSIGN)
-    branch, bank, officer = resolve_branch_officer(db, payload.to_branch_id, payload.to_officer_id)
+    branch, bank, officer = resolve_branch_officer(
+        db,
+        payload.to_branch_id,
+        payload.to_officer_id,
+        branch_field="to_branch_id",
+        officer_field="to_officer_id",
+    )
     if branch.id == order.bank_branch_id and officer.id == order.officer_id:
+        message = "改派目标不能与当前机构/信贷员一致"
         raise AppError(
             "改派目标与当前机构/信贷员一致",
             code=42237,
             status_code=422,
-            field_errors={"target_branch_id": "改派目标不能与当前机构/信贷员一致"},
+            field_errors={"to_branch_id": message, "to_officer_id": message},
         )
     if has_pending_reassignment(db, order.id):
         raise AppError(MSG_PENDING_REASSIGNMENT, code=40932, status_code=409)
@@ -117,6 +126,7 @@ def review_reassignment(
 ) -> OrderResponse:
     """审批改派：通过则更新机构/信贷员并重置政策快照与确认/财务锁。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     if not is_valid_db_id(reassignment_id):
         raise AppError(MSG_REASSIGNMENT_NOT_FOUND, code=40422, status_code=404)
     item = db.scalar(
@@ -143,7 +153,13 @@ def review_reassignment(
         "officer_id": order.officer_id,
     }
     if approve:
-        branch, bank, officer = resolve_branch_officer(db, item.to_branch_id, item.to_officer_id)
+        branch, bank, officer = resolve_branch_officer(
+            db,
+            item.to_branch_id,
+            item.to_officer_id,
+            branch_field="to_branch_id",
+            officer_field="to_officer_id",
+        )
         order.bank_id = bank.id
         order.bank_branch_id = branch.id
         order.bank_branch_name = branch.name
@@ -201,4 +217,6 @@ def review_reassignment(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )

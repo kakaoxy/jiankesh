@@ -15,7 +15,7 @@ from app.services.banks.common import today_shanghai
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
-    is_sales_only,
+    ensure_order_writable,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -25,6 +25,7 @@ from app.services.orders.common import (
     resolve_sales,
     resolve_store,
     resolve_user_name,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
@@ -41,6 +42,7 @@ def sign_confirm_order(
 ) -> OrderResponse:
     """签单确认：校验日期/政策，生成编号与政策快照，同一事务创建财务订单。"""
     order = order_or_404(db, order_id, for_update=True)
+    ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.SIGN_CONFIRM)
     existing_order_no = order.order_no
     if payload.sign_date > today_shanghai():
@@ -264,4 +266,6 @@ def sign_confirm_order(
         db.rollback()
         raise AppError("订单编号冲突，请重试", code=40931, status_code=409) from exc
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(
+        db, order, sales_view=sales_view_for_response(order, current), current=current
+    )

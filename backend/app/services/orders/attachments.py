@@ -29,6 +29,7 @@ from app.services.orders.common import (
     STAGE_DISBURSED,
     add_event,
     ensure_order_visible,
+    ensure_order_writable,
     ensure_transfer_write_permission,
     is_valid_db_id,
     order_or_404,
@@ -112,6 +113,7 @@ def create_attachment(
     # 避免文件读取/落盘 I/O（生产为 OSS）期间锁住订单行，阻塞同订单其它写操作。
     needs_slot_guard = stage == "disbursed" and category in _SINGLE_SLOT_CATEGORIES
     order = order_or_404(db, order_id, for_update=needs_slot_guard)
+    ensure_order_writable(order, current)
     ensure_upload_permission(order, current, stage)
     slot_error = attachment_slot_error(stage, category)
     if slot_error is not None:
@@ -326,6 +328,7 @@ def remove_attachment(
 ) -> None:
     """按订单与附件 id 删除，供路由直接调用。"""
     order = order_or_404(db, order_id)
+    ensure_order_writable(order, current)
     attachment = find_attachment(db, order_id, attachment_id)
     delete_attachment(db, current, order, attachment, request)
 

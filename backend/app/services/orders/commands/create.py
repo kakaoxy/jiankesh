@@ -13,7 +13,6 @@ from app.services.auth import CurrentUser
 from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
-    is_sales_only,
     is_valid_db_id,
     order_snapshot,
     record_order_audit,
@@ -21,6 +20,7 @@ from app.services.orders.common import (
     resolve_sales,
     resolve_store,
     resolve_user_name,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.wechat.notify import enqueue_order_created
@@ -168,6 +168,6 @@ def create_order(
         db,
         order,
         agents={agent.id: agent} if agent is not None else {},
-        sales_view=is_sales_only(current),
+        sales_view=sales_view_for_response(order, current),
         current=current,
     )
