@@ -1748,8 +1748,6 @@ export interface components {
             pub_rate: string | null;
             /** Pri Rate */
             pri_rate: string | null;
-            /** Sub Rate */
-            sub_rate: string | null;
             stage: components["schemas"]["PolicyStageView"];
             special: components["schemas"]["PolicyStageView"];
             /**
@@ -1831,8 +1829,6 @@ export interface components {
             pub_rate: string | null;
             /** Pri Rate */
             pri_rate: string | null;
-            /** Sub Rate */
-            sub_rate: string | null;
             /** Company Pub Rate */
             company_pub_rate: string | null;
             /** Company Pri Rate */
@@ -3357,11 +3353,6 @@ export interface components {
              */
             sales_policy_side: "pub" | "pri";
             /**
-             * Sales Pub Subsidy
-             * @default false
-             */
-            sales_pub_subsidy: boolean;
-            /**
              * Sales Stage Applied
              * @default false
              */
@@ -3556,8 +3547,6 @@ export interface components {
             pub_rate?: number | string | null;
             /** Pri Rate */
             pri_rate?: number | string | null;
-            /** Sub Rate */
-            sub_rate?: number | string | null;
             /** Company Pub Rate */
             company_pub_rate?: number | string | null;
             /** Company Pri Rate */
@@ -3599,8 +3588,6 @@ export interface components {
             pub_rate: string | null;
             /** Pri Rate */
             pri_rate: string | null;
-            /** Sub Rate */
-            sub_rate: string | null;
             /** Company Pub Rate */
             company_pub_rate: string | null;
             /** Company Pri Rate */
@@ -3616,8 +3603,6 @@ export interface components {
             pub_rate?: number | string | null;
             /** Pri Rate */
             pri_rate?: number | string | null;
-            /** Sub Rate */
-            sub_rate?: number | string | null;
             /** Company Pub Rate */
             company_pub_rate?: number | string | null;
             /** Company Pri Rate */
@@ -3668,8 +3653,6 @@ export interface components {
             pub_rate: string | null;
             /** Pri Rate */
             pri_rate: string | null;
-            /** Sub Rate */
-            sub_rate: string | null;
             /** Company Pub Rate */
             company_pub_rate: string | null;
             /** Company Pri Rate */
@@ -3717,8 +3700,6 @@ export interface components {
             pub_rate: string | null;
             /** Pri Rate */
             pri_rate: string | null;
-            /** Sub Rate */
-            sub_rate: string | null;
             /** Company Pub Rate */
             company_pub_rate: string | null;
             /** Company Pri Rate */
