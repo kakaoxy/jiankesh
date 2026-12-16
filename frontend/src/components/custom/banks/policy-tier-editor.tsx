@@ -102,7 +102,7 @@ export function PolicyTierEditor({
               <span className="text-[12px] font-semibold text-primary-text">员工端 · 给销售</span>
               <span className="text-[12px] text-text-faint">按千分之计提，与公司端独立</span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {RATE_FIELDS.map(([name, label, id]) => (
                 <Field
                   key={name}

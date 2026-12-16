@@ -658,12 +658,12 @@ export function PolicyDrawer({
                   label="适用说明"
                   htmlFor="special-note"
                   error={form.formState.errors.special_note?.message}
-                  description="选填，例如：元旦后放款，对公补贴万 7"
+                  description="选填，例如：元旦后放款，按万 7 加计"
                 >
                   <Textarea
                     id="special-note"
                     rows={2}
-                    placeholder="如：元旦后放款，对公补贴万 7"
+                    placeholder="如：元旦后放款，按万 7 加计"
                     {...form.register("special_note")}
                   />
                 </Field>

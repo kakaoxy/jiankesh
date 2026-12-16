@@ -239,7 +239,7 @@ export function BranchDetailClient({
                   {tierNote ?? (current.pub_rate ? "按对公业务口径计提" : "该机构暂未提供对公口径")}
                 </p>
               </div>
-              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0 sm:border-r">
+              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0">
                 <p className="text-[12px] text-muted-foreground">对私返点 · 员工端</p>
                 <p className="mt-1 text-[32px] leading-none font-bold tabular-nums text-primary-text">
                   {formatRate(heroRates.pri)}

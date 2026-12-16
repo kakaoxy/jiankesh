@@ -306,7 +306,7 @@ def test_resolve_by_sign_date(client: TestClient, bank_env: Session) -> None:
     assert (matched["special_mode"], matched["special_value"], matched["special_note"]) == (
         "ratio",
         "0.7",
-        "元旦后放款，对公补贴万 7",
+        "元旦后放款，按万 7 加计",
     )
 
 

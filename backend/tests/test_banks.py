@@ -46,7 +46,7 @@ def test_roster_aggregates_and_items(client: TestClient, bank_env: Session) -> N
     assert (zhongxin["stage_mode"], zhongxin["stage_value"]) == ("amount", "500")
     assert zhongxin["stage_note"] == "对公开卡且房东本人办理"
     assert (zhongxin["special_mode"], zhongxin["special_value"]) == ("ratio", "0.7")
-    assert zhongxin["special_note"] == "元旦后放款，对公补贴万 7"
+    assert zhongxin["special_note"] == "元旦后放款，按万 7 加计"
     assert zhongxin["effective_from"] == "2026-12-01"
     assert zhongxin["officers_active"] == 3
     assert zhongxin["officers_left"] == 1
