@@ -161,6 +161,30 @@ def test_login_rejects_cross_site_write_with_cookie(client: TestClient) -> None:
     assert response.json()["code"] == 40301
 
 
+@pytest.mark.parametrize(
+    "header_name,header_value",
+    [
+        ("origin", "http://localhost:3000.evil.example"),
+        ("origin", "http://localhost:3000:abc"),
+        ("referer", "http://localhost:3000.evil.example/x"),
+    ],
+)
+def test_cross_site_malformed_origin_returns_403_not_500(
+    client: TestClient, header_name: str, header_value: str
+) -> None:
+    """畸形 Origin/Referer 的端口解析异常属于非法来源，必须 403 而非未处理 500。"""
+    _login(client)
+
+    response = client.post(
+        "/api/v1/auth/change-password",
+        json={"current_password": "Admin@12345", "new_password": "Admin@54321"},
+        headers={header_name: header_value},
+    )
+
+    assert response.status_code == 403, response.text
+    assert response.json()["code"] == 40301
+
+
 def test_invalid_json_does_not_use_byte_offset_as_field_key(client: TestClient) -> None:
     response = client.post(
         "/api/v1/auth/login",

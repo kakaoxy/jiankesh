@@ -57,12 +57,16 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 def _origin_tuple(value: str) -> tuple[str, str, int] | None:
     try:
         parts = urlsplit(value.strip())
+        hostname = parts.hostname
+        port = parts.port
     except ValueError:
         return None
-    if not parts.scheme or not parts.hostname:
+    if not parts.scheme or not hostname:
         return None
-    port = parts.port or (443 if parts.scheme == "https" else 80)
-    return parts.scheme.lower(), parts.hostname.lower(), port
+    # 畸形 host:port（如 localhost:3000.evil.example）会在 parts.port 抛 ValueError；
+    # 必须与 urlsplit 一并按非法来源处理，返回 403 而不是未处理异常 500。
+    resolved_port = port or (443 if parts.scheme == "https" else 80)
+    return parts.scheme.lower(), hostname.lower(), resolved_port
 
 
 def _allowed_origins() -> set[tuple[str, str, int]]:
