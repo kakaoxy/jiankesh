@@ -8,7 +8,7 @@
 """
 
 from collections.abc import Sequence
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import Request
@@ -454,6 +454,8 @@ def add_payment(
     )
     db.add(payment)
     db.flush()
+    # 支付流水新增同样属于账本变更：刷新最近更新时间，避免列表排序/响应仍停留在上次改政策的时刻。
+    ledger.updated_at = datetime.now(UTC)
     new_paid = paid + amount
     detail = (
         f"支付 {amount} 元（{pay_date.isoformat()}），"

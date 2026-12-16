@@ -360,6 +360,18 @@ def test_merchant_ledger_formula_payment_and_logs(client, env):
     assert Decimal(updated.json()["payable"]) == Decimal("5000.00")
     assert updated.json()["logs"][-1]["action"] == "修改商户政策"
 
+    def ledger_updated_at():
+        env["db"].expire_all()
+        value = env["db"].scalar(
+            select(OrderMerchantLedger.updated_at).where(
+                OrderMerchantLedger.order_id == order["id"]
+            )
+        )
+        assert value is not None
+        return value
+
+    # 报告观察项：新增支付流水后账本 updated_at 同步刷新（DB 精度，不受响应秒级截断影响）。
+    before_payment = ledger_updated_at()
     partial = client.post(
         f"{ledger_url}/payments",
         json={"pay_date": TODAY.isoformat(), "amount": "1000.00"},
@@ -370,6 +382,8 @@ def test_merchant_ledger_formula_payment_and_logs(client, env):
     assert Decimal(partial.json()["unpaid"]) == Decimal("4000.00")
     assert partial.json()["payment_status"] == "部分支付"
     assert partial.json()["logs"][-1]["action"] == "添加支付"
+    after_first_payment = ledger_updated_at()
+    assert after_first_payment > before_payment
 
     paid = client.post(
         f"{ledger_url}/payments",
@@ -380,6 +394,7 @@ def test_merchant_ledger_formula_payment_and_logs(client, env):
     assert Decimal(paid.json()["unpaid"]) == Decimal("0")
     assert paid.json()["payment_status"] == "已付清"
     assert len(paid.json()["payments"]) == 2
+    assert ledger_updated_at() > after_first_payment
 
     overpay = client.post(
         f"{ledger_url}/payments",
