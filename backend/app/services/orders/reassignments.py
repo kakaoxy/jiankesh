@@ -17,8 +17,10 @@ from app.schemas.order import (
 )
 from app.services.auth import CurrentUser
 from app.services.orders.common import (
+    MSG_REASSIGNMENT_NOT_FOUND,
     add_event,
     is_sales_only,
+    is_valid_db_id,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -115,6 +117,8 @@ def review_reassignment(
 ) -> OrderResponse:
     """审批改派：通过则更新机构/信贷员并重置政策快照与确认/财务锁。"""
     order = order_or_404(db, order_id, for_update=True)
+    if not is_valid_db_id(reassignment_id):
+        raise AppError(MSG_REASSIGNMENT_NOT_FOUND, code=40422, status_code=404)
     item = db.scalar(
         select(OrderReassignmentRequest).where(
             OrderReassignmentRequest.id == reassignment_id,

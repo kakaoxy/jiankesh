@@ -15,9 +15,9 @@ from app.models import MortgageOrder
 from app.schemas.order import OrderResponse, OrderSalesAllocationUpdate
 from app.services.auth import CurrentUser
 from app.services.orders.common import (
-    is_sales_only,
     order_or_404,
     record_order_audit,
+    sales_view_for_response,
     serialize_order,
 )
 from app.services.orders.queries import active_sales_option
@@ -59,6 +59,8 @@ def update_sales_allocation(
     """完整目标状态保存：两人同时存在或同时为空；锁定后修改与清除全部拒绝。"""
     # 与后续绩效月度锁定串行化：锁定检查与写入必须持有同一订单行锁。
     order = order_or_404(db, order_id, for_update=True)
+    # 响应脱敏口径与详情可见性一致：无可读全量权限者只返回销售脱敏视图。
+    sales_view = sales_view_for_response(order, current)
     if order.sales_contribution_locked_at is not None:
         raise AppError(MSG_ALLOCATION_LOCKED, code=40930, status_code=409)
     if order.order_no is None or order.stage == "cancelled":
@@ -98,7 +100,7 @@ def update_sales_allocation(
         and order.secondary_sales_contribution_percent == payload.contribution_percent
     )
     if unchanged:
-        return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+        return serialize_order(db, order, sales_view=sales_view, current=current)
 
     order.secondary_sales_id = second_id
     order.secondary_sales_name = second_name
@@ -123,4 +125,4 @@ def update_sales_allocation(
     )
     db.commit()
     db.refresh(order)
-    return serialize_order(db, order, sales_view=is_sales_only(current), current=current)
+    return serialize_order(db, order, sales_view=sales_view, current=current)

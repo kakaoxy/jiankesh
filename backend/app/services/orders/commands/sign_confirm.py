@@ -92,6 +92,9 @@ def sign_confirm_order(
     sales_name = order.sales_name
     if payload.sales_id is not None and payload.sales_id != order.sales_id:
         sales_id, sales_name = resolve_sales(db, current, payload.sales_id)
+    if order.secondary_sales_id is not None and sales_id == order.secondary_sales_id:
+        message = "该员工已是本单第二销售人，请先清除第二销售人分配后再更换报单人"
+        raise AppError(message, code=42234, status_code=422, field_errors={"sales_id": message})
     if payload.store_id is not None and payload.store_id != order.store_id:
         store_id, store_name = resolve_store(db, payload.store_id, None, sales_id=sales_id)
         agent_id, agent_name = None, None
@@ -140,6 +143,13 @@ def sign_confirm_order(
         stage_applied=sales_stage_applied,
         special_applied=sales_special_applied,
     )
+    # 审计 before 必须在任何订单字段写入（含 apply_sales_policy 清空历史补贴）之前取。
+    before = {
+        **order_snapshot(order),
+        "store_id": order.store_id,
+        "agent_id": order.agent_id,
+        "sales_id": order.sales_id,
+    }
     apply_sales_policy(order, selection)
     snapshot = resolve_policy_snapshot(db, order, branch.id, payload.sign_date, policy_base_amount)
     year_month = payload.sign_date.strftime("%Y%m")
@@ -151,13 +161,6 @@ def sign_confirm_order(
         else next_order_no(db, year_month)
     )
     cost_amount = payload.cost_amount or Decimal("0")
-    # 门店/经纪人/销售人可在签单确认修正，归属变更必须进审计，故单独并入快照。
-    before = {
-        **order_snapshot(order),
-        "store_id": order.store_id,
-        "agent_id": order.agent_id,
-        "sales_id": order.sales_id,
-    }
 
     order.order_no = order_no
     order.finance_order_no = order.finance_order_no or f"FD-{order_no}"

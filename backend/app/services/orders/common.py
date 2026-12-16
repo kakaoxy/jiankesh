@@ -51,10 +51,19 @@ MSG_ORDER_NOT_FOUND = "订单不存在"
 MSG_ATTACHMENT_NOT_FOUND = "附件不存在"
 MSG_REASSIGNMENT_NOT_FOUND = "改派申请不存在"
 MSG_PENDING_REASSIGNMENT = "该订单已有待审批的改派申请"
+MAX_DB_ID = 2_147_483_647
+MAX_DB_BIGINT = 9_223_372_036_854_775_807
+
+
+def is_valid_db_id(value: int | None) -> bool:
+    """PostgreSQL INTEGER 逻辑外键范围守卫：越界值按不存在处理，避免 int4 绑定溢出 500。"""
+    return isinstance(value, int) and 1 <= value <= MAX_DB_ID
 
 
 def order_or_404(db: Session, order_id: int, *, for_update: bool = False) -> MortgageOrder:
     """读取订单；写操作传 for_update=True，串行化同一订单的状态迁移。"""
+    if not is_valid_db_id(order_id):
+        raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
     order = db.get(MortgageOrder, order_id)
     if order is None:
         raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
@@ -69,8 +78,11 @@ def order_by_key(db: Session, key: str) -> MortgageOrder:
     if not key:
         raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
     conditions = [MortgageOrder.order_no == key, MortgageOrder.appointment_no == key]
-    if key.isdigit():
-        conditions.append(MortgageOrder.id == int(key))
+    # 先按位数短路，避免超长数字串在 int() 触发 Python 3.12 位数上限异常。
+    if key.isascii() and key.isdigit() and len(key) <= len(str(MAX_DB_ID)):
+        numeric_id = int(key)
+        if is_valid_db_id(numeric_id):
+            conditions.append(MortgageOrder.id == numeric_id)
     order = db.scalars(select(MortgageOrder).where(or_(*conditions)).limit(1)).first()
     if order is None:
         raise AppError(MSG_ORDER_NOT_FOUND, code=40420, status_code=404)
@@ -167,7 +179,7 @@ def resolve_store(
 ) -> tuple[int | None, str]:
     if store_id is None:
         return None, fallback_name or "未分配门店"
-    store = db.get(MerchantStore, store_id)
+    store = db.get(MerchantStore, store_id) if is_valid_db_id(store_id) else None
     if store is None:
         raise AppError(
             "门店不存在", code=40425, status_code=404, field_errors={"store_id": "门店不存在"}
@@ -189,7 +201,7 @@ def resolve_store(
 def resolve_agent(db: Session, agent_id: int | None, store_id: int | None) -> MerchantAgent | None:
     if agent_id is None:
         return None
-    agent = db.get(MerchantAgent, agent_id)
+    agent = db.get(MerchantAgent, agent_id) if is_valid_db_id(agent_id) else None
     if agent is None:
         raise AppError(
             "经纪人不存在", code=40426, status_code=404, field_errors={"agent_id": "经纪人不存在"}
@@ -214,7 +226,7 @@ def resolve_user_name(
     field_errors = {field: f"{label}必填"} if field else None
     if user_id is None:
         raise AppError(f"{label}必填", code=42230, status_code=422, field_errors=field_errors)
-    user = db.get(User, user_id)
+    user = db.get(User, user_id) if is_valid_db_id(user_id) else None
     if user is None or user.status != "active":
         raise AppError(
             f"{label}不存在或已停用",
@@ -240,9 +252,11 @@ def resolve_sales(db: Session, current: CurrentUser, sales_id: int | None) -> tu
         .exists()
         .label("can_report")
     )
-    row = db.execute(
-        select(User.id, User.name, User.status, can_report).where(User.id == sales_id)
-    ).first()
+    row = None
+    if is_valid_db_id(sales_id):
+        row = db.execute(
+            select(User.id, User.name, User.status, can_report).where(User.id == sales_id)
+        ).first()
     if row is None or row.status != "active":
         raise AppError(
             "销售人不存在或已停用",
@@ -271,7 +285,7 @@ def resolve_branch_officer(
             status_code=422,
             field_errors={"bank_branch_id": "签单机构必填"},
         )
-    branch = db.get(BankBranch, branch_id)
+    branch = db.get(BankBranch, branch_id) if is_valid_db_id(branch_id) else None
     if branch is None:
         raise AppError(
             "银行机构不存在",
@@ -298,7 +312,7 @@ def resolve_branch_officer(
         raise AppError(
             "信贷员必填", code=42230, status_code=422, field_errors={"officer_id": "信贷员必填"}
         )
-    officer = db.get(LoanOfficer, officer_id)
+    officer = db.get(LoanOfficer, officer_id) if is_valid_db_id(officer_id) else None
     if officer is None or officer.branch_id != branch.id:
         raise AppError(
             "信贷员不属于该机构",
@@ -574,6 +588,22 @@ def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
     if "order.appointment.view" in current.permissions and is_sales_participant(order, current):
         return True
     raise AppError("无访问权限", code=40301, status_code=403)
+
+
+def sales_view_for_response(order: MortgageOrder, current: CurrentUser) -> bool:
+    """写接口响应脱敏口径：与 `ensure_order_visible` 同源、不抛错。
+
+    仅 admin/finance，或具备跟单查看权限且订单未分配/本人跟单时可返回全量；
+    其余（含仅持写权限的自定义角色、销售参与人）一律按销售脱敏视图返回。
+    """
+    if is_sales_only(current):
+        return True
+    if can_view_all_orders(current):
+        return False
+    full_view = (order.follow_up_id is None or order.follow_up_id == current.id) and bool(
+        {"order.dispatch.view", "order.case.view", "order.case.update"} & current.permissions
+    )
+    return not full_view
 
 
 def iso_or_none(value: datetime | None) -> str | None:

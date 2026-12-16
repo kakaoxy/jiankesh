@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import and_, case, func, or_, select
+from sqlalchemy import and_, case, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.business_permissions import FOLLOW_UP_PERMISSION_KEYS
@@ -31,12 +31,14 @@ from app.schemas.order import (
 from app.services.auth import CurrentUser
 from app.services.banks.common import SHANGHAI, today_shanghai
 from app.services.orders.common import (
+    MAX_DB_BIGINT,
     MSG_ATTACHMENT_NOT_FOUND,
     can_view_all_orders,
     can_view_follow_up_phone,
     ensure_order_visible,
     ensure_view_permission,
     is_sales_only,
+    is_valid_db_id,
     order_by_key,
     order_or_404,
     serialize_order,
@@ -122,9 +124,18 @@ def _scope_conditions(current: CurrentUser, filters: OrderFilter, *, sales_view:
         else:
             conditions.append(or_(non_pii_keyword, customer_name_keyword))
     if filters.bank_branch_id:
-        conditions.append(MortgageOrder.bank_branch_id == filters.bank_branch_id)
+        # 越界 int4 的筛选值不可能命中任何订单；直接按空结果过滤，避免绑定溢出 500。
+        conditions.append(
+            MortgageOrder.bank_branch_id == filters.bank_branch_id
+            if is_valid_db_id(filters.bank_branch_id)
+            else false()
+        )
     if filters.follow_up_id:
-        conditions.append(MortgageOrder.follow_up_id == filters.follow_up_id)
+        conditions.append(
+            MortgageOrder.follow_up_id == filters.follow_up_id
+            if is_valid_db_id(filters.follow_up_id)
+            else false()
+        )
     if filters.only_assigned:
         conditions.append(MortgageOrder.follow_up_id.is_not(None))
     if filters.business_confirm:
@@ -179,6 +190,8 @@ def sales_options_statement() -> Any:
 
 def active_sales_option(db: Session, user_id: int) -> tuple[int, str] | None:
     """按订单候选同一口径校验单个销售人；不存在/停用/无报单权限返回 None。"""
+    if not is_valid_db_id(user_id):
+        return None
     row = db.execute(sales_options_statement().where(User.id == user_id)).first()
     return (row[0], row[1]) if row else None
 
@@ -215,13 +228,19 @@ def list_orders(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
     conditions = _conditions(current, filters, sales_view=sales_view)
 
     total = db.scalar(select(func.count()).select_from(MortgageOrder).where(*conditions)) or 0
-    rows = db.scalars(
-        select(MortgageOrder)
-        .where(*conditions)
-        .order_by(MortgageOrder.updated_at.desc(), MortgageOrder.id.desc())
-        .offset((filters.page - 1) * filters.page_size)
-        .limit(filters.page_size)
-    ).all()
+    offset = (filters.page - 1) * filters.page_size
+    # 超大页码直接视为空页：避免 OFFSET 绑定超出 PostgreSQL BIGINT 触发 500。
+    rows = (
+        db.scalars(
+            select(MortgageOrder)
+            .where(*conditions)
+            .order_by(MortgageOrder.updated_at.desc(), MortgageOrder.id.desc())
+            .offset(offset)
+            .limit(filters.page_size)
+        ).all()
+        if offset <= MAX_DB_BIGINT
+        else []
+    )
     agent_ids = {row.agent_id for row in rows if row.agent_id is not None}
     agents = (
         {
@@ -484,6 +503,8 @@ def get_attachment_for_download(
     """校验订单可见性并返回附件与是否销售裁剪视图。"""
     order = order_or_404(db, order_id)
     sales_view = ensure_order_visible(order, current)
+    if not is_valid_db_id(attachment_id):
+        raise AppError(MSG_ATTACHMENT_NOT_FOUND, code=40421, status_code=404)
     attachment = db.scalar(
         select(OrderAttachment).where(
             OrderAttachment.id == attachment_id, OrderAttachment.order_id == order.id

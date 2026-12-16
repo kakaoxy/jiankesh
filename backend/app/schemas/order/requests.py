@@ -222,7 +222,8 @@ class OrderSalesFieldsUpdate(OrderRequest):
 class OrderSalesAllocationUpdate(OrderRequest):
     """销售人分配目标状态：报单人固定，第二销售人与贡献比例同时设置或同时清空。"""
 
-    secondary_sales_id: int | None = Field(..., ge=1)
+    # 上限与 PostgreSQL INTEGER 列一致，越界按 422 字段错误返回（service 层仍兜底）。
+    secondary_sales_id: int | None = Field(..., ge=1, le=2_147_483_647)
     contribution_percent: Decimal | None = Field(
         ...,
         ge=Decimal("0.01"),
@@ -259,7 +260,8 @@ class OrderApproval(OrderRequest):
 
     approval_date: date
     approval_result: Literal["approved", "rejected"]
-    approval_bank_branch_id: int | None = Field(None, ge=1)
+    # 直接落库 int4 列，上限与 PostgreSQL INTEGER 一致，避免越界 500。
+    approval_bank_branch_id: int | None = Field(None, ge=1, le=2_147_483_647)
     approval_bank_name: str | None = Field(None, max_length=50)
     approval_bank_short: str | None = Field(None, max_length=20)
     approval_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)

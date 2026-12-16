@@ -25,10 +25,12 @@ from app.services.auth import CurrentUser
 from app.services.orders import attachment_storage
 from app.services.orders.attachment_storage import OpenedObject
 from app.services.orders.common import (
+    MSG_ATTACHMENT_NOT_FOUND,
     STAGE_DISBURSED,
     add_event,
     ensure_order_visible,
     ensure_transfer_write_permission,
+    is_valid_db_id,
     order_or_404,
     order_snapshot,
     record_order_audit,
@@ -329,6 +331,8 @@ def remove_attachment(
 
 
 def find_attachment(db: Session, order_id: int, attachment_id: int) -> OrderAttachment:
+    if not is_valid_db_id(attachment_id):
+        raise AppError(MSG_ATTACHMENT_NOT_FOUND, code=40421, status_code=404)
     attachment = db.scalar(
         select(OrderAttachment).where(
             OrderAttachment.id == attachment_id, OrderAttachment.order_id == order_id

@@ -14,6 +14,7 @@ from app.services.orders.commands.loan_split import resolve_loan_split
 from app.services.orders.common import (
     add_event,
     is_sales_only,
+    is_valid_db_id,
     order_snapshot,
     record_order_audit,
     resolve_agent,
@@ -46,7 +47,11 @@ def create_order(
     intention_bank_name = payload.intention_bank_name
     intention_bank_short = payload.intention_bank_short
     if payload.intention_bank_id is not None:
-        bank = db.get(Bank, payload.intention_bank_id)
+        bank = (
+            db.get(Bank, payload.intention_bank_id)
+            if is_valid_db_id(payload.intention_bank_id)
+            else None
+        )
         if bank is None:
             raise AppError("意向银行不存在", code=40423, status_code=404)
         intention_bank_name = bank.name
