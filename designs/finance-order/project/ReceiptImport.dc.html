@@ -336,7 +336,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </div>
   <div class="aside-foot">
     <b>财务作业台</b>
-    当前账期 2026 年 12 月<br>金额单位：人民币元
+    当前账期 2026 年 12 月<br>单位：积分（1 元 = 1 积分）
   </div>
 </aside>
 <div class="content">
@@ -354,7 +354,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div>
     <div class="eyebrow">财务与绩效 · 银行回款</div>
     <div class="summary-heading"><h1>回款导入</h1><span class="summary-chip">批量导入为主</span></div>
-    <p class="lede">上传银行对账 Excel，系统按“签单机构 + 主贷人姓名”匹配内部订单（贷款金额保留为辅助校验），财务逐项勾选本次结清的应收结算项后确认入账。单项整项结清、不按金额拆分；同一组合命中多单或无法唯一匹配时<strong>报异常</strong>，转人工核对。</p>
+    <p class="lede">上传银行对账 Excel，系统按“签单机构 + 主贷人姓名”匹配内部订单（贷款金额保留为辅助校验），财务逐项勾选本次结清的应收结算项后确认入账。单项整项结清、不拆半；同一组合命中多单或无法唯一匹配时<strong>报异常</strong>，转人工核对。</p>
   </div>
   <div class="head-actions">
     <a class="btn" href="BankSettlements.dc.html">返回银行结算</a>
@@ -372,7 +372,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
   <div class="alert clear" role="status">
     <span class="alert-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
-    <div class="alert-body"><b>本次回款已确认入账（演示）</b> · 已按所选 {{ pickedCount }} 个结算项整项结清，回写对应财务订单应收已收金额并归集到签单机构；1 行异常未入账。</div>
+    <div class="alert-body"><b>本次回款已确认入账（演示）</b> · 已按所选 {{ pickedCount }} 个结算项整项结清，回写对应财务订单应收已收积分并归集到签单机构；1 行异常未入账。</div>
   </div>
 </sc-if>
 
@@ -394,7 +394,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </article>
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">本次所选到账</span><span class="kpi-icon amber"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
-    <div class="kpi-num red">¥{{ pickedTotalText }}</div>
+    <div class="kpi-num red">{{ pickedTotalText }}<small>积分</small></div>
     <div class="kpi-sub"><b>{{ pickedCount }}</b> 个应收结算项 · 整项结清</div>
   </article>
 </section>
@@ -420,7 +420,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div class="panel-head">
     <div>
       <h2 class="panel-title" id="match-title">匹配结果与结算项确认</h2>
-      <p class="panel-sub">仅展示匹配成功且仍有未结金额的行；每条对账行须勾选所结清的应收结算项。已结清项不再显示。</p>
+      <p class="panel-sub">仅展示匹配成功且仍有未结积分的行；每条对账行须勾选所结清的应收结算项。已结清项不再显示。</p>
     </div>
     <div class="panel-tools"><span class="badge b-green">2 行匹配成功</span></div>
   </div>
@@ -429,14 +429,14 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       <div class="match-card">
         <div class="match-head">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="ord-no" href="OrderDetail.dc.html">{{ m.financeNo }}</a><span class="badge b-grey">{{ m.rowLabel }}</span><span class="sub">{{ m.client }} · {{ m.no }}</span></div>
-          <div class="amount">本次到账 ¥{{ m.pickedText }}</div>
+          <div class="amount">本次到账 {{ m.pickedText }} 积分</div>
         </div>
         <div class="match-meta">签单机构：<b>{{ m.bank }}</b>（管理主体） · 主贷人：{{ m.client }} · 贷款金额 ¥{{ m.loanAmt }}（辅助校验） · 匹配结果：唯一订单</div>
         <div class="match-items">
           <sc-for list="{{ m.items }}" as="it" hint-placeholder-count="3">
             <label class="alloc-check" style="cursor:{{ it.cursor }}">
               <input type="checkbox" checked="{{ it.checked }}" disabled="{{ it.disabled }}" onChange="{{ it.onToggle }}">
-              <span class="grow"><b>{{ it.name }}</b><span class="sub" style="display:block">未结 · 整项 ¥{{ it.totalText }}</span></span>
+              <span class="grow"><b>{{ it.name }}</b><span class="sub" style="display:block">未结 · 整项 {{ it.totalText }} 积分</span></span>
               <span class="muted-inline">公司端</span>
             </label>
           </sc-for>
@@ -457,7 +457,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <div class="match-card abnormal">
       <div class="match-head">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>招商银行上海浦东支行 · 李娜</b><span class="badge b-red">异常 · 命中多单</span></div>
-        <span class="sub">对账行 #3 · 到账 ¥6,800.00 · 贷款金额 ¥2,900,000.00</span>
+        <span class="sub">对账行 #3 · 到账 6,800.00 积分 · 贷款金额 ¥2,900,000.00</span>
       </div>
       <p class="sub" style="margin:8px 0 0">同一“签单机构 + 主贷人姓名”命中 2 张订单，未自动唯一匹配，系统已报异常并保留对账行；本行不进入本次入账确认。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn sm" onClick="{{ onException }}">查看异常清单</button><span class="note" style="align-self:center">异常报告随导入批次留存，供财务线下核对</span></div>
@@ -468,7 +468,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 <section class="card checkout-bar" aria-labelledby="confirm-title">
   <div class="grow">
     <h2 class="panel-title" id="confirm-title" style="font-size:16px">本次确认入账</h2>
-    <div class="checkout-sum"><b>{{ pickedCount }}</b> 个结算项 · <b>¥{{ pickedTotalText }}</b> · 涉及 {{ matchedCount }} 张财务订单；确认后对应订单以收增加并在「银行结算」按签单机构归集。</div>
+    <div class="checkout-sum"><b>{{ pickedCount }}</b> 个结算项 · <b>{{ pickedTotalText }} 积分</b> · 涉及 {{ matchedCount }} 张财务订单；确认后对应订单已收积分增加并在「银行结算」按签单机构归集。</div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="badge b-grey">批次凭证：选填</span><span class="note">财务仅新增；已入账记录不可改删（管理员除外），录入/删除操作留审计日志</span></div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -477,7 +477,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </div>
 </section>
 
-<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>匹配规则：底层管理主体为签单机构，银行仅为简称展示字段；匹配依据为“签单机构 + 主贷人姓名”，贷款金额保留为辅助校验；同一组合命中多单或无法唯一匹配时报异常。结算项按政策构成分别整项结清，不按金额拆分；支持跨订单、跨结算项一批勾选后确认。</span></p>
+<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>匹配规则：底层管理主体为签单机构，银行仅为简称展示字段；匹配依据为“签单机构 + 主贷人姓名”，贷款金额保留为辅助校验（贷款金额仍为人民币元）；同一组合命中多单或无法唯一匹配时报异常。回款与结算项均以积分计（1 元 = 1 积分，数值不变）。结算项按政策构成分别整项结清，不拆半；支持跨订单、跨结算项一批勾选后确认。</span></p>
 
 <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
   <div class="toast" role="status"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>{{ toast }}</span></div>
@@ -492,7 +492,7 @@ const MATCHES = [
     id: '013', financeNo: 'FD-JK202612013', no: 'JK202612013', client: '张伟', bank: '中信银行上海静安支行',
     rowLabel: '对账行 #1', loanAmt: '3,400,000.00',
     items: [
-      { id: '013-1', name: '对私返点', totalC: 220000 },
+      { id: '013-1', name: '对私积分', totalC: 220000 },
       { id: '013-2', name: '对公补贴', totalC: 110000 },
       { id: '013-3', name: '特别政策', totalC: 50000 }
     ]
@@ -501,7 +501,7 @@ const MATCHES = [
     id: '021', financeNo: 'FD-JK202612021', no: 'JK202612021', client: '王芳', bank: '工商银行上海徐汇支行',
     rowLabel: '对账行 #2', loanAmt: '2,300,000.00',
     items: [
-      { id: '021-1', name: '对私返点', totalC: 420000 }
+      { id: '021-1', name: '对私积分', totalC: 420000 }
     ]
   }
 ];
@@ -547,9 +547,9 @@ class Component extends DCLogic {
       pickedCount: pickedCount, pickedTotalText: fmt(pickedTotalC / 100), matchedCount: matchedCount,
       step3Cls: st.done ? 'done' : 'on',
       step4Cls: st.done ? 'on' : '',
-      step3Sub: st.done ? '已确认 ' + pickedCount + ' 个结算项' : pickedCount + ' 个结算项待确认 · ¥' + fmt(pickedTotalC / 100),
+      step3Sub: st.done ? '已确认 ' + pickedCount + ' 个结算项' : pickedCount + ' 个结算项待确认 · ' + fmt(pickedTotalC / 100) + ' 积分',
       confirmDisabled: st.done || pickedCount === 0,
-      confirmLabel: st.done ? '已确认入账（演示）' : (pickedCount ? '确认入账 ' + pickedCount + ' 项 · ¥' + fmt(pickedTotalC / 100) : '请先勾选结算项'),
+      confirmLabel: st.done ? '已确认入账（演示）' : (pickedCount ? '确认入账 ' + pickedCount + ' 项 · ' + fmt(pickedTotalC / 100) + ' 积分' : '请先勾选结算项'),
       toast: st.toast,
       onTemplate: () => this.flash('已下载银行对账模板（演示）'),
       onReparse: () => this.flash('已重新解析对账文件：3 行 · 2 行匹配成功 · 1 行异常（演示）'),
@@ -558,7 +558,7 @@ class Component extends DCLogic {
       onConfirm: () => {
         if (st.done || pickedCount === 0) return;
         const total = fmt(pickedTotalC / 100);
-        this.setState({ done: true, toast: '已确认入账 ' + pickedCount + ' 个结算项 · ¥' + total + '（演示）' });
+        this.setState({ done: true, toast: '已确认入账 ' + pickedCount + ' 个结算项 · ' + total + ' 积分（演示）' });
         clearTimeout(this._toastTimer);
         this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 3000);
       }

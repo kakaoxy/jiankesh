@@ -299,7 +299,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </div>
   <div class="aside-foot">
     <b>财务作业台</b>
-    当前账期 2026 年 12 月<br>金额单位：人民币元
+    当前账期 2026 年 12 月<br>单位：积分（1 元 = 1 积分）
   </div>
 </aside>
 <div class="content">
@@ -328,18 +328,18 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 <section class="grid-4" aria-label="财务概览">
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">对银行应收 · 已确定</span><span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg></span></div>
-    <div class="kpi-num">¥{{ bankTotalText }}</div>
+    <div class="kpi-num">{{ bankTotalText }}<small>积分</small></div>
     <div class="kpi-foot">
       <div class="meter" aria-hidden="true"><i style="width:{{ bankPaidPct }}%"></i></div>
-      <div class="kpi-sub"><span style="display:block">已收 <b>¥{{ bankPaidText }}</b></span><span style="display:block">未结 <b>¥{{ bankOutText }}</b></span></div>
+      <div class="kpi-sub"><span style="display:block">已收 <b>{{ bankPaidText }}</b> 积分</span><span style="display:block">未结 <b>{{ bankOutText }}</b> 积分</span></div>
     </div>
   </article>
   <article class="card kpi">
     <div class="kpi-head"><span class="kpi-label">对员工应付 · 含垫付补贴</span><span class="kpi-icon red"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
-    <div class="kpi-num">¥{{ payAllTotalText }}</div>
+    <div class="kpi-num">{{ payAllTotalText }}<small>积分</small></div>
     <div class="kpi-foot">
       <div class="meter" aria-hidden="true"><i style="width:{{ payPaidPct }}%"></i></div>
-      <div class="kpi-sub"><span style="display:block">已付 <b>¥{{ payPaidTotalText }}</b></span><span style="display:block">未付 <b>¥{{ payOutTotalText }}</b></span></div>
+      <div class="kpi-sub"><span style="display:block">已付 <b>{{ payPaidTotalText }}</b> 积分</span><span style="display:block">未付 <b>{{ payOutTotalText }}</b> 积分</span></div>
     </div>
   </article>
   <article class="card kpi">
@@ -354,7 +354,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <div class="kpi-head"><span class="kpi-label">待放款订单</span><span class="kpi-icon"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
     <div class="kpi-num">{{ pendingCount }}<small>笔</small></div>
     <div class="kpi-foot">
-      <div class="kpi-sub">签单预估应收 <b>¥{{ pendingRecvText }}</b></div>
+      <div class="kpi-sub">签单预估应收 <b>{{ pendingRecvText }}</b> 积分</div>
       <div class="note">放款登记后确定应收并重算应付</div>
     </div>
   </article>
@@ -375,7 +375,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       <p class="panel-sub">共 {{ totalCount }} 张 · 待放款订单显示签单预估，其余为放款后确定值</p>
     </div>
     <div class="panel-tools">
-      <span class="note">金额单位：人民币元</span>
+      <span class="note">单位：积分（1 元 = 1 积分）</span>
     </div>
   </div>
   <div class="tabs" role="tablist" aria-label="按结算状态筛选">
@@ -395,7 +395,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 
   <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
     <div class="bulkbar" role="region" aria-label="批量操作">
-      <div class="bulk-info"><b>已选 {{ selectedCount }} 单</b><span class="sub">应付合计 ¥{{ selectedPayText }} · 其中垫付补贴 ¥{{ selectedSubsidyText }}</span></div>
+      <div class="bulk-info"><b>已选 {{ selectedCount }} 单</b><span class="sub">应付合计 {{ selectedPayText }} 积分 · 其中垫付补贴 {{ selectedSubsidyText }} 积分</span></div>
       <div class="bulk-actions">
         <button type="button" class="btn sm primary" onClick="{{ openMark }}" disabled="{{ markDisabled }}">标记垫付补贴</button>
         <button type="button" class="btn sm" onClick="{{ openUnmark }}" disabled="{{ unmarkDisabled }}">取消垫付补贴</button>
@@ -468,7 +468,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </sc-if>
 </section>
 
-<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>口径说明：财务订单在签单确认后生成；放款后按放款商贷额与公司端政策快照确定应收（对公 + 对私 + 对公补贴 + 阶段 + 特别全部计入，与销售政策选对公/对私无关），并按放款商贷额重算销售返佣；回款以银行对账单批量导入为主，单笔回款与员工付款在订单详情登记；员工付款只记应付/已付总额、不按政策项分配；财务可对订单按单或批量标记「垫付补贴」，标记后按放款商贷额×0.3‰（配置项）加计员工应付、不计入绩效内佣；成本金额与备注取自签单确认「政策与成本」，不计入本单应收应付，仅随订单筛选与导出显示；绩效提成单独结算。</span></p>
+<p class="footer-note"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>口径说明：财务订单在签单确认后生成；放款后按放款商贷额与公司端政策快照确定应收（对公 + 对私 + 对公补贴 + 阶段 + 特别全部计入，与销售政策选对公/对私无关），并按放款商贷额重算销售积分；回款以银行对账单批量导入为主，单笔回款与员工付款在订单详情登记；员工付款只记应付/已付总额、不按政策项分配；财务可对订单按单或批量标记「垫付补贴」，标记后按放款商贷额×0.3‰（配置项）加计员工应付、不计入绩效内佣；本页应收、应付、实付、回款与补贴数值均以积分计（1 元 = 1 积分）；成本金额与备注取自签单确认「政策与成本」，不计入本单应收应付，仅随订单筛选与导出显示；绩效提成单独结算。</span></p>
 
 <sc-if value="{{ exportOpen }}" hint-placeholder-val="{{ false }}">
   <div class="overlay">
@@ -500,7 +500,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
         </div>
 
         <div class="drawer-summary">
-          <div><b>本次导出 {{ exportCount }} 张财务订单</b><span class="sub">状态、金额、到期日取导出时点的订单数据</span></div>
+          <div><b>本次导出 {{ exportCount }} 张财务订单</b><span class="sub">状态、积分、到期日取导出时点的订单数据</span></div>
           <div style="text-align:right;flex:none"><span class="sub">文件名</span><div class="mono" style="font-size:13px;line-height:18px;margin-top:2px">{{ exportFileName }}</div></div>
         </div>
 
@@ -518,7 +518,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
 
         <div class="rulebox">
           <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg>
-          <div><b>成本字段口径：</b>成本金额与成本备注取自签单确认「政策与成本」，仅随订单导出显示，<b>不计入</b>本单对银行应收 / 对员工应付，也不冲减余额。金额按元保留 2 位小数，日期为 YYYY-MM-DD，金额为空的待放款订单留空。</div>
+          <div><b>积分与金额口径：</b>对银行应收、对员工应付各列以<b>积分</b>列示（1 元 = 1 积分，数值不变，保留 2 位小数）；放款商贷额与成本金额仍为人民币元。成本金额与成本备注取自签单确认「政策与成本」，仅随订单导出显示，<b>不计入</b>本单对银行应收 / 对员工应付，也不冲减余额。日期为 YYYY-MM-DD；待放款订单的应收应付为签单预估、到期日留空。</div>
         </div>
         <div class="rulebox">
           <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
@@ -587,10 +587,10 @@ const ADVANCE_DAYS = 90;
 const NORMAL_DAYS = 60;
 const BANK_DAYS = 90;
 const EXPORT_GROUPS = [
-  { name: '订单信息', cols: ['财务订单号', '按揭订单号', '客户姓名', '签单机构', '签单日期', '放款日期', '放款商贷额', '销售人', '财务订单状态'] },
-  { name: '对银行应收', cols: ['应收合计', '已收合计', '未收合计', '应收到期日'] },
-  { name: '对员工应付', cols: ['应付合计', '已付合计', '未付合计', '是否垫付', '垫付补贴', '应付到期日'] },
-  { name: '成本（不计入应收应付）', cols: ['成本金额', '成本备注'], cost: true }
+  { name: '订单信息', cols: ['财务订单号', '按揭订单号', '客户姓名', '签单机构', '签单日期', '放款日期', '放款商贷额（元）', '销售人', '财务订单状态'] },
+  { name: '对银行应收（积分）', cols: ['应收合计（积分）', '已收合计（积分）', '未收合计（积分）', '应收到期日'] },
+  { name: '对员工应付（积分）', cols: ['应付合计（积分）', '已付合计（积分）', '未付合计（积分）', '是否垫付', '垫付补贴（积分）', '应付到期日'] },
+  { name: '成本（不计入应收应付）', cols: ['成本金额（元）', '成本备注'], cost: true }
 ];
 const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const toC = n => Math.round(Number(n) * 100);
@@ -723,7 +723,7 @@ class Component extends DCLogic {
     const count = targets.length;
     const hasPending = targets.some(o => !o.disbursed);
     this.setState({ orders: next, selected: [], advanceConfirmOpen: false, advanceMode: null });
-    this.flash((mode === 'mark' ? '已为 ' : '已取消 ') + count + ' 张财务订单' + (mode === 'mark' ? '标记' : '的') + '「垫付补贴」' + (mode === 'mark' ? '，新增 ' : '，调减 ') + '¥' + fmt(deltaC / 100) + (hasPending ? '（含待放款订单，放款后按放款商贷额重算）' : '') + '（演示）');
+    this.flash((mode === 'mark' ? '已为 ' : '已取消 ') + count + ' 张财务订单' + (mode === 'mark' ? '标记' : '的') + '「垫付补贴」' + (mode === 'mark' ? '，新增 ' : '，调减 ') + fmt(deltaC / 100) + ' 积分' + (hasPending ? '（含待放款订单，放款后按放款商贷额重算）' : '') + '（演示）');
   }
 
   doExport() {
@@ -766,13 +766,13 @@ class Component extends DCLogic {
 
     const rows = list.map(o => {
       const s = STATUS[o.status];
-      let recvMain = '¥' + fmt(o.recvTotalC / 100);
-      let recvSub = o.disbursed ? '已收 ¥' + fmt(o.recvPaidC / 100) : '签单预估 · 待放款后确定';
-      let payMain = '¥' + fmt(o.payTotalC / 100);
-      let paySub = o.disbursed ? '已付 ¥' + fmt(o.payPaidC / 100) : '签单预估 · 放款后重算';
+      let recvMain = fmt(o.recvTotalC / 100) + ' 积分';
+      let recvSub = o.disbursed ? '已收 ' + fmt(o.recvPaidC / 100) + ' 积分' : '签单预估 · 待放款后确定';
+      let payMain = fmt(o.payTotalC / 100) + ' 积分';
+      let paySub = o.disbursed ? '已付 ' + fmt(o.payPaidC / 100) + ' 积分' : '签单预估 · 放款后重算';
       if (o.status === 'wait_disburse') {
-        recvMain = '预估 ¥' + fmt(o.recvTotalC / 100);
-        payMain = '预估 ¥' + fmt(o.payTotalC / 100);
+        recvMain = '预估 ' + fmt(o.recvTotalC / 100) + ' 积分';
+        payMain = '预估 ' + fmt(o.payTotalC / 100) + ' 积分';
       }
       let costBadge = '';
       if (o.hasCost) {
@@ -848,9 +848,9 @@ class Component extends DCLogic {
     const advanceRows = advanceTargets.map(o => ({
       financeNo: o.financeNo, client: o.client, sale: o.sale,
       note: o.disbursed
-        ? '放款商贷 ¥' + fmt(o.commercial) + ' × ' + ADVANCE_RATE_TEXT + ' · ' + (isMark ? '未标记 → 垫付补贴' : '已标记 → 未标记')
+        ? '放款商贷 ¥' + fmt(o.commercial) + ' × ' + ADVANCE_RATE_TEXT + '（积分比例） · ' + (isMark ? '未标记 → 垫付补贴' : '已标记 → 未标记')
         : '待放款 · 放款后按放款商贷额重算（签单商贷 ¥' + fmt(o.commercial) + '）',
-      amountText: (o.disbursed ? '' : '预估 ') + (isMark ? '+' : '−') + '¥' + fmt(o.baseSubsidyC / 100)
+      amountText: (o.disbursed ? '' : '预估 ') + (isMark ? '+' : '−') + fmt(o.baseSubsidyC / 100) + ' 积分'
     }));
     const advanceDeltaC = advanceTargets.reduce((sum, o) => sum + o.baseSubsidyC, 0);
 
@@ -899,7 +899,7 @@ class Component extends DCLogic {
       advanceChangeCount: advanceTargets.length,
       advanceSkippedText: advanceSkipped > 0 ? ('另有 ' + advanceSkipped + ' 张' + (isMark ? '已标记' : '未标记') + '，无需重复处理') : '确认后立即生效（演示保存）',
       advanceAmountLabel: isMark ? '新增垫付补贴' : '调减垫付补贴',
-      advanceDeltaText: (isMark ? '+' : '−') + '¥' + fmt(advanceDeltaC / 100),
+      advanceDeltaText: (isMark ? '+' : '−') + fmt(advanceDeltaC / 100) + ' 积分',
       advanceRows: advanceRows,
       advanceSubmitLabel: (isMark ? '确认标记 ' : '确认取消 ') + advanceTargets.length + ' 张',
 

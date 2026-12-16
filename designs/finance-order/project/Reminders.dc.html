@@ -315,7 +315,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   </div>
   <div class="aside-foot">
     <b>财务作业台</b>
-    当前账期 2026 年 12 月<br>金额单位：人民币元
+    当前账期 2026 年 12 月<br>单位：积分（1 元 = 1 积分）
   </div>
 </aside>
 <div class="content">
@@ -333,7 +333,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
   <div>
     <div class="eyebrow">财务与绩效 · 到期提醒</div>
     <h1>到期提醒</h1>
-    <p class="lede">以订单确认放款的放款日为 D0，按自然日计算。员工付款按财务订单是否垫付取全局两档天数，银行回款按签单机构配置；未结金额到期即进入右上角提醒小铃铛与到期提醒页，结清后自动移出。</p>
+    <p class="lede">以订单确认放款的放款日为 D0，按自然日计算。员工付款按财务订单是否垫付取全局两档天数，银行回款按签单机构配置；未结积分到期即进入右上角提醒小铃铛与到期提醒页，结清后自动移出。</p>
   </div>
   <div class="head-actions">
     <button type="button" class="btn" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出提醒清单</button>
@@ -384,7 +384,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
                 <th scope="col" style="width:24%">提醒对象</th>
                 <th scope="col" style="width:24%">财务订单</th>
                 <th scope="col" style="width:14%">到期</th>
-                <th scope="col" class="r" style="width:16%">未结金额</th>
+                <th scope="col" class="r" style="width:16%">未结积分</th>
                 <th scope="col" class="r" style="width:22%">操作</th>
               </tr>
             </thead>
@@ -629,7 +629,7 @@ class Component extends DCLogic {
       who: r.who, order: r.order, no: r.no, client: r.client,
       dueNote: r.dueNote,
       dueCls: r.bucket === 'over' ? 'due over' : 'due soon',
-      dueShort: r.dueShort, amountText: '¥' + fmt(r.amount), href: r.href, action: r.action
+      dueShort: r.dueShort, amountText: fmt(r.amount) + ' 积分', href: r.href, action: r.action
     }));
 
     const norm = validDays(st.normInput);
@@ -660,10 +660,10 @@ class Component extends DCLogic {
       total: countAll, totalBadge: countAll + ' 笔待处理',
       miniQueueSub: '员工应付 ' + payCount + ' 笔 · 银行应收 ' + recvCount + ' 笔',
       miniOverTitle: '已逾期 · ' + countOver + ' 笔',
-      miniOverAmount: '¥' + fmt(sum(overRows)),
+      miniOverAmount: fmt(sum(overRows)) + ' 积分',
       miniOverSub: overSub,
       miniSoonTitle: '7 天内到期 · ' + countSoon + ' 笔',
-      miniSoonAmount: '¥' + fmt(sum(soonRows)),
+      miniSoonAmount: fmt(sum(soonRows)) + ' 积分',
       miniSoonSub: soonSub,
       queueSub: (st.filter === 'all' && st.type === 'all') ? '按到期日从早到晚 · 仅展示已到期与 7 天内到期的未结项' : '筛选后 ' + list.length + ' 笔 · 按到期日从早到晚',
       type: st.type,
