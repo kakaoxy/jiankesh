@@ -54,6 +54,9 @@ export async function loadSignOrder(page: SignPageContext): Promise<void> {
       return;
     }
     const form = initialSignForm(order);
+    // 报单合同价为空或 <=0 时无兜底值，签单确认必须以「必填」呈现。
+    const orderContractAmount = Number(order.contract_amount ?? 0);
+    const contractRequired = !Number.isFinite(orderContractAmount) || orderContractAmount <= 0;
     const optionResults = await Promise.allSettled([
       loadAgents(form.storeId),
       loadLoanOfficers(form.bankBranchId),
@@ -74,6 +77,7 @@ export async function loadSignOrder(page: SignPageContext): Promise<void> {
         signWeekday: weekdayLabel(form.signDate),
         loanTotalText: loanTotalText(form),
         supervisionEcho: supervisionEcho(form),
+        contractRequired,
         policyState: { ...IDLE_POLICY },
         policyView: buildPolicyView(IDLE_POLICY, form),
       },

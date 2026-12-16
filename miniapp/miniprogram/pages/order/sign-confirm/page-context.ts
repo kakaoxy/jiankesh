@@ -33,6 +33,8 @@ export interface SignPageData {
   signWeekday: string;
   loanTotalText: string;
   supervisionEcho: string;
+  /** 报单未带有效合同价（为空或 <=0）时，签单确认必须补填合同价。 */
+  contractRequired: boolean;
   loanMethods: readonly string[];
   supervisionOptions: readonly string[];
   agencyOptions: readonly string[];

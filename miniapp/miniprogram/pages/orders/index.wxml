@@ -6,7 +6,7 @@
       <input
         class="search-input"
         value="{{keywordInput}}"
-        placeholder="搜姓名、门店、编号"
+        placeholder="搜姓名、编号、经纪人"
         placeholder-class="input-placeholder"
         maxlength="64"
         confirm-type="search"

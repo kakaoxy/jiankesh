@@ -139,7 +139,7 @@
           <view wx:if="{{errors.supervision_agency_name}}" class="field-error">{{errors.supervision_agency_name}}</view>
 
           <view class="field" id="f-sign-contract">
-            <text class="field-label">合同价<text class="field-soft">选填，默认带报单值</text></text>
+            <text class="field-label">合同价<text wx:if="{{contractRequired}}" class="required">*</text><text wx:if="{{contractRequired}}" class="field-soft">报单未填合同价，请在此补充</text><text wx:else class="field-soft">选填，默认带报单值</text></text>
             <view class="money-box">
               <input
                 class="money-input"

@@ -44,6 +44,7 @@ export const PAGE_DATA: SignPageData = {
   signWeekday: "",
   loanTotalText: "—",
   supervisionEcho: "待选择",
+  contractRequired: false,
   loanMethods: LOAN_METHODS,
   supervisionOptions: SUPERVISION_OPTIONS,
   agencyOptions: AGENCY_OPTIONS,

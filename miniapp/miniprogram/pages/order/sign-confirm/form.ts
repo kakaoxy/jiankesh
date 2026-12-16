@@ -261,10 +261,15 @@ export function validateSignForm(
       errors.order_no = message;
     }
   }
-  const contract = Number(form.contractWan);
-  if (form.contractWan.trim() && !wanToYuan(form.contractWan)) {
+  const contractInput = form.contractWan.trim();
+  const contract = Number(contractInput);
+  const fallbackContract = Number(order.contract_amount ?? 0) / 10000;
+  const hasFallbackContract = Number.isFinite(fallbackContract) && fallbackContract > 0;
+  if (contractInput && !wanToYuan(contractInput)) {
     errors.contract_amount = "合同价格式不正确（最多 4 位小数）";
-  } else if (form.contractWan.trim() && (!Number.isFinite(contract) || contract <= 0)) {
+  } else if (contractInput && (!Number.isFinite(contract) || contract <= 0)) {
+    errors.contract_amount = "合同价必须大于 0";
+  } else if (!contractInput && !hasFallbackContract) {
     errors.contract_amount = "合同价必须大于 0";
   }
   if (!form.loanMethod) {
@@ -296,7 +301,6 @@ export function validateSignForm(
     errors.fund_loan_amount = "公积金金额必须大于 0";
   }
   const total = Number(loanTotalWan(form)) || 0;
-  const fallbackContract = order.contract_amount ? Number(order.contract_amount) / 10000 : 0;
   const effectiveContract = contract > 0 ? contract : fallbackContract;
   if (effectiveContract > 0 && total > effectiveContract) {
     errors.loan_amount = "按揭金额不能大于合同价";
