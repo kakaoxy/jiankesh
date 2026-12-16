@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bell, Download, RefreshCw, Search, TriangleAlert } from "lucide-react";
+import { Bell, Download, FileText, RefreshCw, Search, TriangleAlert } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { EmptyState, ErrorState } from "@/components/custom/empty-state";
@@ -22,9 +22,11 @@ import { formatAmount } from "@/lib/finance/format";
 
 export function OrdersListClient({
   initial,
+  initialSelectableIds = null,
   failed,
 }: {
   initial: FinanceOrderListResponse | null;
+  initialSelectableIds?: number[] | null;
   failed: boolean;
 }) {
   const {
@@ -40,6 +42,7 @@ export function OrdersListClient({
     advance,
     selectedIds,
     selectableIds,
+    selectableIdsReady,
     selectedCount,
     selectedPay,
     selectedSubsidy,
@@ -78,10 +81,12 @@ export function OrdersListClient({
     closeExport,
     runExport,
     retry,
-  } = useOrdersList({ initial, failed });
+  } = useOrdersList({ initial, initialSelectableIds, failed });
 
   const busy = loading || selectAllBusy;
   const hasRows = items.length > 0;
+  // 全量无订单（非筛选造成）与「有数据但筛选无结果」区分，避免给出无意义的「清空筛选」。
+  const zeroOrders = data?.total_orders === 0 && activeFilters === 0;
 
   return (
     <div className="flex flex-col gap-5">
@@ -256,6 +261,7 @@ export function OrdersListClient({
                   items={items}
                   selectedIds={selectedIds}
                   selectableIds={selectableIds}
+                  selectableIdsReady={selectableIdsReady}
                   allSelected={allSelected}
                   someSelected={someSelected}
                   busy={busy}
@@ -270,6 +276,12 @@ export function OrdersListClient({
                   onChange={changePage}
                 />
               </>
+            ) : zeroOrders ? (
+              <EmptyState
+                title="暂无财务订单"
+                description="签单确认后会自动生成财务订单；生成后会按创建时间倒序显示在这里。"
+                icon={<FileText aria-hidden="true" className="size-6" strokeWidth={1.5} />}
+              />
             ) : (
               <EmptyState
                 title="没有符合条件的财务订单"

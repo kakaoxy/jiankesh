@@ -4,14 +4,14 @@ import { Info } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { FinanceModal } from "@/components/custom/finance/finance-ui";
-import type { FinanceOrderListItem } from "@/lib/api/finance";
+import type { FinanceAdvanceSubsidyRequest, FinanceOrderListItem } from "@/lib/api/finance";
 import {
   formatAmount,
   formatRate,
   toAmountNumber,
 } from "@/lib/finance/format";
 
-export type AdvanceMode = "mark" | "unmark";
+export type AdvanceMode = FinanceAdvanceSubsidyRequest["mode"];
 
 export function AdvanceDialog({
   mode,

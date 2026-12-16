@@ -107,9 +107,10 @@ export function ReminderSettingsCard({
 
   const normInvalid = norm === null;
   const advInvalid = adv === null;
-  const bankInvalidAny = branches.some(
+  const invalidBranches = branches.filter(
     (branch) => parseReminderDays(bankInputs[branch.branch_id] ?? "") === null,
   );
+  const bankInvalidAny = invalidBranches.length > 0;
   const formInvalid = normInvalid || advInvalid || bankInvalidAny;
 
   const dirty =
@@ -127,6 +128,13 @@ export function ReminderSettingsCard({
       ? REMINDER_DAYS_ERROR
       : serverErrors.branches
     : serverErrors.branches;
+  const bankSelectDescribedBy =
+    [
+      invalidBranches.length > 0 ? "reminder-bank-invalid-hint" : null,
+      bankError ? "reminder-bank-error" : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const saveHint = saving
     ? "正在保存…"
@@ -351,22 +359,39 @@ export function ReminderSettingsCard({
                 <select
                   id="reminder-bank-org"
                   aria-label="选择签单机构"
+                  aria-invalid={invalidBranches.length > 0 || Boolean(bankError) ? true : undefined}
+                  aria-describedby={bankSelectDescribedBy}
                   value={activeOrgId !== null ? String(activeOrgId) : ""}
                   onChange={(event) => handleBankOrgChange(event.target.value)}
                   disabled={saving || branches.length === 0}
                   className={cn(FINANCE_SELECT_CLASS, "h-[34px] w-full")}
                 >
-                  {branches.map((branch) => (
-                    <option key={branch.branch_id} value={branch.branch_id}>
-                      {branch.institution_name}
-                    </option>
-                  ))}
+                  {branches.map((branch) => {
+                    const invalid =
+                      parseReminderDays(bankInputs[branch.branch_id] ?? "") === null;
+                    return (
+                      <option key={branch.branch_id} value={branch.branch_id}>
+                        {branch.institution_name}
+                        {invalid ? "（天数待修正）" : ""}
+                      </option>
+                    );
+                  })}
                 </select>
                 <ChevronDown
                   aria-hidden="true"
                   className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted-foreground"
                 />
               </span>
+              {invalidBranches.length > 0 ? (
+                <p
+                  id="reminder-bank-invalid-hint"
+                  role="status"
+                  className="mt-1.5 mb-0 text-[12px] leading-[18px] font-medium text-danger-deep"
+                >
+                  待修正机构：{invalidBranches.map((branch) => branch.institution_name).join("、")}
+                  （天数需为 1–180 的整数）
+                </p>
+              ) : null}
             </div>
 
             <DayStepperRow

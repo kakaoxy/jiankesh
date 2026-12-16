@@ -24,6 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import {
+  createIdempotencyKey,
   DrawerSummary,
   FIELD_ERROR_CLASS,
   FIELD_HINT_CLASS,
@@ -37,7 +38,13 @@ type AmountCheck =
   | { state: "valid"; cents: number; normalized: string }
   | { state: "invalid"; message: string; cents: number | null };
 
+// 与后端 _AMOUNT_RE 对齐：格式合法的负数（含规范千分位）提示「需大于 0」，`+100`/非法分隔仍按格式错误。
+const NEGATIVE_AMOUNT_RE = /^-(?:\d+|\d{1,3}(?:[ ,]\d{3})+)(?:\.\d{1,2})?$/;
+
 function checkAmount(raw: string, maxCents: number): AmountCheck {
+  if (NEGATIVE_AMOUNT_RE.test(raw)) {
+    return { state: "invalid", message: "本次付款积分需大于 0", cents: null };
+  }
   // raw 已经过 sanitizeAmountInput：只接受纯数字小数；千分位/全角已在清洗时按规范分组归一。
   if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
     return { state: "invalid", message: "请输入正确的积分数值（最多两位小数）", cents: null };
@@ -71,7 +78,7 @@ type Props = {
   detail: FinanceOrderDetailResponse;
   onClose: () => void;
   onSuccess: (updated: FinanceOrderDetailResponse, message: string) => void;
-  onRefresh: () => Promise<void>;
+  onRefresh: () => Promise<boolean>;
 };
 
 export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) {
@@ -82,6 +89,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
   const dateId = React.useId();
   const remarkId = React.useId();
 
+  const maxCents = amountToCents(payable.payable_out);
   const initialAmount = toAmountNumber(payable.payable_out).toFixed(2);
   const [amountInput, setAmountInput] = React.useState(initialAmount);
   const [paidDate, setPaidDate] = React.useState(detail.today);
@@ -90,10 +98,19 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [syncedMaxCents, setSyncedMaxCents] = React.useState(maxCents);
+  const idempotencyRef = React.useRef<{ key: string; signature: string } | null>(null);
 
-  const maxCents = amountToCents(payable.payable_out);
+  // 409/422 刷新详情后未付余额可能变化（尤其被并发付清）：重置默认金额并清掉旧金额错误，
+  // 避免继续用旧金额算出「超过未付 0.00」与旧金额按钮。
+  if (syncedMaxCents !== maxCents) {
+    setSyncedMaxCents(maxCents);
+    setAmountInput(maxCents > 0 ? (maxCents / 100).toFixed(2) : "");
+    setErrors((prev) => ({ ...prev, amount: undefined }));
+    setFormError(null);
+  }
+
   const amountCheck = checkAmount(amountInput, maxCents);
-  const amountError = errors.amount ?? (amountCheck.state === "invalid" ? amountCheck.message : undefined);
   const dateError =
     errors.paidDate ??
     (!paidDate
@@ -108,6 +125,11 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
       ? "本单应付已结清"
       : null;
 
+  // 已结清/未放款时由 disposition 接管提示：不显示「超过未付 0.00」等按旧输入推导的金额错误与结果提示。
+  const amountError = dispositionMessage
+    ? undefined
+    : (errors.amount ?? (amountCheck.state === "invalid" ? amountCheck.message : undefined));
+
   const resultHint =
     amountCheck.state === "valid" && !dispositionMessage && !errors.amount
       ? amountCheck.cents === maxCents
@@ -121,6 +143,13 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
       : amountCheck.cents !== null && amountCheck.cents > 0
         ? amountCheck.cents / 100
         : toAmountNumber(payable.payable_out);
+  const submitLabel = submitting
+    ? "正在登记…"
+    : dispositionMessage
+      ? detail.disbursed
+        ? "本单应付已结清"
+        : "订单未放款"
+      : `确认付款 ${formatAmount(buttonAmount)} 积分`;
 
   function handleAmountChange(raw: string) {
     setAmountInput(sanitizeAmountInput(raw));
@@ -171,21 +200,40 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
     }
     if (amountCheck.state !== "valid") return;
     const amountToSubmit = amountCheck.normalized;
+    // 幂等键绑定表单内容：内容未变的重试（网络错误/409/422）复用同 key；任一字段变化生成新 key。
+    const signature = JSON.stringify([
+      amountToSubmit,
+      paidDate,
+      remark.trim(),
+      voucher ? [voucher.name, voucher.size, voucher.lastModified] : null,
+    ]);
+    if (!idempotencyRef.current || idempotencyRef.current.signature !== signature) {
+      idempotencyRef.current = { key: createIdempotencyKey(), signature };
+    }
+    const idempotencyKey = idempotencyRef.current.key;
     setErrors({});
     setSubmitting(true);
     try {
-      const updated = await createFinancePayment(detail.id, {
-        amount: amountToSubmit,
-        paid_date: paidDate,
-        remark: remark.trim() || undefined,
-        voucher,
-      });
+      const updated = await createFinancePayment(
+        detail.id,
+        {
+          amount: amountToSubmit,
+          paid_date: paidDate,
+          remark: remark.trim() || undefined,
+          voucher,
+        },
+        idempotencyKey,
+      );
       onSuccess(
         updated,
         `已登记员工付款 ${formatAmount(amountToSubmit)} 积分，只冲减应付总额`,
       );
     } catch (error) {
       if (error instanceof ApiError) {
+        if (error.code === 40934) {
+          // 同键首个请求仍在处理中：不报错、不刷新，保留表单与 key，稍后重试会回放首个结果。
+          return;
+        }
         const fieldErrors = error.fieldErrors ?? {};
         const mapped: FieldErrors = {};
         if (fieldErrors.amount) mapped.amount = fieldErrors.amount;
@@ -237,7 +285,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
             取消
           </ActionButton>
           <ActionButton size="lg" onClick={handleSubmit} disabled={submitDisabled}>
-            {submitting ? "正在登记…" : `确认付款 ${formatAmount(buttonAmount)} 积分`}
+            {submitLabel}
           </ActionButton>
         </>
       }

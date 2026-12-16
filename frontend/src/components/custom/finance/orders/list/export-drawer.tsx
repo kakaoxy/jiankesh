@@ -9,8 +9,9 @@ import {
   FINANCE_EXPORT_COL_COUNT,
   FINANCE_EXPORT_GROUPS,
 } from "@/components/custom/finance/order-shared";
+import type { FinanceExportScope } from "@/lib/api/finance";
 
-export type ExportScope = "filtered" | "selected";
+export type ExportScope = FinanceExportScope;
 
 export function OrdersExportDrawer({
   open,

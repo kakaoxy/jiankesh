@@ -38,7 +38,7 @@ export function FinanceOrderDetailClient({
   const [drawer, setDrawer] = React.useState<DrawerKind | null>(null);
   const [refreshing, setRefreshing] = React.useState(false);
 
-  const refreshDetail = React.useCallback(async () => {
+  const refreshDetail = React.useCallback(async (): Promise<boolean> => {
     setRefreshing(true);
     try {
       const updated = await fetchFinanceOrderDetail(initialDetail.id);
@@ -46,16 +46,18 @@ export function FinanceOrderDetailClient({
       // 顶栏铃铛与侧栏「到期提醒」角标由 (workspace)/layout.tsx 的 Server Component 取数；
       // 409 刷新出他人刚登记的回款/付款时提醒数也可能变化，刷新路由同步。
       router.refresh();
+      return true;
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         router.refresh();
-        return;
+        return false;
       }
       toast({
         title: "刷新详情失败",
         description: error instanceof Error ? error.message : "请稍后重试。",
         variant: "error",
       });
+      return false;
     } finally {
       setRefreshing(false);
     }

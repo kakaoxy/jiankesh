@@ -7,6 +7,17 @@ import type { FinancePillTone } from "@/components/custom/finance/finance-ui";
 import type { FinanceDueState } from "@/lib/api/finance";
 import { cn } from "@/lib/utils";
 
+/**
+ * 幂等键：首次提交生成，同一表单内容重试复用；字段变化后由调用方重新生成。
+ * 非安全上下文（如局域网 http 调试）可能没有 crypto.randomUUID，退化为时间戳+随机串。
+ */
+export function createIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `idem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 /** 到期状态 → 胶囊色：已结清绿、逾期红、临期橙、待放款/未到期灰。 */
 export const DUE_PILL_TONE: Record<FinanceDueState, FinancePillTone> = {
   settled: "green",

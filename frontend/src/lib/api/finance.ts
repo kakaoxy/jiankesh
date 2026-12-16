@@ -78,6 +78,8 @@ export type FinanceCostFilter = NonNullable<FinanceOrderQuery["cost"]>;
 export type FinanceAdvanceFilter = NonNullable<FinanceOrderQuery["advance"]>;
 export type FinanceExportScope = NonNullable<FinanceExportQuery["scope"]>;
 export type FinanceDueState = FinanceOrderListItem["payable_state"];
+export type FinanceGroupDueState =
+  components["schemas"]["FinanceBankSettlementGroup"]["due_state"];
 
 export type FinanceOrderListParams = NonNullable<
   paths["/api/v1/finance/orders"]["get"]["parameters"]["query"]
@@ -147,12 +149,14 @@ export type FinancePaymentInput = Omit<FinancePaymentBody, "voucher"> & {
 async function submitMultipart<T>(
   path: string,
   form: FormData,
-  method: "POST" | "PUT" = "POST",
+  options: { method?: "POST" | "PUT"; idempotencyKey?: string } = {},
 ): Promise<T> {
+  const { method = "POST", idempotencyKey } = options;
   const response = await fetch(`/api/v1${path}`, {
     method,
     body: form,
     credentials: "same-origin",
+    headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
   });
   if (!response.ok) {
     const error = await apiErrorFromResponse(response);
@@ -165,6 +169,7 @@ async function submitMultipart<T>(
 export function createFinanceReceipt(
   financeOrderId: number,
   input: FinanceReceiptInput,
+  idempotencyKey?: string,
 ): Promise<FinanceOrderDetailResponse> {
   const form = new FormData();
   for (const key of input.item_keys ?? []) form.append("item_keys", key);
@@ -174,12 +179,14 @@ export function createFinanceReceipt(
   return submitMultipart<FinanceOrderDetailResponse>(
     `/finance/orders/${financeOrderId}/receipts`,
     form,
+    { idempotencyKey },
   );
 }
 
 export function createFinancePayment(
   financeOrderId: number,
   input: FinancePaymentInput,
+  idempotencyKey?: string,
 ): Promise<FinanceOrderDetailResponse> {
   const form = new FormData();
   form.append("amount", input.amount);
@@ -189,6 +196,7 @@ export function createFinancePayment(
   return submitMultipart<FinanceOrderDetailResponse>(
     `/finance/orders/${financeOrderId}/payments`,
     form,
+    { idempotencyKey },
   );
 }
 

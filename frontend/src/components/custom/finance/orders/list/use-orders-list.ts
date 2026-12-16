@@ -34,13 +34,14 @@ import {
   type ResultState,
 } from "@/components/custom/finance/orders/list/order-list-helpers";
 
-/** 财务订单总览数据/交互状态（拆出 Client 以保持单文件 ≤500 行）：筛选/分页 → listKey → 单次请求，
- * requestSeq + canceled 防旧响应覆盖；loading 由 key 与重试 token 派生；首屏先渲染服务端 initial。 */
+/** 总览数据/交互（≤500 行）：筛选/分页 → listKey → 单次请求，requestSeq+canceled 防旧响应；首屏复用服务端 initial 与可处理 ID。 */
 export function useOrdersList({
   initial,
+  initialSelectableIds = null,
   failed,
 }: {
   initial: FinanceOrderListResponse | null;
+  initialSelectableIds?: number[] | null;
   failed: boolean;
 }) {
   const router = useRouter();
@@ -83,7 +84,7 @@ export function useOrdersList({
   const listKey = useMemo(() => JSON.stringify(listParams), [listParams]);
 
   const [result, setResult] = useState<ResultState | null>(() =>
-    initial ? { key: listKey, token: 0, data: initial, selectableIds: null } : null,
+    initial ? { key: listKey, token: 0, data: initial, selectableIds: initialSelectableIds } : null,
   );
   const [errorState, setErrorState] = useState<{ key: string; message: string } | null>(() =>
     initial === null && failed
@@ -93,9 +94,7 @@ export function useOrdersList({
   const requestSeq = useRef(0);
   // 选择代次：筛选/页签/搜索/清空选择时递增，异步「全选」返回时若代次已变则丢弃旧筛选快照。
   const selectionEpochRef = useRef(0);
-  useEffect(() => () => {
-    selectionEpochRef.current += 1; // 卸载后令进行中的全选响应失效
-  }, []);
+  useEffect(() => () => { selectionEpochRef.current += 1; }, []); // 卸载后令进行中的全选响应失效
 
   const hasCurrentResult = result?.key === listKey;
   const error = errorState && errorState.key === listKey ? errorState.message : null;
@@ -105,8 +104,11 @@ export function useOrdersList({
     () => (hasCurrentResult ? (result?.selectableIds ?? []) : []),
     [hasCurrentResult, result],
   );
+  const selectableIdsReady = hasCurrentResult && result?.selectableIds != null;
 
   useEffect(() => {
+    // 首屏已由服务端同时取到列表与可处理 ID：数据就绪时跳过挂载后的重复请求。
+    if (hasCurrentResult && result?.selectableIds != null && result.token === reloadToken) return;
     const current = ++requestSeq.current;
     const token = reloadToken;
     let cancelled = false;
@@ -140,7 +142,7 @@ export function useOrdersList({
       cancelled = true;
       requestSeq.current += 1;
     };
-  }, [filterParams, listKey, listParams, page, reloadToken]);
+  }, [filterParams, hasCurrentResult, listKey, listParams, page, reloadToken, result]);
 
   // 重新拉列表与可处理 ID；用于失败重试、批量垫付成功后的刷新。
   const reload = useCallback(() => {
@@ -454,6 +456,7 @@ export function useOrdersList({
     advance,
     selectedIds,
     selectableIds,
+    selectableIdsReady,
     selectedCount,
     selectedPay,
     selectedSubsidy,

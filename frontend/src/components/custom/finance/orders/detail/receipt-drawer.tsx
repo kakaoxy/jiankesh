@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 
 import {
   CHECK_ROW_CLASS,
+  createIdempotencyKey,
   DrawerSummary,
   FIELD_ERROR_CLASS,
   FORM_ERROR_CLASS,
@@ -38,7 +39,7 @@ type Props = {
   detail: FinanceOrderDetailResponse;
   onClose: () => void;
   onSuccess: (updated: FinanceOrderDetailResponse, message: string) => void;
-  onRefresh: () => Promise<void>;
+  onRefresh: () => Promise<boolean>;
 };
 
 export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) {
@@ -55,6 +56,7 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
   const [errors, setErrors] = React.useState<FieldErrors>({});
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const idempotencyRef = React.useRef<{ key: string; signature: string } | null>(null);
 
   const selectableItems = React.useMemo(
     () => bank.items.filter((item) => !item.settled),
@@ -145,20 +147,39 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
       setErrors(nextErrors);
       return;
     }
+    // 幂等键绑定表单内容：内容未变的重试（网络错误/409/422）复用同 key；任一字段变化生成新 key。
+    const signature = JSON.stringify([
+      [...selectedKeys].sort(),
+      receivedDate,
+      remark.trim(),
+      voucher ? [voucher.name, voucher.size, voucher.lastModified] : null,
+    ]);
+    if (!idempotencyRef.current || idempotencyRef.current.signature !== signature) {
+      idempotencyRef.current = { key: createIdempotencyKey(), signature };
+    }
+    const idempotencyKey = idempotencyRef.current.key;
     setErrors({});
     setSubmitting(true);
     try {
-      const updated = await createFinanceReceipt(detail.id, {
-        item_keys: selectedKeys,
-        received_date: receivedDate,
-        remark: remark.trim() || undefined,
-        voucher,
-      });
+      const updated = await createFinanceReceipt(
+        detail.id,
+        {
+          item_keys: selectedKeys,
+          received_date: receivedDate,
+          remark: remark.trim() || undefined,
+          voucher,
+        },
+        idempotencyKey,
+      );
       const count = selectedKeys.length;
       const total = formatAmount(selectedCents / 100);
       onSuccess(updated, `已按 ${count} 个应收结算项登记到账 ${total} 积分（整项结清）`);
     } catch (error) {
       if (error instanceof ApiError) {
+        if (error.code === 40934) {
+          // 同键首个请求仍在处理中：不报错、不刷新，保留表单与 key，稍后重试会回放首个结果。
+          return;
+        }
         const fieldErrors = error.fieldErrors ?? {};
         const mapped: FieldErrors = {};
         if (fieldErrors.item_keys) mapped.items = fieldErrors.item_keys;
@@ -169,7 +190,12 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
         if (Object.keys(mapped).length === 0) setFormError(error.message);
         toast({ title: "登记回款失败", description: error.message, variant: "error" });
         if (error.status === 409) {
-          await onRefresh();
+          const refreshed = await onRefresh();
+          if (refreshed) {
+            // 已按最新详情剔除已结清项/更新了 disposition：旧的「请刷新后重试」与 item_keys 错误随之清除。
+            setFormError(null);
+            setErrors((prev) => ({ ...prev, items: undefined }));
+          }
         }
       } else {
         setFormError("网络异常，请稍后重试。");

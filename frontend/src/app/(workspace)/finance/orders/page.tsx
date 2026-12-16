@@ -3,7 +3,10 @@ import { redirect } from "next/navigation";
 
 import { ForbiddenState } from "@/components/custom/forbidden-state";
 import { OrdersListClient } from "@/components/custom/finance/orders/list/orders-list-client";
-import type { FinanceOrderListResponse } from "@/lib/api/finance";
+import type {
+  FinanceOrderListResponse,
+  FinanceSelectableIdsResponse,
+} from "@/lib/api/finance";
 import { serverGet } from "@/lib/server-api";
 import { getCurrentUser } from "@/lib/session";
 
@@ -23,6 +26,16 @@ export default async function FinanceOrdersPage() {
     return <ForbiddenState />;
   }
 
-  const result = await serverGet<FinanceOrderListResponse>("/finance/orders");
-  return <OrdersListClient initial={result.ok ? result.data : null} failed={!result.ok} />;
+  // 列表与「全选当前筛选」所需的全量可处理 ID 并行取：首屏即可全选，避免挂载后二次请求造成的短暂禁用。
+  const [result, selectable] = await Promise.all([
+    serverGet<FinanceOrderListResponse>("/finance/orders"),
+    serverGet<FinanceSelectableIdsResponse>("/finance/orders/selectable-ids"),
+  ]);
+  return (
+    <OrdersListClient
+      initial={result.ok ? result.data : null}
+      initialSelectableIds={selectable.ok ? selectable.data.ids : null}
+      failed={!result.ok}
+    />
+  );
 }

@@ -105,7 +105,7 @@ export function RecordsCard({ records }: { records: FinanceSettlementRecord[] })
                       <span
                         className={cn(
                           "font-mono text-[13px] font-semibold whitespace-nowrap tabular-nums",
-                          isReceipt ? "text-pill-green-ink" : "text-foreground",
+                          isReceipt ? "text-pill-green-ink" : "text-primary-text",
                         )}
                       >
                         {isReceipt ? "+" : "−"}

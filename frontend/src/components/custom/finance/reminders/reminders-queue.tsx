@@ -16,7 +16,7 @@ import { formatAmount, formatShortDate } from "@/lib/finance/format";
 import { cn } from "@/lib/utils";
 
 export type QueueTab = "all" | "over" | "soon";
-export type QueueType = "all" | "payable" | "receivable";
+export type QueueType = "all" | FinanceReminderItem["kind"];
 
 const TYPE_OPTIONS: { value: QueueType; label: string }[] = [
   { value: "all", label: "全部类型" },
@@ -66,6 +66,7 @@ export function RemindersQueue({
   );
 
   const isFiltered = filter !== "all" || type !== "all";
+  const isEmptyAll = stats.total_count === 0 && !isFiltered;
   const queueSub = isFiltered
     ? `筛选后 ${visible.length} 笔 · 按到期日从早到晚`
     : "按到期日从早到晚 · 仅展示已到期与 7 天内到期的未结项";
@@ -258,19 +259,23 @@ export function RemindersQueue({
               <Check className="size-5" />
             </span>
             <b className="text-[16px] leading-6 text-foreground">
-              当前筛选下没有待处理提醒
+              {isEmptyAll ? "暂无待处理提醒" : "当前筛选下没有待处理提醒"}
             </b>
             <span className="text-[13px] leading-[18px] text-muted-foreground">
-              调整提醒类型或到期状态，查看其他提醒。
+              {isEmptyAll
+                ? "当前没有已逾期或 7 天内到期的未结项；有未结项进入提醒范围时会显示在这里。"
+                : "调整提醒类型或到期状态，查看其他提醒。"}
             </span>
-            <ActionButton
-              variant="secondary"
-              size="sm"
-              className="mt-2"
-              onClick={resetFilters}
-            >
-              清空筛选
-            </ActionButton>
+            {isEmptyAll ? null : (
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                className="mt-2"
+                onClick={resetFilters}
+              >
+                清空筛选
+              </ActionButton>
+            )}
           </div>
         )}
       </div>

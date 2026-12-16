@@ -14,6 +14,8 @@ import {
 } from "@/lib/api/finance";
 import { amountToCents } from "@/lib/finance/format";
 
+import type { AdvanceMode } from "@/components/custom/finance/orders/list/advance-dialog";
+
 export const ORDERS_PAGE_SIZE = 8;
 
 /** 后端 advance-subsidy 单次最多 500 个 ids；全选超过 500 时顺序分批，聚合语义与单次一致。 */
@@ -22,7 +24,7 @@ export const ADVANCE_BATCH_LIMIT = 500;
 export type FilterParams = Omit<FinanceOrderListParams, "page" | "page_size">;
 
 export type AdvanceState = {
-  mode: "mark" | "unmark";
+  mode: AdvanceMode;
   targets: FinanceOrderListItem[];
   skippedCount: number;
 };
@@ -100,7 +102,7 @@ export async function fetchAllFilteredItems(params: FilterParams): Promise<Finan
  * 任一批失败即停止，返回已成功批次的聚合结果；调用方据此刷新列表并如实提示已生效部分。
  */
 export async function runFinanceAdvanceBatches(
-  mode: "mark" | "unmark",
+  mode: AdvanceMode,
   ids: number[],
 ): Promise<AdvanceBatchResult> {
   const outcome: AdvanceBatchOutcome = {

@@ -4,7 +4,7 @@ import * as React from "react";
 import { Info, ReceiptText } from "lucide-react";
 
 import { FINANCE_CARD_CLASS } from "@/components/custom/finance/finance-ui";
-import type { FinanceDueState } from "@/lib/api/finance";
+import type { FinanceDueState, FinanceGroupDueState } from "@/lib/api/finance";
 import { cn } from "@/lib/utils";
 
 /** D5：机构对账单 / 员工汇总等导出未定义列，仅提示待确认（不生成文件、不调导出接口）。 */
@@ -65,7 +65,7 @@ export const ASIDE_CLASS =
 export const DETAIL_GRID_CLASS =
   "mt-[18px] grid grid-cols-1 gap-6 min-[1101px]:items-start";
 
-const GROUP_DUE_TONE: Record<"over" | "soon" | "none", string> = {
+const GROUP_DUE_TONE: Record<FinanceGroupDueState, string> = {
   over: "font-semibold text-danger-deep",
   soon: "font-medium text-pill-orange-ink",
   none: "text-muted-foreground",
@@ -142,7 +142,7 @@ export function GroupDueHint({
   main,
   sub,
 }: {
-  dueState: "over" | "soon" | "none";
+  dueState: FinanceGroupDueState;
   main: string;
   sub: string;
 }) {

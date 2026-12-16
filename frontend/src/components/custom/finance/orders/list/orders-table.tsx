@@ -22,6 +22,7 @@ export function OrdersTable({
   items,
   selectedIds,
   selectableIds,
+  selectableIdsReady,
   allSelected,
   someSelected,
   busy = false,
@@ -31,25 +32,38 @@ export function OrdersTable({
   items: FinanceOrderListItem[];
   selectedIds: Set<number>;
   selectableIds: number[];
+  /** 全量可处理 ID 是否已就绪；未就绪时表头为中性加载态，不误报「没有可处理订单」。 */
+  selectableIdsReady: boolean;
   allSelected: boolean;
   someSelected: boolean;
   busy?: boolean;
   onToggleRow: (item: FinanceOrderListItem) => void;
   onToggleAll: () => void;
 }) {
+  const selectAllPending = !selectableIdsReady;
   const headerRef = useCallback(
     (el: HTMLInputElement | null) => {
-      if (el) el.indeterminate = someSelected && !allSelected;
+      if (el) el.indeterminate = selectableIdsReady && someSelected && !allSelected;
     },
-    [someSelected, allSelected],
+    [allSelected, selectableIdsReady, someSelected],
   );
   const selectableCount = selectableIds.length;
+  const headerTitle = selectAllPending
+    ? "正在加载可处理订单…"
+    : selectableCount === 0
+      ? "当前筛选结果没有可处理的订单"
+      : "全选当前筛选结果中可处理的订单";
 
   return (
     <div
       className={cn("overflow-x-auto transition-opacity", busy && "opacity-60")}
-      aria-busy={busy ? "true" : undefined}
+      aria-busy={busy || selectAllPending ? "true" : undefined}
     >
+      {selectAllPending && !busy ? (
+        <div className="h-[2px] w-full overflow-hidden bg-primary-soft" aria-hidden="true">
+          <div className="h-full w-1/3 animate-pulse bg-primary/60" />
+        </div>
+      ) : null}
       <table className="w-full min-w-[1000px] table-fixed border-collapse text-left">
         <caption className="sr-only">财务订单账簿</caption>
         <colgroup>
@@ -67,14 +81,10 @@ export function OrdersTable({
               <input
                 ref={headerRef}
                 type="checkbox"
-                aria-label="全选当前筛选结果中可处理的订单"
+                aria-label={selectAllPending ? "正在加载可处理订单…" : "全选当前筛选结果中可处理的订单"}
                 checked={allSelected}
-                disabled={selectableCount === 0 || busy}
-                title={
-                  selectableCount === 0
-                    ? "当前筛选结果没有可处理的订单"
-                    : "全选当前筛选结果中可处理的订单"
-                }
+                disabled={selectAllPending || selectableCount === 0 || busy}
+                title={headerTitle}
                 onChange={onToggleAll}
                 className="size-4 cursor-pointer rounded-[4px] align-middle accent-primary disabled:cursor-not-allowed disabled:opacity-40"
               />
