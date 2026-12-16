@@ -135,11 +135,17 @@ def load_finance_data(
 def load_pairs(
     db: Session, finance_ids: Iterable[int] | None = None
 ) -> list[tuple[FinanceOrder, MortgageOrder]]:
-    """按财务订单创建倒序读取 (FinanceOrder, MortgageOrder) 对。"""
+    """按财务订单创建倒序读取 (FinanceOrder, MortgageOrder) 对。
+
+    已取消订单不再属于财务履约范围：订单可在「改派通过 → 待重签」窗口被取消，
+    此时 FinanceOrder 仍留在库中供审计追溯，但列表、结算、提醒、导出与写操作均须排除，
+    避免已取消订单作为「待放款」进入 KPI、全选与垫付补贴。
+    """
     stmt = (
         select(FinanceOrder, MortgageOrder)
         .join(MortgageOrder, MortgageOrder.id == FinanceOrder.order_id)
         .order_by(FinanceOrder.id.desc())
+        .where(MortgageOrder.stage != "cancelled")
     )
     if finance_ids is not None:
         ids = list(finance_ids)
@@ -193,6 +199,10 @@ def finance_order_or_404(
         stmt = stmt.with_for_update()
     finance = db.scalar(stmt)
     if finance is None:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    parent = db.get(MortgageOrder, finance.order_id)
+    if parent is None or parent.stage == "cancelled":
+        # 与 load_pairs 同口径：已取消订单的财务单视作不存在，禁止登记/变更。
         raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
     return finance
 

@@ -91,7 +91,9 @@ _NUMBER_FORMAT = "#,##0.00"
 _HEADER_FILL = PatternFill("solid", fgColor="F2F2F2")
 _HEADER_FONT = Font(bold=True)
 _HEADER_ALIGN = Alignment(horizontal="center", vertical="center", wrap_text=True)
-_POSITIVE_INT_RE = re.compile(r"[1-9]\d*")
+# 仅接受 ASCII 数字：Python 的 \d / int() 会接受全角/阿拉伯-印度数字，导致
+# "1٢" 被静默解析成 12，与前端和「逗号分隔正整数」契约不一致。
+_POSITIVE_INT_RE = re.compile(r"[1-9][0-9]*")
 # XML 1.0 不允许 C0 控制字符（除 \t/\n/\r）与 U+FFFE/U+FFFF 非字符：
 # 前者会让 openpyxl 保存抛 IllegalCharacterError，后者虽能写出 ZIP，但 XML 无法解析、
 # 生成的 .xlsx 会损坏（Excel/openpyxl 打不开）。两类都必须在写入前清除。

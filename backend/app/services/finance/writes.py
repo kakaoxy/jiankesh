@@ -192,8 +192,11 @@ def update_advance_subsidy(
     by_id = {row.id: row for row in locked}
     if any(order_id not in by_id for order_id in ids):
         raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
-    data = load_finance_data(db)
     orders = {order_id: mortgage_order_for(db, by_id[order_id]) for order_id in ids}
+    # 已取消订单的财务单不可再标记/取消垫付补贴（与列表/详情/导出同口径）。
+    if any(orders[order_id].stage == "cancelled" for order_id in ids):
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    data = load_finance_data(db)
     before_map: dict[int, ComputedOrder] = {}
     for order_id in ids:
         before_map[order_id] = compute_pairs([(by_id[order_id], orders[order_id])], data)[0]
@@ -288,12 +291,8 @@ def update_advance_subsidy(
 
 
 def _clean_item_keys(item_keys: list[str]) -> list[str]:
-    cleaned: list[str] = []
-    for raw in item_keys:
-        key = (raw or "").strip()
-        if key and key not in cleaned:
-            cleaned.append(key)
-    return cleaned
+    # 保序去重；dict.fromkeys 为 O(n)，避免大量重复 item_keys 退化为 O(n²)。
+    return list(dict.fromkeys(key for raw in item_keys if (key := (raw or "").strip())))
 
 
 def create_receipt(
