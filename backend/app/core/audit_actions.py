@@ -69,6 +69,21 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "finance.statement.export": AuditActionMeta(
         label="导出对账单", sensitive=False, module="财务订单"
     ),
+    "finance.order.export": AuditActionMeta(
+        label="导出财务订单", sensitive=False, module="财务订单"
+    ),
+    "finance.receipt.create": AuditActionMeta(
+        label="登记银行回款", sensitive=False, module="财务订单"
+    ),
+    "finance.payment.create": AuditActionMeta(
+        label="登记员工付款", sensitive=False, module="财务订单"
+    ),
+    "finance.advance_subsidy.update": AuditActionMeta(
+        label="变更垫付补贴", sensitive=False, module="财务订单"
+    ),
+    "finance.reminder.settings.update": AuditActionMeta(
+        label="保存到期提醒规则", sensitive=False, module="财务订单"
+    ),
     "appointment.submit": AuditActionMeta(label="提交报单", sensitive=False, module="报单预约"),
     "bank.policy.update": AuditActionMeta(label="修改政策", sensitive=False, module="基础数据"),
     "bank.branch.create": AuditActionMeta(label="新增银行机构", sensitive=False, module="基础数据"),
