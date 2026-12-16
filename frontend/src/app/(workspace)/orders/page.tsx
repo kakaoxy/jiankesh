@@ -40,6 +40,7 @@ export default async function OrdersPage() {
         canUpdate={permissions.includes("order.case.update")}
         canDispatch={permissions.includes("order.dispatch.update")}
         canConfirm={permissions.includes("order.appointment.update")}
+        currentUserId={session?.user.id}
       />
     </Suspense>
   );

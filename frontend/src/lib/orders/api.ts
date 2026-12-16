@@ -6,6 +6,7 @@ import { formatSavedAt } from "./transfer-maintenance.ts";
 
 export { MISSING_CLIENT_NAME };
 import { apiErrorFromResponse, apiFetch, redirectToLogin } from "@/lib/api-client";
+import { formatDateTime } from "@/lib/format";
 import type { components, operations } from "@/types/api";
 import type {
   ApprovalResult,
@@ -31,6 +32,8 @@ export type ApiOrderNumberPreview = components["schemas"]["OrderNumberPreview"];
 export type ApiOrderApproval = components["schemas"]["OrderApproval"];
 export type ApiOrderDisbursement = components["schemas"]["OrderDisbursement"];
 export type ApiOrderBusinessConfirm = components["schemas"]["OrderBusinessConfirm"];
+export type ApiOrderSalesAllocationUpdate = components["schemas"]["OrderSalesAllocationUpdate"];
+export type ApiSalesOption = components["schemas"]["OrderOption"];
 export type ApiAttachment = components["schemas"]["AttachmentResponse"];
 /** 026 §5.3.1：`OrderResponse.transfer_maintenance`（仅详情带关系时返回）。 */
 export type ApiTransferMaintenance = NonNullable<ApiOrder["transfer_maintenance"]>;
@@ -167,6 +170,15 @@ export function mapApiOrder(api: ApiOrder): Order {
     agentId: api.agent_id ?? undefined,
     sales: api.sales_name ?? "",
     salesId: api.sales_id ?? undefined,
+    salesAllocations: (api.sales_allocations ?? []).map((item) => ({
+      salesId: item.sales_id,
+      salesName: item.sales_name,
+      role: item.role,
+      contributionPercent: String(item.contribution_percent),
+    })),
+    salesContributionLockedAt: api.sales_contribution_locked_at
+      ? formatDateTime(api.sales_contribution_locked_at)
+      : undefined,
     agentName: api.agent_name ?? undefined,
     contactPhone: api.contact_phone ?? undefined,
     owner: api.follow_up_name ?? "",
@@ -282,6 +294,17 @@ export function completeOrder(id: number): Promise<ApiOrder> {
 
 export async function fetchOrder(key: string): Promise<ApiOrder> {
   return apiFetch<ApiOrder>(`/orders/${encodeURIComponent(key)}`);
+}
+
+export async function fetchSalesOptions(): Promise<ApiSalesOption[]> {
+  return apiFetch<ApiSalesOption[]>("/orders/sales-options");
+}
+
+export async function updateSalesAllocation(
+  orderId: number,
+  payload: ApiOrderSalesAllocationUpdate,
+): Promise<ApiOrder> {
+  return apiFetch<ApiOrder>(`/orders/${orderId}/sales-allocation`, { method: "PUT", body: payload });
 }
 
 export function createOrder(payload: ApiOrderCreate): Promise<ApiOrder> {

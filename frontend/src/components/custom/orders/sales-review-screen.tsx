@@ -46,9 +46,11 @@ import type { BusinessConfirmStatus } from "@/lib/orders/types";
 export function SalesReviewScreen({
   orderKey,
   canConfirm: canConfirmPermission = true,
+  currentUserId,
 }: {
   orderKey: string;
   canConfirm?: boolean;
+  currentUserId?: number;
 }) {
   const { status: loadStatus, order, error, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
@@ -129,7 +131,11 @@ export function SalesReviewScreen({
   const status: BusinessConfirmStatus = order.businessConfirm ?? "pending";
   const rejected = order.approvalResult === "rejected";
   const orderId = order.id;
-  const canConfirm = canConfirmPermission && canPerform(order, "business_confirm");
+  const canConfirm =
+    canConfirmPermission &&
+    currentUserId !== undefined &&
+    order.salesId === currentUserId &&
+    canPerform(order, "business_confirm");
   // 未通过单按金额 0 口径展示：审批金额/条件一律 0 或 —，备注照常。
   const approved = rejected ? 0 : (order.approvedAmount ?? order.approval.amount);
   const approvalSplit = rejected

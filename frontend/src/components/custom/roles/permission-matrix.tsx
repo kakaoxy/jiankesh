@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const ACTION_ORDER = ["view", "create", "update", "delete", "export"] as const;
 const ACTION_HEADERS = ["查看", "新增", "编辑", "删除", "导出"] as const;
 
-/** 统计已授予且可授予的权限数（分母固定 50，不可授予键不计入，§3.6）。 */
+/** 统计已授予且可授予的权限数（分母取后端 applicable_total，不可授予键不计入，§3.6）。 */
 export function countGranted(groups: PermissionGroup[], grantedKeys: string[]): number {
   const granted = new Set(grantedKeys);
   let count = 0;

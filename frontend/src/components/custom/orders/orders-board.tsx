@@ -35,11 +35,13 @@ export function OrdersBoard({
   canUpdate = false,
   canDispatch = false,
   canConfirm = false,
+  currentUserId,
 }: {
   scope?: "sales";
   canUpdate?: boolean;
   canDispatch?: boolean;
   canConfirm?: boolean;
+  currentUserId?: number;
 }) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
@@ -338,6 +340,7 @@ export function OrdersBoard({
           canUpdate={canUpdate}
           canDispatch={canDispatch}
           canConfirm={canConfirm}
+          currentUserId={currentUserId}
         />
       </section>
 

@@ -58,6 +58,7 @@ function actionFor(
   canUpdate: boolean,
   canDispatch: boolean,
   canConfirm: boolean,
+  currentUserId: number | undefined,
 ): { href: string; label: string; strong: boolean } {
   if (order.stage === "dispatch") {
     return canDispatch
@@ -73,7 +74,13 @@ function actionFor(
     return { href: `/orders/${order.orderNo ?? order.key}/approval`, label: "登记审批", strong: true };
   }
   // 030：无 order.appointment.update 时不能给「去确认」入口（进入后无法操作）。
-  if (canConfirm && order.approvalResult === "approved" && canPerform(order, "business_confirm")) {
+  if (
+    canConfirm &&
+    currentUserId !== undefined &&
+    order.salesId === currentUserId &&
+    order.approvalResult === "approved" &&
+    canPerform(order, "business_confirm")
+  ) {
     return { href: detailHref(order), label: "去确认", strong: false };
   }
   return { href: detailHref(order), label: "详情", strong: false };
@@ -149,6 +156,7 @@ export function OrdersTable({
   canUpdate,
   canDispatch = false,
   canConfirm = false,
+  currentUserId,
 }: {
   orders: Order[];
   /** 是否具备 order.case.update：放款登记等写操作必须叠加权限门，避免按钮点了必 403。 */
@@ -157,6 +165,8 @@ export function OrdersTable({
   canDispatch?: boolean;
   /** 是否具备 order.appointment.update：业务确认入口按权限收敛。 */
   canConfirm?: boolean;
+  /** 046：业务确认只归当前报单人，第二销售人只读。 */
+  currentUserId?: number;
   total: number;
   page: number;
   status: LoadStatus;
@@ -226,7 +236,13 @@ export function OrdersTable({
             ) : null}
             {!loading && status === "ready"
               ? orders.map((order) => {
-                  const action = actionFor(order, canUpdate, canDispatch, canConfirm);
+                  const action = actionFor(
+                    order,
+                    canUpdate,
+                    canDispatch,
+                    canConfirm,
+                    currentUserId,
+                  );
                   const isAppointment = order.key.startsWith("A-");
                   return (
                     <tr

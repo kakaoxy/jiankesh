@@ -65,7 +65,13 @@ function tabOf(state: OrderListState): TabKey {
   return "all";
 }
 
-export function SalesOrdersList({ canConfirm = true }: { canConfirm?: boolean }) {
+export function SalesOrdersList({
+  canConfirm = true,
+  userId,
+}: {
+  canConfirm?: boolean;
+  userId: number;
+}) {
   const searchParams = useSearchParams();
   const paramsString = searchParams.toString();
   const state = useMemo(
@@ -203,10 +209,17 @@ export function SalesOrdersList({ canConfirm = true }: { canConfirm?: boolean })
                       </td>
                       <td className="px-2 font-medium text-foreground">{order.clientName}</td>
                       <td className="px-2">
-                        <span className={cn("inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[12px] font-medium", TONE_CLASS[phaseTone(order)])}>
-                          <span className="size-1 rounded-full bg-current" />
-                          {phaseLabel(order)}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-1">
+                          <span className={cn("inline-flex h-[19px] items-center gap-1 rounded-full px-1.5 text-[12px] font-medium", TONE_CLASS[phaseTone(order)])}>
+                            <span className="size-1 rounded-full bg-current" />
+                            {phaseLabel(order)}
+                          </span>
+                          {order.salesId !== userId ? (
+                            <span className="inline-flex h-[19px] items-center rounded-full bg-pill-blue px-1.5 text-[12px] font-semibold text-pill-blue-ink">
+                              协作销售
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-2 text-muted-foreground">
                         {order.bankShort ? `${order.bankShort}${order.branch ?? ""}` : "未分配"}
@@ -233,6 +246,7 @@ export function SalesOrdersList({ canConfirm = true }: { canConfirm?: boolean })
                       </td>
                       <td className="px-3">
                         {canConfirm &&
+                        order.salesId === userId &&
                         order.orderNo &&
                         order.approvalResult === "approved" &&
                         order.businessConfirm !== "confirmed" ? (

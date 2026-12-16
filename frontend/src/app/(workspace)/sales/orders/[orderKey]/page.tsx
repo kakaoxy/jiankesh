@@ -19,6 +19,7 @@ export default async function SalesReviewPage({ params }: { params: Promise<{ or
     <SalesReviewScreen
       orderKey={decodeURIComponent(orderKey)}
       canConfirm={session.user.permissions.includes("order.appointment.update")}
+      currentUserId={session.user.id}
     />
   );
 }

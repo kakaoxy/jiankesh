@@ -10,6 +10,7 @@ import { BranchCombobox, type BranchOption } from "@/components/custom/orders/br
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { SalesPolicySummary } from "@/components/custom/orders/sales-policy-summary";
 import { SalesPolicyTags } from "@/components/custom/orders/sales-policy-tags";
+import { SalesAllocationCard } from "@/components/custom/orders/sales-allocation-card";
 import { TransferMaintenanceEntry } from "@/components/custom/orders/transfer-maintenance-entry";
 import { useToast } from "@/components/custom/toast";
 import {
@@ -50,11 +51,15 @@ export function OrderDetailScreen({
   canUpdate = true,
   canDispatch = false,
   canSalesConfirm = false,
+  canEditSalesAllocation = false,
+  currentUserId,
 }: {
   orderKey: string;
   canUpdate?: boolean;
   canDispatch?: boolean;
   canSalesConfirm?: boolean;
+  canEditSalesAllocation?: boolean;
+  currentUserId?: number;
 }) {
   const { status, order, error, refreshing, refresh } = useOrderDetail(orderKey);
   const { toast } = useToast();
@@ -146,7 +151,11 @@ export function OrderDetailScreen({
   const canDisburse = canPerform(order, "disburse");
   const canRequestReassign = canUpdate && canPerform(order, "request_reassignment");
   const canReviewReassign = canDispatch && canPerform(order, "review_reassignment");
-  const canBusinessConfirm = canSalesConfirm && canPerform(order, "business_confirm");
+  const canBusinessConfirm =
+    canSalesConfirm &&
+    currentUserId !== undefined &&
+    order.salesId === currentUserId &&
+    canPerform(order, "business_confirm");
   const canCancel = canPerform(order, "cancel");
   const canComplete = canPerform(order, "complete");
   const approvalActionLabel = approvalRejected ? "重新登记审批" : "登记审批";
@@ -355,6 +364,15 @@ export function OrderDetailScreen({
         <div className="flex min-w-0 flex-col gap-4">
           {approvalPassed || approvalRejected ? (
             <BusinessConfirmCard order={order} approved={approved} canBusinessConfirm={canBusinessConfirm} />
+          ) : null}
+
+          {order.orderNo ? (
+            <SalesAllocationCard
+              order={order}
+              canManage={canEditSalesAllocation}
+              currentUserId={currentUserId}
+              onUpdated={refresh}
+            />
           ) : null}
 
           <OrderPanel>

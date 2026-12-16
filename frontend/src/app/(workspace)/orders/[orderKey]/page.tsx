@@ -25,6 +25,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
       canUpdate={permissions.includes("order.case.update")}
       canDispatch={permissions.includes("order.dispatch.update")}
       canSalesConfirm={permissions.includes("order.appointment.update")}
+      canEditSalesAllocation={permissions.includes("order.sales_allocation.update")}
+      currentUserId={session?.user.id}
     />
   );
 }

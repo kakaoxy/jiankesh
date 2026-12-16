@@ -24,7 +24,10 @@ export default async function SalesOrdersPage() {
         </div>
       }
     >
-      <SalesOrdersList canConfirm={session.user.permissions.includes("order.appointment.update")} />
+      <SalesOrdersList
+        canConfirm={session.user.permissions.includes("order.appointment.update")}
+        userId={session.user.id}
+      />
     </Suspense>
   );
 }

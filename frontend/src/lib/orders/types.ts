@@ -39,6 +39,14 @@ export type SalesPolicyDetail = SalesPolicyChoice & {
   legacyPubSubsidyRate: number | null;
 };
 
+/** 046：销售人分配读取项；比例由后端以两位小数字符串下发。 */
+export type SalesAllocation = {
+  salesId: number;
+  salesName: string;
+  role: "primary" | "secondary";
+  contributionPercent: string;
+};
+
 export type AttachmentStage =
   | "dispatch"
   | "sign"
@@ -127,6 +135,10 @@ export type Order = {
   agentId?: number;
   sales: string;
   salesId?: number;
+  /** 046：报单人与可选的第二销售人及贡献比例；后端统一派生，前端不自行重算。 */
+  salesAllocations?: SalesAllocation[];
+  /** 非空表示已随绩效月度锁定，只读。 */
+  salesContributionLockedAt?: string;
   agentName?: string;
   contactPhone?: string;
   owner: string;
