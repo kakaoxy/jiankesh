@@ -101,6 +101,8 @@ FOLLOW_UP_PERMISSION_KEYS: tuple[str, ...] = ("order.dispatch.view", "order.case
 
 
 # 内置角色默认权限（§4.2）。admin 为全部可授予项，不写入不可授予的 9 个键。
+# 049 §3/§9：财务订单仅 finance 与管理员可用；operations 不默认含 finance.order.view
+# （既有库的 built-in operations 授权由 20261216_0027 回收）。
 OPERATIONS_DEFAULTS: tuple[str, ...] = (
     "order.appointment.view",
     "order.appointment.create",
@@ -127,7 +129,6 @@ OPERATIONS_DEFAULTS: tuple[str, ...] = (
     "merchant.store.export",
     "merchant.agent.view",
     "merchant.agent.export",
-    "finance.order.view",
 )
 
 FINANCE_DEFAULTS: tuple[str, ...] = (

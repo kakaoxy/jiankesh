@@ -607,8 +607,11 @@ def test_role_endpoints_block_unfinished_password_change(client: TestClient, db:
 
 def test_business_defaults_match_spec() -> None:
     # 003 商户门店模块 additive 追加 merchant.* 默认键（docs/To-do/003 §7）。
+    # 049 §3/§9：财务订单仅 finance 与管理员可用，operations 默认不含 finance.order.view。
     assert len(APPLICABLE_KEYS) == 42
-    assert len(DEFAULT_ROLE_PERMISSIONS["operations"]) == 26
+    assert len(DEFAULT_ROLE_PERMISSIONS["operations"]) == 25
+    assert "finance.order.view" not in DEFAULT_ROLE_PERMISSIONS["operations"]
+    assert "finance.order.view" in DEFAULT_ROLE_PERMISSIONS["finance"]
     assert set(DEFAULT_ROLE_PERMISSIONS["finance"]) == {
         "finance.order.view",
         "order.sales_allocation.update",
