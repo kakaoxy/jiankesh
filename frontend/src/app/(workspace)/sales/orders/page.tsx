@@ -26,6 +26,7 @@ export default async function SalesOrdersPage() {
     >
       <SalesOrdersList
         canConfirm={session.user.permissions.includes("order.appointment.update")}
+        canUpdate={session.user.permissions.includes("order.case.update")}
         userId={session.user.id}
       />
     </Suspense>

@@ -246,12 +246,19 @@ export function SalesAllocationDialog({
       }
     >
       {confirmClear ? (
-        <div className="rounded-[8px] border border-border bg-surface-group px-3.5 py-3 text-[13px] leading-[1.7] text-foreground">
-          <p className="font-semibold">将清除 {secondary?.salesName ?? "第二销售人"} 的分配记录</p>
-          <p className="mt-1 text-muted-foreground">
-            报单人 {primaryName} 恢复为 100.00%。此操作会写入操作审计，且不可恢复原分配比例。
-          </p>
-        </div>
+        <>
+          <div className="rounded-[8px] border border-border bg-surface-group px-3.5 py-3 text-[13px] leading-[1.7] text-foreground">
+            <p className="font-semibold">将清除 {secondary?.salesName ?? "第二销售人"} 的分配记录</p>
+            <p className="mt-1 text-muted-foreground">
+              报单人 {primaryName} 恢复为 100.00%。此操作会写入操作审计，且不可恢复原分配比例。
+            </p>
+          </div>
+          {errors.general ? (
+            <p role="alert" className="mt-3 text-[13px] text-danger-deep">
+              {errors.general}
+            </p>
+          ) : null}
+        </>
       ) : (
         <div className="flex flex-col gap-4">
           <Field

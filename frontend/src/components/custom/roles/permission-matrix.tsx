@@ -37,7 +37,11 @@ export function PermissionMatrix({
 }) {
   const granted = React.useMemo(() => new Set(grantedKeys), [grantedKeys]);
 
-  function toggle(permission: PermissionDefinition, checked: boolean) {
+  function toggle(
+    permission: PermissionDefinition,
+    checked: boolean,
+    canAutoGrantView: boolean,
+  ) {
     if (readOnly || disabled) return;
     // 权限键形如 <模块>.<资源>.<动作>，资源前缀取去掉动作后的部分（order.dispatch.delete → order.dispatch）。
     const resourceKey = permission.key.split(".").slice(0, -1).join(".");
@@ -51,8 +55,8 @@ export function PermissionMatrix({
       }
     } else if (checked) {
       next.add(permission.key);
-      // 勾选任意操作时自动勾选查看。
-      next.add(`${resourceKey}.view`);
+      // 勾选任意操作时自动勾选查看；该资源未提供可授予的查看权限时不补（如销售人分配只开放编辑）。
+      if (canAutoGrantView) next.add(`${resourceKey}.view`);
     } else {
       next.delete(permission.key);
     }
@@ -131,8 +135,14 @@ function MatrixRow({
   granted: Set<string>;
   readOnly: boolean;
   disabled: boolean;
-  onToggle: (permission: PermissionDefinition, checked: boolean) => void;
+  onToggle: (
+    permission: PermissionDefinition,
+    checked: boolean,
+    canAutoGrantView: boolean,
+  ) => void;
 }) {
+  const viewPermission = resource.permissions.find((permission) => permission.action === "view");
+  const canAutoGrantView = Boolean(viewPermission?.applicable);
   const hasWritableAction = resource.permissions.some(
     (permission) => permission.action !== "view" && permission.applicable,
   );
@@ -163,7 +173,9 @@ function MatrixRow({
               checked={permission.applicable ? granted.has(permission.key) : false}
               disabled={readOnly || disabled || !permission.applicable}
               title={permission.applicable ? undefined : "该功能不支持此操作"}
-              onChange={(event) => onToggle(permission, event.target.checked)}
+              onChange={(event) =>
+                onToggle(permission, event.target.checked, canAutoGrantView)
+              }
               className={cn(
                 "size-4 rounded-[4px] border-input accent-primary",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus",

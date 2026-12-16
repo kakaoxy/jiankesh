@@ -19,6 +19,7 @@ import {
 } from "@/lib/orders/presentation";
 import { useOrderList, useOrderStats } from "@/lib/orders/use-order-list";
 import { useOrderListUrlState } from "@/lib/orders/use-order-list-url";
+import { canAccessBusinessConfirm } from "@/lib/orders/sales-allocation";
 import type { Order } from "@/lib/orders/types";
 
 const TONE_CLASS: Record<string, string> = {
@@ -67,9 +68,12 @@ function tabOf(state: OrderListState): TabKey {
 
 export function SalesOrdersList({
   canConfirm = true,
+  canUpdate = false,
   userId,
 }: {
   canConfirm?: boolean;
+  /** 具备 order.case.update 的运营/管理员可代报单人确认；第二销售人默认无此权限。 */
+  canUpdate?: boolean;
   userId: number;
 }) {
   const searchParams = useSearchParams();
@@ -245,8 +249,11 @@ export function SalesOrdersList({
                         )}
                       </td>
                       <td className="px-3">
-                        {canConfirm &&
-                        order.salesId === userId &&
+                        {canAccessBusinessConfirm(order, {
+                          canConfirm,
+                          canUpdate,
+                          currentUserId: userId,
+                        }) &&
                         order.orderNo &&
                         order.approvalResult === "approved" &&
                         order.businessConfirm !== "confirmed" ? (

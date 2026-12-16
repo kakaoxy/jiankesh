@@ -95,17 +95,32 @@ def _scope_conditions(current: CurrentUser, filters: OrderFilter, *, sales_view:
     conditions: list[Any] = []
     if filters.keyword:
         like = f"%{filters.keyword}%"
-        conditions.append(
-            or_(
-                MortgageOrder.order_no.ilike(like),
-                MortgageOrder.appointment_no.ilike(like),
-                MortgageOrder.customer_name.ilike(like),
-                MortgageOrder.contact_name.ilike(like),
-                MortgageOrder.agent_id.in_(
-                    select(MerchantAgent.id).where(MerchantAgent.name.ilike(like))
-                ),
-            )
+        non_pii_keyword = or_(
+            MortgageOrder.order_no.ilike(like),
+            MortgageOrder.appointment_no.ilike(like),
+            MortgageOrder.contact_name.ilike(like),
+            MortgageOrder.agent_id.in_(
+                select(MerchantAgent.id).where(MerchantAgent.name.ilike(like))
+            ),
         )
+        customer_name_keyword = MortgageOrder.customer_name.ilike(like)
+        if sales_view:
+            # 销售端客户姓名已脱敏：第二销售人只读协作单不得用关键词反查被脱敏的姓名；
+            # 报单人本人仍可按客户姓名搜索自己的订单。
+            conditions.append(
+                or_(
+                    and_(
+                        MortgageOrder.sales_id == current.id,
+                        or_(non_pii_keyword, customer_name_keyword),
+                    ),
+                    and_(
+                        MortgageOrder.secondary_sales_id == current.id,
+                        non_pii_keyword,
+                    ),
+                )
+            )
+        else:
+            conditions.append(or_(non_pii_keyword, customer_name_keyword))
     if filters.bank_branch_id:
         conditions.append(MortgageOrder.bank_branch_id == filters.bank_branch_id)
     if filters.follow_up_id:

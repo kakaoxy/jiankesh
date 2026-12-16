@@ -130,8 +130,11 @@ def _validate_granted_keys(raw_keys: list[str]) -> set[str]:
     for key in list(keys):
         resource, _, action = key.rpartition(".")
         if action != "view":
-            # 勾选任一操作权限必须同时具备查看（与前端联动规则一致）。
-            keys.add(f"{resource}.view")
+            # 勾选任一操作权限必须同时具备查看（与前端联动规则一致）；
+            # 但仅当该资源的查看权限可授予时才联动补齐（销售人分配只开放编辑）。
+            view_key = f"{resource}.view"
+            if view_key in APPLICABLE_KEYS:
+                keys.add(view_key)
     return keys
 
 

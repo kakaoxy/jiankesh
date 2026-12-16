@@ -65,3 +65,18 @@ export function salesAllocationEditBlock(
   if (order.stage === "cancelled") return "订单已取消，不能维护销售人分配";
   return null;
 }
+
+/**
+ * 业务确认入口：报单人本人或具备办理权限（order.case.update）的运营/管理员可确认；
+ * 第二销售人通常只有销售权限，不是报单人时不可见。与后端 business_confirm_order 的
+ * “报单人或 order.case.update 持有人”口径一致，且入口仍受 order.appointment.update 约束。
+ */
+export function canAccessBusinessConfirm(
+  order: Pick<Order, "salesId">,
+  access: { canConfirm: boolean; canUpdate?: boolean; currentUserId?: number },
+): boolean {
+  if (!access.canConfirm) return false;
+  const isPrimary =
+    access.currentUserId !== undefined && order.salesId === access.currentUserId;
+  return isPrimary || Boolean(access.canUpdate);
+}

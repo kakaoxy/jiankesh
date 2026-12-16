@@ -6,7 +6,7 @@ from datetime import date, time
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 from app.schemas.order.common import (
     DisbursementCondition,
@@ -231,11 +231,15 @@ class OrderSalesAllocationUpdate(OrderRequest):
         decimal_places=2,
     )
 
-    @model_validator(mode="after")
-    def _validate_pair(self) -> "OrderSalesAllocationUpdate":
-        if (self.secondary_sales_id is None) != (self.contribution_percent is None):
+    @field_validator("contribution_percent", mode="after")
+    @classmethod
+    def _validate_pair(cls, value: Decimal | None, info: ValidationInfo) -> Decimal | None:
+        """配对校验挂在比例字段上：422 的 fieldErrors 才能定位到 contribution_percent 控件。"""
+        if "secondary_sales_id" not in info.data:
+            return value
+        if (info.data["secondary_sales_id"] is None) != (value is None):
             raise ValueError("第二销售人和贡献比例必须同时填写或同时为空")
-        return self
+        return value
 
 
 class OrderCancelRequest(OrderRequest):

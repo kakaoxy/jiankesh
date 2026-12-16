@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { canPerform, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import { ORDER_PAGE_SIZE } from "@/lib/orders/list-query";
 import { formatWan, primaryLoanAmount, resolveSplitAmounts } from "@/lib/orders/presentation";
+import { canAccessBusinessConfirm } from "@/lib/orders/sales-allocation";
 import type { Order } from "@/lib/orders/types";
 import type { LoadStatus } from "@/lib/orders/use-order-list";
 
@@ -75,9 +76,7 @@ function actionFor(
   }
   // 030：无 order.appointment.update 时不能给「去确认」入口（进入后无法操作）。
   if (
-    canConfirm &&
-    currentUserId !== undefined &&
-    order.salesId === currentUserId &&
+    canAccessBusinessConfirm(order, { canConfirm, canUpdate, currentUserId }) &&
     order.approvalResult === "approved" &&
     canPerform(order, "business_confirm")
   ) {

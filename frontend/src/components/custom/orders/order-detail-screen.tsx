@@ -37,6 +37,7 @@ import {
   secondaryLoanHint,
 } from "@/lib/orders/presentation";
 import { hasPendingReassignment, canPerform, orderPhase, phaseHint, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { canAccessBusinessConfirm } from "@/lib/orders/sales-allocation";
 import { cancelOrder, completeOrder, requestReassignmentRequest, reviewReassignmentRequest } from "@/lib/orders/api";
 import { fetchRoster, type BankRosterItem } from "@/lib/api/banks";
 import { fetchLoanOfficers, type LoanOfficerResponse } from "@/lib/api/loan-officers";
@@ -152,9 +153,11 @@ export function OrderDetailScreen({
   const canRequestReassign = canUpdate && canPerform(order, "request_reassignment");
   const canReviewReassign = canDispatch && canPerform(order, "review_reassignment");
   const canBusinessConfirm =
-    canSalesConfirm &&
-    currentUserId !== undefined &&
-    order.salesId === currentUserId &&
+    canAccessBusinessConfirm(order, {
+      canConfirm: canSalesConfirm,
+      canUpdate,
+      currentUserId,
+    }) &&
     canPerform(order, "business_confirm");
   const canCancel = canPerform(order, "cancel");
   const canComplete = canPerform(order, "complete");

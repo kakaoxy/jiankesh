@@ -38,6 +38,7 @@ import { fetchAgents } from "@/lib/api/merchant";
 import { businessConfirmRequest } from "@/lib/orders/api";
 import { toAgentOption, type AgentOption } from "@/lib/orders/store-options";
 import { canPerform, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { canAccessBusinessConfirm } from "@/lib/orders/sales-allocation";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
 import type { BusinessConfirmStatus } from "@/lib/orders/types";
@@ -46,10 +47,13 @@ import type { BusinessConfirmStatus } from "@/lib/orders/types";
 export function SalesReviewScreen({
   orderKey,
   canConfirm: canConfirmPermission = true,
+  canUpdate = false,
   currentUserId,
 }: {
   orderKey: string;
   canConfirm?: boolean;
+  /** 具备 order.case.update 的运营/管理员可代报单人确认；第二销售人默认无此权限。 */
+  canUpdate?: boolean;
   currentUserId?: number;
 }) {
   const { status: loadStatus, order, error, refresh } = useOrderDetail(orderKey);
@@ -132,9 +136,11 @@ export function SalesReviewScreen({
   const rejected = order.approvalResult === "rejected";
   const orderId = order.id;
   const canConfirm =
-    canConfirmPermission &&
-    currentUserId !== undefined &&
-    order.salesId === currentUserId &&
+    canAccessBusinessConfirm(order, {
+      canConfirm: canConfirmPermission,
+      canUpdate,
+      currentUserId,
+    }) &&
     canPerform(order, "business_confirm");
   // 未通过单按金额 0 口径展示：审批金额/条件一律 0 或 —，备注照常。
   const approved = rejected ? 0 : (order.approvedAmount ?? order.approval.amount);
@@ -325,7 +331,11 @@ export function SalesReviewScreen({
                 )}
               >
                 <span className="size-1 rounded-full bg-current" />
-                {status === "pending" ? "待您复核" : CONFIRM_LABELS[status]}
+                {status === "pending"
+                  ? canConfirm
+                    ? "待您复核"
+                    : "待报单人复核"
+                  : CONFIRM_LABELS[status]}
               </span>
             </div>
             <p className="mt-2 text-[13px] leading-[1.55] text-muted-foreground">
@@ -740,8 +750,12 @@ export function SalesReviewScreen({
               <Clock3 aria-hidden="true" className="size-3 shrink-0" />
               {status === "pending"
                 ? rejected
-                  ? "待您复核审批未通过信息、成本与对接经纪人。"
-                  : "待您复核实际审批金额、放款条件、成本与对接经纪人。"
+                  ? canConfirm
+                    ? "待您复核审批未通过信息、成本与对接经纪人。"
+                    : "待报单人复核审批未通过信息、成本与对接经纪人。"
+                  : canConfirm
+                    ? "待您复核实际审批金额、放款条件、成本与对接经纪人。"
+                    : "待报单人复核实际审批金额、放款条件、成本与对接经纪人。"
                 : "确认结果已同步跟单人与财务。"}
             </div>
             <p className="mt-2 text-[12px] leading-[1.5] text-muted-foreground">
