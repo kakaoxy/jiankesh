@@ -499,6 +499,7 @@ class FinanceOrder(Base):
     __table_args__ = (
         CheckConstraint("status IN ('pending', 'disbursed')", name="status"),
         Index("ix_finance_orders_status", "status"),
+        Index("ix_finance_orders_advance_subsidy", "advance_subsidy"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -517,6 +518,15 @@ class FinanceOrder(Base):
         Boolean, nullable=False, default=True, server_default="true"
     )
     disbursed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # 049：财务垫付补贴标记（仅新增列，不回写既有 status/other_cost 语义）。
+    advance_subsidy: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    advance_subsidy_updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    advance_subsidy_updated_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    advance_subsidy_updated_by_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

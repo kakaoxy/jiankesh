@@ -58,6 +58,8 @@ class Settings(BaseSettings):
     order_attachment_dir: str = "var/order-attachments"
     # 038：单文件上限放宽到 50MB（三端与 docs/Base/字段清单-资料归档.md 同口径）。
     order_attachment_max_bytes: int = 50 * 1024 * 1024
+    # 049：财务收付款凭证/附件上限 10MB（独立于订单附件 50MB 口径）。
+    finance_voucher_max_bytes: int = 10 * 1024 * 1024
     # 阿里云 OSS：生产使用同地域内网 endpoint；AccessKey 只从环境变量读取。
     oss_endpoint: str = ""
     oss_bucket: str = ""

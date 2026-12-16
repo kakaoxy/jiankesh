@@ -5,6 +5,13 @@ from app.models.audit_log import AuditLog
 from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.base import Base
 from app.models.department import Department
+from app.models.finance import (
+    FinanceBranchReminderSetting,
+    FinancePayment,
+    FinanceReceipt,
+    FinanceReceivableSettlement,
+    FinanceSetting,
+)
 from app.models.idempotency import IdempotencyRecord
 from app.models.loan_officer import LoanOfficer
 from app.models.login_attempt import AuthLoginAttempt
@@ -40,7 +47,12 @@ __all__ = [
     "BankPolicyVersion",
     "Base",
     "Department",
+    "FinanceBranchReminderSetting",
     "FinanceOrder",
+    "FinancePayment",
+    "FinanceReceipt",
+    "FinanceReceivableSettlement",
+    "FinanceSetting",
     "IdempotencyRecord",
     "LoanOfficer",
     "MerchantAgent",
