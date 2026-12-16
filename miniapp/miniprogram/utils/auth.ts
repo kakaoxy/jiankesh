@@ -11,7 +11,6 @@ export type ProfileLedgerTab = "mine" | "merchant";
 
 const PROFILE_LEDGER_TAB_KEY = "profile_ledger_tab";
 
-/** 工作台入口权限判定（032 §4.6）：报单=order.appointment.view；跟单=dispatch/case view 且非纯财务。 */
 export function hasPermission(user: LoginUser | null, key: string): boolean {
   return Boolean(user && user.permissions.indexOf(key) >= 0);
 }
@@ -33,11 +32,28 @@ export function canAccessSalesWorkbench(user: LoginUser | null): boolean {
   return !isFinanceOnly(user) && hasPermission(user, "order.appointment.view");
 }
 
-export function canAccessOpsWorkbench(user: LoginUser | null): boolean {
-  if (!user || isFinanceOnly(user)) {
+/** 纯销售身份（roles 全为 sales）：即使被直接授予跟单权限也仍按 sales-only 口径。 */
+export function isSalesOnly(user: LoginUser | null): boolean {
+  if (!user || user.roles.length === 0) {
     return false;
   }
-  return hasPermission(user, "order.dispatch.view") || hasPermission(user, "order.case.view");
+  return user.roles.every((role) => role.code === "sales");
+}
+
+/**
+ * 跟单工作台入口（032 §4.6 / D5 / AC-18）：排除纯财务与 sales-only 后，须具备
+ * 跟单身份=order.dispatch.view，或同时具备 order.case.view + order.case.update。
+ * 销售默认自带 order.case.view，仅凭它（或被直接授予跟单权限的纯销售）不得进入
+ * 跟单工作台；跟单数据范围由后端 scope=ops 收敛为「未分配 + 本人跟单」。
+ */
+export function canAccessOpsWorkbench(user: LoginUser | null): boolean {
+  if (!user || isFinanceOnly(user) || isSalesOnly(user)) {
+    return false;
+  }
+  return (
+    hasPermission(user, "order.dispatch.view") ||
+    (hasPermission(user, "order.case.view") && hasPermission(user, "order.case.update"))
+  );
 }
 
 export function resolveDefaultWorkbench(user: LoginUser | null): HomeTarget {

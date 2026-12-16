@@ -140,7 +140,7 @@ def list_orders(
     only_assigned: bool = False,
     business_confirm: Literal["pending", "confirmed", "rejected"] | None = None,
     needs_confirm: bool = False,
-    scope: Literal["all", "sales"] | None = None,
+    scope: Literal["all", "sales", "ops"] | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 8,
 ) -> OrderListResponse:
@@ -186,7 +186,7 @@ def order_stats(
     only_assigned: bool = False,
     business_confirm: Literal["pending", "confirmed", "rejected"] | None = None,
     needs_confirm: bool = False,
-    scope: Literal["all", "sales"] | None = None,
+    scope: Literal["all", "sales", "ops"] | None = None,
 ) -> OrderStatsResponse:
     """看板统计；必须注册在 `/{key}` 之前，否则会被详情路由吞掉。"""
     filters = OrderFilter(
@@ -229,8 +229,14 @@ def list_merchant_ledgers(
 
 
 @router.get("/{key}", response_model=OrderResponse)
-def get_order(db: DbDep, current: CurrentUserDep, key: str) -> OrderResponse:
-    return order_service.get_order_detail(db, current, key)
+def get_order(
+    db: DbDep,
+    current: CurrentUserDep,
+    key: str,
+    scope: Literal["sales", "ops"] | None = None,
+) -> OrderResponse:
+    """订单详情；`scope` 显式按报单/跟单工作台校验数据范围，缺省沿用既有口径。"""
+    return order_service.get_order_detail(db, current, key, scope=scope)
 
 
 @router.post(

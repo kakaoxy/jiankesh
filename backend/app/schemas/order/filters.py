@@ -8,7 +8,7 @@ from app.schemas.order.common import BusinessConfirm, Phase, Stage
 
 
 class OrderFilter(BaseModel):
-    """列表筛选条件；`scope=sales` 时服务端强制仅本人并裁剪敏感字段。"""
+    """列表筛选条件；`scope=sales` 仅本人脱敏，`scope=ops` 按跟单数据范围校验。"""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -21,7 +21,7 @@ class OrderFilter(BaseModel):
     only_assigned: bool = False
     business_confirm: BusinessConfirm | None = None
     needs_confirm: bool = False
-    scope: Literal["all", "sales"] | None = None
+    scope: Literal["all", "sales", "ops"] | None = None
     page: int = Field(1, ge=1)
     page_size: int = Field(8, ge=1, le=100)
 

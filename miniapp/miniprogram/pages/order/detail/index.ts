@@ -89,8 +89,9 @@ Page({
       if (!silent) {
         await ensureSession();
       }
+      // mode 即当前工作台：ops 走后端跟单数据范围（未分配 + 本人）；sales 走销售脱敏视图。
       const order = await request<OrderDetail>(
-        `/orders/${encodeURIComponent(this.data.orderId)}`,
+        `/orders/${encodeURIComponent(this.data.orderId)}?scope=${this.data.mode}`,
       );
       const readOnly = isSalesReadOnly(order, this.data.mode);
       this.applyOrder(order, { preserveForms: silent });

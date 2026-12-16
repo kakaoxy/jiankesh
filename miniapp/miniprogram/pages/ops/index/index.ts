@@ -202,13 +202,16 @@ Page({
         });
         return;
       }
+      // 跟单工作台固定带 scope=ops：后端按「未分配 + 本人跟单」收敛（032 D5/AC-18）。
       const listRequests = this.data.activeStat
         ? [request<OrderListResponse>(this.buildListPath())]
         : STAT_DEFINITIONS.map((definition) =>
-            request<OrderListResponse>(`/orders?page=1&page_size=2&phase=${definition.phase}`),
+            request<OrderListResponse>(
+              `/orders?scope=ops&page=1&page_size=2&phase=${definition.phase}`,
+            ),
           );
       const responses = await Promise.all([
-        request<OrderStatsResponse>("/orders/stats"),
+        request<OrderStatsResponse>("/orders/stats?scope=ops"),
         ...listRequests,
       ]);
       const stats = responses[0] as OrderStatsResponse;
@@ -237,7 +240,7 @@ Page({
   },
 
   buildListPath(): string {
-    const params = ["page=1", "page_size=10"];
+    const params = ["scope=ops", "page=1", "page_size=10"];
     if (this.data.activeStat) {
       const definition = STAT_DEFINITIONS.find((item) => item.key === this.data.activeStat);
       if (definition) {

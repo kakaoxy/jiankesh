@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Request
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import ensure_permission
+from app.core.business_permissions import FOLLOW_UP_PERMISSION_KEYS
 from app.core.errors import AppError
 from app.core.security import mask_id_card, mask_name, mask_phone
 from app.models import (
@@ -579,6 +580,22 @@ def can_view_all_orders(current: CurrentUser) -> bool:
     return "finance" in {role.code for role in current.roles}
 
 
+def can_access_ops_scope(current: CurrentUser) -> bool:
+    """跟单工作台（scope=ops）准入（032 D5 / AC-18）。
+
+    先排除 sales-only：角色恰为 sales 时即使被直接授予 dispatch.view/case.update，
+    仍只走报单台；admin/finance 全量；其余须同时具备跟单身份（dispatch.view 或
+    case.update）与查看权限（case.view 或 dispatch.view）。仅持 case.view 不满足跟单身份。
+    """
+    if is_sales_only(current):
+        return False
+    if can_view_all_orders(current):
+        return True
+    has_follow_up_identity = bool(current.permissions.intersection(FOLLOW_UP_PERMISSION_KEYS))
+    has_view_permission = bool({"order.case.view", "order.dispatch.view"} & current.permissions)
+    return has_follow_up_identity and has_view_permission
+
+
 def can_view_full(current: CurrentUser) -> bool:
     """全量查看必须同时具备订单查看权限且不是纯销售身份。"""
     return "order.case.view" in current.permissions and not is_sales_only(current)
@@ -606,11 +623,30 @@ def ensure_transfer_write_permission(order: MortgageOrder, current: CurrentUser)
     raise AppError("无访问权限", code=40301, status_code=403)
 
 
-def ensure_order_visible(order: MortgageOrder, current: CurrentUser) -> bool:
-    """返回是否按销售视图裁剪；非管理员跟单人只能看未分配 + 本人跟单（D5）。"""
-    if is_sales_only(current):
+def ensure_order_visible(
+    order: MortgageOrder,
+    current: CurrentUser,
+    *,
+    scope: Literal["sales", "ops"] | None = None,
+) -> bool:
+    """返回是否按销售视图裁剪；`scope` 显式指定工作台数据范围（D5 / AC-18）。
+
+    - scope="sales"：须有报单查看权限且为销售参与人，仅本人报单并脱敏；
+    - scope="ops"：须通过跟单准入；admin/finance 全量，其余仅未分配 + 本人跟单，
+      范围外一律 403，不得回落销售视图；
+    - scope=None：沿用既有口径（PC 与既有调用方兼容）。
+    """
+    if scope == "sales" or (scope is None and is_sales_only(current)):
         if "order.appointment.view" in current.permissions and is_sales_participant(order, current):
             return True
+        raise AppError("无访问权限", code=40301, status_code=403)
+    if scope == "ops":
+        if not can_access_ops_scope(current):
+            raise AppError("无访问权限", code=40301, status_code=403)
+        if can_view_all_orders(current):
+            return False
+        if order.follow_up_id is None or order.follow_up_id == current.id:
+            return False
         raise AppError("无访问权限", code=40301, status_code=403)
     if can_view_all_orders(current):
         return False

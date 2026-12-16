@@ -1,5 +1,11 @@
 import type { components } from "../../../types/api";
-import { ensureSession, getWorkbench, type Workbench } from "../../utils/auth";
+import {
+  canAccessOpsWorkbench,
+  canAccessSalesWorkbench,
+  ensureSession,
+  getWorkbench,
+  type Workbench,
+} from "../../utils/auth";
 import { opsPhaseFilters, salesPhaseFilters, type Order, type PhaseFilter } from "../../utils/order";
 import { errorMessage, request } from "../../utils/request";
 
@@ -84,7 +90,15 @@ Page({
   async loadPage(page: number, replace = false) {
     this.setData({ loadingMore: !replace });
     try {
-      await ensureSession();
+      const user = await ensureSession();
+      if (this.data.mode === "ops" && !canAccessOpsWorkbench(user)) {
+        // 无跟单身份（如仅持 case.view 的纯销售）不请求 scope=ops，直接退回可用的工作台。
+        this.setData({ loadingMore: false, loading: false });
+        wx.reLaunch({
+          url: canAccessSalesWorkbench(user) ? "/pages/index/index" : "/pages/policy/index",
+        });
+        return;
+      }
       const query = this.buildQuery(page);
       const response = await request<OrderListResponse>(`/orders?${query}`);
       let items = response.items;
@@ -111,6 +125,8 @@ Page({
     const parts = [`page=${page}`, `page_size=${this.data.pageSize}`];
     if (this.data.mode === "sales") {
       parts.push("scope=sales");
+    } else {
+      parts.push("scope=ops");
     }
     const filter = this.data.filters.find((item) => item.key === this.data.activeFilter);
     if (filter && filter.phase) {
@@ -119,7 +135,8 @@ Page({
     if (this.data.needsConfirm) {
       parts.push("needs_confirm=1");
     }
-    if (this.data.materialsOnly) {
+    // 观察项 2：过户材料快捷入口同时带 phase=disbursed 与 materials=1，只保留一个 phase 参数。
+    if (this.data.materialsOnly && !parts.includes("phase=disbursed")) {
       parts.push("phase=disbursed");
     }
     if (this.data.keyword) {

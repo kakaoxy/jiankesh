@@ -1003,7 +1003,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Order */
+        /**
+         * Get Order
+         * @description 订单详情；`scope` 显式按报单/跟单工作台校验数据范围，缺省沿用既有口径。
+         */
         get: operations["get_order_api_v1_orders__key__get"];
         put?: never;
         post?: never;
@@ -7441,7 +7444,7 @@ export interface operations {
                 only_assigned?: boolean;
                 business_confirm?: ("pending" | "confirmed" | "rejected") | null;
                 needs_confirm?: boolean;
-                scope?: ("all" | "sales") | null;
+                scope?: ("all" | "sales" | "ops") | null;
                 page?: number;
                 page_size?: number;
             };
@@ -7556,7 +7559,7 @@ export interface operations {
                 only_assigned?: boolean;
                 business_confirm?: ("pending" | "confirmed" | "rejected") | null;
                 needs_confirm?: boolean;
-                scope?: ("all" | "sales") | null;
+                scope?: ("all" | "sales" | "ops") | null;
             };
             header?: never;
             path?: never;
@@ -7649,7 +7652,9 @@ export interface operations {
     };
     get_order_api_v1_orders__key__get: {
         parameters: {
-            query?: never;
+            query?: {
+                scope?: ("sales" | "ops") | null;
+            };
             header?: never;
             path: {
                 key: string;

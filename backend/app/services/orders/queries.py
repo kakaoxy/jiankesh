@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import and_, case, false, func, or_, select
 from sqlalchemy.orm import Session
@@ -33,6 +33,7 @@ from app.services.banks.common import SHANGHAI, today_shanghai
 from app.services.orders.common import (
     MAX_DB_BIGINT,
     MSG_ATTACHMENT_NOT_FOUND,
+    can_access_ops_scope,
     can_view_all_orders,
     can_view_follow_up_phone,
     ensure_order_visible,
@@ -220,10 +221,13 @@ def list_follow_up_options(db: Session) -> list[OrderOption]:
 
 
 def list_orders(db: Session, current: CurrentUser, filters: OrderFilter) -> OrderListResponse:
-    """分页列表；`scope=sales` 强制仅本人并裁剪机构全称/信贷员电话。"""
+    """分页列表；`scope=sales` 仅本人脱敏，`scope=ops` 按跟单数据范围校验。"""
     if filters.scope == "all" and not can_view_all_orders(current):
         raise AppError("无权限查看全部订单", code=40301, status_code=403)
-    sales_view = filters.scope == "sales" or is_sales_only(current)
+    if filters.scope == "ops" and not can_access_ops_scope(current):
+        raise AppError("无访问权限", code=40301, status_code=403)
+    # 显式 ops 必须走跟单视图；只有 scope=sales 或未指定 scope 的纯销售才脱敏收窄。
+    sales_view = filters.scope == "sales" or (filters.scope is None and is_sales_only(current))
     ensure_view_permission(current, sales_view=sales_view)
     conditions = _conditions(current, filters, sales_view=sales_view)
 
@@ -389,7 +393,9 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
     """看板统计：与列表共用同一权限、scope 与筛选条件。"""
     if filters.scope == "all" and not can_view_all_orders(current):
         raise AppError("无权限查看全部订单", code=40301, status_code=403)
-    sales_view = filters.scope == "sales" or is_sales_only(current)
+    if filters.scope == "ops" and not can_access_ops_scope(current):
+        raise AppError("无访问权限", code=40301, status_code=403)
+    sales_view = filters.scope == "sales" or (filters.scope is None and is_sales_only(current))
     ensure_view_permission(current, sales_view=sales_view)
     conditions = _conditions(current, filters, sales_view=sales_view)
     scope_conditions = _scope_conditions(current, filters, sales_view=sales_view)
@@ -490,10 +496,15 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
     )
 
 
-def get_order_detail(db: Session, current: CurrentUser, key: str) -> OrderResponse:
-    """详情：有订单查看权限看全量；销售仅有报单查看权限时只能看本人并裁剪。"""
+def get_order_detail(
+    db: Session,
+    current: CurrentUser,
+    key: str,
+    scope: Literal["sales", "ops"] | None = None,
+) -> OrderResponse:
+    """详情：按显式 `scope` 校验报单/跟单数据范围；缺省沿用既有可见性口径。"""
     order = order_by_key(db, key)
-    sales_view = ensure_order_visible(order, current)
+    sales_view = ensure_order_visible(order, current, scope=scope)
     return serialize_order(db, order, with_relations=True, sales_view=sales_view, current=current)
 
 
