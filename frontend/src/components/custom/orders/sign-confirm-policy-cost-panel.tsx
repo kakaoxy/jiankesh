@@ -103,7 +103,7 @@ export function SignConfirmPolicyCostPanel({
   const stageAvailable = stageEnabled && !baseIsZero;
   const specialAvailable = specialEnabled && !baseIsZero;
 
-  // 换机构后旧机构的选择可能失效：自动落到可用的一侧并清掉不可用的补贴/阶段/特别选项。
+  // 换机构后旧机构的选择可能失效：自动落到可用的一侧并清掉不可用的阶段/特别选项。
   useEffect(() => {
     if (!matched) return;
     const next: Partial<SignPolicyForm> = {};
@@ -135,7 +135,7 @@ export function SignConfirmPolicyCostPanel({
             ? "该机构政策未配置对公/对私返点，暂不能签单。"
             : `V${matched.version_no} · 商贷基数 ${formatWan(baseAmountWan)} 万${baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""}${previewing ? " · 未选签单日期，按今天预览" : ""}`;
   const costValue = form.costIncurred ? Number(form.costAmount) || 0 : 0;
-  // 031：本次提交将锁定的政策选择（不可用的补贴/阶段/特别在这里收敛掉）。
+  // 031：本次提交将锁定的政策选择（不可用的阶段/特别在这里收敛掉）。
   const policyChoice = useMemo<SalesPolicyChoice | null>(() => {
     if (!matched || rate === null) return null;
     const stageApplied = stageAvailable && policyForm.stageApplied;
