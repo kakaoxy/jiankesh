@@ -467,3 +467,17 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 - [x] 到期提醒 items/stats/排序；设置保存重算/默认/非法/重复机构/悬空机构/审计；已结清不受影响
 - [x] 导出 filtered/selected/detail 21 列与文件名/空结果/非法 ids/权限/审计
 - [x] 既有测试回归；生成类型无漂移；迁移幂等
+
+### 10.4 迭代后审查修复与补充（2026-12-16）
+
+> 完整问题清单、证据与提交见 [REPORT-20261216-post-iteration-review](../evidence/REPORT-20261216-post-iteration-review.md)。本节仅记录对契约/实现的补充，不改变 §4–§5 主口径。
+
+1. **签单预估同口径**：`calc_items._sign_estimate` 改为 base/legacy/stage/special 原始分项求和后一次 `q2`，与签单落库 `sales_policy._compute_policy_total` 同口径；比例型阶段/特别 + 非整万分位基数不再在详情出现 0.01 元重算伪差。
+2. **取消垫付补贴超付保护**：`unmark` 时若取消后应付合计低于已付（`payable_paid > payable_total − advance_subsidy_amount`）则跳过不变更，`skipped.reason="取消后员工应付将低于已付积分，不可取消垫付补贴"`，不写字段/审计；已付恰等于取消后应付时允许取消；已结清/已付清（`payable_out <= 0`）仍按 §5.4 原规则跳过。
+3. **悬空机构与历史缺 side**：订单 `branch_id` 不在 `bank_branches` 时回款提醒天数无视孤立设置行、按默认 90 天；`sales_policy_side` 缺失的历史单统一按「对公」口径（`policy_text` 与基础项名称一致）。
+4. **输入边界**：路径 `{finance_order_id}`（详情/详情导出/收付款登记）与 `POST /orders/advance-subsidy` 的 `ids` 为非正整数或超过 PostgreSQL int4 上限（`1..2147483647`）时按不存在 → 404 `40401`，不产生 500、不写库；`PUT /reminders/settings` 的 `branches[].branch_id` 越界 → 422 `fieldErrors.branches="机构不存在"`；导出 `ids` 单 token 超过 10 位数字 → 422 `42254`「导出订单参数不正确」。回款/付款 `remark` 不再由路由按原始长度限制，统一由 Service trim 后判 200（超长 422 `42253 fieldErrors.remark`；原始超长但 trim 后合法可提交）。
+5. **导出安全**：所有文本单元格强制文本类型（`data_type="s"`），`=` 开头客户姓名/销售人/成本备注不再写成公式（防公式注入）；写入前清除 XML 1.0 非法控制字符；表头/数值列/审计与文件名口径不变。
+6. **凭证存储**：取号先于落盘且整体置于事务 try 内；任一失败回滚并清理已落盘凭证（含写审计失败）；本地写入改临时文件 + `replace` 原子落位；超长文件名保留扩展名截断至 ≤120。
+7. **提醒设置并发与类型**：保存前取事务级 `pg_advisory_xact_lock` 串行化首次保存（`finance_settings` 无行时 `FOR UPDATE` 无法互斥两个 INSERT）；`_settings_response` 补 `FinanceData` 参数注解。
+8. **历史对公补贴兼容**：既有算法/归档列不改；新签单清空 `sales_pub_subsidy*`，旧单放款沿用历史费率（`compute_legacy_sales_policy_amount`），PC/小程序只读标注「历史对公补贴」；改派后回到 sign 重签的旧单在重签提交时按新单清空历史补贴并重算。
+9. **回归覆盖**：新增 `backend/tests/test_finance_review_calc.py`（7 例）、`test_finance_review_writes.py`（11 例）；全量 461 passed / 1 skipped；OpenAPI 重新生成后 `frontend/src/types/api.ts`、`miniapp/types/api.d.ts` 无漂移（remark 的 OpenAPI `maxLength` 移除不影响 TS 类型）。

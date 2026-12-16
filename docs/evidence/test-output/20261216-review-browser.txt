@@ -1,0 +1,33 @@
+# 2026-12-16 迭代后审查 · 真实运行态与浏览器复验（只读 + route mock）
+
+环境：Next dev http://127.0.0.1:3000、FastAPI http://127.0.0.1:8000、PostgreSQL 5433 开发库（演示假数据）。
+约束：全程只读 + Playwright route mock；未写开发库（复核 finance 写表仍 0 行、advance_subsidy=0）；登录为唯一真实 POST。
+截图/脚本日志仅存 tmp/（不入库）：`tmp/review-g/`（修复前走查）、`tmp/review-g/post-fix/`（修复后复验）。
+
+## 一、修复前基线走查（HEAD dded8fd，18:14 前）
+
+- 9 个路由冒烟（/finance/orders、/finance/orders/41、bank-settlements、employee-settlements、reminders、imports、/orders、/sales/orders、/banks）：全部 200、无 pageerror/console error/失败请求/hydration、无白屏；页面数值 vs API 54/54 一致；37 张详情算术勾稽 392/392；37 页 KPI 求和 16/16。
+- 交互/响应式：筛选、搜索、分页、跨页全选、弹窗、Esc、折叠，1100/960/640/390 × 9 页无横向溢出（73/73）；mock 错误态（500+重试、慢加载、404、422 fieldErrors、409 toast+refresh）15/15；权限边界 24/24（未登录 401+returnTo、无 finance 权限账号无导航/铃铛/6 API 403、管理员铃铛可见）；站内链接 59 条 0 死链。
+- 发现并记录 R1（历史补贴订单改派重签中间态，见报告 §5 观察项）：`/orders/JK2026121022/sign-confirm` 按改派后新机构政策预览 17,000.00；订单/财务仍保留改派前锁定值 20,600.00（含历史对公补贴 1‰），复核结论为既有改派重签中间态，重签提交后按新单清空历史补贴并重算（已由 `test_resign_after_reassign_clears_legacy_subsidy_and_recomputes` 覆盖），不作为缺陷修改。
+
+## 二、修复后复验（工作区修复 + 构建后，18:14–18:25）
+
+1. **9 页面回归烟测**：89/89 PASS。9 路由 200、H1 正确，无 pageerror / console error / 失败请求 / hydration / 白屏；KPI、tab 计数、银行/员工汇总、详情 41 数值与真实 API 一致；9 页在 1100 与 390 宽度均无横向溢出。
+   证据：post-fix/logs/smoke-run.log、smoke-checks.json、screens/finance-orders-1440.png、finance-orders-390.png。
+2. **非法财务订单 ID**：`/finance/orders/2147483648`、`/finance/orders/99999999999`、`/finance/orders/999999` 页面均显示「财务订单不存在」+ 返回链接，无「重试/加载失败」错误态；后端 `GET /api/v1/finance/orders/2147483648`、`/99999999999` 及其 `/export` 均 404 `code=40401`。
+   证据：post-fix/logs/invalid-ids.json、screens/not-found-int4-overflow.png。
+3. **详情写后外壳同步（route mock）**：`/finance/orders/48` 拦截 `POST /payments` 返回成功（基于真实 detail 改字段），页面应用新值（已付 1,000.00 / 未付 11,000.00）后发出 `GET /finance/orders/48?_rsc=...`（header rsc:1，200 text/x-component），实现顶栏铃铛/侧栏角标重新取数；无运行时错误；真实 API 仍为 0/12,000，未写库。
+   证据：post-fix/logs/shell-payment-sync.json、screens/detail-48-after-payment-mock.png。
+4. **提醒保存后外壳同步（route mock）**：`/finance/reminders` 拦截 `PUT /finance/reminders/settings` 返回 `stats.total_count=7`（真实 0），页面显示「待处理提醒 7笔」并随后发出 `GET /finance/reminders?_rsc=...`（200 text/x-component）；真实 API 仍为 0 / 默认 60/90/90，未写库。
+   证据：post-fix/logs/shell-reminders-sync.json、screens/reminders-after-save-mock.png。
+5. **管理员业务确认入口 + 银行政策抽屉**：管理员（具备 order.case.update + order.appointment.update）在真实 `approval/approved/pending` 单 `JK2026121019`（id 130）详情看到「去业务确认」→ `/sales/orders/JK2026121019` 显示「待您复核」及「确认无误」「驳回」（可点，未提交）。`/banks` 更新政策抽屉：平铺与档位模式下员工端均为 2 列（2 子项，无空列）、无员工补贴输入，公司端 3 列含补贴；`#special-note` placeholder/描述为新文案「如：元旦后放款，按万 7 加计」（开发库旧行仍保留旧备注文案，属数据存量，非代码缺陷）；无运行时错误。
+   证据：post-fix/logs/business-policy-run.log、business-policy.json、screens/bank-policy-flat-1440.png、bank-policy-tier-1440.png。
+6. **R1 复测**：仍为改派待重签中间态（页面 17,000.00 / V4，API 20,600.00 / V5 / 历史对公补贴 1‰），记录不变。
+
+## 三、未覆盖 / 不确定（浏览器层）
+
+- 未做真实写操作成功路径（真实回款/付款/提醒保存/批量垫付/导出写审计）与真实并发 409；这些由后端隔离库自动化测试（461 passed）+ route mock 覆盖。
+- 协作第二销售人只读视图：开发库无第二销售人分配数据，修复前/后均以纯销售角色（`shenjh`）route mock 验证（写按钮 0、详情/复核页只读文案）；真实数据下的协作单未在浏览器覆盖（后端有 9 条 sales-allocation 回归 + 小程序 typecheck）。
+- 员工结算「已全部付清」文案：开发库无「无待放款且未付=0」员工组，未在真实数据浏览器命中（前端逻辑 + typecheck/lint 校验）。
+- 小程序未在微信开发者工具/真机运行（仅 `pnpm typecheck` + 静态走查）。
+- 真实阿里云 OSS 凭证存储、真实微信订阅消息等外部条件未连接（按 049/048 未覆盖项延续）。

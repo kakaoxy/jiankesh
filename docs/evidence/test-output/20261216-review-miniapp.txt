@@ -1,0 +1,8 @@
+# 2026-12-16 post-iteration review miniapp checks
+
+$ pnpm typecheck
+
+> jiankesh-miniapp@0.1.0 typecheck /Users/bugco/Desktop/jiankesh/miniapp
+> tsc --noEmit
+
+exit=0
