@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>销售人分配 · 财务维护与只读状态</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{
+  --background:#fcfaf7;--foreground:#423d38;--card:#ffffff;--muted-foreground:#797067;
+  --surface:#f3f4f6;--surface-hover:#f3f1ee;--surface-group:#fbfaf8;--border:#e3e0dd;
+  --border-hover:#b8b2aa;--input:#d1d5dc;--primary:#cc0000;--primary-strong:#8f0000;
+  --primary-text:#990000;--primary-soft:#fff1f1;--primary-border:#f5b5b5;
+  --primary-focus:#a30000;--pill-blue-bg:#eaf1ff;--pill-blue-ink:#1447e6;
+  --pill-green-bg:#e7f8ec;--pill-green-ink:#016630;--pill-amber-bg:#fff8e6;
+  --pill-amber-ink:#8a5a00;--pill-grey-bg:#f3f1ee;--pill-grey-ink:#5f5851;
+  --danger-deep:#a3001b;--danger-soft:#ffe2e2;--shadow-dialog:0 20px 25px rgba(0,0,0,.1),0 8px 10px rgba(0,0,0,.04);
+  --shadow-raised:0 4px 12px rgba(0,0,0,.12);--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--primary-focus);outline-offset:2px}
+.mono{font-family:"SFMono-Regular",Consolas,monospace}
+.demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 28px;background:#f1f5ff;border-bottom:1px dashed #b9c7ea;color:#24365b;font-size:13px}
+.demo-bar b{font-weight:600}
+.demo-label{padding:2px 8px;border-radius:999px;background:#dfe8ff;color:#1e478f;font-size:12px;font-weight:600}
+.seg{display:inline-flex;padding:3px;border-radius:8px;background:#dde5f6;gap:2px}
+.seg button{height:32px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:#32476e;font-size:13px}
+.seg button.active{background:#fff;color:#17345f;font-weight:600;box-shadow:0 1px 2px rgba(22,44,80,.12)}
+.demo-note{margin-left:auto;color:#51617e;font-size:12px}
+.shell{display:flex;min-height:calc(100vh - 57px);width:100%}
+.aside{width:232px;flex:0 0 232px;background:rgba(0,0,0,.7);color:#fff;padding:18px 14px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 6px 20px}
+.brand-mark{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:var(--primary);font-weight:700}
+.brand b{display:block;font-size:16px;line-height:22px}
+.brand span{display:block;font-size:12px;color:rgba(255,255,255,.58);margin-top:2px}
+.nav-label{font-size:12px;color:rgba(255,255,255,.45);padding:14px 10px 6px;letter-spacing:.06em}
+.nav-item{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:8px;color:rgba(255,255,255,.72);font-size:13px;font-weight:500;margin-top:2px}
+.nav-item.active{background:var(--primary);color:#fff;font-weight:600}
+.aside-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;line-height:18px;color:rgba(255,255,255,.58)}
+.aside-foot b{display:block;color:#fff;font-size:13px}
+.content{flex:1;min-width:0;background:var(--background)}
+.topbar{height:56px;display:flex;align-items:center;padding:0 28px;background:rgba(0,0,0,.7);color:#fff;font-size:13px}
+.crumb{display:flex;gap:8px;align-items:center;color:rgba(255,255,255,.58)}
+.crumb b{color:#fff;font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.78)}
+.top-user{padding-left:12px;border-left:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:8px}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff1f1;color:var(--primary-text);font-size:13px;font-weight:600;flex:none}
+.avatar.dark{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.16)}
+.main{max-width:1180px;margin:0 auto;padding:26px 32px 48px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--primary-text);font-weight:600;margin-bottom:7px}
+h1{font-size:24px;line-height:32px;margin:0;letter-spacing:-.01em}
+.title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lede{margin:7px 0 0;color:var(--muted-foreground);font-size:13px;line-height:20px}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.blue{background:var(--pill-blue-bg);color:var(--pill-blue-ink)}
+.pill.green{background:var(--pill-green-bg);color:var(--pill-green-ink)}
+.pill.amber{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
+.pill.grey{background:var(--pill-grey-bg);color:var(--pill-grey-ink)}
+.btn{height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--border);background:#fff;color:var(--foreground);font-size:13px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn:hover{background:var(--surface-hover);border-color:var(--border-hover)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--primary-strong);border-color:var(--primary-strong)}
+.btn.text{border-color:transparent;background:transparent;color:var(--muted-foreground);padding:0 8px}
+.btn.text:hover{background:var(--surface-hover);color:var(--foreground)}
+.btn.danger-text{border-color:transparent;background:transparent;color:var(--danger-deep);padding:0 8px}
+.btn.danger-text:hover{background:var(--danger-soft)}
+.btn.sm{height:32px;padding:0 12px;font-size:12px}
+.stack{display:flex;flex-direction:column;gap:18px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 22px 16px;border-bottom:1px solid var(--border)}
+.card-title{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;font-weight:600}
+.card-sub{margin:4px 0 0;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.card-body{padding:18px 22px 22px}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;background:var(--pill-blue-bg);color:#173b91;font-size:13px;line-height:20px}
+.banner.amber{background:var(--pill-amber-bg);color:#704800}
+.banner.info{background:var(--surface-group);color:var(--muted-foreground);border:1px solid var(--border)}
+.alloc-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #f1efec}
+.alloc-row:last-child{border-bottom:0;padding-bottom:0}
+.alloc-row:first-child{padding-top:0}
+.alloc-person{min-width:0;flex:1}
+.alloc-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.alloc-meta{font-size:12px;color:var(--muted-foreground);margin-top:2px}
+.alloc-percent{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alloc-percent small{font-size:12px;font-weight:500;color:var(--muted-foreground);margin-left:2px}
+.alloc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.locked-line{display:flex;gap:8px;align-items:center;padding-top:12px;margin-top:12px;border-top:1px solid #f1efec;font-size:12px;color:var(--muted-foreground)}
+.scope{margin-top:14px;padding:11px 12px;border-radius:8px;background:var(--surface-group);border:1px solid var(--border);font-size:12px;line-height:19px;color:var(--muted-foreground)}
+.scope b{color:var(--foreground);font-weight:600}
+.kv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.kv-label{font-size:12px;color:var(--muted-foreground);margin-bottom:4px}
+.kv-value{font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.empty{padding:28px 16px;text-align:center;border:1px dashed var(--border);border-radius:8px;background:var(--surface-group)}
+.empty b{display:block;font-size:14px;margin-bottom:3px}
+.empty span{font-size:12px;color:var(--muted-foreground)}
+.modal-mask{position:fixed;inset:0;background:rgba(15,18,24,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+.modal{width:min(540px,100%);background:#fff;border-radius:14px;box-shadow:var(--shadow-dialog);overflow:hidden}
+.modal-head{padding:20px 22px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:16px}
+.modal-head h2{margin:0;font-size:18px;line-height:26px}
+.modal-head p{margin:5px 0 0;font-size:12px;line-height:19px;color:var(--muted-foreground)}
+.close{width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground);font-size:20px;line-height:20px;flex:none}
+.close:hover{background:var(--surface-hover);color:var(--foreground)}
+.modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.field-label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}
+.required{color:var(--primary-text);margin-left:2px}
+.cand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cand{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--input);border-radius:8px;background:#fff;padding:10px 12px}
+.cand:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.cand.selected{border-color:var(--primary-focus);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary-focus)}
+.cand b{display:block;font-size:13px}
+.cand span{display:block;font-size:12px;color:var(--muted-foreground)}
+.combo-field{width:100%;height:38px;border:1px solid var(--input);border-radius:6px;background:#fff;padding:0 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:13px}
+.combo-field:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.combo-field:focus-visible{border-color:var(--primary-focus);box-shadow:0 0 0 1px var(--primary-focus)}
+.combo-caret{color:var(--muted-foreground);font-size:11px}
+.combo-menu{margin-top:6px;border:1px solid var(--border);border-radius:8px;background:#fff;box-shadow:var(--shadow-raised);overflow:hidden}
+.combo-search{display:flex;align-items:center;gap:8px;padding:0 11px;border-bottom:1px solid var(--border);color:var(--muted-foreground)}
+.combo-search input{flex:1;height:38px;border:0;outline:0;background:transparent;color:var(--foreground);font-size:13px;padding:0}
+.combo-list{max-height:190px;overflow-y:auto;padding:4px}
+.combo-option{width:100%;border:0;border-radius:6px;background:transparent;padding:7px 8px;display:flex;align-items:center;gap:9px;text-align:left}
+.combo-option:hover{background:var(--surface-hover)}
+.combo-option.selected{background:var(--primary-soft)}
+.combo-option .avatar{width:28px;height:28px;font-size:12px}
+.combo-option b{display:block;font-size:13px;line-height:18px}
+.combo-option .role{display:block;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.combo-option .picked{margin-left:auto;font-size:12px;font-weight:600;color:var(--primary-text)}
+.combo-empty{padding:18px 12px;text-align:center;font-size:12px;color:var(--muted-foreground)}
+.percent-wrap{display:flex;align-items:center;border:1px solid var(--input);border-radius:6px;background:#fff;overflow:hidden}
+.percent-wrap:focus-within{border-color:var(--primary-focus);box-shadow:0 0 0 1px var(--primary-focus)}
+.percent-wrap input{flex:1;height:38px;border:0;outline:0;padding:0 12px;background:transparent;font-variant-numeric:tabular-nums}
+.percent-wrap span{padding:0 12px;height:23px;line-height:23px;border-left:1px solid var(--border);color:var(--muted-foreground)}
+.help{font-size:12px;line-height:18px;color:var(--muted-foreground);margin-top:6px}
+.error{font-size:12px;line-height:18px;color:var(--danger-deep);margin-top:6px}
+.preview{border:1px solid var(--border);border-radius:8px;background:var(--surface-group);padding:12px 14px}
+.preview-title{font-size:12px;color:var(--muted-foreground);margin-bottom:8px}
+.preview-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}
+.preview-row b{font-variant-numeric:tabular-nums}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal-actions{display:flex;gap:8px;margin-left:auto}
+.toast{position:fixed;right:24px;bottom:24px;display:flex;align-items:center;gap:8px;padding:11px 14px;background:#33302c;color:#fff;border-radius:8px;box-shadow:var(--shadow-raised);font-size:13px;z-index:60;max-width:460px}
+.footer-note{margin:18px 4px 0;display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:19px;color:var(--muted-foreground)}
+.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(max-width:900px){.aside{display:none}.main{padding:22px 18px 40px}.kv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-note{margin-left:0}}
+@media(max-width:560px){.kv-grid,.cand-grid{grid-template-columns:1fr}.alloc-percent{font-size:18px}.card-head,.card-body{padding-left:16px;padding-right:16px}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background)">
+  <div class="demo-bar">
+    <span class="demo-label">交互演示</span>
+    <b>切换查看状态</b>
+    <div class="seg" aria-label="演示状态">
+      <button type="button" class="{{ financeActive }}" onClick="{{ showFinance }}">财务可编辑</button>
+      <button type="button" class="{{ lockedActive }}" onClick="{{ showLocked }}">已随绩效锁定</button>
+      <button type="button" class="{{ salesActive }}" onClick="{{ showSales }}">第二销售人只读</button>
+    </div>
+    <span class="demo-note">默认订单仅报单人、没有第二销售人；先在“财务可编辑”添加，再看锁定与协作只读。</span>
+  </div>
+  <div class="shell">
+    <aside class="aside">
+      <div class="brand">
+        <div class="brand-mark">间</div>
+        <div><b>间客权证</b><span>按揭业务协作平台</span></div>
+      </div>
+      <div class="nav-label">业务</div>
+      <div class="nav-item active">按揭订单</div>
+      <div class="nav-item">销售报单</div>
+      <div class="nav-item">我的订单</div>
+      <div class="nav-label">财务与绩效</div>
+      <div class="nav-item">财务订单</div>
+      <div class="nav-item">绩效佣金</div>
+      <div class="aside-foot"><b>{{ sideRole }}</b><span>{{ sideScope }}</span></div>
+    </aside>
+    <div class="content">
+      <div class="topbar">
+        <div class="crumb"><span>订单管理</span><span>/</span><span>按揭订单</span><span>/</span><b>{{ pageOrderNo }}</b></div>
+        <div class="top-right"><span>演示环境</span><div class="top-user"><div class="avatar dark">{{ userInitial }}</div><span>{{ userName }}</span></div></div>
+      </div>
+      <div class="main">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">{{ eyebrow }}</div>
+            <div class="title-row"><h1>{{ pageTitle }}</h1><span class="pill {{ statePillClass }}">{{ statePill }}</span><span class="pill grey">已放款</span></div>
+            <p class="lede">{{ pageLede }}</p>
+          </div>
+        </div>
+        <div class="stack">
+          <sc-if value="{{ showSalesBanner }}">
+            <div class="banner">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 7.7 8 9 4.6-1.3 8-4 8-9V6l-8-3Z"/><path d="M9 12.5 11 14.5 15.5 10"/></svg>
+              <div><b>协作销售 · 只读视图</b>。你是本单第二销售人，可以查看订单与分配，但不能确认、修改、取消或发起其他订单操作。</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showLockedBanner }}">
+            <div class="banner amber">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <div><b>{{ lockedBannerTitle }}</b> {{ lockedBannerBody }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showSalesEmpty }}">
+            <div class="card">
+              <div class="card-body">
+                <div class="empty">
+                  <b>当前订单没有第二销售人</b>
+                  <span>第二销售人是选填的。请切换到“财务可编辑”添加并保存，第二销售人才会获得本单的只读查看资格。</span>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showMainContent }}">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>
+                  销售人分配
+                </h2>
+                <p class="card-sub">{{ allocationSubtitle }}</p>
+              </div>
+              <span class="pill {{ modePillClass }}">{{ modePill }}</span>
+            </div>
+            <div class="card-body">
+              <sc-if value="{{ hasSecond }}">
+                <div class="alloc-top">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="pill {{ splitPillClass }}">{{ splitPill }}</span><span style="font-size:12px;color:var(--muted-foreground)">两名销售人合计 100%</span></div>
+                  <sc-if value="{{ canEdit }}">
+                    <button type="button" class="btn sm" onClick="{{ openDialog }}">修改分配</button>
+                  </sc-if>
+                </div>
+                <sc-for list="{{ allocations }}" as="person">
+                  <div class="alloc-row">
+                    <div class="avatar">{{ person.initial }}</div>
+                    <div class="alloc-person">
+                      <div class="alloc-name">{{ person.name }}<span class="pill {{ person.pillClass }}">{{ person.tag }}</span></div>
+                      <div class="alloc-meta">{{ person.hint }}</div>
+                    </div>
+                    <div class="alloc-percent">{{ person.percent }}<small>%</small></div>
+                  </div>
+                </sc-for>
+              </sc-if>
+              <sc-if value="{{ emptyAllocation }}">
+                <div class="empty">
+                  <b>仅报单人，贡献比例 100.00%</b>
+                  <span>添加第二销售人后，报单人自动取得剩余比例。</span>
+                </div>
+                <sc-if value="{{ canEdit }}">
+                  <div style="margin-top:14px"><button type="button" class="btn primary" onClick="{{ openDialog }}">添加第二销售人</button></div>
+                </sc-if>
+              </sc-if>
+              <sc-if value="{{ lockedState }}">
+                <div class="locked-line">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  <span>锁定于 2026-12-31 18:00 · 来源：绩效月度锁定（后续模块写入）</span>
+                </div>
+              </sc-if>
+              <div class="scope">
+                <b>只影响销售人绩效提成的计算基数。</b> 按贡献比例分摊商贷金额；不改变财务订单应收应付、销售政策返佣、银行结算及其他角色佣金。
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h2 class="card-title">订单关键信息</h2><p class="card-sub">用于确认分配归属的订单上下文（演示数据）</p></div><span class="pill grey">按揭订单</span></div>
+            <div class="card-body">
+              <div class="kv-grid">
+                <sc-for list="{{ orderFacts }}" as="fact">
+                  <div><div class="kv-label">{{ fact.label }}</div><div class="kv-value {{ fact.cls }}">{{ fact.value }}</div></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div class="footer-note">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg>
+            <span>贡献比例由财务在 PC 按揭订单维护。小程序仅提供协作订单的只读查看，不提供分配编辑。</span>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ dialogOpen }}">
+    <div class="modal-mask">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="alloc-dialog-title">
+        <div class="modal-head">
+          <div><h2 id="alloc-dialog-title">设置第二销售人</h2><p>报单人固定为林晓；保存后第二销售人立即获得本单只读查看资格。</p></div>
+          <button type="button" class="close" aria-label="关闭" onClick="{{ closeDialog }}">×</button>
+        </div>
+        <div class="modal-body">
+          <div>
+            <label class="field-label">第二销售人<span class="required">*</span></label>
+            <button type="button" class="combo-field" onClick="{{ togglePicker }}" aria-expanded="{{ pickerAria }}" aria-label="选择第二销售人">
+              <span>{{ selectorLabel }}</span><span class="combo-caret">▾</span>
+            </button>
+            <sc-if value="{{ pickerOpen }}">
+              <div class="combo-menu">
+                <div class="combo-search">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+                  <input type="search" aria-label="搜索销售人姓名" placeholder="搜索销售人姓名" value="{{ candidateSearch }}" onChange="{{ onSearchInput }}">
+                </div>
+                <sc-if value="{{ noCandidates }}">
+                  <div class="combo-empty">没有匹配的在职销售人，请更换关键词。</div>
+                </sc-if>
+                <sc-if value="{{ hasCandidates }}">
+                  <div class="combo-list">
+                    <sc-for list="{{ filteredCandidates }}" as="candidate">
+                      <button type="button" class="combo-option {{ candidate.selectedClass }}" onClick="{{ candidate.pick }}">
+                        <div class="avatar">{{ candidate.initial }}</div>
+                        <div><b>{{ candidate.name }}</b><span class="role">{{ candidate.role }}</span></div>
+                        <sc-if value="{{ candidate.selected }}">
+                          <span class="picked">已选</span>
+                        </sc-if>
+                      </button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <div class="help">支持按姓名搜索；仅展示在职且具备报单权限的销售人，报单人不在候选内。</div>
+          </div>
+          <div>
+            <label class="field-label" for="alloc-percent">第二销售人贡献比例<span class="required">*</span></label>
+            <div class="percent-wrap">
+              <input id="alloc-percent" type="text" inputMode="decimal" placeholder="如 30 或 12.5" value="{{ draftPercent }}" onChange="{{ onPercentInput }}">
+              <span>%</span>
+            </div>
+            <div class="help">按百分数录入，最多 2 位小数，范围 0.01%–99.99%。</div>
+          </div>
+          <div class="preview">
+            <div class="preview-title">保存后的分配预览</div>
+            <div class="preview-row"><span>报单人 · 林晓（自动取剩余）</span><b>{{ draftRemainder }}%</b></div>
+            <div class="preview-row"><span>第二销售人 · {{ draftName }}</span><b>{{ draftPercentDisplay }}%</b></div>
+          </div>
+          <sc-if value="{{ formError }}">
+            <div class="error">{{ formError }}</div>
+          </sc-if>
+        </div>
+        <div class="modal-foot">
+          <sc-if value="{{ canClear }}">
+            <button type="button" class="btn danger-text sm" onClick="{{ clearAllocation }}">清除第二销售人</button>
+          </sc-if>
+          <div class="modal-actions">
+            <button type="button" class="btn" onClick="{{ closeDialog }}">取消</button>
+            <button type="button" class="btn primary" onClick="{{ saveAllocation }}">保存分配</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toastText }}">
+    <div class="toast" role="status">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+      <span>{{ toastText }}</span>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+const CANDIDATES = [
+  { id: 2, name: '周宁', role: '销售 · 报单权限' },
+  { id: 3, name: '陈默', role: '销售 · 报单权限' },
+  { id: 4, name: '赵敏', role: '销售 · 报单权限' },
+  { id: 5, name: '孙皓', role: '销售 · 报单权限' },
+  { id: 6, name: '王婷', role: '销售 · 报单权限' },
+  { id: 7, name: '沈磊', role: '销售 · 报单权限' },
+  { id: 8, name: '顾晨', role: '销售 · 报单权限' },
+  { id: 9, name: '许安', role: '销售 · 报单权限' }
+];
+const PRIMARY = '林晓';
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      view: 'finance',
+      saved: null,
+      dialogOpen: false,
+      draftId: null,
+      draftPercent: '30.00',
+      pickerOpen: false,
+      candidateSearch: '',
+      formError: '',
+      toast: ''
+    };
+  }
+  flash(message) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: message });
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 3200);
+  }
+  openDialog() {
+    const saved = this.state.saved;
+    this.setState({
+      dialogOpen: true,
+      draftId: saved ? saved.id : null,
+      draftPercent: saved ? saved.percent : '30.00',
+      pickerOpen: false,
+      candidateSearch: '',
+      formError: ''
+    });
+  }
+  parseDraft() {
+    const raw = String(this.state.draftPercent || '').trim();
+    if (!raw) return { error: '请填写第二销售人贡献比例' };
+    if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(raw)) {
+      return { error: '贡献比例最多保留 2 位小数，且不能包含其他字符' };
+    }
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0 || n >= 100) {
+      return { error: '贡献比例须大于 0 且小于 100' };
+    }
+    return { percent: n.toFixed(2) };
+  }
+  renderVals() {
+    const st = this.state;
+    const view = st.view;
+    const finance = view === 'finance';
+    const locked = view === 'locked';
+    const sales = view === 'sales';
+    const hasSecond = Boolean(st.saved);
+    const second = st.saved ? CANDIDATES.find(c => c.id === st.saved.id) : null;
+    const secondName = second ? second.name : '';
+    const draft = this.parseDraft();
+    const draftCandidate = st.draftId ? CANDIDATES.find(c => c.id === st.draftId) : null;
+    const filtered = CANDIDATES.filter(c => c.name.includes(String(st.candidateSearch || '').trim()));
+    const draftPercentDisplay = draft.percent || '—';
+    const draftRemainder = draft.percent ? (100 - Number(draft.percent)).toFixed(2) : '—';
+    const primaryPercent = hasSecond ? (100 - Number(st.saved.percent)).toFixed(2) : '100.00';
+    const allocations = hasSecond ? [
+      { name: PRIMARY, initial: '林', tag: '报单人', hint: '自动取得剩余比例', percent: primaryPercent, pillClass: 'grey' },
+      { name: secondName, initial: secondName.slice(0, 1), tag: sales ? '第二销售人 · 我' : '第二销售人', hint: '仅参与销售人绩效提成计算基数', percent: Number(st.saved.percent).toFixed(2), pillClass: 'blue' }
+    ] : [
+      { name: PRIMARY, initial: '林', tag: '报单人', hint: '未添加第二销售人', percent: '100.00', pillClass: 'grey' }
+    ];
+    const baseFacts = [
+      { label: '按揭订单号', value: st.orderNo || 'JK202612013', cls: 'mono' },
+      { label: '签单门店', value: '林晓 · 徐汇滨江门店', cls: '' },
+      { label: '签单日期', value: '2026-12-05', cls: '' },
+      { label: '商贷金额（签单）', value: '2,800,000.00 元', cls: 'mono' },
+      { label: '放款商贷额', value: '2,750,000.00 元', cls: 'mono' },
+      { label: '销售政策合计', value: '9,050.00 元 · 仍按原政策计算', cls: 'mono' }
+    ];
+    if (sales) {
+      baseFacts[1] = { label: '签单门店', value: '徐汇滨江门店', cls: '' };
+      baseFacts[2] = { label: '主贷人', value: '张*', cls: '' };
+      baseFacts[5] = { label: '我的分配比例', value: hasSecond ? Number(st.saved.percent).toFixed(2) + '%' : '未分配', cls: 'mono' };
+    }
+    const salesEmpty = sales && !hasSecond;
+    return {
+      financeActive: finance ? 'active' : '',
+      lockedActive: locked ? 'active' : '',
+      salesActive: sales ? 'active' : '',
+      showFinance: () => this.setState({ view: 'finance', dialogOpen: false }),
+      showLocked: () => this.setState({ view: 'locked', dialogOpen: false }),
+      showSales: () => this.setState({ view: 'sales', dialogOpen: false }),
+      sideRole: sales ? '销售 · 周宁' : '财务 · 周岚',
+      sideScope: sales ? '本人订单 · 协作订单只读' : '财务数据 + 必要订单信息',
+      userInitial: sales ? '周' : '周',
+      userName: sales ? '周宁' : '周岚',
+      pageOrderNo: salesEmpty ? '—' : 'JK202612013',
+      eyebrow: sales ? 'MY ORDER · 我的订单' : 'MORTGAGE ORDER · 按揭订单',
+      pageTitle: salesEmpty ? '未分配协作订单' : sales ? '协作订单详情' : '按揭订单详情',
+      pageLede: salesEmpty ? '当前订单未设置第二销售人，因此不会出现在你的“我的订单”中。' : sales ? '你作为第二销售人参与此单，仅可查看脱敏后的订单信息与分配比例。' : '第二销售人为选填项；当前订单默认仅报单人 100%。',
+      statePill: salesEmpty ? '无协作权限' : sales ? '协作销售' : locked ? '分配已锁定' : '可维护分配',
+      statePillClass: salesEmpty ? 'grey' : sales ? 'blue' : locked ? 'grey' : 'green',
+      showSalesBanner: sales && hasSecond,
+      showSalesEmpty: salesEmpty,
+      showMainContent: !salesEmpty,
+      lockedBannerTitle: hasSecond ? '销售人分配已随绩效锁定。' : '订单尚未设置第二销售人。',
+      lockedBannerBody: hasSecond
+        ? '锁定后任何角色都不可修改或清除；仍可只读查看。'
+        : '绩效锁定不会自动产生分配，订单仍为仅报单人 100.00%。',
+      salesBannerClass: '',
+      showLockedBanner: locked,
+      allocationSubtitle: locked ? '分配已随绩效月度锁定，仅可查看' : sales ? '仅可查看，不能修改' : '报单人之外最多一名第二销售人，报单人自动取得剩余比例',
+      modePill: locked ? '已锁定 · 只读' : sales ? '只读' : '财务维护',
+      modePillClass: locked ? 'grey' : sales ? 'blue' : 'amber',
+      canEdit: finance,
+      hasSecond: hasSecond,
+      emptyAllocation: !hasSecond,
+      activeAllocation: hasSecond,
+      lockedState: locked,
+      splitPill: hasSecond ? '合计 100%' : '仅报单人',
+      splitPillClass: hasSecond ? 'green' : 'grey',
+      allocations: allocations,
+      orderFacts: baseFacts,
+      openDialog: () => this.openDialog(),
+      closeDialog: () => this.setState({ dialogOpen: false, pickerOpen: false, candidateSearch: '', formError: '' }),
+      dialogOpen: st.dialogOpen,
+      togglePicker: () => this.setState({ pickerOpen: !st.pickerOpen, candidateSearch: '', formError: '' }),
+      pickerOpen: st.pickerOpen,
+      pickerAria: st.pickerOpen ? 'true' : 'false',
+      selectorLabel: draftCandidate ? draftCandidate.name + ' · ' + draftCandidate.role : '搜索并选择第二销售人',
+      onSearchInput: e => this.setState({ candidateSearch: e.target.value }),
+      candidateSearch: st.candidateSearch,
+      noCandidates: filtered.length === 0,
+      hasCandidates: filtered.length > 0,
+      filteredCandidates: filtered.map(c => ({
+        id: c.id, name: c.name, role: c.role, initial: c.name.slice(0, 1),
+        selected: c.id === st.draftId,
+        selectedClass: c.id === st.draftId ? 'selected' : '',
+        pick: () => this.setState({ draftId: c.id, pickerOpen: false, candidateSearch: '', formError: '' })
+      })),
+      draftPercent: st.draftPercent,
+      onPercentInput: e => this.setState({ draftPercent: e.target.value, formError: '' }),
+      formError: st.formError,
+      draftName: draftCandidate ? draftCandidate.name : '未选择',
+      draftPercentDisplay: draftPercentDisplay,
+      draftRemainder: draftRemainder,
+      canClear: hasSecond,
+      saveAllocation: () => {
+        if (!st.draftId) {
+          this.setState({ formError: '请先搜索并选择第二销售人', pickerOpen: true });
+          return;
+        }
+        const parsed = this.parseDraft();
+        if (parsed.error) {
+          this.setState({ formError: parsed.error });
+          return;
+        }
+        const candidate = CANDIDATES.find(c => c.id === st.draftId);
+        if (!candidate) {
+          this.setState({ formError: '请重新选择第二销售人' });
+          return;
+        }
+        const remainder = (100 - Number(parsed.percent)).toFixed(2);
+        this.setState({
+          saved: { id: candidate.id, percent: parsed.percent },
+          dialogOpen: false,
+          pickerOpen: false,
+          candidateSearch: '',
+          formError: ''
+        });
+        this.flash('分配已保存：报单人 ' + remainder + '% · 第二销售人 ' + candidate.name + ' ' + parsed.percent + '%');
+      },
+      clearAllocation: () => {
+        this.setState({ saved: null, dialogOpen: false, pickerOpen: false, candidateSearch: '', formError: '' });
+        this.flash('已清除第二销售人，报单人恢复 100.00%');
+      },
+      toastText: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

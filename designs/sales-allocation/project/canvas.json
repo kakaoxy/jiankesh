@@ -1,0 +1,31 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-16T03:40:00Z" },
+  "title": "销售人分配 · 按揭订单交互 Demo",
+  "launch": { "view": "focused", "file": "Main.dc.html" },
+  "pages": [
+    { "id": "demo", "name": "交互演示" }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1180,
+      "page": "demo",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "财务维护与只读状态"
+    },
+    "Miniapp.dc.html": {
+      "x": 1600,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "demo",
+      "title": "小程序 · 第二销售人只读"
+    }
+  },
+  "order": ["Main.dc.html", "Miniapp.dc.html"],
+  "notes": {}
+}
