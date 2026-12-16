@@ -139,7 +139,6 @@ class OrderSignConfirm(OrderRequest):
     agent_id: int | None = Field(None, ge=1)
     sales_id: int | None = Field(None, ge=1)
     sales_policy_side: SalesPolicySide
-    sales_pub_subsidy: bool = False
     sales_stage_applied: bool = False
     sales_special_applied: bool = False
     sales_policy: str | None = Field(None, max_length=200)

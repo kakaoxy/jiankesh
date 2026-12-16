@@ -87,7 +87,6 @@ def _ensure_bank(db: Session) -> tuple[Bank, BankBranch, LoanOfficer, BankPolicy
             version_no=1,
             pub_rate=Decimal("6.800"),
             pri_rate=Decimal("6.500"),
-            sub_rate=Decimal("6.200"),
             effective_from=date(2025, 1, 1),
             is_current=True,
             change_note=MARKER,

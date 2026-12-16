@@ -23,7 +23,7 @@ from app.services.orders.common import (
     serialize_order,
 )
 from app.services.orders.lifecycle import OrderAction, assert_action
-from app.services.orders.sales_policy import compute_sales_policy_amount
+from app.services.orders.sales_policy import compute_legacy_sales_policy_amount
 
 
 def register_disbursement(
@@ -106,10 +106,11 @@ def register_disbursement(
     order.updated_by_name = current.name
     if policy_rate is not None:
         assert policy_base is not None
-        order.sales_policy_amount = compute_sales_policy_amount(
+        # 旧已签单订单可能锁定过员工端对公补贴；保留旧值，避免本次口径调整追溯改变应付。
+        order.sales_policy_amount = compute_legacy_sales_policy_amount(
             policy_base,
             policy_rate,
-            pub_subsidy_rate=order.sales_pub_subsidy_rate,
+            order.sales_pub_subsidy_rate if order.sales_pub_subsidy else None,
             stage_mode=order.sales_stage_mode,
             stage_value=order.sales_stage_value,
             special_mode=order.sales_special_mode,

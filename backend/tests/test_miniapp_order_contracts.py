@@ -129,7 +129,6 @@ def env(client, db: Session):
         version_no=3,
         pub_rate=Decimal("6.800"),
         pri_rate=Decimal("6.500"),
-        sub_rate=Decimal("6.200"),
         company_pub_rate=Decimal("6.900"),
         company_pri_rate=Decimal("6.100"),
         company_sub_rate=Decimal("6.300"),
@@ -236,7 +235,6 @@ def _sign_payload(**overrides) -> dict:
         "loan_count": "首套",
         "customer_name": "测试客户甲",
         "sales_policy_side": "pri",
-        "sales_pub_subsidy": False,
         "sales_stage_applied": False,
         "sales_special_applied": False,
         "supervision": "不监管",
@@ -703,14 +701,12 @@ def test_bank_policy_view_employee_fields_only(client, env):
                 min_amount=Decimal("0"),
                 pub_rate=Decimal("6.600"),
                 pri_rate=Decimal("6.300"),
-                sub_rate=Decimal("6.000"),
             ),
             BankPolicyRateTier(
                 policy_version_id=env["policy_id"],
                 min_amount=Decimal("1000000"),
                 pub_rate=Decimal("7.200"),
                 pri_rate=Decimal("6.900"),
-                sub_rate=Decimal("6.600"),
             ),
         ]
     )
@@ -727,7 +723,6 @@ def test_bank_policy_view_employee_fields_only(client, env):
         "effective_from",
         "pub_rate",
         "pri_rate",
-        "sub_rate",
         "stage",
         "special",
         "rate_tier_count",

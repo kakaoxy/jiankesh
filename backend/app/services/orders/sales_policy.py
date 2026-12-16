@@ -21,8 +21,6 @@ class SalesPolicySelection:
 
     side: str
     rate: Decimal
-    pub_subsidy: bool
-    pub_subsidy_rate: Decimal | None
     stage_mode: str | None
     stage_value: Decimal | None
     special_mode: str | None
@@ -63,32 +61,28 @@ def _side_rate(summary: PolicySummary, tier: PolicyRateTier | None, side: str) -
     return value
 
 
-def _subsidy_rate(summary: PolicySummary, tier: PolicyRateTier | None) -> Decimal | None:
-    if tier is not None and tier.sub_rate is not None:
-        return tier.sub_rate
-    return summary.sub_rate
-
-
 def _policy_amount(loan_amount: Decimal, mode: str, value: Decimal) -> Decimal:
     if mode == "amount":
         return value
     return loan_amount * value / THOUSAND
 
 
-def compute_sales_policy_amount(
+def _compute_policy_total(
     loan_amount: Decimal,
     base_rate: Decimal,
+    legacy_pub_subsidy_rate: Decimal | None,
     *,
-    pub_subsidy_rate: Decimal | None = None,
     stage_mode: str | None = None,
     stage_value: Decimal | None = None,
     special_mode: str | None = None,
     special_value: Decimal | None = None,
 ) -> Decimal:
-    """按元计算销售政策合计，统一 2 位小数四舍五入。"""
+    """分项原始值求和后只舍入一次，避免旧版逐项舍入产生分差。"""
     base = loan_amount * base_rate / THOUSAND
     subsidy = (
-        loan_amount * pub_subsidy_rate / THOUSAND if pub_subsidy_rate is not None else Decimal("0")
+        loan_amount * legacy_pub_subsidy_rate / THOUSAND
+        if legacy_pub_subsidy_rate is not None
+        else Decimal("0")
     )
     stage = (
         _policy_amount(loan_amount, stage_mode, stage_value)
@@ -103,6 +97,49 @@ def compute_sales_policy_amount(
     return (base + subsidy + stage + special).quantize(CENT, rounding=ROUND_HALF_UP)
 
 
+def compute_sales_policy_amount(
+    loan_amount: Decimal,
+    base_rate: Decimal,
+    *,
+    stage_mode: str | None = None,
+    stage_value: Decimal | None = None,
+    special_mode: str | None = None,
+    special_value: Decimal | None = None,
+) -> Decimal:
+    """按元计算销售政策合计，统一 2 位小数四舍五入。"""
+    return _compute_policy_total(
+        loan_amount,
+        base_rate,
+        None,
+        stage_mode=stage_mode,
+        stage_value=stage_value,
+        special_mode=special_mode,
+        special_value=special_value,
+    )
+
+
+def compute_legacy_sales_policy_amount(
+    loan_amount: Decimal,
+    base_rate: Decimal,
+    legacy_pub_subsidy_rate: Decimal | None,
+    *,
+    stage_mode: str | None = None,
+    stage_value: Decimal | None = None,
+    special_mode: str | None = None,
+    special_value: Decimal | None = None,
+) -> Decimal:
+    """仅旧已签单订单放款重算使用：保留当时锁定的对公补贴，不改写历史应付。"""
+    return _compute_policy_total(
+        loan_amount,
+        base_rate,
+        legacy_pub_subsidy_rate,
+        stage_mode=stage_mode,
+        stage_value=stage_value,
+        special_mode=special_mode,
+        special_value=special_value,
+    )
+
+
 def resolve_sales_policy(
     db: Session,
     *,
@@ -110,7 +147,6 @@ def resolve_sales_policy(
     policy_date: date,
     loan_amount: Decimal,
     side: str,
-    pub_subsidy: bool,
     stage_applied: bool,
     special_applied: bool,
 ) -> SalesPolicySelection:
@@ -125,24 +161,6 @@ def resolve_sales_policy(
         )
     summary = result.matched
     rate = _side_rate(summary, result.matched_tier, side)
-
-    subsidy_rate: Decimal | None = None
-    if pub_subsidy:
-        if side != "pub":
-            raise AppError(
-                "对公补贴仅适用于对公政策",
-                code=42241,
-                status_code=422,
-                field_errors={"sales_policy_side": "对公补贴仅适用于对公政策"},
-            )
-        subsidy_rate = _subsidy_rate(summary, result.matched_tier)
-        if subsidy_rate is None:
-            raise AppError(
-                "该机构未配置对公补贴费率",
-                code=42241,
-                status_code=422,
-                field_errors={"sales_policy_side": "该机构未配置对公补贴费率"},
-            )
 
     stage_mode = summary.stage_mode
     stage_value = summary.stage_value
@@ -167,7 +185,6 @@ def resolve_sales_policy(
     amount = compute_sales_policy_amount(
         loan_amount,
         rate,
-        pub_subsidy_rate=subsidy_rate,
         stage_mode=stage_mode if stage_applied else None,
         stage_value=stage_value if stage_applied else None,
         special_mode=special_mode if special_applied else None,
@@ -176,8 +193,6 @@ def resolve_sales_policy(
     return SalesPolicySelection(
         side=side,
         rate=rate,
-        pub_subsidy=pub_subsidy,
-        pub_subsidy_rate=subsidy_rate,
         stage_mode=stage_mode if stage_applied else None,
         stage_value=stage_value if stage_applied else None,
         special_mode=special_mode if special_applied else None,
@@ -191,8 +206,6 @@ def compose_sales_policy_text(selection: SalesPolicySelection) -> str:
     """生成订单文本快照；保留给详情/签单/历史展示，结构化字段才是准。"""
     side_label = "对公" if selection.side == "pub" else "对私"
     parts = [f"{side_label} {format_rate(selection.rate)}‰"]
-    if selection.pub_subsidy and selection.pub_subsidy_rate is not None:
-        parts.append(f"对公补贴 {format_rate(selection.pub_subsidy_rate)}‰")
     if selection.stage_mode is not None and selection.stage_value is not None:
         parts.append(f"阶段政策 {format_policy_value(selection.stage_mode, selection.stage_value)}")
     if selection.special_mode is not None and selection.special_value is not None:
@@ -206,8 +219,9 @@ def apply_sales_policy(order: MortgageOrder, selection: SalesPolicySelection) ->
     """把锁定明细写入订单；文本同步生成。"""
     order.sales_policy_side = selection.side
     order.sales_policy_rate = selection.rate
-    order.sales_pub_subsidy = selection.pub_subsidy
-    order.sales_pub_subsidy_rate = selection.pub_subsidy_rate
+    # 员工端取消对公补贴：旧列保留只读留档，新签单一律清空。
+    order.sales_pub_subsidy = False
+    order.sales_pub_subsidy_rate = None
     order.sales_stage_mode = selection.stage_mode
     order.sales_stage_value = selection.stage_value
     order.sales_special_mode = selection.special_mode

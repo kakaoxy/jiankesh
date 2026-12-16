@@ -219,9 +219,11 @@ class MortgageOrder(Base):
     sales_policy: Mapped[str | None] = mapped_column(String(200), nullable=True)
     sales_policy_side: Mapped[str | None] = mapped_column(String(4), nullable=True)
     sales_policy_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
+    # 员工端对公补贴已废止；仅旧已签单订单保留只读历史值与放款重算兼容，新签单恒为 false。
     sales_pub_subsidy: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="false"
     )
+    # 同 sales_pub_subsidy：仅旧订单历史留档，新签单恒为 null。
     sales_pub_subsidy_rate: Mapped[Decimal | None] = mapped_column(Numeric(6, 3), nullable=True)
     sales_stage_mode: Mapped[str | None] = mapped_column(String(8), nullable=True)
     sales_stage_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2), nullable=True)

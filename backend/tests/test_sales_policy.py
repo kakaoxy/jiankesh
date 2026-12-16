@@ -1,6 +1,9 @@
 from decimal import Decimal
 
-from app.services.orders.sales_policy import compute_sales_policy_amount
+from app.services.orders.sales_policy import (
+    compute_legacy_sales_policy_amount,
+    compute_sales_policy_amount,
+)
 
 
 def test_sales_policy_amount_with_user_example():
@@ -19,11 +22,23 @@ def test_sales_policy_amount_base_only():
     assert compute_sales_policy_amount(Decimal("2000000"), Decimal("6.5")) == Decimal("13000.00")
 
 
-def test_sales_policy_amount_ratio_stage_and_subsidy():
+def test_sales_policy_amount_with_ratio_stage_and_amount_special():
     amount = compute_sales_policy_amount(
         Decimal("2000000"),
         Decimal("6"),
-        pub_subsidy_rate=Decimal("0.5"),
+        stage_mode="ratio",
+        stage_value=Decimal("0.3"),
+        special_mode="amount",
+        special_value=Decimal("500"),
+    )
+    assert amount == Decimal("13100.00")
+
+
+def test_legacy_sales_policy_amount_keeps_locked_subsidy_for_old_orders():
+    amount = compute_legacy_sales_policy_amount(
+        Decimal("2000000"),
+        Decimal("6"),
+        Decimal("0.5"),
         stage_mode="ratio",
         stage_value=Decimal("0.3"),
         special_mode="amount",

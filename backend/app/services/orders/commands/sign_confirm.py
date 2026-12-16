@@ -122,14 +122,13 @@ def sign_confirm_order(
     # 阶段/特别政策为按单固定金额，同样不参与，故纯公积金政策合计为 0。
     if payload.loan_method == "公积金":
         policy_base_amount = Decimal("0")
-        sales_pub_subsidy = sales_stage_applied = sales_special_applied = False
+        sales_stage_applied = sales_special_applied = False
     else:
         policy_base_amount = (
             commercial_amount
             if payload.loan_method == "组合贷" and commercial_amount is not None
             else loan_amount
         )
-        sales_pub_subsidy = payload.sales_pub_subsidy
         sales_stage_applied = payload.sales_stage_applied
         sales_special_applied = payload.sales_special_applied
     selection = resolve_sales_policy(
@@ -138,7 +137,6 @@ def sign_confirm_order(
         policy_date=payload.sign_date,
         loan_amount=policy_base_amount,
         side=payload.sales_policy_side,
-        pub_subsidy=sales_pub_subsidy,
         stage_applied=sales_stage_applied,
         special_applied=sales_special_applied,
     )

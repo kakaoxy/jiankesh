@@ -113,7 +113,6 @@ def order_env(client, db: Session):
         version_no=1,
         pub_rate=Decimal("6.800"),
         pri_rate=Decimal("6.500"),
-        sub_rate=Decimal("6.200"),
         company_pub_rate=Decimal("6.900"),
         company_pri_rate=Decimal("6.100"),
         company_sub_rate=Decimal("6.300"),
@@ -194,7 +193,6 @@ def _sign_payload(**overrides) -> dict:
         "loan_count": "首套",
         "customer_name": "测试客户甲",
         "sales_policy_side": "pri",
-        "sales_pub_subsidy": False,
         "sales_stage_applied": False,
         "sales_special_applied": False,
         "supervision": "不监管",
@@ -485,6 +483,7 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     assert body["policy_snapshot"]["company_pub_rate"] == "6.900"
     assert body["policy_snapshot"]["company_pri_rate"] == "6.100"
     assert body["policy_snapshot"]["company_sub_rate"] == "6.300"
+    assert "sub_rate" not in body["policy_snapshot"]
     assert body["policy_snapshot"]["stage_mode"] == "amount"
     assert body["policy_snapshot"]["stage_value"] == "300.00"
     assert body["policy_snapshot"]["stage_note"] == "测试阶段政策"
@@ -494,6 +493,8 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     assert "matched_tier" not in body["policy_snapshot"]
     assert body["sales_policy_side"] == "pri"
     assert body["sales_policy_rate"] == "6.500"
+    assert body["sales_pub_subsidy"] is False
+    assert body["sales_pub_subsidy_rate"] is None
     assert body["sales_policy_version_no"] == 1
     assert Decimal(body["sales_policy_amount"]) == Decimal("13000.00")
     assert "对私 6.5‰" in body["sales_policy"]
@@ -560,6 +561,19 @@ def test_full_flow_number_policy_finance_and_confirm(client, order_env):
     for title in ("创建预约单", "派单", "签单确认", "审批通过", "销售驳回", "销售确认", "放款登记"):
         assert title in titles
     assert f"JK{TODAY:%Y%m}001" == detail.json()["order_no"]
+
+
+def test_sign_rejects_retired_employee_subsidy(client, order_env):
+    """旧客户端继续提交员工端对公补贴时明确拒绝，避免前后端金额口径不一致。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    response = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(sales_pub_subsidy=True),
+        headers=ORIGIN,
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == 42201
 
 
 def test_disbursement_not_blocked_by_pending_business_confirm(client, order_env):
@@ -2197,6 +2211,50 @@ def test_disbursement_recalculates_sales_policy_for_pure_commercial(client, orde
     assert log.after_json["sales_policy_amount_base_source"] == "放款商贷额"
 
 
+def test_disbursement_keeps_legacy_locked_subsidy_for_old_order(client, order_env):
+    """旧已签单订单若确实锁过员工补贴，放款重算仍保留，避免追溯改变已承诺应付。"""
+    order = _create_order(client)
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm",
+        json=_sign_payload(sales_policy_side="pub"),
+        headers=ORIGIN,
+    )
+    assert signed.status_code == 200, signed.text
+
+    db: Session = order_env["db"]
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None
+    stored.sales_pub_subsidy = True
+    stored.sales_pub_subsidy_rate = Decimal("1.0")
+    stored.sales_policy_amount = Decimal("15600.00")
+    db.commit()
+
+    approved = client.post(
+        f"{ORDERS}/{order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert approved.status_code == 200, approved.text
+    confirmed = client.post(
+        f"{ORDERS}/{order['id']}/business-confirm",
+        json={"result": "confirmed"},
+        headers=ORIGIN,
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    disbursed = client.post(
+        f"{ORDERS}/{order['id']}/disbursement",
+        json={
+            "disbursement_date": TODAY.isoformat(),
+            "disbursement_amount": "1800000.00",
+            "amount_consistent": True,
+        },
+        headers=ORIGIN,
+    )
+    assert disbursed.status_code == 200, disbursed.text
+    body = disbursed.json()
+    # 6.8‰ × 180 万 + 1‰ × 180 万 = 14,040.00；不能按新口径变成 12,240.00。
+    assert Decimal(body["sales_policy_amount"]) == Decimal("14040.00")
+
+
 def test_disbursement_recalculates_sales_policy_for_combo_commercial(client, order_env):
     """033 M1：组合贷按放款商贷部分重算，公积金部分不计入返佣基数。"""
     order = _create_order(
@@ -3449,7 +3507,6 @@ def test_policy_snapshot_includes_company_rates_and_tier() -> None:
         min_amount=Decimal("1000000"),
         pub_rate=Decimal("6"),
         pri_rate=None,
-        sub_rate=None,
         company_pub_rate=Decimal("6.5"),
         company_pri_rate=Decimal("6.4"),
         company_sub_rate=None,
@@ -3459,7 +3516,6 @@ def test_policy_snapshot_includes_company_rates_and_tier() -> None:
         version_no=3,
         pub_rate=Decimal("6.3"),
         pri_rate=None,
-        sub_rate=Decimal("1.0"),
         company_pub_rate=Decimal("6.5"),
         company_pri_rate=None,
         company_sub_rate=Decimal("0.8"),
@@ -3495,7 +3551,6 @@ def test_policy_snapshot_includes_company_rates_and_tier() -> None:
         "min_amount": "1000000",
         "pub_rate": "6",
         "pri_rate": None,
-        "sub_rate": None,
         "company_pub_rate": "6.5",
         "company_pri_rate": "6.4",
         "company_sub_rate": None,
