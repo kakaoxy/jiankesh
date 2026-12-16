@@ -63,25 +63,23 @@ export function RosterTable({
       role="region"
       aria-label="机构名册表格"
     >
-      <table className="w-full min-w-[900px] table-fixed border-collapse" aria-label="机构名册">
+      <table className="w-full min-w-[780px] table-fixed border-collapse" aria-label="机构名册">
         <colgroup>
-          <col className="w-[21%]" />
-          <col className="w-[5.5%]" />
-          <col className="w-[5.5%]" />
-          <col className="w-[5.5%]" />
-          <col className="w-[12.5%]" />
-          <col className="w-[12.5%]" />
-          <col className="w-[11.5%]" />
-          <col className="w-[6%]" />
-          <col className="w-[8.5%]" />
-          <col className="w-[11.5%]" />
+          <col className="w-[21.5%]" />
+          <col className="w-[5.8%]" />
+          <col className="w-[5.8%]" />
+          <col className="w-[12.8%]" />
+          <col className="w-[12.8%]" />
+          <col className="w-[12.2%]" />
+          <col className="w-[6.4%]" />
+          <col className="w-[10.5%]" />
+          <col className="w-[12.2%]" />
         </colgroup>
         <thead>
           <tr className="bg-primary/[0.05] text-left text-[12px] font-medium text-primary-text">
             <th scope="col" className="px-3.5 py-2.5">银行 · 机构</th>
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对公 ‰</th>
             <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">对私 ‰</th>
-            <th scope="col" className="px-2 py-2.5 text-right whitespace-nowrap">补贴 ‰</th>
             <th scope="col" className="px-2 py-2.5 whitespace-nowrap">公司结算 ‰</th>
             <th scope="col" className="px-2 py-2.5">阶段政策</th>
             <th scope="col" className="px-2 py-2.5">特别政策</th>
@@ -122,7 +120,6 @@ export function RosterTable({
               </td>
               <td className="px-2 py-2.5 text-right"><RateCell value={item.pub_rate} /></td>
               <td className="px-2 py-2.5 text-right"><RateCell value={item.pri_rate} /></td>
-              <td className="px-2 py-2.5 text-right"><RateCell value={item.sub_rate} /></td>
               <td className="px-2 py-2.5">
                 <span className="text-[12px] tabular-nums text-status-production-foreground">
                   {formatCompanyRates(

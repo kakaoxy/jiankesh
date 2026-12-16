@@ -15,7 +15,6 @@ import type { PolicyFormValues } from "@/lib/validation/bank";
 const RATE_FIELDS = [
   ["pub_rate", "对公", "tier-pub"],
   ["pri_rate", "对私", "tier-pri"],
-  ["sub_rate", "补贴", "tier-sub"],
 ] as const;
 
 const COMPANY_FIELDS = [
@@ -48,7 +47,6 @@ export function PolicyTierEditor({
       min_amount_wan: lastAmount ? String(Number(lastAmount) + 100) : "0",
       pub_rate: "",
       pri_rate: "",
-      sub_rate: "",
       company_pub_rate: "",
       company_pri_rate: "",
       company_sub_rate: "",

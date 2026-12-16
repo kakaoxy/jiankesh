@@ -79,7 +79,6 @@ export function BranchDetailClient({
   const heroRates = {
     pub: topRate(currentTiers, "pub_rate") ?? current?.pub_rate ?? null,
     pri: topRate(currentTiers, "pri_rate") ?? current?.pri_rate ?? null,
-    sub: topRate(currentTiers, "sub_rate") ?? current?.sub_rate ?? null,
   };
   const heroCompany = {
     pub: topRate(currentTiers, "company_pub_rate") ?? current?.company_pub_rate ?? null,
@@ -230,7 +229,7 @@ export function BranchDetailClient({
 
         {current ? (
           <>
-            <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-3">
+            <div className="grid grid-cols-1 border-t border-divider-users sm:grid-cols-2">
               <div className="border-divider-users px-4 py-3 sm:border-r">
                 <p className="text-[12px] text-muted-foreground">对公返点 · 员工端</p>
                 <p className="mt-1 text-[32px] leading-none font-bold tabular-nums text-primary-text">
@@ -247,15 +246,6 @@ export function BranchDetailClient({
                 </p>
                 <p className="mt-1 text-[12px] text-text-faint">
                   {tierNote ?? (current.pri_rate ? "按对私业务口径计提" : "该机构暂未提供对私口径")}
-                </p>
-              </div>
-              <div className="border-t border-divider-users px-4 py-3 sm:border-t-0">
-                <p className="text-[12px] text-muted-foreground">对公补贴 · 员工端</p>
-                <p className="mt-1 text-[32px] leading-none font-bold tabular-nums text-primary-text">
-                  {formatRate(heroRates.sub)}
-                </p>
-                <p className="mt-1 text-[12px] text-text-faint">
-                  {tierNote ?? (current.sub_rate ? "按对公补贴口径计提" : "该机构暂未提供补贴")}
                 </p>
               </div>
             </div>

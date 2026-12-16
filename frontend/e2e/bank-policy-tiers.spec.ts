@@ -39,8 +39,8 @@ test("档位金额倒序时给出可见提示且不发布", async ({ page }) => 
   await expect(drawer.getByRole("heading", { name: "更新银行政策" })).toBeVisible();
   await expect(page.getByText(/政策 V\d+ 已发布/)).toHaveCount(0);
 
-  // 某档三项返点全空时，字段级提示同样可见。
-  for (const id of ["tier-pub-1", "tier-pri-1", "tier-sub-1"]) {
+  // 某档五项返点全空时，字段级提示同样可见。
+  for (const id of ["tier-pub-1", "tier-pri-1"]) {
     await drawer.locator(`#${id}`).fill("");
   }
   await drawer.locator("#tier-min-0").fill("0");
@@ -69,11 +69,9 @@ test("开启按揭金额分档并发布后名册显示档位摘要", async ({ pa
   await drawer.locator("#tier-min-0").fill("0");
   await drawer.locator("#tier-pub-0").fill("5");
   await drawer.locator("#tier-pri-0").fill("6");
-  await drawer.locator("#tier-sub-0").fill("1");
   await drawer.locator("#tier-min-1").fill("100");
   await drawer.locator("#tier-pub-1").fill("6");
   await drawer.locator("#tier-pri-1").fill("7");
-  await drawer.locator("#tier-sub-1").fill("1");
 
   await drawer.getByRole("button", { name: "发布更新" }).click();
   await expect(page.getByText(/政策 V\d+ 已发布/)).toBeVisible({ timeout: 15_000 });

@@ -186,7 +186,7 @@ export function BanksClient({
       <PageHeader
         eyebrow="PARTNER BANKS"
         title="合作银行"
-        description="一行一家机构，对公、对私、对公补贴返点与奖励直接可见；点开机构维护信贷员与政策口径。"
+        description="一行一家机构，员工端对公/对私、公司端三项返点与奖励直接可见；点开机构维护信贷员与政策口径。"
         actions={
           <>
             <ActionButton variant="secondary" onClick={() => router.push("/officers")}>
@@ -266,8 +266,8 @@ export function BanksClient({
             onCreateBranch={canCreateBank ? () => openDrawer("branch") : undefined}
           />
 
-          <div className="grid gap-3 xl:grid-cols-[296px_minmax(0,1fr)]">
-            <div className="hidden xl:block">
+          <div className="grid gap-3 min-[1440px]:grid-cols-[296px_minmax(0,1fr)]">
+            <div className="hidden min-[1440px]:block">
               <InstitutionRail
                 items={items}
                 selectedBranchId={selectedBranchId}

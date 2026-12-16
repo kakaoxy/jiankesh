@@ -37,7 +37,7 @@ export function rateLine(version: PolicyVersionResponse): string {
   const parts = hasTiers
     ? [`分 ${version.rate_tiers?.length ?? 0} 档（${tierRangeLabel(version.rate_tiers)}）`]
     : [
-        `员工 对公 ${formatRate(version.pub_rate)} / 对私 ${formatRate(version.pri_rate)} / 补贴 ${formatRate(version.sub_rate)}`,
+        `员工 对公 ${formatRate(version.pub_rate)} / 对私 ${formatRate(version.pri_rate)}`,
         `公司 ${formatCompanyRates(version.company_pub_rate, version.company_pri_rate, version.company_sub_rate)}`,
       ];
   if (version.stage_mode) {

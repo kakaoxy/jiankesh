@@ -49,7 +49,6 @@ export function formatWan(value: string | null | undefined): string {
 export type RateField =
   | "pub_rate"
   | "pri_rate"
-  | "sub_rate"
   | "company_pub_rate"
   | "company_pri_rate"
   | "company_sub_rate";
@@ -79,7 +78,7 @@ export function tierSummary(tiers: PolicyRateTier[] | null | undefined): string 
       (tier) =>
         `≥${formatWan(tier.min_amount)} 万 对公 ${formatRate(tier.pub_rate)} · 对私 ${formatRate(
           tier.pri_rate,
-        )} · 补贴 ${formatRate(tier.sub_rate)} · 公司 ${formatCompanyRates(
+        )} · 公司 ${formatCompanyRates(
           tier.company_pub_rate,
           tier.company_pri_rate,
           tier.company_sub_rate,

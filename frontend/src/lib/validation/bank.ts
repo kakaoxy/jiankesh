@@ -111,7 +111,6 @@ export const policyTierSchema = z.object({
   min_amount_wan: tierAmountField,
   pub_rate: rateField,
   pri_rate: rateField,
-  sub_rate: rateField,
   company_pub_rate: rateField,
   company_pri_rate: rateField,
   company_sub_rate: rateField,
@@ -121,7 +120,6 @@ export const policyFormSchema = z
   .object({
     pub_rate: rateField,
     pri_rate: rateField,
-    sub_rate: rateField,
     company_pub_rate: rateField,
     company_pri_rate: rateField,
     company_sub_rate: rateField,
@@ -141,7 +139,6 @@ export const policyFormSchema = z
     const flatRates = [
       values.pub_rate,
       values.pri_rate,
-      values.sub_rate,
       values.company_pub_rate,
       values.company_pri_rate,
       values.company_sub_rate,
@@ -200,7 +197,6 @@ export const policyFormSchema = z
       const hasRate = [
         tier.pub_rate,
         tier.pri_rate,
-        tier.sub_rate,
         tier.company_pub_rate,
         tier.company_pri_rate,
         tier.company_sub_rate,

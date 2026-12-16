@@ -57,7 +57,7 @@ function versionSummary(version: PolicyVersionResponse): string {
   const hasTiers = Boolean(version.rate_tiers && version.rate_tiers.length > 0);
   const rates = hasTiers
     ? `分 ${version.rate_tiers?.length ?? 0} 档（${tierRangeLabel(version.rate_tiers)}）`
-    : `员工 对公 ${formatRate(version.pub_rate)} / 对私 ${formatRate(version.pri_rate)} / 补贴 ${formatRate(version.sub_rate)}`;
+    : `员工 对公 ${formatRate(version.pub_rate)} / 对私 ${formatRate(version.pri_rate)}`;
   const company = hasTiers
     ? null
     : `公司 ${formatCompanyRates(version.company_pub_rate, version.company_pri_rate, version.company_sub_rate)}`;
@@ -156,7 +156,6 @@ export function PolicyDrawer({
     defaultValues: {
       pub_rate: "",
       pri_rate: "",
-      sub_rate: "",
       company_pub_rate: "",
       company_pri_rate: "",
       company_sub_rate: "",
@@ -183,7 +182,6 @@ export function PolicyDrawer({
   const employeePreview = [
     ["对公", form.watch("pub_rate")],
     ["对私", form.watch("pri_rate")],
-    ["补贴", form.watch("sub_rate")],
   ] as const;
   const companyPreview = [
     ["对公", form.watch("company_pub_rate")],
@@ -217,7 +215,6 @@ export function PolicyDrawer({
         form.reset({
           pub_rate: hasTiers ? "" : (latest?.pub_rate ?? ""),
           pri_rate: hasTiers ? "" : (latest?.pri_rate ?? ""),
-          sub_rate: hasTiers ? "" : (latest?.sub_rate ?? ""),
           company_pub_rate: hasTiers ? "" : (latest?.company_pub_rate ?? ""),
           company_pri_rate: hasTiers ? "" : (latest?.company_pri_rate ?? ""),
           company_sub_rate: hasTiers ? "" : (latest?.company_sub_rate ?? ""),
@@ -225,7 +222,6 @@ export function PolicyDrawer({
             min_amount_wan: yuanToWanInput(tier.min_amount),
             pub_rate: tier.pub_rate ?? "",
             pri_rate: tier.pri_rate ?? "",
-            sub_rate: tier.sub_rate ?? "",
             company_pub_rate: tier.company_pub_rate ?? "",
             company_pri_rate: tier.company_pri_rate ?? "",
             company_sub_rate: tier.company_sub_rate ?? "",
@@ -260,7 +256,6 @@ export function PolicyDrawer({
     if (checked) {
       form.setValue("pub_rate", "");
       form.setValue("pri_rate", "");
-      form.setValue("sub_rate", "");
       form.setValue("company_pub_rate", "");
       form.setValue("company_pri_rate", "");
       form.setValue("company_sub_rate", "");
@@ -269,7 +264,6 @@ export function PolicyDrawer({
           min_amount_wan: "0",
           pub_rate: "",
           pri_rate: "",
-          sub_rate: "",
           company_pub_rate: "",
           company_pri_rate: "",
           company_sub_rate: "",
@@ -296,7 +290,6 @@ export function PolicyDrawer({
       const created = await publishPolicy(branchId, {
         pub_rate: employeeRate(values.pub_rate),
         pri_rate: employeeRate(values.pri_rate),
-        sub_rate: employeeRate(values.sub_rate),
         company_pub_rate: companyRate(values.company_pub_rate),
         company_pri_rate: companyRate(values.company_pri_rate),
         company_sub_rate: companyRate(values.company_sub_rate),
@@ -305,7 +298,6 @@ export function PolicyDrawer({
               min_amount: wanToYuan(tier.min_amount_wan),
               pub_rate: toRateOrNull(tier.pub_rate),
               pri_rate: toRateOrNull(tier.pri_rate),
-              sub_rate: toRateOrNull(tier.sub_rate),
               company_pub_rate: toRateOrNull(tier.company_pub_rate),
               company_pri_rate: toRateOrNull(tier.company_pri_rate),
               company_sub_rate: toRateOrNull(tier.company_sub_rate),
@@ -436,12 +428,11 @@ export function PolicyDrawer({
                   <span className="text-[12px] font-semibold text-primary-text">员工端 · 给销售</span>
                   <span className="text-[12px] text-text-faint">销售返佣按此计提</span>
                 </div>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {(
                     [
                       ["pub_rate", "对公返点", "pub-rate"],
                       ["pri_rate", "对私返点", "pri-rate"],
-                      ["sub_rate", "对公补贴", "sub-rate"],
                     ] as const
                   ).map(([name, label, id]) => (
                     <Field
@@ -527,8 +518,7 @@ export function PolicyDrawer({
                   <span key={index} className="truncate text-muted-foreground">
                     ≥{tier.min_amount_wan || "0"} 万：员工{" "}
                     <strong className="text-primary-text">{ratePreview(tier.pub_rate)}</strong> /{" "}
-                    <strong className="text-primary-text">{ratePreview(tier.pri_rate)}</strong> /{" "}
-                    <strong className="text-primary-text">{ratePreview(tier.sub_rate)}</strong>
+                    <strong className="text-primary-text">{ratePreview(tier.pri_rate)}</strong>
                     <span className="mx-1 text-text-faint">|</span>公司{" "}
                     <strong className="text-status-production-foreground">
                       {ratePreview(tier.company_pub_rate)}

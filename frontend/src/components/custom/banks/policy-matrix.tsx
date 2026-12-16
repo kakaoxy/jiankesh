@@ -162,23 +162,6 @@ export function PolicyMatrix({
               ),
           },
           {
-            title: "员工 · 补贴",
-            render: (version: PolicyVersionResponse) =>
-              version.rate_tiers && version.rate_tiers.length > 0 ? (
-                <span className="text-[12px] text-text-faint">按档位</span>
-              ) : (
-                <span
-                  className={
-                    version.sub_rate
-                      ? "text-[16px] font-bold tabular-nums text-primary-text dark:text-primary-warm"
-                      : "text-[16px] text-text-faint"
-                  }
-                >
-                  {formatRate(version.sub_rate)}
-                </span>
-              ),
-          },
-          {
             title: "公司 · 对公",
             render: (version: PolicyVersionResponse) =>
               version.rate_tiers && version.rate_tiers.length > 0 ? (
