@@ -206,7 +206,7 @@ export function BankCard({ detail, busy, onOpenReceipt, onViewRecords }: Props) 
       <div className="mt-4 rounded-[8px] border border-border bg-surface-raised px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <b className="text-[12px] leading-[18px] font-semibold text-foreground">计算快照</b>
-          <span className="text-[11px] leading-4 text-muted-foreground">签单确认时锁定</span>
+          <span className="text-[12px] leading-4 text-muted-foreground">签单确认时锁定</span>
         </div>
         <dl className="mt-2 mb-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1.5 text-[12px] leading-[18px]">
           <dt className="whitespace-nowrap text-muted-foreground">银行政策</dt>
@@ -216,7 +216,7 @@ export function BankCard({ detail, busy, onOpenReceipt, onViewRecords }: Props) 
           <dt className="whitespace-nowrap text-muted-foreground">
             {amountLabel}
             {!detail.disbursed ? (
-              <span className="ml-1 text-[11px] text-muted-foreground">待放款</span>
+              <span className="ml-1 text-[12px] text-muted-foreground">待放款</span>
             ) : null}
           </dt>
           <dd className="m-0 text-right font-medium break-words text-foreground tabular-nums">

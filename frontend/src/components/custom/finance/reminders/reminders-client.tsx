@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Download, Loader2 } from "lucide-react";
 
 import { ActionButton } from "@/components/custom/action-button";
@@ -46,6 +47,7 @@ export function RemindersClient({
   failed: boolean;
 }) {
   const { toast } = useToast();
+  const router = useRouter();
   const [data, setData] = React.useState<FinanceRemindersResponse | null>(initialData);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(
     failed && initialData === null ? "服务暂时不可用，请稍后重试。" : null,
@@ -65,6 +67,8 @@ export function RemindersClient({
     try {
       const next = await fetchFinanceReminders();
       setData(next);
+      // 顶栏铃铛与侧栏「到期提醒」角标来自 (workspace)/layout.tsx 的 Server Component 取数，刷新路由同步。
+      router.refresh();
     } catch (error) {
       const message =
         error instanceof ApiError && error.message
@@ -75,7 +79,7 @@ export function RemindersClient({
     } finally {
       setReloading(false);
     }
-  }, [toast]);
+  }, [router, toast]);
 
   const handleSave = React.useCallback(
     async (payload: FinanceReminderSettingsUpdate): Promise<ReminderSaveResult> => {
@@ -86,6 +90,8 @@ export function RemindersClient({
         const next = await updateFinanceReminderSettings(payload);
         // 用后端返回的完整响应整体替换状态：列表、概览、设置与最近保存同步重算。
         setData(next);
+        // 顶栏铃铛与侧栏「到期提醒」角标来自 (workspace)/layout.tsx 的 Server Component 取数，刷新路由同步。
+        router.refresh();
         toast({
           title: `提醒规则已保存：非垫付 ${payload.employee_non_advance_days} 天 / 垫付 ${payload.employee_advance_days} 天；已保存 ${payload.branches?.length ?? 0} 家签单机构的回款提醒天数`,
         });
@@ -105,7 +111,7 @@ export function RemindersClient({
         setSaving(false);
       }
     },
-    [toast],
+    [router, toast],
   );
 
   return (

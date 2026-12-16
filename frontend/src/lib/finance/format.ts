@@ -97,13 +97,13 @@ export function amountToCents(value: string | number | null | undefined): number
   return Math.round(toAmountNumber(value) * 100);
 }
 
-/** 输入框仅保留数字与小数点，限制两位小数；用于金额输入。 */
+/**
+ * 金额输入清洗：仅保留数字、小数点与正负号（复制带来的 ¥、千分位、空格、字母清理）。
+ * 不截断小数位、不吞掉正负号：负数/正数/超两位小数交给 checkAmount 明确报错，
+ * 禁止静默改写用户输入的金额（如 -100 变成 100、100.999 变成 100.99）。
+ */
 export function sanitizeAmountInput(raw: string): string {
-  const cleaned = raw.replace(/[^\d.]/g, "");
-  const [integerPart = "", ...rest] = cleaned.split(".");
-  const integer = integerPart.replace(/^0+(?=\d)/, "").slice(0, 12);
-  if (rest.length === 0) return integer;
-  return `${integer || "0"}.${rest.join("").slice(0, 2)}`;
+  return raw.replace(/[^\d.+−－＋-]/g, "");
 }
 
 /** 文件名安全的客户/机构文本（仅用于前端构造下载 name 属性，实际文件名取响应头）。 */

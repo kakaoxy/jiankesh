@@ -34,12 +34,12 @@ export function CostCard({ detail }: { detail: FinanceOrderDetailResponse }) {
           <div className="flex flex-wrap items-center gap-2">
             <h2
               id="finance-cost-title"
-              className="m-0 text-[15px] leading-6 font-bold text-foreground"
+              className="m-0 text-[16px] leading-6 font-bold text-foreground"
             >
               成本金额 · 不计入本财务订单
             </h2>
             {badge ? (
-              <span className="inline-flex h-5 items-center rounded-full bg-pill-grey px-2 text-[11px] leading-none font-medium text-pill-grey-ink">
+              <span className="inline-flex h-5 items-center rounded-full bg-pill-grey px-2 text-[12px] leading-none font-medium text-pill-grey-ink">
                 {badge}
               </span>
             ) : null}

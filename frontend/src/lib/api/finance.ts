@@ -6,6 +6,17 @@ import {
 } from "@/lib/api-client";
 import type { components, paths } from "@/types/api";
 
+type FinanceReceiptBody =
+  components["schemas"]["Body_create_finance_receipt_api_v1_finance_orders__finance_order_id__receipts_post"];
+type FinancePaymentBody =
+  components["schemas"]["Body_create_finance_payment_api_v1_finance_orders__finance_order_id__payments_post"];
+type FinanceOrderQuery = NonNullable<
+  paths["/api/v1/finance/orders"]["get"]["parameters"]["query"]
+>;
+type FinanceExportQuery = NonNullable<
+  paths["/api/v1/finance/orders/export"]["get"]["parameters"]["query"]
+>;
+
 export type FinanceOrderListResponse = components["schemas"]["FinanceOrderListResponse"];
 export type FinanceOrderListItem = components["schemas"]["FinanceOrderListItem"];
 export type FinanceOrderTabItem = components["schemas"]["FinanceOrderTabItem"];
@@ -62,9 +73,10 @@ export type FinanceBranchReminderUpdate =
 
 export type FinanceOrderStatus = FinanceOrderListItem["status"];
 export type FinanceOrderTab = FinanceOrderTabItem["key"];
-export type FinanceRiskFilter = "all" | "over" | "soon" | "clear";
-export type FinanceCostFilter = "all" | "has" | "none";
-export type FinanceAdvanceFilter = "all" | "marked" | "unmarked";
+export type FinanceRiskFilter = NonNullable<FinanceOrderQuery["risk"]>;
+export type FinanceCostFilter = NonNullable<FinanceOrderQuery["cost"]>;
+export type FinanceAdvanceFilter = NonNullable<FinanceOrderQuery["advance"]>;
+export type FinanceExportScope = NonNullable<FinanceExportQuery["scope"]>;
 export type FinanceDueState = FinanceOrderListItem["payable_state"];
 
 export type FinanceOrderListParams = NonNullable<
@@ -123,17 +135,12 @@ export function advanceFinanceSubsidy(
   });
 }
 
-export type FinanceReceiptInput = {
-  item_keys: string[];
-  received_date: string;
-  remark?: string;
+// 字段名/必填性从 OpenAPI 生成的 multipart body 派生；仅把 OpenAPI 的 binary 字符串占位换成浏览器 File。
+export type FinanceReceiptInput = Omit<FinanceReceiptBody, "voucher"> & {
   voucher?: File | null;
 };
 
-export type FinancePaymentInput = {
-  amount: string;
-  paid_date: string;
-  remark?: string;
+export type FinancePaymentInput = Omit<FinancePaymentBody, "voucher"> & {
   voucher?: File | null;
 };
 
@@ -160,7 +167,7 @@ export function createFinanceReceipt(
   input: FinanceReceiptInput,
 ): Promise<FinanceOrderDetailResponse> {
   const form = new FormData();
-  for (const key of input.item_keys) form.append("item_keys", key);
+  for (const key of input.item_keys ?? []) form.append("item_keys", key);
   form.append("received_date", input.received_date);
   if (input.remark?.trim()) form.append("remark", input.remark.trim());
   if (input.voucher) form.append("voucher", input.voucher);
@@ -211,7 +218,7 @@ export function updateFinanceReminderSettings(
 }
 
 export type FinanceOrdersExportParams = FinanceOrderListParams & {
-  scope: "filtered" | "selected";
+  scope: FinanceExportScope;
   ids?: number[];
 };
 

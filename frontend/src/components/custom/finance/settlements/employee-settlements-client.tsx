@@ -229,6 +229,9 @@ export function EmployeeSettlementsClient({ data, failed }: Props) {
                 {groups.map((group, index) => {
                   const isSelected = activeIndex === index;
                   const owe = toAmountNumber(group.payable_out);
+                  // 048 §4.5 设计稿规则：无待放款且未付=0 时主文案为「已全部付清」（后端 due_main 统一为「无逾期」）。
+                  const allPaid =
+                    group.due_state === "none" && group.pending_order_count === 0 && owe === 0;
                   return (
                     <tr
                       key={`${group.employee_key}-${index}`}
@@ -296,7 +299,7 @@ export function EmployeeSettlementsClient({ data, failed }: Props) {
                       <td className={SUMMARY_TD_CLASS}>
                         <GroupDueHint
                           dueState={group.due_state}
-                          main={group.due_main}
+                          main={allPaid ? "已全部付清" : group.due_main}
                           sub={group.due_sub}
                         />
                       </td>

@@ -109,7 +109,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
       : null;
 
   const resultHint =
-    amountCheck.state === "valid" && !dispositionMessage
+    amountCheck.state === "valid" && !dispositionMessage && !errors.amount
       ? amountCheck.cents === maxCents
         ? "本次登记后本单员工应付全部付清，提醒自动关闭。"
         : `登记后仍有未付员工应付 ${formatAmount((maxCents - amountCheck.cents) / 100)} 积分，可继续分笔付款。`
@@ -195,7 +195,9 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
         setErrors(mapped);
         if (Object.keys(mapped).length === 0) setFormError(error.message);
         toast({ title: "登记付款失败", description: error.message, variant: "error" });
-        if (error.status === 409) {
+        if (error.status === 409 || mapped.amount) {
+          // 409：未放款/已付清；422 fieldErrors.amount：并发登记后按锁内最新余额判定超付。
+          // 两者都需拉取最新详情，避免抽屉继续展示旧的未付余额、上限与结果提示。
           await onRefresh();
         }
       } else {
@@ -211,6 +213,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
   const submitDisabled =
     submitting ||
     Boolean(dispositionMessage) ||
+    Boolean(errors.amount) ||
     amountCheck.state !== "valid" ||
     Boolean(dateError);
 
@@ -295,7 +298,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={dateId} className={FORM_LABEL_CLASS}>
             <span>付款日期</span>
-            <span className="text-[11px] leading-4 font-normal text-muted-foreground">
+            <span className="text-[12px] leading-4 font-normal text-muted-foreground">
               必填 · 不晚于今天
             </span>
           </label>
@@ -361,7 +364,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
           <span>
             备注 <span className="ml-1 text-[12px] font-normal text-muted-foreground">选填</span>
           </span>
-          <span className="text-[11px] leading-4 font-normal text-muted-foreground tabular-nums">
+          <span className="text-[12px] leading-4 font-normal text-muted-foreground tabular-nums">
             {remark.length}/200
           </span>
         </label>

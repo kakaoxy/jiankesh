@@ -43,6 +43,9 @@ export function FinanceOrderDetailClient({
     try {
       const updated = await fetchFinanceOrderDetail(initialDetail.id);
       setDetail(updated);
+      // 顶栏铃铛与侧栏「到期提醒」角标由 (workspace)/layout.tsx 的 Server Component 取数；
+      // 409 刷新出他人刚登记的回款/付款时提醒数也可能变化，刷新路由同步。
+      router.refresh();
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
         router.refresh();
@@ -74,9 +77,11 @@ export function FinanceOrderDetailClient({
     (updated: FinanceOrderDetailResponse, message: string) => {
       setDetail(updated);
       setDrawer(null);
+      // 回款/付款会结清到期项并改变全局提醒数，需让 layout 重新取数同步铃铛与侧栏角标。
+      router.refresh();
       toast({ title: message });
     },
-    [toast],
+    [router, toast],
   );
 
   const handleExported = React.useCallback(

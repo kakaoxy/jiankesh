@@ -232,7 +232,7 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={dateId} className={FORM_LABEL_CLASS}>
             <span>到账日期</span>
-            <span className="text-[11px] leading-4 font-normal text-muted-foreground">
+            <span className="text-[12px] leading-4 font-normal text-muted-foreground">
               必填 · 不晚于今天
             </span>
           </label>
@@ -259,7 +259,7 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${dateId}-institution`} className={FORM_LABEL_CLASS}>
             <span>签单机构</span>
-            <span className="text-[11px] leading-4 font-normal text-muted-foreground">
+            <span className="text-[12px] leading-4 font-normal text-muted-foreground">
               只读
             </span>
           </label>
@@ -385,7 +385,7 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
           <span>
             备注 <span className="ml-1 text-[12px] font-normal text-muted-foreground">选填</span>
           </span>
-          <span className="text-[11px] leading-4 font-normal text-muted-foreground tabular-nums">
+          <span className="text-[12px] leading-4 font-normal text-muted-foreground tabular-nums">
             {remark.length}/200
           </span>
         </label>

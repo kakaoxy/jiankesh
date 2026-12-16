@@ -55,7 +55,7 @@ function PayableTag({ tag }: { tag: string }) {
     );
   }
   return (
-    <span className="inline-flex h-5 items-center rounded-full bg-pill-grey px-2 text-[11px] leading-none font-medium text-pill-grey-ink">
+    <span className="inline-flex h-5 items-center rounded-full bg-pill-grey px-2 text-[12px] leading-none font-medium text-pill-grey-ink">
       {tag}
     </span>
   );

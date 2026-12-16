@@ -8,8 +8,6 @@ import { useToast } from "@/components/custom/toast";
 import type { AdvanceMode } from "@/components/custom/finance/orders/list/advance-dialog";
 import type { ExportScope } from "@/components/custom/finance/orders/list/export-drawer";
 import {
-  advanceFinanceSubsidy,
-  ApiError,
   fetchFinanceOrders,
   fetchFinanceOrdersExport,
   fetchFinanceSelectableIds,
@@ -23,38 +21,18 @@ import {
   type FinanceRiskFilter,
 } from "@/lib/api/finance";
 import { formatAmount, todayShanghai } from "@/lib/finance/format";
-
-export const ORDERS_PAGE_SIZE = 8;
-
-type FilterParams = Omit<FinanceOrderListParams, "page" | "page_size">;
-
-type AdvanceState = {
-  mode: AdvanceMode;
-  targets: FinanceOrderListItem[];
-  skippedCount: number;
-};
-
-type ResultState = {
-  key: string;
-  token: number;
-  data: FinanceOrderListResponse;
-  selectableIds: number[] | null; // 首屏尚未取，客户端刷新后补齐
-};
-
-function errorMessage(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback;
-}
-
-/** 全选当前筛选结果时，用 page_size=100 逐页补齐跨页订单快照（用于批量栏金额与逐单预览）。 */
-async function fetchAllFilteredItems(params: FilterParams): Promise<FinanceOrderListItem[]> {
-  const collected: FinanceOrderListItem[] = [];
-  for (let page = 1; page <= 50; page += 1) {
-    const response = await fetchFinanceOrders({ ...params, page, page_size: 100 });
-    collected.push(...response.items);
-    if (collected.length >= response.total || response.items.length === 0) break;
-  }
-  return collected;
-}
+import {
+  countActiveFilters,
+  errorMessage,
+  fetchAllFilteredItems,
+  ORDERS_PAGE_SIZE,
+  runFinanceAdvanceBatches,
+  sumSelectedPayable,
+  sumSelectedSubsidy,
+  type AdvanceState,
+  type FilterParams,
+  type ResultState,
+} from "@/components/custom/finance/orders/list/order-list-helpers";
 
 /**
  * 财务订单总览数据/交互状态（拆出 Client 以保持单文件 ≤500 行）。
@@ -116,6 +94,13 @@ export function useOrdersList({
       : null,
   );
   const requestSeq = useRef(0);
+  // 选择代次：筛选/页签/搜索/清空选择时递增；异步「全选当前筛选」返回时若代次已变则丢弃，
+  // 避免旧筛选的勾选在切换后重新出现（或覆盖用户已清空的选择）。
+  const selectionEpochRef = useRef(0);
+  useEffect(() => () => {
+    // 卸载后令进行中的全选响应失效，避免离开页面后回写选择状态。
+    selectionEpochRef.current += 1;
+  }, []);
 
   const hasCurrentResult = result?.key === listKey;
   const error = errorState && errorState.key === listKey ? errorState.message : null;
@@ -162,36 +147,44 @@ export function useOrdersList({
     setReloadToken((current) => current + 1);
   }, []);
 
+  const clearSelection = useCallback(() => {
+    selectionEpochRef.current += 1;
+    setSelectedMap(new Map());
+  }, []);
+
   useEffect(() => {
     const trimmed = qInput.trim();
     if (trimmed === q) return;
     const timer = window.setTimeout(() => {
-      setSelectedMap(new Map());
+      clearSelection();
       setPage(1);
       setQ(trimmed);
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [qInput, q]);
+  }, [clearSelection, qInput, q]);
 
-  const applyFilter = useCallback((apply: () => void) => {
-    setSelectedMap(new Map());
-    setPage(1);
-    apply();
-  }, []);
+  const applyFilter = useCallback(
+    (apply: () => void) => {
+      clearSelection();
+      setPage(1);
+      apply();
+    },
+    [clearSelection],
+  );
 
   const changeQInput = useCallback((value: string) => setQInput(value), []);
 
   const submitSearch = useCallback(() => {
     const trimmed = qInput.trim();
     if (trimmed !== q) {
-      setSelectedMap(new Map());
+      clearSelection();
       setPage(1);
       setQ(trimmed);
     }
-  }, [qInput, q]);
+  }, [clearSelection, qInput, q]);
 
   const resetFilters = useCallback(() => {
-    setSelectedMap(new Map());
+    clearSelection();
     setTab("all");
     setBankId("all");
     setRisk("all");
@@ -200,7 +193,7 @@ export function useOrdersList({
     setQInput("");
     setQ("");
     setPage(1);
-  }, []);
+  }, [clearSelection]);
 
   const changeTab = useCallback(
     (next: FinanceOrderTab) => applyFilter(() => setTab(next)),
@@ -233,15 +226,8 @@ export function useOrdersList({
   const selectedItems = useMemo(() => Array.from(selectedMap.values()), [selectedMap]);
   const selectedIds = useMemo(() => new Set(selectedMap.keys()), [selectedMap]);
   const selectedCount = selectedMap.size;
-  const selectedPay = useMemo(
-    () => selectedItems.reduce((sum, item) => sum + Number(item.payable_total || 0), 0),
-    [selectedItems],
-  );
-  const selectedSubsidy = useMemo(
-    () =>
-      selectedItems.reduce((sum, item) => sum + Number(item.advance_subsidy_amount || 0), 0),
-    [selectedItems],
-  );
+  const selectedPay = useMemo(() => sumSelectedPayable(selectedItems), [selectedItems]);
+  const selectedSubsidy = useMemo(() => sumSelectedSubsidy(selectedItems), [selectedItems]);
   const someSelected = selectedCount > 0;
   const allSelected = useMemo(
     () => selectableIds.length > 0 && selectableIds.every((id) => selectedMap.has(id)),
@@ -272,16 +258,19 @@ export function useOrdersList({
   const toggleAll = useCallback(async () => {
     if (selectAllBusy || loading) return;
     if (allSelected) {
-      setSelectedMap(new Map());
+      clearSelection();
       return;
     }
     if (selectableIds.length === 0) return;
     setSelectAllBusy(true);
+    const epoch = selectionEpochRef.current;
     try {
       const missing = selectableIds.filter((id) => !selectedMap.has(id));
       const next = new Map(selectedMap);
       if (missing.length > 0) {
         const allItems = await fetchAllFilteredItems(filterParams);
+        // 等待期间筛选/页签/搜索切换或清空选择：旧筛选的快照不能写回当前选择。
+        if (selectionEpochRef.current !== epoch) return;
         const byId = new Map(allItems.map((item) => [item.id, item]));
         for (const id of selectableIds) {
           const item = byId.get(id);
@@ -299,6 +288,7 @@ export function useOrdersList({
     }
   }, [
     allSelected,
+    clearSelection,
     filterParams,
     loading,
     selectAllBusy,
@@ -339,48 +329,62 @@ export function useOrdersList({
     const { mode, targets } = advanceState;
     setAdvanceSubmitting(true);
     try {
-      const response = await advanceFinanceSubsidy({
+      const result = await runFinanceAdvanceBatches(
         mode,
-        ids: targets.map((item) => item.id),
-      });
-      if (response.changed_count === 0) {
+        targets.map((item) => item.id),
+      );
+      const { outcome } = result;
+      if (!result.ok) {
+        if (result.completedBatches > 0) {
+          // 前序批次已生效：刷新列表/KPI/外壳并如实说明，保留弹窗与勾选便于重试（后端对已处理单幂等跳过）。
+          toast({
+            title: errorMessage(result.error, "操作失败，请稍后重试。"),
+            description: `前 ${result.completedBatches} 批已生效（变更 ${outcome.changedCount} 张，跳过 ${outcome.skippedCount} 张），已刷新最新状态；可重试剩余订单或关闭后核对。`,
+            variant: "error",
+          });
+          reload();
+          router.refresh();
+        } else {
+          // 首批即失败：保留弹窗与勾选，不伪成功。
+          toast({
+            title: errorMessage(result.error, "操作失败，请稍后重试。"),
+            variant: "error",
+          });
+        }
+        return;
+      }
+      if (outcome.changedCount === 0) {
         // 竞态导致无可变更订单：不提示成功，保留后端跳过语义并刷新最新状态。
-        const reason = response.skipped[0]?.reason;
+        const reason = outcome.skipped[0]?.reason;
         toast({
           title: "所选订单无需变更",
           description: reason ?? "订单状态可能已变化，已刷新最新列表。",
           variant: "error",
         });
       } else {
-        const delta = formatAmount(response.delta_total.replace("-", ""));
-        const estimateNote = response.changed.some((item) => item.is_estimate)
+        const delta = formatAmount(Math.abs(outcome.deltaCents) / 100);
+        const estimateNote = outcome.changed.some((item) => item.is_estimate)
           ? "（含待放款订单，放款后按放款商贷额重算）"
           : "";
         const skippedNote =
-          response.skipped_count > 0 ? `另有 ${response.skipped_count} 张已跳过` : "";
+          outcome.skippedCount > 0 ? `另有 ${outcome.skippedCount} 张已跳过` : "";
         toast({
           title:
             mode === "mark"
-              ? `已为 ${response.changed_count} 张财务订单标记「垫付补贴」，新增 ${delta} 积分${estimateNote}`
-              : `已取消 ${response.changed_count} 张财务订单的「垫付补贴」，调减 ${delta} 积分${estimateNote}`,
+              ? `已为 ${outcome.changedCount} 张财务订单标记「垫付补贴」，新增 ${delta} 积分${estimateNote}`
+              : `已取消 ${outcome.changedCount} 张财务订单的「垫付补贴」，调减 ${delta} 积分${estimateNote}`,
           description: skippedNote || undefined,
         });
       }
       setAdvanceState(null);
-      setSelectedMap(new Map());
+      clearSelection();
       reload();
       // 让 Server Component 的 AppShell 顶栏铃铛与侧栏提醒数重新取数。
       router.refresh();
-    } catch (caught) {
-      // 失败保留弹窗与勾选，不伪成功。
-      toast({
-        title: errorMessage(caught, "操作失败，请稍后重试。"),
-        variant: "error",
-      });
     } finally {
       setAdvanceSubmitting(false);
     }
-  }, [advanceState, advanceSubmitting, reload, router, toast]);
+  }, [advanceState, advanceSubmitting, clearSelection, reload, router, toast]);
 
   const searchPending = qInput.trim() !== q;
 
@@ -422,13 +426,7 @@ export function useOrdersList({
     [data, exportBusy, filterParams, loading, selectedCount, selectedMap, toast],
   );
 
-  const activeFilters =
-    (tab !== "all" ? 1 : 0) +
-    (bankId !== "all" ? 1 : 0) +
-    (risk !== "all" ? 1 : 0) +
-    (cost !== "all" ? 1 : 0) +
-    (advance !== "all" ? 1 : 0) +
-    (q ? 1 : 0);
+  const activeFilters = countActiveFilters({ tab, bankId, risk, cost, advance, q });
 
   const today = data?.today ?? todayShanghai();
   const [year, month] = today.split("-");
@@ -483,7 +481,7 @@ export function useOrdersList({
     changeAdvance,
     changePage,
     resetFilters,
-    clearSelection: () => setSelectedMap(new Map()),
+    clearSelection,
     toggleRow,
     toggleAll,
     openAdvance,

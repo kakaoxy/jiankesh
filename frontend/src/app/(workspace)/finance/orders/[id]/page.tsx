@@ -19,10 +19,14 @@ export const metadata: Metadata = {
   title: "财务订单详情 · 间客权证",
 };
 
+// finance_orders.id 为数据库 int4；越界数字 id 后端查询会 500，这里按「不存在」处理，
+// 与 049「Path int；不存在 → 404」一致，避免把无效链接渲染成可重试的服务错误。
+const MAX_FINANCE_ORDER_ID = 2_147_483_647;
+
 function parseFinanceOrderId(raw: string): number | null {
   if (!/^[1-9]\d*$/.test(raw)) return null;
   const parsed = Number(raw);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) return null;
+  if (!Number.isSafeInteger(parsed) || parsed <= 0 || parsed > MAX_FINANCE_ORDER_ID) return null;
   return parsed;
 }
 

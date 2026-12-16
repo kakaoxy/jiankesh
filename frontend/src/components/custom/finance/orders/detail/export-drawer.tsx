@@ -124,7 +124,7 @@ export function ExportDrawer({ detail, onClose, onSuccess }: Props) {
                   <b className="text-[12px] leading-[18px] font-semibold text-foreground">
                     {group.name}
                   </b>
-                  <span className="text-[11px] leading-4 text-muted-foreground tabular-nums">
+                  <span className="text-[12px] leading-4 text-muted-foreground tabular-nums">
                     {group.cols.length} 列
                   </span>
                 </div>

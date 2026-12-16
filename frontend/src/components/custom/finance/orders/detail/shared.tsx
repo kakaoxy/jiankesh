@@ -117,7 +117,7 @@ export function VoucherField({
           {label}{" "}
           <span className="ml-1 text-[12px] font-normal text-muted-foreground">选填</span>
         </span>
-        <span className="text-[11px] leading-4 font-normal text-muted-foreground">
+        <span className="text-[12px] leading-4 font-normal text-muted-foreground">
           PDF / JPG / PNG / WebP · ≤10MB
         </span>
       </div>
