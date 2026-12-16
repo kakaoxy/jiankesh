@@ -1,0 +1,360 @@
+# 2026-12-16 最近 6 小时提交复审前端基线
+
+$ pnpm typecheck
+
+> frontend@0.1.0 typecheck /Users/bugco/Desktop/jiankesh/frontend
+> tsc --noEmit
+
+typecheck exit=0
+$ pnpm test
+
+> frontend@0.1.0 test /Users/bugco/Desktop/jiankesh/frontend
+> node --experimental-strip-types --test "src/lib/*.test.ts" "src/lib/orders/*.test.ts"
+
+(node:53921) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/audit.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 筛选：空条件不写 URL，翻页与自定义范围可还原 (0.596375ms)
+✔ 筛选：URL 参数解析忽略空值与非法页码 (1.659625ms)
+✔ 日期范围：预设换算与反推一致，跨预设回退自定义 (0.40775ms)
+✔ 日期范围：闭区间天数含首尾，180 天边界 (0.060917ms)
+✔ 日期范围：统一 Asia/Shanghai 口径，UTC 日界与加减天数不偏移 (14.560583ms)
+✔ 分页：248 条 9 条一页为 28 页，末页 5 条 (0.295542ms)
+✔ 分页：超过 7 页时首末常显、中段省略号 (0.109375ms)
+✔ diff：字段名用后端标签，未知键回退原始 key，敏感值为 *** (1.0685ms)
+✔ 导出轮询：完成/失败/超时三分支 (0.679875ms)
+(node:53922) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/bank-validation.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 银行政策表单：员工端只保留对公/对私，公司端补贴仍可提交 (3.475208ms)
+✔ 银行政策档位：员工端两列，公司端三项仍参与至少一项校验 (1.659458ms)
+(node:53923) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/finance-format.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 金额清洗：全角数字/小数点归一为半角，不丢位 (0.924291ms)
+✔ 金额清洗：规范千分位（1–3 位 + 若干 3 位）才去分隔符，1,000.50 / 1 000.50 接受 (0.122625ms)
+✔ 金额清洗：非法分组/未知字符原样保留，禁止静默拼成另一个合法金额 (0.135125ms)
+✔ 金额校验：清洗后的全角/规范千分位可提交，非法分组/科学计数法/负数/超精度明确拒绝 (0.379292ms)
+✔ 金额展示：两位小数、千分位与分转换 (0.15425ms)
+(node:53924) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/api.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ toYuan 保留分，不按整数元四舍五入 (0.345375ms)
+✔ 金额字段适用且为 0 时显式提交 0.00，空串才提交 null (0.068833ms)
+(node:53925) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/attachments.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 阶段目录：四阶段顺序固定，分类值都有中文标签 (1.294625ms)
+✔ 分类标签：未知分类回退为其他 (0.154458ms)
+✔ 预览地址：下载地址追加 inline=1，已有查询串用 & 连接 (0.10025ms)
+✔ 附件校验：先大小、再扩展名、最后声明 MIME (0.207375ms)
+✔ 类型判断：图片与 PDF 只认明确的 content type (0.120416ms)
+✔ 文件大小：B/KB/MB 展示 (0.09225ms)
+(node:53926) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/dispatch-copy.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 完整组合贷：固定 9 行、公在前商在后 (1.167167ms)
+✔ 全空：仍保留 9 行标签与空值 (0.889584ms)
+✔ 金额：纯商贷/纯公积金/组合贷单侧/两侧缺失 (0.329ms)
+✔ 时间：分钟非 0、只有日期、只有时间、都缺失 (0.094ms)
+✔ 数字：去千分位/尾零，最多两位小数；0 视为未填 (0.142959ms)
+✔ 文本：地址与备注换行折叠为单空格，不破坏一行一字段 (0.061042ms)
+✔ 缺经纪人/婚姻/银行时保持空值，不输出占位符 (0.870458ms)
+✔ 无经纪人快照占位「未分配经纪人」按空值输出 (0.273ms)
+(node:53927) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/lifecycle.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 阶段归一：stage + approval_result + business_confirm 映射为互斥阶段 (1.134458ms)
+✔ 阶段文案：驳回态不得显示审批通过，未通过单按业务确认子状态展示 (0.081417ms)
+✔ 动作准入：派单/签单/审批/业务确认/放款互斥 (0.1125ms)
+✔ 动作准入：待审批改派阻止放款，完结必须已放款且业务已确认 (0.056583ms)
+✔ 只读判定：无可写动作的终态/审批后页面必须只读 (0.051041ms)
+✔ 提交状态机：提交中拒绝再次提交，成功/失败只能从提交中进入 (0.069333ms)
+✔ 错误解析：只读 ApiError.fieldErrors，忽略非法结构 (0.347917ms)
+✔ 动作集合完整性：未知动作返回 false (0.035834ms)
+(node:53928) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/list-query.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ 订单列表 URL 状态机
+  ✔ 空 URL 解析为默认状态 (0.839166ms)
+  ✔ 旧 tab 名称归一化，未知 tab 回落到全部 (0.078292ms)
+  ✔ 页码与 id 只接受正整数 (0.07125ms)
+  ✔ 关键词截断到 64 字符 (0.054625ms)
+  ✔ 序列化只写非默认值且可往返 (0.378458ms)
+  ✔ 请求键随任一筛选项变化，同值稳定 (0.1995ms)
+  ✔ tab=all 不下发 stage，其余筛选按下发字段映射 (0.157459ms)
+✔ 订单列表 URL 状态机 (3.367292ms)
+(node:53929) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/order-no.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 订单编号支持 3 位及以上序号 (0.895917ms)
+✔ 订单编号年月与签单日期年月提取 (0.192333ms)
+✔ 手机号校验与后端一致：手机/固话/脱敏号 (0.241375ms)
+✔ 身份证校验与后端一致：15/18 位/脱敏号 (0.145917ms)
+✔ 身份证只去首尾空白：中间空格/连字符前后端一致拒绝 (0.0765ms)
+(node:53930) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/presentation.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 预计返佣取签单确认锁定的销售政策合计，不按基础费率另算 (0.419208ms)
+✔ 销售政策分项与合计按用户示例计算 (13.580458ms)
+✔ 比例阶段政策计入合计，对公补贴不再参与 (0.085833ms)
+✔ 销售政策合计按原始分项一次舍入，与后端落库口径一致 (0.056958ms)
+✔ 纯商贷/纯公积金按贷款方式补全拆分，组合贷原样返回 (8.634208ms)
+✔ 金额主展示取商贷，拆分缺失时如实退回或显示未拆分 (3.276416ms)
+✔ 切换纯贷时保留当前总额，不丢另一侧金额 (0.385083ms)
+✔ 万元求和按 1 元精度取整，避免浮点尾数进汇总文案 (0.615208ms)
+✔ 销售政策标签：对公 + 阶段/特别全享受，新单无补贴项 (3.940666ms)
+✔ 销售政策标签：对私仅基础时阶段/特别显示不享受且无补贴项 (1.025833ms)
+✔ 历史订单的已锁定对公补贴只作只读历史展示 (0.227917ms)
+(node:53931) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sales-allocation-post-review.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 已完结但未锁定的订单仍可维护；取消或锁定后不可维护 (0.353083ms)
+✔ 贡献比例格式化与剩余比例在边界值上保持两位小数与 100% 合计 (0.146666ms)
+✔ 业务确认入口：无当前用户 id 但具备办理权限的管理员/运营仍可代确认 (0.054459ms)
+(node:53932) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sales-allocation-review.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 业务确认入口：报单人本人有权限时可确认 (0.339416ms)
+✔ 业务确认入口：第二销售人仅销售权限时不可确认 (0.050041ms)
+✔ 业务确认入口：具备办理权限的运营/管理员可代确认他人订单 (0.04175ms)
+✔ 业务确认入口：缺少 appointment.update 时任何人都不可确认 (0.036875ms)
+✔ 业务确认入口：缺少当前用户且无办理权限时保持关闭 (0.042375ms)
+(node:53933) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sales-allocation.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 贡献比例与后端同口径：两位小数、大于 0 且小于 100 (0.40625ms)
+✔ 报单人剩余比例用十进制整数相减，不产生浮点尾差 (0.082917ms)
+✔ 表单 schema 与字段错误同口径 (0.863042ms)
+✔ 维护可编辑时机：签单后、锁定前、未取消且具备权限 (0.064208ms)
+(node:53934) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sign-form.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 签单表单初始化：暂不确定/未填写归空，未知监管机构转其他机构 (14.682167ms)
+✔ 签单区块顺序与报单表单一致，错误键都有归属区块 (0.445125ms)
+✔ 缺必填项的区块按顺序自动展开：基础/按揭/客户/机构/政策 (0.206ms)
+✔ 连续补填：after 只返回其后的缺填区块，不往回跳 (0.086833ms)
+✔ 签单日期默认带报单预约日期，未填预约日期时退回上海业务日 (0.221292ms)
+(node:53935) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/sign-payload.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 归属未变化时不提交 store_id/agent_id/sales_id，避免后端重复校验停用经纪人 (8.170375ms)
+✔ 换门店时同时提交新门店与经纪人，后端会先清空再重建归属 (0.123167ms)
+✔ 只换经纪人/销售人时仅提交变化项 (0.092416ms)
+✔ 组合贷拆分按分转元，非组合贷清空拆分字段 (0.1475ms)
+✔ 负成本与监管机构别名原样提交 (0.085208ms)
+✔ 纯公积金没有商贷金额：政策基数 0，阶段/特别一律不提交 (0.084667ms)
+(node:53936) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/orders/transfer-maintenance.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 状态三档：日期 + 至少一份材料 = done；只其一 = partial；全空 = none (0.397459ms)
+✔ 未编辑的组永远取服务端值，不会被挂载时的旧快照当成草稿（H1） (0.101584ms)
+✔ 草稿只影响被编辑的组：日期清空是有效草稿，其它组仍取服务端 (1.369958ms)
+✔ 草稿与服务端同值不算未保存修改 (0.109042ms)
+✔ 视图派生：草稿参与编辑态计数，文件与保存人取服务端 (0.26325ms)
+✔ 日期边界：2000-01-01 ≤ d ≤ 今天（Asia/Shanghai） (10.619125ms)
+✔ 保存载荷：空串按契约传 null（清空），其余原样 (0.072125ms)
+✔ 最近维护/上传时间统一按 Asia/Shanghai 格式化为 MM-DD HH:mm (0.187708ms)
+✔ 服务端快照缺组时返回 undefined，视图仍补齐三组空态 (0.378209ms)
+(node:53937) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/bugco/Desktop/jiankesh/frontend/src/lib/return-to.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/bugco/Desktop/jiankesh/frontend/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ returnTo：保留合法站内路径、查询串与锚点 (0.398583ms)
+✔ returnTo：拒绝外部地址、协议相对地址与反斜杠 (0.052292ms)
+✔ returnTo：拒绝 TAB/换行等 C0 控制字符绕过 (0.045959ms)
+✔ returnTo：循环解码最多 3 次，覆盖多重编码绕过 (0.043459ms)
+✔ returnTo：非法百分号编码回退首页 (0.045458ms)
+ℹ tests 100
+ℹ suites 1
+ℹ pass 100
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 293.522292
+test exit=0
+$ pnpm lint
+
+> frontend@0.1.0 lint /Users/bugco/Desktop/jiankesh/frontend
+> eslint .
+
+
+/Users/bugco/Desktop/jiankesh/frontend/src/app/(auth)/login/force-password-dialog.tsx
+  123:6  warning  React Hook React.useMemo has a missing dependency: 'currentPassword'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/bank-drawer.tsx
+  239:47  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/bank-drawer.tsx:239:47
+  237 |   }
+  238 |
+> 239 |   const branchName = editing ? branch?.name : branchForm.watch("name");
+      |                                               ^^^^^^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  240 |   const selectedBankId = branchForm.watch("bank_id");
+  241 |   const selectedBank = options.find((item) => item.id === selectedBankId);
+  242 |  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/policy-drawer.tsx
+  178:25  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/banks/policy-drawer.tsx:178:25
+  176 |   });
+  177 |
+> 178 |   const effectiveFrom = form.watch("effective_from");
+      |                         ^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  179 |   const stageMode = form.watch("stage_mode");
+  180 |   const specialMode = form.watch("special_mode");
+  181 |   const tiers = form.watch("rate_tiers");  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/form-controls.tsx
+  14:17  warning  'controlSize' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  70:17  warning  'controlSize' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/agent-drawer.tsx
+  114:18  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/agent-drawer.tsx:114:18
+  112 |   }
+  113 |
+> 114 |   const status = watch("status");
+      |                  ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  115 |   const storeId = watch("store_id");
+  116 |   const editingStoreId = agent?.store_id ?? null;
+  117 |   const selectedStore = stores.find((store) => store.id === storeId) ?? null;  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/store-drawer.tsx
+  127:18  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/merchant/store-drawer.tsx:127:18
+  125 |   }
+  126 |
+> 127 |   const status = watch("status");
+      |                  ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  128 |
+  129 |   return (
+  130 |     <OverlayPanel  react-hooks/incompatible-library
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/officers/officer-drawer.tsx
+  72:20  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/Users/bugco/Desktop/jiankesh/frontend/src/components/custom/officers/officer-drawer.tsx:72:20
+  70 |   });
+  71 |
+> 72 |   const branchId = form.watch("branch_id");
+     |                    ^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  73 |   const status = form.watch("status");
+  74 |   const selectedBranch = branches.find((item) => item.branch_id === branchId) ?? null;
+  75 |  react-hooks/incompatible-library
+
+✖ 8 problems (0 errors, 8 warnings)
+
+lint exit=0
+$ pnpm build
+
+> frontend@0.1.0 build /Users/bugco/Desktop/jiankesh/frontend
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.ts took 29ms
+- Cache Components enabled
+- Partial Prefetching enabled
+- Experiments (use with caution):
+  ⨯ agentUpgrade
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 440ms
+  Running TypeScript ...
+  Finished TypeScript in 1760ms ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/38) ...
+  Generating static pages using 9 workers (9/38)
+  Generating static pages using 9 workers (18/38)
+  Generating static pages using 9 workers (28/38)
+✓ Generating static pages using 9 workers (38/38) in 279ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├   /[...slug]
+│ ├ ƒ /[...slug]
+│ ├ ƒ /orders
+│ ├ ƒ /merchants
+│ └ ƒ /performance
+├ ƒ /account
+├ ƒ /banks
+├   /banks/[branchId]
+│ └ ◐ /banks/[branchId]
+├ ƒ /banks/policies
+├ ƒ /design-system
+├ ƒ /dispatch
+├   /dispatch/[appointmentId]
+│ └ ◐ /dispatch/[appointmentId]
+├ ƒ /finance/bank-settlements
+├ ƒ /finance/employee-settlements
+├ ƒ /finance/imports
+├ ƒ /finance/orders
+├   /finance/orders/[id]
+│ └ ◐ /finance/orders/[id]
+├ ƒ /finance/reminders
+├ ○ /icon.png
+├ ƒ /login
+├ ƒ /merchant/agents
+├ ƒ /merchant/stores
+├   /merchant/stores/[storeId]
+│ └ ◐ /merchant/stores/[storeId]
+├ ƒ /officers
+├ ƒ /orders
+├   /orders/[orderKey]
+│ └ ◐ /orders/[orderKey]
+├   /orders/[orderKey]/approval
+│ └ ◐ /orders/[orderKey]/approval
+├   /orders/[orderKey]/disbursement
+│ └ ◐ /orders/[orderKey]/disbursement
+├   /orders/[orderKey]/sign-confirm
+│ └ ◐ /orders/[orderKey]/sign-confirm
+├ ƒ /sales
+├ ƒ /sales/new
+├ ƒ /sales/orders
+├   /sales/orders/[orderKey]
+│ └ ◐ /sales/orders/[orderKey]
+├ ƒ /system/audit
+├ ƒ /system/roles
+├ ƒ /system/users
+└ ƒ /wx/bind
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)             prerendered as static content
+◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
+ƒ  (Dynamic)            server-rendered on demand
+
+build exit=0

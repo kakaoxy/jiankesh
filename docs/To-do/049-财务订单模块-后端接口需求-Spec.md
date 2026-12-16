@@ -481,3 +481,14 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 7. **提醒设置并发与类型**：保存前取事务级 `pg_advisory_xact_lock` 串行化首次保存（`finance_settings` 无行时 `FOR UPDATE` 无法互斥两个 INSERT）；`_settings_response` 补 `FinanceData` 参数注解。
 8. **历史对公补贴兼容**：既有算法/归档列不改；新签单清空 `sales_pub_subsidy*`，旧单放款沿用历史费率（`compute_legacy_sales_policy_amount`），PC/小程序只读标注「历史对公补贴」；改派后回到 sign 重签的旧单在重签提交时按新单清空历史补贴并重算。
 9. **回归覆盖**：新增 `backend/tests/test_finance_review_calc.py`（7 例）、`test_finance_review_writes.py`（11 例）；全量 461 passed / 1 skipped；OpenAPI 重新生成后 `frontend/src/types/api.ts`、`miniapp/types/api.d.ts` 无漂移（remark 的 OpenAPI `maxLength` 移除不影响 TS 类型）。
+
+### 10.5 最近 6 小时提交复审补充（2026-12-16，第二轮）
+
+> 完整问题清单、证据与提交见 [第二轮复审报告](../evidence/REPORT-20261216-post-iteration-review-round2.md)。以下仅记录契约/实现口径补充。
+
+1. **悬空机构/银行 id 不下发**：`calc._resolve_institution` 仅在 `bank_branches`/`banks` 真实行存在时下发 `branch_id`/`bank_id`；历史展示名 `institution_name`、悬空机构默认 90 天与按展示名并组保持不变；`bank_options` 与 `?bank_id=` 不再命中已删除银行。无 branch 行且无名称快照的订单统一归入 `branch_id/bank_id/bank_name=None` 的「未登记机构」组。
+2. **导出文本清洗**：`_ILLEGAL_XML_CHARS_RE` 除 C0 控制字符外同时清除 XML 1.0 禁止的 `U+FFFE`/`U+FFFF`，避免 200 返回 Excel/openpyxl 无法解析的 `.xlsx`；`data_type="s"`、21 列与审计口径不变。
+3. **付款金额格式**：`_parse_amount` 仅接受 trim 后普通小数或规范千分位（`,` 或单个空格分组，1–3 位 + 若干 3 位），不接收 `+`；`1,2,3`/`1 2 3`/`1 0 0`/`1,000 000.00` 等 422 `42253 fieldErrors.amount`，不再静默改写为另一金额。前端 `sanitizeAmountInput`/`checkAmount` 同口径并支持全角数字/小数点归一。
+4. **备注 NUL**：`remark` trim 后除 ≤200 校验外显式拒绝 `\x00`（PostgreSQL text 不接受），返回 422 `42253 fieldErrors.remark="备注包含不支持的字符"`，不写库/不落凭证/不写审计；校验先于凭证读取落盘。
+5. **订单分页超大 page**：`page` 计算 OFFSET 超出 PostgreSQL BIGINT 时返回空页 200（保留正确 `total`/`page`），不产生 500。`/orders` 相关 int4 越界守卫与 `approval_bank_branch_id` 上限见 046。
+6. **测试与契约**：财务后端新增 `test_finance_review2_calc.py`（4 例）、`test_finance_review2_writes.py`（3 例），全量 477 passed；前端 `finance-format.test.ts`（5 例）；OpenAPI/双端生成类型 NO_DRIFT。

@@ -1,0 +1,8 @@
+# 2026-12-16 最近 6 小时提交复审 API 类型生成（NO_DRIFT）
+
+$ backend/.venv/bin/python backend/scripts/export_openapi.py && (cd frontend && pnpm gen:api) && (cd miniapp && pnpm gen:api)
+OpenAPI written to backend/openapi.json; generated frontend/src/types/api.ts and miniapp/types/api.d.ts
+$ git status --short -- frontend/src/types/api.ts miniapp/types/api.d.ts
+(empty = NO_DRIFT)
+7f0597543e4978c16b6820c4effb79a842f94eedea0d41046969f9cab171a5db  frontend/src/types/api.ts
+7f0597543e4978c16b6820c4effb79a842f94eedea0d41046969f9cab171a5db  miniapp/types/api.d.ts

@@ -1,0 +1,5 @@
+# 2026-12-16 最近 6 小时提交复审小程序类型检查
+
+
+> jiankesh-miniapp@0.1.0 typecheck /Users/bugco/Desktop/jiankesh/miniapp
+> tsc --noEmit

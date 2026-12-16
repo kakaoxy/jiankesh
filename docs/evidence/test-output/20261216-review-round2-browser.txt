@@ -1,0 +1,95 @@
+# 2026-12-16 最近 6 小时提交复审真实运行态只读烟测（Next 3000 + FastAPI 8000）
+
+命令：node tmp/review-g/post-fix/smoke.mjs（只读 GET + 登录 POST，未写业务数据）
+
+PASS /finance/orders 200 + H1(财务订单)
+PASS /finance/orders no runtime errors
+PASS /finance/orders not blank
+PASS /finance/orders @1100 no page overflow
+PASS /finance/orders @390 no page overflow
+PASS /finance/orders/41 200 + H1(FD-JK2026121013)
+PASS /finance/orders/41 no runtime errors
+PASS /finance/orders/41 not blank
+PASS /finance/orders/41 @1100 no page overflow
+PASS /finance/orders/41 @390 no page overflow
+PASS /finance/bank-settlements 200 + H1(银行结算)
+PASS /finance/bank-settlements no runtime errors
+PASS /finance/bank-settlements not blank
+PASS /finance/bank-settlements @1100 no page overflow
+PASS /finance/bank-settlements @390 no page overflow
+PASS /finance/employee-settlements 200 + H1(员工结算)
+PASS /finance/employee-settlements no runtime errors
+PASS /finance/employee-settlements not blank
+PASS /finance/employee-settlements @1100 no page overflow
+PASS /finance/employee-settlements @390 no page overflow
+PASS /finance/reminders 200 + H1(到期提醒)
+PASS /finance/reminders no runtime errors
+PASS /finance/reminders not blank
+PASS /finance/reminders @1100 no page overflow
+PASS /finance/reminders @390 no page overflow
+PASS /finance/imports 200 + H1(回款导入)
+PASS /finance/imports no runtime errors
+PASS /finance/imports not blank
+PASS /finance/imports @1100 no page overflow
+PASS /finance/imports @390 no page overflow
+PASS /orders 200 + H1(按揭订单)
+PASS /orders no runtime errors
+PASS /orders not blank
+PASS /orders @1100 no page overflow
+PASS /orders @390 no page overflow
+PASS /sales/orders 200 + H1(我的订单)
+PASS /sales/orders no runtime errors
+PASS /sales/orders not blank
+PASS /sales/orders @1100 no page overflow
+PASS /sales/orders @390 no page overflow
+PASS /banks 200 + H1(合作银行)
+PASS /banks no runtime errors
+PASS /banks not blank
+PASS /banks @1100 no page overflow
+PASS /banks @390 no page overflow
+PASS orders KPI bank_total=287950.00
+PASS orders KPI bank_paid=0.00
+PASS orders KPI bank_out=287950.00
+PASS orders KPI pay_total=129850.00
+PASS orders KPI pay_paid=0.00
+PASS orders KPI pay_out=129850.00
+PASS orders KPI pending_receivable_total=375000.00
+PASS orders KPI reminder count 0
+PASS orders tabs
+PASS orders rows = items
+PASS orders row0 matches API
+PASS orders total 37
+PASS bank KPI receivable_total=287950.00
+PASS bank KPI receivable_paid=0.00
+PASS bank KPI receivable_out=287950.00
+PASS bank KPI pending_receivable_total=375000.00
+PASS bank stats counts
+PASS bank groups present
+PASS employee KPI payable_total=129850.00
+PASS employee KPI payable_paid=0.00
+PASS employee KPI payable_out=129850.00
+PASS employee stats counts
+PASS employee groups present
+PASS reminders stats total
+PASS reminders default inputs 60/90/90
+PASS detail41 shows receivable_total=22250.00
+PASS detail41 shows receivable_paid=0.00
+PASS detail41 shows receivable_out=22250.00
+PASS detail41 shows payable_total=10250.00
+PASS detail41 shows payable_paid=0.00
+PASS detail41 shows payable_out=10250.00
+PASS detail41 shows cost_amount=1000.00
+PASS detail41 shows status
+PASS detail41 cost note/bank short
+PASS page invalid id 2147483648 → 财务订单不存在
+PASS page invalid id 2147483648 → 返回财务订单 link
+PASS page invalid id 99999999999 → 财务订单不存在
+PASS page invalid id 99999999999 → 返回财务订单 link
+PASS page invalid id 999999 → 财务订单不存在
+PASS page invalid id 999999 → 返回财务订单 link
+PASS backend /api/v1/finance/orders/2147483648 → 404 code=40401
+PASS backend /api/v1/finance/orders/2147483648/export → 404 code=40401
+PASS backend /api/v1/finance/orders/99999999999 → 404 code=40401
+PASS backend /api/v1/finance/orders/99999999999/export → 404 code=40401
+R1 still inconsistent: true {"pageShowsAmount17000":true,"pageShows20600":false,"pageShowsV4":true,"pageShowsHistorySubsidy":false,"apiOrder":{"sales_policy_amount":"20600.00","sales_pub_subsidy":true,"sales_pub_subsidy_rate":"1.000","sales_policy_version_no":5,"sales_policy":"对公 5‰ · 对公补贴 1‰ · 阶段政策 500 元/单 · 特别政策 0.7‰"},"financePayable":"20600.00","financeHistoryItem":{"key":"legacy_pub_subsidy","name":"历史对公补贴","formula":"3,000,000.00 × 1‰（历史）","amount":"3000.00","included":true,"tag":"历史对公补贴"}}
+TOTAL 89 PASS 89 FAIL 0 R1still true
