@@ -3,8 +3,6 @@ import { ModulePlaceholder } from "@/components/custom/module-placeholder";
 const modules = {
   orders: ["BUSINESS / MORTGAGE ORDERS", "按揭订单", "查看与维护按揭订单全流程信息。"],
   merchants: ["BASIC DATA / MERCHANTS", "商户门店", "维护商户与门店基础信息。"],
-  "finance/orders": ["FINANCE / ORDERS", "财务订单", "处理财务应收应付与结算。"],
-  "finance/imports": ["FINANCE / IMPORTS", "回款导入", "批量导入银行回款流水。"],
   performance: ["PERFORMANCE / COMMISSION", "绩效佣金", "核算绩效与提成数据。"],
 } as const;
 
