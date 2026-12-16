@@ -12,6 +12,24 @@ logger = logging.getLogger(__name__)
 
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
+# Starlette 解析 multipart 失败时抛 HTTPException(400, 英文 detail)；对外统一中文文案。
+_MULTIPART_DETAIL_MESSAGES: dict[str, str] = {
+    "Invalid multipart data.": "请求体格式不正确，请检查上传内容",
+    "Missing boundary in multipart.": "请求体格式不正确，请检查上传内容",
+    'The Content-Disposition header field "name" must be provided.': "请求体格式不正确",
+}
+
+
+def _http_detail_text(detail: object) -> str:
+    text = str(detail)
+    if text in _MULTIPART_DETAIL_MESSAGES:
+        return _MULTIPART_DETAIL_MESSAGES[text]
+    if text.startswith(("Field exceeded maximum size", "Part exceeded maximum size")):
+        return "上传内容超过大小限制"
+    if text.startswith(("Too many fields", "Too many files")):
+        return "上传字段或文件数量过多"
+    return text
+
 
 class AppError(Exception):
     """业务异常：HTTP 状态码按语义选择，响应体统一为 code/message/request_id。
@@ -157,7 +175,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status_code,
-            content=error_content(exc.status_code * 100, str(exc.detail), request),
+            content=error_content(exc.status_code * 100, _http_detail_text(exc.detail), request),
         )
 
     @app.exception_handler(Exception)

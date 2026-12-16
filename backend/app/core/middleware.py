@@ -80,14 +80,14 @@ def _same_origin(value: str) -> bool:
 
 
 class CSRFOriginMiddleware(BaseHTTPMiddleware):
-    """携带会话 Cookie 的写请求必须来自 APP_ORIGIN 同源；纯 Bearer 请求跳过。"""
+    """携带会话 Cookie 的写请求必须来自 APP_ORIGIN 同源；无 Cookie 的纯 Bearer 请求跳过。
+
+    只要请求带了会话 Cookie，服务端认证就可能取 Cookie（extract_session_token 优先 Cookie），
+    因此即使同时附带任意 Authorization: Bearer 头也不能跳过来源校验。
+    """
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        if (
-            request.method in UNSAFE_METHODS
-            and not request.headers.get("authorization", "").lower().startswith("bearer ")
-            and request.cookies.get(settings.session_cookie_name)
-        ):
+        if request.method in UNSAFE_METHODS and request.cookies.get(settings.session_cookie_name):
             origin = request.headers.get("origin") or request.headers.get("referer")
             if not origin or not _same_origin(origin):
                 logger.warning(

@@ -137,7 +137,9 @@ def create_app() -> FastAPI:
         max_body_size=settings.order_attachment_max_bytes * 2,
         lifespan=lifespan,
     )
-    # add_middleware 后添加者位于外层：请求顺序 RequestContext → SecurityHeaders → CSRF → CORS。
+    # add_middleware 后添加者位于外层：请求顺序
+    # RequestContext → SecurityHeaders → CSRF → Idempotency → CORS。
+    # CSRF 必须在幂等中间件之前：命中幂等回放也不能绕过来源校验。
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -145,8 +147,8 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.add_middleware(CSRFOriginMiddleware)
     app.add_middleware(IdempotencyMiddleware)
+    app.add_middleware(CSRFOriginMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)

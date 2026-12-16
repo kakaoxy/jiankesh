@@ -1,6 +1,7 @@
 """写请求幂等中间件（032 §4.9）：同一表单单据的重试只执行一次。
 
-- 仅处理带 `Authorization: Bearer` 与 `Idempotency-Key` 的订单写请求；
+- 处理带 `Idempotency-Key` 的订单写请求（仅 Bearer）与财务收付款写请求（PC 会话 Cookie；
+  无 Cookie 时回退 Bearer，token 优先级与 auth 保持一致）；
 - 首次请求先占位，成功（2xx/3xx）后保存响应体；重试直接回放同一响应；
 - 首次请求失败（4xx/5xx）删除占位，允许用户修正后换内容重试；
 - 同键并发到达时，未完成的占位返回 409「请求处理中，请稍候」。
@@ -17,6 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.security import hash_session_token
 from app.models.idempotency import IdempotencyRecord
@@ -25,6 +27,10 @@ logger = logging.getLogger(__name__)
 
 IDEMPOTENT_WRITE_METHODS = {"POST", "PATCH", "PUT"}
 IDEMPOTENT_PATH_RE = re.compile(r"^/api/v1/orders(?:/[A-Za-z0-9_-]+)*$")
+# PC 财务收付款写路径：会话在 HttpOnly Cookie 中，不能沿用仅 Bearer 的判断。
+IDEMPOTENT_FINANCE_PAYMENT_PATH_RE = re.compile(
+    r"^/api/v1/finance/orders/\d+/(?:receipts|payments)$"
+)
 _HEADER = "idempotency-key"
 _RETENTION_DAYS = 7
 _DROP_HEADERS = {"content-length", "content-encoding", "transfer-encoding", "connection"}
@@ -32,19 +38,33 @@ MSG_IN_FLIGHT = "请求处理中，请稍候再试"
 
 
 def _room_key(request: Request) -> tuple[str, str, str, str] | None:
-    """返回 (token_hash, method, path, key)；不满足幂等条件返回 None。"""
+    """返回 (token_hash, method, path, key)；不满足幂等条件返回 None。
+
+    - `/api/v1/orders*`：保持原行为，仅认 `Authorization: Bearer`；
+    - 财务收付款：有会话 Cookie 时用 Cookie token（与 auth 的 token 优先级一致），
+      无 Cookie 时回退 Bearer；其他路径/无 token 返回 None。
+    """
     key = request.headers.get(_HEADER, "").strip()
-    auth = request.headers.get("authorization", "").strip()
-    if not key or request.method not in IDEMPOTENT_WRITE_METHODS:
-        return None
-    if not auth.lower().startswith("bearer "):
+    if not key or request.method not in IDEMPOTENT_WRITE_METHODS or len(key) > 128:
         return None
     path = request.url.path
-    if not IDEMPOTENT_PATH_RE.match(path):
+    is_finance_payment = IDEMPOTENT_FINANCE_PAYMENT_PATH_RE.match(path) is not None
+    if not is_finance_payment and not IDEMPOTENT_PATH_RE.match(path):
         return None
-    if len(key) > 128:
+
+    token: str | None = None
+    if is_finance_payment:
+        cookie_token = request.cookies.get(settings.session_cookie_name)
+        if cookie_token:
+            token = cookie_token
+    if token is None:
+        auth = request.headers.get("authorization", "").strip()
+        if not auth.lower().startswith("bearer "):
+            return None
+        token = auth[7:].strip()
+    if not token:
         return None
-    return hash_session_token(auth[7:].strip()), request.method, path, key
+    return hash_session_token(token), request.method, path, key
 
 
 def _find(session, room: tuple[str, str, str, str]) -> IdempotencyRecord | None:
