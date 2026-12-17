@@ -317,6 +317,17 @@ export function SalesAllocationDialog({
                     if (event.key === "Escape") {
                       setListOpen(false);
                       event.stopPropagation();
+                    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                      // 标准 combobox：方向键展开候选；Enter 选择首个可见候选，避免键盘用户无法展开。
+                      event.preventDefault();
+                      setListOpen(true);
+                    } else if (event.key === "Enter" && listOpen && visibleOptions.length > 0) {
+                      event.preventDefault();
+                      const first = visibleOptions[0];
+                      setPicked({ id: first.id, name: first.name });
+                      setQuery(first.name);
+                      setListOpen(false);
+                      clearErrors();
                     }
                   }}
                   className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] text-foreground outline-none placeholder:text-text-faint"

@@ -104,6 +104,7 @@ export function MoneyField({
           className={suffix ? "rounded-r-none" : undefined}
           placeholder={placeholder}
           aria-invalid={Boolean(error)}
+          aria-required={required || undefined}
           disabled={disabled}
         />
         {suffix ? (

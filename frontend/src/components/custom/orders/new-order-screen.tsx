@@ -474,6 +474,7 @@ export function NewOrderScreen({
       else if (field === "loan_count") mapped.loanCount = message;
       else if (field === "supervision") mapped.supervision = message;
       else if (field === "supervision_agency") mapped.agency = message;
+      else if (field === "supervision_agency_name") mapped.agency = message;
       else if (field === "special_note") mapped.remark = message;
     }
     setErrors(mapped);
