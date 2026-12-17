@@ -16,11 +16,11 @@
   <view class="hero" bindtap="onGoTodo">
     <view class="hero-head">
       <text class="hero-title">今天要办的</text>
-      <text class="hero-note">待确认 {{pendingCount}} · 缺资料 {{missingCount}}</text>
+      <text class="hero-note">待确认 {{heroPendingCount}} · 缺资料 {{heroMissingCount}}</text>
     </view>
     <view class="hero-main">
       <view>
-        <text class="hero-number">{{todoTotal}}</text>
+        <text class="hero-number">{{heroTodoTotal}}</text>
         <text class="hero-unit">单待处理</text>
       </view>
       <view class="hero-action">去处理 →</view>
@@ -83,7 +83,7 @@
 
     <scroll-view scroll-x class="chip-scroll" show-scrollbar="{{false}}">
       <view class="chips chip-row">
-        <view class="chip {{activeChip === 'all' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="all">全部待办 {{todoTotal}}</view>
+        <view class="chip {{activeChip === 'all' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="all">{{activeStage === 'all' ? '全部待办' : '全部订单'}} {{todoTotal}}</view>
         <view class="chip {{activeChip === 'confirm' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="confirm">待确认 {{pendingCount}}</view>
         <view class="chip {{activeChip === 'materials' ? 'chip-on' : ''}}" bindtap="onChipTap" data-key="materials">缺资料 {{missingCount}}</view>
       </view>

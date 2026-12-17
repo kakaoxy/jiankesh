@@ -80,8 +80,22 @@
 }
 
 .filter-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
   color: var(--brand-text);
   font-size: 26rpx;
+}
+
+.filter-clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 88rpx;
+  padding-left: 24rpx;
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .order-list {

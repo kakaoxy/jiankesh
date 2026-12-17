@@ -33,6 +33,9 @@ const QUICK_ENTRIES: QuickEntry[] = [
   { key: "orders", icon: "单", label: "我的单子", desc: "看进度和资料" },
 ];
 
+/** 筛选请求序号：仅最后一次 loadData 可写入页面，避免慢响应覆盖新筛选。 */
+let loadSeq = 0;
+
 Page({
   data: {
     loading: true,
@@ -44,6 +47,9 @@ Page({
     activeStage: "all",
     activeChip: "all",
     stageFilters: salesPhaseFilters(),
+    heroPendingCount: 0,
+    heroMissingCount: 0,
+    heroTodoTotal: 0,
     pendingCount: 0,
     missingCount: 0,
     todoTotal: 0,
@@ -75,29 +81,44 @@ Page({
   },
 
   async loadData() {
+    const seq = ++loadSeq;
     this.setData({ loading: true, error: "" });
     try {
       const user = getCachedUser() || (await ensureSession());
+      if (seq !== loadSeq) {
+        return;
+      }
       if (!canAccessSalesWorkbench(user)) {
         wx.reLaunch({ url: "/pages/policy/index" });
         return;
       }
       const filter = this.buildQuery();
-      const [stats, list] = await Promise.all([
+      const [stats, list, scopedStats] = await Promise.all([
         request<OrderStats>("/orders/stats?scope=sales"),
         request<components["schemas"]["OrderListResponse"]>(
           `/orders?scope=sales&page=1&page_size=100${filter.phaseQuery}${filter.todoQuery}`,
         ),
+        filter.phaseQuery
+          ? request<OrderStats>(`/orders/stats?scope=sales${filter.phaseQuery}`)
+          : Promise.resolve(null),
       ]);
+      if (seq !== loadSeq) {
+        return;
+      }
       const pending = stats.pending_confirm;
       const missing = stats.missing_materials ?? 0;
+      const chipStats = scopedStats ?? stats;
+      const stageScoped = Boolean(filter.phaseQuery);
       this.setData({
         user,
         greetingText: `${greeting()}，${user.name}`,
         isDoubleRole: canAccessOpsWorkbench(user),
-        pendingCount: pending,
-        missingCount: missing,
-        todoTotal: stats.todo_count,
+        heroPendingCount: pending,
+        heroMissingCount: missing,
+        heroTodoTotal: stats.todo_count,
+        pendingCount: chipStats.pending_confirm,
+        missingCount: chipStats.missing_materials ?? 0,
+        todoTotal: stageScoped ? chipStats.total : chipStats.todo_count,
         statsTotal: stats.sales_total ?? stats.total,
         statsMonthCount: stats.sales_month_count ?? stats.signed_count_30d ?? 0,
         statsMonthCommercial: formatWan(stats.sales_month_commercial ?? stats.signed_amount_30d ?? "0"),
@@ -106,6 +127,9 @@ Page({
         loading: false,
       });
     } catch (error) {
+      if (seq !== loadSeq) {
+        return;
+      }
       this.setData({ loading: false, error: errorMessage(error) });
     }
   },
@@ -115,7 +139,9 @@ Page({
     const phaseQuery = stage && stage.phase ? `&phase=${stage.phase}` : "";
     let todoQuery = "";
     if (this.data.activeChip === "all") {
-      todoQuery = "&todo=1";
+      // 阶段为“全部”时是「全部待办」；选定阶段后成为「全部订单」，只按阶段筛，
+      // 否则报单/派单/已完结等阶段恒为空，阶段筛选形同虚设。
+      todoQuery = phaseQuery ? "" : "&todo=1";
     } else if (this.data.activeChip === "confirm") {
       todoQuery = "&needs_confirm=1";
     } else if (this.data.activeChip === "materials") {

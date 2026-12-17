@@ -36,6 +36,7 @@
     <text wx:if="{{todoOnly}}">只看待处理（待确认、缺资料）</text>
     <text wx:elif="{{needsConfirm}}">只看待业务确认</text>
     <text wx:else>只看过户材料未齐</text>
+    <text class="filter-clear" bindtap="onClearQuickFilter">清除待办筛选</text>
   </view>
 
   <view wx:if="{{loading}}" class="order-list">

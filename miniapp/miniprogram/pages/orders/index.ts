@@ -175,6 +175,15 @@ Page({
     this.setData({ activeFilter: key, materialsOnly: false }, () => this.loadFirstPage());
   },
 
+  onClearQuickFilter() {
+    if (!this.data.todoOnly && !this.data.needsConfirm && !this.data.materialsOnly) {
+      return;
+    }
+    this.setData({ todoOnly: false, needsConfirm: false, materialsOnly: false }, () =>
+      this.loadFirstPage(),
+    );
+  },
+
   onKeywordInput(event: WechatMiniprogram.Input) {
     this.setData({ keywordInput: event.detail.value });
   },
