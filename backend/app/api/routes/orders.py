@@ -70,6 +70,8 @@ def list_orders(
     only_assigned: bool = False,
     business_confirm: Literal["pending", "confirmed", "rejected"] | None = None,
     needs_confirm: bool = False,
+    todo: bool = False,
+    materials_missing: bool = False,
     scope: Literal["all", "sales", "ops"] | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 8,
@@ -84,6 +86,8 @@ def list_orders(
         only_assigned=only_assigned,
         business_confirm=business_confirm,
         needs_confirm=needs_confirm,
+        todo=todo,
+        materials_missing=materials_missing,
         scope=scope,
         page=page,
         page_size=page_size,
@@ -116,6 +120,8 @@ def order_stats(
     only_assigned: bool = False,
     business_confirm: Literal["pending", "confirmed", "rejected"] | None = None,
     needs_confirm: bool = False,
+    todo: bool = False,
+    materials_missing: bool = False,
     scope: Literal["all", "sales", "ops"] | None = None,
 ) -> OrderStatsResponse:
     """看板统计；必须注册在 `/{key}` 之前，否则会被详情路由吞掉。"""
@@ -129,6 +135,8 @@ def order_stats(
         only_assigned=only_assigned,
         business_confirm=business_confirm,
         needs_confirm=needs_confirm,
+        todo=todo,
+        materials_missing=materials_missing,
         scope=scope,
     )
     return order_service.order_stats(db, current, filters)

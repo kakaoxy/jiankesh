@@ -21,6 +21,8 @@ class OrderFilter(BaseModel):
     only_assigned: bool = False
     business_confirm: BusinessConfirm | None = None
     needs_confirm: bool = False
+    todo: bool = False
+    materials_missing: bool = False
     scope: Literal["all", "sales", "ops"] | None = None
     page: int = Field(1, ge=1)
     page_size: int = Field(8, ge=1, le=100)

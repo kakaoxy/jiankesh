@@ -2,18 +2,81 @@
 
 from typing import Any
 
-from sqlalchemy import and_, false, or_, select
+from sqlalchemy import and_, exists, false, not_, or_, select
 
 from app.core.errors import AppError
-from app.models import MerchantAgent, MortgageOrder
+from app.models import (
+    MerchantAgent,
+    MortgageOrder,
+    OrderAttachment,
+    OrderTransferMaintenance,
+)
 from app.schemas.order import TAB_STAGE, OrderFilter, Phase
 from app.services.auth import CurrentUser
 from app.services.orders.common import can_view_all_orders, is_valid_db_id
+from app.services.orders.maintenance import GROUP_SPECS
 
 # 待业务确认的展示范围：审批通过或未通过后到放款后都算销售待确认窗口。
 CONFIRM_STAGES = ("approval", "disbursed")
 # 待确认口径的审批结果：通过单与未通过单都需销售业务确认（033 B1）。
 CONFIRM_RESULTS = ("approved", "rejected")
+# 待确认状态：待确认与已驳回都留在待办中，跟单重新处理后才重新开始确认。
+NEEDS_CONFIRM_STATES = ("pending", "rejected")
+
+
+def confirm_window_condition(current: CurrentUser, *, sales_view: bool) -> Any:
+    """进入待确认窗口的订单；销售视图只认当前报单人，不把第二销售人算作待办。"""
+    conditions: list[Any] = [
+        MortgageOrder.stage.in_(CONFIRM_STAGES),
+        MortgageOrder.approval_result.in_(CONFIRM_RESULTS),
+    ]
+    if sales_view:
+        conditions.append(MortgageOrder.sales_id == current.id)
+    return and_(*conditions)
+
+
+def needs_confirm_condition(current: CurrentUser, *, sales_view: bool) -> Any:
+    """待业务确认（含已驳回）；与列表 needs_confirm 和统计待确认共用。"""
+    return and_(
+        confirm_window_condition(current, sales_view=sales_view),
+        MortgageOrder.business_confirm.in_(NEEDS_CONFIRM_STATES),
+    )
+
+
+def _maintenance_group_done(date_field: str, categories: tuple[str, ...]) -> Any:
+    """单组维护完成：该组日期非空且放款阶段至少有一份该组材料。"""
+    return exists(
+        select(OrderTransferMaintenance.id).where(
+            OrderTransferMaintenance.order_id == MortgageOrder.id,
+            getattr(OrderTransferMaintenance, date_field).is_not(None),
+            exists(
+                select(OrderAttachment.id).where(
+                    OrderAttachment.order_id == MortgageOrder.id,
+                    OrderAttachment.attachment_stage == "disbursed",
+                    OrderAttachment.category.in_(categories),
+                )
+            ),
+        )
+    )
+
+
+def missing_materials_condition() -> Any:
+    """已放款且三组过户资料未全部维护；组定义与 026 的 GROUP_SPECS 同源。"""
+    missing_any_group = or_(
+        *[
+            not_(_maintenance_group_done(spec.date_field, spec.slot_categories))
+            for spec in GROUP_SPECS.values()
+        ]
+    )
+    return and_(MortgageOrder.stage == "disbursed", missing_any_group)
+
+
+def todo_condition(current: CurrentUser, *, sales_view: bool) -> Any:
+    """报单待办并集：待确认与缺资料；同一订单同时命中只算一单、只返回一次。"""
+    return or_(
+        needs_confirm_condition(current, sales_view=sales_view),
+        missing_materials_condition(),
+    )
 
 
 def phase_conditions(phase: Phase) -> list[Any]:
@@ -95,12 +158,12 @@ def scope_conditions(current: CurrentUser, filters: OrderFilter, *, sales_view: 
     if filters.business_confirm:
         conditions.append(MortgageOrder.business_confirm == filters.business_confirm)
     if filters.needs_confirm:
-        conditions.append(MortgageOrder.stage.in_(CONFIRM_STAGES))
-        conditions.append(MortgageOrder.approval_result.in_(CONFIRM_RESULTS))
-        conditions.append(MortgageOrder.business_confirm.in_(("pending", "rejected")))
-        if sales_view:
-            # “待我确认”只统计当前报单人；第二销售人只读，不能确认。
-            conditions.append(MortgageOrder.sales_id == current.id)
+        # “待我确认”只统计当前报单人；第二销售人只读，不能确认。
+        conditions.append(needs_confirm_condition(current, sales_view=sales_view))
+    if filters.materials_missing:
+        conditions.append(missing_materials_condition())
+    if filters.todo:
+        conditions.append(todo_condition(current, sales_view=sales_view))
     if sales_view:
         conditions.append(
             or_(

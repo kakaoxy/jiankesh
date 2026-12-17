@@ -4,11 +4,11 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import MortgageOrder, OrderAttachment, OrderTransferMaintenance
+from app.models import MortgageOrder
 from app.schemas.order import OrderFilter, OrderOption, OrderStatsResponse
 from app.services.auth import CurrentUser
 from app.services.banks.common import SHANGHAI, today_shanghai
@@ -19,12 +19,12 @@ from app.services.orders.common import (
     is_sales_only,
 )
 from app.services.orders.filters import (
-    CONFIRM_RESULTS,
-    CONFIRM_STAGES,
+    confirm_window_condition,
+    missing_materials_condition,
     order_conditions,
     scope_conditions,
+    todo_condition,
 )
-from app.services.orders.maintenance import GROUP_SPECS
 
 # 近 30 天签单金额：仅统计已签单且仍有效的订单，金额取签单时的商贷金额（030）。
 _SIGNED_STAGES = ("approval", "disbursed", "done")
@@ -40,22 +40,23 @@ _PHASE_KEYS = (
     "done",
     "cancelled",
 )
-# 过户资料维护三组（026）：组完成 = 日期非空 + 该组至少一份放款阶段附件。
-# 组定义与资料位以 `maintenance.GROUP_SPECS` 为唯一来源（C3），此处只做视图派生。
-_MAINTENANCE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = tuple(
-    (spec.date_field, spec.slot_categories) for spec in GROUP_SPECS.values()
-)
 
 
-def _confirm_count(db: Session, conditions: list[Any], state: str) -> int:
+def _confirm_count(
+    db: Session,
+    conditions: list[Any],
+    current: CurrentUser,
+    *,
+    sales_view: bool,
+    state: str,
+) -> int:
     return (
         db.scalar(
             select(func.count())
             .select_from(MortgageOrder)
             .where(
                 *conditions,
-                MortgageOrder.stage.in_(CONFIRM_STAGES),
-                MortgageOrder.approval_result.in_(CONFIRM_RESULTS),
+                confirm_window_condition(current, sales_view=sales_view),
                 MortgageOrder.business_confirm == state,
             )
         )
@@ -115,40 +116,13 @@ def _phase_counts(db: Session, scope_conditions: list[Any]) -> tuple[dict[str, i
     return counts, total
 
 
-def _maintained_count_expr():
-    """三组维护完成数（0–3）SQL 表达式，与 026 的快照派生规则一致。"""
-    parts = []
-    for date_field, categories in _MAINTENANCE_GROUPS:
-        has_file = (
-            select(OrderAttachment.id)
-            .where(
-                OrderAttachment.order_id == MortgageOrder.id,
-                OrderAttachment.attachment_stage == "disbursed",
-                OrderAttachment.category.in_(categories),
-            )
-            .exists()
-        )
-        parts.append(
-            case(
-                (and_(getattr(OrderTransferMaintenance, date_field).is_not(None), has_file), 1),
-                else_=0,
-            )
-        )
-    return parts[0] + parts[1] + parts[2]
-
-
 def _missing_materials_count(db: Session, conditions: list[Any]) -> int:
     statement = (
         select(func.count())
         .select_from(MortgageOrder)
-        .outerjoin(
-            OrderTransferMaintenance,
-            OrderTransferMaintenance.order_id == MortgageOrder.id,
-        )
         .where(
             *conditions,
-            MortgageOrder.stage == "disbursed",
-            _maintained_count_expr() < 3,
+            missing_materials_condition(),
         )
     )
     return db.scalar(statement) or 0
@@ -231,8 +205,13 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
     )
     phase_counts, sales_total = _phase_counts(db, scope_filters)
     missing_materials = _missing_materials_count(db, conditions)
-    confirm_conditions = (
-        [*conditions, MortgageOrder.sales_id == current.id] if sales_view else conditions
+    todo_count = (
+        db.scalar(
+            select(func.count())
+            .select_from(MortgageOrder)
+            .where(*conditions, todo_condition(current, sales_view=sales_view))
+        )
+        or 0
     )
 
     return OrderStatsResponse(
@@ -243,10 +222,16 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         disbursed=by_stage.get("disbursed", 0),
         done=by_stage.get("done", 0),
         cancelled=by_stage.get("cancelled", 0),
-        pending_confirm=_confirm_count(db, confirm_conditions, "pending")
-        + _confirm_count(db, confirm_conditions, "rejected"),
-        pending_confirm_only=_confirm_count(db, confirm_conditions, "pending"),
-        rejected_confirm=_confirm_count(db, confirm_conditions, "rejected"),
+        pending_confirm=_confirm_count(
+            db, conditions, current, sales_view=sales_view, state="pending"
+        )
+        + _confirm_count(db, conditions, current, sales_view=sales_view, state="rejected"),
+        pending_confirm_only=_confirm_count(
+            db, conditions, current, sales_view=sales_view, state="pending"
+        ),
+        rejected_confirm=_confirm_count(
+            db, conditions, current, sales_view=sales_view, state="rejected"
+        ),
         total_approved=Decimal(str(approved_sum or 0)),
         signed_amount_30d=Decimal(str(signed_sum or 0)),
         signed_count_30d=signed_count,
@@ -257,5 +242,6 @@ def order_stats(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         sales_month_count=sales_month_count,
         sales_month_commercial=Decimal(str(sales_month_commercial or 0)),
         missing_materials=missing_materials,
+        todo_count=todo_count,
         phase_counts=phase_counts,
     )

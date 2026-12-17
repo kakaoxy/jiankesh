@@ -4705,6 +4705,11 @@ export interface components {
              */
             missing_materials: number;
             /**
+             * Todo Count
+             * @default 0
+             */
+            todo_count: number;
+            /**
              * Phase Counts
              * @default {}
              */
@@ -7474,6 +7479,8 @@ export interface operations {
                 only_assigned?: boolean;
                 business_confirm?: ("pending" | "confirmed" | "rejected") | null;
                 needs_confirm?: boolean;
+                todo?: boolean;
+                materials_missing?: boolean;
                 scope?: ("all" | "sales" | "ops") | null;
                 page?: number;
                 page_size?: number;
@@ -7589,6 +7596,8 @@ export interface operations {
                 only_assigned?: boolean;
                 business_confirm?: ("pending" | "confirmed" | "rejected") | null;
                 needs_confirm?: boolean;
+                todo?: boolean;
+                materials_missing?: boolean;
                 scope?: ("all" | "sales" | "ops") | null;
             };
             header?: never;

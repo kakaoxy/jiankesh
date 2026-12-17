@@ -361,6 +361,7 @@ class OrderStatsResponse(BaseModel):
     sales_month_count: int = 0
     sales_month_commercial: Decimal = Decimal("0")
     missing_materials: int = 0
+    todo_count: int = 0
     phase_counts: dict[str, int] = {}
 
     @field_serializer(

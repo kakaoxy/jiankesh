@@ -22,6 +22,7 @@ from app.models import (
     MerchantAgent,
     MerchantStore,
     MortgageOrder,
+    OrderAttachment,
     OrderMerchantLedger,
     OrderTransferMaintenance,
     Role,
@@ -852,6 +853,172 @@ def test_missing_materials_requires_all_three_groups(client, env):
     # 三组都有日期但无附件，仍算未维护（0/3）。
     stats = client.get(f"{ORDERS}/stats", headers=ORIGIN)
     assert stats.json()["missing_materials"] == 1
+
+
+def _complete_transfer_maintenance(db: Session, order_id: int) -> None:
+    """让三组过户维护都满足「日期 + 放款阶段材料」，测试只验证统计口径，不写真实文件。"""
+    db.add(
+        OrderTransferMaintenance(
+            order_id=order_id,
+            transfer_date=TODAY,
+            cert_date=TODAY,
+            release_date=TODAY,
+        )
+    )
+    for category in ("receipt", "new_property", "release_property_survey"):
+        db.add(
+            OrderAttachment(
+                order_id=order_id,
+                attachment_stage="disbursed",
+                category=category,
+                original_name=f"测试{category}.pdf",
+                stored_path=f"test/{order_id}/{category}.pdf",
+                content_type="application/pdf",
+                size_bytes=1,
+            )
+        )
+    db.commit()
+
+
+def test_sales_todo_includes_missing_materials_and_matches_list(client, env):
+    """首页只缺资料时的 1 单待办，用 todo 必须能查到，办完维护后才归零。"""
+    missing = _disbursed_order(client, env)
+
+    stats = client.get(f"{ORDERS}/stats?scope=sales", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["pending_confirm"] == 0
+    assert body["missing_materials"] == 1
+    assert body["todo_count"] == 1
+
+    todo = client.get(f"{ORDERS}?scope=sales&todo=true&page_size=100", headers=ORIGIN)
+    assert todo.status_code == 200, todo.text
+    assert todo.json()["total"] == 1
+    assert [item["id"] for item in todo.json()["items"]] == [missing["id"]]
+    # 旧 Hero 落点只查待确认，确实看不到这单，不能拿来承载合并后的待办数。
+    confirm_only = client.get(
+        f"{ORDERS}?scope=sales&needs_confirm=true&page_size=100", headers=ORIGIN
+    )
+    assert confirm_only.json()["total"] == 0
+
+    _complete_transfer_maintenance(env["db"], missing["id"])
+    stats = client.get(f"{ORDERS}/stats?scope=sales", headers=ORIGIN).json()
+    assert stats["missing_materials"] == 0
+    assert stats["todo_count"] == 0
+    assert client.get(f"{ORDERS}?scope=sales&todo=true", headers=ORIGIN).json()["total"] == 0
+
+
+def test_sales_todo_counts_overlap_once_and_includes_rejected_confirm(client, env):
+    """两桶重叠按一单计；待确认包含已驳回，列表与统计始终一致。"""
+    pending = _create_order(client, env)
+    _dispatch(client, env, pending["id"])
+    _sign(client, env, pending["id"])
+    _approve(client, env, pending["id"])
+
+    rejected = _create_order(client, env)
+    _dispatch(client, env, rejected["id"])
+    _sign(client, env, rejected["id"])
+    _approve(client, env, rejected["id"])
+    response = client.post(
+        f"{ORDERS}/{rejected['id']}/business-confirm",
+        json={"result": "rejected", "reason": "测试驳回"},
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200, response.text
+
+    overlap = _create_order(client, env)
+    _dispatch(client, env, overlap["id"])
+    _sign(client, env, overlap["id"])
+    _approve(client, env, overlap["id"])
+    _disburse(client, env, overlap["id"])
+
+    stats = client.get(f"{ORDERS}/stats?scope=sales", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["pending_confirm"] == 3
+    assert body["pending_confirm_only"] == 2
+    assert body["rejected_confirm"] == 1
+    assert body["missing_materials"] == 1
+    assert body["todo_count"] == 3
+
+    todo = client.get(f"{ORDERS}?scope=sales&todo=true&page_size=100", headers=ORIGIN)
+    assert todo.status_code == 200, todo.text
+    assert todo.json()["total"] == body["todo_count"] == 3
+    assert {item["id"] for item in todo.json()["items"]} == {
+        pending["id"],
+        rejected["id"],
+        overlap["id"],
+    }
+
+
+def test_sales_todo_filters_are_server_side_and_respect_other_filters(client, env):
+    """缺资料筛选与分页在服务端相遇；todo 与阶段条件保持 AND。"""
+    missing = _disbursed_order(client, env)
+    pending = _create_order(client, env)
+    _dispatch(client, env, pending["id"])
+    _sign(client, env, pending["id"])
+    _approve(client, env, pending["id"])
+    # 让非缺资料单排在前面：旧客户端只取第一页就会把缺资料单漏掉。
+    env["db"].execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id == missing["id"])
+        .values(updated_at=datetime(2026, 1, 1, tzinfo=UTC))
+    )
+    env["db"].execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id == pending["id"])
+        .values(updated_at=datetime(2026, 1, 2, tzinfo=UTC))
+    )
+    env["db"].commit()
+
+    unfiltered = client.get(f"{ORDERS}?scope=sales&page_size=1", headers=ORIGIN).json()
+    assert [item["id"] for item in unfiltered["items"]] == [pending["id"]]
+    materials = client.get(
+        f"{ORDERS}?scope=sales&materials_missing=true&page_size=1", headers=ORIGIN
+    )
+    assert materials.status_code == 200, materials.text
+    assert materials.json()["total"] == 1
+    assert [item["id"] for item in materials.json()["items"]] == [missing["id"]]
+    stats = client.get(f"{ORDERS}/stats?scope=sales&materials_missing=true", headers=ORIGIN).json()
+    assert stats["missing_materials"] == 1
+
+    approval_todo = client.get(
+        f"{ORDERS}?scope=sales&todo=true&phase=approval_approved&page_size=100", headers=ORIGIN
+    )
+    assert approval_todo.status_code == 200, approval_todo.text
+    assert approval_todo.json()["total"] == 1
+    assert [item["id"] for item in approval_todo.json()["items"]] == [pending["id"]]
+
+
+def test_sales_todo_keeps_secondary_sales_out_of_confirm_only(client, env):
+    """第二销售人不算待确认，但仍是可见协作单缺资料待办的一部分。"""
+    confirm_only = _create_order(client, env)
+    _dispatch(client, env, confirm_only["id"])
+    _sign(client, env, confirm_only["id"])
+    _approve(client, env, confirm_only["id"])
+    missing = _disbursed_order(client, env)
+    env["db"].execute(
+        update(MortgageOrder)
+        .where(MortgageOrder.id.in_([confirm_only["id"], missing["id"]]))
+        .values(
+            secondary_sales_id=5,
+            secondary_sales_name="销售乙",
+            secondary_sales_contribution_percent=Decimal("20.00"),
+        )
+    )
+    env["db"].commit()
+
+    _login(client, "sales2", "Ops@12345")
+    stats = client.get(f"{ORDERS}/stats?scope=sales", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["pending_confirm"] == 0
+    assert body["missing_materials"] == 1
+    assert body["todo_count"] == 1
+    todo = client.get(f"{ORDERS}?scope=sales&todo=true&page_size=100", headers=ORIGIN)
+    assert todo.status_code == 200, todo.text
+    assert todo.json()["total"] == 1
+    assert [item["id"] for item in todo.json()["items"]] == [missing["id"]]
 
 
 # ---------------------------------------------------------------- 跟单数据范围与候选
