@@ -321,13 +321,15 @@ def list_import_candidates(
         )
         if item is None or item.outstanding <= 0:
             continue
-        haystack = " ".join(
-            [
-                calc.finance.order_no or "",
-                calc.order.order_no or "",
-                calc.order.customer_name or "",
-                calc.institution_name or "",
-            ]
+        haystack = normalize_text(
+            " ".join(
+                [
+                    calc.finance.order_no or "",
+                    calc.order.order_no or "",
+                    calc.order.customer_name or "",
+                    calc.institution_name or "",
+                ]
+            )
         ).casefold()
         if needle and needle not in haystack:
             continue

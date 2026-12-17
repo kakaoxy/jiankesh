@@ -9,6 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.models.finance import FinanceReceipt
 from app.models.finance_import import FinanceImportBatch, FinanceImportRow
 from app.schemas.finance_imports import (
     FinanceImportBatchDetail,
@@ -29,6 +30,7 @@ from app.services.finance.imports.common import (
     CODE_READ_ONLY,
     CODE_RETRY_NOT_ALLOWED,
     CODE_ROW_NOT_FOUND,
+    CODE_ROW_POSTED,
     MAX_IMPORT_FILE_BYTES,
     MSG_BATCH_CLOSED,
     MSG_BATCH_NOT_FOUND,
@@ -39,6 +41,7 @@ from app.services.finance.imports.common import (
     MSG_READ_ONLY,
     MSG_RETRY_NOT_ALLOWED,
     MSG_ROW_NOT_FOUND,
+    MSG_ROW_POSTED,
 )
 from app.services.finance.imports.matching import load_active_calcs
 from app.services.finance.imports.queries import get_import_batch_detail
@@ -174,6 +177,8 @@ def retry_import_batch(
     db: Session, current: CurrentUser, request: Request, batch_id: int
 ) -> FinanceImportBatchDetail:
     batch = _lock_batch(db, batch_id)
+    if batch.closed_at is not None:
+        raise AppError(MSG_BATCH_CLOSED, code=CODE_BATCH_CLOSED, status_code=409)
     _ensure_latest_writable(db, batch)
     if batch.parse_status != "failed":
         raise AppError(MSG_RETRY_NOT_ALLOWED, code=CODE_RETRY_NOT_ALLOWED, status_code=409)
@@ -222,6 +227,9 @@ def manual_match_import_row(
     )
     if row is None:
         raise AppError(MSG_ROW_NOT_FOUND, code=CODE_ROW_NOT_FOUND, status_code=404)
+    posted = db.scalar(select(FinanceReceipt.id).where(FinanceReceipt.import_row_id == row.id))
+    if posted is not None:
+        raise AppError(MSG_ROW_POSTED, code=CODE_ROW_POSTED, status_code=409)
     if row.data_issue_code:
         message = "该行数据格式异常，请修正模板后重新上传"
         raise AppError(

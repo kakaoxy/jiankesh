@@ -85,6 +85,12 @@ def calcs_for_locked_orders(
 def assign_parsed_rows(db: Session, rows: list[ParsedRow]) -> None:
     """解析完成时的一次性匹配快照：唯一同机构同姓名订单自动绑定，多候选存候选 id。"""
     branches = list(db.scalars(select(BankBranch)))
+    branches_by_name: dict[str, dict[int, BankBranch]] = defaultdict(dict)
+    for branch in branches:
+        for name in (branch.full_name, branch.name):
+            normalized = normalize_text(name or "")
+            if normalized:
+                branches_by_name[normalized][branch.id] = branch
     candidate_map: dict[tuple[int, str], list[int]] = defaultdict(list)
     for calc in load_active_calcs(db).values():
         name = normalize_text(calc.order.customer_name or "")
@@ -100,13 +106,7 @@ def assign_parsed_rows(db: Session, rows: list[ParsedRow]) -> None:
             row.match_issue_code = "branch_unresolved"
             continue
         normalized_branch = normalize_text(row.branch_name)
-        matched_branches: dict[int, BankBranch] = {}
-        for branch in branches:
-            if (
-                normalize_text(branch.full_name or "") == normalized_branch
-                or normalize_text(branch.name or "") == normalized_branch
-            ):
-                matched_branches[branch.id] = branch
+        matched_branches = branches_by_name.get(normalized_branch, {})
         if not matched_branches:
             row.match_issue_code = "branch_unresolved"
             continue

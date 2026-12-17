@@ -3138,6 +3138,14 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * FinanceImportConfirmRequest
+         * @description 确认入账动作请求：携带用户预览过的可确认行，防止并发变化后多入账未展示行。
+         */
+        FinanceImportConfirmRequest: {
+            /** Expected Row Ids */
+            expected_row_ids: number[];
+        };
         /** FinanceImportListResponse */
         FinanceImportListResponse: {
             /** Items */
@@ -9482,7 +9490,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FinanceImportConfirmRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

@@ -144,4 +144,23 @@ class FinanceImportMatchRequest(BaseModel):
             raise ValueError("请填写人工匹配原因")
         if len(value) > 200:
             raise ValueError("人工匹配原因不能超过 200 字")
+        if "\x00" in value:
+            raise ValueError("人工匹配原因不能包含空字符")
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("人工匹配原因包含不支持的字符") from None
+        return value
+
+
+class FinanceImportConfirmRequest(BaseModel):
+    """确认入账动作请求：携带用户预览过的可确认行，防止并发变化后多入账未展示行。"""
+
+    expected_row_ids: list[int] = Field(max_length=2000)
+
+    @field_validator("expected_row_ids")
+    @classmethod
+    def validate_expected_row_ids(cls, value: list[int]) -> list[int]:
+        if any(row_id < 1 or row_id > 2_147_483_647 for row_id in value):
+            raise ValueError("可确认行标识不合法")
         return value

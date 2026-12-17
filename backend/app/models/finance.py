@@ -31,9 +31,9 @@ class FinanceReceipt(Base):
     __tablename__ = "finance_receipts"
     __table_args__ = (
         CheckConstraint("amount > 0", name="amount_positive"),
-        UniqueConstraint("import_row_id", name="uq_finance_receipts_import_row"),
         Index("ix_finance_receipts_order", "finance_order_id"),
         Index("ix_finance_receipts_import_batch_id", "import_batch_id"),
+        Index("uq_finance_receipts_import_row", "import_row_id", unique=True),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

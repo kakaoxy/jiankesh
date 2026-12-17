@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from io import BytesIO
-from zipfile import BadZipFile
+from zipfile import BadZipFile, ZipFile
 
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
@@ -23,6 +23,10 @@ _AMOUNT_TEXT_RE = re.compile(r"[0-9]+(?:\.[0-9]{1,2})?")
 _DATE_TEXT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _CENT = Decimal("0.01")
 _AMOUNT_MAX = Decimal("999999999999.99")
+MAX_IMPORT_ZIP_MEMBERS = 512
+MAX_IMPORT_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
+MAX_IMPORT_SHEET_ROWS = 10_000
+MAX_IMPORT_COLUMNS = 256
 
 
 class ImportFileError(ValueError):
@@ -149,8 +153,18 @@ def _parse_date(value: object, today: date) -> tuple[date | None, str | None, st
 
 
 def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedRow]:
-    """解析第一张工作表，返回所有非空必需数据行；文件级问题抛 ImportFileError。"""
+    """解析第一张工作表，返回所有非空数据行；文件级问题抛 ImportFileError。"""
     business_today = today or today_shanghai()
+    try:
+        with ZipFile(BytesIO(content)) as archive:
+            members = archive.infolist()
+    except (BadZipFile, OSError, ValueError) as exc:
+        logger.warning("finance_import_read_failed exc_type=%s", type(exc).__name__)
+        raise ImportFileError("无法读取 Excel 文件，请确认上传的是有效的 .xlsx 模板") from exc
+    if len(members) > MAX_IMPORT_ZIP_MEMBERS:
+        raise ImportFileError("Excel 文件结构过于复杂，超出解析上限")
+    if sum(member.file_size for member in members) > MAX_IMPORT_UNCOMPRESSED_BYTES:
+        raise ImportFileError("Excel 文件解压后体积超过 100MB 上限")
     try:
         workbook = load_workbook(BytesIO(content), read_only=True, data_only=False)
     except (BadZipFile, InvalidFileException, OSError, ValueError, KeyError) as exc:
@@ -163,6 +177,12 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
         if not workbook.worksheets:
             raise ImportFileError("文件中没有工作表")
         sheet = workbook.worksheets[0]
+        if (sheet.max_column or 0) > MAX_IMPORT_COLUMNS:
+            raise ImportFileError(f"工作表列数超过 {MAX_IMPORT_COLUMNS} 列上限，请整理模板后重试")
+        if (sheet.max_row or 0) > MAX_IMPORT_SHEET_ROWS:
+            raise ImportFileError(
+                f"工作表范围超过 {MAX_IMPORT_SHEET_ROWS} 行上限，请清理多余空白行列后重试"
+            )
         header_row = next(sheet.iter_rows(min_row=1, max_row=1, values_only=True), None)
         headers = [str(item).strip() if item is not None else "" for item in (header_row or ())]
         positions: dict[str, int] = {}
@@ -175,10 +195,7 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
             positions[required] = found[0]
         rows: list[ParsedRow] = []
         for values in sheet.iter_rows(min_row=2, values_only=True):
-            if not any(
-                _has_content(values[index]) if index < len(values) else False
-                for index in positions.values()
-            ):
+            if not any(_has_content(value) for value in values):
                 continue
             if len(rows) >= MAX_IMPORT_ROWS:
                 raise ImportFileError(f"数据行超过 {MAX_IMPORT_ROWS} 行上限")
@@ -190,7 +207,9 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
             branch_value = cells["银行支行"]
             issues: list[tuple[str, str]] = []
             client_name: str | None = None
-            if not isinstance(client_value, str):
+            if _is_formula(client_value):
+                issues.append(("client_invalid", "主贷人名字不支持公式"))
+            elif not isinstance(client_value, str):
                 issues.append(("client_invalid", "主贷人名字为必填文本，长度 1–50 字"))
             else:
                 client_name = normalize_text(client_value)
@@ -198,9 +217,16 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
                     issues.append(("client_invalid", "主贷人名字为必填文本，长度 1–50 字"))
                     client_name = None
             branch_name: str | None = None
-            if isinstance(branch_value, str):
+            if _is_formula(branch_value):
+                issues.append(("branch_invalid", "银行支行不支持公式"))
+            elif not isinstance(branch_value, str):
+                issues.append(("branch_invalid", "银行支行为必填文本，长度 1–200 字"))
+            else:
                 branch_name = normalize_text(branch_value)
-                if not branch_name or len(branch_name) > 200:
+                if len(branch_name) > 200:
+                    issues.append(("branch_invalid", "银行支行为必填文本，长度 1–200 字"))
+                    branch_name = None
+                elif not branch_name:
                     branch_name = None
             loan_amount, loan_message = _parse_loan(cells["商贷金额"])
             if loan_message:

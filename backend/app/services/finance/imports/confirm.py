@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError
 from app.models import FinanceReceipt, FinanceReceivableSettlement
 from app.models.finance_import import FinanceImportRow
-from app.schemas.finance_imports import FinanceImportBatchDetail
+from app.schemas.finance_imports import FinanceImportBatchDetail, FinanceImportConfirmRequest
 from app.services.auth import CurrentUser
 from app.services.finance.common import (
     lock_finance_orders_for_write,
@@ -51,7 +51,11 @@ def _conflict(message: str = MSG_STALE) -> AppError:
 
 
 def confirm_import_batch(
-    db: Session, current: CurrentUser, request: Request, batch_id: int
+    db: Session,
+    current: CurrentUser,
+    request: Request,
+    batch_id: int,
+    payload: FinanceImportConfirmRequest | None = None,
 ) -> FinanceImportBatchDetail:
     batch = _lock_batch(db, batch_id)
     if batch.closed_at is not None:
@@ -71,6 +75,11 @@ def confirm_import_batch(
     calcs = load_active_calcs(db, referenced) if referenced else {}
     evaluated = evaluate_rows(rows, batch, calcs, receipts_by_row, editable=True)
     ready = [item for item in evaluated if item.status == "ready"]
+    if payload is not None:
+        expected_ids = set(payload.expected_row_ids)
+        actual_ids = {item.row.id for item in ready}
+        if expected_ids != actual_ids:
+            raise _conflict()
     if not ready:
         detail = get_import_batch_detail(db, batch.id)
         db.commit()

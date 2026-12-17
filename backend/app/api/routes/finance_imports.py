@@ -22,6 +22,7 @@ from app.schemas.finance_imports import (
     FinanceImportBatchDetail,
     FinanceImportCaliber,
     FinanceImportCandidateListResponse,
+    FinanceImportConfirmRequest,
     FinanceImportListResponse,
     FinanceImportMatchRequest,
 )
@@ -143,8 +144,9 @@ def confirm_import(
     request: Request,
     current: CurrentUserDep,
     db: Annotated[Session, Depends(get_db)],
+    payload: FinanceImportConfirmRequest | None = None,
 ) -> FinanceImportBatchDetail:
-    return confirm_import_batch(db, current, request, batch_id)
+    return confirm_import_batch(db, current, request, batch_id, payload)
 
 
 @router.post("/{batch_id}/voucher", response_model=FinanceImportBatchDetail)

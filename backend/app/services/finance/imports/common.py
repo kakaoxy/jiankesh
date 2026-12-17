@@ -40,6 +40,7 @@ ROW_STATUS_LABELS: dict[str, str] = {
 }
 DATA_ISSUE_LABELS: dict[str, str] = {
     "client_invalid": "主贷人异常",
+    "branch_invalid": "银行支行异常",
     "loan_amount_invalid": "商贷金额异常",
     "settlement_amount_invalid": "结算金额异常",
     "date_invalid": "日期异常",
@@ -68,6 +69,7 @@ CODE_RETRY_NOT_ALLOWED = 40952
 CODE_STALE = 40953
 CODE_READ_ONLY = 40954
 CODE_CONFLICT = 40955
+CODE_ROW_POSTED = 40956
 CODE_FILE_INVALID = 42260
 CODE_CANDIDATE_INVALID = 42263
 CODE_NO_EXCEPTIONS = 42264
@@ -80,6 +82,7 @@ MSG_RETRY_NOT_ALLOWED = "仅解析失败的批次可重新解析"
 MSG_STALE = "可入账数据已发生变化，请刷新后重试"
 MSG_READ_ONLY = "历史批次只读，不可操作"
 MSG_CONFLICT = "可确认行存在冲突，请整批刷新后重试"
+MSG_ROW_POSTED = "该行已入账，不可再次人工匹配"
 MSG_FILE_INVALID = "仅支持有效的 .xlsx 文件，单文件不超过 10MB"
 MSG_FILE_EMPTY = "上传文件不能为空"
 MSG_CANDIDATE_INVALID = "该订单不可人工匹配：需已放款且在本批口径下仍有未结项"
@@ -108,6 +111,7 @@ __all__ = [
     "CODE_NO_EXCEPTIONS",
     "CODE_READ_ONLY",
     "CODE_RETRY_NOT_ALLOWED",
+    "CODE_ROW_POSTED",
     "CODE_ROW_NOT_FOUND",
     "CODE_STALE",
     "DATA_ISSUE_LABELS",
@@ -126,6 +130,7 @@ __all__ = [
     "MSG_NOT_PARSED",
     "MSG_READ_ONLY",
     "MSG_RETRY_NOT_ALLOWED",
+    "MSG_ROW_POSTED",
     "MSG_ROW_NOT_FOUND",
     "MSG_STALE",
     "ROW_STATUS_LABELS",
