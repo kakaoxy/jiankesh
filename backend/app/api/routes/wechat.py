@@ -6,10 +6,12 @@
 
 import asyncio
 import logging
+import secrets
+import time
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
@@ -33,6 +35,8 @@ from app.services.wechat import (
     WechatTransportError,
     bind_by_auth_code,
     build_authorize_url,
+    build_encrypted_reply,
+    build_text_reply,
     create_temp_qrcode,
     get_binding,
     handle_event,
@@ -130,7 +134,7 @@ def wechat_event_verify(
 
 
 @router.post("/event", include_in_schema=False, summary="服务号消息推送事件（微信调用）")
-async def wechat_event(request: Request, db: DbDep) -> PlainTextResponse:
+async def wechat_event(request: Request, db: DbDep) -> Response:
     body = await request.body()
     params = dict(request.query_params)
     try:
@@ -138,8 +142,18 @@ async def wechat_event(request: Request, db: DbDep) -> PlainTextResponse:
     except PushError as exc:
         logger.warning("服务号推送验签/解密失败：%s", exc)
         return PlainTextResponse("invalid", status_code=403)
-    await asyncio.to_thread(handle_event, message, db)
-    return PlainTextResponse("success")
+    reply_text = await asyncio.to_thread(handle_event, message, db)
+    if not reply_text:
+        return PlainTextResponse("success")
+    # 被动回复：SCAN（已关注用户扫码）微信本身无提示，靠这条文本让用户知道绑定成功。
+    plain_xml = build_text_reply(message, reply_text)
+    if params.get("encrypt_type") == "aes" or params.get("msg_signature"):
+        timestamp = str(int(time.time()))
+        nonce = params.get("nonce") or secrets.token_hex(8)
+        xml = build_encrypted_reply(plain_xml, timestamp=timestamp, nonce=nonce)
+    else:
+        xml = plain_xml
+    return Response(content=xml, media_type="application/xml")
 
 
 @router.get("/authorize", summary="跳转服务号网页授权（浏览器整页）")

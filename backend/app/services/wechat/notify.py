@@ -41,6 +41,8 @@ STATUS_SKIPPED = "skipped"
 RETRY_ERRCODES = frozenset({-1, 40001, 40014, 45009, 45011, 61004, 89503})
 # 未关注或 openid 无效 → 终态并在绑定行上反推未关注。
 UNSUBSCRIBE_ERRCODES = frozenset({40003, 43004})
+# 模板消息跳转路径无效（正式版小程序没有该页面）：降级为无跳转发送，不让整条提醒丢失。
+INVALID_PAGEPATH_ERRCODE = 40165
 RETRY_DELAYS_SECONDS = (10, 60, 300)
 # 首次失败后按上面三档各重试一次，第 4 次仍失败转终态；使最后一档 300s 真正生效。
 MAX_ATTEMPTS = len(RETRY_DELAYS_SECONDS) + 1
@@ -146,7 +148,26 @@ def _send_one(db: Session, row: WechatNotification) -> None:
         },
     }
     try:
-        send_template_message(body)
+        try:
+            send_template_message(body)
+        except WechatApiError as exc:
+            if exc.errcode != INVALID_PAGEPATH_ERRCODE:
+                raise
+            # 40165 invalid weapp pagepath：正式版小程序里没有这个页面（或未发布）。
+            # 消息本身有效，降级为不带跳转再发一次，保证跟单人至少收到提醒。
+            logger.warning(
+                "服务号模板消息跳转路径无效，降级为无跳转发送 order_id=%s page=%s：%s",
+                row.order_id,
+                row.page,
+                exc.errmsg,
+            )
+            fallback_body = {key: value for key, value in body.items() if key != "miniprogram"}
+            send_template_message(fallback_body)
+            row.status = STATUS_SENT
+            row.sent_at = datetime.now(UTC)
+            row.error_code = None
+            row.error_msg = "跳转路径无效（40165），已降级为无跳转发送"
+            return
     except WechatApiError as exc:
         _record_failure(
             db,

@@ -601,7 +601,10 @@ def test_subscribe_event_with_qrscene_binds_openid(client, db: Session, wechat_e
         client, _event_xml(event="subscribe", openid="o_scanned_new", event_key=f"qrscene_{ticket}")
     )
     assert response.status_code == 200
-    assert response.text == "success"
+    # 扫码绑定成功 → 被动回复一条文本（已关注用户扫码本来没有任何提示）
+    assert "<MsgType><![CDATA[text]]></MsgType>" in response.text
+    assert "报单提醒已开启" in response.text
+    assert "o_scanned_new" in response.text
 
     binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1))
     db.refresh(binding) if binding is not None else None
@@ -685,7 +688,14 @@ def test_encrypted_subscribe_event_is_decrypted_and_binds(
         headers={"Content-Type": "application/xml"},
     )
     assert response.status_code == 200
-    assert response.text == "success"
+    # 安全模式：被动回复也要加密（Encrypt/MsgSignature/TimeStamp/Nonce）
+    assert "<Encrypt>" in response.text
+    assert "<MsgSignature>" in response.text
+    encrypted_reply = response.text.split("<Encrypt><![CDATA[", 1)[1].split("]]>", 1)[0]
+    from app.services.wechat.event import decrypt_message
+
+    plain_reply = decrypt_message(encrypted_reply)
+    assert "报单提醒已开启" in plain_reply
     binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 2))
     assert binding is not None
     assert binding.openid == "o_aes_bound"
@@ -720,3 +730,41 @@ def test_ticket_fits_qrcode_scene_limit():
     ticket = issue_ticket(12_345_678)
     assert len(ticket) <= 64
     assert verify_ticket(ticket) == 12_345_678
+
+
+def test_expired_qrcode_scene_replies_hint(client, db: Session, wechat_env, push_env):
+    """过期/非法 scene：回一条引导重新扫码的文本，不能静默成功。"""
+    from app.services.wechat import REPLY_BIND_EXPIRED
+
+    response = _post_event(
+        client, _event_xml(event="SCAN", openid="o_late", event_key="ticket.1.1.invalid")
+    )
+    assert response.status_code == 200
+    assert REPLY_BIND_EXPIRED in response.text
+    assert db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1)) is None
+
+
+def test_invalid_pagepath_falls_back_to_send_without_miniprogram(
+    client, db: Session, wechat_env, monkeypatch
+):
+    """40165 invalid weapp pagepath：降级为不带跳转再发一次，提醒不能丢。"""
+    from app.services.wechat import WechatApiError
+
+    calls: list[dict] = []
+
+    def _fake_send(body: dict) -> dict:
+        calls.append(body)
+        if len(calls) == 1:
+            raise WechatApiError(40165, "invalid weapp pagepath")
+        return {"errcode": 0, "msgid": 1}
+
+    monkeypatch.setattr(wechat_notify, "send_template_message", _fake_send)
+    order = _create_order(client, _order_payload(wechat_env["store_id"]))
+    wechat_service.drain_pending(db)
+
+    assert len(calls) == 2
+    assert "miniprogram" in calls[0]
+    assert "miniprogram" not in calls[1]
+    row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
+    assert row.status == wechat_notify.STATUS_SENT
+    assert "40165" in (row.error_msg or "")

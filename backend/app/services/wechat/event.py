@@ -16,7 +16,9 @@ import hashlib
 import hmac
 import json
 import logging
+import os
 import struct
+import time
 from collections.abc import Mapping
 from typing import Any
 from xml.etree import ElementTree
@@ -118,31 +120,42 @@ def parse_incoming(body: bytes, params: Mapping[str, str]) -> dict[str, Any]:
     return parse_message(body)
 
 
-def handle_event(message: dict[str, Any], db: Session | None = None) -> None:
-    """处理事件：扫码关注/已关注扫码 → 绑定；取关 → 标未关注。异常只留痕不上抛。"""
+REPLY_BIND_OK = "报单提醒已开启，有新报单会在这里通知你。"
+REPLY_BIND_EXPIRED = "二维码已过期，请回到小程序「我的 → 微信提醒」重新打开二维码。"
+REPLY_BIND_CONFLICT = "这个微信已绑定其他员工账号，请联系管理员处理。"
+
+
+def handle_event(message: dict[str, Any], db: Session | None = None) -> str | None:
+    """处理事件；返回要在公众号会话里被动回复的文本（None 表示不回复）。
+
+    - 扫码绑定成功（subscribe 带 scene / SCAN）→ 成功提示
+    - 票据过期/非法 → 引导回小程序重新扫码
+    - openid 已绑其他账号 → 冲突提示
+    - 普通关注、取关、非事件消息 → 不回
+    异常只留痕不上抛（微信 5 秒收不到响应会重试 3 次）。
+    """
     if message.get("MsgType") != "event":
-        return
+        return None
     event = message.get("Event", "")
     openid = message.get("FromUserName", "")
     if not openid:
-        return
+        return None
     if db is None:
         with SessionLocal() as session:
-            _handle(session, event, openid, message)
-        return
-    _handle(db, event, openid, message)
+            return _handle(session, event, openid, message)
+    return _handle(db, event, openid, message)
 
 
-def _handle(db: Session, event: str, openid: str, message: dict[str, Any]) -> None:
+def _handle(db: Session, event: str, openid: str, message: dict[str, Any]) -> str | None:
     try:
         if event == "unsubscribe":
             binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.openid == openid))
             if binding is not None:
                 set_subscribed(db, binding, subscribed=False)
                 db.commit()
-            return
+            return None
         if event not in SUBSCRIBE_EVENTS:
-            return
+            return None
         key = message.get("EventKey", "")
         scene = key[len(QRSCENE_PREFIX) :] if key.startswith(QRSCENE_PREFIX) else key
         if not scene:
@@ -151,14 +164,67 @@ def _handle(db: Session, event: str, openid: str, message: dict[str, Any]) -> No
             if binding is not None:
                 set_subscribed(db, binding, subscribed=True)
                 db.commit()
-            return
-        user_id = verify_ticket(scene)
-        bind_openid(db, user_id=user_id, openid=openid, unionid=None)
+            return None
+        try:
+            user_id = verify_ticket(scene)
+        except Exception:
+            logger.info("服务号扫码 scene 无效或已过期：%s", scene[:20])
+            return REPLY_BIND_EXPIRED
+        try:
+            bind_openid(db, user_id=user_id, openid=openid, unionid=None)
+        except Exception as exc:  # 典型：openid 已绑其他员工（409）
+            db.rollback()
+            logger.warning("扫码绑定冲突 user_id=%s：%s", user_id, exc)
+            return REPLY_BIND_CONFLICT
         binding = get_binding(db, user_id)
         if binding is not None:
             set_subscribed(db, binding, subscribed=True)
         db.commit()
         logger.info("服务号扫码绑定成功 user_id=%s event=%s", user_id, event)
+        return REPLY_BIND_OK
     except Exception as exc:  # 任何异常都不能回给微信，只留痕
         db.rollback()
         logger.warning("处理服务号推送事件失败 event=%s：%s", event, exc)
+        return None
+
+
+def encrypt_message(plain_xml: str) -> str:
+    """安全模式被动回复加密：AES-256-CBC + PKCS7(32)，返回 base64。"""
+    key = base64.b64decode(settings.wechat_oa_aes_key + "=")
+    plain = plain_xml.encode("utf-8")
+    raw = os.urandom(16) + struct.pack(">I", len(plain)) + plain + settings.wechat_oa_appid.encode()
+    pad = 32 - len(raw) % 32
+    raw += bytes([pad]) * pad
+    encryptor = Cipher(algorithms.AES(key), modes.CBC(key[:16])).encryptor()
+    return base64.b64encode(encryptor.update(raw) + encryptor.finalize()).decode("ascii")
+
+
+def build_text_reply(message: Mapping[str, Any], text: str) -> str:
+    """明文被动回复（文本消息），回给发消息的那位用户。"""
+    return (
+        "<xml>"
+        f"<ToUserName><![CDATA[{message.get('FromUserName', '')}]]></ToUserName>"
+        f"<FromUserName><![CDATA[{message.get('ToUserName', '')}]]></FromUserName>"
+        f"<CreateTime>{int(time.time())}</CreateTime>"
+        "<MsgType><![CDATA[text]]></MsgType>"
+        f"<Content><![CDATA[{text}]]></Content>"
+        "</xml>"
+    )
+
+
+def build_encrypted_reply(plain_xml: str, *, timestamp: str, nonce: str) -> str:
+    """安全模式被动回复：把明文回复加密封装成 Encrypt/MsgSignature/TimeStamp/Nonce。"""
+    encrypted = encrypt_message(plain_xml)
+    signature = hashlib.sha1(
+        "".join(sorted([settings.wechat_oa_push_token, timestamp, nonce, encrypted])).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+    return (
+        "<xml>"
+        f"<Encrypt><![CDATA[{encrypted}]]></Encrypt>"
+        f"<MsgSignature><![CDATA[{signature}]]></MsgSignature>"
+        f"<TimeStamp>{timestamp}</TimeStamp>"
+        f"<Nonce><![CDATA[{nonce}]]></Nonce>"
+        "</xml>"
+    )

@@ -19,7 +19,12 @@ from app.services.wechat.client import (
     showqrcode_url,
 )
 from app.services.wechat.event import (
+    REPLY_BIND_CONFLICT,
+    REPLY_BIND_EXPIRED,
+    REPLY_BIND_OK,
     PushError,
+    build_encrypted_reply,
+    build_text_reply,
     handle_event,
     parse_incoming,
     verify_signature,
@@ -45,6 +50,9 @@ from app.services.wechat.ticket import (
 )
 
 __all__ = [
+    "REPLY_BIND_CONFLICT",
+    "REPLY_BIND_EXPIRED",
+    "REPLY_BIND_OK",
     "TICKET_TTL_SECONDS",
     "PushError",
     "STATUS_FAILED",
@@ -57,7 +65,9 @@ __all__ = [
     "bind_by_auth_code",
     "bind_openid",
     "build_authorize_url",
+    "build_encrypted_reply",
     "build_order_created_data",
+    "build_text_reply",
     "create_temp_qrcode",
     "drain_pending",
     "enqueue_order_created",
