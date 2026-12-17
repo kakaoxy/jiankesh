@@ -5,7 +5,6 @@ import {
   formatRate,
   formatShortDateTime,
   formatWanWithUnit,
-  formatYuan,
   todayISO,
 } from "../../../utils/format";
 import type {

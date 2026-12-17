@@ -69,11 +69,17 @@
         </view>
         <view class="hero-kpis">
           <view class="hero-kpi">
-            <view class="hero-kpi-value">{{mineSummary.settledText}}</view>
+            <view class="hero-kpi-value">
+              <text>{{mineSummary.settledText}}</text>
+              <text class="hero-kpi-unit">积分</text>
+            </view>
             <view class="hero-kpi-label">已经到账</view>
           </view>
           <view class="hero-kpi">
-            <view class="hero-kpi-value">{{mineSummary.pendingText}}</view>
+            <view class="hero-kpi-value">
+              <text>{{mineSummary.pendingText}}</text>
+              <text class="hero-kpi-unit">积分</text>
+            </view>
             <view class="hero-kpi-label">还没到账</view>
           </view>
           <view class="hero-kpi">

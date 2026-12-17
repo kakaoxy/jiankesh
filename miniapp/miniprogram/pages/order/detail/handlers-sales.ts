@@ -54,11 +54,19 @@ export const salesHandlers = {
       return;
     }
     const errors: Record<string, string> = {};
-    if (form.contract_wan !== "") {
-      if (!/^\d+(\.\d{1,2})?$/.test(form.contract_wan) || Number(form.contract_wan) <= 0) {
+    const contractInput = form.contract_wan.trim();
+    let contractYuan: string | null = null;
+    if (contractInput !== "") {
+      const converted = wanToYuan(contractInput);
+      if (!converted) {
+        errors.contract_wan = "合同价格式不正确（最多 6 位小数）";
+      } else if (Number(converted) <= 0) {
         errors.contract_wan = "合同价须大于 0";
-      } else if (toNumber(order.loan_amount) > Number(wanToYuan(form.contract_wan))) {
-        errors.contract_wan = "按揭金额不能大于合同价";
+      } else {
+        contractYuan = converted;
+        if (toNumber(order.loan_amount) > Number(converted)) {
+          errors.contract_wan = "按揭金额不能大于合同价";
+        }
       }
     } else if (order.order_no) {
       // 已签单订单合同价须保持 >0（签单确认/审批上限口径）；未签单仍可选填清空。
@@ -77,7 +85,7 @@ export const salesHandlers = {
     }
     this.setData({ houseSaving: true, houseErrors: {} });
     const payload: components["schemas"]["OrderSalesFieldsUpdate"] = {
-      contract_amount: form.contract_wan ? wanToYuan(form.contract_wan) : null,
+      contract_amount: contractYuan,
       loan_count: form.loan_count || null,
       multi_child: form.multi_child === "是",
       supervision: form.supervision || null,

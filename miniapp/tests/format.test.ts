@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { formatWan, formatWanWithUnit } from "../miniprogram/utils/format.ts";
+import { formatWan, formatWanWithUnit, wanToYuan, yuanToWanInput } from "../miniprogram/utils/format.ts";
 
 const vectors: Array<[string | number | null | undefined, string]> = [
   [1_000_000, "100"],
@@ -26,4 +26,12 @@ test("小程序万元读数与 PC/服务端使用同一规则", () => {
   }
   assert.equal(formatWanWithUnit(1_255_000), "125.5万");
   assert.equal(formatWanWithUnit(null), "—");
+});
+
+test("万元输入支持最多 6 位小数，回填与提交保留元分精度", () => {
+  assert.equal(yuanToWanInput("1234567.89"), "123.456789");
+  assert.equal(wanToYuan("123.456789"), "1234567.89");
+  assert.equal(wanToYuan("0.000001"), "0.01");
+  assert.equal(wanToYuan("1.1234567"), "");
+  assert.equal(wanToYuan("abc"), "");
 });
