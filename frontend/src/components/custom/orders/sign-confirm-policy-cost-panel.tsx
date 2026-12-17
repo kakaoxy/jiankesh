@@ -402,7 +402,7 @@ export function SignConfirmPolicyCostPanel({
             items={[
               {
                 label: "政策合计",
-                value: totalYuan === null ? "—" : `${formatWan(totalYuan / 10000)} 万`,
+                value: totalYuan === null ? "—" : `${(totalYuan / 10000).toLocaleString("zh-CN")} 万`,
               },
               {
                 label: "政策版本",

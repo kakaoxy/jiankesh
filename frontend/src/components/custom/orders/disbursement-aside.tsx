@@ -2,7 +2,7 @@
 
 import { OrderAttachmentsRail } from "@/components/custom/orders/order-attachment-slots";
 import { KV, Pill, RailCard, WarningBanner } from "@/components/custom/orders/order-ui";
-import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatWan } from "@/lib/orders/presentation";
+import { bankBranchLabel, CONFIRM_LABELS, CONFIRM_TONES, formatMoney, formatWan } from "@/lib/orders/presentation";
 import type { Order } from "@/lib/orders/types";
 
 export function DisbursementAside({
@@ -58,7 +58,7 @@ export function DisbursementAside({
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-[12px] font-medium text-foreground">复核人 {order.sales}</p>
-            <p className="mt-0.5 text-[12px] text-muted-foreground">实际审批商贷 {formatWan(approvalCommercial)} 万 · 成本 {formatWan(order.costAmount ?? 0)} 元</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">实际审批商贷 {formatWan(approvalCommercial)} 万 · 成本 {formatMoney(order.costAmount ?? 0)} 元</p>
           </div>
           <Pill tone={CONFIRM_TONES[confirm]}>{confirmInfo}</Pill>
         </div>

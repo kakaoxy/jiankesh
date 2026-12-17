@@ -108,7 +108,7 @@ def test_resolve_below_first_tier(client: TestClient, bank_env: Session) -> None
     body = response.json()
     assert body["reason"] == "below_min_amount"
     assert body["matched_tier"] is None
-    assert "500000" in body["message"]
+    assert "最低档为 50万，当前金额 30万 不适用" in body["message"]
 
 
 def test_flat_and_tier_rates_are_mutually_exclusive(client: TestClient, bank_env: Session) -> None:

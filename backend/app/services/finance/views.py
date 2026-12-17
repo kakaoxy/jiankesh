@@ -3,6 +3,7 @@
 from datetime import date
 from decimal import Decimal
 
+from app.core.money_display import format_wan
 from app.models.finance import FinancePayment, FinanceReceipt
 from app.schemas.finance import (
     FinanceBankCard,
@@ -74,7 +75,8 @@ def build_recalc_note(calc: ComputedOrder) -> str | None:
         else:
             change = "重算无差额"
         prefix = (
-            f"签单商贷 {fmt_money(calc.base_sign)} 元 → 放款商贷 {fmt_money(calc.base)} 元；"
+            f"签单商贷 {format_wan(calc.base_sign, unit=True)} → "
+            f"放款商贷 {format_wan(calc.base, unit=True)}；"
             f"销售政策版本、所选对公/对私及阶段/特别沿用签单快照，{change}。"
         )
     else:
@@ -346,7 +348,7 @@ def build_timeline(calc: ComputedOrder) -> list[FinanceTimelineItem]:
                 state="done",
                 date=calc.d0,
                 title="放款登记",
-                note=f"到期提醒起算 D0 · 按放款商贷 {fmt_money(calc.base)} 重算",
+                note=f"到期提醒起算 D0 · 按放款商贷 {format_wan(calc.base, unit=True)} 重算",
             )
         )
     else:

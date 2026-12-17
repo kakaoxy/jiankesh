@@ -98,7 +98,7 @@ export function SalesReviewDialogs({
           />
           <ModalRow label="实际审批总额" value={`${formatWan(approvalRejected ? 0 : approved)} 万`} />
           <ModalRow label="放款条件" value={approvalRejected ? "—" : condition} />
-          <ModalRow label="成本金额" value={`${formatWan(cost)} 元`} />
+          <ModalRow label="成本金额" value={`${formatMoney(cost)} 元`} />
           <ModalRow label="对接经纪人" value={agentPhone ? `${agentLabel} · ${agentPhone}` : agentLabel} strong />
         </div>
         <div className="mt-3 border-t border-divider-users/70 pt-2.5">

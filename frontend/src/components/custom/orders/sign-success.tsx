@@ -14,6 +14,7 @@ import {
   WarningBanner,
 } from "@/components/custom/orders/order-ui";
 import {
+  formatMoney,
   formatWan,
   primaryLoanAmount,
   resolveSplitAmounts,
@@ -110,7 +111,7 @@ export function SignSuccess({
                     value: `${formatWan(commercialAmount)} 万`,
                     hint: splitHint || undefined,
                   },
-                  { label: "成本金额", value: costIncurred ? `${formatWan(costValue)} 元` : "无支出" },
+                  { label: "成本金额", value: costIncurred ? `${formatMoney(costValue)} 元` : "无支出" },
                 ]}
               />
               <div className="rounded-[8px] border border-border bg-surface-raised p-3 text-[12px] text-muted-foreground">

@@ -1,7 +1,6 @@
 /** 签单确认表单：初值、字段校验与提交组装（032 §5.14）。 */
 import {
   formatDate,
-  formatRate,
   formatWan,
   todayISO,
   wanToYuan,
@@ -178,7 +177,7 @@ export function loanTotalWan(form: SignForm): string {
 
 export function loanTotalText(form: SignForm): string {
   const total = loanTotalWan(form);
-  return total && Number(total) > 0 ? `${formatRate(total)} 万` : "—";
+  return total && Number(total) > 0 ? `${formatWan(wanToYuan(total))} 万` : "—";
 }
 
 export function supervisionEcho(form: SignForm): string {

@@ -250,7 +250,7 @@ export function DisbursementScreen({ orderKey }: { orderKey: string }) {
               title="放款已登记 · 订单进入已放款"
               description={
                 <>
-                  ¥{formatWan(actualCommercial)} 万
+                  {formatWan(actualCommercial)} 万
                   {actualHint ? `（${actualHint}）` : ""}已于 {order.disbursement?.date ?? form.date} 登记；销售端与财务已同步。
                   业务确认仍为<strong className="font-semibold">{confirmInfo}</strong>
                   {confirm === "pending" ? "，不阻塞放款，但会锁定归档、结算与绩效。" : "。"}

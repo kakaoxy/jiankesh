@@ -83,21 +83,54 @@ function stripTrailingZeros(value: string): string {
   return value.replace(/\.?0+$/, "");
 }
 
-/** 元 → 万展示：整数不带小数，零头最多两位（315万 / 12.5万 / —）。 */
+function incrementDigits(digits: string): string {
+  let index = digits.length - 1;
+  while (index >= 0 && digits[index] === "9") {
+    index -= 1;
+  }
+  if (index < 0) {
+    return `1${"0".repeat(digits.length)}`;
+  }
+  return `${digits.slice(0, index)}${String(Number(digits[index]) + 1)}${"0".repeat(digits.length - index - 1)}`;
+}
+
+/**
+ * 元 → 万元阅读数字（050）：最多两位、去尾零、四舍五入到 0.01 万。
+ * 通过移动十进制小数点完成舍入，不经过浮点除法（小程序运行时不依赖 BigInt）。
+ */
 export function formatWan(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") {
     return "—";
   }
-  const text = String(value).replace(/,/g, "");
-  const numeric = Number(text);
-  if (!Number.isFinite(numeric)) {
+  let text = typeof value === "number" ? (Number.isFinite(value) ? value.toFixed(6) : "") : value.trim();
+  if (!text) {
     return "—";
   }
-  const wan = numeric / 10000;
-  const fixed = stripTrailingZeros(Math.abs(wan).toFixed(2));
-  const [integer, fraction] = fixed.split(".");
-  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${wan < 0 ? "-" : ""}${fraction ? `${grouped}.${fraction}` : grouped}`;
+  text = text.replace(/,/g, "");
+  const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(text);
+  if (!match) {
+    return "—";
+  }
+  const combined = `${match[2]}${match[3] ?? ""}`;
+  if (!/[1-9]/.test(combined)) {
+    return "0";
+  }
+  const negative = match[1] === "-";
+  // 0.01 万 = 100 元：把元的小数点左移两位后四舍五入到整数，即得到“0.01 万”的个数。
+  const split = match[2].length - 2;
+  let units = split > 0 ? combined.slice(0, split) : "0";
+  let fraction = split > 0 ? combined.slice(split) : "0".repeat(-split) + combined;
+  units = units.replace(/^0+(?=\d)/, "") || "0";
+  if (Number((fraction + "00").slice(0, 2)) >= 50) {
+    units = incrementDigits(units);
+  }
+  if (units === "0") {
+    return negative ? ">-0.01" : "<0.01";
+  }
+  const padded = units.padStart(3, "0");
+  const whole = (padded.slice(0, -2).replace(/^0+/, "") || "0").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const cents = padded.slice(-2).replace(/0+$/, "");
+  return `${negative ? "-" : ""}${whole}${cents ? `.${cents}` : ""}`;
 }
 
 export function formatWanWithUnit(value: string | number | null | undefined): string {

@@ -1,5 +1,5 @@
 /** 签单页政策解析与试算回显：只回显，提交以服务端锁定为准（032 §5.14 / D22）。 */
-import { formatPoints, formatRate, wanToYuan } from "../../../utils/format";
+import { formatPoints, formatRate, formatWan, wanToYuan } from "../../../utils/format";
 import type {
   PolicyChoice,
   PolicyRateTier,
@@ -119,7 +119,7 @@ export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView 
   empty.specialChipText = empty.specialAvailable
     ? `特别 ${chipValue(specialMode, specialValue)}`
     : "特别政策未提供";
-  empty.hint = `V${data.matched.version_no} · 商贷基数 ${formatRate(baseWan)} 万${
+  empty.hint = `V${data.matched.version_no} · 商贷基数 ${formatWan(wanToYuan(baseWan))} 万${
     baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""
   }`;
   if (!empty.pubAvailable && !empty.priAvailable) {

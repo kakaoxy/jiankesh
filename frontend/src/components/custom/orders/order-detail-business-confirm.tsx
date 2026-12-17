@@ -94,7 +94,7 @@ export function BusinessConfirmCard({
           value={approvalRejected ? "—" : (order.approval?.condition ?? "—")}
           hint={approvalRejected ? "审批未通过，暂无放款条件" : "以银行批复为准"}
         />
-        <ReviewCell label="成本金额" value={`${formatWan(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
+        <ReviewCell label="成本金额" value={`${formatMoney(order.costAmount ?? 0)} 元`} hint={order.costNote || "以实际发生为准"} />
       </div>
       <div className="mx-[15px] mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-3 py-2">
         <div>
@@ -121,7 +121,7 @@ export function BusinessConfirmCard({
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
           <span>销售可见：{bankName(order.bankShort)}</span>
           <span>实际商贷 {formatWan(approvedCommercial)} 万</span>
-          <span>成本 {formatWan(order.costAmount ?? 0)} 元</span>
+          <span>成本 {formatMoney(order.costAmount ?? 0)} 元</span>
           <span>对接人 {order.agentId ? order.agentName || "—" : "待补充"}</span>
           {order.salesPolicyDetail ? <span>政策 {formatMoney(order.salesPolicyDetail.amount)} 元</span> : null}
         </div>

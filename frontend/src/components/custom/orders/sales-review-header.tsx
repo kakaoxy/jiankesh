@@ -6,7 +6,7 @@ import { ChevronLeft } from "lucide-react";
 import { ActionButton } from "@/components/custom/action-button";
 import { Pill } from "@/components/custom/orders/order-ui";
 import { cn } from "@/lib/utils";
-import { CONFIRM_LABELS, bankName, formatWan } from "@/lib/orders/presentation";
+import { CONFIRM_LABELS, bankName, formatMoney, formatWan } from "@/lib/orders/presentation";
 import { phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
 import type { BusinessConfirmStatus, Order } from "@/lib/orders/types";
 
@@ -69,7 +69,7 @@ export function SalesReviewHeader({
               <>
                 审批未通过 · 审批商贷{" "}
                 <strong className="font-semibold text-foreground">0 万</strong> · 成本{" "}
-                <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>
+                <strong className="font-semibold text-foreground">{formatMoney(cost)} 元</strong>
                 。
                 {status === "pending" && !canConfirm
                   ? "待报单人复核审批未通过信息、成本与对接经纪人；确认后订单保留，归档、结算与绩效保持锁定，等待跟单人重新登记审批。"
@@ -82,7 +82,7 @@ export function SalesReviewHeader({
                   {formatWan(approvedCommercial)} 万
                 </strong>
                 {approvalHint ? `（${approvalHint}）` : ""} · {condition} · 成本{" "}
-                <strong className="font-semibold text-foreground">{formatWan(cost)} 元</strong>
+                <strong className="font-semibold text-foreground">{formatMoney(cost)} 元</strong>
                 。
                 {status === "pending" && !canConfirm
                   ? "待报单人复核银行批复口径、成本与对接经纪人，确认后归档、结算与绩效解锁。"

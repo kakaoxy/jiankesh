@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db_ids import is_valid_db_id
 from app.core.errors import AppError
+from app.core.money_display import format_wan
 from app.models.bank import BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.schemas.bank import (
     BankPolicyListResponse,
@@ -297,8 +298,8 @@ def resolve_policy(
                     matched=summary,
                     reason="below_min_amount",
                     message=(
-                        f"{base}；最低档为 {first_tier.min_amount} 元，"
-                        f"当前金额 {min_loan_amount} 元不适用"
+                        f"{base}；最低档为 {format_wan(first_tier.min_amount, unit=True)}，"
+                        f"当前金额 {format_wan(min_loan_amount, unit=True)} 不适用"
                     ),
                     version_count=len(versions),
                     next_effective_from=None,
@@ -312,7 +313,10 @@ def resolve_policy(
                 matched=summary,
                 matched_tier=rate_tier_response(selected),
                 reason="matched",
-                message=(f"{base}，按揭 {min_loan_amount} 元命中 ≥{selected.min_amount} 元档"),
+                message=(
+                    f"{base}，按揭 {format_wan(min_loan_amount, unit=True)} "
+                    f"命中 ≥{format_wan(selected.min_amount, unit=True)}档"
+                ),
                 version_count=len(versions),
                 next_effective_from=None,
             )

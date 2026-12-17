@@ -10,6 +10,7 @@ from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
+from app.core.money_display import format_wan
 from app.models.finance import FinanceReceivableSettlement
 from app.models.order import FinanceOrder, MortgageOrder
 
@@ -129,7 +130,7 @@ def policy_formula(base: Decimal, mode: str | None, value: Decimal | None) -> st
     if mode == "amount" and value is not None:
         return "按单一次性计入"
     if mode == "ratio" and value is not None:
-        return f"{fmt_money(base)} × {fmt_rate(value)}‰"
+        return f"{format_wan(base, unit=True)} × {fmt_rate(value)}‰"
     return "未配置"
 
 
@@ -149,7 +150,7 @@ def _receivable_items(
             total = q2(base * rate / THOUSAND)
             if total > 0:
                 raw_items.append(
-                    (key, name, f"{fmt_money(base)} × {fmt_rate(rate)}‰{suffix}", total)
+                    (key, name, f"{format_wan(base, unit=True)} × {fmt_rate(rate)}‰{suffix}", total)
                 )
         for key, name, mode_key, value_key in (
             ("stage", "阶段政策", "stage_mode", "stage_value"),
@@ -209,7 +210,9 @@ def _payable_items(
     # 与 views.build_policy_text 同口径：仅明确 pri 为对私，其余/缺失（历史单）归对公。
     base_name = "对私基础积分" if order.sales_policy_side == "pri" else "对公基础积分"
     display_rate = order.sales_policy_rate if order.sales_policy_rate is not None else ZERO
-    base_formula = f"{fmt_money(base)} × {fmt_rate(display_rate)}‰（积分比例，销售政策二选一）"
+    base_formula = (
+        f"{format_wan(base, unit=True)} × {fmt_rate(display_rate)}‰（积分比例，销售政策二选一）"
+    )
     extra: list[PayableItemCalc] = []
     extra_total = ZERO
     for key, name, mode_attr, value_attr in PAYABLE_POLICY_KEYS:
@@ -232,7 +235,7 @@ def _payable_items(
         item = PayableItemCalc(
             key="legacy_pub_subsidy",
             name="历史对公补贴",
-            formula=f"{fmt_money(base)} × {fmt_rate(legacy_rate)}‰（历史）",
+            formula=f"{format_wan(base, unit=True)} × {fmt_rate(legacy_rate)}‰（历史）",
             amount=q2(base * legacy_rate / THOUSAND),
             included=True,
             tag="历史对公补贴",
@@ -242,7 +245,7 @@ def _payable_items(
     advance_included = bool(finance.advance_subsidy)
     if advance_included:
         suffix = "（财务已标记垫付，可配置）" if disbursed else "（财务已标记垫付，按签单商贷预估）"
-        advance_formula = f"{fmt_money(base)} × {fmt_rate(subsidy_rate)}‰{suffix}"
+        advance_formula = f"{format_wan(base, unit=True)} × {fmt_rate(subsidy_rate)}‰{suffix}"
     else:
         advance_formula = "财务未标记垫付"
     advance_item = PayableItemCalc(

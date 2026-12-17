@@ -1,7 +1,6 @@
 /** 登记放款页：金额默认审批值可改、核对勾选与仅 >0 校验（032 §5.16 / D11 / D23）。 */
 import type { components } from "../../../../types/api";
 import {
-  formatRate,
   formatWan,
   todayISO,
   wanToYuan,
@@ -81,7 +80,7 @@ export function disbursementTotalText(
   method: string | null | undefined,
 ): string {
   const total = disbursementTotalWan(form, method);
-  return total && Number(total) > 0 ? `${formatRate(total)} 万` : "0 万";
+  return total && Number(total) > 0 ? `${formatWan(wanToYuan(total))} 万` : "0 万";
 }
 
 export function approvalTotalText(order: Order): string {
@@ -118,7 +117,7 @@ export function mismatchText(order: Order, form: DisbursementForm): string {
   if (Math.abs(diff) < 0.0001) {
     return "";
   }
-  return `和批的差 ${formatRate(String(diff))} 万`;
+  return `和批的差 ${formatWan(wanToYuan(String(diff)))} 万`;
 }
 
 export function validateDisbursementForm(

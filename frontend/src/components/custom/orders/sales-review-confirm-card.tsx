@@ -147,7 +147,7 @@ export function SalesReviewConfirmCard({
                   : "放款前需取得新产证"
             }
           />
-          <ReviewItem label="成本金额" value={`${formatWan(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
+          <ReviewItem label="成本金额" value={`${formatMoney(cost)} 元`} hint={order.costNote || "以实际发生为准"} />
         </div>
         <div className="mt-3 rounded-[8px] border border-border bg-surface-raised px-3 py-2.5">
           {showAgentEditor ? (
@@ -227,7 +227,7 @@ export function SalesReviewConfirmCard({
           <span>·</span>
           <span>实际审批商贷 {formatWan(approvedCommercial)} 万</span>
           <span>·</span>
-          <span>成本 {formatWan(cost)} 元</span>
+          <span>成本 {formatMoney(cost)} 元</span>
           <span>·</span>
           <span>对接人 {agentLabel}</span>
           {order.salesPolicyDetail ? (

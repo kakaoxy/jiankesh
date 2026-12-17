@@ -5,14 +5,14 @@ import { Lock } from "lucide-react";
 
 import { FINANCE_CARD_CLASS } from "@/components/custom/finance/finance-ui";
 import type { FinanceOrderDetailResponse, FinanceOrderExcerpt } from "@/lib/api/finance";
-import { formatAmount, formatRate } from "@/lib/finance/format";
+import { formatRate } from "@/lib/finance/format";
+import { formatWanFromYuan } from "@/lib/money-display";
 import { cn } from "@/lib/utils";
 
 import { CARD_PAD_CLASS } from "./shared";
 
 function money(value: string | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
-  return `¥${formatAmount(value)}`;
+  return formatWanFromYuan(value);
 }
 
 function text(value: string | null | undefined): string {

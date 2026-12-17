@@ -559,9 +559,9 @@ def test_calculation_baseline_and_detail(client: TestClient, finance_env: dict) 
     ]
     assert items["company_pub"]["name"] == "对公积分"
     assert items["company_pub"]["tag"] == "公司端"
-    assert items["company_pub"]["formula"] == "2,750,000.00 × 1.8‰（积分比例）"
-    assert items["company_pri"]["formula"] == "2,750,000.00 × 0.8‰（积分比例）"
-    assert items["company_sub"]["formula"] == "2,750,000.00 × 0.4‰"
+    assert items["company_pub"]["formula"] == "275万 × 1.8‰（积分比例）"
+    assert items["company_pri"]["formula"] == "275万 × 0.8‰（积分比例）"
+    assert items["company_sub"]["formula"] == "275万 × 0.4‰"
     assert items["stage"]["formula"] == "按单一次性计入"
     assert items["special"]["formula"] == "按单一次性计入"
     assert items["company_pub"]["paid"] == "4950.00"
@@ -604,7 +604,7 @@ def test_calculation_baseline_and_detail(client: TestClient, finance_env: dict) 
         "825.00",
     ]
     assert pay_items["base"]["name"] == "对公基础积分"
-    assert pay_items["base"]["formula"] == "2,750,000.00 × 2.5‰（积分比例，销售政策二选一）"
+    assert pay_items["base"]["formula"] == "275万 × 2.5‰（积分比例，销售政策二选一）"
     assert pay_items["base"]["included"] is True and pay_items["base"]["tag"] is None
     assert pay_items["stage"]["included"] is True
     assert pay_items["stage"]["formula"] == "按单一次性计入"
@@ -612,9 +612,7 @@ def test_calculation_baseline_and_detail(client: TestClient, finance_env: dict) 
     assert pay_items["advance_subsidy"]["name"] == "垫付补贴"
     assert pay_items["advance_subsidy"]["included"] is True
     assert pay_items["advance_subsidy"]["tag"] == "垫付政策"
-    assert pay_items["advance_subsidy"]["formula"] == (
-        "2,750,000.00 × 0.3‰（财务已标记垫付，可配置）"
-    )
+    assert pay_items["advance_subsidy"]["formula"] == ("275万 × 0.3‰（财务已标记垫付，可配置）")
     assert payable["payable_total"] == "9050.00"
     assert payable["payable_paid"] == "4000.00"
     assert payable["payable_out"] == "5050.00"
@@ -622,7 +620,7 @@ def test_calculation_baseline_and_detail(client: TestClient, finance_env: dict) 
     assert payable["due_state"] == "soon"
     assert payable["due_label"] == f"{today + timedelta(days=2):%m-%d} 到期 · 剩 2 天"
     assert payable["recalc_note"] == (
-        "签单商贷 2,800,000.00 元 → 放款商贷 2,750,000.00 元；销售政策版本、所选对公/对私"
+        "签单商贷 280万 → 放款商贷 275万；销售政策版本、所选对公/对私"
         "及阶段/特别沿用签单快照，重算减少 125.00 积分。财务标记垫付后，按放款商贷额 × "
         "0.3‰（配置项）加计 825.00 积分，合计应付 9,050.00 积分；不计入绩效内佣。"
     )
@@ -660,7 +658,7 @@ def test_calculation_baseline_and_detail(client: TestClient, finance_env: dict) 
         "应收到期",
     ]
     assert [item["state"] for item in timeline] == ["done", "done", "today", "soon", "soon"]
-    assert timeline[1]["note"] == "到期提醒起算 D0 · 按放款商贷 2,750,000.00 重算"
+    assert timeline[1]["note"] == "到期提醒起算 D0 · 按放款商贷 275万 重算"
     assert timeline[2]["note"] == "距到期还有 2 天 · 未付 5,050.00 积分 · 未收 3,800.00 积分"
     assert timeline[3]["note"] == "已标记垫付 · 90 天 · 未付 5,050.00 积分"
     assert timeline[4]["note"] == "中信银行上海静安支行 90 天 · 未收 3,800.00 积分"
@@ -726,7 +724,7 @@ def test_calculation_variants_and_pure_helpers(client: TestClient, finance_env: 
     assert body["payable"]["policy_total"] == "1350.00"
     assert body["payable"]["recalc_delta"] == "0.00"
     assert body["payable"]["recalc_note"].startswith(
-        "签单商贷 0.00 元 → 放款商贷 0.00 元；销售政策版本、所选对公/对私及阶段/特别沿用签单快照，"
+        "签单商贷 0万 → 放款商贷 0万；销售政策版本、所选对公/对私及阶段/特别沿用签单快照，"
         "重算无差额。"
     )
     assert "加计 0.00 积分，合计应付 1,350.00 积分" in body["payable"]["recalc_note"]
@@ -767,7 +765,7 @@ def test_calculation_variants_and_pure_helpers(client: TestClient, finance_env: 
     assert items3["legacy_pub_subsidy"]["name"] == "历史对公补贴"
     assert items3["legacy_pub_subsidy"]["tag"] == "历史对公补贴"
     assert items3["legacy_pub_subsidy"]["amount"] == "2750.00"
-    assert items3["legacy_pub_subsidy"]["formula"] == "2,750,000.00 × 1‰（历史）"
+    assert items3["legacy_pub_subsidy"]["formula"] == "275万 × 1‰（历史）"
     assert items3["base"]["amount"] == "6875.00"
     assert items3["advance_subsidy"]["included"] is False
     assert items3["advance_subsidy"]["tag"] is None
@@ -797,14 +795,14 @@ def test_calculation_variants_and_pure_helpers(client: TestClient, finance_env: 
     body4 = detail_of(client, f4.id)
     bank4 = {item["key"]: item for item in body4["bank"]["items"]}
     assert bank4["stage"]["total"] == "1375.00"
-    assert bank4["stage"]["formula"] == "2,750,000.00 × 0.5‰"
+    assert bank4["stage"]["formula"] == "275万 × 0.5‰"
     assert bank4["special"]["total"] == "550.00"
-    assert bank4["special"]["formula"] == "2,750,000.00 × 0.2‰"
+    assert bank4["special"]["formula"] == "275万 × 0.2‰"
     assert body4["receivable_total"] == "10175.00"  # 4950+2200+1100+1375+550
     payable4 = {item["key"]: item for item in body4["payable"]["items"]}
     assert body4["payable"]["sign_estimate_total"] == "8400.00"
     assert body4["payable"]["recalc_delta"] == "-150.00"
-    assert payable4["stage"]["formula"] == "2,750,000.00 × 0.4‰"
+    assert payable4["stage"]["formula"] == "275万 × 0.4‰"
     assert payable4["stage"]["amount"] == "1100.00"
     assert payable4["special"]["amount"] == "275.00"
     assert payable4["base"]["amount"] == "6875.00"
@@ -819,7 +817,7 @@ def test_calculation_variants_and_pure_helpers(client: TestClient, finance_env: 
     body5 = detail_of(client, f5.id)
     bank5 = {item["key"]: item for item in body5["bank"]["items"]}
     assert bank5["company_pub"]["total"] == "5500.00"
-    assert bank5["company_pub"]["formula"] == "2,750,000.00 × 2‰（积分比例）"
+    assert bank5["company_pub"]["formula"] == "275万 × 2‰（积分比例）"
     assert bank5["company_pri"]["total"] == "2200.00"
     assert bank5["company_sub"]["total"] == "1100.00"
     assert body5["receivable_total"] == "10350.00"
@@ -1309,9 +1307,7 @@ def test_detail_pending_secondary_sales_and_fully_settled_records(
     assert payable["due_label"] == "待放款后起算"
     items = {item["key"]: item for item in payable["items"]}
     assert items["base"]["amount"] == "7000.00"
-    assert items["advance_subsidy"]["formula"] == (
-        "2,800,000.00 × 0.3‰（财务已标记垫付，按签单商贷预估）"
-    )
+    assert items["advance_subsidy"]["formula"] == ("280万 × 0.3‰（财务已标记垫付，按签单商贷预估）")
     assert items["advance_subsidy"]["amount"] == "840.00"
     assert items["advance_subsidy"]["tag"] == "垫付政策"
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { ActionButton } from "@/components/custom/action-button";
 import { cn } from "@/lib/utils";
+import { formatWanFromWan as formatWan } from "@/lib/money-display";
 import type { PillTone } from "@/lib/orders/presentation";
 
 const TONE_CLASSES: Record<PillTone, string> = {
@@ -464,8 +465,4 @@ export function AmountCompare({
       ) : null}
     </div>
   );
-}
-
-function formatWan(value: number): string {
-  return value.toLocaleString("zh-CN");
 }

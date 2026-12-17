@@ -13,6 +13,7 @@ import {
 import { canReceive } from "@/components/custom/finance/order-shared";
 import type { FinanceOrderDetailResponse } from "@/lib/api/finance";
 import { formatAmount, toAmountNumber } from "@/lib/finance/format";
+import { formatWanFromYuan } from "@/lib/money-display";
 import { cn } from "@/lib/utils";
 
 import {
@@ -50,7 +51,7 @@ export function BankCard({ detail, busy, onOpenReceipt, onViewRecords }: Props) 
       ? `${bank.branch_name || detail.institution_name} · 版本 v${bank.policy_version_no}`
       : "政策快照待补充";
   const amountLabel = detail.disbursed ? "放款金额" : "签单金额";
-  const amountText = `商贷 ¥${formatAmount(bank.commercial_amount)} · 公积金 ¥${formatAmount(bank.fund_amount)}`;
+  const amountText = `商贷 ${formatWanFromYuan(bank.commercial_amount)} · 公积金 ${formatWanFromYuan(bank.fund_amount)}`;
   const lastReceiptText = bank.last_receipt_date
     ? `${bank.last_receipt_date} · ${bank.last_receipt_channel || "—"} · ${formatAmount(bank.last_receipt_amount ?? "0")} 积分`
     : "暂无到账";

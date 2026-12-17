@@ -8,6 +8,7 @@ import type {
   SalesPolicySide,
   Supervision,
 } from "./types";
+import { formatWanFromWan } from "../money-display.ts";
 
 export const MISSING_CLIENT_NAME = "未填写";
 
@@ -71,8 +72,7 @@ export function bankBranchLabel(short?: string, branch?: string): string {
 }
 
 export function formatWan(value: number | undefined): string {
-  if (value === undefined || Number.isNaN(value)) return "—";
-  return value.toLocaleString("zh-CN");
+  return formatWanFromWan(value, { unit: false });
 }
 
 export type SplitAmounts = {

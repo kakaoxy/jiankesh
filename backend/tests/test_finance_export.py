@@ -34,7 +34,7 @@ COLUMNS = [
     "签单机构",
     "签单日期",
     "放款日期",
-    "放款商贷额（元）",
+    "放款商贷额（万元）",
     "销售人",
     "财务订单状态",
     "应收合计（积分）",
@@ -72,12 +72,15 @@ def _num(value: object) -> Decimal:
 
 
 def _assert_money_cells(sheet, *, start_row: int = 3) -> None:
-    money_columns = (7, 10, 11, 12, 14, 15, 16, 18, 20)
+    money_columns = (10, 11, 12, 14, 15, 16, 18, 20)
     for row in range(start_row, sheet.max_row + 1):
         for column in money_columns:
             cell = sheet.cell(row=row, column=column)
             if cell.value is not None:
                 assert cell.number_format == "#,##0.00", (row, column, cell.number_format)
+        wan_cell = sheet.cell(row=row, column=7)
+        if wan_cell.value is not None:
+            assert wan_cell.number_format == "#,##0.##", (row, wan_cell.number_format)
 
 
 def _expected_disposition(filename: str, ascii_name: str) -> str:
@@ -459,7 +462,7 @@ def test_export_filtered_workbook_headers_values_styles_and_audit(
         "中信银行上海静安支行",
         sign_date,
         (today - timedelta(days=100)).isoformat(),
-        Decimal("2750000"),
+        Decimal("275"),
         "测试销售甲",
         "待结算",
     ]

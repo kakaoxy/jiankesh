@@ -10,6 +10,7 @@ import {
   formatRate,
   toAmountNumber,
 } from "@/lib/finance/format";
+import { formatWanFromYuan } from "@/lib/money-display";
 
 export type AdvanceMode = FinanceAdvanceSubsidyRequest["mode"];
 
@@ -107,10 +108,10 @@ export function AdvanceDialog({
                 ? item.advance_subsidy_if_marked
                 : item.advance_subsidy_amount;
               const formula = item.disbursed
-                ? `放款商贷 ¥${formatAmount(item.advance_subsidy_base)} × ${formatRate(advanceRate)}‰（积分比例） · ${
+                ? `放款商贷 ${formatWanFromYuan(item.advance_subsidy_base)} × ${formatRate(advanceRate)}‰（积分比例） · ${
                     isMark ? "未标记 → 垫付补贴" : "已标记 → 未标记"
                   }`
-                : `待放款 · 放款后按放款商贷额重算（签单商贷 ¥${formatAmount(item.advance_subsidy_base)}）`;
+                : `待放款 · 放款后按放款商贷额重算（签单商贷 ${formatWanFromYuan(item.advance_subsidy_base)}）`;
               return (
                 <div
                   key={item.id}

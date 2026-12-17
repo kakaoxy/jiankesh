@@ -1,7 +1,6 @@
 /** 登记批复页：通过/未通过双分支、日期边界与 422 定位（032 §5.15）。 */
 import type { components } from "../../../../types/api";
 import {
-  formatRate,
   formatWan,
   todayISO,
   wanToYuan,
@@ -103,7 +102,7 @@ export function approvalTotalWan(form: ApprovalForm, method: string | null | und
 
 export function approvalTotalText(form: ApprovalForm, method: string | null | undefined): string {
   const total = approvalTotalWan(form, method);
-  return total && Number(total) > 0 ? `${formatRate(total)} 万` : "0 万";
+  return total && Number(total) > 0 ? `${formatWan(wanToYuan(total))} 万` : "0 万";
 }
 
 function wanText(value: string | null): string {

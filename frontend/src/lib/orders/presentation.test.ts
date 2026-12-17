@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   formatMoney,
   formatRate,
+  formatWan,
   primaryLoanAmount,
   pureLoanAmounts,
   resolveSplitAmounts,
@@ -53,6 +54,15 @@ test("销售政策分项与合计按用户示例计算", () => {
   assert.equal(salesPolicyTotal(200, choice), 13_900);
   assert.equal(formatMoney(13_900), "13,900.00");
   assert.equal(formatRate(6.5), "6.5‰");
+});
+
+test("订单模型的万元展示统一为最多两位并去尾零", () => {
+  assert.equal(formatWan(123.455), "123.46");
+  assert.equal(formatWan(125.5), "125.5");
+  assert.equal(formatWan(100), "100");
+  assert.equal(formatWan(0), "0");
+  assert.equal(formatWan(undefined), "—");
+  assert.equal(formatWan(0.004), "<0.01");
 });
 
 test("比例阶段政策计入合计，对公补贴不再参与", () => {

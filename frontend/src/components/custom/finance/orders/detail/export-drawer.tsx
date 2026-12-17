@@ -151,7 +151,7 @@ export function ExportDrawer({ detail, onClose, onSuccess }: Props) {
 
       <div className="rounded-[8px] border border-border bg-surface-raised px-4 py-3 text-[12px] leading-[18px] text-muted-foreground">
         <b className="font-semibold text-foreground">口径提示：</b>
-        订单信息、对银行应收、对员工应付（含是否垫付、垫付补贴）与成本字段（成本金额、成本备注）。应收应付及补贴列以积分列示（1 元 = 1 积分，数值不变）；放款商贷额与成本金额仍为人民币元。成本字段取自签单确认「政策与成本」，仅随订单导出显示，不计入本单应收应付、不冲减余额。完整收款/付款流水请在订单详情内查看。
+        订单信息、对银行应收、对员工应付（含是否垫付、垫付补贴）与成本字段（成本金额、成本备注）。应收应付及补贴列以积分列示（1 元 = 1 积分，数值不变）；放款商贷额以万元列示，成本金额仍以元列示。成本字段取自签单确认「政策与成本」，仅随订单导出显示，不计入本单应收应付、不冲减余额。完整收款/付款流水请在订单详情内查看。
       </div>
     </FinanceDrawer>
   );

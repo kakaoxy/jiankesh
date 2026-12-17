@@ -14,6 +14,7 @@ from openpyxl.utils import get_column_letter
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.money_display import yuan_to_wan_value
 from app.schemas.finance import FinanceExportScope
 from app.services.auth import CurrentUser
 from app.services.finance.calc import ZERO, ComputedOrder, q2
@@ -48,7 +49,7 @@ COLUMN_HEADERS: tuple[str, ...] = (
     "签单机构",
     "签单日期",
     "放款日期",
-    "放款商贷额（元）",
+    "放款商贷额（万元）",
     "销售人",
     "财务订单状态",
     "应收合计（积分）",
@@ -88,6 +89,8 @@ COLUMN_WIDTHS: tuple[int, ...] = (
     28,
 )
 _NUMBER_FORMAT = "#,##0.00"
+_WAN_NUMBER_FORMAT = "#,##0.##"
+_WAN_COLUMN = 7
 _HEADER_FILL = PatternFill("solid", fgColor="F2F2F2")
 _HEADER_FONT = Font(bold=True)
 _HEADER_ALIGN = Alignment(horizontal="center", vertical="center", wrap_text=True)
@@ -121,7 +124,7 @@ def _row_values(calc: ComputedOrder) -> list[object]:
         calc.institution_name,
         order.sign_date.isoformat() if order.sign_date is not None else "",
         calc.d0.isoformat() if calc.d0 is not None else "",
-        calc.base if calc.disbursed else "",
+        yuan_to_wan_value(calc.base) if calc.disbursed else "",
         order.sales_name or "",
         calc.status_label,
         calc.receivable_total,
@@ -172,7 +175,9 @@ def build_workbook(calcs: list[ComputedOrder]) -> bytes:
                 # 客户姓名/成本备注等可被构造为公式注入（打开即执行）。
                 cell.data_type = "s"
             elif isinstance(value, Decimal):
-                cell.number_format = _NUMBER_FORMAT
+                cell.number_format = (
+                    _WAN_NUMBER_FORMAT if col_index == _WAN_COLUMN else _NUMBER_FORMAT
+                )
     for index, width in enumerate(COLUMN_WIDTHS, start=1):
         sheet.column_dimensions[get_column_letter(index)].width = width
     sheet.freeze_panes = "A3"

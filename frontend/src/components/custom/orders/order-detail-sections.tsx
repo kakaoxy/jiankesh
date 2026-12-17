@@ -263,7 +263,7 @@ export function OrderDetailMainPanels({
                 value: rebate === null ? "—" : `${formatMoney(rebate)} 元`,
               },
               { label: "是否有支出", value: order.costIncurred === false ? "无支出" : "有支出" },
-              { label: "成本金额", value: `${formatWan(order.costAmount ?? 0)} 元` },
+              { label: "成本金额", value: `${formatMoney(order.costAmount ?? 0)} 元` },
               {
                 label: "成本归属",
                 value: financeNo === "—" ? "未生成财务订单" : "单笔登记于按揭订单",
