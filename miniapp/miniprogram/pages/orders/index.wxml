@@ -32,8 +32,10 @@
     </view>
   </scroll-view>
 
-  <view wx:if="{{needsConfirm || materialsOnly}}" class="filter-tip">
-    <text>{{needsConfirm ? '只看待业务确认' : '只看过户材料未齐'}}</text>
+  <view wx:if="{{todoOnly || needsConfirm || materialsOnly}}" class="filter-tip">
+    <text wx:if="{{todoOnly}}">只看待处理（待确认、缺资料）</text>
+    <text wx:elif="{{needsConfirm}}">只看待业务确认</text>
+    <text wx:else>只看过户材料未齐</text>
   </view>
 
   <view wx:if="{{loading}}" class="order-list">
@@ -56,7 +58,11 @@
     <view wx:elif="{{finished}}" class="list-foot">已经到底了</view>
   </block>
 
-  <empty-state wx:else title="没有符合的订单" desc="换个筛选或关键词看看" />
+  <empty-state
+    wx:else
+    title="{{todoOnly ? '当前没有待处理事项' : '没有符合的订单'}}"
+    desc="{{todoOnly ? '有新的确认或资料待办时会显示在这里' : '换个筛选或关键词看看'}}"
+  />
   </view>
 </view>
 

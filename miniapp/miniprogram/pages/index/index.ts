@@ -86,17 +86,10 @@ Page({
       const [stats, list] = await Promise.all([
         request<OrderStats>("/orders/stats?scope=sales"),
         request<components["schemas"]["OrderListResponse"]>(
-          `/orders?scope=sales&page=1&page_size=100${filter.phaseQuery}${filter.confirmQuery}`,
+          `/orders?scope=sales&page=1&page_size=100${filter.phaseQuery}${filter.todoQuery}`,
         ),
       ]);
-      let items = list.items;
-      if (this.data.activeChip === "materials") {
-        items = items.filter((item) => {
-          const maintained = item.transfer_maintenance ? item.transfer_maintenance.maintained_count : 0;
-          return item.stage === "disbursed" && maintained < 3;
-        });
-      }
-      const pending = stats.pending_confirm_only ?? stats.pending_confirm ?? 0;
+      const pending = stats.pending_confirm;
       const missing = stats.missing_materials ?? 0;
       this.setData({
         user,
@@ -104,12 +97,12 @@ Page({
         isDoubleRole: canAccessOpsWorkbench(user),
         pendingCount: pending,
         missingCount: missing,
-        todoTotal: pending + missing,
+        todoTotal: stats.todo_count,
         statsTotal: stats.sales_total ?? stats.total,
         statsMonthCount: stats.sales_month_count ?? stats.signed_count_30d ?? 0,
         statsMonthCommercial: formatWan(stats.sales_month_commercial ?? stats.signed_amount_30d ?? "0"),
-        orders: items.slice(0, 2),
-        listTotal: this.data.activeChip === "materials" ? items.length : list.total,
+        orders: list.items.slice(0, 2),
+        listTotal: list.total,
         loading: false,
       });
     } catch (error) {
@@ -117,11 +110,18 @@ Page({
     }
   },
 
-  buildQuery(): { phaseQuery: string; confirmQuery: string } {
+  buildQuery(): { phaseQuery: string; todoQuery: string } {
     const stage = this.data.stageFilters.find((item) => item.key === this.data.activeStage);
     const phaseQuery = stage && stage.phase ? `&phase=${stage.phase}` : "";
-    const confirmQuery = this.data.activeChip === "confirm" ? "&needs_confirm=1" : "";
-    return { phaseQuery, confirmQuery };
+    let todoQuery = "";
+    if (this.data.activeChip === "all") {
+      todoQuery = "&todo=1";
+    } else if (this.data.activeChip === "confirm") {
+      todoQuery = "&needs_confirm=1";
+    } else if (this.data.activeChip === "materials") {
+      todoQuery = "&materials_missing=1";
+    }
+    return { phaseQuery, todoQuery };
   },
 
   onStageTap(event: WechatMiniprogram.TouchEvent) {
@@ -169,7 +169,19 @@ Page({
   },
 
   onGoTodo() {
-    wx.navigateTo({ url: "/pages/orders/index?needs_confirm=1&from=sales" });
+    wx.navigateTo({ url: "/pages/orders/index?todo=1&from=sales" });
+  },
+
+  onEmptyAction() {
+    if (
+      this.data.activeStage === "all" &&
+      this.data.activeChip === "all" &&
+      this.data.statsTotal === 0
+    ) {
+      wx.navigateTo({ url: "/pages/order/new/index" });
+      return;
+    }
+    this.onGoOrders();
   },
 
   onSwitchWorkbench() {

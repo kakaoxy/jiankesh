@@ -17,6 +17,7 @@ let loadSeq = 0;
 interface PageQuery {
   from?: string;
   needs_confirm?: string;
+  todo?: string;
   phase?: string;
   materials?: string;
   keyword?: string;
@@ -32,6 +33,7 @@ Page({
     activeFilter: "all",
     keywordInput: "",
     keyword: "",
+    todoOnly: false,
     needsConfirm: false,
     materialsOnly: false,
     orders: [] as Order[],
@@ -59,6 +61,7 @@ Page({
         mode: workbench,
         filters,
         activeFilter,
+        todoOnly: query.todo === "1",
         needsConfirm: query.needs_confirm === "1",
         materialsOnly: query.materials === "1",
         keywordInput: keyword,
@@ -115,43 +118,17 @@ Page({
         return;
       }
       const query = this.buildQuery(page);
-      let response = await request<OrderListResponse>(`/orders?${query}`);
+      const response = await request<OrderListResponse>(`/orders?${query}`);
       if (seq !== loadSeq) {
         return;
       }
-      const filterMaterials = (rows: Order[]): Order[] =>
-        this.data.materialsOnly
-          ? rows.filter((item) => {
-              const maintained = item.transfer_maintenance
-                ? item.transfer_maintenance.maintained_count
-                : 0;
-              return item.stage === "disbursed" && maintained < 3;
-            })
-          : rows;
-      let rawItems = response.items;
-      let items = filterMaterials(rawItems);
-      // 过户材料为客户端过滤：若整页都被过滤（全是已齐材料），继续取下一页，避免误报空态。
-      let pagesFetched = 1;
-      while (
-        this.data.materialsOnly &&
-        items.length === 0 &&
-        rawItems.length === response.page_size &&
-        pagesFetched < 50
-      ) {
-        pagesFetched += 1;
-        response = await request<OrderListResponse>(`/orders?${this.buildQuery(response.page + 1)}`);
-        if (seq !== loadSeq) {
-          return;
-        }
-        rawItems = response.items;
-        items = filterMaterials(rawItems);
-      }
+      const items = response.items;
       const merged = replace ? items : this.data.orders.concat(items);
       this.setData({
         orders: merged,
         total: response.total,
         page: response.page,
-        finished: rawItems.length < response.page_size,
+        finished: items.length < response.page_size,
         loadingMore: false,
         loading: false,
       });
@@ -177,10 +154,11 @@ Page({
     if (this.data.needsConfirm) {
       parts.push("needs_confirm=1");
     }
-    // 过户材料快捷入口同时带 phase=disbursed 与 materials=1：已有任意 phase 时不再追加，
-    // 避免 `phase=sign&phase=disbursed` 之类的重复 / 冲突参数。
-    if (this.data.materialsOnly && !parts.some((part) => part.startsWith("phase="))) {
-      parts.push("phase=disbursed");
+    if (this.data.todoOnly) {
+      parts.push("todo=1");
+    }
+    if (this.data.materialsOnly) {
+      parts.push("materials_missing=1");
     }
     if (this.data.keyword) {
       parts.push(`keyword=${encodeURIComponent(this.data.keyword)}`);

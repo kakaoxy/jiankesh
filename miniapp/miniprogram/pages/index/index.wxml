@@ -117,11 +117,10 @@
 
   <empty-state
     wx:else
-    title="{{activeStage === 'all' && activeChip === 'all' ? '还没有订单，去新建一单' : '这个阶段没有单'}}"
-    desc="{{activeStage === 'all' && activeChip === 'all' ? '提交报单后订单进度会显示在这里' : '换个筛选看看'}}"
-    actionText="{{activeStage === 'all' && activeChip === 'all' ? '新建报单' : ''}}"
-    bind:action="onQuickEntry"
-    data-key="new"
+    title="{{activeStage === 'all' && activeChip === 'all' ? (statsTotal === 0 ? '还没有订单，去新建一单' : '当前没有待处理事项') : '这个筛选没有订单'}}"
+    desc="{{activeStage === 'all' && activeChip === 'all' ? (statsTotal === 0 ? '提交报单后订单进度会显示在这里' : '有新的确认或资料待办时会显示在这里') : '换个阶段或筛选看看'}}"
+    actionText="{{activeStage === 'all' && activeChip === 'all' ? (statsTotal === 0 ? '新建报单' : '我的单子') : ''}}"
+    bind:action="onEmptyAction"
   />
   </view>
 </view>
