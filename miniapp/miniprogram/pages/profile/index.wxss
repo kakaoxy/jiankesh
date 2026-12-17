@@ -196,6 +196,14 @@
   margin-bottom: 0;
 }
 
+.hero-kpis {
+  gap: 16rpx;
+}
+
+.hero-kpi {
+  flex: 1 1 auto;
+}
+
 .mini-stats {
   display: flex;
   margin-bottom: 0;
@@ -297,6 +305,7 @@
   color: var(--text);
   font-size: 28rpx;
   font-weight: 650;
+  line-height: 1.3;
 }
 
 .lc-value-red {
@@ -361,10 +370,12 @@
 }
 
 .lc-unit {
-  margin-left: 4rpx;
+  display: block;
+  margin-top: 2rpx;
   color: var(--text-4);
   font-size: 24rpx;
   font-weight: 500;
+  line-height: 1.3;
 }
 
 /* ---------- 商户账本卡片（原 pages/ledger/merchant，038 合入） ---------- */

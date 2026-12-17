@@ -3,7 +3,7 @@
   <view class="page-body">
   <view class="policy-head">
     <view class="policy-title">银行政策</view>
-    <view class="policy-sub">现行版本 · 你能拿的返佣：对公 / 对私</view>
+    <view class="policy-sub">现行版本 · 你能拿的积分比例：对公 / 对私</view>
     <view class="policy-hint">签单时锁定；「—」就是没有这项。</view>
   </view>
 

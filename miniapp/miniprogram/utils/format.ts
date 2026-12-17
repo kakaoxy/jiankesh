@@ -130,6 +130,15 @@ export function formatYuan(
   return `${sign}${prefix}${amount}${suffix}`;
 }
 
+/** 积分展示：沿用金额的数字格式，只换单位；固定政策值注明按单计。 */
+export function formatPoints(
+  value: string | number | null | undefined,
+  options: { perOrder?: boolean } = {},
+): string {
+  const text = formatYuan(value);
+  return text === "—" ? text : `${text} 积分${options.perOrder ? "/单" : ""}`;
+}
+
 /** 万元输入 → 元 Decimal 字符串（避免浮点直算；最多 6 位小数万 = 元精度到分）。 */
 export function wanToYuan(input: string | null | undefined): string {
   if (input === null || input === undefined) {

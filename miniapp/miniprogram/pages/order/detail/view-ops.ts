@@ -1,6 +1,7 @@
 import { getCachedUser, hasPermission } from "../../../utils/auth";
 import {
   formatDate,
+  formatPoints,
   formatRate,
   formatShortDateTime,
   formatWanWithUnit,
@@ -95,8 +96,8 @@ export function buildPolicyTags(order: OrderDetail): PolicyTagView[] {
     text: `阶段政策 ${
       stageApplied
         ? order.sales_stage_mode === "amount"
-          ? `${formatYuan(order.sales_stage_value)} 元/单`
-          : formatRate(order.sales_stage_value)
+          ? formatPoints(order.sales_stage_value, { perOrder: true })
+          : `${formatRate(order.sales_stage_value)}‰`
         : "不享受"
     }`,
     tone: stageApplied ? "green" : "grey",
@@ -108,8 +109,8 @@ export function buildPolicyTags(order: OrderDetail): PolicyTagView[] {
     text: `特别政策 ${
       specialApplied
         ? order.sales_special_mode === "amount"
-          ? `${formatYuan(order.sales_special_value)} 元/单`
-          : formatRate(order.sales_special_value)
+          ? formatPoints(order.sales_special_value, { perOrder: true })
+          : `${formatRate(order.sales_special_value)}‰`
         : "不享受"
     }`,
     tone: specialApplied ? "green" : "grey",
@@ -232,7 +233,7 @@ export function buildOpsPatch(order: OrderDetail): WechatMiniprogram.IAnyObject 
     hasLockedPolicy: policyTags.length > 0,
     policyTotalText:
       order.sales_policy_amount !== null
-        ? formatYuan(order.sales_policy_amount, { symbol: true })
+        ? formatPoints(order.sales_policy_amount)
         : "—",
     policyVersionText: order.sales_policy_version_no ? `V${order.sales_policy_version_no}` : "",
     reassignment: buildReassignment(order, pending),

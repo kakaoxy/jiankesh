@@ -1,5 +1,5 @@
 /** 签单页政策解析与试算回显：只回显，提交以服务端锁定为准（032 §5.14 / D22）。 */
-import { formatRate, formatYuan, wanToYuan } from "../../../utils/format";
+import { formatPoints, formatRate, wanToYuan } from "../../../utils/format";
 import type {
   PolicyChoice,
   PolicyRateTier,
@@ -44,7 +44,9 @@ function chipValue(mode: "amount" | "ratio" | null, value: string | null): strin
   if (!mode || value === null) {
     return "";
   }
-  return mode === "amount" ? `+${formatYuan(value)} 元` : `+${formatRate(value)}‰`;
+  return mode === "amount"
+    ? `+${formatPoints(value, { perOrder: true })}`
+    : `+${formatRate(value)}‰`;
 }
 
 export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView {
@@ -121,7 +123,7 @@ export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView 
     baseIsZero ? "（纯公积金无商贷金额，政策合计为 0）" : ""
   }`;
   if (!empty.pubAvailable && !empty.priAvailable) {
-    empty.error = "该机构政策未配置对公/对私返点，暂不能签单。";
+    empty.error = "该机构政策未配置对公/对私积分比例，暂不能签单。";
     empty.totalText = "—";
     return empty;
   }
@@ -137,7 +139,7 @@ export function buildPolicyView(state: PolicyState, form: SignForm): PolicyView 
     empty.totalText = "—";
     return empty;
   }
-  empty.totalText = formatYuan(computePolicyTotal(baseWan, choice), { symbol: true });
+  empty.totalText = formatPoints(computePolicyTotal(baseWan, choice));
   empty.canSubmit = true;
   return empty;
 }

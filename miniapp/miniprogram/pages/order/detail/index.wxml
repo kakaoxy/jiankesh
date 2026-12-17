@@ -240,7 +240,7 @@
               <text class="alloc-percent">{{item.percent}}<text class="alloc-percent-unit">%</text></text>
             </view>
           </view>
-          <view class="alloc-note">只影响销售人绩效提成的计算基数，不改变财务订单应收应付、销售政策返佣、银行结算及其他角色佣金。</view>
+          <view class="alloc-note">只影响销售人绩效提成的计算基数，不改变财务订单应收应付、销售政策积分、银行结算及其他角色佣金。</view>
         </view>
       </view>
 

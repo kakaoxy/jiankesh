@@ -1,9 +1,9 @@
 /**
- * 业务确认（032 §5.5）纯函数：商户账本草稿 ↔ 提交载荷、政策预览、返佣只读展示。
+ * 业务确认（032 §5.5）纯函数：商户账本草稿 ↔ 提交载荷、政策预览、销售积分只读展示。
  * 账本契约由 OpenAPI 生成（MP-01），本文件不手写接口字段。
  */
 import type { components } from "../../../../types/api";
-import { formatRate, formatWan, formatYuan } from "../../../utils/format";
+import { formatPoints, formatRate, formatWan, formatYuan } from "../../../utils/format";
 import type { Order } from "../../../utils/order";
 
 export type MerchantLedger = components["schemas"]["MerchantLedgerResponse"];
@@ -167,12 +167,12 @@ function policyItemText(mode: "amount" | "ratio" | null, value: string | null): 
     return "";
   }
   if (mode === "amount") {
-    return `${formatYuan(value)} 元`;
+    return formatPoints(value, { perOrder: true });
   }
   return `${formatRate(value)}‰`;
 }
 
-/** 我的返佣（签单锁定快照，只读；缺失时显示「政策待解析」，不显示 0 假数）。 */
+/** 我的积分（签单锁定快照，只读；缺失时显示「政策待解析」，不显示 0 假数）。 */
 export function salesPolicyView(order: Order): SalesPolicyView {
   const hasSnapshot = Boolean(
     order.sales_policy_amount || order.sales_policy_side || order.sales_policy,
@@ -206,6 +206,6 @@ export function salesPolicyView(order: Order): SalesPolicyView {
   return {
     visible: true,
     rows,
-    total: order.sales_policy_amount ? `¥${formatYuan(order.sales_policy_amount)}` : "政策待解析",
+    total: order.sales_policy_amount ? formatPoints(order.sales_policy_amount) : "政策待解析",
   };
 }

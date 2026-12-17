@@ -223,7 +223,7 @@
       <view class="card" id="f-sign-policy">
         <view class="card-head">
           <text class="card-no">3</text>
-          <text class="card-title">销售的返佣</text>
+          <text class="card-title">销售积分</text>
           <text class="card-aside">按商贷算</text>
         </view>
         <view class="card-pad">

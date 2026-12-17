@@ -179,11 +179,11 @@
         </view>
       </view>
 
-      <!-- 卡 4 · 我的返佣 -->
+      <!-- 卡 4 · 我的积分 -->
       <view wx:if="{{salesPolicy.visible}}" class="card">
         <view class="card-head">
           <view class="card-no">4</view>
-          <text class="card-title">我的返佣</text>
+          <text class="card-title">我的积分</text>
           <text class="card-aside">只看不能改</text>
         </view>
         <view class="pol">

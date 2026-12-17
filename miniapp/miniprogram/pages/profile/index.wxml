@@ -58,13 +58,13 @@
     <block wx:if="{{ledgerTab === 'mine'}}">
       <view class="hero">
         <view class="hero-head">
-          <text class="hero-title">返佣汇总</text>
+          <text class="hero-title">积分汇总</text>
           <text class="hero-note">公司结算给员工</text>
         </view>
         <view class="hero-main">
           <view>
             <text class="hero-number">{{mineSummary.totalText}}</text>
-            <text class="hero-unit">元 一共能拿</text>
+            <text class="hero-unit">积分 一共能拿</text>
           </view>
         </view>
         <view class="hero-kpis">
@@ -87,7 +87,7 @@
         <view class="mini-stat"><text class="mini-value">{{mineSummary.settledCount}}</text><text class="mini-label">已结算（单）</text></view>
         <view class="mini-stat"><text class="mini-value">{{mineSummary.pendingPaymentCount}}</text><text class="mini-label">待回款（单）</text></view>
         <view class="mini-stat"><text class="mini-value">{{mineSummary.pendingSettleCount}}</text><text class="mini-label">待结算（单）</text></view>
-        <view class="mini-stat"><text class="mini-value">{{mineSummary.avg}}</text><text class="mini-label">平均每单（元）</text></view>
+        <view class="mini-stat"><text class="mini-value">{{mineSummary.avg}}</text><text class="mini-label">每单平均积分</text></view>
       </view>
 
       <view class="section-head">
@@ -119,9 +119,9 @@
               <text wx:for="{{item.tags}}" wx:key="text" class="tag {{item.tone}}">{{item.text}}</text>
             </view>
             <view class="lc-amounts">
-              <view class="lc-amount"><text class="lc-label">一共能拿</text><text class="lc-value">{{item.total}}<text class="lc-unit">元</text></text></view>
-              <view class="lc-amount"><text class="lc-label">已结算</text><text class="lc-value">{{item.settled}}<text class="lc-unit">元</text></text></view>
-              <view class="lc-amount"><text class="lc-label">待结算</text><text class="lc-value lc-value-red">{{item.pending}}<text class="lc-unit">元</text></text></view>
+              <view class="lc-amount"><text class="lc-label">一共能拿</text><text class="lc-value">{{item.total}}<text class="lc-unit">积分</text></text></view>
+              <view class="lc-amount"><text class="lc-label">已结算</text><text class="lc-value">{{item.settled}}<text class="lc-unit">积分</text></text></view>
+              <view class="lc-amount"><text class="lc-label">待结算</text><text class="lc-value lc-value-red">{{item.pending}}<text class="lc-unit">积分</text></text></view>
             </view>
             <view class="lc-foot">
               <view class="flex-1">
@@ -140,7 +140,7 @@
         <view class="ledger-foot">签单时定好，放款后算、完结后结。</view>
       </block>
 
-      <empty-state wx:else title="还没有返佣单" desc="签单确认后会在这里显示" />
+      <empty-state wx:else title="还没有销售积分记录" desc="签单确认后会在这里显示" />
     </block>
 
     <!-- 商户账本 -->
@@ -232,9 +232,9 @@
   </view>
 </view>
 
-<app-sheet show="{{settleShow}}" title="确认这笔返佣到账了吗？" bindclose="onSettleClose">
+<app-sheet show="{{settleShow}}" title="确认这笔积分到账了吗？" bindclose="onSettleClose">
   <view class="settle-body">
-    <view class="settle-line">{{settleTarget.orderNo}} · {{settleTarget.total}} 元</view>
+    <view class="settle-line">{{settleTarget.orderNo}} · {{settleTarget.total}} 积分</view>
     <view class="settle-note">确认后将标记为已结算，这只是你的个人确认，不影响财务订单。</view>
   </view>
   <view slot="footer" class="sheet-foot">

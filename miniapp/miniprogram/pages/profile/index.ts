@@ -40,7 +40,7 @@ Page({
     avatarChar: "",
     canSwitchSales: false,
     ledgerTab: "mine" as ProfileLedgerTab,
-    // 我的账本（销售返佣）
+    // 我的账本（销售积分）
     mineLoading: true,
     mineError: "",
     mineSummary: emptySalesSummary() as SalesLedgerSummary,

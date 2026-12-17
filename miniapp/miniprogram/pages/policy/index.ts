@@ -4,7 +4,7 @@ import {
   ensureSession,
   getCachedUser,
 } from "../../utils/auth";
-import { formatRate } from "../../utils/format";
+import { formatPoints, formatRate } from "../../utils/format";
 import type { components } from "../../../types/api";
 import { errorMessage, request } from "../../utils/request";
 
@@ -24,7 +24,10 @@ function policyText(policy: components["schemas"]["PolicyStageView"] | undefined
   if (!policy || policy.value === null || policy.value === undefined) {
     return { value: "未提供", note: "条件：—" };
   }
-  const text = policy.mode === "ratio" ? `${formatRate(policy.value)}‰` : `${formatRate(policy.value)} 元/单`;
+  const text =
+    policy.mode === "ratio"
+      ? `${formatRate(policy.value)}‰`
+      : formatPoints(policy.value, { perOrder: true });
   return { value: text, note: `条件：${policy.note || "—"}` };
 }
 

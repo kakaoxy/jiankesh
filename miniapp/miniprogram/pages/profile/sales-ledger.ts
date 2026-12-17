@@ -1,5 +1,5 @@
-/** 我的账本（销售返佣，032 §5.10）：数据装载与卡片/汇总映射，供 pages/profile 页内切换使用。 */
-import { formatRate, formatWan, formatYuan } from "../../utils/format";
+/** 我的账本（销售积分，032 §5.10）：数据装载与卡片/汇总映射，供 pages/profile 页内切换使用。 */
+import { formatPoints, formatRate, formatWan, formatYuan } from "../../utils/format";
 import { getCachedUser } from "../../utils/auth";
 import type { Order } from "../../utils/order";
 import { request } from "../../utils/request";
@@ -64,14 +64,20 @@ function buildTags(order: Order): { text: string; tone: string }[] {
     });
   }
   if (order.sales_stage_value !== null && order.sales_stage_value !== undefined) {
-    const mode = order.sales_stage_mode === "ratio" ? "‰" : "元";
-    tags.push({ text: `阶段 ${formatRate(order.sales_stage_value)}${mode}`, tone: "tag-green" });
+    const value =
+      order.sales_stage_mode === "ratio"
+        ? `${formatRate(order.sales_stage_value)}‰`
+        : formatPoints(order.sales_stage_value, { perOrder: true });
+    tags.push({ text: `阶段 ${value}`, tone: "tag-green" });
   } else {
     tags.push({ text: "阶段 不享受", tone: "tag-grey" });
   }
   if (order.sales_special_value !== null && order.sales_special_value !== undefined) {
-    const mode = order.sales_special_mode === "ratio" ? "‰" : "元";
-    tags.push({ text: `特别 ${formatRate(order.sales_special_value)}${mode}`, tone: "tag-green" });
+    const value =
+      order.sales_special_mode === "ratio"
+        ? `${formatRate(order.sales_special_value)}‰`
+        : formatPoints(order.sales_special_value, { perOrder: true });
+    tags.push({ text: `特别 ${value}`, tone: "tag-green" });
   } else {
     tags.push({ text: "特别 不享受", tone: "tag-grey" });
   }
