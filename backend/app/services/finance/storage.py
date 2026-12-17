@@ -30,6 +30,7 @@ LOCAL_BACKEND = "local"
 OSS_BACKEND = "oss"
 OSS_FINANCE_PREFIX = "finance-attachments"
 LOCAL_FINANCE_DIR = "finance"
+XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 _OSS_TIMEOUT_SECONDS = 5
 
 ALLOWED_VOUCHER_TYPES: dict[str, str] = {
@@ -63,6 +64,12 @@ class StoredVoucher:
     storage: str
     key: str
     name: str
+
+
+@dataclass(frozen=True)
+class StoredImportFile:
+    storage: str
+    key: str
 
 
 def sanitize_filename(name: str) -> str:
@@ -201,3 +208,49 @@ def remove_voucher(storage: str, key: str) -> None:
         logger.warning(
             "finance_voucher_cleanup_failed storage=%s key=%s", storage, key, exc_info=True
         )
+
+
+def store_import_original(data: bytes, extension: str = "xlsx") -> StoredImportFile:
+    """保存回款导入原件（私有存储）；沿用本地/OSS 与尽力清理约定，不改动单笔凭证路径。"""
+    if settings.order_attachment_backend == OSS_BACKEND:
+        key = f"{OSS_FINANCE_PREFIX}/imports/{uuid4().hex}.{extension}"
+        try:
+            _bucket().put_object(
+                key,
+                data,
+                headers={
+                    "Content-Type": XLSX_MEDIA_TYPE,
+                    "Cache-Control": "private",
+                },
+            )
+        except OssError as exc:
+            raise _unavailable(exc) from exc
+        return StoredImportFile(storage=OSS_BACKEND, key=key)
+
+    key = f"{LOCAL_FINANCE_DIR}/imports/{uuid4().hex}.{extension}"
+    temp: Path | None = None
+    try:
+        path = _local_path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+        temp.write_bytes(data)
+        temp.replace(path)
+        temp = None
+    except OSError as exc:
+        if temp is not None:
+            with suppress(OSError):
+                temp.unlink(missing_ok=True)
+        raise _unavailable(exc) from exc
+    except AppError:
+        raise
+    return StoredImportFile(storage=LOCAL_BACKEND, key=key)
+
+
+def read_import_original(storage: str, key: str) -> bytes:
+    """读取私有导入原件；用于后台解析，不暴露为公开下载地址。"""
+    try:
+        if storage == OSS_BACKEND:
+            return bytes(_bucket().get_object(key).read())
+        return _local_path(key).read_bytes()
+    except Exception as exc:
+        raise _unavailable(exc) from exc

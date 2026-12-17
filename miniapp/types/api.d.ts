@@ -1567,6 +1567,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/finance/imports/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Import Template */
+        get: operations["download_import_template_api_v1_finance_imports_template_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Batches */
+        get: operations["get_import_batches_api_v1_finance_imports_get"];
+        put?: never;
+        /** Upload Import Batch */
+        post: operations["upload_import_batch_api_v1_finance_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Batch */
+        get: operations["get_import_batch_api_v1_finance_imports__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry Import */
+        post: operations["retry_import_api_v1_finance_imports__batch_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Import Candidates */
+        get: operations["get_import_candidates_api_v1_finance_imports__batch_id__candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/rows/{row_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Match Import Row */
+        post: operations["match_import_row_api_v1_finance_imports__batch_id__rows__row_id__match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Import */
+        post: operations["confirm_import_api_v1_finance_imports__batch_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/voucher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Import Voucher */
+        post: operations["upload_import_voucher_api_v1_finance_imports__batch_id__voucher_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Import */
+        post: operations["close_import_api_v1_finance_imports__batch_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/imports/{batch_id}/errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Import Errors */
+        get: operations["download_import_errors_api_v1_finance_imports__batch_id__errors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wechat/oa/status": {
         parameters: {
             query?: never;
@@ -2213,6 +2384,21 @@ export interface components {
              */
             category: "id_card" | "property" | "property_survey" | "credit" | "social_security" | "other" | "contract" | "income_proof" | "mortgage_application" | "loan_contract" | "receipt" | "new_property" | "mortgage_certificate" | "release_property_survey";
         };
+        /** Body_upload_import_batch_api_v1_finance_imports_post */
+        Body_upload_import_batch_api_v1_finance_imports_post: {
+            /**
+             * Caliber
+             * @enum {string}
+             */
+            caliber: "company_pub" | "company_pri" | "company_sub" | "stage" | "special";
+            /** File */
+            file?: string | null;
+        };
+        /** Body_upload_import_voucher_api_v1_finance_imports__batch_id__voucher_post */
+        Body_upload_import_voucher_api_v1_finance_imports__batch_id__voucher_post: {
+            /** Voucher */
+            voucher?: string | null;
+        };
         /** BranchCreate */
         BranchCreate: {
             /** Bank Id */
@@ -2790,6 +2976,261 @@ export interface components {
             stats: components["schemas"]["FinanceEmployeeSettlementStats"];
             /** Groups */
             groups: components["schemas"]["FinanceEmployeeSettlementGroup"][];
+        };
+        /** FinanceImportBatchDetail */
+        FinanceImportBatchDetail: {
+            /** Id */
+            id: number;
+            /** Batch No */
+            batch_no: string;
+            /**
+             * Caliber
+             * @enum {string}
+             */
+            caliber: "company_pub" | "company_pri" | "company_sub" | "stage" | "special";
+            /** Caliber Label */
+            caliber_label: string;
+            /** File Name */
+            file_name: string;
+            /** File Size */
+            file_size: number;
+            /** Uploaded By Name */
+            uploaded_by_name: string | null;
+            /** Uploaded At */
+            uploaded_at: string;
+            /**
+             * Parse Status
+             * @enum {string}
+             */
+            parse_status: "pending" | "parsing" | "parsed" | "failed";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending_parse" | "parsing" | "parse_failed" | "pending_review" | "partial_posted" | "posted" | "closed" | "cancelled";
+            /** Status Label */
+            status_label: string;
+            /** Total Count */
+            total_count: number;
+            /** Posted Count */
+            posted_count: number;
+            /** Ready Count */
+            ready_count: number;
+            /** Exception Count */
+            exception_count: number;
+            /** Closed At */
+            closed_at: string | null;
+            /** Read Only */
+            read_only: boolean;
+            /** Parse Error */
+            parse_error: string | null;
+            /** Parse Attempt */
+            parse_attempt: number;
+            /** Parse Started At */
+            parse_started_at: string | null;
+            /** Parse Finished At */
+            parse_finished_at: string | null;
+            /** Closed By Name */
+            closed_by_name: string | null;
+            /** Voucher Name */
+            voucher_name: string | null;
+            /** Voucher Uploaded At */
+            voucher_uploaded_at: string | null;
+            /** Voucher Uploaded By Name */
+            voucher_uploaded_by_name: string | null;
+            /** Rows */
+            rows: components["schemas"]["FinanceImportRowResponse"][];
+            /** Matched Row Count */
+            matched_row_count: number;
+            /** Matched Order Count */
+            matched_order_count: number;
+            /** Unmatched Row Count */
+            unmatched_row_count: number;
+            /** Confirm Count */
+            confirm_count: number;
+            /** Confirm Total */
+            confirm_total: string;
+            /** Confirm Item Count */
+            confirm_item_count: number;
+            /** Confirm Order Count */
+            confirm_order_count: number;
+            /** Excluded Count */
+            excluded_count: number;
+            /** Posted Total */
+            posted_total: string;
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
+        /** FinanceImportBatchSummary */
+        FinanceImportBatchSummary: {
+            /** Id */
+            id: number;
+            /** Batch No */
+            batch_no: string;
+            /**
+             * Caliber
+             * @enum {string}
+             */
+            caliber: "company_pub" | "company_pri" | "company_sub" | "stage" | "special";
+            /** Caliber Label */
+            caliber_label: string;
+            /** File Name */
+            file_name: string;
+            /** File Size */
+            file_size: number;
+            /** Uploaded By Name */
+            uploaded_by_name: string | null;
+            /** Uploaded At */
+            uploaded_at: string;
+            /**
+             * Parse Status
+             * @enum {string}
+             */
+            parse_status: "pending" | "parsing" | "parsed" | "failed";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending_parse" | "parsing" | "parse_failed" | "pending_review" | "partial_posted" | "posted" | "closed" | "cancelled";
+            /** Status Label */
+            status_label: string;
+            /** Total Count */
+            total_count: number;
+            /** Posted Count */
+            posted_count: number;
+            /** Ready Count */
+            ready_count: number;
+            /** Exception Count */
+            exception_count: number;
+            /** Closed At */
+            closed_at: string | null;
+            /** Read Only */
+            read_only: boolean;
+        };
+        /** FinanceImportCandidate */
+        FinanceImportCandidate: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Loan Amount */
+            loan_amount: string;
+            /** Item Name */
+            item_name: string;
+            /** Item Total */
+            item_total: string;
+            /** Item Outstanding */
+            item_outstanding: string;
+        };
+        /** FinanceImportCandidateListResponse */
+        FinanceImportCandidateListResponse: {
+            /** Items */
+            items: components["schemas"]["FinanceImportCandidate"][];
+            /** Total */
+            total: number;
+        };
+        /** FinanceImportListResponse */
+        FinanceImportListResponse: {
+            /** Items */
+            items: components["schemas"]["FinanceImportBatchSummary"][];
+            /** Latest Id */
+            latest_id: number | null;
+            /** Max File Bytes */
+            max_file_bytes: number;
+            /** Max Rows */
+            max_rows: number;
+        };
+        /** FinanceImportMatchRequest */
+        FinanceImportMatchRequest: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Reason */
+            reason: string;
+        };
+        /** FinanceImportMatchedOrder */
+        FinanceImportMatchedOrder: {
+            /** Finance Order Id */
+            finance_order_id: number;
+            /** Finance No */
+            finance_no: string;
+            /** Order No */
+            order_no: string;
+            /** Client Name */
+            client_name: string | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Loan Amount */
+            loan_amount: string;
+            /** Item Name */
+            item_name: string | null;
+            /** Item Total */
+            item_total: string | null;
+            /** Item Outstanding */
+            item_outstanding: string | null;
+            /** Difference Amount */
+            difference_amount: string | null;
+        };
+        /** FinanceImportRowResponse */
+        FinanceImportRowResponse: {
+            /** Id */
+            id: number;
+            /** Row No */
+            row_no: number;
+            /** Raw Client Name */
+            raw_client_name: string | null;
+            /** Raw Loan Amount */
+            raw_loan_amount: string | null;
+            /** Raw Settlement Amount */
+            raw_settlement_amount: string | null;
+            /** Raw Branch Name */
+            raw_branch_name: string | null;
+            /** Raw Received Date */
+            raw_received_date: string | null;
+            /** Client Name */
+            client_name: string | null;
+            /** Loan Amount */
+            loan_amount: string | null;
+            /** Settlement Amount */
+            settlement_amount: string | null;
+            /** Branch Name */
+            branch_name: string | null;
+            /** Received Date */
+            received_date: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "exception" | "posted" | "voided";
+            /** Status Label */
+            status_label: string;
+            /** Exception Code */
+            exception_code: string | null;
+            /** Exception Label */
+            exception_label: string | null;
+            /** Exception Message */
+            exception_message: string | null;
+            /** Can Manual Match */
+            can_manual_match: boolean;
+            /** Is Manual */
+            is_manual: boolean;
+            matched_order: components["schemas"]["FinanceImportMatchedOrder"] | null;
+            /** Candidate Order Nos */
+            candidate_order_nos: string[];
+            /** Candidate Count */
+            candidate_count: number;
+            /** Receipt No */
+            receipt_no: string | null;
+            /** Posted At */
+            posted_at: string | null;
         };
         /** FinanceOrderDetailResponse */
         FinanceOrderDetailResponse: {
@@ -8815,6 +9256,338 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinanceRemindersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_import_template_api_v1_finance_imports_template_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description xlsx 文件 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    get_import_batches_api_v1_finance_imports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportListResponse"];
+                };
+            };
+        };
+    };
+    upload_import_batch_api_v1_finance_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_import_batch_api_v1_finance_imports_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_batch_api_v1_finance_imports__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_import_api_v1_finance_imports__batch_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_import_candidates_api_v1_finance_imports__batch_id__candidates_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+            };
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportCandidateListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_import_row_api_v1_finance_imports__batch_id__rows__row_id__match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceImportMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_import_api_v1_finance_imports__batch_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_import_voucher_api_v1_finance_imports__batch_id__voucher_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_import_voucher_api_v1_finance_imports__batch_id__voucher_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_import_api_v1_finance_imports__batch_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinanceImportBatchDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_import_errors_api_v1_finance_imports__batch_id__errors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batch_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description xlsx 文件 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
             /** @description Validation Error */

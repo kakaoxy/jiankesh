@@ -78,6 +78,14 @@ def pct(part: Decimal, total: Decimal) -> int:
     return int((part * Decimal("100") / total).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
+def receipt_channel(receipt: FinanceReceipt) -> str:
+    """到账渠道：批量导入回款显示导入批次，单笔登记保持既有文案。"""
+    if receipt.import_batch_id is not None:
+        batch_no = getattr(receipt, "import_batch_no", None)
+        return f"回款导入 · {batch_no}" if batch_no else "回款导入"
+    return RECEIPT_CHANNEL
+
+
 def shanghai_date(value: datetime | None) -> date | None:
     if value is None:
         return None

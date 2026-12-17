@@ -12,6 +12,7 @@ from app.models.finance import (
     FinanceReceivableSettlement,
     FinanceSetting,
 )
+from app.models.finance_import import FinanceImportBatch, FinanceImportRow
 from app.models.idempotency import IdempotencyRecord
 from app.models.loan_officer import LoanOfficer
 from app.models.login_attempt import AuthLoginAttempt
@@ -48,6 +49,8 @@ __all__ = [
     "Base",
     "Department",
     "FinanceBranchReminderSetting",
+    "FinanceImportBatch",
+    "FinanceImportRow",
     "FinanceOrder",
     "FinancePayment",
     "FinanceReceipt",

@@ -24,6 +24,7 @@ from app.services.finance.calc import (
     ComputedOrder,
     pct,
     q2,
+    receipt_channel,
 )
 from app.services.finance.common import load_all_computed
 
@@ -121,7 +122,7 @@ def list_bank_settlements(db: Session) -> FinanceBankSettlementsResponse:
                         finance_order_id=calc.finance.id,
                         finance_no=calc.finance.order_no,
                         client_name=calc.order.customer_name,
-                        channel=RECEIPT_CHANNEL,
+                        channel=receipt_channel(receipt),
                         operator_name=receipt.operator_name,
                     )
                 )

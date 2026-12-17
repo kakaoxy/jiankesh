@@ -23,6 +23,7 @@ from app.services.finance.calc import (
     ComputedOrder,
     fmt_money,
     fmt_rate,
+    receipt_channel,
 )
 
 COMPANY_TAG = "公司端"
@@ -167,7 +168,7 @@ def _bank_card(calc: ComputedOrder) -> FinanceBankCard:
         ],
         receipt_count=len(calc.receipts),
         last_receipt_date=last.received_date if last is not None else None,
-        last_receipt_channel=RECEIPT_CHANNEL if last is not None else None,
+        last_receipt_channel=receipt_channel(last) if last is not None else None,
         last_receipt_amount=last.amount if last is not None else None,
         receivable_total=calc.receivable_total,
         receivable_paid=calc.receivable_paid,
@@ -240,9 +241,10 @@ def _excerpt(calc: ComputedOrder) -> FinanceOrderExcerpt:
 
 
 def _receipt_reference(receipt: FinanceReceipt) -> str:
+    mode = "批量导入" if receipt.import_batch_id is not None else "单笔登记"
     if receipt.voucher_name:
-        return f"{receipt.voucher_name}（选填）· 单笔登记"
-    return "未上传凭证（选填）· 单笔登记"
+        return f"{receipt.voucher_name}（选填）· {mode}"
+    return f"未上传凭证（选填）· {mode}"
 
 
 def _payment_reference(payment: FinancePayment) -> str:
@@ -271,7 +273,7 @@ def build_records(calc: ComputedOrder) -> list[FinanceSettlementRecord]:
             amount=receipt.amount,
             type_label="银行到账",
             party=calc.institution_name,
-            channel=RECEIPT_CHANNEL,
+            channel=receipt_channel(receipt),
             allocation_text=allocation,
             reference_text=_receipt_reference(receipt),
             operator_name=receipt.operator_name,

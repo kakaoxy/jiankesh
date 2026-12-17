@@ -7,6 +7,7 @@ from sqlalchemy import create_engine, delete, text
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.core.idempotency as idempotency_module
+import app.services.finance.imports.tasks as finance_import_tasks
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.security import hash_password
@@ -19,6 +20,8 @@ from app.models import (
     Base,
     Department,
     FinanceBranchReminderSetting,
+    FinanceImportBatch,
+    FinanceImportRow,
     FinanceOrder,
     FinancePayment,
     FinanceReceipt,
@@ -81,6 +84,12 @@ def _isolate_idempotency_database(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _isolate_import_parse_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    """解析后台任务独立会话统一指向测试引擎，避免上传测试写开发库。"""
+    monkeypatch.setattr(finance_import_tasks, "session_factory", TestingSessionLocal)
+
+
+@pytest.fixture(autouse=True)
 def _clean_tables() -> Generator[None, None, None]:
     with TestingSessionLocal() as db:
         for model in (
@@ -88,6 +97,8 @@ def _clean_tables() -> Generator[None, None, None]:
             AuthLoginAttempt,
             AuditLog,
             AuthSession,
+            FinanceImportRow,
+            FinanceImportBatch,
             FinanceReceivableSettlement,
             FinanceReceipt,
             FinancePayment,

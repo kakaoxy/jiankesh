@@ -13,6 +13,7 @@ from app.models import (
     Bank,
     BankBranch,
     FinanceBranchReminderSetting,
+    FinanceImportBatch,
     FinanceOrder,
     FinancePayment,
     FinanceReceipt,
@@ -182,6 +183,26 @@ def load_finance_data(
             receipt_stmt = receipt_stmt.where(FinanceReceipt.finance_order_id.in_(ids))
         for row in db.scalars(receipt_stmt):
             data.receipts.setdefault(row.finance_order_id, []).append(row)
+        # 053/054：导入回款来源批次号用于既有到账记录的渠道展示；一次查询避免 N+1。
+        import_batch_ids = {
+            receipt.import_batch_id
+            for receipt_rows in data.receipts.values()
+            for receipt in receipt_rows
+            if receipt.import_batch_id is not None
+        }
+        if import_batch_ids:
+            batch_nos = dict(
+                db.execute(
+                    select(FinanceImportBatch.id, FinanceImportBatch.batch_no).where(
+                        FinanceImportBatch.id.in_(import_batch_ids)
+                    )
+                ).all()
+            )
+            for receipt_rows in data.receipts.values():
+                for receipt in receipt_rows:
+                    batch_no = batch_nos.get(receipt.import_batch_id)
+                    if batch_no is not None:
+                        receipt.import_batch_no = batch_no  # type: ignore[attr-defined]
     for row in db.scalars(payment_stmt):
         data.payments.setdefault(row.finance_order_id, []).append(row)
     return data

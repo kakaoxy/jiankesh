@@ -31,7 +31,9 @@ class FinanceReceipt(Base):
     __tablename__ = "finance_receipts"
     __table_args__ = (
         CheckConstraint("amount > 0", name="amount_positive"),
+        UniqueConstraint("import_row_id", name="uq_finance_receipts_import_row"),
         Index("ix_finance_receipts_order", "finance_order_id"),
+        Index("ix_finance_receipts_import_batch_id", "import_batch_id"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -43,6 +45,9 @@ class FinanceReceipt(Base):
     voucher_storage: Mapped[str | None] = mapped_column(String(8), nullable=True)
     voucher_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
     voucher_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # 053/054：批量导入来源（仅新增可空列；单笔登记保持 NULL）。
+    import_batch_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    import_row_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     operator_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     operator_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
