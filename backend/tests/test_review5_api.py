@@ -22,6 +22,7 @@ import json
 import re
 import threading
 from collections.abc import Generator
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -290,6 +291,23 @@ def test_multipart_same_key_ignores_boundary_and_detects_field_or_file_change(
     assert conflict_file.json()["code"] == 40935
     assert _count(db, FinancePayment, finance_order_id=finance.id) == 1
 
+    # filename / part Content-Type 会影响路由的文件名校验与落库 original_name，必须参与指纹。
+    renamed = send(
+        "----r5-boundary-renamed",
+        fields,
+        [("voucher", "receipt.txt", "image/png", png)],
+    )
+    assert renamed.status_code == 409, renamed.text
+    assert renamed.json()["code"] == 40935
+    retyped = send(
+        "----r5-boundary-retyped",
+        fields,
+        [("voucher", "receipt.png", "text/plain", png)],
+    )
+    assert retyped.status_code == 409, retyped.text
+    assert retyped.json()["code"] == 40935
+    assert _count(db, FinancePayment, finance_order_id=finance.id) == 1
+
     # 冲突不覆盖首次记录：原 multipart 内容（任意新 boundary）仍回放首次 201。
     again = send("----r5-boundary-eee", fields, files)
     assert again.status_code == 201, again.text
@@ -456,6 +474,125 @@ def test_in_flight_same_key_same_body_40934_and_different_body_40935(
     assert _count(db, FinancePayment, finance_order_id=finance.id) == 1
 
 
+def test_live_request_past_ttl_keeps_lease_and_is_not_reexecuted(
+    client: TestClient, finance_env: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """处理中的旧请求即便超过租约 TTL，只要仍存活，同键重试不得回收占位并再次入账。"""
+    db: Session = finance_env["db"]
+    today = finance_env["today"].isoformat()
+    _order, finance = add_order(db, finance_env, seq=9112, advance=False, d0_offset=10)
+    key = "live-lease-past-ttl"
+    entered = threading.Event()
+    release = threading.Event()
+    original = finance_service.create_payment
+
+    def slow_create_payment(*args, **kwargs):
+        entered.set()
+        assert release.wait(timeout=10), "test did not release the first request"
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(finance_service, "create_payment", slow_create_payment)
+    monkeypatch.setattr(idempotency_module, "_IN_FLIGHT_TTL", timedelta(seconds=0))
+    url = f"{FINANCE_ORDERS}/{finance.id}/payments"
+    same = {"amount": "1000.00", "paid_date": today}
+    different = {"amount": "1500.00", "paid_date": today}
+    result: dict[str, Any] = {}
+
+    def _first() -> None:
+        try:
+            result["first"] = client.post(url, data=same, headers={IDEM_HEADER: key})
+        except Exception as exc:  # pragma: no cover - 失败时由断言暴露
+            result["error"] = exc
+
+    thread = threading.Thread(target=_first, daemon=True)
+    thread.start()
+    try:
+        assert entered.wait(timeout=10), "first request did not reach payment handler"
+        retry = client.post(url, data=same, headers={IDEM_HEADER: key})
+        assert retry.status_code == 409, retry.text
+        assert retry.json()["code"] == 40934
+        changed = client.post(url, data=different, headers={IDEM_HEADER: key})
+        assert changed.status_code == 409, changed.text
+        assert changed.json()["code"] == 40935
+    finally:
+        release.set()
+        thread.join(timeout=15)
+    assert not thread.is_alive()
+    assert "error" not in result, repr(result.get("error"))
+    first = result.get("first")
+    assert first is not None
+    assert first.status_code == 201, first.text
+    assert _count(db, FinancePayment, finance_order_id=finance.id) == 1
+
+    replay = client.post(url, data=same, headers={IDEM_HEADER: key})
+    assert replay.status_code == 201, replay.text
+    assert replay.json() == first.json()
+    assert _count(db, FinancePayment, finance_order_id=finance.id) == 1
+
+
+def test_expired_orphan_placeholder_is_still_recoverable(
+    client: TestClient, finance_env: dict
+) -> None:
+    """持锁进程崩溃后锁自动释放；超过 TTL 的无主占位仍可按原契约回收重试。"""
+    db: Session = finance_env["db"]
+    today = finance_env["today"].isoformat()
+    _order, finance = add_order(db, finance_env, seq=9114, advance=False, d0_offset=10)
+    key = "expired-orphan-placeholder"
+    token = client.cookies.get(settings.session_cookie_name)
+    assert token
+    db.add(
+        IdempotencyRecord(
+            token_hash=hash_session_token(token),
+            method="POST",
+            path=f"/api/v1/finance/orders/{finance.id}/payments",
+            idem_key=key,
+            request_hash="a" * 64,
+            created_at=datetime.now(UTC) - timedelta(seconds=121),
+        )
+    )
+    db.commit()
+
+    response = _payment(client, finance.id, today, amount="100.00", key=key)
+    assert response.status_code == 201, response.text
+    assert _count(db, FinancePayment, finance_order_id=finance.id) == 1
+
+
+def test_json_big_integer_does_not_500_before_validation(
+    client: TestClient, order_env: dict, db: Session
+) -> None:
+    """5000 位整数会让 json.loads 抛普通 ValueError；指纹计算须降级，不能 500 或留占位。"""
+    token = _bearer_login(client)
+    key = "json-big-integer"
+    response = client.post(
+        ORDERS_API,
+        content=b'{"x":' + b"9" * 5000 + b"}",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "content-type": "application/json",
+            IDEM_HEADER: key,
+        },
+    )
+    assert response.status_code in (400, 422), response.text
+    assert response.json()["code"] != 0
+    assert _count(db, IdempotencyRecord, idem_key=key) == 0
+    assert _count(db, MortgageOrder) == 0
+
+
+def test_unicode_digit_path_does_not_break_idempotency_lookup(client: TestClient) -> None:
+    """URL 路径里的 Unicode 数字（如 ²）不能被 int() 归一，否则键匹配前就 500。"""
+    response = client.post(
+        "/api/v1/orders/%C2%B2",
+        content=b"{}",
+        headers={
+            "Authorization": "Bearer fake-token",
+            "content-type": "application/json",
+            IDEM_HEADER: "unicode-digit-path",
+        },
+    )
+    assert response.status_code in (404, 405), response.text
+    assert response.json()["code"] in (40400, 40500)
+
+
 def test_legacy_record_without_request_hash_is_not_replayed(
     client: TestClient, finance_env: dict
 ) -> None:
@@ -572,6 +709,53 @@ def test_streamed_oversize_on_idempotent_path_leaves_no_placeholder(
     assert _count(db, IdempotencyRecord, idem_key=key) == 0
 
 
+def test_cors_headers_cover_direct_errors_and_preflight(
+    small_limit_client: TestClient,
+    client: TestClient,
+    finance_env: dict,
+) -> None:
+    """CORS 必须位于 BodyLimit/CSRF/Idempotency 外层：413、409 与预检都带允许来源头。"""
+    origin = settings.cors_origins[0]
+    too_large = small_limit_client.post(
+        LOGIN_API,
+        json={"account": "admin", "password": "x" * 200},
+        headers={"origin": origin},
+    )
+    assert too_large.status_code == 413, too_large.text
+    assert too_large.headers.get("access-control-allow-origin") == origin
+
+    preflight = small_limit_client.options(
+        LOGIN_API,
+        headers={
+            "origin": origin,
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type",
+        },
+    )
+    assert preflight.status_code == 200, preflight.text
+    assert preflight.headers.get("access-control-allow-origin") == origin
+
+    db: Session = finance_env["db"]
+    today = finance_env["today"].isoformat()
+    _order, finance = add_order(db, finance_env, seq=9113, advance=False, d0_offset=10)
+    key = "cors-idempotency-conflict"
+    url = f"{FINANCE_ORDERS}/{finance.id}/payments"
+    first = client.post(
+        url,
+        data={"amount": "100.00", "paid_date": today},
+        headers={IDEM_HEADER: key, "origin": origin},
+    )
+    assert first.status_code == 201, first.text
+    conflict = client.post(
+        url,
+        data={"amount": "200.00", "paid_date": today},
+        headers={IDEM_HEADER: key, "origin": origin},
+    )
+    assert conflict.status_code == 409, conflict.text
+    assert conflict.json()["code"] == 40935
+    assert conflict.headers.get("access-control-allow-origin") == origin
+
+
 def test_not_found_and_method_not_allowed_are_chinese_with_allow(client: TestClient) -> None:
     missing = client.get("/api/v1/not-exists-review5")
     assert missing.status_code == 404
@@ -606,12 +790,12 @@ def test_middleware_order_and_default_body_limit_snapshot() -> None:
     assert classes == [
         RequestContextMiddleware,
         SecurityHeadersMiddleware,
+        CORSMiddleware,
         CSRFOriginMiddleware,
         BodyLimitMiddleware,
         IdempotencyMiddleware,
-        CORSMiddleware,
     ]
-    body_limit_entry = main_app.user_middleware[3]
+    body_limit_entry = main_app.user_middleware[4]
     assert body_limit_entry.kwargs["max_body_size"] == settings.order_attachment_max_bytes * 2
     # 不交给 Starlette 默认 RequestBodyLimitMiddleware（英文纯文本且绕过用户中间件）。
     assert main_app.max_body_size is None

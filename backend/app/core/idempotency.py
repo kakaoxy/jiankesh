@@ -8,11 +8,15 @@
   - 同键不同体：409「幂等键已用于不同的请求内容…」（40935），不执行也不覆盖首次记录；
 - 首次请求失败（4xx/5xx）删除占位，允许用户修正后换内容重试；
 - 请求指纹：JSON 按 sort_keys/紧凑/UTF-8 规范化；urlencoded 按解码后的字段集合；
-  multipart 按字段值与 UploadFile 内容摘要（忽略 boundary），避免前端重试被误判不同体；
+  multipart 按字段值与 UploadFile 文件名/声明类型/内容摘要（忽略 boundary），
+  避免前端重试被误判不同体；
 - 迁移 0028 之前的历史记录没有 `request_hash`：无法校验内容，fail-closed 返回 409 40935，
   既不误回放也不删除后重复执行；7 天保留期后由每日维护清理；
 - `Idempotency-Key` 超过 128 字符：在幂等适用路径显式返回 422（42201，中文 + fieldErrors）；
   空 key 仍按未携带处理；恰好 128 字符允许。
+- 处理中的请求持有 PostgreSQL 事务级 advisory lock；只有真正持锁的请求能回收过期占位，
+  `_save/_forget` 再按占位主键 + request_hash + in-flight 围栏，旧请求不能写/删新占位或
+  在租约过期后与重试并发执行。
 """
 
 import hashlib
@@ -22,7 +26,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qsl
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.datastructures import UploadFile
@@ -62,7 +66,9 @@ _IN_FLIGHT_CODE = 40934
 
 def _normalize_path(path: str) -> str:
     """路径中的纯数字段按数值规范（去掉前导零），避免 `/orders/01/...` 绕过同键幂等。"""
-    return "/".join(str(int(part)) if part.isdigit() else part for part in path.split("/"))
+    return "/".join(
+        str(int(part)) if part.isascii() and part.isdigit() else part for part in path.split("/")
+    )
 
 
 def _key_too_long_response(request: Request) -> Response:
@@ -130,13 +136,13 @@ def _canonical_json(body: bytes) -> bytes | None:
     """
     try:
         parsed = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except (UnicodeDecodeError, ValueError, RecursionError):
         return None
     try:
         return json.dumps(parsed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
             "utf-8"
         )
-    except (TypeError, ValueError):  # pragma: no cover - json.loads 产物总可序列化
+    except (TypeError, ValueError, RecursionError):  # pragma: no cover - 解析产物总可序列化
         return None
 
 
@@ -144,15 +150,15 @@ def _canonical_form(body: bytes) -> bytes | None:
     """urlencoded 规范化：解码百分号编码/`+` 后按 (字段, 值) 排序，顺序与编码大小写不敏感。"""
     try:
         decoded = body.decode("utf-8")
-    except UnicodeDecodeError:
+        pairs = parse_qsl(decoded, keep_blank_values=True)
+        pairs.sort()
+        return json.dumps(pairs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    except (UnicodeDecodeError, ValueError, RecursionError):
         return None
-    pairs = parse_qsl(decoded, keep_blank_values=True)
-    pairs.sort()
-    return json.dumps(pairs, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
 async def _multipart_digest(request: Request) -> str | None:
-    """multipart 指纹：字段名/值 + UploadFile 内容 SHA-256；不包含 boundary/文件名等元数据。
+    """multipart 指纹：字段名/值 + UploadFile 文件名/声明类型/内容 SHA-256；忽略 boundary。
 
     解析失败返回 None（调用方回退原始字节哈希；此类请求路由同样会拒绝，不会成功落库）。
     """
@@ -167,7 +173,16 @@ async def _multipart_digest(request: Request) -> str | None:
                 file_digest = hashlib.sha256()
                 while chunk := await value.read(1024 * 1024):
                     file_digest.update(chunk)
-                entries.append(["file", name, file_digest.hexdigest()])
+                content_type = (value.content_type or "").split(";", 1)[0].strip().lower()
+                entries.append(
+                    [
+                        "file",
+                        name,
+                        value.filename or "",
+                        content_type,
+                        file_digest.hexdigest(),
+                    ]
+                )
             else:
                 entries.append(["field", name, value if isinstance(value, str) else str(value)])
     except Exception:
@@ -245,6 +260,17 @@ def _find(session: Session, room: tuple[str, str, str, str]) -> IdempotencyRecor
     )
 
 
+def _lease_key(room: tuple[str, str, str, str]) -> int:
+    """把幂等房间映射为稳定的带符号 int64 advisory lock key。"""
+    digest = hashlib.sha256("\x00".join(room).encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big", signed=True)
+
+
+def _acquire_lease(session: Session, room: tuple[str, str, str, str]) -> bool:
+    """尝试获取当前事务级锁；锁在 session 提交/回滚/关闭前持续有效。"""
+    return bool(session.scalar(select(func.pg_try_advisory_xact_lock(_lease_key(room)))))
+
+
 def _replay(record: IdempotencyRecord) -> Response:
     return JSONResponse(content=record.response_body or {}, status_code=record.status_code or 200)
 
@@ -303,26 +329,38 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
         # 后续无论回放、交回路由鉴权还是重新执行，路由都能读到完整请求体。
         request_hash = await _request_hash(request)
 
-        with SessionLocal() as session:
-            existing = _find(session, room)
+        # lease_session 只持有事务级 advisory lock；state_session 负责占位/回放的短事务。
+        # 进程崩溃或连接断开时锁随事务自动释放，避免“存活但慢于 TTL 的请求”被重试回收后并发执行。
+        lease_session = SessionLocal()
+        state_session = SessionLocal()
+        try:
+            lease_acquired = _acquire_lease(lease_session, room)
+            existing = _find(state_session, room)
             if existing is not None:
                 if _completed(existing):
-                    if not _session_can_replay(session, room):
+                    if not _session_can_replay(state_session, room):
                         # 会话已失效/被禁用/强制改密/撤掉财务权限：不再回放缓存响应，
                         # 交回路由鉴权返回 401/403，避免绕过认证与权限撤销。
                         return await call_next(request)
                     if existing.request_hash != request_hash:
                         return _body_conflict(request, existing)
                     return _replay(existing)
-                if existing.created_at < datetime.now(UTC) - _IN_FLIGHT_TTL:
-                    # 进程崩溃/请求取消可能留下永久占位：超过租约视为失效，允许同键重新占位。
-                    session.delete(existing)
-                    session.commit()
-                else:
+                if not lease_acquired:
+                    # 仍有存活请求持有锁：即使超过 TTL 也只返回处理中，不能回收后再次执行。
                     if existing.request_hash is not None and existing.request_hash != request_hash:
                         return _conflict(request, _KEY_MISMATCH_CODE, MSG_KEY_MISMATCH)
-                    # 同体并发；历史占位（无指纹）按处理中返回，等待其完成/过期。
                     return _conflict(request, _IN_FLIGHT_CODE, MSG_IN_FLIGHT)
+                if existing.created_at >= datetime.now(UTC) - _IN_FLIGHT_TTL:
+                    if existing.request_hash is not None and existing.request_hash != request_hash:
+                        return _conflict(request, _KEY_MISMATCH_CODE, MSG_KEY_MISMATCH)
+                    return _conflict(request, _IN_FLIGHT_CODE, MSG_IN_FLIGHT)
+                # 已获得锁且超过 TTL：原持有者已崩溃/断开，允许回收失效占位并重新执行。
+                state_session.delete(existing)
+                state_session.commit()
+            elif not lease_acquired:
+                # 另一请求已持锁但尚未提交占位：同键并发，按处理中返回。
+                return _conflict(request, _IN_FLIGHT_CODE, MSG_IN_FLIGHT)
+
             token_hash, method, path, key = room
             record = IdempotencyRecord(
                 token_hash=token_hash,
@@ -331,15 +369,17 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
                 idem_key=key,
                 request_hash=request_hash,
             )
-            session.add(record)
+            state_session.add(record)
             try:
-                session.commit()
+                state_session.flush()
+                placeholder_id = record.id
+                state_session.commit()
             except IntegrityError:
                 # 并发重复请求：另一请求已占位或已成功。
-                session.rollback()
-                existing = _find(session, room)
+                state_session.rollback()
+                existing = _find(state_session, room)
                 if existing is not None and _completed(existing):
-                    if not _session_can_replay(session, room):
+                    if not _session_can_replay(state_session, room):
                         return await call_next(request)
                     if existing.request_hash != request_hash:
                         return _body_conflict(request, existing)
@@ -352,27 +392,39 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
                     return _conflict(request, _KEY_MISMATCH_CODE, MSG_KEY_MISMATCH)
                 return _conflict(request, _IN_FLIGHT_CODE, MSG_IN_FLIGHT)
 
-        try:
-            response = await call_next(request)
-        except Exception:
+            # 释放读会话连接；lease_session 的事务继续持有 advisory lock 直到响应保存/清理完成。
+            state_session.close()
             try:
-                _forget(room, request_hash)
-            except Exception:  # pragma: no cover
-                logger.warning("清理幂等占位失败 path=%s", request.url.path, exc_info=True)
-            raise
+                response = await call_next(request)
+            except Exception:
+                try:
+                    _forget(room, request_hash, placeholder_id)
+                except Exception:  # pragma: no cover
+                    logger.warning("清理幂等占位失败 path=%s", request.url.path, exc_info=True)
+                raise
 
-        body, buffered = await _buffered(response)
-        if response.status_code < 400:
+            body, buffered = await _buffered(response)
+            if response.status_code < 400:
+                try:
+                    _save(
+                        room, response.status_code, _json_body(body), request_hash, placeholder_id
+                    )
+                except Exception:  # pragma: no cover - 记录失败不能影响已成功的业务响应
+                    logger.warning("保存幂等响应失败 path=%s", request.url.path, exc_info=True)
+            else:
+                try:
+                    _forget(room, request_hash, placeholder_id)
+                except Exception:  # pragma: no cover
+                    logger.warning("清理幂等占位失败 path=%s", request.url.path, exc_info=True)
+            return buffered
+        finally:
             try:
-                _save(room, response.status_code, _json_body(body), request_hash)
-            except Exception:  # pragma: no cover - 记录失败不能影响已成功的业务响应
-                logger.warning("保存幂等响应失败 path=%s", request.url.path, exc_info=True)
-        else:
-            try:
-                _forget(room, request_hash)
+                lease_session.rollback()
             except Exception:  # pragma: no cover
-                logger.warning("清理幂等占位失败 path=%s", request.url.path, exc_info=True)
-        return buffered
+                logger.warning("释放幂等租约失败 path=%s", request.url.path, exc_info=True)
+            finally:
+                lease_session.close()
+                state_session.close()
 
 
 def _save(
@@ -380,25 +432,40 @@ def _save(
     status_code: int,
     body: dict | None,
     request_hash: str,
+    record_id: int,
 ) -> None:
     if body is None:
-        _forget(room, request_hash)
+        _forget(room, request_hash, record_id)
         return
     with SessionLocal() as session:
-        record = _find(session, room)
-        # 仅更新本请求创建的占位：若租约过期后已被其他请求回收，不能把旧响应写到新请求记录上。
-        if record is None or record.request_hash != request_hash or record.status_code is not None:
-            return
-        record.status_code = status_code
-        record.response_body = body
+        # 仅更新本请求创建的占位（主键 + 指纹 + 仍未完成），不能把旧响应写到新请求记录上。
+        token_hash, method, path, key = room
+        session.execute(
+            update(IdempotencyRecord)
+            .where(
+                IdempotencyRecord.id == record_id,
+                IdempotencyRecord.token_hash == token_hash,
+                IdempotencyRecord.method == method,
+                IdempotencyRecord.path == path,
+                IdempotencyRecord.idem_key == key,
+                IdempotencyRecord.request_hash == request_hash,
+                IdempotencyRecord.status_code.is_(None),
+            )
+            .values(status_code=status_code, response_body=body)
+        )
         session.commit()
 
 
-def _forget(room: tuple[str, str, str, str], request_hash: str) -> None:
+def _forget(
+    room: tuple[str, str, str, str],
+    request_hash: str,
+    record_id: int,
+) -> None:
     with SessionLocal() as session:
         token_hash, method, path, key = room
         session.execute(
             delete(IdempotencyRecord).where(
+                IdempotencyRecord.id == record_id,
                 IdempotencyRecord.token_hash == token_hash,
                 IdempotencyRecord.method == method,
                 IdempotencyRecord.path == path,

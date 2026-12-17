@@ -145,10 +145,15 @@ def create_app(*, max_body_size: int | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     # add_middleware 后添加者位于外层：请求顺序
-    # RequestContext → SecurityHeaders → CSRF → BodyLimit → Idempotency → CORS。
+    # RequestContext → SecurityHeaders → CORS → CSRF → BodyLimit → Idempotency。
     # CSRF 必须在幂等中间件之前：命中幂等回放也不能绕过来源校验。
     # BodyLimit 在 CSRF 之后、幂等之前：超限请求不创建幂等占位，且响应仍经过外层
     # RequestContext/SecurityHeaders 获得 request_id 与安全响应头。
+    # CORS 必须在 CSRF/BodyLimit/Idempotency 外层，直出的 403/413/409/回放响应才带 CORS 头；
+    # 仍在 RequestContext/SecurityHeaders 内层，预检也会获得 request_id 与安全响应头。
+    app.add_middleware(IdempotencyMiddleware)
+    app.add_middleware(BodyLimitMiddleware, max_body_size=body_limit)
+    app.add_middleware(CSRFOriginMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -156,9 +161,6 @@ def create_app(*, max_body_size: int | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.add_middleware(IdempotencyMiddleware)
-    app.add_middleware(BodyLimitMiddleware, max_body_size=body_limit)
-    app.add_middleware(CSRFOriginMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)
     register_exception_handlers(app)
