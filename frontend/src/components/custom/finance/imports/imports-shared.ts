@@ -20,10 +20,6 @@ export const CALIBER_OPTIONS: CaliberOption[] = [
   { value: "special", label: "特别政策", seal: "特别", hint: "只核销特别政策未结项" },
 ];
 
-export function caliberLabel(value: string): string {
-  return CALIBER_OPTIONS.find((option) => option.value === value)?.label ?? value;
-}
-
 export function caliberSeal(value: string): string {
   return CALIBER_OPTIONS.find((option) => option.value === value)?.seal ?? "";
 }
@@ -61,7 +57,8 @@ function fallback(raw: string | null | undefined): string {
 }
 
 export function displayClient(row: FinanceImportRow): string {
-  return row.client_name?.trim() || fallback(row.raw_client_name);
+  if (row.raw_client_name && row.raw_client_name.trim()) return row.raw_client_name;
+  return row.client_name?.trim() || "—";
 }
 
 export function displayLoanAmount(row: FinanceImportRow): string {
@@ -75,7 +72,8 @@ export function displaySettlementAmount(row: FinanceImportRow): string {
 }
 
 export function displayBranch(row: FinanceImportRow): string {
-  return row.branch_name?.trim() || fallback(row.raw_branch_name);
+  if (row.raw_branch_name && row.raw_branch_name.trim()) return row.raw_branch_name;
+  return row.branch_name?.trim() || "—";
 }
 
 export function displayDate(row: FinanceImportRow): string {
@@ -87,6 +85,9 @@ export function candidateHint(row: FinanceImportRow): string {
     const shown = row.candidate_order_nos.slice(0, 2).join("、");
     const rest = row.candidate_count > 2 ? ` 等 ${row.candidate_count} 张` : "";
     return `候选：${shown}${rest}`;
+  }
+  if (row.exception_code === "multiple_candidates" && row.candidate_count > 0) {
+    return `命中 ${row.candidate_count} 张候选订单，候选已失效或不可用`;
   }
   if (row.exception_code === "order_unavailable") return "原匹配订单已失效，请人工匹配";
   if (row.exception_code === "branch_ambiguous") return "支行匹配到多个机构";

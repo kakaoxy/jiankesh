@@ -10,7 +10,7 @@ import {
   confirmFinanceImportBatch,
   type FinanceImportBatchDetail,
 } from "@/lib/api/finance";
-import { amountToCents, formatAmount } from "@/lib/finance/format";
+import { formatAmount } from "@/lib/finance/format";
 
 import { displayClient } from "./imports-shared";
 
@@ -23,32 +23,40 @@ export function ImportConfirmDrawer({
   detail,
   onClose,
   onDone,
+  onRefresh,
 }: {
   detail: FinanceImportBatchDetail;
   onClose: () => void;
   onDone: (updated: FinanceImportBatchDetail, message: string) => void;
+  onRefresh: () => Promise<boolean>;
 }) {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const readyRows = detail.rows.filter((row) => row.status === "ready");
+  const canSubmit =
+    detail.parse_status === "parsed" &&
+    !detail.closed_at &&
+    !detail.read_only &&
+    readyRows.length > 0;
 
   async function submit() {
-    if (busy) return;
+    if (busy || !canSubmit) return;
     setBusy(true);
     setError(null);
     try {
-      const updated = await confirmFinanceImportBatch(detail.id);
-      const posted = updated.posted_count - detail.posted_count;
-      const deltaCents = Math.max(
-        0,
-        amountToCents(updated.posted_total) - amountToCents(detail.posted_total),
+      const updated = await confirmFinanceImportBatch(
+        detail.id,
+        readyRows.map((row) => row.id),
       );
       onDone(
         updated,
-        `已确认入账 ${posted} 行 · ${formatAmount(deltaCents / 100)} 积分（按本批${detail.caliber_label}口径整项结清）`,
+        `本批累计已确认入账 ${updated.posted_count} 行 · ${formatAmount(updated.posted_total)} 积分（按本批${updated.caliber_label}口径整项结清）`,
       );
     } catch (caught) {
       setError(errorMessage(caught));
+      if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422)) {
+        await onRefresh();
+      }
     } finally {
       setBusy(false);
     }
@@ -68,10 +76,12 @@ export function ImportConfirmDrawer({
           <ActionButton variant="secondary" size="lg" onClick={onClose} disabled={busy}>
             返回检查
           </ActionButton>
-          <ActionButton size="lg" onClick={submit} disabled={busy || readyRows.length === 0}>
+          <ActionButton size="lg" onClick={submit} disabled={busy || !canSubmit}>
             {busy
               ? "正在入账…"
-              : `确认入账 · ${formatAmount(detail.confirm_total)} 积分`}
+              : canSubmit
+                ? `确认入账 · ${formatAmount(detail.confirm_total)} 积分`
+                : "暂无可确认行"}
           </ActionButton>
         </>
       }
@@ -146,33 +156,41 @@ export function ImportCloseDrawer({
   detail,
   onClose,
   onDone,
+  onRefresh,
 }: {
   detail: FinanceImportBatchDetail;
   onClose: () => void;
   onDone: (updated: FinanceImportBatchDetail, message: string) => void;
+  onRefresh: () => Promise<boolean>;
 }) {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const hasPosts = detail.posted_count > 0;
   const voidCount = Math.max(0, detail.total_count - detail.posted_count);
+  const canSubmit =
+    detail.parse_status === "parsed" && !detail.closed_at && !detail.read_only;
   const title = hasPosts ? "关闭剩余未入账行" : "取消本批导入";
   const description = hasPosts ? "已入账回款不会被撤销或删除。" : "本批尚未入账，取消后全部行作废。";
   const actionLabel = hasPosts ? "确认关闭剩余" : "确认取消本批";
 
   async function submit() {
-    if (busy) return;
+    if (busy || !canSubmit) return;
     setBusy(true);
     setError(null);
     try {
       const updated = await closeFinanceImportBatch(detail.id);
+      const remaining = Math.max(0, updated.total_count - updated.posted_count);
       onDone(
         updated,
-        hasPosts
-          ? `已关闭剩余 ${voidCount} 行未入账明细`
-          : `已取消本批，${voidCount} 行未入账`,
+        updated.posted_count > 0
+          ? `已关闭剩余 ${remaining} 行未入账明细`
+          : `已取消本批，${remaining} 行未入账`,
       );
     } catch (caught) {
       setError(errorMessage(caught));
+      if (caught instanceof ApiError && (caught.status === 409 || caught.status === 422)) {
+        await onRefresh();
+      }
     } finally {
       setBusy(false);
     }
@@ -192,8 +210,8 @@ export function ImportCloseDrawer({
           <ActionButton variant="secondary" size="lg" onClick={onClose} disabled={busy}>
             保持现状
           </ActionButton>
-          <ActionButton size="lg" onClick={submit} disabled={busy}>
-            {busy ? "正在处理…" : actionLabel}
+          <ActionButton size="lg" onClick={submit} disabled={busy || !canSubmit}>
+            {busy ? "正在处理…" : canSubmit ? actionLabel : "批次已不可操作"}
           </ActionButton>
         </>
       }

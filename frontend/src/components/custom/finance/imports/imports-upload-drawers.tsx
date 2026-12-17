@@ -115,7 +115,7 @@ export function ImportTemplateDrawer({
         <div className="flex items-center justify-between gap-3 text-[14px] leading-5 font-bold text-foreground">
           填写说明
         </div>
-        <ul className="mt-2 mb-0 flex list-disc flex-col gap-1.5 pl-[18px] text-[13px] leading-[22px] text-muted-foreground">
+        <ul className="mt-2 mb-0 flex list-disc flex-col gap-1.5 pl-[18px] text-[13px] leading-[24px] text-muted-foreground">
           <li>
             <b className="font-semibold text-foreground">主贷人名字</b>
             与订单主贷人精确匹配，不做模糊、脱敏或别名匹配。
@@ -178,6 +178,7 @@ export function ImportUploadDrawer({
     if (message) {
       setFileError(message);
       setFile(null);
+      if (inputRef.current) inputRef.current.value = "";
       return;
     }
     setFile(next);
@@ -201,11 +202,11 @@ export function ImportUploadDrawer({
       await onSubmit(caliber, file);
     } catch (caught) {
       if (caught instanceof ApiError) {
-        setFileError(caught.fieldErrors?.file ?? null);
+        const fileMessage = caught.fieldErrors?.file ?? null;
+        setFileError(fileMessage);
         setFormError(
           caught.fieldErrors?.caliber ??
-            caught.fieldErrors?.file ??
-            caught.message,
+            (fileMessage ? null : caught.message),
         );
       } else {
         setFormError("网络异常，请稍后重试。");
@@ -290,7 +291,7 @@ export function ImportUploadDrawer({
                   <b className="block text-[14px] leading-5 font-semibold text-foreground">
                     {option.label}
                   </b>
-                  <span className="mt-0.5 block text-[12px] leading-[17px] text-muted-foreground">
+                  <span className="mt-0.5 block text-[12px] leading-[18px] text-muted-foreground">
                     {option.hint}
                   </span>
                 </span>
@@ -321,11 +322,14 @@ export function ImportUploadDrawer({
           type="file"
           accept=".xlsx"
           className="sr-only"
+          aria-invalid={Boolean(fileError)}
+          aria-describedby={fileError ? `${inputId}-error` : undefined}
           onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
         />
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
+          aria-describedby={fileError ? `${inputId}-error` : undefined}
           onDragOver={(event) => {
             event.preventDefault();
             setDragging(true);
@@ -356,7 +360,11 @@ export function ImportUploadDrawer({
           </span>
         </button>
         {fileError ? (
-          <p role="alert" className="mt-2 mb-0 text-[12px] leading-[18px] text-danger-deep">
+          <p
+            id={`${inputId}-error`}
+            role="alert"
+            className="mt-2 mb-0 text-[12px] leading-[18px] text-danger-deep"
+          >
             {fileError}
           </p>
         ) : null}
@@ -377,7 +385,7 @@ export function ImportUploadDrawer({
                 setFile(null);
                 if (inputRef.current) inputRef.current.value = "";
               }}
-              className="grid size-6 shrink-0 place-items-center rounded-[4px] text-muted-foreground hover:bg-card hover:text-foreground"
+              className="grid size-11 shrink-0 place-items-center rounded-[4px] text-muted-foreground hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus"
             >
               <X aria-hidden="true" className="size-4" />
             </button>

@@ -16,41 +16,62 @@ export const metadata: Metadata = {
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
+function importsPath(batchId?: number | null): string {
+  return batchId ? `/finance/imports?batch=${batchId}` : "/finance/imports";
+}
+
 export default async function FinanceImportsPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const session = await getCurrentUser();
-  if (!session) redirect("/login?returnTo=/finance/imports");
+  const [session, params] = await Promise.all([getCurrentUser(), searchParams]);
+  const requested = parsePositiveId(firstParam(params, "batch"));
+  if (!session) {
+    redirect(`/login?returnTo=${encodeURIComponent(importsPath(requested))}`);
+  }
   if (!session.user.permissions.includes("finance.order.view")) {
     return <ForbiddenState />;
   }
 
   const listResult = await serverGet<FinanceImportListResponse>("/finance/imports");
   if (!listResult.ok) {
-    return <FinanceImportsClient initialList={null} initialDetail={null} initialFailed />;
+    if (listResult.status === 401) {
+      redirect(
+        `/login?returnTo=${encodeURIComponent(importsPath(requested))}&reason=expired`,
+      );
+    }
+    if (listResult.status === 403) return <ForbiddenState />;
+    return (
+      <FinanceImportsClient initialList={null} initialDetail={null} initialTargetId={null} />
+    );
   }
 
   const list = listResult.data;
-  const params = await searchParams;
-  const requested = parsePositiveId(firstParam(params, "batch"));
   const targetId =
     requested !== null && list.items.some((item) => item.id === requested)
       ? requested
       : list.latest_id;
 
   if (targetId === null) {
-    return <FinanceImportsClient initialList={list} initialDetail={null} initialFailed={false} />;
+    return (
+      <FinanceImportsClient initialList={list} initialDetail={null} initialTargetId={null} />
+    );
   }
   const detailResult = await serverGet<FinanceImportBatchDetail>(
     `/finance/imports/${targetId}`,
   );
+  if (!detailResult.ok) {
+    if (detailResult.status === 401) {
+      redirect(`/login?returnTo=${encodeURIComponent(importsPath(targetId))}&reason=expired`);
+    }
+    if (detailResult.status === 403) return <ForbiddenState />;
+  }
   return (
     <FinanceImportsClient
       initialList={list}
       initialDetail={detailResult.ok ? detailResult.data : null}
-      initialFailed={!detailResult.ok}
+      initialTargetId={targetId}
     />
   );
 }

@@ -30,14 +30,17 @@ export function ImportMatchDrawer({
   row,
   onClose,
   onMatched,
+  onRefresh,
 }: {
   batch: FinanceImportBatchDetail;
   row: FinanceImportRow;
   onClose: () => void;
   onMatched: (detail: FinanceImportBatchDetail, candidate: FinanceImportCandidate) => void;
+  onRefresh: () => Promise<boolean>;
 }) {
   const searchId = React.useId();
   const reasonId = React.useId();
+  const hintId = `${reasonId}-hint`;
   const [query, setQuery] = React.useState("");
   const [reloadKey, setReloadKey] = React.useState(0);
   const [items, setItems] = React.useState<FinanceImportCandidate[]>([]);
@@ -48,6 +51,11 @@ export function ImportMatchDrawer({
   const [reasonError, setReasonError] = React.useState<string | null>(null);
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const canSubmit =
+    batch.parse_status === "parsed" &&
+    !batch.closed_at &&
+    !batch.read_only &&
+    row.can_manual_match;
 
   React.useEffect(() => {
     let cancelled = false;
@@ -80,7 +88,7 @@ export function ImportMatchDrawer({
   const selected = items.find((item) => item.finance_order_id === selectedId) ?? null;
 
   async function submit() {
-    if (submitting) return;
+    if (submitting || !canSubmit) return;
     const trimmed = reason.trim();
     if (!selectedId) {
       setFormError("请选择一张要匹配的财务订单。");
@@ -109,6 +117,7 @@ export function ImportMatchDrawer({
         setReasonError(fields.reason ?? null);
         setFormError(fields.finance_order_id ?? fields.reason ?? null);
         if (!fields.finance_order_id && !fields.reason) setFormError(caught.message);
+        if (caught.status === 409) await onRefresh();
       } else {
         setFormError("网络异常，请稍后重试。");
       }
@@ -134,7 +143,7 @@ export function ImportMatchDrawer({
           <ActionButton
             size="lg"
             onClick={submit}
-            disabled={submitting || !selectedId || !reason.trim()}
+            disabled={submitting || !canSubmit || !selectedId || !reason.trim()}
           >
             {submitting ? "正在匹配…" : "确认人工匹配"}
           </ActionButton>
@@ -145,7 +154,10 @@ export function ImportMatchDrawer({
         <div className="flex items-start justify-between gap-3 text-[13px] leading-5">
           <span className="shrink-0 text-muted-foreground">模板原文</span>
           <b className="text-right font-semibold text-foreground">
-            {displayClient(row)} · {row.branch_name ?? row.raw_branch_name ?? "—"}
+            <span className="whitespace-pre-wrap">{displayClient(row)}</span> ·{" "}
+            <span className="whitespace-pre-wrap">
+              {row.raw_branch_name?.trim() ? row.raw_branch_name : (row.branch_name ?? "—")}
+            </span>
           </b>
         </div>
         <div className="flex items-start justify-between gap-3 text-[13px] leading-5">
@@ -255,7 +267,7 @@ export function ImportMatchDrawer({
                     <b className="block text-[13px] leading-[18px] font-semibold break-words text-foreground">
                       {item.finance_no} · {item.client_name ?? "—"} · {item.institution_name}
                     </b>
-                    <span className="mt-0.5 block text-[12px] leading-[17px] text-muted-foreground">
+                    <span className="mt-0.5 block text-[12px] leading-[18px] text-muted-foreground">
                       放款商贷额 {formatImportWanFromYuan(item.loan_amount)} · {batch.caliber_label}
                       未结 1 项 · 合计 {formatAmount(item.item_outstanding)} 积分
                     </span>
@@ -277,8 +289,9 @@ export function ImportMatchDrawer({
           maxLength={200}
           value={reason}
           disabled={submitting}
+          aria-required="true"
           aria-invalid={Boolean(reasonError)}
-          aria-describedby={reasonError ? `${reasonId}-error` : undefined}
+          aria-describedby={reasonError ? `${reasonId}-error` : hintId}
           onChange={(event) => {
             setReason(event.target.value);
             setReasonError(null);
@@ -295,7 +308,7 @@ export function ImportMatchDrawer({
             {reasonError}
           </p>
         ) : (
-          <span className="text-[12px] leading-[18px] text-muted-foreground">
+          <span id={hintId} className="text-[12px] leading-[18px] text-muted-foreground">
             {reason.length}/200 字 · 原因与操作人写入审计，原始模板值不改写
           </span>
         )}
@@ -304,6 +317,11 @@ export function ImportMatchDrawer({
       <p className="m-0 text-[12px] leading-[18px] text-muted-foreground">
         人工匹配只改变本行指向的财务订单，不会改变本批已确认的{batch.caliber_label}口径；匹配后仍按该口径重新校验未结项合计，金额不符的继续留在异常中，不能进入确认。
       </p>
+      {!canSubmit ? (
+        <p role="status" className="m-0 text-[12px] leading-[18px] text-danger-deep">
+          当前批次或明细已不可人工匹配，请关闭抽屉后刷新查看。
+        </p>
+      ) : null}
     </FinanceDrawer>
   );
 }
