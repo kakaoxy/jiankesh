@@ -8,6 +8,7 @@ import { AlertCircle, Info, Loader2, RotateCcw, SlidersHorizontal } from "lucide
 import { SearchInput, Select } from "@/components/custom/form-controls";
 import { OrderScreenHeader } from "@/components/custom/orders/order-ui";
 import { OrdersTable } from "@/components/custom/orders/orders-table";
+import { formatWanFromYuan } from "@/lib/money-display";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_ORDER_LIST_STATE,
@@ -100,9 +101,7 @@ export function OrdersBoard({
   const pendingConfirm = stats?.pending_confirm ?? 0;
   const rejectedConfirm = stats?.rejected_confirm ?? 0;
   const signedCount = stats?.signed_count_30d ?? 0;
-  const signedAmount = stats
-    ? (Number(stats.signed_amount_30d) / 10000).toLocaleString("zh-CN", { maximumFractionDigits: 1 })
-    : "—";
+  const signedAmount = stats ? formatWanFromYuan(stats.signed_amount_30d, { unit: false }) : "—";
   const busy = refreshing || list.refreshing || statsState.refreshing;
 
   return (
