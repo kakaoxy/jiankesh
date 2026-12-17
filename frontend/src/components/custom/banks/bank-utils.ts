@@ -1,5 +1,6 @@
 import { BRANCH_LEVELS } from "@/lib/validation/bank";
 import type { PolicyRateTier } from "@/lib/api/banks";
+import { formatWanFromYuan } from "@/lib/money-display";
 
 /** 合作银行模块共用的纯展示格式化；金额/比率按后端字符串直出。 */
 
@@ -37,12 +38,9 @@ export function formatAmount(value: string | null | undefined): string {
   return String(Number(number.toFixed(2)));
 }
 
-/** 档位返点按按揭金额（元）展示为万元，去掉无意义的尾零。 */
+/** 档位门槛/政策提示的按揭金额（元）展示为万元：统一 050 的两位小数、四舍五入与小额口径。 */
 export function formatWan(value: string | null | undefined): string {
-  if (value === null || value === undefined || value === "") return "—";
-  const wan = Number(value) / 10000;
-  if (!Number.isFinite(wan)) return "—";
-  return Number.isInteger(wan) ? String(wan) : String(Number(wan.toFixed(2)));
+  return formatWanFromYuan(value, { unit: false });
 }
 
 /** 平铺版本返回自身返点；档位版本返回各档最高值（名册/详情展示口径）。 */
