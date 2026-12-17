@@ -1,11 +1,21 @@
 import type { components } from "../../../../types/api";
 import { previewAttachment, type AttachmentCategory } from "../../../utils/attachments";
 import { ensureSession, getCachedUser, hasPermission } from "../../../utils/auth";
-import { buildDispatchCopyText } from "../../../utils/dispatch-copy";
 import { displayName, yuanToWanInput } from "../../../utils/format";
 import { canDispatch, goAfterStageAction, type Order } from "../../../utils/order";
 import { loadBranches, loadFollowUpOptions, loadLoanOfficers, loadSalesOptions, type OptionItem } from "../../../utils/options";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
+import {
+  buildAgencyNamePatch,
+  buildAgencyPatch,
+  buildCopyOrderInfo,
+  buildDispatchFormInput,
+  buildPickerSelectPatch,
+  buildSupervisionPatch,
+  cancelReasonError,
+  mergeFieldErrors,
+  resolvePickerOpen,
+} from "./actions";
 import { createDispatchData, type PickerField } from "./defaults";
 import {
   buildContextLines,
@@ -145,35 +155,14 @@ Page({
   },
 
   openPicker(field: PickerField) {
-    let title = "";
-    let options: OptionItem[] = [];
-    let selectedId = 0;
-    if (field === "bank") {
-      title = "选择办理银行";
-      options = this.data.bankOptions;
-      selectedId = this.data.bankBranchId;
-    } else if (field === "officer") {
-      if (!this.data.bankBranchId) {
-        wx.showToast({ title: "先选办理银行", icon: "none" });
-        return;
-      }
-      title = "选择信贷员";
-      options = this.data.officerOptions;
-      selectedId = this.data.officerId;
-    } else if (field === "follow") {
-      title = "选择跟单人";
-      options = this.data.followOptions;
-      selectedId = this.data.followUpId;
-    } else if (field === "receiver") {
-      title = "选择接待人";
-      options = this.data.followOptions;
-      selectedId = this.data.receiverId;
-    } else if (field === "sales") {
-      title = "选择业务员";
-      options = this.data.salesOptions;
-      selectedId = this.data.salesId;
+    const result = resolvePickerOpen(field, this.data);
+    if (result.toast) {
+      wx.showToast({ title: result.toast, icon: "none" });
+      return;
     }
-    this.setData({ picker: { show: true, title, field, options, selectedId } });
+    if (result.picker) {
+      this.setData({ picker: result.picker });
+    }
   },
 
   onOpenBankPicker() {
@@ -203,41 +192,14 @@ Page({
   onPickerSelect(
     event: WechatMiniprogram.CustomEvent<{ id: number; name: string; item: OptionItem }>,
   ) {
-    const { field } = this.data.picker;
-    const { id, name, item } = event.detail;
-    if (field === "bank") {
-      this.setData({
-        bankBranchId: id,
-        bankName: name,
-        bankShortName: (item && item.short) || "",
-        officerId: 0,
-        officerName: "",
-        officerPhone: "",
-        officerOptions: [],
-        "errors.bank_branch_id": "",
-        "errors.officer_id": "",
-      });
-      this.loadOfficerOptions(id);
-    } else if (field === "officer") {
-      this.setData({
-        officerId: id,
-        officerName: name,
-        officerPhone: (item && item.sub) || "",
-        "errors.officer_id": "",
-      });
-    } else if (field === "follow") {
-      const me = getCachedUser();
-      this.setData({
-        followUpId: id,
-        followUpName: name,
-        followUpIsSelf: Boolean(me && me.id === id),
-        "errors.follow_up_id": "",
-      });
-    } else if (field === "receiver") {
-      this.setData({ receiverId: id, receiverName: name });
-    } else if (field === "sales") {
-      const me = getCachedUser();
-      this.setData({ salesId: id, salesName: name, salesIsSelf: Boolean(me && me.id === id), "errors.sales_id": "" });
+    const field = this.data.picker.field;
+    const me = field === "follow" || field === "sales" ? getCachedUser() : null;
+    const { patch, loadOfficerId } = buildPickerSelectPatch(field, event.detail, me);
+    if (patch) {
+      this.setData(patch);
+    }
+    if (loadOfficerId !== null) {
+      this.loadOfficerOptions(loadOfficerId);
     }
     this.onPickerClose();
   },
@@ -247,18 +209,7 @@ Page({
     if (!value) {
       return;
     }
-    const needsAgency = value === "纯监管" || value === "带押过户";
-    this.setData({
-      supervision: value,
-      needsAgency,
-      ...(needsAgency ? {} : { supervisionAgency: "", supervisionAgencyName: "" }),
-      supervisionDisplay:
-        needsAgency && this.data.supervisionAgency
-          ? `${value} · ${this.data.supervisionAgency}`
-          : value,
-      "errors.supervision_agency": "",
-      "errors.supervision_agency_name": "",
-    });
+    this.setData(buildSupervisionPatch(value, this.data.supervisionAgency));
   },
 
   onAgencyTap(event: WechatMiniprogram.TouchEvent) {
@@ -266,22 +217,17 @@ Page({
     if (!value) {
       return;
     }
-    this.setData({
-      supervisionAgency: value,
-      ...(value === "其他" ? {} : { supervisionAgencyName: "" }),
-      supervisionDisplay: `${this.data.supervision} · ${value}`,
-      "errors.supervision_agency": "",
-      "errors.supervision_agency_name": "",
-    });
+    this.setData(buildAgencyPatch(value, this.data.supervision));
   },
 
   onAgencyNameInput(event: WechatMiniprogram.Input) {
-    const value = event.detail.value;
-    this.setData({
-      supervisionAgencyName: value,
-      supervisionDisplay: `${this.data.supervision} · ${value || this.data.supervisionAgency || "其他"}`,
-      "errors.supervision_agency_name": "",
-    });
+    this.setData(
+      buildAgencyNamePatch(
+        event.detail.value,
+        this.data.supervision,
+        this.data.supervisionAgency,
+      ),
+    );
   },
 
   onLoanMethodTap(event: WechatMiniprogram.TouchEvent) {
@@ -332,26 +278,10 @@ Page({
 
   /** 039：复制当前派单信息（取当前表单值 + 订单值），提交前即可发送。 */
   onCopyOrderInfo() {
-    const order = this.data.order;
-    if (!order) {
+    const text = buildCopyOrderInfo(this.data);
+    if (text === null) {
       return;
     }
-    const orderCommercial = order.commercial_loan_amount ?? order.loan_amount;
-    const orderFund = order.fund_loan_amount ?? order.loan_amount;
-    const text = buildDispatchCopyText({
-      address: this.data.appointmentAddress,
-      contactName: order.contact_name || order.agent_name || "",
-      contactPhone: order.contact_phone || "",
-      appointmentDate: this.data.appointmentDate,
-      appointmentTime: this.data.appointmentTime,
-      contractYuan: order.contract_amount,
-      loanMethod: this.data.loanMethod,
-      commercialWan: this.data.commercialInput.trim() || yuanToWanInput(orderCommercial),
-      fundWan: this.data.fundInput.trim() || yuanToWanInput(orderFund),
-      marriage: order.marriage,
-      bankShort: this.data.bankShortName,
-      note: order.special_note,
-    });
     wx.setClipboardData({
       data: text,
       fail: () => wx.showToast({ title: "复制失败，请重试", icon: "none" }),
@@ -418,22 +348,7 @@ Page({
   },
 
   buildFormInput(): DispatchFormInput {
-    return {
-      bankBranchId: this.data.bankBranchId,
-      officerId: this.data.officerId,
-      followUpId: this.data.followUpId,
-      appointmentDate: this.data.appointmentDate,
-      appointmentTime: this.data.appointmentTime,
-      appointmentAddress: this.data.appointmentAddress,
-      salesId: this.data.salesId,
-      supervision: this.data.supervision,
-      supervisionAgency: this.data.supervisionAgency,
-      supervisionAgencyName: this.data.supervisionAgencyName,
-      loanMethod: this.data.loanMethod,
-      commercialInput: this.data.commercialInput,
-      fundInput: this.data.fundInput,
-      orderLoanMethod: this.data.order ? this.data.order.loan_method : null,
-    };
+    return buildDispatchFormInput(this.data);
   },
 
   async onSubmit() {
@@ -474,13 +389,10 @@ Page({
   },
 
   handleSubmitError(error: unknown) {
-    if (isApiError(error) && Object.keys(error.fieldErrors).length > 0) {
-      const errors = { ...this.data.errors };
-      Object.keys(error.fieldErrors).forEach((key) => {
-        errors[key] = error.fieldErrors[key];
-      });
-      this.setData({ errors });
-      scrollToDispatchField(Object.keys(error.fieldErrors)[0]);
+    const merged = mergeFieldErrors(this.data.errors, error);
+    if (merged) {
+      this.setData({ errors: merged.errors });
+      scrollToDispatchField(merged.firstField);
       return;
     }
     wx.showToast({ title: errorMessage(error), icon: "none" });
@@ -512,8 +424,9 @@ Page({
       return;
     }
     const reason = this.data.cancelReason.trim();
-    if (reason.length < 2 || reason.length > 200) {
-      this.setData({ cancelError: "请填写 2–200 字的取消原因" });
+    const reasonError = cancelReasonError(reason);
+    if (reasonError) {
+      this.setData({ cancelError: reasonError });
       return;
     }
     const order = this.data.order;
