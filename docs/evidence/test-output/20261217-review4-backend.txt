@@ -1,0 +1,8 @@
+$ cd backend && TEST_DATABASE_URL=<isolated> DATABASE_URL=<isolated> ./.venv/bin/pytest -q -p no:cacheprovider
+524 passed, 1 skipped, 1 warning in 416.28s (0:06:56)
+EXIT=0
+$ ./.venv/bin/ruff check .
+All checks passed!
+$ ./.venv/bin/ruff format --check .
+229 files already formatted
+新增回归：tests/test_review4_order.py (8)、tests/test_review4_finance.py (7)、tests/test_review4_api.py (1)；更新 tests/test_order_scope_review3.py、tests/test_orders.py 两处编码旧缺陷/旧脱敏口径的断言。
