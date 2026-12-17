@@ -253,7 +253,7 @@
 
 .bar .bar-reject {
   flex: 0 0 auto;
-  width: 184rpx;
+  width: 184rpx !important;
   height: 96rpx;
   font-size: 28rpx;
 }

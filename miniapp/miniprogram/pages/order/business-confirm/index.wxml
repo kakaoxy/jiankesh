@@ -213,7 +213,7 @@
     </view>
 
     <view wx:else class="bar">
-      <button class="btn btn-ghost btn-reject" bindtap="onOpenReject">驳回</button>
+      <button class="btn btn-ghost bar-reject" bindtap="onOpenReject">驳回</button>
       <button class="btn btn-primary {{submitting ? 'btn-disabled' : ''}}" disabled="{{submitting}}" bindtap="onConfirm">
         {{submitting ? '提交中…' : '没问题'}}
       </button>
