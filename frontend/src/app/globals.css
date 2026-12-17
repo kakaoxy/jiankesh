@@ -438,6 +438,34 @@
     }
   }
 
+  /* 财务进度条：原生 progress 跨浏览器样式；轨道取 bg-surface、填充对齐 bg-primary/60。 */
+  .finance-meter {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--surface);
+  }
+
+  .finance-meter::-webkit-progress-bar {
+    border-radius: 9999px;
+    background-color: var(--surface);
+  }
+
+  .finance-meter::-webkit-progress-value {
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+
+  .finance-meter::-moz-progress-bar {
+    border-radius: 9999px;
+    background-color: color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

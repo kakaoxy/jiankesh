@@ -15,8 +15,8 @@ import type { FinanceReminderItem, FinanceReminderStats } from "@/lib/api/financ
 import { formatAmount, formatShortDate } from "@/lib/finance/format";
 import { cn } from "@/lib/utils";
 
-export type QueueTab = "all" | "over" | "soon";
-export type QueueType = "all" | FinanceReminderItem["kind"];
+type QueueTab = "all" | "over" | "soon";
+type QueueType = "all" | FinanceReminderItem["kind"];
 
 const TYPE_OPTIONS: { value: QueueType; label: string }[] = [
   { value: "all", label: "全部类型" },

@@ -24,6 +24,9 @@ export const FALLBACK_TABS: FinanceOrderTabItem[] = [
   { key: "done", label: "已结清", count: 0 },
 ];
 
+/** 页签受控内容区（orders-list-client.tsx）的固定 id，供 tab 的 aria-controls 与 tabpanel 对齐。 */
+export const ORDERS_LIST_PANEL_ID = "orders-list-panel";
+
 const RISK_OPTIONS: { value: FinanceRiskFilter; label: string }[] = [
   { value: "all", label: "全部提醒状态" },
   { value: "over", label: "有逾期" },
@@ -84,6 +87,7 @@ export function OrdersTabs({
             role="tab"
             id={`orders-tab-${tab.key}`}
             aria-selected={selected}
+            aria-controls={ORDERS_LIST_PANEL_ID}
             tabIndex={selected ? 0 : -1}
             onKeyDown={(event) => handleKeyDown(event, index)}
             onClick={() => onChange(tab.key)}

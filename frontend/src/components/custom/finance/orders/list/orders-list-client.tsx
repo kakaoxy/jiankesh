@@ -14,7 +14,11 @@ import {
 import { AdvanceDialog } from "@/components/custom/finance/orders/list/advance-dialog";
 import { OrdersExportDrawer } from "@/components/custom/finance/orders/list/export-drawer";
 import { OrdersKpi } from "@/components/custom/finance/orders/list/orders-kpi";
-import { OrdersFilters, OrdersTabs } from "@/components/custom/finance/orders/list/orders-toolbar";
+import {
+  ORDERS_LIST_PANEL_ID,
+  OrdersFilters,
+  OrdersTabs,
+} from "@/components/custom/finance/orders/list/orders-toolbar";
 import { OrdersPagination, OrdersTable } from "@/components/custom/finance/orders/list/orders-table";
 import { useOrdersList } from "@/components/custom/finance/orders/list/use-orders-list";
 import type { FinanceOrderListResponse } from "@/lib/api/finance";
@@ -158,142 +162,150 @@ export function OrdersListClient({
             </div>
 
             <OrdersTabs tabs={tabs} active={tab} onChange={changeTab} />
-            <OrdersFilters
-              qInput={qInput}
-              onQInputChange={changeQInput}
-              onSearchSubmit={submitSearch}
-              bankId={bankId}
-              onBankChange={changeBank}
-              bankOptions={data.bank_options}
-              risk={risk}
-              onRiskChange={changeRisk}
-              cost={cost}
-              onCostChange={changeCost}
-              advance={advance}
-              onAdvanceChange={changeAdvance}
-              filterSummary={filterSummary}
-              busy={loading}
-            />
 
-            {selectedCount > 0 ? (
-              <div
-                className="flex flex-wrap items-center justify-between gap-3 border-b border-primary-border bg-primary-soft px-6 py-2.5"
-                role="region"
-                aria-label="批量操作"
-              >
-                <div className="min-w-0 text-[13px] leading-[18px]">
-                  <b className="font-semibold text-foreground">已选 {selectedCount} 单</b>
-                  <span className="ml-2 text-muted-foreground">
-                    应付合计{" "}
-                    <b className="font-semibold text-foreground tabular-nums">
-                      {formatAmount(selectedPay)}
-                    </b>{" "}
-                    积分 · 其中垫付补贴{" "}
-                    <b className="font-semibold text-foreground tabular-nums">
-                      {formatAmount(selectedSubsidy)}
-                    </b>{" "}
-                    积分
+            {/* 页签控制的区域：筛选、批量栏、加载/错误、列表/空态与分页；tablist 保持在面板之外。 */}
+            <div
+              id={ORDERS_LIST_PANEL_ID}
+              role="tabpanel"
+              aria-labelledby={`orders-tab-${tab}`}
+            >
+              <OrdersFilters
+                qInput={qInput}
+                onQInputChange={changeQInput}
+                onSearchSubmit={submitSearch}
+                bankId={bankId}
+                onBankChange={changeBank}
+                bankOptions={data.bank_options}
+                risk={risk}
+                onRiskChange={changeRisk}
+                cost={cost}
+                onCostChange={changeCost}
+                advance={advance}
+                onAdvanceChange={changeAdvance}
+                filterSummary={filterSummary}
+                busy={loading}
+              />
+
+              {selectedCount > 0 ? (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-primary-border bg-primary-soft px-6 py-2.5"
+                  role="region"
+                  aria-label="批量操作"
+                >
+                  <div className="min-w-0 text-[13px] leading-[18px]">
+                    <b className="font-semibold text-foreground">已选 {selectedCount} 单</b>
+                    <span className="ml-2 text-muted-foreground">
+                      应付合计{" "}
+                      <b className="font-semibold text-foreground tabular-nums">
+                        {formatAmount(selectedPay)}
+                      </b>{" "}
+                      积分 · 其中垫付补贴{" "}
+                      <b className="font-semibold text-foreground tabular-nums">
+                        {formatAmount(selectedSubsidy)}
+                      </b>{" "}
+                      积分
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ActionButton
+                      size="sm"
+                      onClick={() => openAdvance("mark")}
+                      disabled={!canMark || advanceSubmitting || selectAllBusy}
+                    >
+                      标记垫付补贴
+                    </ActionButton>
+                    <ActionButton
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => openAdvance("unmark")}
+                      disabled={!canUnmark || advanceSubmitting || selectAllBusy}
+                    >
+                      取消垫付补贴
+                    </ActionButton>
+                    <button
+                      type="button"
+                      onClick={clearSelection}
+                      disabled={advanceSubmitting}
+                      className="inline-flex h-8 items-center justify-center rounded-[6px] px-3 text-[13px] leading-[18px] font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      清空选择
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {loading ? (
+                <div
+                  className="h-[3px] w-full overflow-hidden bg-primary-soft"
+                  role="progressbar"
+                  aria-label="正在加载财务订单"
+                >
+                  <div className="h-full w-1/3 animate-pulse bg-primary/60" />
+                </div>
+              ) : null}
+
+              {error && hasCurrentResult ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-primary-border bg-primary-soft px-6 py-2.5 text-[13px] leading-[18px] text-foreground"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <TriangleAlert aria-hidden="true" className="size-4 text-primary-text" />
+                    {error}
                   </span>
+                  <ActionButton size="sm" variant="secondary" onClick={() => void retry()}>
+                    <RefreshCw aria-hidden="true" className="size-3.5" />
+                    重试
+                  </ActionButton>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <ActionButton
-                    size="sm"
-                    onClick={() => openAdvance("mark")}
-                    disabled={!canMark || advanceSubmitting || selectAllBusy}
-                  >
-                    标记垫付补贴
-                  </ActionButton>
-                  <ActionButton
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => openAdvance("unmark")}
-                    disabled={!canUnmark || advanceSubmitting || selectAllBusy}
-                  >
-                    取消垫付补贴
-                  </ActionButton>
-                  <button
-                    type="button"
-                    onClick={clearSelection}
-                    disabled={advanceSubmitting}
-                    className="inline-flex h-8 items-center justify-center rounded-[6px] px-3 text-[13px] leading-[18px] font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    清空选择
-                  </button>
-                </div>
-              </div>
-            ) : null}
+              ) : null}
 
-            {loading ? (
-              <div
-                className="h-[3px] w-full overflow-hidden bg-primary-soft"
-                role="progressbar"
-                aria-label="正在加载财务订单"
-              >
-                <div className="h-full w-1/3 animate-pulse bg-primary/60" />
-              </div>
-            ) : null}
-
-            {error && hasCurrentResult ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 border-b border-primary-border bg-primary-soft px-6 py-2.5 text-[13px] leading-[18px] text-foreground"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <TriangleAlert aria-hidden="true" className="size-4 text-primary-text" />
-                  {error}
-                </span>
-                <ActionButton size="sm" variant="secondary" onClick={() => void retry()}>
-                  <RefreshCw aria-hidden="true" className="size-3.5" />
-                  重试
-                </ActionButton>
-              </div>
-            ) : null}
-
-            {error && !hasCurrentResult ? (
-              <ErrorState
-                title="财务订单加载失败"
-                description={error}
-                onRetry={() => void retry()}
-              />
-            ) : hasRows ? (
-              <>
-                <OrdersTable
-                  items={items}
-                  selectedIds={selectedIds}
-                  selectableIds={selectableIds}
-                  selectableIdsReady={selectableIdsReady}
-                  allSelected={allSelected}
-                  someSelected={someSelected}
-                  busy={busy}
-                  onToggleRow={toggleRow}
-                  onToggleAll={() => void toggleAll()}
+              {error && !hasCurrentResult ? (
+                <ErrorState
+                  title="财务订单加载失败"
+                  description={error}
+                  onRetry={() => void retry()}
                 />
-                <OrdersPagination
-                  page={data.page}
-                  pageSize={data.page_size}
-                  total={data.total}
-                  busy={loading}
-                  onChange={changePage}
+              ) : hasRows ? (
+                <>
+                  <OrdersTable
+                    items={items}
+                    selectedIds={selectedIds}
+                    selectableIds={selectableIds}
+                    selectableIdsReady={selectableIdsReady}
+                    allSelected={allSelected}
+                    someSelected={someSelected}
+                    busy={busy}
+                    onToggleRow={toggleRow}
+                    onToggleAll={() => void toggleAll()}
+                  />
+                  <OrdersPagination
+                    page={data.page}
+                    pageSize={data.page_size}
+                    total={data.total}
+                    busy={loading}
+                    onChange={changePage}
+                  />
+                </>
+              ) : zeroOrders ? (
+                <EmptyState
+                  title="暂无财务订单"
+                  description="签单确认后会自动生成财务订单；生成后会按创建时间倒序显示在这里。"
+                  icon={<FileText aria-hidden="true" className="size-6" strokeWidth={1.5} />}
                 />
-              </>
-            ) : zeroOrders ? (
-              <EmptyState
-                title="暂无财务订单"
-                description="签单确认后会自动生成财务订单；生成后会按创建时间倒序显示在这里。"
-                icon={<FileText aria-hidden="true" className="size-6" strokeWidth={1.5} />}
-              />
-            ) : (
-              <EmptyState
-                title="没有符合条件的财务订单"
-                description="调整筛选条件，或清空筛选查看全部订单。"
-                icon={<Search aria-hidden="true" className="size-6" strokeWidth={1.5} />}
-                action={
-                  <ActionButton variant="secondary" size="sm" onClick={resetFilters}>
-                    清空筛选
-                  </ActionButton>
-                }
-              />
-            )}
+              ) : (
+                <EmptyState
+                  title="没有符合条件的财务订单"
+                  description="调整筛选条件，或清空筛选查看全部订单。"
+                  icon={<Search aria-hidden="true" className="size-6" strokeWidth={1.5} />}
+                  action={
+                    <ActionButton variant="secondary" size="sm" onClick={resetFilters}>
+                      清空筛选
+                    </ActionButton>
+                  }
+                />
+              )}
+            </div>
           </section>
 
           <FinanceFooterNote>

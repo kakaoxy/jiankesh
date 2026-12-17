@@ -22,8 +22,6 @@ export const FINANCE_TEXTAREA_CLASS =
 export const FINANCE_CARD_CLASS =
   "rounded-[12px] border border-border bg-card shadow-subtle";
 
-export const FINANCE_TABLE_WRAP_CLASS = "overflow-x-auto";
-
 export const FINANCE_TABLE_CLASS = "w-full min-w-[860px] border-collapse text-left text-[13px]";
 
 export const FINANCE_TH_CLASS =
@@ -37,9 +35,6 @@ export const FINANCE_TEXT_LINK_CLASS =
 
 export const FINANCE_LINK_BUTTON_PRIMARY =
   "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[6px] bg-primary px-4 text-[14px] leading-5 font-semibold text-primary-foreground transition-colors hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus";
-
-export const FINANCE_LINK_BUTTON_SECONDARY =
-  "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[6px] border border-input bg-card px-4 text-[14px] leading-5 font-medium text-foreground transition-colors hover:border-border-hover hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-focus";
 
 export function FinancePageHeader({
   eyebrow,
@@ -96,7 +91,7 @@ export function FinancePageHeader({
   );
 }
 
-export type FinanceKpiTone = "default" | "red" | "amber" | "blue";
+type FinanceKpiTone = "default" | "red" | "amber" | "blue";
 
 const KPI_ICON_TONE: Record<FinanceKpiTone, string> = {
   default: "bg-surface text-muted-foreground",
@@ -177,19 +172,16 @@ export function FinanceMeter({
 }) {
   const width = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
   return (
-    <div
+    <progress
       role="progressbar"
       aria-label={`${label} ${width}%`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={width}
-      className={cn("h-[6px] w-full overflow-hidden rounded-full bg-surface", className)}
-    >
-      <i
-        className="block h-full rounded-full bg-primary/60"
-        style={{ width: `${width}%` }}
-      />
-    </div>
+      value={width}
+      max={100}
+      className={cn("finance-meter", className)}
+    />
   );
 }
 

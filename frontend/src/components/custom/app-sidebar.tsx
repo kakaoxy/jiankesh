@@ -143,11 +143,12 @@ export function AccountMenu({
   );
 }
 
-export function Sidebar({ permissions, userCount, roleCount, reminderCount }: {
+export function Sidebar({ permissions, userCount, roleCount, reminderBadge }: {
   permissions: string[];
   userCount?: number | null;
   roleCount?: number | null;
-  reminderCount?: number | null;
+  /** 「到期提醒」导航角标（服务端 Slot）；加载中/失败时不渲染。 */
+  reminderBadge?: React.ReactNode;
 }) {
   const pathname = usePathname();
 
@@ -178,16 +179,12 @@ export function Sidebar({ permissions, userCount, roleCount, reminderCount }: {
                     ? userCount
                     : item.badge === "roles"
                       ? roleCount
-                      : item.badge === "reminders"
-                        ? reminderCount
-                        : null;
+                      : null;
                 const showBadge =
-                  item.badge === "reminders"
-                    ? typeof badgeCount === "number" && badgeCount > 0
-                    : badgeCount !== null &&
-                      badgeCount !== undefined &&
-                      (item.badge === "users" ||
-                        (item.badge === "roles" && permissions.includes("system.role.view")));
+                  badgeCount !== null &&
+                  badgeCount !== undefined &&
+                  (item.badge === "users" ||
+                    (item.badge === "roles" && permissions.includes("system.role.view")));
                 return (
                   <a
                     key={item.href}
@@ -197,7 +194,9 @@ export function Sidebar({ permissions, userCount, roleCount, reminderCount }: {
                   >
                     <Icon aria-hidden="true" className="size-[15px]" strokeWidth={1.8} />
                     {item.label}
-                    {showBadge && badgeCount !== null && badgeCount !== undefined ? (
+                    {item.badge === "reminders" ? (
+                      reminderBadge ?? null
+                    ) : showBadge && badgeCount !== null && badgeCount !== undefined ? (
                       <span className="ml-auto rounded-full bg-white/22 px-[7px] py-[2px] text-[12px] font-semibold text-white">
                         {badgeCount}
                       </span>

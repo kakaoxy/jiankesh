@@ -3,21 +3,23 @@ import type { ReactNode } from "react";
 import { AppHeader } from "@/components/custom/app-header";
 import { Sidebar, type ShellUser } from "@/components/custom/app-sidebar";
 
-export type { ShellUser };
-
 export function AppShell({
   user,
   permissions,
   userCount,
   roleCount,
-  reminderCount,
+  reminderBell,
+  reminderBadge,
   children,
 }: {
   user: ShellUser;
   permissions: string[];
   userCount?: number | null;
   roleCount?: number | null;
-  reminderCount?: number | null;
+  /** 顶栏到期提醒铃铛（财务/管理员由服务端 Slot 流式注入；缺省为非财务通知按钮）。 */
+  reminderBell?: ReactNode;
+  /** 侧栏「到期提醒」导航角标（服务端 Slot；加载中/失败不显示）。 */
+  reminderBadge?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -26,10 +28,10 @@ export function AppShell({
         permissions={permissions}
         userCount={userCount}
         roleCount={roleCount}
-        reminderCount={reminderCount}
+        reminderBadge={reminderBadge}
       />
       <div className="app-column">
-        <AppHeader user={user} reminderCount={reminderCount} />
+        <AppHeader user={user} reminderBell={reminderBell} />
         <main className="app-main">{children}</main>
       </div>
     </div>

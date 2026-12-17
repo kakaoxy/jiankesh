@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Bell, Search } from "lucide-react";
 
@@ -22,14 +22,14 @@ function todayLabel(): string {
 
 export function AppHeader({
   user,
-  reminderCount,
+  reminderBell,
 }: {
   user: ShellUser;
-  reminderCount?: number | null;
+  /** 财务/管理员的到期提醒铃铛（服务端 Slot）；缺省时渲染非财务的静态通知按钮。 */
+  reminderBell?: ReactNode;
 }) {
   const pathname = usePathname();
   const breadcrumb = getBreadcrumb(pathname);
-  const hasFinanceAccess = typeof reminderCount === "number";
   const bellClass =
     "relative flex size-[34px] items-center justify-center rounded-[8px] border border-white/14 bg-white/8 text-white/80 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-focus-inverse";
 
@@ -59,20 +59,7 @@ export function AppHeader({
         <span className="hidden text-[12px] whitespace-nowrap text-white/62 xl:inline">
           {todayLabel()}
         </span>
-        {hasFinanceAccess ? (
-          <Link
-            href="/finance/reminders"
-            aria-label={reminderCount > 0 ? `到期提醒 ${reminderCount} 条` : "到期提醒"}
-            className={bellClass}
-          >
-            <Bell aria-hidden="true" className="size-[15px]" strokeWidth={1.8} />
-            {reminderCount > 0 ? (
-              <span className="absolute top-[2px] right-[1px] inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[12px] leading-4 font-semibold text-white tabular-nums shadow-[0_0_0_2px_rgba(0,0,0,0.72)]">
-                {reminderCount}
-              </span>
-            ) : null}
-          </Link>
-        ) : (
+        {reminderBell ?? (
           <button type="button" aria-label="通知" className={bellClass}>
             <Bell aria-hidden="true" className="size-[15px]" strokeWidth={1.8} />
             <span className="absolute top-2 right-2 size-[5px] rounded-full bg-primary" />
