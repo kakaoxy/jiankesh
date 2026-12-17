@@ -36,6 +36,29 @@ def mask_openid(openid: str | None) -> str | None:
     return f"{openid[:6]}***{openid[-4:]}"
 
 
+def record_bind_audit(
+    db: Session,
+    *,
+    user_id: int,
+    binding: UserWechatBinding,
+    request: Request | None = None,
+) -> None:
+    """绑定/换绑服务号微信的审计（扫码主路径与网页授权兜底共用，只 add 不 commit）。"""
+    masked = mask_openid(binding.openid)
+    write_audit(
+        db,
+        actor=db.get(User, user_id),
+        module=None,
+        action_code="wechat.oa.bind",
+        result="success",
+        request=request,
+        object_type="user",
+        object_id=str(user_id),
+        detail_summary=f"绑定服务号微信 {masked}",
+        after_json={"openid_masked": masked},
+    )
+
+
 def bind_openid(
     db: Session, *, user_id: int, openid: str, unionid: str | None
 ) -> UserWechatBinding:
@@ -93,19 +116,7 @@ def bind_by_auth_code(
     except Exception:
         db.rollback()
         raise
-    masked = mask_openid(binding.openid)
-    write_audit(
-        db,
-        actor=db.get(User, user_id),
-        module=None,
-        action_code="wechat.oa.bind",
-        result="success",
-        request=request,
-        object_type="user",
-        object_id=str(user_id),
-        detail_summary=f"绑定服务号微信 {masked}",
-        after_json={"openid_masked": masked},
-    )
+    record_bind_audit(db, user_id=user_id, binding=binding, request=request)
     db.commit()
     return binding
 

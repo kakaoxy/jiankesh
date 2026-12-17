@@ -24,14 +24,21 @@ from typing import Any
 from xml.etree import ElementTree
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from fastapi import Request
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.db import SessionLocal
+from app.core.errors import AppError
 from app.models import UserWechatBinding
-from app.services.wechat.binding import bind_openid, get_binding, set_subscribed
-from app.services.wechat.ticket import verify_ticket
+from app.services.wechat.binding import (
+    bind_openid,
+    record_bind_audit,
+    set_subscribed,
+)
+from app.services.wechat.ticket import TicketError, verify_ticket
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +61,8 @@ def verify_signature(
     if encrypted is not None:
         parts.append(encrypted)
     digest = hashlib.sha1("".join(sorted(parts)).encode("utf-8")).hexdigest()
-    return hmac.compare_digest(digest, signature or "")
+    # compare_digest 对非 ASCII str 会抛 TypeError；统一按 bytes 比较，非法签名直接不匹配。
+    return hmac.compare_digest(digest.encode("ascii"), (signature or "").encode("utf-8"))
 
 
 def decrypt_message(encrypted: str) -> str:
@@ -125,7 +133,12 @@ REPLY_BIND_EXPIRED = "二维码已过期，请回到小程序「我的 → 微�
 REPLY_BIND_CONFLICT = "这个微信已绑定其他员工账号，请联系管理员处理。"
 
 
-def handle_event(message: dict[str, Any], db: Session | None = None) -> str | None:
+def handle_event(
+    message: dict[str, Any],
+    db: Session | None = None,
+    *,
+    request: Request | None = None,
+) -> str | None:
     """处理事件；返回要在公众号会话里被动回复的文本（None 表示不回复）。
 
     - 扫码绑定成功（subscribe 带 scene / SCAN）→ 成功提示
@@ -142,11 +155,18 @@ def handle_event(message: dict[str, Any], db: Session | None = None) -> str | No
         return None
     if db is None:
         with SessionLocal() as session:
-            return _handle(session, event, openid, message)
-    return _handle(db, event, openid, message)
+            return _handle(session, event, openid, message, request=request)
+    return _handle(db, event, openid, message, request=request)
 
 
-def _handle(db: Session, event: str, openid: str, message: dict[str, Any]) -> str | None:
+def _handle(
+    db: Session,
+    event: str,
+    openid: str,
+    message: dict[str, Any],
+    *,
+    request: Request | None = None,
+) -> str | None:
     try:
         if event == "unsubscribe":
             binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.openid == openid))
@@ -167,18 +187,18 @@ def _handle(db: Session, event: str, openid: str, message: dict[str, Any]) -> st
             return None
         try:
             user_id = verify_ticket(scene)
-        except Exception:
+        except TicketError:
             logger.info("服务号扫码 scene 无效或已过期：%s", scene[:20])
             return REPLY_BIND_EXPIRED
         try:
-            bind_openid(db, user_id=user_id, openid=openid, unionid=None)
-        except Exception as exc:  # 典型：openid 已绑其他员工（409）
+            binding = bind_openid(db, user_id=user_id, openid=openid, unionid=None)
+        except (AppError, IntegrityError) as exc:
+            # 仅业务冲突/唯一键并发冲突回冲突提示；数据库故障等交给外层留痕，避免误导用户。
             db.rollback()
             logger.warning("扫码绑定冲突 user_id=%s：%s", user_id, exc)
             return REPLY_BIND_CONFLICT
-        binding = get_binding(db, user_id)
-        if binding is not None:
-            set_subscribed(db, binding, subscribed=True)
+        set_subscribed(db, binding, subscribed=True)
+        record_bind_audit(db, user_id=user_id, binding=binding, request=request)
         db.commit()
         logger.info("服务号扫码绑定成功 user_id=%s event=%s", user_id, event)
         return REPLY_BIND_OK

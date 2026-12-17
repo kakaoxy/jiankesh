@@ -50,7 +50,8 @@ def _verify(kind: str, token: str) -> int:
     if len(parts) != 4 or parts[0] != kind:
         raise TicketError("链接格式不正确，请回到小程序重新获取")
     raw = ".".join(parts[:3])
-    if not hmac.compare_digest(parts[3], _sign(raw)):
+    # 非 ASCII 字符串直接传给 compare_digest 会抛 TypeError；按 bytes 比较并判为签名失败。
+    if not hmac.compare_digest(parts[3].encode("utf-8"), _sign(raw).encode("ascii")):
         raise TicketError("链接校验失败，请回到小程序重新获取")
     try:
         expires_at = int(parts[2])

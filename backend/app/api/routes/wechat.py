@@ -142,7 +142,7 @@ async def wechat_event(request: Request, db: DbDep) -> Response:
     except PushError as exc:
         logger.warning("服务号推送验签/解密失败：%s", exc)
         return PlainTextResponse("invalid", status_code=403)
-    reply_text = await asyncio.to_thread(handle_event, message, db)
+    reply_text = await asyncio.to_thread(handle_event, message, db, request=request)
     if not reply_text:
         return PlainTextResponse("success")
     # 被动回复：SCAN（已关注用户扫码）微信本身无提示，靠这条文本让用户知道绑定成功。

@@ -627,6 +627,57 @@ def test_scan_event_for_existing_follower_binds_openid(client, db: Session, wech
     assert binding.subscribe_status == "subscribed"
 
 
+def test_scan_event_writes_masked_bind_audit(client, db: Session, wechat_env, push_env):
+    from app.services.wechat import issue_ticket
+
+    response = _post_event(
+        client,
+        _event_xml(event="SCAN", openid="o_scan_audit", event_key=issue_ticket(1)),
+    )
+    assert response.status_code == 200
+    db.expire_all()
+    audit = db.scalar(select(AuditLog).where(AuditLog.action_code == "wechat.oa.bind"))
+    assert audit is not None
+    assert audit.actor_id == 1
+    assert audit.actor_name == "陈知行"
+    assert audit.sensitive is True
+    assert audit.result == "success"
+    assert audit.object_type == "user"
+    assert audit.object_id == "1"
+    assert audit.detail_summary == "绑定服务号微信 o_scan***udit"
+    assert "o_scan_audit" not in str(audit.after_json)
+
+
+def test_bind_internal_error_is_not_reported_as_conflict(
+    client, db: Session, wechat_env, push_env, monkeypatch
+):
+    from app.services.wechat import event as wechat_event
+    from app.services.wechat import issue_ticket
+    from app.services.wechat.event import REPLY_BIND_CONFLICT, REPLY_BIND_EXPIRED
+
+    def _boom(*_args, **_kwargs):
+        raise RuntimeError("temporary db failure")
+
+    monkeypatch.setattr(wechat_event, "bind_openid", _boom)
+    response = _post_event(
+        client,
+        _event_xml(event="SCAN", openid="o_internal_err", event_key=issue_ticket(1)),
+    )
+    assert response.status_code == 200
+    assert response.text == "success"
+    assert REPLY_BIND_CONFLICT not in response.text
+    assert db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1)) is None
+
+    monkeypatch.setattr(wechat_event, "verify_ticket", _boom)
+    response = _post_event(
+        client,
+        _event_xml(event="SCAN", openid="o_internal_err", event_key="ticket.1.1.sig"),
+    )
+    assert response.status_code == 200
+    assert response.text == "success"
+    assert REPLY_BIND_EXPIRED not in response.text
+
+
 def test_event_with_bad_signature_is_rejected(client, db: Session, push_env):
     from app.services.wechat import issue_ticket
 
@@ -639,6 +690,38 @@ def test_event_with_bad_signature_is_rejected(client, db: Session, push_env):
     )
     assert response.status_code == 403
     assert db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1)) is None
+
+
+def test_non_ascii_signature_and_ticket_are_rejected_without_500(client, push_env):
+    """未登录请求携带非 ASCII 签名/票据时按验签失败处理，不能抛 TypeError 变成 500。"""
+    params = {"signature": "中文签名", "timestamp": "1797490000", "nonce": "n1"}
+    verify = client.get(f"{WECHAT}/event", params={**params, "echostr": "hello"})
+    assert verify.status_code == 403
+
+    body = _event_xml(event="SCAN", openid="o_bad_encoding", event_key="x")
+    event = client.post(
+        f"{WECHAT}/event",
+        params=params,
+        content=body.encode("utf-8"),
+        headers={"Content-Type": "application/xml"},
+    )
+    assert event.status_code == 403
+
+    authorize = client.get(
+        f"{WECHAT}/authorize",
+        params={"ticket": "ticket.1.1797490000.中文"},
+        follow_redirects=False,
+    )
+    assert authorize.status_code == 302
+    assert "result=expired" in authorize.headers["location"]
+
+    callback = client.get(
+        f"{WECHAT}/callback",
+        params={"code": "abc", "state": "state.1.1797490000.中文"},
+        follow_redirects=False,
+    )
+    assert callback.status_code == 302
+    assert "result=expired" in callback.headers["location"]
 
 
 def test_unsubscribe_event_marks_binding(client, db: Session, wechat_env, push_env):
