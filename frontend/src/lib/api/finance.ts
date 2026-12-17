@@ -70,6 +70,16 @@ export type FinanceReminderSettingsUpdate =
   components["schemas"]["FinanceReminderSettingsUpdate"];
 export type FinanceBranchReminderUpdate =
   components["schemas"]["FinanceBranchReminderUpdate"];
+export type FinanceImportBatchDetail = components["schemas"]["FinanceImportBatchDetail"];
+export type FinanceImportBatchSummary = components["schemas"]["FinanceImportBatchSummary"];
+export type FinanceImportListResponse = components["schemas"]["FinanceImportListResponse"];
+export type FinanceImportRow = components["schemas"]["FinanceImportRowResponse"];
+export type FinanceImportMatchedOrder = components["schemas"]["FinanceImportMatchedOrder"];
+export type FinanceImportCandidate = components["schemas"]["FinanceImportCandidate"];
+export type FinanceImportCandidateListResponse =
+  components["schemas"]["FinanceImportCandidateListResponse"];
+export type FinanceImportCaliber = components["schemas"]["FinanceImportBatchSummary"]["caliber"];
+export type FinanceImportMatchRequest = components["schemas"]["FinanceImportMatchRequest"];
 
 export type FinanceOrderStatus = FinanceOrderListItem["status"];
 export type FinanceOrderTab = FinanceOrderTabItem["key"];
@@ -281,6 +291,85 @@ export function fetchFinanceOrderExport(
   return fetchXlsx(
     `/api/v1/finance/orders/${financeOrderId}/export`,
     `订单明细.xlsx`,
+  );
+}
+
+export function fetchFinanceImports(): Promise<FinanceImportListResponse> {
+  return apiFetch<FinanceImportListResponse>("/finance/imports");
+}
+
+export function fetchFinanceImportBatch(batchId: number): Promise<FinanceImportBatchDetail> {
+  return apiFetch<FinanceImportBatchDetail>(`/finance/imports/${batchId}`);
+}
+
+export function uploadFinanceImport(
+  caliber: FinanceImportCaliber,
+  file: File,
+): Promise<FinanceImportBatchDetail> {
+  const form = new FormData();
+  form.append("caliber", caliber);
+  form.append("file", file);
+  return submitMultipart<FinanceImportBatchDetail>("/finance/imports", form);
+}
+
+export function retryFinanceImportBatch(batchId: number): Promise<FinanceImportBatchDetail> {
+  return apiFetch<FinanceImportBatchDetail>(`/finance/imports/${batchId}/retry`, {
+    method: "POST",
+  });
+}
+
+export function fetchFinanceImportCandidates(
+  batchId: number,
+  query?: string,
+): Promise<FinanceImportCandidateListResponse> {
+  return apiFetch<FinanceImportCandidateListResponse>(
+    `/finance/imports/${batchId}/candidates${toQuery({ q: query })}`,
+  );
+}
+
+export function manualMatchFinanceImportRow(
+  batchId: number,
+  rowId: number,
+  payload: FinanceImportMatchRequest,
+): Promise<FinanceImportBatchDetail> {
+  return apiFetch<FinanceImportBatchDetail>(
+    `/finance/imports/${batchId}/rows/${rowId}/match`,
+    { method: "POST", body: payload },
+  );
+}
+
+export function confirmFinanceImportBatch(batchId: number): Promise<FinanceImportBatchDetail> {
+  return apiFetch<FinanceImportBatchDetail>(`/finance/imports/${batchId}/confirm`, {
+    method: "POST",
+  });
+}
+
+export function uploadFinanceImportVoucher(
+  batchId: number,
+  file: File,
+): Promise<FinanceImportBatchDetail> {
+  const form = new FormData();
+  form.append("voucher", file);
+  return submitMultipart<FinanceImportBatchDetail>(`/finance/imports/${batchId}/voucher`, form);
+}
+
+export function closeFinanceImportBatch(batchId: number): Promise<FinanceImportBatchDetail> {
+  return apiFetch<FinanceImportBatchDetail>(`/finance/imports/${batchId}/close`, {
+    method: "POST",
+  });
+}
+
+export function fetchFinanceImportTemplate(): Promise<{ blob: Blob; filename: string }> {
+  return fetchXlsx("/api/v1/finance/imports/template", "回款导入模板.xlsx");
+}
+
+export function fetchFinanceImportErrors(
+  batchId: number,
+  batchNo: string,
+): Promise<{ blob: Blob; filename: string }> {
+  return fetchXlsx(
+    `/api/v1/finance/imports/${batchId}/errors`,
+    `回款导入异常明细_${batchNo}.xlsx`,
   );
 }
 
