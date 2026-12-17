@@ -257,14 +257,14 @@
 }
 
 .retry-btn {
-  width: 320rpx;
+  width: 320rpx !important;
   height: 88rpx;
   margin-top: 24rpx;
   font-size: 28rpx;
 }
 
 .back-btn {
-  width: 320rpx;
+  width: 320rpx !important;
   height: 88rpx;
   margin-top: 16rpx;
   font-size: 28rpx;

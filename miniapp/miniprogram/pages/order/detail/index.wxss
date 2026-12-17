@@ -263,7 +263,7 @@
 .acc-edit {
   flex: none;
   height: 72rpx;
-  margin-left: auto;
+  margin-left: auto !important;
   padding: 0 24rpx;
   border: 1rpx solid var(--brand-border);
   border-radius: 16rpx;
@@ -438,7 +438,7 @@
   align-items: center;
   justify-content: center;
   gap: 10rpx;
-  width: 100%;
+  width: 100% !important;
   height: 92rpx;
   border: 1rpx solid var(--brand-border);
   border-radius: 24rpx;
@@ -482,7 +482,7 @@
   font-size: 26rpx;
   font-weight: 650;
   padding: 24rpx 12rpx;
-  margin: -24rpx -12rpx;
+  margin: -24rpx -12rpx !important;
 }
 
 /* ---------- 操作记录 ---------- */

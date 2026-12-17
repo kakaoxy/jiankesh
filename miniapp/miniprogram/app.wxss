@@ -58,13 +58,22 @@ scroll-view {
 }
 
 button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   padding: 0;
   border-radius: 0;
   background: transparent;
   font-size: inherit;
+  font-weight: inherit;
   line-height: inherit;
-  text-align: inherit;
+  text-align: center;
+  /* 微信基础库 v2 的 :not([size=mini]) 规则优先级更高：固定 184px 且左右 margin:auto。
+     这里强制还原，页面显式宽度/靠右对齐需带 !important。 */
+  width: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 button::after {
