@@ -293,7 +293,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item active" href="BankSettlements.dc.html" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item" href="EmployeeSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
     <a class="nav-item" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
-    <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
   <div class="nav-group">
@@ -325,7 +325,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <p class="lede">把每张财务订单的应收与到账，按签单机构自动归集。银行回款以对账表批量导入为主：在「回款导入」按签单机构 + 主贷人姓名匹配、逐项确认结算项后入账；单笔补录在订单详情完成。本页用于看清每家机构还欠多少、最近到账来自哪几张订单。</p>
   </div>
   <div class="head-actions">
-    <a class="btn primary" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>导入银行回款</a>
+    <span class="btn primary" title="回款导入设计稿已独立为单独设计稿"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg>导入银行回款</span>
     <button type="button" class="btn" onClick="{{ onExport }}"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>导出机构对账单</button>
   </div>
 </header>

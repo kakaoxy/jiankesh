@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "next": 3,
+  "threads": [
+    {
+      "id": "c_1ed945e8e7",
+      "n": 1,
+      "anchor": "{\"kind\":\"element\",\"page\":\"imports\",\"board\":\"ReceiptImport.dc.html\",\"tid\":234,\"path\":[1,1,1,3,4,1,0],\"fx\":0.569,\"fy\":0.594,\"rect\":{\"x\":289,\"y\":879,\"w\":1118,\"h\":58},\"tag\":\"div\",\"text\":\"每行选一列：对公 / 对私 按该口径的未结项合计校验；无该口径的行保持未选，不拆项、不混选 本批统一： 全部选对公 全…\"}",
+      "label": "回款导入 · 批量匹配与口径选择 › div \"每行选一列：对公 / 对私 按该口径的未结项合计校验；无该…\"",
+      "location": {
+        "kind": "element",
+        "page": "imports",
+        "artboard": "ReceiptImport.dc.html",
+        "element": "ReceiptImport.dc.html#234:1/1/1/3/4/1/0",
+        "pageName": "回款导入",
+        "target": {
+          "id": "ReceiptImport.dc.html#234:1/1/1/3/4/1/0",
+          "kind": "shape",
+          "label": "每行选一列：对公 / 对私 按该口径的未结项合计校验；无该口径的行保持未选，不…",
+          "bounds": [
+            313,
+            893,
+            1070,
+            32
+          ]
+        },
+        "space": {
+          "kind": "artboard",
+          "unit": "px",
+          "width": 1440,
+          "height": 2250,
+          "at": {
+            "artboard": "ReceiptImport.dc.html",
+            "page": "imports"
+          }
+        }
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-17T16:05:02.668Z",
+      "updatedAt": "2026-12-17T16:39:58.225Z",
+      "messages": [
+        {
+          "id": "m_fa6483cdeb",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "每批导入的只会是对公或者对私，所以不应该再导入后选择对公还是对私，而是在导入前确认是对公还是对私，另外应该把导入表格中的所有字段都显示，同时显示系统中能匹配上的订单，没匹配上的报异常",
+          "at": "2026-12-17T16:05:02.668Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_9a7e511567",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已改：口径确认已移到上传前，并在上传抽屉里必选；导入后不再逐行选口径、批量改选或清空。导入明细改为一张表，完整显示主贷人名字、商贷金额、结算金额、银行支行、回款日期五列原值，并显示系统匹配订单；未匹配、多候选、金额不符等直接标为异常。另按你补充的下一条批注，批内口径已扩展为对公 / 对私 / 对公补贴 / 阶段政策 / 特别政策五选一。",
+          "at": "2026-12-17T16:39:58.225Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-17T16:05:02.693Z",
+        "deliveredAt": "2026-12-17T16:05:04.227Z",
+        "via": "hook",
+        "repliedAt": "2026-12-17T16:39:58.225Z"
+      },
+      "resolvedAt": "2026-12-17T16:39:58.225Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    },
+    {
+      "id": "c_6641d375a8",
+      "n": 2,
+      "anchor": "{\"kind\":\"element\",\"page\":\"imports\",\"board\":\"ReceiptImport.dc.html\",\"tid\":212,\"path\":[1,1,1,3,3,1,0],\"fx\":0.738,\"fy\":0.113,\"rect\":{\"x\":313,\"y\":683,\"w\":1070,\"h\":71},\"tag\":\"div\",\"text\":\"{{ batchSideSeal }} 本批已确认口径：{{ batchSideLabel }} 上传前确认，整批所有…\"}",
+      "label": "回款导入 · 导入前确认口径与全字段匹配 › div \"{{ batchSideSeal }} 本批已确认口径：{…\"",
+      "location": {
+        "kind": "element",
+        "page": "imports",
+        "artboard": "ReceiptImport.dc.html",
+        "element": "ReceiptImport.dc.html#212:1/1/1/3/3/1/0",
+        "pageName": "回款导入",
+        "target": {
+          "id": "ReceiptImport.dc.html#212:1/1/1/3/3/1/0",
+          "kind": "shape",
+          "label": "{{ batchSideSeal }} 本批已确认口径：{{ batchSid…",
+          "bounds": [
+            330,
+            698,
+            1036,
+            41
+          ]
+        },
+        "space": {
+          "kind": "artboard",
+          "unit": "px",
+          "width": 1440,
+          "height": 2250,
+          "at": {
+            "artboard": "ReceiptImport.dc.html",
+            "page": "imports"
+          }
+        }
+      },
+      "status": "resolved",
+      "createdAt": "2026-12-17T16:16:51.609Z",
+      "updatedAt": "2026-12-17T16:40:20.787Z",
+      "messages": [
+        {
+          "id": "m_ec34fa8dbb",
+          "author": {
+            "kind": "user",
+            "name": "You"
+          },
+          "text": "除了对公和对私之外还有对公补贴/特别政策/阶段政策",
+          "at": "2026-12-17T16:16:51.609Z",
+          "to": [
+            "agent"
+          ]
+        },
+        {
+          "id": "m_42ad7e1641",
+          "author": {
+            "kind": "agent",
+            "name": "agent"
+          },
+          "text": "已补充：批内口径已扩展为「对公 / 对私 / 对公补贴 / 阶段政策 / 特别政策」五选一，上传前必选并锁定；整批只按所选口径的未结项核对，人工匹配候选与金额也按该口径过滤和复算。设计稿、需求文档与字段清单已同步。",
+          "at": "2026-12-17T16:40:20.787Z"
+        }
+      ],
+      "agent": {
+        "status": "replied",
+        "sentAt": "2026-12-17T16:16:51.631Z",
+        "deliveredAt": "2026-12-17T16:16:53.146Z",
+        "via": "hook",
+        "repliedAt": "2026-12-17T16:40:20.787Z"
+      },
+      "resolvedAt": "2026-12-17T16:40:20.787Z",
+      "resolvedBy": {
+        "kind": "agent",
+        "name": "agent"
+      }
+    }
+  ]
+}

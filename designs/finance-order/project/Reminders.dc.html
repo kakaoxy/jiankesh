@@ -305,7 +305,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item" href="BankSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item" href="EmployeeSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
     <a class="nav-item active" href="Reminders.dc.html" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
-    <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
   <div class="nav-group">
@@ -589,8 +589,8 @@ class Component extends DCLogic {
         typeLabel: r.type === 'payable' ? '员工应付' : '银行应收',
         who: r.who, order: r.order, no: r.no, client: r.client,
         due: due, dueShort: shortDate(due), bucket: bucket, dueNote: dueNote, amount: r.amount,
-        href: r.type === 'payable' ? 'OrderDetail.dc.html' : 'ReceiptImport.dc.html',
-        action: r.type === 'payable' ? '去订单登记' : '去回款导入'
+        href: 'OrderDetail.dc.html',
+        action: '去订单登记'
       };
     }).filter(Boolean).sort((a, b) => a.due < b.due ? -1 : (a.due > b.due ? 1 : 0));
     const countAll = all.length;

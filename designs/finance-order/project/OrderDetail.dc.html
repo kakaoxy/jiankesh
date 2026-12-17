@@ -342,7 +342,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
     <a class="nav-item" href="BankSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></a>
     <a class="nav-item" href="EmployeeSettlements.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></a>
     <a class="nav-item" href="Reminders.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></a>
-    <a class="nav-item" href="ReceiptImport.dc.html"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></a>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
     <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
   </div>
   <div class="nav-group">
@@ -466,7 +466,7 @@ a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underlin
       </div>
     </sc-for>
     <div class="calc-total"><span>应收合计</span><span class="amount">{{ recvTotalText }} 积分</span></div>
-    <p class="card-note">一条应收主记录下挂 {{ recvItemCount }} 个结算项与 {{ bankRecCount }} 笔到账记录；回款以银行对账单批量导入为主，本单支持单笔补录，所选结算项整项结清。<a class="link" href="#settlement-records">查看结算记录 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><span class="note"> · </span><a class="link" href="ReceiptImport.dc.html">去批量导入回款 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></p>
+    <p class="card-note">一条应收主记录下挂 {{ recvItemCount }} 个结算项与 {{ bankRecCount }} 笔到账记录；回款以银行对账单批量导入为主，本单支持单笔补录，所选结算项整项结清。<a class="link" href="#settlement-records">查看结算记录 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><span class="note"> · </span><span class="link" title="回款导入设计稿已独立为单独设计稿">去批量导入回款 <svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span></p>
     <div class="calc-snapshot">
       <div class="calc-label"><span>计算快照</span><span>签单确认时锁定</span></div>
       <div class="snap-row"><span>银行政策</span><b>中信银行上海静安支行 · 版本 v2026.09</b></div>

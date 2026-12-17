@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>回款导入 · 批量匹配确认</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/jiankesh-design-system/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--primary-text)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.shell{display:flex;flex-wrap:wrap;min-height:100vh;width:100%;background:var(--background)}
+.aside{width:var(--shell-sidebar);flex:0 0 var(--shell-sidebar);height:100vh;position:sticky;top:0;background:var(--sidebar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-right:1px solid var(--sidebar-border);color:#fff;display:flex;flex-direction:column;padding:18px 14px 14px;z-index:30;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 6px 18px}
+.brand img{width:36px;height:36px;border-radius:var(--radius-sm);display:block;object-fit:cover}
+.brand b{display:block;font-size:16px;line-height:22px;font-weight:700;letter-spacing:.02em}
+.brand span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.58);margin-top:2px}
+.nav-group{padding-top:12px}
+.nav-label{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.06em;color:rgba(255,255,255,.45);padding:0 10px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:var(--radius-md);color:rgba(255,255,255,.72);font-size:13px;line-height:18px;font-weight:500;margin-top:2px;text-decoration:none}
+.nav-item .ic{opacity:.9}
+.nav-item:hover{background:var(--sidebar-accent);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff;font-weight:600}
+.nav-count{margin-left:auto;font-size:12px;line-height:18px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-variant-numeric:tabular-nums}
+.nav-item.active .nav-count{background:rgba(255,255,255,.22)}
+.aside-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--sidebar-border);font-size:12px;line-height:18px;color:rgba(255,255,255,.58)}
+.aside-foot b{display:block;color:#fff;font-weight:600;font-size:13px;margin-bottom:2px}
+.content{flex:999 1 720px;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--shell-header);flex:0 0 var(--shell-header);display:flex;align-items:center;gap:16px;padding:0 28px;background:var(--sidebar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--sidebar-border);color:#fff;position:sticky;top:0;z-index:25}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:rgba(255,255,255,.58);white-space:nowrap}
+.crumb b{font-weight:600;color:#fff}
+.crumb .sep{color:rgba(255,255,255,.30)}
+.crumb .parent{color:rgba(255,255,255,.6)}
+.topsearch{margin-left:auto;display:flex;align-items:center;gap:8px;width:280px;height:36px;border-radius:var(--radius-sm);padding:0 12px;background:rgba(255,255,255,.10);color:rgba(255,255,255,.72);border:1px solid transparent}
+.topsearch:focus-within{border-color:var(--focus-inverse);background:rgba(255,255,255,.14)}
+.topsearch input{width:100%;border:0;outline:0;background:transparent;color:#fff;font-size:13px;line-height:18px;padding:0}
+.topsearch input::placeholder{color:rgba(255,255,255,.54)}
+.topdate{font-size:12px;line-height:18px;color:rgba(255,255,255,.62);white-space:nowrap;padding-left:16px;border-left:1px solid var(--sidebar-border)}
+.topactions{display:flex;align-items:center;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:rgba(255,255,255,.78);display:inline-flex;align-items:center;justify-content:center;position:relative}
+.icon-btn:hover{background:rgba(255,255,255,.10);color:#fff}
+.icon-btn .dot{position:absolute;top:2px;right:1px;min-width:16px;height:16px;border-radius:999px;background:var(--primary);color:#fff;font-size:12px;line-height:16px;padding:0 4px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px rgba(0,0,0,.72)}
+.who{display:flex;align-items:center;gap:8px;padding-left:12px;margin-left:4px;border-left:1px solid var(--sidebar-border)}
+.who .avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.16)}
+.who b{display:block;font-size:13px;line-height:17px;font-weight:600;color:#fff}
+.who span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.55)}
+.main{width:100%;max-width:var(--container-max);margin:0 auto;padding:26px 32px 40px;display:flex;flex-direction:column;gap:20px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.12em;color:var(--primary-text);margin-bottom:8px}
+h1{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--foreground)}
+.lede{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--muted-foreground);max-width:780px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:8px}
+.btn{height:40px;padding:0 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:14px;line-height:20px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;transition:background var(--duration-fast) var(--easing-standard),border-color var(--duration-fast) var(--easing-standard)}
+.btn:hover{background:var(--surface-hover);border-color:var(--border-hover);color:var(--foreground)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground);font-weight:600}
+.btn.primary:hover{background:var(--primary-strong);border-color:var(--primary-strong);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted-foreground)}
+.btn.ghost:hover{background:var(--surface);color:var(--foreground);border-color:transparent}
+.btn.sm{height:32px;padding:0 12px;font-size:13px;line-height:18px}
+.btn.block{width:100%}
+.btn .ic{flex:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.lg{width:20px;height:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-subtle)}
+.pad{padding:24px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.kpi{padding:20px 22px;display:flex;flex-direction:column;gap:8px;min-height:142px}
+.kpi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.kpi-label{font-size:13px;line-height:18px;font-weight:500;color:var(--muted-foreground)}
+.kpi-icon{width:30px;height:30px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--surface);color:var(--muted-foreground);flex:none}
+.kpi-icon.red{background:var(--primary-soft);color:var(--primary-text)}
+.kpi-icon.amber{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
+.kpi-icon.blue{background:var(--pill-blue-bg);color:var(--pill-blue-ink)}
+.kpi-num{font-size:32px;line-height:40px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--foreground);white-space:nowrap}
+.kpi-num small{font-size:14px;line-height:20px;font-weight:500;color:var(--muted-foreground);letter-spacing:0;margin-left:4px}
+.kpi-num.red{color:var(--primary-text)}
+.kpi-sub{font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.kpi-sub b{font-weight:600;color:var(--foreground);font-variant-numeric:tabular-nums}
+.kpi-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.meter{width:100%;height:6px;border-radius:999px;background:var(--surface);overflow:hidden}
+.meter>i{display:block;height:100%;border-radius:inherit;background:var(--primary);opacity:.6}
+.alert{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-lg);border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--foreground);flex-wrap:wrap}
+.alert-icon{width:32px;height:32px;border-radius:var(--radius-md);background:var(--card);border:1px solid var(--primary-border);display:grid;place-items:center;color:var(--primary-text);flex:none}
+.alert-body{flex:1 1 400px;font-size:14px;line-height:20px}
+.alert-body b{font-weight:700;color:var(--primary-text);font-variant-numeric:tabular-nums}
+.alert-link{color:var(--primary-text);font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 4px}
+.alert-link:hover{text-decoration:underline;text-underline-offset:3px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px 0;flex-wrap:wrap}
+.panel-title{font-size:18px;line-height:28px;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel-sub{font-size:13px;line-height:18px;color:var(--muted-foreground);margin:4px 0 0}
+.panel-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;align-items:center;gap:4px;padding:0 24px;border-bottom:1px solid var(--border);margin-top:14px;overflow-x:auto}
+.tab{height:46px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;font-size:14px;line-height:20px;font-weight:500;color:var(--muted-foreground);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tab:hover{color:var(--foreground)}
+.tab.on{color:var(--primary-text);border-bottom-color:var(--primary);font-weight:600}
+.tab .n{font-size:12px;line-height:18px;padding:0 6px;border-radius:999px;background:var(--surface);color:var(--muted-foreground);font-weight:500;font-variant-numeric:tabular-nums}
+.tab.on .n{background:var(--primary-soft);color:var(--primary-text)}
+.filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--divider-soft)}
+.field{position:relative;display:inline-flex;align-items:center;min-width:0}
+.field>.ic{position:absolute;left:10px;color:var(--muted-foreground);pointer-events:none}
+.input,.select{height:36px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--surface-input);color:var(--foreground);font-size:13px;line-height:18px;padding:0 12px;outline:none;min-width:0}
+.input::placeholder{color:var(--muted-foreground)}
+.input:focus,.select:focus{border-color:var(--primary-focus);box-shadow:0 0 0 2px rgba(163,0,0,.12)}
+.field .ic + .input{padding-left:32px}
+.field.search .input{width:250px}
+.select{padding-right:30px;appearance:none;cursor:pointer}
+.select-wrap{position:relative;display:inline-flex}
+.form-field .select-wrap{width:100%;display:flex}
+.form-field .select-wrap>.select{width:100%;flex:1}
+.select-wrap>.ic{position:absolute;right:9px;top:10px;color:var(--muted-foreground);pointer-events:none}
+.filters .spacer{flex:1 1 auto}
+.filter-summary{font-size:12px;line-height:18px;color:var(--muted-foreground);white-space:nowrap}
+.tablewrap{width:100%;overflow-x:auto}
+.ledger{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;font-size:14px;line-height:20px;table-layout:fixed}
+.ledger th{background:var(--surface-raised);color:var(--muted-foreground);font-size:12px;line-height:16px;font-weight:600;letter-spacing:.05em;text-align:left;padding:0 12px;height:44px;border-bottom:1px solid var(--border);white-space:nowrap}
+.ledger td{padding:13px 12px;border-bottom:1px solid var(--divider-soft);vertical-align:middle;color:var(--foreground)}
+.ledger tbody tr:last-child td{border-bottom:0}
+.ledger tbody tr:hover td{background:var(--surface-hover)}
+.ledger .r{text-align:right}
+.ledger th:first-child,.ledger td:first-child{padding-left:24px}
+.ledger th:last-child,.ledger td:last-child{padding-right:24px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.amount{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.amount.big{font-size:16px;line-height:22px}
+.amount.red{color:var(--primary-text)}
+.sub{font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.sub.strong{font-weight:600;color:var(--foreground)}
+.ord-no{font-family:var(--font-mono);font-size:13px;line-height:18px;font-weight:600;letter-spacing:-.02em;color:var(--foreground);display:inline-flex;align-items:center;gap:6px}
+a.ord-no:hover{color:var(--primary-text);text-decoration:underline;text-underline-offset:3px}
+.entity{font-weight:600;display:block}
+.cellstack{display:flex;flex-direction:column;gap:3px;min-width:0}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;flex:none}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.b-grey{background:var(--pill-grey-bg);color:var(--pill-grey-ink)}
+.b-blue{background:var(--pill-blue-bg);color:var(--pill-blue-ink)}
+.b-amber{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
+.b-green{background:var(--pill-green-bg);color:var(--pill-green-ink)}
+.b-red{background:var(--pill-red-bg);color:var(--pill-red-ink)}
+.b-orange{background:var(--pill-orange-bg);color:var(--pill-orange-ink)}
+.due{font-size:12px;line-height:18px;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.due::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.due.over{color:var(--danger-deep);font-weight:600}
+.due.soon{color:var(--pill-orange-ink);font-weight:500}
+.due.ok{color:var(--muted-foreground)}
+.due .kind{font-weight:600;margin-right:2px}
+.link{color:var(--primary-text);font-weight:600;font-size:13px;line-height:18px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.link:hover{text-decoration:underline;text-underline-offset:3px}
+.row-actions{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex-wrap:nowrap}
+.empty{padding:48px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty-icon{width:44px;height:44px;border-radius:var(--radius-lg);background:var(--surface);display:grid;place-items:center;color:var(--muted-foreground);margin-bottom:4px}
+.empty b{font-size:16px;line-height:24px}
+.empty span{font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-top:1px solid var(--border);flex-wrap:wrap}
+.pagination .meta{font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.pager{display:flex;align-items:center;gap:6px}
+.pg{min-width:32px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13px;line-height:18px;color:var(--foreground);display:inline-flex;align-items:center;justify-content:center}
+.pg:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.pg.on{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary-text);font-weight:600}
+.pg:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.footer-note{display:flex;align-items:flex-start;gap:8px;color:var(--muted-foreground);font-size:12px;line-height:18px;padding:0 4px}
+.footer-note .ic{width:14px;height:14px;margin-top:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:300;background:var(--foreground);color:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-raised);padding:12px 16px;font-size:13px;line-height:18px;display:flex;align-items:center;gap:8px;max-width:min(560px,calc(100vw - 32px))}
+.toast .ic{width:16px;height:16px;color:var(--pill-green-ink)}
+.overlay{position:fixed;inset:0;z-index:150;background:rgba(66,61,56,.45);display:flex;justify-content:flex-end}
+.overlay{inset:56px 0 0 0}
+.drawer{width:560px;max-width:100%;height:100%;background:var(--card);border-left:1px solid var(--border);box-shadow:var(--shadow-drawer);display:flex;flex-direction:column}
+.drawer-head{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.drawer-head h2{margin:0;font-size:18px;line-height:28px;font-weight:700}
+.drawer-head p{margin:4px 0 0;font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.drawer-close{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--muted-foreground);flex:none}
+.drawer-close:hover{background:var(--surface);color:var(--foreground)}
+.drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+.drawer-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--border);background:var(--card);flex-wrap:wrap}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.form-field.full{grid-column:1/-1}
+.form-label{font-size:13px;line-height:18px;font-weight:600;color:var(--foreground);display:flex;align-items:center;gap:6px}
+.form-label em{font-style:normal;color:var(--primary-text);font-weight:500;font-size:12px;margin-left:auto}
+.form-field .input,.form-field .select{width:100%;height:36px}
+.form-field textarea{width:100%;min-height:72px;resize:vertical;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--surface-input);padding:9px 12px;font-size:13px;line-height:18px;outline:none}
+.form-field textarea:focus{border-color:var(--primary-focus);box-shadow:0 0 0 2px rgba(163,0,0,.12)}
+.form-hint{font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.drawer-summary{background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.drawer-summary b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.drawer-summary .sub{margin-top:2px}
+.drawer-section-title{font-size:14px;line-height:20px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.upload-box{border:1px dashed var(--border-hover);border-radius:var(--radius-md);padding:14px 16px;background:var(--surface-raised);display:flex;align-items:center;gap:12px}
+.upload-box .up-ic{width:32px;height:32px;border-radius:var(--radius-md);background:var(--card);border:1px solid var(--border);display:grid;place-items:center;color:var(--muted-foreground);flex:none}
+.upload-box b{display:block;font-size:13px;line-height:18px;font-weight:600}
+.upload-box .sub{margin-top:1px}
+.file-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);font-size:13px;line-height:18px}
+.file-chip .sub{margin-left:auto}
+.file-chip button{border:0;background:transparent;color:var(--muted-foreground);display:inline-flex;padding:2px;border-radius:var(--radius-xs)}
+.file-chip button:hover{color:var(--foreground);background:var(--surface)}
+.alloc{display:flex;flex-direction:column;gap:0;border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden}
+.alloc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--divider-soft);font-size:13px;line-height:18px}
+.alloc-row:last-child{border-bottom:0}
+.alloc-row.head{background:var(--surface-raised);color:var(--muted-foreground);font-size:12px;line-height:16px;font-weight:600}
+.alloc-row.total{background:var(--surface-raised);font-weight:700}
+.alloc-row .name{flex:1 1 auto;min-width:0}
+.alloc-row .col{flex:0 0 92px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.alloc-row .col.allocated{color:var(--primary-text);font-weight:600}
+.check-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);font-size:13px;line-height:18px}
+.check-row+.check-row{margin-top:8px}
+.check-row input{width:16px;height:16px;accent-color:var(--primary);flex:none}
+.check-row .grow{flex:1;min-width:0}
+.check-row .amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+@media (max-width:1100px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.reminder-layout{grid-template-columns:1fr !important}.topdate{display:none}.topsearch{width:220px}}
+@media (max-width:960px){.aside{width:100%;height:auto;flex:0 0 100%;position:static;padding:12px 16px;flex-direction:row;align-items:center;gap:8px}.brand{padding:0}.brand span{display:none}.nav-group{display:none}.aside-foot{display:none}.topbar{padding:0 16px}.topsearch{display:none}.main{padding:20px}.reminder-layout{grid-template-columns:1fr !important}}
+@media (max-width:640px){.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.page-head{align-items:flex-start}.head-actions{width:100%}.head-actions .btn{flex:1 1 auto}.who b{display:none}.who{padding-left:8px}.crumb .parent,.crumb .sep.parent-sep{display:none}.drawer{width:100%}.drawer-head,.drawer-body,.drawer-foot{padding-left:16px;padding-right:16px}.form-grid{grid-template-columns:1fr}.field.search .input{width:100%}.field.search{width:100%}}
+
+
+.summary-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.summary-heading h1{margin:0}
+.summary-chip{font-size:12px;line-height:18px;font-weight:600;color:var(--muted-foreground);background:var(--surface);border-radius:var(--radius-pill);padding:3px 10px;white-space:nowrap}
+.sum-table{min-width:860px}
+.sum-table th:first-child,.sum-table td:first-child{padding-left:24px}
+.sum-table th:last-child,.sum-table td:last-child{padding-right:24px}
+.sum-table tbody tr.selected td{background:var(--primary-soft)}
+.sum-table tbody tr.selected:hover td{background:var(--primary-soft-strong)}
+.sum-table tfoot td{background:var(--surface-raised);border-top:1px solid var(--border);padding-top:13px;padding-bottom:13px;font-weight:600}
+.sum-table tfoot td:first-child{font-weight:700}
+.sum-detail{padding:22px 24px 24px}
+.sum-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.sum-detail-head .eyebrow{margin-bottom:6px}
+.sum-metrics{display:flex;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);overflow:hidden;flex:none}
+.sum-metrics>div{padding:9px 16px;min-width:126px;border-left:1px solid var(--border)}
+.sum-metrics>div:first-child{border-left:0}
+.sum-metrics span{display:block;font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.sum-metrics b{display:block;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;margin-top:2px}
+.sum-metrics b.red{color:var(--primary-text)}
+.sum-cols{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:24px;margin-top:18px;align-items:start}
+.sum-subhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.sum-subhead h3{margin:0;font-size:14px;line-height:20px;font-weight:700}
+.sum-subhead .note{font-size:12px;white-space:nowrap}
+.sum-table.inner{min-width:600px}
+.sum-table.inner th,.sum-table.inner td{padding-top:10px;padding-bottom:10px}
+.sum-table.inner th:first-child,.sum-table.inner td:first-child{padding-left:12px}
+.sum-table.inner th:last-child,.sum-table.inner td:last-child{padding-right:12px}
+.sum-table.inner th{height:38px}
+.sum-table.inner .amount{font-size:13px;line-height:18px}
+.sum-extra-note{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.sum-aside{border-left:1px solid var(--divider-soft);padding-left:20px;min-width:0}
+.receipt-list{display:flex;flex-direction:column;gap:0}
+.receipt-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--divider-soft)}
+.receipt-item:first-child{padding-top:2px}
+.receipt-item:last-child{border-bottom:0}
+.receipt-date{width:42px;flex:none;font-family:var(--font-mono);font-size:12px;line-height:18px;color:var(--muted-foreground);padding-top:1px}
+.receipt-main{flex:1;min-width:0}
+.receipt-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:1px}
+.receipt-top b{font-family:var(--font-mono);font-size:13px;line-height:18px;font-weight:600}
+.receipt-main .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aside-note{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--border);font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.mini-empty{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 0 4px}
+.mini-empty .empty-icon{width:34px;height:34px;margin-bottom:0}
+.mini-empty b{font-size:13px;line-height:18px}
+.mini-empty span{font-size:12px;line-height:18px;color:var(--muted-foreground)}
+@media (max-width:1100px){.sum-cols{grid-template-columns:1fr}.sum-aside{border-left:0;border-top:1px solid var(--divider-soft);padding-left:0;padding-top:16px}.sum-metrics{flex-wrap:wrap}}
+
+.flow-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.flow-step-item{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);min-width:0}
+.flow-step-item.done{border-color:var(--pill-green-bg)}
+.flow-step-item.on{border-color:var(--primary-border);background:var(--primary-soft)}
+.step-no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;background:var(--surface);color:var(--muted-foreground)}
+.flow-step-item.done .step-no{background:var(--pill-green-bg);color:var(--pill-green-ink)}
+.flow-step-item.on .step-no{background:var(--primary);color:#fff}
+.flow-step-item b{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--foreground)}
+.flow-step-item span{display:block;font-size:12px;line-height:18px;color:var(--muted-foreground);margin-top:2px}
+.file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-badge{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);font-size:13px;line-height:18px}
+.file-badge .ic{color:var(--primary-text)}
+.file-badge b{font-weight:600}
+.match-list{display:flex;flex-direction:column;gap:14px;padding:0 24px 22px}
+.match-card{border:1px solid var(--border);border-radius:var(--radius-md);padding:16px 18px;background:var(--card)}
+.match-card.abnormal{border-color:var(--primary-border);background:var(--primary-soft)}
+.match-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.match-meta{font-size:12px;line-height:18px;color:var(--muted-foreground);margin-top:6px}
+.match-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.alloc-check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);font-size:13px;line-height:18px;min-width:0}
+.alloc-check input{width:16px;height:16px;accent-color:var(--primary);flex:none}
+.alloc-check .grow{flex:1;min-width:0}
+.alloc-check b{font-weight:600}
+.checkout-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px}
+.checkout-bar .grow{min-width:220px}
+.checkout-sum{font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.checkout-sum b{font-size:18px;line-height:24px;color:var(--foreground);font-weight:700;font-variant-numeric:tabular-nums}
+.rule-list{margin:0;padding-left:18px;font-size:13px;line-height:22px;color:var(--muted-foreground)}
+.rule-list b{color:var(--foreground);font-weight:600}
+.success-line{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:var(--pill-green-ink);font-weight:600}
+.kpi-num.green{color:var(--pill-green-ink)}
+.kpi-num.amber{color:var(--pill-amber-ink)}
+.template-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.template-col{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);padding:10px 12px;min-width:0}
+.template-col b{display:block;font-size:13px;line-height:18px;font-weight:600}
+.template-col span{display:block;font-size:12px;line-height:18px;color:var(--muted-foreground);margin-top:2px}
+.upload-zone{border:1px dashed var(--border-hover);border-radius:var(--radius-lg);background:var(--surface-raised);padding:24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.upload-zone .up-ic{width:42px;height:42px;border-radius:var(--radius-md);display:grid;place-items:center;background:var(--card);border:1px solid var(--border);color:var(--primary-text);margin-bottom:2px}
+.upload-zone b{font-size:14px;line-height:20px}
+.upload-zone .sub{max-width:420px}
+.file-option{display:flex;align-items:center;gap:10px;border:1px solid var(--primary-border);border-radius:var(--radius-md);background:var(--primary-soft);padding:11px 12px;margin-top:14px;font-size:13px;line-height:18px}
+.file-option .grow{flex:1;min-width:0}
+.file-option b{display:block;font-weight:600}
+.parse-state{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--card);padding:16px 18px}
+.parse-spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--surface);border-top-color:var(--primary);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--divider-soft)}
+.pick-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;line-height:18px}
+.pick-summary b{font-variant-numeric:tabular-nums}
+.pick-state{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}
+.pick-state::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.pick-state.ok{color:var(--pill-green-ink)}
+.pick-state.warn{color:var(--pill-orange-ink)}
+.pick-state.bad{color:var(--primary-text)}
+.match-card.posted{border-color:var(--pill-green-bg);background:var(--surface-raised)}
+.match-card.voided{opacity:.62}
+.match-card.manual{border-left:3px solid var(--pill-amber-ink)}
+.badge.plain::before{display:none}
+.exception-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);padding:14px 16px}
+.exception-card+.exception-card{margin-top:10px}
+.exception-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.exception-facts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.exception-facts b{font-weight:600;color:var(--foreground)}
+.exception-reason{margin:6px 0 0;font-size:13px;line-height:20px;color:var(--foreground)}
+.exception-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.history-current td{background:var(--primary-soft)}
+.history-current:hover td{background:var(--primary-soft-strong)}
+.search-candidates{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}
+.candidate{width:100%;text-align:left;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);padding:11px 12px;display:flex;align-items:flex-start;gap:10px;font:inherit;color:inherit}
+.candidate:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.candidate.on{border-color:var(--primary-border);background:var(--primary-soft)}
+.candidate .radio-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border-hover);display:grid;place-items:center;flex:none;margin-top:2px}
+.candidate.on .radio-dot{border-color:var(--primary)}
+.candidate.on .radio-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.candidate .grow{flex:1;min-width:0}
+.candidate b{display:block;font-size:13px;line-height:18px;font-weight:600}
+.candidate .sub{display:block;margin-top:2px}
+.reason-required{color:var(--primary-text);font-weight:600}
+.field-error{margin:0;border:1px solid var(--primary-border);border-radius:var(--radius-sm);background:var(--primary-soft);color:var(--primary-text);padding:9px 11px;font-size:12px;line-height:18px}
+.summary-box{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.summary-box .line{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:20px}
+.summary-box .line b{font-variant-numeric:tabular-nums}
+.summary-box .line.total{border-top:1px solid var(--divider-soft);padding-top:8px;margin-top:2px;font-weight:600}
+.summary-box .line.total b{font-size:16px;color:var(--primary-text)}
+.closed-state{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-raised);padding:14px 16px;font-size:13px;line-height:20px}
+.drawer-foot .spacer{flex:1}
+.link-btn{border:0;background:transparent;padding:0;color:var(--primary-text);font-size:13px;line-height:18px;font-weight:600}
+.link-btn:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:960px){.flow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.match-items{grid-template-columns:1fr}}
+@media (max-width:1100px){.template-cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.flow-steps{grid-template-columns:1fr}.template-cols{grid-template-columns:1fr}}
+
+
+/* 回款导入 · 导入前口径确认、五列全显示与统一异常表 */
+.caliber-lock{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-raised);flex-wrap:wrap}
+.caliber-seal{width:40px;height:40px;border-radius:var(--radius-md);background:var(--foreground);color:var(--background);display:grid;place-items:center;font-size:14px;font-weight:700;line-height:20px;flex:none}
+.caliber-copy{flex:1 1 420px;min-width:0}
+.caliber-copy b{display:block;font-size:15px;line-height:22px;font-weight:700;color:var(--foreground)}
+.caliber-copy .sub{display:block;margin-top:2px}
+.caliber-lock .badge{margin-left:auto}
+.caliber-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.caliber-option{width:100%;text-align:left;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--card);padding:10px 8px;display:flex;align-items:flex-start;gap:8px;font:inherit;color:inherit}
+.caliber-option:hover{border-color:var(--border-hover);background:var(--surface-hover)}
+.caliber-option.on{border-color:var(--primary-border);background:var(--primary-soft)}
+.caliber-option .radio-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border-hover);display:grid;place-items:center;flex:none;margin-top:2px;background:var(--card)}
+.caliber-option.on .radio-dot{border-color:var(--primary)}
+.caliber-option.on .radio-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.caliber-option .grow{flex:1;min-width:0}
+.caliber-option b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.caliber-option .sub{display:block;margin-top:2px}
+.receipt-table-wrap{max-height:620px;overflow:auto;border-top:1px solid var(--divider-soft)}
+.receipt-table{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px;line-height:19px}
+.receipt-table thead th{position:sticky;top:0;z-index:2;background:var(--surface-raised);color:var(--muted-foreground);font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);white-space:normal;vertical-align:middle}
+.receipt-table thead th.r{text-align:right}
+.receipt-table tbody td{padding:10px 8px;border-bottom:1px solid var(--divider-soft);vertical-align:middle}
+.receipt-table tbody tr:last-child td{border-bottom:0}
+.receipt-table tbody tr:hover td{background:var(--surface-hover)}
+.receipt-table tbody tr.is-posted td{background:var(--surface-raised)}
+.receipt-table tbody tr.is-voided td{opacity:.58}
+.receipt-table th:first-child,.receipt-table td:first-child{padding-left:20px}
+.receipt-table th:last-child,.receipt-table td:last-child{padding-right:20px}
+.receipt-table .r{text-align:right}
+.receipt-table .sub{line-height:17px}
+.receipt-table .entity{font-size:14px}
+.receipt-table .cellstack{gap:2px}
+.receipt-table .ord-no{font-size:12px;line-height:18px}
+.receipt-table .amount,.receipt-table .num{font-size:13px;line-height:19px}
+.receipt-table .amount{letter-spacing:-.02em}
+.branch-text{display:block;line-height:19px;word-break:break-word}
+.result-stack{align-items:flex-start;gap:3px}
+.result-reason{display:block;max-width:100%}
+.result-stack .btn{margin-top:5px}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 24px 12px}
+.table-toolbar-copy{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;line-height:18px;color:var(--muted-foreground)}
+.table-toolbar-copy b{color:var(--foreground);font-weight:600}
+.receipt-table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 24px 12px;border-top:1px solid var(--border)}
+@media (max-width:640px){.caliber-options{grid-template-columns:1fr}.caliber-lock .badge{margin-left:0}}
+
+</style>
+</helmet>
+<div class="shell">
+
+<aside class="aside" aria-label="主导航">
+  <div class="brand">
+    <img src="ds/jiankesh-design-system/assets/Logos/logo-quanjianzhengke.png" alt="间客权证">
+    <div><b>间客权证</b><span>财务作业台</span></div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">业务</div>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>按揭订单</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>销售报单</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg><span>我的订单</span></span>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">财务与绩效</div>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>财务订单</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>银行结算</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>员工结算</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span>到期提醒</span><span class="nav-count">7</span></span>
+    <span class="nav-item active" aria-current="page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9"/><path d="m7 14 5-5 5 5"/><path d="M5 3h14"/></svg><span>回款导入</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"/><path d="M14 6h7v7"/></svg><span>绩效佣金</span></span>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">基础数据</div>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-6 9 6"/><path d="M4 10h16M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg><span>合作银行</span></span>
+    <span class="nav-item"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6"/><path d="M9 20v-6h6v6"/></svg><span>门店名册</span></span>
+  </div>
+  <div class="aside-foot">
+    <b>财务作业台</b>
+    当前账期 2026 年 12 月<br>单位：积分（1 元 = 1 积分）
+  </div>
+</aside>
+<div class="content">
+  <header class="topbar">
+    <nav class="crumb" aria-label="面包屑"><span class="parent">财务与绩效</span><span class="sep">/</span><b>回款导入</b></nav>
+    <label class="topsearch"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" aria-label="全局搜索" placeholder="搜索订单号、客户、机构"></label>
+    <span class="topdate">2026年12月17日 · 周四</span>
+    <div class="topactions">
+      <span class="icon-btn" aria-label="到期提醒 7 条"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/></svg><span class="dot">7</span></span>
+      <div class="who"><span class="avatar" aria-hidden="true">岚</span><div><b>周岚</b><span>财务</span></div></div>
+    </div>
+  </header>
+  <main class="main">
+<header class="page-head">
+  <div>
+    <div class="eyebrow">财务与绩效 · 银行回款</div>
+    <div class="summary-heading"><h1>回款导入</h1><span class="summary-chip">本批口径：{{ batchSideLabel }}</span></div>
+    <p class="lede">上传前先确认本批回款口径：<strong>对公、对私、对公补贴、阶段政策或特别政策</strong>，一批仅用一种口径，导入后不逐行选择。系统按“签单机构 + 主贷人姓名”匹配内部订单，并在明细表中完整显示模板五列与匹配到的财务订单；未匹配、多候选、金额不符等逐行报异常。每行只按本批口径的未结项合计校验，整项结清、不拆项、不自动分配。</p>
+  </div>
+  <div class="head-actions">
+    <button type="button" class="btn" onClick="{{ backToSettlements }}">返回银行结算</button>
+    <button type="button" class="btn" onClick="{{ openTemplate }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>下载银行对账模板</button>
+    <button type="button" class="btn primary" onClick="{{ openUpload }}" disabled="{{ parsing }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 21h14"/></svg>上传银行对账单</button>
+  </div>
+</header>
+
+<ol class="flow-steps" aria-label="回款导入步骤">
+  <li class="flow-step-item {{ step1Cls }}"><span class="step-no">1</span><div><b>确认口径并上传</b><span>{{ step1Sub }}</span></div></li>
+  <li class="flow-step-item {{ step2Cls }}"><span class="step-no">2</span><div><b>匹配系统订单</b><span>{{ step2Sub }}</span></div></li>
+  <li class="flow-step-item {{ step3Cls }}"><span class="step-no">3</span><div><b>核对全部字段与异常</b><span>{{ step3Sub }}</span></div></li>
+  <li class="flow-step-item {{ step4Cls }}"><span class="step-no">4</span><div><b>确认入账</b><span>{{ step4Sub }}</span></div></li>
+</ol>
+
+<sc-if value="{{ parsing }}" hint-placeholder-val="{{ false }}">
+  <div class="parse-state" role="status">
+    <span class="parse-spinner" aria-hidden="true"></span>
+    <div><b>正在按“{{ parsingSideLabel }}”口径解析并匹配：{{ uploadFileName }}</b><div class="sub" style="margin-top:2px">系统完整保留模板五列原值，并按“签单机构 + 主贷人姓名”匹配内部订单；未匹配、多候选、金额不符或格式错误的行逐行报异常。</div></div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showContent }}" hint-placeholder-val="{{ true }}">
+  <sc-if value="{{ showSuccess }}" hint-placeholder-val="{{ false }}">
+    <div class="alert clear" role="status">
+      <span class="alert-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
+      <div class="alert-body"><b>本次已确认入账（演示）</b> · {{ lastPostCount }} 行 · {{ lastPostText }} 积分，已生成 {{ lastPostCount }} 笔回款，涉及 {{ lastPostOrders }} 张财务订单。对应订单已收、银行结算和到期提醒随之更新。</div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showClosed }}" hint-placeholder-val="{{ false }}">
+    <div class="closed-state" role="status">
+      <span class="badge b-grey">本批已关闭</span>
+      <span>{{ closedText }}</span>
+    </div>
+  </sc-if>
+
+  <section class="grid-4" aria-label="本批对账概览">
+    <article class="card kpi">
+      <div class="kpi-head"><span class="kpi-label">导入明细</span><span class="kpi-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg></span></div>
+      <div class="kpi-num">{{ totalCount }}<small>行</small></div>
+      <div class="kpi-sub">批次 {{ batchNo }} · {{ fileLabel }}</div>
+    </article>
+    <article class="card kpi">
+      <div class="kpi-head"><span class="kpi-label">已匹配订单</span><span class="kpi-icon blue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span></div>
+      <div class="kpi-num green">{{ matchedRowCount }}<small>行 · {{ matchedOrderCount }} 张订单</small></div>
+      <div class="kpi-sub">按签单机构 + 主贷人姓名匹配；{{ readyRowCount }} 行金额相符</div>
+    </article>
+    <article class="card kpi">
+      <div class="kpi-head"><span class="kpi-label">异常行</span><span class="kpi-icon red"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5"/><path d="M12 17h.01"/></svg></span></div>
+      <div class="kpi-num red">{{ exceptionCount }}<small>行</small></div>
+      <div class="kpi-sub">{{ exceptionHint }}</div>
+    </article>
+    <article class="card kpi">
+      <div class="kpi-head"><span class="kpi-label">本次可确认</span><span class="kpi-icon amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
+      <div class="kpi-num amber">{{ confirmTotalText }}<small>积分</small></div>
+      <div class="kpi-sub"><b>{{ batchSideLabel }}口径</b> · <b>{{ confirmRowCount }}</b> 行金额相符</div>
+    </article>
+  </section>
+
+  <section class="card" aria-labelledby="batch-title">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="batch-title">对账文件与批次</h2>
+        <p class="panel-sub">本批口径在导入前确认，随批次固定并留痕；解析只负责显示原值与匹配订单，财务确认结算项前不会入账。</p>
+      </div>
+      <div class="panel-tools"><span class="badge {{ batchBadgeCls }} plain">{{ batchStatus }}</span></div>
+    </div>
+    <div style="padding:16px 24px 22px">
+      <div class="caliber-lock">
+        <span class="caliber-seal" aria-hidden="true">{{ batchSideSeal }}</span>
+        <div class="caliber-copy">
+          <b>本批已确认口径：{{ batchSideLabel }}</b>
+          <span class="sub">上传前确认，整批所有行只按{{ batchSideLabel }}口径核对；导入后不逐行选择、不切换口径。如需另一口径，请另起新批次上传。</span>
+        </div>
+        <span class="badge b-grey plain">口径随批次固定</span>
+      </div>
+      <div class="file-row" style="margin-top:14px">
+        <span class="file-badge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg><b>{{ uploadFileName }}</b><span class="sub">· {{ fileSize }} · {{ totalCount }} 行 · 周岚 上传</span></span>
+        <span class="note">上传时间 2026-12-17 14:20</span>
+      </div>
+      <div class="file-row" style="margin-top:12px">
+        <span class="badge b-grey">批次凭证：{{ voucherLabel }}</span>
+        <button type="button" class="btn sm" onClick="{{ onVoucher }}" disabled="{{ voucherDisabled }}">{{ voucherButtonLabel }}</button>
+        <span class="note">选填。凭证挂在批次上，不要求到账账户，也不要求逐行上传。</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="match-title">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="match-title">导入明细</h2>
+        <p class="panel-sub">完整显示导入表的五列原值（主贷人名字、商贷金额、结算金额、银行支行、回款日期）及系统匹配订单。每行按本批 <b>{{ batchSideLabel }}口径</b> 的未结项整项校验；未匹配、多候选、金额不符等列为异常。</p>
+      </div>
+      <div class="panel-tools">
+        <span class="badge b-grey plain">{{ totalCount }} 行导入原值</span>
+        <sc-if value="{{ hasExceptions }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn sm" onClick="{{ onErrorReport }}">下载异常明细（{{ exceptionCount }}）</button></sc-if>
+      </div>
+    </div>
+    <div class="table-toolbar">
+      <div class="table-toolbar-copy"><b>本批统一按「{{ batchSideLabel }}」口径核对</b><span>口径在上传前已确认，不是逐行选口径；结算金额须恰好等于本批口径未结项合计，整项结清、不拆项、不自动分配。</span></div>
+      <span class="badge b-grey plain">导入五列全显示</span>
+    </div>
+    <div class="tablewrap receipt-table-wrap">
+      <table class="receipt-table" aria-label="导入明细表">
+        <thead>
+          <tr>
+            <th scope="col" style="width:5%">行号</th>
+            <th scope="col" style="width:9%">主贷人名字</th>
+            <th scope="col" class="r" style="width:11%">商贷金额<br>（元）</th>
+            <th scope="col" class="r" style="width:11%">结算金额<br>（元）</th>
+            <th scope="col" style="width:15%">银行支行</th>
+            <th scope="col" style="width:10%">回款日期</th>
+            <th scope="col" style="width:17%">系统匹配订单</th>
+            <th scope="col" style="width:22%">{{ batchSideLabel }}口径核对</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+            <tr class="{{ r.rowCls }}">
+              <td><span class="ord-no" style="font-size:12px">#{{ r.rowNo }}</span></td>
+              <td><b class="entity">{{ r.client }}</b></td>
+              <td class="r"><span class="num">{{ r.loanText }}</span></td>
+              <td class="r"><span class="amount">{{ r.amountText }}</span></td>
+              <td><span class="branch-text">{{ r.branch }}</span></td>
+              <td><span class="num" style="white-space:nowrap">{{ r.date }}</span></td>
+              <td>
+                <div class="cellstack">
+                  <sc-if value="{{ r.hasOrder }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="ord-no">{{ r.orderNo }}</span><sc-if value="{{ r.isManual }}" hint-placeholder-val="{{ false }}"><span class="badge b-amber plain" style="height:20px;padding:0 6px">人工</span></sc-if></div>
+                    <span class="sub">{{ r.orderHint }}</span>
+                  </sc-if>
+                  <sc-if value="{{ r.noOrder }}" hint-placeholder-val="{{ false }}">
+                    <span class="note" style="font-weight:600">未匹配到唯一订单</span>
+                    <span class="sub">{{ r.candidateHint }}</span>
+                  </sc-if>
+                </div>
+              </td>
+              <td>
+                <div class="cellstack result-stack">
+                  <span class="{{ r.resultCls }}">{{ r.resultLabel }}</span>
+                  <span class="sub result-reason">{{ r.resultSub }}</span>
+                  <sc-if value="{{ r.canMatch }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn sm" onClick="{{ r.onMatch }}">人工匹配</button></sc-if>
+                  <sc-if value="{{ r.formatError }}" hint-placeholder-val="{{ false }}"><span class="note">修正模板后重新上传</span></sc-if>
+                </div>
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <div class="receipt-table-foot"><span class="note">共 {{ totalCount }} 行 · 数据较多时表内滚动、表头固定</span><span class="note">模板原值单位为元（1 元 = 1 积分）；本批{{ batchSideLabel }}口径未结项整项结清</span></div>
+  </section>
+
+  <sc-if value="{{ showCheckout }}" hint-placeholder-val="{{ true }}">
+    <section class="card checkout-bar" aria-labelledby="confirm-title">
+      <div class="grow">
+        <h2 class="panel-title" id="confirm-title" style="font-size:16px">本次确认入账</h2>
+        <div class="checkout-sum">本批 <b>{{ batchSideLabel }}口径</b>可入账 <b>{{ confirmRowCount }}</b> 行 · <b>{{ confirmTotalText }} 积分</b> · 涉及 {{ confirmOrderCount }} 张财务订单；异常或金额不符的行不进入本次确认。</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="badge b-grey">批次凭证：{{ voucherLabel }}</span><span class="note">一次提交的所有行全有或全无；入账后不可改动或撤销</span></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <sc-if value="{{ showCloseAction }}" hint-placeholder-val="{{ true }}"><button type="button" class="btn ghost" onClick="{{ openClose }}">{{ closeLabel }}</button></sc-if>
+        <button type="button" class="btn primary" onClick="{{ openConfirm }}" disabled="{{ confirmDisabled }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>{{ confirmLabel }}</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <section class="card" aria-labelledby="history-title">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title" id="history-title">最近导入批次</h2>
+        <p class="panel-sub">保留上传文件、导入前确认的口径、匹配结果、入账明细和关闭原因；历史批次只读查看。</p>
+      </div>
+    </div>
+    <div class="tablewrap" style="margin-top:14px">
+      <table class="ledger history-table" aria-label="最近导入批次">
+        <thead><tr><th scope="col" style="width:15%">批次</th><th scope="col" style="width:28%">文件</th><th scope="col" style="width:8%">口径</th><th scope="col" style="width:16%">上传</th><th scope="col" style="width:10%">状态</th><th scope="col" style="width:8%">明细</th><th scope="col" style="width:15%">操作</th></tr></thead>
+        <tbody>
+          <tr class="history-current">
+            <td><span class="mono">{{ batchNo }}</span></td><td><b>{{ uploadFileName }}</b></td><td><span class="badge b-grey plain">{{ batchSideLabel }}</span></td><td><span class="cellstack">周岚<span class="sub">2026-12-17 14:20</span></span></td>
+            <td><span class="badge {{ batchBadgeCls }} plain">{{ batchStatus }}</span></td><td class="num">{{ totalCount }} 行</td><td><button type="button" class="link-btn" onClick="{{ backCurrent }}">查看</button></td>
+          </tr>
+          <tr>
+            <td><span class="mono">HR-20261216-003</span></td><td><b>工商银行_20261216_回款.xlsx</b></td><td><span class="badge b-grey plain">对公补贴</span></td><td><span class="cellstack">周岚<span class="sub">2026-12-16 16:05</span></span></td>
+            <td><span class="badge b-green plain">已入账</span></td><td class="num">5 行</td><td><span class="note">—</span></td>
+          </tr>
+          <tr>
+            <td><span class="mono">HR-20261216-002</span></td><td><b>银行回款_20261216.xlsx</b></td><td><span class="badge b-grey plain">阶段政策</span></td><td><span class="cellstack">周岚<span class="sub">2026-12-16 11:42</span></span></td>
+            <td><span class="badge b-grey plain">已关闭</span></td><td class="num">4 行</td><td><span class="note">—</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="footer-note"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/></svg><span>匹配规则：银行支行解析为签单机构，再与主贷人名字一起匹配；商贷金额只作辅助校验。先按全部财务订单判重，再用放款、本批口径未结项、结算金额和日期校验，任何歧义都不自动入账。口径在上传前按整批确认（对公 / 对私 / 对公补贴 / 阶段政策 / 特别政策五选一），上传后不可切换、不逐行选择；每行只按本批口径的未结项整项结清，不拆项。模板金额单位为人民币元（1 元 = 1 积分）。演示数据均为虚构。</span></p>
+</sc-if>
+</main>
+</div>
+</div>
+
+<sc-if value="{{ showTemplate }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="template-title">
+      <div class="drawer-head">
+        <div><h2 id="template-title">回款导入模板</h2><p>第一张工作表只有以下五列；口径不写入模板，另附「填写说明」工作表。</p></div>
+        <button type="button" class="drawer-close" aria-label="关闭模板说明" onClick="{{ closeModal }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div class="template-cols">
+          <div class="template-col"><b>主贷人名字</b><span>必填 · 文本</span></div>
+          <div class="template-col"><b>商贷金额</b><span>必填 · 元</span></div>
+          <div class="template-col"><b>结算金额</b><span>必填 · 元</span></div>
+          <div class="template-col"><b>银行支行</b><span>必填 · 文本</span></div>
+          <div class="template-col"><b>回款日期</b><span>必填 · 日期</span></div>
+        </div>
+        <div class="summary-box">
+          <div class="line"><span>文件格式</span><b>.xlsx，仅第一张工作表</b></div>
+          <div class="line"><span>文件限制</span><b>≤ 10 MB、≤ 2000 条非空数据行</b></div>
+          <div class="line"><span>金额单位</span><b>人民币元，最多 2 位小数（1 元 = 1 积分）</b></div>
+          <div class="line"><span>日期格式</span><b>Excel 日期或 YYYY-MM-DD，不得晚于今天</b></div>
+        </div>
+        <div>
+          <div class="drawer-section-title">填写说明</div>
+          <ul class="rule-list" style="margin-top:8px">
+            <li><b>主贷人名字</b>与订单主贷人精确匹配，不做模糊、脱敏或别名匹配。</li>
+            <li><b>银行支行</b>填机构全称或机构名；重名机构须能唯一解析，否则进入异常。</li>
+            <li><b>商贷金额</b>填放款商贷额，只作辅助校验，不用来打破重名歧义。</li>
+            <li><b>结算金额</b>必须恰好等于本批已确认口径的未结项合计；整批统一、不拆项、不自动分配。</li>
+            <li><b>本批口径</b>在上传前从对公、对私、对公补贴、阶段政策、特别政策中五选一，整批通用且上传后不可更改；系统不提供导入后逐行选择。</li>
+            <li>上传统一使用本模板；额外列忽略，缺少或重复必需列则整文件解析失败。</li>
+          </ul>
+        </div>
+        <p class="note">本 Demo 展示模板字段与格式，不生成真实文件。</p>
+      </div>
+      <div class="drawer-foot"><button type="button" class="btn" onClick="{{ closeModal }}">取消</button><button type="button" class="btn primary" onClick="{{ downloadTemplate }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>下载模板（演示）</button></div>
+    </section>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showUpload }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+      <div class="drawer-head">
+        <div><h2 id="upload-title">上传银行对账单</h2><p>先确认本批口径，再选择文件；上传后整批固定使用该口径，不逐行选择、不切换。</p></div>
+        <button type="button" class="drawer-close" aria-label="关闭上传" onClick="{{ closeModal }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div>
+          <div class="drawer-section-title">1. 确认本批回款口径 <span class="reason-required">必选</span></div>
+          <div class="caliber-options" style="margin-top:10px" role="group" aria-label="本批回款口径">
+            <sc-for list="{{ uploadSideOptions }}" as="o" hint-placeholder-count="5">
+              <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.pressed }}" onClick="{{ o.onSelect }}">
+                <span class="radio-dot" aria-hidden="true"></span>
+                <span class="grow"><b>{{ o.label }}</b><span class="sub">{{ o.hint }}</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <p class="form-hint" style="margin:8px 0 0">{{ uploadSideHint }}</p>
+        </div>
+        <div>
+          <div class="drawer-section-title">2. 选择导入文件 <span class="note">仅 .xlsx · ≤ 10 MB · ≤ 2000 行</span></div>
+          <div class="upload-zone" style="margin-top:10px">
+            <span class="up-ic"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 21h14"/></svg></span>
+            <b>把 .xlsx 文件拖到这里</b>
+            <span class="sub">或选择本机文件。模板五列全部读入，匹配结果与异常都在导入明细中显示。</span>
+          </div>
+          <div class="file-option">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+            <span class="grow"><b>银行回款_20261217_财务.xlsx</b><span class="sub">18 KB · 演示已选择文件</span></span>
+            <span class="badge b-green plain">已选择</span>
+          </div>
+        </div>
+        <div class="summary-box">
+          <div class="line"><span>本批确认口径</span><b>{{ uploadChoiceSummary }}</b></div>
+          <div class="line"><span>导入后系统会做什么</span><b>解析五列 → 显示全部原值 → 匹配订单 → 逐行标记异常</b></div>
+          <div class="line"><span>不会做什么</span><b>不在导入后选口径、不自动入账、不拆项</b></div>
+        </div>
+        <p class="note">本 Demo 不真正读取本地文件；点击「开始解析」会重新载入演示批次并短暂显示解析中状态。</p>
+      </div>
+      <div class="drawer-foot"><button type="button" class="btn" onClick="{{ closeModal }}">取消</button><button type="button" class="btn primary" onClick="{{ startParse }}" disabled="{{ uploadStartDisabled }}">{{ uploadStartLabel }}</button></div>
+    </section>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showMatch }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="match-drawer-title">
+      <div class="drawer-head">
+        <div><h2 id="match-drawer-title">人工匹配订单</h2><p>对账行 #{{ matchRowNo }} · {{ matchClient }} · 本批{{ batchSideLabel }}口径 · 结算金额 {{ matchAmountText }} 积分 · 回款日期 {{ matchDate }}</p></div>
+        <button type="button" class="drawer-close" aria-label="关闭人工匹配" onClick="{{ closeModal }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div class="summary-box">
+          <div class="line"><span>模板原文</span><b>{{ matchClient }} · {{ matchBranch }}</b></div>
+          <div class="line"><span>当前问题</span><b style="max-width:330px;text-align:right">{{ matchReasonSummary }}</b></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="match-search">搜索本批口径下已放款且有未结项的财务订单</label>
+          <input id="match-search" class="input" type="search" value="{{ matchQuery }}" onChange="{{ onMatchQuery }}" placeholder="订单号 / 主贷人 / 机构">
+        </div>
+        <div>
+          <div class="drawer-section-title">选择要匹配的订单 <span class="note">仅展示已放款且本批{{ batchSideLabel }}口径仍有未结项的订单</span></div>
+          <div class="search-candidates" style="margin-top:10px">
+            <sc-for list="{{ matchCandidates }}" as="c" hint-placeholder-count="2">
+              <button type="button" class="{{ c.cls }}" onClick="{{ c.onSelect }}">
+                <span class="radio-dot" aria-hidden="true"></span>
+                <span class="grow"><b>{{ c.orderNo }} · {{ c.name }} · {{ c.branch }}</b><span class="sub">放款商贷额 {{ c.loanWan }} 万元 · {{ batchSideLabel }}未结 {{ c.itemCount }} 项 · 合计 {{ c.totalText }} 积分</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ matchNoCandidates }}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:12px 0 0">未找到本批{{ batchSideLabel }}口径下仍有未结项的可选订单，请调整搜索条件。</p></sc-if>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="match-reason">人工匹配原因 <span class="reason-required">必填</span></label>
+          <textarea id="match-reason" maxLength="200" value="{{ matchReason }}" onChange="{{ onMatchReason }}" placeholder="例如：同名订单两张，已核对放款金额与银行回单，确认是 JK2026… 这笔。"></textarea>
+          <span class="form-hint">{{ matchReasonLen }}/200 字 · 原因与操作人写入审计，原始模板值不改写</span>
+        </div>
+        <sc-if value="{{ matchError }}" hint-placeholder-val="{{ false }}"><p class="field-error" role="alert">{{ matchError }}</p></sc-if>
+        <p class="note">人工匹配只改变本行指向的财务订单，不会改变本批已确认的{{ batchSideLabel }}口径；匹配后仍按该口径重新校验未结项合计，金额不符的继续留在异常中，不能进入确认。</p>
+      </div>
+      <div class="drawer-foot"><button type="button" class="btn" onClick="{{ closeModal }}">取消</button><button type="button" class="btn primary" onClick="{{ submitMatch }}" disabled="{{ matchSubmitDisabled }}">确认人工匹配</button></div>
+    </section>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showConfirm }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="confirm-drawer-title">
+      <div class="drawer-head">
+        <div><h2 id="confirm-drawer-title">确认本次入账</h2><p>以下行将按本批已确认的 {{ batchSideLabel }} 口径生成银行回款，并整项结清对应未结项。</p></div>
+        <button type="button" class="drawer-close" aria-label="关闭入账确认" onClick="{{ closeModal }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div class="alloc">
+          <div class="alloc-row head"><span class="name">待入账对账行</span><span class="col">本批口径 / 项数</span><span class="col">结算金额</span></div>
+          <sc-for list="{{ confirmRows }}" as="c" hint-placeholder-count="2">
+            <div class="alloc-row"><span class="name"><b>{{ c.client }}</b> <span class="sub">· {{ c.orderNo }} · 行 #{{ c.rowNo }}</span></span><span class="col">{{ c.sideText }}</span><span class="col allocated">{{ c.amountText }}</span></div>
+          </sc-for>
+          <div class="alloc-row total"><span class="name">合计 {{ confirmRowCount }} 行 · {{ confirmOrderCount }} 张订单</span><span class="col">{{ confirmItemCount }} 项</span><span class="col allocated">{{ confirmTotalText }}</span></div>
+        </div>
+        <div class="summary-box">
+          <div class="line"><span>不进入本次</span><b>{{ confirmExcludedCount }} 行</b></div>
+          <div class="line"><span>不进入原因</span><b>异常、已关闭或金额不符</b></div>
+        </div>
+        <p class="note">提交时后端会重新加锁并校验最新未结项与日期；任一行失效则本次全部不入账。确认成功后行不可改动或撤销，可在银行结算和财务订单详情查看。</p>
+      </div>
+      <div class="drawer-foot"><button type="button" class="btn" onClick="{{ closeModal }}">返回检查</button><button type="button" class="btn primary" onClick="{{ doConfirm }}">确认入账 · {{ confirmTotalText }} 积分</button></div>
+    </section>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showCloseDrawer }}" hint-placeholder-val="{{ false }}">
+  <div class="overlay">
+    <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="close-drawer-title">
+      <div class="drawer-head">
+        <div><h2 id="close-drawer-title">{{ closeTitle }}</h2><p>{{ closeSub }}</p></div>
+        <button type="button" class="drawer-close" aria-label="关闭" onClick="{{ closeModal }}"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="drawer-body">
+        <div class="summary-box">
+          <div class="line"><span>将作废</span><b>{{ closeVoidCount }} 行未入账明细</b></div>
+          <div class="line"><span>保留</span><b>{{ postedCount }} 行已入账回款</b></div>
+        </div>
+        <p class="note">{{ closeNote }}</p>
+      </div>
+      <div class="drawer-foot"><button type="button" class="btn" onClick="{{ closeModal }}">保持现状</button><button type="button" class="btn primary" onClick="{{ doClose }}">{{ closeAction }}</button></div>
+    </section>
+  </div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>{{ toast }}</span></div>
+</sc-if>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2250}}'>
+const ORDERS = {
+  '013': { financeNo: 'FD-JK202612013', orderNo: 'JK202612013', name: '张伟', branch: '中信银行上海静安支行', loanWan: '340.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 1280000 },
+    { key: 'priv', name: '对私积分', amountC: 2200000 },
+    { key: 'sub', name: '对公补贴', amountC: 1100000 },
+    { key: 'stage', name: '阶段政策', amountC: 320000 },
+    { key: 'special', name: '特别政策', amountC: 500000 }
+  ]},
+  '021': { financeNo: 'FD-JK202612021', orderNo: 'JK202612021', name: '王芳', branch: '工商银行上海徐汇支行', loanWan: '230.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 1560000 },
+    { key: 'priv', name: '对私积分', amountC: 4200000 },
+    { key: 'sub', name: '对公补贴', amountC: 480000 },
+    { key: 'stage', name: '阶段政策', amountC: 280000 },
+    { key: 'special', name: '特别政策', amountC: 600000 }
+  ]},
+  '035': { financeNo: 'FD-JK202612035', orderNo: 'JK202612035', name: '陈敏', branch: '建设银行上海闵行支行', loanWan: '180.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 860000 },
+    { key: 'priv', name: '对私积分', amountC: 980000 },
+    { key: 'sub', name: '对公补贴', amountC: 220000 },
+    { key: 'stage', name: '阶段政策', amountC: 300000 },
+    { key: 'special', name: '特别政策', amountC: 180000 }
+  ]},
+  '044': { financeNo: 'FD-JK202612044', orderNo: 'JK202612044', name: '李娜', branch: '招商银行上海浦东支行', loanWan: '290.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 640000 },
+    { key: 'priv', name: '对私积分', amountC: 420000 },
+    { key: 'sub', name: '对公补贴', amountC: 260000 },
+    { key: 'stage', name: '阶段政策', amountC: 240000 },
+    { key: 'special', name: '特别政策', amountC: 200000 }
+  ]},
+  '048': { financeNo: 'FD-JK202612048', orderNo: 'JK202612048', name: '李娜', branch: '招商银行上海浦东支行', loanWan: '290.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 580000 },
+    { key: 'priv', name: '对私积分', amountC: 380000 },
+    { key: 'sub', name: '对公补贴', amountC: 220000 },
+    { key: 'stage', name: '阶段政策', amountC: 300000 },
+    { key: 'special', name: '特别政策', amountC: 180000 }
+  ]},
+  '052': { financeNo: 'FD-JK202612052', orderNo: 'JK202612052', name: '赵强', branch: '工商银行上海徐汇支行', loanWan: '210.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 980000 },
+    { key: 'priv', name: '对私积分', amountC: 1300000 },
+    { key: 'sub', name: '对公补贴', amountC: 180000 },
+    { key: 'stage', name: '阶段政策', amountC: 260000 },
+    { key: 'special', name: '特别政策', amountC: 220000 }
+  ]},
+  '061': { financeNo: 'FD-JK202612061', orderNo: 'JK202612061', name: '周杰', branch: '中国银行上海浦东支行', loanWan: '260.00', items: [
+    { key: 'pub', name: '对公积分', amountC: 760000 },
+    { key: 'priv', name: '对私积分', amountC: 1300000 },
+    { key: 'sub', name: '对公补贴', amountC: 200000 },
+    { key: 'stage', name: '阶段政策', amountC: 360000 },
+    { key: 'special', name: '特别政策', amountC: 400000 }
+  ]}
+};
+
+const fmt = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtC = cents => fmt(cents / 100);
+const fmtLoanYuan = wan => fmt(Number(wan) * 10000);
+const SIDE_LABELS = { pub: '对公', priv: '对私', sub: '对公补贴', stage: '阶段政策', special: '特别政策' };
+const SIDE_ORDER = ['pub', 'priv', 'sub', 'stage', 'special'];
+const SIDE_SEALS = { pub: '公', priv: '私', sub: '补贴', stage: '阶段', special: '特别' };
+const sideLabel = side => SIDE_LABELS[side] || '未选口径';
+const sideSeal = side => SIDE_SEALS[side] || '';
+const bySide = (order, side) => order.items.filter(it => it.key === side);
+const sumItems = items => items.reduce((sum, it) => sum + it.amountC, 0);
+
+const ROW_SEEDS = [
+  { id: 'r1', rowNo: 1, client: '张伟', branch: '中信银行上海静安支行', loanWan: '340.00', date: '2026-12-15', orderId: '013', method: 'auto' },
+  { id: 'r2', rowNo: 2, client: '王芳', branch: '工商银行上海徐汇支行', loanWan: '230.00', date: '2026-12-15', orderId: '021', method: 'auto' },
+  { id: 'r3', rowNo: 3, client: '陈敏', branch: '建设银行上海闵行支行', loanWan: '180.00', date: '2026-12-16', orderId: '035', method: 'auto' },
+  { id: 'r4', rowNo: 4, client: '李娜', branch: '招商银行上海浦东支行', loanWan: '290.00', date: '2026-12-15', orderId: '', issueCode: 'multiple', issueText: '同一“银行支行 + 主贷人名字”命中 2 张订单，系统不自动选择。', candidateIds: ['044', '048'] },
+  { id: 'r5', rowNo: 5, client: '周杰', branch: '中信银行上海静安支行', loanWan: '260.00', date: '2026-12-15', orderId: '', issueCode: 'no_order', issueText: '该支行下没有同名财务订单，需人工匹配或修正重传。', candidateIds: [] },
+  { id: 'r6', rowNo: 6, client: '赵强', branch: '工商银行上海徐汇支行', loanWan: '210.00', date: '2026-12-16', orderId: '052', method: 'auto' }
+];
+
+const sampleRows = side => {
+  const totalOf = id => sumItems(bySide(ORDERS[id], side));
+  return ROW_SEEDS.map(r => {
+    if (r.id === 'r6') return Object.assign({}, r, { amountC: totalOf('052') - 100000 });
+    if (r.id === 'r4') return Object.assign({}, r, { amountC: totalOf('044') });
+    if (r.id === 'r5') return Object.assign({}, r, { amountC: totalOf('061') });
+    return Object.assign({}, r, { amountC: totalOf(r.orderId) });
+  });
+};
+
+const evaluateRow = (row, st) => {
+  const posted = !!st.posted[row.id];
+  const order = row.orderId ? ORDERS[row.orderId] : null;
+  const items = order ? bySide(order, st.batchSide) : [];
+  const totalC = sumItems(items);
+  if (st.closed && !posted) return { status: 'voided', code: 'voided', items: items, totalC: totalC, matchable: false };
+  if (posted) return { status: 'posted', code: 'posted', items: items, totalC: totalC, matchable: false };
+  if (row.issueCode === 'date') return { status: 'exception', code: 'date', label: '日期异常', reason: row.issueText, matchable: false, items: [], totalC: 0 };
+  if (!row.orderId) {
+    return {
+      status: 'exception', code: row.issueCode || 'no_order', matchable: true, items: [], totalC: 0,
+      label: row.issueCode === 'multiple' ? '命中多单' : '未匹配',
+      reason: row.issueText || '未匹配到唯一财务订单。'
+    };
+  }
+  if (items.length === 0) {
+    return {
+      status: 'exception', code: 'no_items', label: '无口径未结项', matchable: true, items: items, totalC: 0,
+      reason: '匹配订单 ' + order.orderNo + ' 在本批“' + sideLabel(st.batchSide) + '”口径下没有未结项。'
+    };
+  }
+  if (totalC !== row.amountC) {
+    return {
+      status: 'exception', code: 'amount', label: '金额不符', matchable: true, items: items, totalC: totalC,
+      reason: '本批' + sideLabel(st.batchSide) + '口径未结合计 ' + fmtC(totalC) + ' 积分，导入结算金额 ' + fmtC(row.amountC) + ' 积分，差额 ' + fmtC(Math.abs(totalC - row.amountC)) + ' 积分。'
+    };
+  }
+  return { status: 'ready', code: 'ready', label: '可确认', reason: '', matchable: false, items: items, totalC: totalC };
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign(this.seedState('priv'), { toast: '' });
+  }
+  seedState(side) {
+    const source = sampleRows(side);
+    return {
+      uploadFileName: '银行回款_20261217.xlsx', fileSize: '18 KB', batchNo: 'HR-20261217-001',
+      batchSide: side, parsing: false, rows: source,
+      posted: {}, receipts: {}, postSeq: 0, lastPost: null, closed: false, voucherName: '',
+      modal: null, uploadSide: '', matchRowId: '', matchQuery: '', matchOrderId: '', matchReason: '', matchError: '',
+      toast: ''
+    };
+  }
+  flash(msg) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: msg });
+    this._toastTimer = setTimeout(() => this.setState({ toast: '' }), 3200);
+  }
+  completeRows(st) {
+    return st.rows.filter(r => evaluateRow(r, st).status === 'ready');
+  }
+  openMatch(id) {
+    if (this.state.closed) return;
+    this.setState({ modal: 'match', matchRowId: id, matchQuery: '', matchOrderId: '', matchReason: '', matchError: '' });
+  }
+  submitMatch() {
+    const st = this.state;
+    const ex = st.rows.find(r => r.id === st.matchRowId);
+    const order = ORDERS[st.matchOrderId];
+    const reason = st.matchReason.trim();
+    if (!ex || !order) { this.setState({ matchError: '请选择一张可匹配的财务订单。' }); return; }
+    if (!bySide(order, st.batchSide).length) {
+      this.setState({ matchError: '该订单在本批' + sideLabel(st.batchSide) + '口径下没有未结项，请选择其他订单。' });
+      return;
+    }
+    if (!reason) { this.setState({ matchError: '请填写人工匹配原因。' }); return; }
+    if (reason.length > 200) { this.setState({ matchError: '人工匹配原因不能超过 200 字。' }); return; }
+    const nextRows = st.rows.map(r => r.id === ex.id ? Object.assign({}, r, {
+      orderId: st.matchOrderId, method: 'manual', manualReason: reason, issueCode: '', issueText: '', candidateIds: []
+    }) : r);
+    const nextState = Object.assign({}, st, { rows: nextRows });
+    const after = evaluateRow(nextRows.find(r => r.id === ex.id), nextState);
+    this.setState({ rows: nextRows, modal: null });
+    if (after.status === 'ready') {
+      this.flash('已人工匹配至 ' + order.orderNo + '；本批' + sideLabel(st.batchSide) + '口径金额相符，可确认入账（演示）');
+    } else if (after.code === 'no_items') {
+      this.flash('已人工匹配至 ' + order.orderNo + '；该订单在本批' + sideLabel(st.batchSide) + '口径下暂无未结项，仍列为异常（演示）');
+    } else {
+      this.flash('已人工匹配至 ' + order.orderNo + '；本批' + sideLabel(st.batchSide) + '口径未结合计与导入金额不符，仍列为异常（演示）');
+    }
+  }
+  postSelected() {
+    const st = this.state;
+    const complete = this.completeRows(st);
+    if (complete.length === 0) return;
+    const posted = Object.assign({}, st.posted);
+    const receipts = Object.assign({}, st.receipts);
+    let seq = st.postSeq;
+    let totalC = 0;
+    const orders = {};
+    complete.forEach(r => {
+      seq += 1;
+      posted[r.id] = true;
+      receipts[r.id] = 'RC-20261217-' + String(seq).padStart(4, '0');
+      totalC += r.amountC;
+      orders[r.orderId] = true;
+    });
+    this.setState({
+      posted: posted, receipts: receipts, postSeq: seq, modal: null,
+      lastPost: { count: complete.length, totalC: totalC, orders: Object.keys(orders).length }
+    });
+    this.flash('已确认入账 ' + complete.length + ' 行 · ' + fmtC(totalC) + ' 积分（演示）');
+  }
+  confirmClose() {
+    const st = this.state;
+    const voidCount = st.rows.filter(r => !st.posted[r.id]).length;
+    this.setState({ closed: true, modal: null });
+    this.flash(st.posted && Object.keys(st.posted).length ? '已关闭剩余 ' + voidCount + ' 行未入账明细（演示）' : '已取消本批，' + voidCount + ' 行未入账（演示）');
+  }
+  renderVals() {
+    const st = this.state;
+    const side = st.batchSide;
+    const sideText = sideLabel(side);
+    const factsById = {};
+    st.rows.forEach(r => { factsById[r.id] = evaluateRow(r, st); });
+
+    const rows = st.rows.map(r => {
+      const facts = factsById[r.id];
+      const order = r.orderId ? ORDERS[r.orderId] : null;
+      let resultCls = 'badge b-red', resultLabel = facts.label || '', resultSub = facts.reason || '';
+      if (facts.status === 'ready') {
+        resultCls = 'pick-state ok';
+        resultSub = '本批' + sideText + '未结 ' + facts.items.length + ' 项 · 合计 ' + fmtC(facts.totalC) + ' 积分';
+      } else if (facts.status === 'posted') {
+        resultCls = 'badge b-green';
+        resultLabel = '已入账';
+        resultSub = (st.receipts[r.id] || '') + ' · 本批' + sideText + ' ' + facts.items.length + ' 项';
+      } else if (facts.status === 'voided') {
+        resultCls = 'badge b-grey';
+        resultLabel = '已作废';
+        resultSub = '本批已关闭，未入账';
+      }
+      let candidateHint = '该支行下无同名订单';
+      if (r.candidateIds && r.candidateIds.length) {
+        candidateHint = '候选：' + r.candidateIds.map(id => ORDERS[id] ? ORDERS[id].orderNo : id).join('、');
+      }
+      return {
+        id: r.id, rowNo: r.rowNo, client: r.client, branch: r.branch, date: r.date,
+        loanText: fmtLoanYuan(r.loanWan), amountText: fmtC(r.amountC),
+        hasOrder: !!order, noOrder: !order, orderNo: order ? order.orderNo : '',
+        orderHint: order ? order.name + ' · ' + order.branch : '',
+        isManual: r.method === 'manual', candidateHint: candidateHint,
+        rowCls: (facts.status === 'posted' ? 'is-posted' : '') + (facts.status === 'voided' ? ' is-voided' : ''),
+        resultCls: resultCls, resultLabel: resultLabel, resultSub: resultSub,
+        canMatch: facts.status === 'exception' && facts.matchable,
+        formatError: facts.status === 'exception' && !facts.matchable,
+        onMatch: () => this.openMatch(r.id)
+      };
+    });
+
+    const complete = this.completeRows(st);
+    const completeTotalC = complete.reduce((sum, r) => sum + r.amountC, 0);
+    const completeOrderIds = {};
+    complete.forEach(r => { completeOrderIds[r.orderId] = true; });
+    const completeItemCount = complete.reduce((sum, r) => sum + factsById[r.id].items.length, 0);
+
+    const postedRows = st.rows.filter(r => factsById[r.id].status === 'posted');
+    const postedCount = postedRows.length;
+    const remainingCount = st.rows.filter(r => !st.posted[r.id]).length;
+    const hasPosts = postedCount > 0;
+    const totalCount = st.rows.length;
+    const exceptionCount = st.rows.filter(r => factsById[r.id].status === 'exception').length;
+    const readyRowCount = complete.length;
+    const matchedRows = st.rows.filter(r => !!r.orderId);
+    const matchedRowCount = matchedRows.length;
+    const matchOrderIds = {};
+    matchedRows.forEach(r => { matchOrderIds[r.orderId] = true; });
+    const unmatchedRowCount = st.rows.filter(r => !r.orderId).length;
+
+    let batchStatus = '待核对', batchBadgeCls = 'b-blue';
+    if (st.closed) { batchStatus = hasPosts ? '已关闭' : '已取消'; batchBadgeCls = 'b-grey'; }
+    else if (hasPosts && remainingCount > 0) { batchStatus = '部分入账'; batchBadgeCls = 'b-amber'; }
+    else if (hasPosts && remainingCount === 0) { batchStatus = '已入账'; batchBadgeCls = 'b-green'; }
+    else if (readyRowCount === 0 && exceptionCount > 0) { batchStatus = '待处理'; batchBadgeCls = 'b-amber'; }
+
+    let matchCandidates = [], matchRowNo = '', matchClient = '', matchAmountText = '', matchDate = '', matchBranch = '', matchReasonSummary = '';
+    if (st.modal === 'match') {
+      const matchRow = st.rows.find(r => r.id === st.matchRowId);
+      if (matchRow) {
+        const facts = factsById[matchRow.id];
+        matchRowNo = matchRow.rowNo; matchClient = matchRow.client; matchAmountText = fmtC(matchRow.amountC);
+        matchDate = matchRow.date; matchBranch = matchRow.branch; matchReasonSummary = facts.reason || matchRow.issueText || '';
+        const q = st.matchQuery.trim().toLowerCase();
+        matchCandidates = Object.keys(ORDERS).filter(id => bySide(ORDERS[id], side).length > 0).filter(id => {
+          const o = ORDERS[id];
+          if (!q) return true;
+          return (o.orderNo + ' ' + o.name + ' ' + o.branch).toLowerCase().indexOf(q) >= 0;
+        }).map(id => {
+          const o = ORDERS[id];
+          const items = bySide(o, side);
+          return {
+            orderNo: o.orderNo, name: o.name, branch: o.branch, loanWan: o.loanWan,
+            itemCount: items.length, totalText: fmtC(sumItems(items)),
+            cls: 'candidate' + (st.matchOrderId === id ? ' on' : ''),
+            onSelect: () => this.setState({ matchOrderId: id, matchError: '' })
+          };
+        });
+      }
+    }
+    const confirmRows = complete.map(r => {
+      const o = ORDERS[r.orderId];
+      return {
+        client: r.client, orderNo: o.orderNo, rowNo: r.rowNo,
+        sideText: sideText + ' · ' + factsById[r.id].items.length + ' 项', amountText: fmtC(r.amountC)
+      };
+    });
+    const showTemplate = st.modal === 'template';
+    const showUpload = st.modal === 'upload';
+    const showMatch = st.modal === 'match';
+    const showConfirm = st.modal === 'confirm';
+    const showClose = st.modal === 'close';
+    const last = st.lastPost || { count: 0, totalC: 0, orders: 0 };
+    const uploadSide = st.uploadSide;
+    const uploadSideChosen = !!uploadSide;
+    const uploadSideHint = uploadSide
+      ? '已选「' + sideLabel(uploadSide) + '」：整批所有行只按' + sideLabel(uploadSide) + '未结项核对，上传后不可更改。'
+      : '请先从五类中选择一种本批口径；未确认口径不能开始解析，上传后不可更改。';
+    const uploadChoiceSummary = uploadSide
+      ? sideLabel(uploadSide) + ' · 整批统一且上传后不可更改'
+      : '待选择（必选）';
+    const uploadSideOptions = SIDE_ORDER.map(s => ({
+      label: sideLabel(s), hint: '只核销' + sideLabel(s) + '未结项',
+      cls: 'caliber-option' + (uploadSide === s ? ' on' : ''),
+      pressed: uploadSide === s ? 'true' : 'false',
+      onSelect: () => this.setState({ uploadSide: s })
+    }));
+    const exceptionHint = st.closed
+      ? (hasPosts ? '未入账行已作废；已入账回款仍保留' : '本批未入账，全部明细已作废')
+      : (exceptionCount > 0 ? '未匹配、多候选、金额不符等，不进入本次入账' : '当前没有异常行');
+
+    return {
+      step1Cls: 'done', step1Sub: sideText + ' · ' + st.uploadFileName + ' · 已解析 ' + totalCount + ' 行',
+      step2Cls: 'done', step2Sub: matchedRowCount + ' 行匹配到订单 · ' + unmatchedRowCount + ' 行未匹配',
+      step3Cls: st.closed ? 'done' : (readyRowCount > 0 || exceptionCount > 0 ? 'on' : ''),
+      step3Sub: st.closed ? '已关闭' : (readyRowCount > 0 ? sideText + '口径 · ' + readyRowCount + ' 行金额相符待确认' : (exceptionCount > 0 ? exceptionCount + ' 行异常待处理' : '无待确认行')),
+      step4Cls: st.closed ? (hasPosts ? 'done' : '') : (hasPosts ? 'on' : ''),
+      step4Sub: hasPosts ? '已入账 ' + postedCount + ' 行' : (st.closed ? '本批未入账' : '财务确认后整项结清并留审计'),
+      parsing: st.parsing, showContent: !st.parsing, uploadFileName: st.uploadFileName, fileSize: st.fileSize, fileLabel: st.fileSize, batchNo: st.batchNo,
+      batchSideLabel: sideText, batchSideSeal: sideSeal(side),
+      showSuccess: hasPosts, lastPostCount: last.count, lastPostText: fmtC(last.totalC), lastPostOrders: last.orders,
+      showClosed: st.closed, closedText: hasPosts ? '本批还有 ' + remainingCount + ' 行未入账，均已作废；已入账 ' + postedCount + ' 行仍保留在订单与银行结算中。' : '本批未入账，所有明细已作废，可重新上传文件形成新批次。',
+      totalCount: totalCount, matchedRowCount: matchedRowCount, matchedOrderCount: Object.keys(matchOrderIds).length,
+      readyRowCount: readyRowCount, exceptionCount: exceptionCount, exceptionHint: exceptionHint,
+      confirmTotalText: fmtC(completeTotalC), confirmRowCount: complete.length,
+      batchBadgeCls: batchBadgeCls, batchStatus: batchStatus,
+      voucherLabel: st.voucherName || '未上传', voucherButtonLabel: st.voucherName ? '替换凭证（演示）' : '上传批次凭证（演示）', voucherDisabled: st.closed,
+      onVoucher: () => { if (st.closed) return; this.setState({ voucherName: '银行回单_20261217.pdf' }); this.flash(st.voucherName ? '已替换批次凭证（演示）' : '已添加批次凭证（演示）'); },
+      rows: rows, hasExceptions: exceptionCount > 0,
+      showCheckout: !st.closed && totalCount > 0,
+      confirmOrderCount: Object.keys(completeOrderIds).length, confirmItemCount: completeItemCount,
+      confirmDisabled: complete.length === 0,
+      confirmLabel: complete.length > 0 ? '确认入账 · ' + complete.length + ' 行 · ' + fmtC(completeTotalC) + ' 积分' : '暂无可确认行',
+      showCloseAction: !st.closed && (hasPosts ? remainingCount > 0 : totalCount > 0),
+      showCloseDrawer: showClose,
+      closeLabel: hasPosts ? '关闭剩余' : '取消本批',
+      openConfirm: () => { if (complete.length > 0) this.setState({ modal: 'confirm' }); },
+      openClose: () => this.setState({ modal: 'close' }),
+      closeTitle: hasPosts ? '关闭剩余未入账行' : '取消本批导入', closeSub: hasPosts ? '已入账回款不会被撤销或删除。' : '本批尚未入账，取消后全部行作废。',
+      closeVoidCount: remainingCount, postedCount: postedCount,
+      closeNote: hasPosts ? '关闭后剩余行不可再匹配或确认；该批次记录保留，已入账回款仍可查看。' : '取消后本批关闭且不可恢复；需要时可重新上传，系统会创建新批次。',
+      closeAction: hasPosts ? '确认关闭剩余' : '确认取消本批',
+      doClose: () => this.confirmClose(),
+      showTemplate: showTemplate, showUpload: showUpload, showMatch: showMatch, showConfirm: showConfirm, showClose: showClose,
+      openTemplate: () => this.setState({ modal: 'template' }),
+      openUpload: () => this.setState({ modal: 'upload', uploadSide: '' }),
+      closeModal: () => this.setState({ modal: null }),
+      downloadTemplate: () => { this.setState({ modal: null }); this.flash('已生成并下载回款导入模板（演示，不产生真实文件）'); },
+      uploadSideOptions: uploadSideOptions, uploadSideHint: uploadSideHint, uploadChoiceSummary: uploadChoiceSummary,
+      uploadStartDisabled: !uploadSideChosen, uploadStartLabel: uploadSideChosen ? '开始解析（演示）' : '请先选择本批口径',
+      parsingSideLabel: sideLabel(st.uploadSide || st.batchSide),
+      startParse: () => {
+        const chosenSide = this.state.uploadSide;
+        if (!chosenSide) { this.flash('请先确认本批口径'); return; }
+        this.setState({ modal: null, parsing: true, uploadFileName: '银行回款_20261217_财务.xlsx', fileSize: '18 KB' });
+        clearTimeout(this._parseTimer);
+        this._parseTimer = setTimeout(() => {
+          const seeded = this.seedState(chosenSide);
+          seeded.uploadFileName = '银行回款_20261217_财务.xlsx';
+          seeded.fileSize = '18 KB';
+          seeded.batchNo = 'HR-20261217-002';
+          let okCount = 0, exCount = 0;
+          seeded.rows.forEach(r => {
+            const facts = evaluateRow(r, seeded);
+            if (facts.status === 'ready') okCount += 1;
+            if (facts.status === 'exception') exCount += 1;
+          });
+          this.setState(seeded);
+          this.flash('已按「' + sideLabel(chosenSide) + '」口径解析 ' + seeded.rows.length + ' 行：' + okCount + ' 行金额相符，' + exCount + ' 行异常（演示）');
+        }, 800);
+      },
+      onErrorReport: () => this.flash('已生成异常明细报告（演示，不产生真实文件）'),
+      matchRowNo: matchRowNo, matchClient: matchClient, matchAmountText: matchAmountText, matchDate: matchDate, matchBranch: matchBranch, matchReasonSummary: matchReasonSummary,
+      matchQuery: st.matchQuery, matchReason: st.matchReason, matchReasonLen: st.matchReason.length,
+      matchCandidates: matchCandidates, matchNoCandidates: matchCandidates.length === 0 && showMatch,
+      matchSubmitDisabled: !st.matchOrderId || !st.matchReason.trim(),
+      onMatchQuery: e => this.setState({ matchQuery: e.target.value }),
+      onMatchReason: e => { if (e.target.value.length <= 200) this.setState({ matchReason: e.target.value, matchError: '' }); },
+      matchError: st.matchError, submitMatch: () => this.submitMatch(),
+      confirmRows: confirmRows, confirmExcludedCount: exceptionCount,
+      doConfirm: () => this.postSelected(),
+      backCurrent: () => { this.flash('当前批次已在页面中展开（演示）'); },
+      backToSettlements: () => this.flash('银行结算页在财务订单设计稿中查看（本稿为回款导入独立设计）'),
+      toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

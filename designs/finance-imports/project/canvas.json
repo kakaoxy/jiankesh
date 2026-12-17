@@ -1,0 +1,60 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-17T15:46:29Z"
+  },
+  "title": "回款导入设计稿",
+  "launch": {
+    "view": "canvas",
+    "page": "imports"
+  },
+  "pages": [
+    {
+      "id": "imports",
+      "name": "回款导入"
+    }
+  ],
+  "boards": {
+    "ReceiptImport.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2250,
+      "page": "imports",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "回款导入 · 导入前确认口径与全字段匹配"
+    }
+  },
+  "order": [
+    "ReceiptImport.dc.html"
+  ],
+  "notes": {
+    "receipts-title": {
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "imports",
+      "text": "03 · 回款导入 · 导入前确认口径，五列全显示并匹配订单",
+      "x": 0,
+      "y": -320
+    },
+    "receipts-hint": {
+      "page": "imports",
+      "size": "s",
+      "w": 820,
+      "x": 0,
+      "y": -190,
+      "text": "可点击：点击「上传银行对账单」，在导入前先为本批选择一种口径：对公 / 对私 / 对公补贴 / 阶段政策 / 特别政策；未选口径不能开始解析，上传后不可更改。解析后同一张表完整显示模板五列与系统匹配订单：未匹配、多候选、金额不符等直接标为异常，可人工匹配并填写原因。整批只按已确认口径的未结项核对，确认入账后整项结清；无逐行选择口径，也不混用口径。"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "间客权证设计系统",
+      "namespace": "jiankesh-design-system",
+      "artifact": "/Users/bugco/Desktop/jiankesh/designs/jiankesh-design-system",
+      "version": null,
+      "copiedAt": "2026-12-17T15:46:29Z"
+    }
+  ]
+}
