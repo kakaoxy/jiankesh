@@ -87,7 +87,7 @@
 | `settlement_amount` | Numeric(14,2) NULL | 归一后结算金额（元） |
 | `branch_name` | String(200) NULL | 归一后银行支行原文 |
 | `received_date` | Date NULL | 解析后回款日期 |
-| `data_issue_code` | String(32) NULL | 行级格式/未来日期错误：`client_invalid` / `loan_amount_invalid` / `settlement_amount_invalid` / `date_invalid` / `date_future`；格式错误不可人工匹配 |
+| `data_issue_code` | String(32) NULL | 行级格式/未来日期错误：`client_invalid` / `branch_invalid` / `loan_amount_invalid` / `settlement_amount_invalid` / `date_invalid` / `date_future`；格式错误不可人工匹配 |
 | `data_issue_message` | String(255) NULL | 行级错误原因（不含客户姓名） |
 | `finance_order_id` | Integer NULL | 自动或人工匹配到的财务订单；可为空（未匹配）；不存 DB 外键 |
 | `match_method` | String(8) NULL | `auto` / `manual`；人工匹配覆盖原匹配 |
@@ -150,6 +150,7 @@
 | code | label | 产生条件 | 可人工匹配 |
 |---|---|---|---|
 | `client_invalid` | 主贷人异常 | 原始行解析失败/归一后为空或长度不在 1–50 | 否（修正重传） |
+| `branch_invalid` | 银行支行异常 | 银行支行为非文本/公式，或归一后长度超过 200 | 否（修正重传） |
 | `loan_amount_invalid` | 商贷金额异常 | 商贷金额为空、格式非法、<0、>2 位小数、超 Numeric(14,2) 或公式 | 否 |
 | `settlement_amount_invalid` | 结算金额异常 | 结算金额为空、格式非法、≤0、>2 位小数、超 Numeric(14,2) 或公式 | 否 |
 | `date_invalid` | 日期异常 | 回款日期为空/无法解析为 Excel 日期或 YYYY-MM-DD | 否 |
@@ -177,13 +178,14 @@
 ### 4.1 文件与模板
 
 - 仅 `.xlsx`（文件扩展名 `.xlsx` 且内容为有效 ZIP/openpyxl 可打开，不区分大小写）；文件 ≤ `finance_import_max_bytes`（默认 10MB，可复用常量 10*1024*1024）；≤2000 非空数据行；超出/格式报错为文件级失败（上传后批次 `parse_failed` + `parse_error`；`file` 缺失/口径非法等上传请求问题直接 422）。
+- 资源边界（审查后补充）：ZIP 成员数 ≤512、解压后总大小 ≤100MB、工作表范围 ≤10000 行 × 256 列；超出按文件级解析失败提示，避免压缩炸弹/超宽表耗尽进程。业务校验仍只按非空数据行 ≤2000 计。
 - 模板由后端生成：工作簿首表「回款导入模板」，列 A–E 严格为 主贷人名字 / 商贷金额 / 结算金额 / 银行支行 / 回款日期，无样例行；第二表「填写说明」列出五列格式、单位、口径规则、只支持 .xlsx、≤10MB/≤2000 行；文件名 `回款导入模板.xlsx`。模板下载不依赖任何批次/口径，不需要登录以外的参数，不创建审计。 
-- 解析取第一个工作表，首行为表头；表头去首尾空白后必须精确包含五个列名各一次；缺少/重复为整批失败；额外列忽略；空行忽略；任一必需单元格或额外列? 按“模板五列”读取：如果五个必需列为空但额外列有内容，视为空行忽略（额外列忽略）；有任一必需列非空即保留。行号=数据行顺序（从 1 起）。 
-- 文本归一：去首尾空白、Unicode NFKC、连续空白折叠为一个空格；主贷人名字归一后 1–50；银行支行 1–200；不模糊、不做别名/繁简/同音；超长或为空按格式异常。 
+- 解析取第一个工作表，首行为表头；表头去首尾空白后必须精确包含五个列名各一次；缺少/重复为整批失败；额外列忽略但任一单元格有内容的行都保留为明细（与字段清单一致），必需列缺失按对应行级异常记录。行号=数据行顺序（从 1 起）。
+- 文本归一：去首尾空白、Unicode NFKC、连续空白折叠为一个空格；主贷人名字归一后 1–50；银行支行 1–200；不模糊、不做别名/繁简/同音；主贷人非文本/公式/超长记 `client_invalid`；支行非文本/公式/超长记 `branch_invalid`；支行空白仍按缺失进入 `branch_unresolved`（可人工匹配，字段清单口径）。
 - 金额：接受数值单元格或纯十进制文本（仅普通小数，不含货币符号/千分位/百分号/公式）；使用 `Decimal(str(value))`；不允许 >2 位小数（末尾 0 可接受）；商贷金额 ≥0、结算金额 >0；≤ Numeric(14,2) 上限；不四舍五入；非法/公式单元格为格式异常，保留 raw 文本。 
 - 日期：接受 Excel 日期单元格（date/datetime）或 `YYYY-MM-DD` 文本（严格日期）；不得晚于上海今天；未来日期记 `date_future`；无效日期 `date_invalid`；原始文本保留。 
 - 空文件/无数据行 → 整批解析失败「文件中没有可导入的数据行」。 
-- 解析只读取，不执行公式：`load_workbook(..., read_only=True, data_only=False)`；若单元格 `data_type == "f"` 或值以 `=` 开头，按格式异常，不取缓存结果。不记录原始客户姓名到日志。
+- 解析只读取，不执行公式：`load_workbook(..., read_only=True, data_only=False)`；主贷人、金额、日期、支行列若以 `=` 开头按格式异常处理（不取缓存结果），不记录原始客户姓名到日志。
 
 ### 4.2 解析时匹配（保存快照）
 
@@ -233,10 +235,10 @@
 | `GET ""` | — | `{items: FinanceImportBatchSummary[], max_file_bytes, max_rows}` | 权限；items 按上传时间/id 倒序最多 20 |
 | `POST ""` | multipart `file`(xlsx), `caliber`(enum) | 202 `FinanceImportBatchDetail` | 校验 file 存在/扩展/大小/caliber；保存原件；创建 batch pending + 保存原始字节后提交；调度后台解析（见 §5.3）。非 xlsx 扩展/超大直接 422（`file` fieldError）或创建失败批次？契约：扩展名/大小/缺 file → 422；有效 xlsx 内容/表头问题 → 创建批次后 `parse_failed`。 |
 | `GET /{batch_id}` | — | `FinanceImportBatchDetail` | 不存在 40410；越界 id 按不存在 40410 |
-| `POST /{batch_id}/retry` | 无 body | 202 `FinanceImportBatchDetail` | 仅 parse_status=`failed` 可重试；否则 40954/409？；原子将 attempt+1、状态 pending/parsing 并清 parse_error、清旧行；调度后台；返回新详情 |
+| `POST /{batch_id}/retry` | 无 body | 202 `FinanceImportBatchDetail` | 仅最新且未关闭、parse_status=`failed` 可重试；已关闭 40951、非最新 40954、其他状态 40952；原子将 attempt+1、状态 pending/parsing 并清 parse_error、清旧行；调度后台；返回新详情 |
 | `GET /{batch_id}/candidates` | query `q` ≤64 | `{items: FinanceImportCandidate[], total}` | 仅已解析批次；返回 §5.1 候选；未解析 40950；q 为空全量最多 50 |
 | `POST /{batch_id}/rows/{row_id}/match` | JSON `{finance_order_id:int>0, reason:str 1..200}` | `FinanceImportBatchDetail` | 行不存在 40411；批次不存在 40410；批次未解析/只读/closed → 409；行 data_issue → 422；目标订单不是已放款或该口径无未结项 → 422/409（`finance_order_id` fieldError 中文）；reason 必填/超 200 → 422 `reason`；成功写 order_id、method=manual、reason、操作人/时间、清 issue/duplicate；不生成回款；审计。匹配后若金额仍不符继续异常并正常返回。 |
-| `POST /{batch_id}/confirm` | 无 body | `FinanceImportBatchDetail` | 见 §6；解析未完成/只读? 已解析未关闭可；closed → 409；无可确认行 → 200 当前详情（幂等无写入）；数据冲突 → 409 或 422 并全部回滚；成功后返回最新详情。 |
+| `POST /{batch_id}/confirm` | 可选 JSON `{expected_row_ids: int[]}`（前端必传） | `FinanceImportBatchDetail` | 见 §6；解析未完成/只读? 已解析未关闭可；closed → 409；若带 `expected_row_ids`，与锁内当前 ready 行集合不一致 → 40953 且不写入；无可确认行且集合一致 → 200 当前详情（幂等无写入）；数据冲突 → 409 或 422 并全部回滚；成功后返回最新详情。 |
 | `POST /{batch_id}/voucher` | multipart `voucher` | `FinanceImportBatchDetail` | 仅在批次存在且未 closed 时允许；复用 `storage.read_voucher`（PDF/JPG/PNG/WebP ≤10MB，`voucher` fieldError）；替换旧凭证成功提交后删除旧文件；写审计；存储失败 50301 |
 | `POST /{batch_id}/close` | 无 body | `FinanceImportBatchDetail` | 已 closed → 200 当前详情（幂等）；pending/parsing → 409 正在解析；已解析/失败可关；设置 closed_at/by；不删除/不改回款；审计；返回详情 |
 | `GET /{batch_id}/errors` | — | xlsx | 当前异常行（status=exception）原五列+异常 label+reason；无异常 → 422（无内容可下载）；不存在/未解析按 404/409；filename `回款导入异常明细_{batch_no}.xlsx`；文本以纯文本安全写入（防公式）；不新增审计动作 |
@@ -252,14 +254,14 @@
 ### 5.4 错误码（新增，不复用他人含义）
 
 - 40410 回款导入批次不存在；40411 明细行不存在。
-- 40950 批次尚未解析完成，请稍候重试；40951 本批已关闭，不可继续操作；40952 仅解析失败的批次可重新解析；40953 可入账数据已发生变化，请刷新后重试；40954 批次当前不可人工匹配（只读/历史/已关闭）；40955 可确认行存在冲突，需整批刷新。 
+- 40950 批次尚未解析完成，请稍候重试；40951 本批已关闭，不可继续操作；40952 仅解析失败的批次可重新解析；40953 可入账数据已发生变化，请刷新后重试；40954 批次当前不可人工匹配（只读/历史/已关闭）；40955 可确认行存在冲突，需整批刷新；40956 该行已入账，不可再次人工匹配。
 - 42260 文件类型/上传文件不符合要求；42261 文件级解析失败（created 后为 parse_failed 状态，不直接 422）；42262 人工匹配原因不合法（或复用 422 `fieldErrors.reason`）；42263 人工匹配订单不满足本批条件；42264 无可下载的异常明细。
 - 接口层 `AppError` 消息均为中文；`fieldErrors` 对 multipart/file/caliber/reason/finance_order_id/voucher 键名固定。
 
 ## 6. 确认入账（唯一写入点）
 
 1. 权限通过后，在一个数据库事务内：`SELECT finance_import_batches WHERE id=:id FOR UPDATE`；若不存在 40410；`closed` 40951；`parse_status != parsed` 40950；`read_only`（非最新）40954? 若仅允许最新批次写，返回 40954/409?；用户 053 约定旧批次只读，后端也不得写旧批次。
-2. 读取该批 rows 并动态评估（当前 DB 状态）；`ready_rows = [row.status == ready]`；若无 ready → 提交/无写入，返回当前详情（200，幂等）；若批次有 ready 但校验/锁定后变为不 ready → 整批 rollback 并 40953/40955。
+2. 读取该批 rows 并动态评估（当前 DB 状态）；`ready_rows = [row.status == ready]`；若带 `expected_row_ids` 且集合与 `ready_rows` 不一致 → 40953（用户预览后并发变化，不写入，前端刷新后需重新确认）；若无 ready → 提交/无写入，返回当前详情（200，幂等）；若批次有 ready 但校验/锁定后变为不 ready → 整批 rollback 并 40953/40955。
 3. 按 `finance_order_id` 去重升序调用既有锁协议：对每个不同订单调用 `lock_finance_order_for_write` 或按 id 升序 `lock_finance_orders_for_write`（父订单→财务单），锁后再用 `load_finance_data` + `compute_pairs`/`compute_order` 重算最新应收；确保与单笔回款/垫付补贴锁顺序一致。 
 4. 对每个 ready 行：取 `ComputedOrder.receivables` 对应 `item_key`；要求 item 存在、`outstanding >0`、贷款金额等于行 `loan_amount`、`outstanding == row.settlement_amount`、`received_date <= today`；同一事务中检查同一 `(finance_order_id, caliber)` 只能被一行使用，若冲突 → rollback + 40955（或 40953），不生成任何回款/结算项。 
 5. 生成回款：复用 `_next_id(db,"finance_receipts")`（已有 helper）生成 `receipt_no=RC-{received_date:%Y%m%d}-{id:04d}`；插入 `FinanceReceipt(amount=row.settlement_amount, received_date=row.received_date, finance_order_id=..., import_batch_id=batch.id, import_row_id=row.id, voucher_* = None, operator=current, created_at=now)`；插入 `FinanceReceivableSettlement(finance_order_id, item_key, item_name=item.name, amount=item.total/当前 outstanding, receipt_id, settled_at=now)`。`amount` 为行结算金额，必须等于该项当前 outstanding（全项）。 
@@ -302,4 +304,5 @@
 ## 10. 实施记录
 
 - 2026-12-18：按用户要求先写 Spec；明确新增 `finance_import_batches`、`finance_import_rows`、`finance_receipts` 两个可空导入关联列及 `/api/v1/finance/imports*` 端点；不改既有接口契约为硬约束，开始实现。
-- 2026-12-18：实现完成并进入验收。新增模型 `FinanceImportBatch/FinanceImportRow`，`FinanceReceipt` 新增 `import_batch_id/import_row_id`，幂等迁移 `20261218_0029_finance_imports.py`（已应用到本地开发库）；实现 11 个端点：模板下载、列表、上传（multipart `file`+必填 `caliber`）、详情、重试、候选、人工匹配、确认、凭证、关闭、异常报告；解析用后台独立会话 + `parse_attempt` 围栏，确认用批次锁 + 订单锁后重算 + 单事务写 `finance_receipts/finance_receivable_settlements` + 唯一约束兜底，不改既有单笔收付款/提醒/导出。导入回款在既有详情/银行结算记录中显示 `回款导入 · 批次号`（仅 channel/reference 值）。测试：`tests/test_finance_imports.py` 5 组场景覆盖模板真实性、五类口径映射、全字段/异常、多候选/无候选/金额不符/无未结项、人工匹配校验与审计、确认与重复确认、既有账本联动、失败批次重试、只读历史、凭证替换、关闭、权限 403、解析边界与报告公式安全文本；全量后端 pytest `595 passed, 1 skipped`，`ruff check .` 与 `ruff format --check .` 通过；`gen-api.sh` 等价流程生成 PC/小程序类型成功；另由前端真实栈 Chrome 验证确认入账与既有到账渠道回显，无浏览器错误。证据 `tmp/imports-full-pytest.log`、`tmp/imports-ruff-*.log`、`tmp/imports-live-after-confirm.png`、`tmp/imports-live-order-detail.png`。
+- 2026-12-18：实现完成并进入验收。新增模型 `FinanceImportBatch/FinanceImportRow`，`FinanceReceipt` 新增 `import_batch_id/import_row_id`，幂等迁移 `20261218_0029_finance_imports.py`（已应用到本地开发库）；实现 11 个端点：模板下载、列表、上传（multipart `file`+必填 `caliber`）、详情、重试、候选、人工匹配、确认、凭证、关闭、异常报告；解析用后台独立会话 + `parse_attempt` 围栏，确认用批次锁 + 订单锁后重算 + 单事务写 `finance_receipts/finance_receivable_settlements` + 唯一约束兜底，不改既有单笔收付款/提醒/导出。导入回款在既有详情/银行结算记录中显示 `回款导入 · 批次号`（仅 channel/reference 值）。**测试实况（2026-12-18 审查更正）**：`tests/test_finance_imports.py` 仅 5 个自动化场景，覆盖模板真实性、五类口径映射、主流程异常/人工匹配/确认与重复确认/渠道回显、失败批次重试与只读历史、基础上传校验与解析边界；**未自动化覆盖**同一结算项冲突、事务原子回滚、真实并发确认/单笔回款竞态、旧 attempt 覆盖、凭证替换删除、写接口 403、审计无 PII 与迁移升级回滚（⚠️未覆盖，后续验收需补）；全量后端 pytest `595 passed, 1 skipped`。`gen-api.sh` 生成 PC/小程序类型成功。
+- 2026-12-18 迭代后审查：确认环节增加 `expected_row_ids` 防“预览后新增可确认行被未展示入账”；已入账行再次人工匹配返回 40956；已关闭 failed 批次禁止重试；拒绝含 NUL/不可编码字符的 reason；新增 `branch_invalid` 与公式拦截；仅额外列有内容的行保留为异常；ZIP 解压/宽表资源边界；候选搜索 NFKC 归一；ORM 唯一索引与迁移对齐；详见 `docs/evidence/REPORT-20261218-post-iteration-review-r8.md`。
