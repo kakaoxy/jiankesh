@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
 
 import {
@@ -51,20 +52,40 @@ export function OrdersTabs({
   active: FinanceOrderTab;
   onChange: (tab: FinanceOrderTab) => void;
 }) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number | null = null;
+    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = tabs.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    onChange(tabs[next].key);
+    tabRefs.current[next]?.focus();
+  }
+
   return (
     <div
       className="mt-3 flex items-center gap-1 overflow-x-auto border-b border-border px-6"
       role="tablist"
       aria-label="按结算状态筛选"
     >
-      {tabs.map((tab) => {
+      {tabs.map((tab, index) => {
         const selected = tab.key === active;
         return (
           <button
             key={tab.key}
+            ref={(node) => {
+              tabRefs.current[index] = node;
+            }}
             type="button"
             role="tab"
+            id={`orders-tab-${tab.key}`}
             aria-selected={selected}
+            tabIndex={selected ? 0 : -1}
+            onKeyDown={(event) => handleKeyDown(event, index)}
             onClick={() => onChange(tab.key)}
             className={[
               "inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-t-[4px] border-b-2 px-3 text-[14px] leading-5 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-focus",

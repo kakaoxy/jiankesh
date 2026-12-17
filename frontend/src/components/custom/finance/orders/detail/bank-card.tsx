@@ -124,7 +124,7 @@ export function BankCard({ detail, busy, onOpenReceipt, onViewRecords }: Props) 
             已收 <b className="font-semibold text-foreground tabular-nums">{bank.paid_pct}%</b>
           </span>
         </p>
-        <FinanceMeter value={bank.paid_pct} className="mt-2.5" />
+        <FinanceMeter value={bank.paid_pct} label="应收已收占比" className="mt-2.5" />
       </div>
 
       <div className="mt-5">

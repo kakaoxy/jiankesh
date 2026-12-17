@@ -177,7 +177,11 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.code === 40934) {
-          // 同键首个请求仍在处理中：不报错、不刷新，保留表单与 key，稍后重试会回放首个结果。
+          // 同键首个请求仍在处理中：给出可见提示并刷新详情；保留表单与 key，稍后重试会回放首个结果。
+          const message = "上一次提交仍在处理中，请稍候重试；如已入账请刷新订单核对。";
+          setFormError(message);
+          toast({ title: "请求处理中", description: message, variant: "error" });
+          await onRefresh();
           return;
         }
         const fieldErrors = error.fieldErrors ?? {};
@@ -421,6 +425,7 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
           maxLength={200}
           disabled={submitting}
           aria-invalid={Boolean(errors.remark)}
+          aria-describedby={errors.remark ? `${remarkId}-error` : undefined}
           placeholder="例如：银行结款，财务根据对账明细单笔补录。"
           onChange={(event) => {
             setRemark(event.target.value);
@@ -429,7 +434,7 @@ export function ReceiptDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
           className={FINANCE_TEXTAREA_CLASS}
         />
         {errors.remark ? (
-          <p className={FIELD_ERROR_CLASS} role="alert">
+          <p id={`${remarkId}-error`} className={FIELD_ERROR_CLASS} role="alert">
             {errors.remark}
           </p>
         ) : null}

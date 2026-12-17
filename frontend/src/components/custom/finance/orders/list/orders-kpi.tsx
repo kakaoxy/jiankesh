@@ -26,7 +26,7 @@ export function OrdersKpi({ stats }: { stats: FinanceOrderStats }) {
           unit="积分"
           footer={
             <>
-              <FinanceMeter value={stats.bank_paid_pct} />
+              <FinanceMeter value={stats.bank_paid_pct} label="对银行应收已收占比" />
               <span className="sr-only">已收占比 {stats.bank_paid_pct}%</span>
               <div className="flex flex-col gap-1 text-[13px] leading-[18px] text-muted-foreground">
                 <span>
@@ -47,7 +47,7 @@ export function OrdersKpi({ stats }: { stats: FinanceOrderStats }) {
           unit="积分"
           footer={
             <>
-              <FinanceMeter value={stats.pay_paid_pct} />
+              <FinanceMeter value={stats.pay_paid_pct} label="对员工应付已付占比" />
               <span className="sr-only">已付占比 {stats.pay_paid_pct}%</span>
               <div className="flex flex-col gap-1 text-[13px] leading-[18px] text-muted-foreground">
                 <span>

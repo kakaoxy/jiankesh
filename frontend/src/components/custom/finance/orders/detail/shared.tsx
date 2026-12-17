@@ -121,6 +121,7 @@ export function VoucherField({
   onChange: (file: File | null) => void;
 }) {
   const inputId = React.useId();
+  const errorId = React.useId();
   return (
     <div className="flex flex-col gap-1.5">
       <div className={FORM_LABEL_CLASS}>
@@ -181,6 +182,8 @@ export function VoucherField({
             type="file"
             accept={VOUCHER_ACCEPT}
             disabled={disabled}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
             className="sr-only"
             onChange={(event) => {
               const next = event.target.files?.[0] ?? null;
@@ -191,7 +194,7 @@ export function VoucherField({
         </label>
       )}
       {error ? (
-        <p className={FIELD_ERROR_CLASS} role="alert">
+        <p id={errorId} className={FIELD_ERROR_CLASS} role="alert">
           {error}
         </p>
       ) : null}

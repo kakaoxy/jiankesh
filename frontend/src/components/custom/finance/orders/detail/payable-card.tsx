@@ -158,7 +158,7 @@ export function PayableCard({ detail, busy, onOpenPayment, onViewRecords }: Prop
             已付 <b className="font-semibold text-foreground tabular-nums">{payable.paid_pct}%</b>
           </span>
         </p>
-        <FinanceMeter value={payable.paid_pct} className="mt-2.5" />
+        <FinanceMeter value={payable.paid_pct} label="应付已付占比" className="mt-2.5" />
       </div>
 
       <div className="mt-5 rounded-[8px] border border-border bg-surface-raised px-4 py-3">

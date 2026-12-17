@@ -116,7 +116,7 @@ export function EmployeeSettlementsClient({ data, failed }: Props) {
           tone="red"
           footer={
             <>
-              <FinanceMeter value={stats.paid_pct} />
+              <FinanceMeter value={stats.paid_pct} label="已付占比（员工）" />
               <KpiSub>
                 <KpiStrong>{stats.employee_count} 位员工</KpiStrong> ·{" "}
                 {stats.disbursed_order_count} 张已放款订单 · 已付 {stats.paid_pct}%

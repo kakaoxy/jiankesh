@@ -31,7 +31,7 @@ function clientLabel(name: string | null | undefined): string {
   return name && name.trim() ? name : "未填写";
 }
 
-/** 到期列：已付清绿；否则「逾期 N 天 / 剩 N 天 / 今天到期」按到期状态着色；空态回退不猜测。 */
+/** 到期列：已付清；否则「MM-DD · 剩 N 天 / 逾期 N 天 / 今天到期」按到期状态着色。 */
 function employeeOrderDueLabel(order: FinanceEmployeeSettlementOrder): string {
   switch (order.state) {
     case "settled":
@@ -39,9 +39,13 @@ function employeeOrderDueLabel(order: FinanceEmployeeSettlementOrder): string {
     case "over":
       return order.note || "已逾期";
     case "soon":
-      return order.note || "即将到期";
+      return order.due_date
+        ? `${formatShortDate(order.due_date)} · ${order.note || "即将到期"}`
+        : order.note || "即将到期";
     case "later":
-      return order.note || (order.due_date ? `到期 ${formatShortDate(order.due_date)}` : "未到期");
+      return order.due_date
+        ? `${formatShortDate(order.due_date)} · ${order.note || "未到期"}`
+        : order.note || "未到期";
     case "pending":
       return order.note || "待放款后起算";
     default:

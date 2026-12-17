@@ -92,7 +92,19 @@ export function OverlayPanel({
             aria-labelledby={variant === "drawer" ? "drawer-title" : titleId}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              returnFocusRef.current?.focus();
+              const target = returnFocusRef.current;
+              if (target?.isConnected) {
+                target.focus();
+                return;
+              }
+              // 批量操作成功后 opener 所在批量栏随选择清空卸载：回退到页签/标题，避免焦点丢到 body。
+              const fallback = document.querySelector<HTMLElement>(
+                "main [role='tab'][aria-selected='true'], main h1",
+              );
+              if (fallback) {
+                fallback.tabIndex = -1;
+                fallback.focus();
+              }
             }}
             onOpenAutoFocus={(event) => {
               event.preventDefault();

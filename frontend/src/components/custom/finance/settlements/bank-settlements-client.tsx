@@ -132,7 +132,7 @@ export function BankSettlementsClient({ data, failed }: Props) {
           icon={<ReceiptText aria-hidden="true" />}
           footer={
             <>
-              <FinanceMeter value={stats.paid_pct} />
+              <FinanceMeter value={stats.paid_pct} label="已收占比（银行）" />
               <KpiSub>
                 已收占比 <KpiStrong>{stats.paid_pct}%</KpiStrong> · 来自 {stats.receipt_count} 笔到账
               </KpiSub>

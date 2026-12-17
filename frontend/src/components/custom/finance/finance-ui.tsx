@@ -166,11 +166,20 @@ export function FinanceKpiCard({
   );
 }
 
-export function FinanceMeter({ value, className }: { value: number; className?: string }) {
+export function FinanceMeter({
+  value,
+  label,
+  className,
+}: {
+  value: number;
+  label: string;
+  className?: string;
+}) {
   const width = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
   return (
     <div
       role="progressbar"
+      aria-label={`${label} ${width}%`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={width}

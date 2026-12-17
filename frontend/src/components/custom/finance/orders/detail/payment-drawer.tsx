@@ -99,6 +99,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
   const [formError, setFormError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [syncedMaxCents, setSyncedMaxCents] = React.useState(maxCents);
+  const [conflictStale, setConflictStale] = React.useState(false);
   const idempotencyRef = React.useRef<{ key: string; signature: string } | null>(null);
 
   // 409/422 刷新详情后未付余额可能变化（尤其被并发付清）：重置默认金额并清掉旧金额错误，
@@ -108,6 +109,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
     setAmountInput(maxCents > 0 ? (maxCents / 100).toFixed(2) : "");
     setErrors((prev) => ({ ...prev, amount: undefined }));
     setFormError(null);
+    setConflictStale(false);
   }
 
   const amountCheck = checkAmount(amountInput, maxCents);
@@ -131,7 +133,10 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
     : (errors.amount ?? (amountCheck.state === "invalid" ? amountCheck.message : undefined));
 
   const resultHint =
-    amountCheck.state === "valid" && !dispositionMessage && !errors.amount
+    amountCheck.state === "valid" &&
+    !dispositionMessage &&
+    !errors.amount &&
+    !conflictStale
       ? amountCheck.cents === maxCents
         ? "本次登记后本单员工应付全部付清，提醒自动关闭。"
         : `登记后仍有未付员工应付 ${formatAmount((maxCents - amountCheck.cents) / 100)} 积分，可继续分笔付款。`
@@ -231,7 +236,11 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
     } catch (error) {
       if (error instanceof ApiError) {
         if (error.code === 40934) {
-          // 同键首个请求仍在处理中：不报错、不刷新，保留表单与 key，稍后重试会回放首个结果。
+          // 同键首个请求仍在处理中：给出可见提示并刷新详情；保留表单与 key，稍后重试会回放首个结果。
+          const message = "上一次提交仍在处理中，请稍候重试；如已入账请刷新订单核对。";
+          setFormError(message);
+          toast({ title: "请求处理中", description: message, variant: "error" });
+          await onRefresh();
           return;
         }
         const fieldErrors = error.fieldErrors ?? {};
@@ -246,7 +255,11 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
         if (error.status === 409 || mapped.amount) {
           // 409：未放款/已付清；422 fieldErrors.amount：并发登记后按锁内最新余额判定超付。
           // 两者都需拉取最新详情，避免抽屉继续展示旧的未付余额、上限与结果提示。
-          await onRefresh();
+          const refreshed = await onRefresh();
+          if (!refreshed) {
+            // 刷新失败时无法确认最新余额：锁定提交并隐藏成功预测，等待用户重试刷新或关闭抽屉。
+            setConflictStale(true);
+          }
         }
       } else {
         setFormError("网络异常，请稍后重试。");
@@ -260,6 +273,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
   const alertMessage = dispositionMessage ?? formError;
   const submitDisabled =
     submitting ||
+    conflictStale ||
     Boolean(dispositionMessage) ||
     Boolean(errors.amount) ||
     amountCheck.state !== "valid" ||
@@ -304,9 +318,23 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
       />
 
       {alertMessage ? (
-        <p className={FORM_ERROR_CLASS} role="alert">
-          {alertMessage}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={cn(FORM_ERROR_CLASS, "mb-0")} role="alert">
+            {alertMessage}
+          </p>
+          {conflictStale ? (
+            <ActionButton
+              variant="secondary"
+              size="xs"
+              onClick={async () => {
+                const refreshed = await onRefresh();
+                if (refreshed) setConflictStale(false);
+              }}
+            >
+              刷新详情
+            </ActionButton>
+          ) : null}
+        </div>
       ) : null}
 
       <div className="grid grid-cols-1 gap-3.5 min-[480px]:grid-cols-2">
@@ -422,6 +450,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
           maxLength={200}
           disabled={submitting}
           aria-invalid={Boolean(errors.remark)}
+          aria-describedby={errors.remark ? `${remarkId}-error` : undefined}
           placeholder="例如：本次支付销售积分部分款项。"
           onChange={(event) => {
             setRemark(event.target.value);
@@ -430,7 +459,7 @@ export function PaymentDrawer({ detail, onClose, onSuccess, onRefresh }: Props) 
           className={FINANCE_TEXTAREA_CLASS}
         />
         {errors.remark ? (
-          <p className={FIELD_ERROR_CLASS} role="alert">
+          <p id={`${remarkId}-error`} className={FIELD_ERROR_CLASS} role="alert">
             {errors.remark}
           </p>
         ) : null}

@@ -48,6 +48,19 @@ export function RemindersQueue({
 }) {
   const [filter, setFilter] = React.useState<QueueTab>("all");
   const [type, setType] = React.useState<QueueType>("all");
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+  function handleTabKey(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number | null = null;
+    if (event.key === "ArrowRight") next = (index + 1) % TABS.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = TABS.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    setFilter(TABS[next].key);
+    tabRefs.current[next]?.focus();
+  }
 
   const counts: Record<QueueTab, number> = {
     all: stats.total_count,
@@ -110,16 +123,21 @@ export function RemindersQueue({
         role="tablist"
         aria-label="按到期状态筛选"
       >
-        {TABS.map((tab) => {
+        {TABS.map((tab, index) => {
           const selected = filter === tab.key;
           return (
             <button
               key={tab.key}
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
               id={`reminder-tab-${tab.key}`}
               type="button"
               role="tab"
               aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
               aria-controls="reminder-queue-panel"
+              onKeyDown={(event) => handleTabKey(event, index)}
               onClick={() => setFilter(tab.key)}
               className={cn(
                 "inline-flex h-[46px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-transparent px-3 text-[14px] leading-5 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-focus",
