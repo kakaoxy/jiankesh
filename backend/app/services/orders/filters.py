@@ -44,18 +44,20 @@ def needs_confirm_condition(current: CurrentUser, *, sales_view: bool) -> Any:
 
 
 def _maintenance_group_done(date_field: str, categories: tuple[str, ...]) -> Any:
-    """单组维护完成：该组日期非空且放款阶段至少有一份该组材料。"""
+    """单组维护完成：该组日期非空且同一订单在放款阶段至少有一份该组材料。"""
     return exists(
         select(OrderTransferMaintenance.id).where(
             OrderTransferMaintenance.order_id == MortgageOrder.id,
             getattr(OrderTransferMaintenance, date_field).is_not(None),
             exists(
                 select(OrderAttachment.id).where(
-                    OrderAttachment.order_id == MortgageOrder.id,
+                    # 必须关联外层维护行的订单；若继续引用 MortgageOrder，嵌套 EXISTS
+                    # 会被编译成独立的本表交叉连接，导致“他单有材料=本单已维护”。
+                    OrderAttachment.order_id == OrderTransferMaintenance.order_id,
                     OrderAttachment.attachment_stage == "disbursed",
                     OrderAttachment.category.in_(categories),
                 )
-            ),
+            ).correlate(OrderTransferMaintenance),
         )
     )
 

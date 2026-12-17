@@ -880,6 +880,51 @@ def _complete_transfer_maintenance(db: Session, order_id: int) -> None:
     db.commit()
 
 
+def test_missing_materials_only_counts_attachments_of_same_order(client, env):
+    """他单的放款材料不能把本单“补全”：缺资料判定必须按订单关联附件。"""
+    missing = _disbursed_order(client, env)
+    completed = _disbursed_order(client, env)
+    env["db"].add(
+        OrderTransferMaintenance(
+            order_id=missing["id"],
+            transfer_date=TODAY,
+            cert_date=TODAY,
+            release_date=TODAY,
+        )
+    )
+    env["db"].commit()
+    _complete_transfer_maintenance(env["db"], completed["id"])
+
+    stats = client.get(f"{ORDERS}/stats?scope=sales", headers=ORIGIN)
+    assert stats.status_code == 200, stats.text
+    body = stats.json()
+    assert body["missing_materials"] == 1
+    assert body["todo_count"] == 1
+
+    materials = client.get(
+        f"{ORDERS}?scope=sales&materials_missing=1&page_size=100", headers=ORIGIN
+    )
+    assert materials.status_code == 200, materials.text
+    assert [item["id"] for item in materials.json()["items"]] == [missing["id"]]
+    todo = client.get(f"{ORDERS}?scope=sales&todo=1&page_size=100", headers=ORIGIN)
+    assert todo.status_code == 200, todo.text
+    assert [item["id"] for item in todo.json()["items"]] == [missing["id"]]
+
+    scoped = client.get(f"{ORDERS}/stats?scope=sales&phase=disbursed", headers=ORIGIN)
+    assert scoped.status_code == 200, scoped.text
+    scoped_body = scoped.json()
+    assert scoped_body["total"] == 2
+    assert scoped_body["todo_count"] == 1
+    assert scoped_body["missing_materials"] == 1
+    assert scoped_body["pending_confirm"] == 0
+
+    invalid = client.get(f"{ORDERS}?scope=sales&todo=bogus", headers=ORIGIN)
+    assert invalid.status_code == 422, invalid.text
+    assert invalid.json()["code"] != 0
+    assert invalid.json()["message"]
+    assert "todo" in invalid.json()["fieldErrors"]
+
+
 def test_sales_todo_includes_missing_materials_and_matches_list(client, env):
     """首页只缺资料时的 1 单待办，用 todo 必须能查到，办完维护后才归零。"""
     missing = _disbursed_order(client, env)
