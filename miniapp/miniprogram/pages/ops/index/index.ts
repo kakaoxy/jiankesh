@@ -211,13 +211,15 @@ Page({
         return;
       }
       // 跟单工作台固定带 scope=ops：后端按「未分配 + 本人跟单」收敛（032 D5/AC-18）。
+      // 无选中分类时按后端统一顺序取各阶段前几条：等派单、等签单各 2 条；
+      // 登记审批阶段合并取前 4 条，审批未通过与已通过待放款的订单按预约签单时间混排。
       const listRequests = activeStat
         ? [request<OrderListResponse>(this.buildListPath(activeStat))]
-        : STAT_DEFINITIONS.map((definition) =>
-            request<OrderListResponse>(
-              `/orders?scope=ops&page=1&page_size=2&phase=${definition.phase}`,
-            ),
-          );
+        : [
+            request<OrderListResponse>("/orders?scope=ops&page=1&page_size=2&stage=dispatch"),
+            request<OrderListResponse>("/orders?scope=ops&page=1&page_size=2&stage=sign"),
+            request<OrderListResponse>("/orders?scope=ops&page=1&page_size=4&stage=approval"),
+          ];
       const responses = await Promise.all([
         request<OrderStatsResponse>("/orders/stats?scope=ops"),
         ...listRequests,
@@ -227,21 +229,13 @@ Page({
       }
       const stats = responses[0] as OrderStatsResponse;
       const lists = responses.slice(1) as OrderListResponse[];
-      const phaseTotals: Record<string, number> = {};
-      if (!activeStat) {
-        STAT_DEFINITIONS.forEach((definition, index) => {
-          phaseTotals[definition.phase] = lists[index] ? lists[index].total : 0;
-        });
-      }
-      const items = activeStat
-        ? lists[0].items
-        : lists.reduce<Order[]>((all, list) => all.concat(list.items), []);
+      const items = lists.reduce<Order[]>((all, list) => all.concat(list.items), []);
       this.setData({
         user,
         greetingText: `${greeting()}，${user.name}`,
         isDoubleRole: canAccessSalesWorkbench(user),
         isAdminUser: isAdmin(user),
-        statItems: this.buildStatItems(stats, phaseTotals),
+        statItems: this.buildStatItems(stats),
         tasks: this.filterTasks(items, activeStat).map(buildTaskView),
         loading: false,
       });
@@ -266,9 +260,9 @@ Page({
     return `/orders?${params.join("&")}`;
   },
 
-  buildStatItems(stats: OrderStatsResponse, phaseTotals: Record<string, number>): StatItem[] {
+  buildStatItems(stats: OrderStatsResponse): StatItem[] {
     const counts = stats.phase_counts || {};
-    // phase_counts 缺失时以四个 phase 列表的 total 兜底（与统计同接口口径）。
+    // phase_counts 由统计接口按四个待办分类一次返回；缺失时退回阶段总数，避免页面崩溃。
     const fallback: Record<StatKey, number> = {
       dispatch: stats.dispatch,
       sign: stats.sign,
@@ -277,7 +271,7 @@ Page({
     };
     return STAT_DEFINITIONS.map((item) => ({
       ...item,
-      count: counts[item.phase] ?? phaseTotals[item.phase] ?? fallback[item.key] ?? 0,
+      count: counts[item.phase] ?? fallback[item.key] ?? 0,
     }));
   },
 
