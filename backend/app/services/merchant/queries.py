@@ -2,10 +2,10 @@
 
 from typing import Any
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, false, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppError
+from app.core.db_ids import DB_BIGINT_MAX, is_valid_db_id
 from app.models.merchant_agent import MerchantAgent
 from app.models.merchant_store import MerchantStore
 from app.models.role import Role, UserRole
@@ -25,7 +25,7 @@ from app.schemas.merchant import (
 )
 from app.services.auth import CurrentUser
 from app.services.merchant.common import (
-    MSG_AGENT_NOT_FOUND,
+    agent_or_404,
     mask_agent_phone,
     scoped_owner_id,
     store_or_404,
@@ -72,7 +72,12 @@ def _store_conditions(
             )
         )
     if filters.owner_id is not None:
-        conditions.append(MerchantStore.owner_id == filters.owner_id)
+        # 越界 int4 的筛选值不可能命中任何门店，按空结果过滤，避免绑定溢出 500。
+        conditions.append(
+            MerchantStore.owner_id == filters.owner_id
+            if is_valid_db_id(filters.owner_id)
+            else false()
+        )
     if filters.district:
         conditions.append(MerchantStore.district == filters.district)
     if filters.status != "all":
@@ -127,11 +132,17 @@ def list_stores(
     stmt, _ = _store_select(current, filters)
     base = stmt.order_by(None)
     total = db.scalar(select(func.count()).select_from(base.subquery())) or 0
-    rows = db.execute(
-        stmt.order_by(MerchantStore.updated_at.desc(), MerchantStore.id.desc())
-        .limit(filters.page_size)
-        .offset((filters.page - 1) * filters.page_size)
-    ).all()
+    offset = (filters.page - 1) * filters.page_size
+    # 超大页码直接视为空页：避免 OFFSET 绑定超出 PostgreSQL BIGINT 触发 500。
+    rows = (
+        db.execute(
+            stmt.order_by(MerchantStore.updated_at.desc(), MerchantStore.id.desc())
+            .limit(filters.page_size)
+            .offset(offset)
+        ).all()
+        if offset <= DB_BIGINT_MAX
+        else []
+    )
     return PaginatedMerchantStores(
         items=[_store_out(*row) for row in rows],
         total=total,
@@ -300,9 +311,17 @@ def _agent_conditions(current: CurrentUser, filters: MerchantAgentFilter) -> lis
             )
         )
     if filters.store_id is not None:
-        conditions.append(MerchantAgent.store_id == filters.store_id)
+        conditions.append(
+            MerchantAgent.store_id == filters.store_id
+            if is_valid_db_id(filters.store_id)
+            else false()
+        )
     if filters.owner_id is not None:
-        conditions.append(MerchantStore.owner_id == filters.owner_id)
+        conditions.append(
+            MerchantStore.owner_id == filters.owner_id
+            if is_valid_db_id(filters.owner_id)
+            else false()
+        )
     if filters.status != "all":
         conditions.append(MerchantAgent.status == filters.status)
     return conditions
@@ -349,11 +368,16 @@ def list_agents(
 ) -> PaginatedMerchantAgents:
     stmt = _agent_select(current, filters)
     total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
-    rows = db.execute(
-        stmt.order_by(MerchantAgent.updated_at.desc(), MerchantAgent.id.desc())
-        .limit(filters.page_size)
-        .offset((filters.page - 1) * filters.page_size)
-    ).all()
+    offset = (filters.page - 1) * filters.page_size
+    rows = (
+        db.execute(
+            stmt.order_by(MerchantAgent.updated_at.desc(), MerchantAgent.id.desc())
+            .limit(filters.page_size)
+            .offset(offset)
+        ).all()
+        if offset <= DB_BIGINT_MAX
+        else []
+    )
     return PaginatedMerchantAgents(
         items=[_agent_out(*row, reveal_phone=False) for row in rows],
         total=total,
@@ -399,9 +423,6 @@ def agent_stats(db: Session, current: CurrentUser) -> MerchantAgentStats:
 def get_agent(
     db: Session, current: CurrentUser, agent_id: int, *, reveal_phone: bool = False
 ) -> MerchantAgentResponse:
-    agent = db.get(MerchantAgent, agent_id)
-    if agent is None:
-        raise AppError(MSG_AGENT_NOT_FOUND, code=40422, status_code=404)
-    store = store_or_404(db, current, agent.store_id)
+    agent, store = agent_or_404(db, current, agent_id)
     owner = db.get(User, store.owner_id)
     return _agent_out(agent, store, owner, reveal_phone=reveal_phone)

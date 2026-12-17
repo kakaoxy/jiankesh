@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import ensure_db_id_field, is_valid_db_id
 from app.core.errors import AppError
 from app.core.security import mask_phone
 from app.models.merchant_agent import MerchantAgent
@@ -53,6 +54,8 @@ def store_or_404(
     db: Session, current: CurrentUser, store_id: int, *, for_update: bool = False
 ) -> MerchantStore:
     """越权与不存在统一 404，避免泄露他人门店是否存在。"""
+    if not is_valid_db_id(store_id):
+        raise AppError(MSG_STORE_NOT_FOUND, code=40421, status_code=404)
     stmt = select(MerchantStore).where(MerchantStore.id == store_id)
     if for_update:
         stmt = stmt.with_for_update()
@@ -65,6 +68,8 @@ def store_or_404(
 def agent_or_404(
     db: Session, current: CurrentUser, agent_id: int, *, for_update: bool = False
 ) -> tuple[MerchantAgent, MerchantStore]:
+    if not is_valid_db_id(agent_id):
+        raise AppError(MSG_AGENT_NOT_FOUND, code=40422, status_code=404)
     agent = db.get(MerchantAgent, agent_id)
     if agent is None:
         raise AppError(MSG_AGENT_NOT_FOUND, code=40422, status_code=404)
@@ -83,6 +88,8 @@ def agent_or_404(
 
 
 def ensure_sales_owner(db: Session, owner_id: int, *, require_active: bool = True) -> User:
+    # 请求体引用 ID 越界：422 + fieldErrors.owner_id，不绑定 int4 参数。
+    ensure_db_id_field(owner_id, "owner_id")
     owner = db.get(User, owner_id)
     if owner is None:
         raise AppError(

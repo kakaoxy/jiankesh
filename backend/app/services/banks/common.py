@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import is_valid_db_id
 from app.core.errors import AppError
 from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.user import User
@@ -58,14 +59,15 @@ def today_shanghai() -> date:
 
 
 def bank_or_404(db: Session, bank_id: int) -> Bank:
-    bank = db.get(Bank, bank_id)
+    # 越界 int4 的路径/引用 ID 不可能命中，按不存在返回 404，避免绑定溢出 500。
+    bank = db.get(Bank, bank_id) if is_valid_db_id(bank_id) else None
     if bank is None:
         raise AppError(ERR_BANK_NOT_FOUND, code=40410, status_code=404)
     return bank
 
 
 def branch_or_404(db: Session, branch_id: int) -> BankBranch:
-    branch = db.get(BankBranch, branch_id)
+    branch = db.get(BankBranch, branch_id) if is_valid_db_id(branch_id) else None
     if branch is None:
         raise AppError(ERR_BRANCH_NOT_FOUND, code=40411, status_code=404)
     return branch

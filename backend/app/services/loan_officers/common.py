@@ -5,6 +5,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import ensure_db_id_field, is_valid_db_id
 from app.core.errors import AppError
 from app.models.bank import BankBranch
 from app.models.loan_officer import LoanOfficer
@@ -17,13 +18,15 @@ from app.services.banks.common import (
 
 
 def officer_or_404(db: Session, officer_id: int) -> LoanOfficer:
-    officer = db.get(LoanOfficer, officer_id)
+    officer = db.get(LoanOfficer, officer_id) if is_valid_db_id(officer_id) else None
     if officer is None:
         raise AppError(ERR_OFFICER_NOT_FOUND, code=40413, status_code=404)
     return officer
 
 
 def ensure_branch_accepts_officer(db: Session, branch_id: int) -> BankBranch:
+    # 请求体引用 ID 越界：422 + fieldErrors.branch_id，不绑定 int4 参数。
+    ensure_db_id_field(branch_id, "branch_id")
     # 锁住机构行：并发停用必须等本事务结束，避免 check-then-act 竞态。
     branch = db.scalar(select(BankBranch).where(BankBranch.id == branch_id).with_for_update())
     if branch is None:

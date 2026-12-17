@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import is_valid_db_id
 from app.core.errors import AppError
 from app.models.bank import BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.schemas.bank import (
@@ -20,6 +21,7 @@ from app.schemas.bank import (
 from app.services.audit import record_audit
 from app.services.auth import CurrentUser
 from app.services.banks.common import (
+    ERR_BRANCH_NOT_FOUND,
     ERR_POLICY_BEFORE_BRANCH,
     ERR_POLICY_CONFLICT,
     ERR_POLICY_DATE_ORDER,
@@ -114,6 +116,9 @@ def publish_policy(
     payload: PolicyPublishRequest,
     request: Request | None = None,
 ) -> PolicyVersionResponse:
+    if not is_valid_db_id(branch_id):
+        # 路径 ID 越界先于请求体内容校验，统一按「机构不存在」404。
+        raise AppError(ERR_BRANCH_NOT_FOUND, code=40411, status_code=404)
     flat_rates = (
         payload.pub_rate,
         payload.pri_rate,

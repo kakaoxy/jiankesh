@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import DB_ID_MAX, db_id_field_message, ensure_db_id_field
 from app.core.errors import AppError
 from app.models.bank import Bank, BankBranch
 from app.schemas.bank import (
@@ -58,6 +59,13 @@ def _branch_snapshot(branch: BankBranch) -> dict[str, Any]:
 
 def _short_name_taken(db: Session, short_name: str) -> bool:
     return db.scalar(select(Bank.id).where(Bank.short_name == short_name).limit(1)) is not None
+
+
+def _ensure_sort_order_range(sort_order: int | None) -> None:
+    """sort_order 落 int4 列：上界由服务层守卫，下界由 schema `ge=0` 拦截。"""
+    if sort_order is not None and sort_order > DB_ID_MAX:
+        message = db_id_field_message(sort_order)
+        raise AppError(message, code=42201, status_code=422, field_errors={"sort_order": message})
 
 
 def _branch_name_taken(db: Session, bank_id: int, name: str, exclude_id: int | None = None) -> bool:
@@ -182,6 +190,8 @@ def update_bank(
 def create_branch(
     db: Session, current: CurrentUser, payload: BranchCreate, request: Request | None = None
 ) -> BranchDetailResponse:
+    ensure_db_id_field(payload.bank_id, "bank_id")
+    _ensure_sort_order_range(payload.sort_order)
     bank = bank_or_404(db, payload.bank_id)
     if _branch_name_taken(db, bank.id, payload.name):
         raise AppError(
@@ -262,6 +272,8 @@ def update_branch(
     for required in ("name", "full_name", "level", "city", "district", "status", "sort_order"):
         if required in updates and updates[required] is None:
             updates.pop(required)
+    if "sort_order" in updates:
+        _ensure_sort_order_range(updates["sort_order"])
     name = updates.get("name")
     if (
         name is not None

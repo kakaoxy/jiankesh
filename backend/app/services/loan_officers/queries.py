@@ -2,9 +2,10 @@
 
 from datetime import UTC, date, datetime
 
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import Select, false, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import DB_BIGINT_MAX, is_valid_db_id
 from app.core.errors import AppError
 from app.models.bank import Bank, BankBranch
 from app.models.loan_officer import LoanOfficer
@@ -26,12 +27,26 @@ def _base_select() -> Select[tuple[LoanOfficer, BankBranch, Bank]]:
     )
 
 
+def _has_invalid_id_filter(filters: LoanOfficerFilter) -> bool:
+    """查询过滤 ID 越界（<1 或 >int4）时按无命中处理，不绑定到 int4 列。"""
+    return any(
+        value is not None and not is_valid_db_id(value)
+        for value in (filters.bank_id, filters.branch_id)
+    )
+
+
 def _clauses(filters: LoanOfficerFilter, *, include_status: bool = True) -> list:
     clauses = []
     if filters.bank_id is not None:
-        clauses.append(BankBranch.bank_id == filters.bank_id)
+        clauses.append(
+            BankBranch.bank_id == filters.bank_id if is_valid_db_id(filters.bank_id) else false()
+        )
     if filters.branch_id is not None:
-        clauses.append(LoanOfficer.branch_id == filters.branch_id)
+        clauses.append(
+            LoanOfficer.branch_id == filters.branch_id
+            if is_valid_db_id(filters.branch_id)
+            else false()
+        )
     if include_status and filters.status != "all":
         clauses.append(LoanOfficer.status == filters.status)
     if filters.q:
@@ -77,6 +92,10 @@ def get_officer(db: Session, officer_id: int) -> LoanOfficerResponse:
 
 
 def list_officers(db: Session, filters: LoanOfficerFilter) -> PaginatedLoanOfficers:
+    if _has_invalid_id_filter(filters):
+        return PaginatedLoanOfficers(
+            items=[], total=0, page=filters.page, page_size=filters.page_size
+        )
     clauses = _clauses(filters)
     total = (
         db.scalar(
@@ -87,13 +106,19 @@ def list_officers(db: Session, filters: LoanOfficerFilter) -> PaginatedLoanOffic
         )
         or 0
     )
-    rows = db.execute(
-        _base_select()
-        .where(*clauses)
-        .order_by(LoanOfficer.updated_at.desc(), LoanOfficer.id.desc())
-        .offset((filters.page - 1) * filters.page_size)
-        .limit(filters.page_size)
-    ).all()
+    offset = (filters.page - 1) * filters.page_size
+    # 超大页码直接视为空页：避免 OFFSET 绑定超出 PostgreSQL BIGINT 触发 500。
+    rows = (
+        db.execute(
+            _base_select()
+            .where(*clauses)
+            .order_by(LoanOfficer.updated_at.desc(), LoanOfficer.id.desc())
+            .offset(offset)
+            .limit(filters.page_size)
+        ).all()
+        if offset <= DB_BIGINT_MAX
+        else []
+    )
     return PaginatedLoanOfficers(
         items=[_to_response(officer, branch, bank) for officer, branch, bank in rows],
         total=total,
@@ -114,6 +139,17 @@ def _in_month(value: datetime, today: date) -> bool:
 
 
 def officer_stats(db: Session, filters: LoanOfficerFilter) -> LoanOfficerStats:
+    if _has_invalid_id_filter(filters):
+        # 过滤 ID 越界：列表无命中，所有统计（含 branch_total 辅助计数）归零。
+        return LoanOfficerStats(
+            active_total=0,
+            left_total=0,
+            total=0,
+            covered_branch_count=0,
+            branch_total=0,
+            month_added=0,
+            contact_rate=0,
+        )
     clauses = _clauses(filters, include_status=False)
     rows = db.execute(
         select(

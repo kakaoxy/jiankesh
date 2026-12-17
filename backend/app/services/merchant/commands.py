@@ -5,6 +5,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import ensure_db_id_field
 from app.core.errors import AppError
 from app.models.merchant_agent import MerchantAgent
 from app.models.merchant_store import MerchantStore
@@ -189,6 +190,8 @@ def delete_store(
 def create_agent(
     db: Session, request: Request, current: CurrentUser, payload: MerchantAgentCreate
 ) -> MerchantAgentResponse:
+    # 请求体引用 ID 越界：422 + fieldErrors.store_id，不绑定 int4 参数。
+    ensure_db_id_field(payload.store_id, "store_id")
     # 锁门店行：与删店事务串行，避免门店删除后仍插入孤儿经纪人。
     store = db.execute(
         select(MerchantStore).where(MerchantStore.id == payload.store_id).with_for_update()
@@ -269,6 +272,7 @@ def update_agent(
                 field_errors={"store_id": "请选择所属门店"},
             )
         if store_id != agent.store_id:
+            ensure_db_id_field(store_id, "store_id")
             store = store_or_404(db, current, store_id, for_update=True)
             if store.status != "active":
                 raise AppError(

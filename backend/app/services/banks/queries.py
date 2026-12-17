@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.db_ids import is_valid_db_id
 from app.core.errors import AppError
 from app.models.bank import Bank, BankBranch, BankPolicyRateTier, BankPolicyVersion
 from app.models.loan_officer import LoanOfficer
@@ -261,7 +262,10 @@ def list_roster(db: Session, filters: BankRosterFilter) -> BankRosterResponse:
     needle = filters.q.casefold() if filters.q else None
     items: list[BankRosterItem] = []
     for branch, bank in rows:
-        if filters.bank_id is not None and bank.id != filters.bank_id:
+        # 越界筛选值不可能命中任何银行；名册在内存过滤，不绑定 int4 参数。
+        if filters.bank_id is not None and (
+            not is_valid_db_id(filters.bank_id) or bank.id != filters.bank_id
+        ):
             continue
         policy = policies.get(branch.id)
         if needle and not _matches_keyword(branch, bank, policy, needle):
