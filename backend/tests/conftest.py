@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, delete, text
 from sqlalchemy.orm import Session, sessionmaker
 
+import app.core.idempotency as idempotency_module
 from app.core.config import settings
 from app.core.db import get_db
 from app.core.security import hash_password
@@ -56,6 +57,13 @@ ORIGIN = {"origin": settings.app_origin}
 def _prepare_database() -> Generator[None, None, None]:
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_idempotency_records_key "
+                "ON idempotency_records (token_hash, method, path, idem_key)"
+            )
+        )
     yield
     Base.metadata.drop_all(bind=engine)
 
@@ -64,6 +72,12 @@ def _prepare_database() -> Generator[None, None, None]:
 def _local_attachment_storage(monkeypatch: pytest.MonkeyPatch) -> None:
     """测试默认走本地磁盘，避免开发 .env 指向 OSS 时误连真实桶。"""
     monkeypatch.setattr(settings, "order_attachment_backend", "local")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_idempotency_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    """幂等中间件的模块级 SessionLocal 统一指向测试引擎，不能依赖本地 .env 的开发库。"""
+    monkeypatch.setattr(idempotency_module, "SessionLocal", TestingSessionLocal)
 
 
 @pytest.fixture(autouse=True)
