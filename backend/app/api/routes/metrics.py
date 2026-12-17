@@ -23,7 +23,8 @@ def read_metrics(
 ) -> PlainTextResponse | JSONResponse:
     expected = settings.metrics_token
     if not expected:
-        return JSONResponse(status_code=404, content={"code": 40400, "message": "Not Found"})
+        # 与全局 404 契约一致：对外中文错误，不因指标端点而保留英文 "Not Found"。
+        return JSONResponse(status_code=404, content={"code": 40400, "message": "接口不存在"})
     supplied = ""
     if authorization and authorization.lower().startswith("bearer "):
         supplied = authorization[7:].strip()

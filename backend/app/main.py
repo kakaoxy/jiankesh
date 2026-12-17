@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router, metrics_router
+from app.core.body_limit import BodyLimitMiddleware
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.errors import register_exception_handlers
@@ -127,19 +128,27 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
                 await notify_task
 
 
-def create_app() -> FastAPI:
+def create_app(*, max_body_size: int | None = None) -> FastAPI:
     configure_logging()
+    # 全局请求体上限在应用创建时一次性取值（与原 Starlette max_body_size 行为一致）；
+    # 不能每次请求动态读 settings.order_attachment_max_bytes，否则附件处理器测试里
+    # monkeypatch 单文件上限（如 8B）会把全局上限一并缩小而提前 413。
+    body_limit = (
+        max_body_size if max_body_size is not None else settings.order_attachment_max_bytes * 2
+    )
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
         description="间客权证（房屋交易按揭订单管理系统）三端共用 API。",
-        # 附件上传是唯一大 body 入口；取业务上限 2 倍，超出直接在解析层拒绝。
-        max_body_size=settings.order_attachment_max_bytes * 2,
+        # 请求体上限由 BodyLimitMiddleware 统一返回中文 JSON 413（不使用 Starlette
+        # max_body_size：其默认 413 为英文纯文本且位于用户中间件外层，缺 request_id/安全头）。
         lifespan=lifespan,
     )
     # add_middleware 后添加者位于外层：请求顺序
-    # RequestContext → SecurityHeaders → CSRF → Idempotency → CORS。
+    # RequestContext → SecurityHeaders → CSRF → BodyLimit → Idempotency → CORS。
     # CSRF 必须在幂等中间件之前：命中幂等回放也不能绕过来源校验。
+    # BodyLimit 在 CSRF 之后、幂等之前：超限请求不创建幂等占位，且响应仍经过外层
+    # RequestContext/SecurityHeaders 获得 request_id 与安全响应头。
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -148,6 +157,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.add_middleware(IdempotencyMiddleware)
+    app.add_middleware(BodyLimitMiddleware, max_body_size=body_limit)
     app.add_middleware(CSRFOriginMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestContextMiddleware)

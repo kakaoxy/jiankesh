@@ -20,6 +20,8 @@ class IdempotencyRecord(Base):
     method: Mapped[str] = mapped_column(String(10), nullable=False)
     path: Mapped[str] = mapped_column(String(255), nullable=False)
     idem_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    # 请求体指纹（SHA-256 hex）；0028 之前的历史记录为 NULL，由中间件 fail-closed 处理。
+    request_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status_code: Mapped[int | None] = mapped_column(Integer, nullable=True)
     response_body: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

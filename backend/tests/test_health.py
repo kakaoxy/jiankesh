@@ -15,5 +15,7 @@ def test_not_found_uses_error_shape(client: TestClient) -> None:
     assert response.status_code == 404
     body = response.json()
     assert body["code"] == 40400
-    assert body["message"] == "Not Found"
+    # 契约变更（2026-12-17 用户要求）：未命中路由的错误文案由英文 "Not Found"
+    # 统一为中文「接口不存在」，状态码与错误体形状（code/message/request_id）不变。
+    assert body["message"] == "接口不存在"
     assert body["request_id"]

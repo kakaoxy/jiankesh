@@ -19,6 +19,12 @@ _MULTIPART_DETAIL_MESSAGES: dict[str, str] = {
     'The Content-Disposition header field "name" must be provided.': "请求体格式不正确",
 }
 
+# 路由未命中/方法不允许时 Starlette 默认 detail 为英文；对外统一中文契约。
+_HTTP_STATUS_MESSAGES: dict[int, str] = {
+    404: "接口不存在",
+    405: "请求方法不被支持",
+}
+
 
 def _http_detail_text(detail: object) -> str:
     text = str(detail)
@@ -173,9 +179,12 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        message = _HTTP_STATUS_MESSAGES.get(exc.status_code) or _http_detail_text(exc.detail)
+        # 405 的 Allow 等语义响应头必须保留（RFC 9110），不能因统一 JSON 错误体丢失。
         return JSONResponse(
             status_code=exc.status_code,
-            content=error_content(exc.status_code * 100, _http_detail_text(exc.detail), request),
+            content=error_content(exc.status_code * 100, message, request),
+            headers=exc.headers,
         )
 
     @app.exception_handler(Exception)
