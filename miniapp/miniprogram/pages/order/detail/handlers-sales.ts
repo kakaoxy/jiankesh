@@ -1,6 +1,6 @@
 import type { components } from "../../../../types/api";
 import { previewAttachment } from "../../../utils/attachments";
-import { canAccessOpsWorkbench, getCachedUser } from "../../../utils/auth";
+import { canAccessOpsWorkbench, getCachedUser, isAdmin } from "../../../utils/auth";
 import { wanToYuan } from "../../../utils/format";
 import {
   createIdempotencyKey,
@@ -197,7 +197,16 @@ export const salesHandlers = {
 
   onEmptyUploadTap(this: DetailPageLike) {
     wx.showToast({ title: "报单资料去派单页补", icon: "none" });
-    if (canAccessOpsWorkbench(getCachedUser())) {
+    const user = getCachedUser();
+    const order = this.data.order;
+    // 6201517 起详情严格按 scope 校验：双角色本人报单若已派给他人跟单，跳 ops 会 403，
+    // 只有本单在跟单范围内（管理员 / 未分配 / 本人跟单）才切跟单视角。
+    const canOpsForOrder =
+      user !== null &&
+      order !== null &&
+      canAccessOpsWorkbench(user) &&
+      (isAdmin(user) || order.follow_up_id === null || order.follow_up_id === user.id);
+    if (canOpsForOrder) {
       setTimeout(() => {
         wx.navigateTo({
           url: `/pages/order/detail/index?id=${encodeURIComponent(this.data.orderId)}&mode=ops`,

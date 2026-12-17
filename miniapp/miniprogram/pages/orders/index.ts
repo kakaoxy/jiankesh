@@ -11,6 +11,9 @@ import { errorMessage, request } from "../../utils/request";
 
 type OrderListResponse = components["schemas"]["OrderListResponse"];
 
+/** 筛选/分页请求序号：仅最后一次请求可写入页面，防止旧响应覆盖新筛选。 */
+let loadSeq = 0;
+
 interface PageQuery {
   from?: string;
   needs_confirm?: string;
@@ -43,6 +46,7 @@ Page({
     const workbench: Workbench =
       query.from === "sales" ? "sales" : query.from === "ops" ? "ops" : getWorkbench();
     const filters = workbench === "ops" ? opsPhaseFilters() : salesPhaseFilters();
+    const keyword = (query.keyword || "").trim().slice(0, 64);
     let activeFilter = "all";
     if (query.phase) {
       const matched = filters.find((item) => item.phase === query.phase || item.key === query.phase);
@@ -57,8 +61,8 @@ Page({
         activeFilter,
         needsConfirm: query.needs_confirm === "1",
         materialsOnly: query.materials === "1",
-        keywordInput: query.keyword || "",
-        keyword: query.keyword || "",
+        keywordInput: keyword,
+        keyword,
       },
       () => this.loadFirstPage(),
     );
@@ -84,13 +88,16 @@ Page({
   async loadFirstPage() {
     this.setData({ loading: true, error: "", page: 1, finished: false });
     await this.loadPage(1, true);
-    this.setData({ loading: false });
   },
 
   async loadPage(page: number, replace = false) {
+    const seq = ++loadSeq;
     this.setData({ loadingMore: !replace });
     try {
       const user = await ensureSession();
+      if (seq !== loadSeq) {
+        return;
+      }
       if (this.data.mode === "ops" && !canAccessOpsWorkbench(user)) {
         // 无跟单身份（如仅持 case.view 的纯销售）不请求 scope=ops，直接退回可用的工作台。
         this.setData({ loadingMore: false, loading: false });
@@ -99,24 +106,59 @@ Page({
         });
         return;
       }
-      const query = this.buildQuery(page);
-      const response = await request<OrderListResponse>(`/orders?${query}`);
-      let items = response.items;
-      if (this.data.materialsOnly) {
-        items = items.filter((item) => {
-          const maintained = item.transfer_maintenance ? item.transfer_maintenance.maintained_count : 0;
-          return item.stage === "disbursed" && maintained < 3;
+      if (this.data.mode === "sales" && !canAccessSalesWorkbench(user)) {
+        // 对称守卫：无报单查看权限的跟单/仅 case.view 角色不走 scope=sales，避免 403 死页。
+        this.setData({ loadingMore: false, loading: false });
+        wx.reLaunch({
+          url: canAccessOpsWorkbench(user) ? "/pages/ops/index/index" : "/pages/policy/index",
         });
+        return;
+      }
+      const query = this.buildQuery(page);
+      let response = await request<OrderListResponse>(`/orders?${query}`);
+      if (seq !== loadSeq) {
+        return;
+      }
+      const filterMaterials = (rows: Order[]): Order[] =>
+        this.data.materialsOnly
+          ? rows.filter((item) => {
+              const maintained = item.transfer_maintenance
+                ? item.transfer_maintenance.maintained_count
+                : 0;
+              return item.stage === "disbursed" && maintained < 3;
+            })
+          : rows;
+      let rawItems = response.items;
+      let items = filterMaterials(rawItems);
+      // 过户材料为客户端过滤：若整页都被过滤（全是已齐材料），继续取下一页，避免误报空态。
+      let pagesFetched = 1;
+      while (
+        this.data.materialsOnly &&
+        items.length === 0 &&
+        rawItems.length === response.page_size &&
+        pagesFetched < 50
+      ) {
+        pagesFetched += 1;
+        response = await request<OrderListResponse>(`/orders?${this.buildQuery(response.page + 1)}`);
+        if (seq !== loadSeq) {
+          return;
+        }
+        rawItems = response.items;
+        items = filterMaterials(rawItems);
       }
       const merged = replace ? items : this.data.orders.concat(items);
       this.setData({
         orders: merged,
         total: response.total,
         page: response.page,
-        finished: response.items.length < response.page_size,
+        finished: rawItems.length < response.page_size,
         loadingMore: false,
+        loading: false,
       });
     } catch (error) {
+      if (seq !== loadSeq) {
+        return;
+      }
       this.setData({ error: errorMessage(error), loadingMore: false, loading: false });
     }
   },
@@ -135,8 +177,9 @@ Page({
     if (this.data.needsConfirm) {
       parts.push("needs_confirm=1");
     }
-    // 观察项 2：过户材料快捷入口同时带 phase=disbursed 与 materials=1，只保留一个 phase 参数。
-    if (this.data.materialsOnly && !parts.includes("phase=disbursed")) {
+    // 过户材料快捷入口同时带 phase=disbursed 与 materials=1：已有任意 phase 时不再追加，
+    // 避免 `phase=sign&phase=disbursed` 之类的重复 / 冲突参数。
+    if (this.data.materialsOnly && !parts.some((part) => part.startsWith("phase="))) {
       parts.push("phase=disbursed");
     }
     if (this.data.keyword) {
@@ -150,7 +193,8 @@ Page({
     if (!key || key === this.data.activeFilter) {
       return;
     }
-    this.setData({ activeFilter: key }, () => this.loadFirstPage());
+    // 用户主动切换阶段 chip 后退出「过户材料」快捷筛选语义，避免客户端过滤与新阶段冲突。
+    this.setData({ activeFilter: key, materialsOnly: false }, () => this.loadFirstPage());
   },
 
   onKeywordInput(event: WechatMiniprogram.Input) {

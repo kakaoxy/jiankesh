@@ -53,7 +53,7 @@ Page({
         return;
       }
       const [order, banks, follows, sales] = await Promise.all([
-        request<Order>(`/orders/${encodeURIComponent(key)}`),
+        request<Order>(`/orders/${encodeURIComponent(key)}?scope=ops`),
         loadBranches(),
         loadFollowUpOptions(),
         loadSalesOptions(),
@@ -406,7 +406,9 @@ Page({
   },
 
   async refreshAttachments() {
-    const order = await request<Order>(`/orders/${encodeURIComponent(this.data.orderKey)}`);
+    const order = await request<Order>(
+      `/orders/${encodeURIComponent(this.data.orderKey)}?scope=ops`,
+    );
     const materials = buildMaterialGroups(order.attachments);
     this.setData({
       order,

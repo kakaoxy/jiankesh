@@ -1,5 +1,5 @@
 /** 登记放款（032 §5.16）：默认带审批金额可改、核对勾选前禁止提交、差额弱提示、幂等。 */
-import { ensureSession } from "../../../utils/auth";
+import { ensureSession, hasPermission } from "../../../utils/auth";
 import { displayName, formatDate, todayISO } from "../../../utils/format";
 import { canRegisterDisbursement, goAfterStageAction } from "../../../utils/order";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
@@ -82,8 +82,18 @@ Page({
     }
     this.setData({ loading: true, loadError: "", blocked: false });
     try {
-      await ensureSession();
-      const order = await request<Order>(`/orders/${encodeURIComponent(this.data.orderKey)}`);
+      const user = await ensureSession();
+      if (!hasPermission(user, "order.case.update")) {
+        this.setData({
+          loading: false,
+          blocked: true,
+          blockMessage: "仅具备跟单办理权限的人员可以登记放款。",
+        });
+        return;
+      }
+      const order = await request<Order>(
+        `/orders/${encodeURIComponent(this.data.orderKey)}?scope=ops`,
+      );
       if (!canRegisterDisbursement(order)) {
         this.setData({
           loading: false,

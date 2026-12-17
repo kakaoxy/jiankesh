@@ -266,7 +266,7 @@ export function validateSignForm(
   const fallbackContract = Number(order.contract_amount ?? 0) / 10000;
   const hasFallbackContract = Number.isFinite(fallbackContract) && fallbackContract > 0;
   if (contractInput && !wanToYuan(contractInput)) {
-    errors.contract_amount = "合同价格式不正确（最多 4 位小数）";
+    errors.contract_amount = "合同价格式不正确（最多 6 位小数）";
   } else if (contractInput && (!Number.isFinite(contract) || contract <= 0)) {
     errors.contract_amount = "合同价必须大于 0";
   } else if (!contractInput && !hasFallbackContract) {
@@ -281,10 +281,10 @@ export function validateSignForm(
   const commercial = Number(form.commercialWan) || 0;
   const fund = Number(form.fundWan) || 0;
   if (form.commercialWan.trim() && !wanToYuan(form.commercialWan)) {
-    errors.commercial_loan_amount = "金额格式不正确（最多 4 位小数）";
+    errors.commercial_loan_amount = "金额格式不正确（最多 6 位小数）";
   }
   if (form.fundWan.trim() && !wanToYuan(form.fundWan)) {
-    errors.fund_loan_amount = "金额格式不正确（最多 4 位小数）";
+    errors.fund_loan_amount = "金额格式不正确（最多 6 位小数）";
   }
   if (form.loanMethod === "组合贷") {
     if (commercial <= 0) {

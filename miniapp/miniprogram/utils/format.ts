@@ -130,7 +130,7 @@ export function formatYuan(
   return `${sign}${prefix}${amount}${suffix}`;
 }
 
-/** 万元输入 → 元 Decimal 字符串（避免浮点直算）。 */
+/** 万元输入 → 元 Decimal 字符串（避免浮点直算；最多 6 位小数万 = 元精度到分）。 */
 export function wanToYuan(input: string | null | undefined): string {
   if (input === null || input === undefined) {
     return "";
@@ -139,25 +139,42 @@ export function wanToYuan(input: string | null | undefined): string {
   if (!value) {
     return "";
   }
-  if (!/^\d+(\.\d{0,4})?$/.test(value)) {
+  if (!/^\d+(\.\d{0,6})?$/.test(value)) {
     return "";
   }
   const [integer, fraction = ""] = value.split(".");
-  const frac = (fraction + "0000").slice(0, 4);
-  const yuanInteger = `${integer}${frac}`.replace(/^0+(?=\d)/, "");
-  return yuanInteger || "0";
+  const frac = (fraction + "000000").slice(0, 6);
+  // 6 位小数万恰好是「分」：先拼成整数分，再还原为元（零分不带小数，保持既有返回值形态）。
+  const centsDigits = `${integer}${frac}`.replace(/^0+(?=\d)/, "") || "0";
+  const padded = centsDigits.padStart(3, "0");
+  const yuan = padded.slice(0, -2).replace(/^0+(?=\d)/, "") || "0";
+  const cents = padded.slice(-2);
+  return cents === "00" ? yuan : `${yuan}.${cents}`;
 }
 
-/** 元 → 万元输入框值（最多两位）。 */
+/** 元 → 万元输入框值（最多 6 位小数，保证回填不丢分；显示层仍由 formatWan 截两位）。 */
 export function yuanToWanInput(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") {
     return "";
   }
-  const numeric = Number(String(value).replace(/,/g, ""));
-  if (!Number.isFinite(numeric)) {
-    return "";
+  const text = String(value).trim().replace(/,/g, "");
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text);
+  if (!match) {
+    const numeric = Number(text);
+    if (!Number.isFinite(numeric)) {
+      return "";
+    }
+    return stripTrailingZeros((numeric / 10000).toFixed(6));
   }
-  return stripTrailingZeros((numeric / 10000).toFixed(2));
+  const sign = match[1];
+  const integer = match[2].replace(/^0+(?=\d)/, "") || "0";
+  const centsFraction = ((match[3] ?? "") + "00").slice(0, 2);
+  // 1 万 = 1,000,000 分：把「整数分」按 6 位小数重新插点，避免浮点舍入。
+  const centsDigits = `${integer}${centsFraction}`.replace(/^0+(?=\d)/, "") || "0";
+  const padded = centsDigits.padStart(7, "0");
+  const wanInteger = padded.slice(0, -6).replace(/^0+(?=\d)/, "") || "0";
+  const wanFraction = padded.slice(-6);
+  return `${sign}${stripTrailingZeros(`${wanInteger}.${wanFraction}`)}`;
 }
 
 /** 两个元金额相加，返回元字符串（用于合计回显）。 */

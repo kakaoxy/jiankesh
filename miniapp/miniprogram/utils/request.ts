@@ -76,6 +76,10 @@ export function errorMessage(error: unknown): string {
 function handleUnauthorized(): void {
   wx.removeStorageSync(TOKEN_KEY);
   wx.removeStorageSync(USER_KEY);
+  // 会话过期/401 同样属于退出：跨账号残留的工作台偏好、账本分段与改密标记一并清理。
+  wx.removeStorageSync(WORKBENCH_KEY);
+  wx.removeStorageSync("profile_ledger_tab");
+  wx.removeStorageSync("must_change_password");
   if (redirectingToLogin) {
     return;
   }

@@ -1,5 +1,5 @@
 /** 签单确认页首屏数据加载：订单 + 门店/机构/经纪人/信贷员候选并行取。 */
-import { ensureSession } from "../../../utils/auth";
+import { ensureSession, hasPermission } from "../../../utils/auth";
 import { displayName, weekdayLabel } from "../../../utils/format";
 import {
   loadAgents,
@@ -31,9 +31,17 @@ export async function loadSignOrder(page: SignPageContext): Promise<void> {
   }
   page.setData({ loading: true, loadError: "", blocked: false });
   try {
-    await ensureSession();
+    const user = await ensureSession();
+    if (!hasPermission(user, "order.case.update")) {
+      page.setData({
+        loading: false,
+        blocked: true,
+        blockMessage: "仅具备跟单办理权限的人员可以做签单确认。",
+      });
+      return;
+    }
     const results = await Promise.allSettled([
-      request<Order>(`/orders/${encodeURIComponent(page.data.orderKey)}`),
+      request<Order>(`/orders/${encodeURIComponent(page.data.orderKey)}?scope=ops`),
       loadStores(),
       loadBranches(),
     ]);

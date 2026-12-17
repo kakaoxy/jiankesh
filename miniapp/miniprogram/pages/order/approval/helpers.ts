@@ -137,10 +137,10 @@ export function validateApprovalForm(
   }
   const method = order.loan_method ?? "商贷";
   if (form.commercialWan.trim() && !wanToYuan(form.commercialWan) && method !== "公积金") {
-    errors.approval_commercial_amount = "金额格式不正确（最多 4 位小数）";
+    errors.approval_commercial_amount = "金额格式不正确（最多 6 位小数）";
   }
   if (form.fundWan.trim() && !wanToYuan(form.fundWan) && method !== "商贷") {
-    errors.approval_fund_amount = "金额格式不正确（最多 4 位小数）";
+    errors.approval_fund_amount = "金额格式不正确（最多 6 位小数）";
   }
   if (form.passed) {
     if (!form.bankId) {

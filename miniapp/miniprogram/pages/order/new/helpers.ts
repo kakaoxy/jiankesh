@@ -254,7 +254,7 @@ function amountFormatError(value: string): string {
   if (!value.trim()) {
     return "";
   }
-  return wanToYuan(value) ? "" : "请输入正确的金额（万），最多 4 位小数";
+  return wanToYuan(value) ? "" : "请输入正确的金额（万），最多 6 位小数";
 }
 
 export function validateNewOrder(form: NewOrderForm, canAttach: boolean, hasFile: boolean): FormErrors {

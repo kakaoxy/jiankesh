@@ -72,7 +72,8 @@ Page({
     this.setData({ loading: true, error: "", permissionError: false });
     try {
       const user: LoginUser = await ensureSession();
-      const order = await request<Order>(`/orders/${this.data.orderId}`);
+      // 销售工作台页面固定走销售脱敏视图：双角色兼跟单时也不在此页下发完整客户 PII。
+      const order = await request<Order>(`/orders/${this.data.orderId}?scope=sales`);
       if (order.sales_id !== user.id) {
         this.setData({ loading: false, permissionError: true });
         return;

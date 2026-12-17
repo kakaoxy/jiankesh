@@ -92,7 +92,12 @@ Page({
     this.setData({ loading: true, error: "", blocked: false, permissionError: false });
     try {
       const user = await ensureSession();
-      const order = await request<Order>(`/orders/${this.data.orderId}`);
+      // 销售工作台（mode=sales）固定走销售脱敏视图；跟单工作台保留既有口径（范围由后端写权限兜底）。
+      const detailPath =
+        this.data.mode === "sales"
+          ? `/orders/${this.data.orderId}?scope=sales`
+          : `/orders/${this.data.orderId}`;
+      const order = await request<Order>(detailPath);
       const opsMode = this.data.mode === "ops";
       if (opsMode) {
         if (!hasPermission(user, "order.case.update") && !hasPermission(user, "order.case.view")) {
@@ -170,7 +175,11 @@ Page({
   },
 
   async refreshSnapshot() {
-    const order = await request<Order>(`/orders/${this.data.orderId}`);
+    const detailPath =
+      this.data.mode === "sales"
+        ? `/orders/${this.data.orderId}?scope=sales`
+        : `/orders/${this.data.orderId}`;
+    const order = await request<Order>(detailPath);
     this.setData({ order });
     this.updateHeader(order);
     this.applySnapshot(order.transfer_maintenance || null);
@@ -414,4 +423,3 @@ Page({
     });
   },
 });
-

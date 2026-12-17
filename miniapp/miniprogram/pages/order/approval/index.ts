@@ -1,5 +1,5 @@
 /** 登记批复（032 §5.15）：通过/未通过双分支、默认带申请值、日期范围与幂等提交。 */
-import { ensureSession } from "../../../utils/auth";
+import { ensureSession, hasPermission } from "../../../utils/auth";
 import { displayName, formatDate, todayISO } from "../../../utils/format";
 import { loadBranches, type OptionItem } from "../../../utils/options";
 import { canRegisterApproval, goAfterStageAction } from "../../../utils/order";
@@ -92,9 +92,17 @@ Page({
     }
     this.setData({ loading: true, loadError: "", blocked: false });
     try {
-      await ensureSession();
+      const user = await ensureSession();
+      if (!hasPermission(user, "order.case.update")) {
+        this.setData({
+          loading: false,
+          blocked: true,
+          blockMessage: "仅具备跟单办理权限的人员可以登记批复。",
+        });
+        return;
+      }
       const results = await Promise.allSettled([
-        request<Order>(`/orders/${encodeURIComponent(this.data.orderKey)}`),
+        request<Order>(`/orders/${encodeURIComponent(this.data.orderKey)}?scope=ops`),
         loadBranches(),
       ]);
       const orderResult = results[0];

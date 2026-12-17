@@ -58,6 +58,9 @@ const STAT_DEFINITIONS: StatDefinition[] = [
   { key: "disburse", label: "等放款", phase: "pending_disbursement", action: "去登记", tone: "plum" },
 ];
 
+/** 筛选/统计请求序号：仅最后一次请求可写入页面，防止旧响应覆盖新筛选。 */
+let loadSeq = 0;
+
 function clockText(value: string | null | undefined): string {
   return value ? value.slice(0, 5) : "";
 }
@@ -193,9 +196,14 @@ Page({
   },
 
   async loadData() {
+    const seq = ++loadSeq;
+    const activeStat = this.data.activeStat;
     this.setData({ loading: true, error: "" });
     try {
       const user = await ensureSession();
+      if (seq !== loadSeq) {
+        return;
+      }
       if (!canAccessOpsWorkbench(user)) {
         wx.reLaunch({
           url: canAccessSalesWorkbench(user) ? "/pages/index/index" : "/pages/policy/index",
@@ -203,8 +211,8 @@ Page({
         return;
       }
       // 跟单工作台固定带 scope=ops：后端按「未分配 + 本人跟单」收敛（032 D5/AC-18）。
-      const listRequests = this.data.activeStat
-        ? [request<OrderListResponse>(this.buildListPath())]
+      const listRequests = activeStat
+        ? [request<OrderListResponse>(this.buildListPath(activeStat))]
         : STAT_DEFINITIONS.map((definition) =>
             request<OrderListResponse>(
               `/orders?scope=ops&page=1&page_size=2&phase=${definition.phase}`,
@@ -214,15 +222,18 @@ Page({
         request<OrderStatsResponse>("/orders/stats?scope=ops"),
         ...listRequests,
       ]);
+      if (seq !== loadSeq) {
+        return;
+      }
       const stats = responses[0] as OrderStatsResponse;
       const lists = responses.slice(1) as OrderListResponse[];
       const phaseTotals: Record<string, number> = {};
-      if (!this.data.activeStat) {
+      if (!activeStat) {
         STAT_DEFINITIONS.forEach((definition, index) => {
           phaseTotals[definition.phase] = lists[index] ? lists[index].total : 0;
         });
       }
-      const items = this.data.activeStat
+      const items = activeStat
         ? lists[0].items
         : lists.reduce<Order[]>((all, list) => all.concat(list.items), []);
       this.setData({
@@ -231,18 +242,22 @@ Page({
         isDoubleRole: canAccessSalesWorkbench(user),
         isAdminUser: isAdmin(user),
         statItems: this.buildStatItems(stats, phaseTotals),
-        tasks: this.filterTasks(items).map(buildTaskView),
+        tasks: this.filterTasks(items, activeStat).map(buildTaskView),
         loading: false,
       });
     } catch (error) {
+      if (seq !== loadSeq) {
+        return;
+      }
       this.setData({ loading: false, error: errorMessage(error) });
     }
   },
 
-  buildListPath(): string {
+  buildListPath(activeStatArg?: StatKey | ""): string {
+    const activeStat = activeStatArg === undefined ? this.data.activeStat : activeStatArg;
     const params = ["scope=ops", "page=1", "page_size=10"];
-    if (this.data.activeStat) {
-      const definition = STAT_DEFINITIONS.find((item) => item.key === this.data.activeStat);
+    if (activeStat) {
+      const definition = STAT_DEFINITIONS.find((item) => item.key === activeStat);
       if (definition) {
         // phase 由后端并行补参（§5.2/D24）；类型未生成前以字符串传递。
         params.push(`phase=${definition.phase}`);
@@ -266,8 +281,8 @@ Page({
     }));
   },
 
-  filterTasks(items: Order[]): Order[] {
-    const active = this.data.activeStat;
+  filterTasks(items: Order[], activeArg?: StatKey | ""): Order[] {
+    const active = activeArg === undefined ? this.data.activeStat : activeArg;
     if (!active) {
       return items.filter((order) => resolveTaskKey(order) !== null);
     }
