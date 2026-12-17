@@ -1,0 +1,2208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绩效佣金 · 模拟计算设计稿</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/jiankesh/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* 单一可点击画板：设计格式要求模板、样式、状态与模拟计算同文件，故保留单文件。 */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--primary-text)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.shell{display:flex;flex-wrap:wrap;min-height:100vh;width:100%}
+.aside{width:var(--shell-sidebar);flex:0 0 var(--shell-sidebar);height:100vh;position:sticky;top:0;background:var(--sidebar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-right:1px solid var(--sidebar-border);color:#fff;display:flex;flex-direction:column;padding:18px 14px 14px;z-index:30;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 6px 18px}
+.brand img{width:36px;height:36px;border-radius:var(--radius-sm);display:block;object-fit:cover}
+.brand b{display:block;font-size:16px;line-height:22px;font-weight:700;letter-spacing:.02em}
+.brand span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.6);margin-top:2px}
+.nav-label{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.08em;color:rgba(255,255,255,.46);padding:12px 10px 6px}
+.nav-item{width:100%;display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border:0;border-radius:var(--radius-md);background:transparent;color:rgba(255,255,255,.72);font-size:13px;line-height:18px;font-weight:500;margin-top:2px;text-align:left}
+.nav-glyph{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:12px;color:rgba(255,255,255,.82);flex:none}
+.nav-item:hover{background:var(--sidebar-accent);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff;font-weight:600}
+.nav-item.active .nav-glyph{background:rgba(255,255,255,.18);color:#fff}
+.aside-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--sidebar-border);font-size:12px;line-height:18px;color:rgba(255,255,255,.6)}
+.aside-foot b{display:block;color:#fff;font-weight:600;font-size:13px;margin-bottom:2px}
+.workspace{flex:999 1 760px;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--shell-header);flex:0 0 var(--shell-header);display:flex;align-items:center;gap:16px;padding:0 28px;background:var(--sidebar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--sidebar-border);color:#fff;position:sticky;top:0;z-index:25}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;line-height:18px;color:rgba(255,255,255,.6);white-space:nowrap}
+.crumb b{font-weight:600;color:#fff}
+.crumb .sep{color:rgba(255,255,255,.32)}
+.topnote{margin-left:auto;font-size:12px;line-height:18px;color:rgba(255,255,255,.62);white-space:nowrap}
+.who{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--sidebar-border)}
+.who .avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.18)}
+.who b{display:block;font-size:13px;line-height:17px;font-weight:600;color:#fff}
+.who span{display:block;font-size:12px;line-height:16px;color:rgba(255,255,255,.58)}
+.main{width:100%;max-width:var(--container-max);margin:0 auto;padding:22px 32px 48px;display:flex;flex-direction:column;gap:18px}
+.simbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:var(--radius-lg);background:var(--status-mock-bg);color:var(--status-mock-fg);font-size:13px;line-height:19px}
+.sim-tag{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.02em;flex:none}
+.sim-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--status-mock-fg)}
+.simbar p{margin:0;flex:1 1 300px}
+.scenario-switch{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.scenario-btn{height:30px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;color:var(--status-mock-fg);font-size:12px;line-height:18px;font-weight:500}
+.scenario-btn:hover{background:rgba(135,75,0,.08)}
+.scenario-btn.on{background:var(--card);border-color:rgba(135,75,0,.25);font-weight:700}
+.reset-btn{margin-left:4px;border-left:1px solid rgba(135,75,0,.25);border-radius:0;padding-left:12px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.08em;color:var(--primary-text);margin-bottom:6px}
+h1{font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.01em;margin:0;color:var(--foreground)}
+.lede{margin:6px 0 0;font-size:14px;line-height:21px;color:var(--muted-foreground);max-width:820px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.viewtabs{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--border);overflow-x:auto}
+.viewtab{height:42px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;font-size:14px;line-height:20px;font-weight:500;color:var(--muted-foreground);white-space:nowrap;display:inline-flex;align-items:center;gap:8px}
+.viewtab:hover{color:var(--foreground)}
+.viewtab.on{color:var(--primary-text);border-bottom-color:var(--primary);font-weight:600}
+.viewtab .mini{font-size:12px;line-height:18px;padding:0 6px;border-radius:999px;background:var(--surface);color:var(--muted-foreground);font-weight:500}
+.viewtab.on .mini{background:var(--primary-soft);color:var(--primary-text)}
+.btn{height:40px;padding:0 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:14px;line-height:20px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;transition:background var(--duration-fast) var(--easing-standard),border-color var(--duration-fast) var(--easing-standard)}
+.btn:hover{background:var(--surface-hover);border-color:var(--border-hover);color:var(--foreground)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground);font-weight:600}
+.btn.primary:hover{background:var(--primary-strong);border-color:var(--primary-strong);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted-foreground)}
+.btn.ghost:hover{background:var(--surface);color:var(--foreground)}
+.btn.danger{color:var(--danger-deep);border-color:var(--border)}
+.btn.danger:hover{background:var(--danger-soft);border-color:var(--danger-soft)}
+.btn.sm{height:32px;padding:0 11px;font-size:13px;line-height:18px}
+.btn.linklike{border:0;background:transparent;padding:0;height:auto;color:var(--primary-text);font-weight:500}
+.btn.linklike:hover{background:transparent;color:var(--primary-strong);text-decoration:underline;text-underline-offset:3px}
+.btn:disabled,.btn[disabled]{opacity:.42}
+.select,.input{height:36px;border:1px solid var(--input);border-radius:var(--radius-sm);background:var(--surface-input);color:var(--foreground);font-size:13px;line-height:18px;padding:0 10px;min-width:0}
+.select{padding-right:30px;max-width:100%;cursor:pointer}
+.select:disabled,.input:disabled{opacity:.58;cursor:not-allowed}
+.select:focus,.input:focus{border-color:var(--primary-focus);box-shadow:0 0 0 2px rgba(163,0,0,.10);outline:none}
+.input::placeholder{color:var(--muted-foreground)}
+.month-select{width:152px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-subtle)}
+.pad{padding:22px 24px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.card-title{margin:0;font-size:16px;line-height:24px;font-weight:650;letter-spacing:-.005em}
+.card-title small{font-size:12px;line-height:18px;font-weight:400;color:var(--muted-foreground);margin-left:8px}
+.card-sub{margin:3px 0 0;font-size:13px;line-height:19px;color:var(--muted-foreground)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{padding:18px 20px 16px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.kpi-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--muted-foreground)}
+.kpi-label .tagnote{font-size:12px;font-weight:400;color:var(--muted-foreground);white-space:nowrap}
+.kpi-num{font-size:28px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--foreground);white-space:nowrap}
+.kpi-num.red{color:var(--primary-text)}
+.kpi-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.kpi-foot b{color:var(--foreground);font-weight:600;font-variant-numeric:tabular-nums}
+.kpi-foot .dotsep{color:var(--border-hover)}
+.recap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-group);font-size:13px;line-height:19px;color:var(--muted-foreground)}
+.recap b{color:var(--foreground);font-weight:600}
+.recap .rlabel{color:var(--muted-foreground);margin-right:2px}
+.notice{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--card);font-size:13px;line-height:19px}
+.notice.red{border-color:var(--primary-border);background:var(--primary-soft)}
+.notice.amber{border-color:#f1ddb4;background:var(--pill-amber-bg)}
+.notice .notice-mark{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--card);color:var(--primary-text);border:1px solid currentColor}
+.notice.amber .notice-mark{color:var(--pill-amber-ink)}
+.notice-body{flex:1;min-width:0}
+.notice-body b{display:block;font-weight:650}
+.notice-body p{margin:2px 0 0;color:var(--muted-foreground);font-size:12px;line-height:18px}
+.notice-action{flex:none;align-self:center}
+.notice-stack{display:flex;flex-direction:column;gap:8px}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.75fr);gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.tablewrap{width:100%;overflow-x:auto}
+table.data{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;font-size:13px;line-height:19px}
+table.data th{height:40px;padding:0 12px;text-align:left;white-space:nowrap;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.03em;color:var(--muted-foreground);background:var(--surface-raised);border-bottom:1px solid var(--border)}
+table.data td{padding:12px;border-bottom:1px solid var(--divider-soft);vertical-align:middle;color:var(--foreground)}
+table.data tbody tr:last-child td{border-bottom:0}
+table.data tbody tr:hover td{background:var(--surface-hover)}
+table.data th:first-child,table.data td:first-child{padding-left:22px}
+table.data th:last-child,table.data td:last-child{padding-right:22px}
+table.data tr.totalrow td{background:var(--surface-group);font-weight:600;border-top:1px solid var(--border)}
+.r{text-align:right !important}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.strong{font-weight:600;color:var(--foreground)}
+.danger-text{color:var(--danger-deep) !important}
+.red-text{color:var(--primary-text) !important}
+.badge{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:1px 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;background:var(--surface);color:var(--muted-foreground)}
+.badge .bdot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.badge.red{background:var(--primary-soft);color:var(--primary-text)}
+.badge.green{background:var(--pill-green-bg);color:var(--pill-green-ink)}
+.badge.amber{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
+.badge.blue{background:var(--pill-blue-bg);color:var(--pill-blue-ink)}
+.badge.grey{background:var(--pill-grey-bg);color:var(--pill-grey-ink)}
+.rolechip{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;background:var(--surface);color:var(--muted-foreground)}
+.rolechip.sales{background:var(--primary-soft);color:var(--primary-text)}
+.rolechip.follower{background:var(--pill-blue-bg);color:var(--pill-blue-ink)}
+.rolechip.receptionist{background:var(--pill-amber-bg);color:var(--pill-amber-ink)}
+.rolechip.manager{background:var(--pill-plum-bg);color:var(--pill-plum-ink)}
+.person-cell{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.person-name{font-weight:600;line-height:19px}
+.inline-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filters{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.filter-btn{height:32px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid transparent;background:transparent;font-size:13px;line-height:18px;color:var(--muted-foreground);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.filter-btn:hover{background:var(--surface)}
+.filter-btn.on{background:var(--card);border-color:var(--border);color:var(--foreground);box-shadow:var(--shadow-subtle)}
+.filter-btn .n{font-size:12px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.tablecard{padding:0;overflow:hidden}
+.tablecard .toolbar{padding:16px 20px 12px}
+.order-code{font-family:var(--font-mono);font-size:13px;font-weight:600;line-height:18px;color:var(--foreground);white-space:nowrap}
+.date-sub{font-size:12px;line-height:17px;color:var(--muted-foreground);margin-top:2px}
+.receipt-line{font-size:12px;line-height:17px;color:var(--muted-foreground);margin-top:2px;white-space:nowrap}
+.amount{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.amount.red{color:var(--primary-text)}
+.amount.big{font-size:16px;line-height:22px}
+.check{width:16px;height:16px;margin:0;accent-color:var(--primary);vertical-align:middle}
+.empty{padding:38px 24px;text-align:center;color:var(--muted-foreground);font-size:13px;line-height:20px}
+.empty b{display:block;color:var(--foreground);font-size:14px;font-weight:600;margin-bottom:4px}
+.empty .btn{margin-top:14px}
+.guide{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-group)}
+.guide-title{font-size:12px;line-height:18px;font-weight:600;color:var(--primary-text);white-space:nowrap;margin-right:2px}
+.guide-step{display:inline-flex;align-items:center;gap:8px;flex:1 1 250px;min-width:0}
+.guide-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--muted-foreground);flex:none}
+.guide-step.done .guide-num{background:var(--pill-green-bg);border-color:transparent;color:var(--pill-green-ink)}
+.guide-copy{flex:1;min-width:0}
+.guide-copy b{display:block;font-size:13px;line-height:18px;font-weight:600;color:var(--foreground)}
+.guide-copy span{display:block;font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.guide-step .btn{height:30px;padding:0 10px;font-size:12px}
+.tier-list{display:flex;flex-direction:column}
+.tier-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--divider-soft)}
+.tier-row:last-child{border-bottom:0}
+.tier-row b{display:block;font-size:13px;line-height:19px;font-weight:600}
+.tier-row span{font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.tier-rate{font-family:var(--font-mono);font-weight:600;color:var(--primary-text);white-space:nowrap}
+.footnote{font-size:12px;line-height:18px;color:var(--muted-foreground);padding:12px 16px;border-top:1px solid var(--divider-soft)}
+.settle-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.75fr);gap:16px;align-items:start}
+.sticky{position:sticky;top:92px}
+.preview{padding:20px}
+.preview .card-title{margin-bottom:2px}
+.preview-list{display:flex;flex-direction:column;gap:0;margin-top:10px}
+.preview-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--divider-soft)}
+.preview-line:last-child{border-bottom:0}
+.preview-line .who-line{display:flex;flex-direction:column;gap:3px;min-width:0}
+.preview-line .who-line b{font-weight:600;line-height:19px}
+.preview-line .who-line span{font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.paylist{margin-top:12px;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:9px}
+.payrow{display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.payrow-head{display:flex;justify-content:space-between;gap:12px;color:var(--foreground);font-size:13px;line-height:19px}
+.payrow b{font-weight:600;color:var(--foreground)}
+.payrow .num{color:var(--foreground)}
+.payrow .gain{color:var(--primary-text);font-weight:600}
+.preview-total{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.preview-total span{font-size:12px;color:var(--muted-foreground)}
+.preview-total b{display:block;font-family:var(--font-mono);font-size:24px;line-height:30px;font-weight:700;color:var(--primary-text);font-variant-numeric:tabular-nums}
+.preview-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.preview-actions .btn{width:100%}
+.preview-note{margin:12px 0 0;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.batch{padding:0;overflow:hidden}
+.batch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:15px 18px;flex-wrap:wrap}
+.batch-head b{font-family:var(--font-mono);font-size:13px;font-weight:600}
+.batch-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.batch-body{border-top:1px solid var(--divider-soft);padding:14px 18px 16px;background:var(--surface-group)}
+.batch-section-label{font-size:12px;line-height:17px;font-weight:600;letter-spacing:.04em;color:var(--muted-foreground);margin:0 0 7px}
+.batch-lines{display:flex;flex-direction:column;gap:7px;max-height:268px;overflow-y:auto;padding-right:4px}
+.batch-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;line-height:18px}
+.batch-line .left{color:var(--muted-foreground);min-width:0}
+.batch-line .left b{color:var(--foreground);font-weight:600}
+.batch-payouts{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.payout-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:18px}
+.payout-line .name{font-weight:600}
+.payout-line .detail{color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.field-label{display:block;font-size:12px;line-height:17px;font-weight:600;color:var(--muted-foreground);margin-bottom:5px}
+.field-hint{font-size:12px;line-height:17px;color:var(--muted-foreground);margin:4px 0 0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.form-field{min-width:0}
+.form-field .input,.form-field .select{width:100%}
+.form-field.inline{display:flex;align-items:center;gap:8px}
+.rule-summary{display:flex;flex-direction:column;gap:0;margin:0}
+.rule-kv{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-bottom:1px solid var(--divider-soft);font-size:13px;line-height:19px}
+.rule-kv:last-child{border-bottom:0}
+.rule-kv span{color:var(--muted-foreground)}
+.rule-kv b{font-weight:600;text-align:right}
+.version-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--divider-soft)}
+.version-row:last-child{border-bottom:0}
+.version-row b{font-family:var(--font-mono);font-weight:600}
+.version-row p{margin:3px 0 0;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.rule-editor{margin-top:16px;padding:18px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface-group)}
+.rule-editor h3{margin:0 0 12px;font-size:14px;line-height:20px;font-weight:650}
+.tier-edit-grid{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.tier-edit-grid .idx{font-family:var(--font-mono);font-size:12px;color:var(--muted-foreground)}
+.error-line{margin:10px 0 0;padding:9px 11px;border-radius:var(--radius-sm);background:var(--danger-soft);color:var(--danger-deep);font-size:12px;line-height:18px}
+.manager-panel{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.manager-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.manager-name{font-size:20px;line-height:28px;font-weight:650}
+.schedule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--divider-soft);font-size:13px}
+.schedule-row:last-child{border-bottom:0}
+.schedule-row .month{width:104px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.schedule-row .name{flex:1;font-weight:600}
+.decision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.decision{padding:18px 20px}
+.decision h3{margin:0 0 8px;font-size:14px;line-height:21px;font-weight:650;display:flex;gap:8px;align-items:baseline}
+.decision h3 .n{font-family:var(--font-mono);font-size:11px;color:var(--primary-text);font-weight:600}
+.decision p{margin:0 0 9px;font-size:13px;line-height:20px;color:var(--muted-foreground)}
+.decision .choice{padding-top:9px;border-top:1px solid var(--divider-soft);font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.decision .choice b{color:var(--foreground);font-weight:600}
+.drawer-overlay{position:fixed;inset:0;background:rgba(66,61,56,.42);z-index:70;display:flex;justify-content:flex-end}
+.drawer{width:620px;max-width:100%;height:100%;background:var(--card);box-shadow:var(--shadow-drawer);display:flex;flex-direction:column;overflow:hidden}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 16px;border-bottom:1px solid var(--border);flex:0 0 auto}
+.drawer-head h2{margin:0;font-size:18px;line-height:27px;font-weight:650}
+.drawer-head .sub{margin-top:3px}
+.drawer-body{flex:1;overflow-y:auto;padding:18px 24px 30px;display:flex;flex-direction:column;gap:18px}
+.drawer-section-title{margin:0 0 8px;font-size:12px;line-height:17px;font-weight:600;letter-spacing:.04em;color:var(--muted-foreground)}
+.derive-box{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-group);padding:13px 14px}
+.derive-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.derive-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.derive-name b{font-weight:600}
+.derive-money{font-family:var(--font-mono);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.derive-note{margin:6px 0 0;font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.derive-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.derive-metric{background:var(--card);border:1px solid var(--divider-soft);border-radius:var(--radius-sm);padding:7px 9px}
+.derive-metric span{display:block;font-size:12px;line-height:16px;color:var(--muted-foreground)}
+.derive-metric b{display:block;margin-top:2px;font-family:var(--font-mono);font-size:12px;line-height:17px;font-weight:600;white-space:nowrap}
+.status-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.editor-block{border:1px solid var(--border);border-radius:var(--radius-md);padding:14px}
+.editor-block + .editor-block{margin-top:10px}
+.checkrow{display:flex;align-items:center;gap:8px;min-height:34px;font-size:13px;line-height:19px}
+.checkrow input{width:16px;height:16px;accent-color:var(--primary);flex:none}
+.checkrow label{cursor:pointer}
+.range-row{display:flex;align-items:center;gap:12px}
+.range-row input[type=range]{flex:1;accent-color:var(--primary);min-width:80px}
+.range-row b{font-family:var(--font-mono);font-size:13px;font-weight:600;min-width:52px;text-align:right;white-space:nowrap}
+.lock-note{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface);font-size:12px;line-height:18px;color:var(--muted-foreground)}
+.lock-note b{color:var(--foreground);font-weight:600}
+.readonly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.readonly-item span{display:block;font-size:12px;line-height:17px;color:var(--muted-foreground)}
+.readonly-item b{display:block;margin-top:2px;font-size:13px;line-height:19px;font-weight:600}
+.dirty-note{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--primary-text)}
+.modal-overlay{position:fixed;inset:0;z-index:90;background:rgba(66,61,56,.48);display:flex;align-items:center;justify-content:center;padding:24px}
+.modal{width:520px;max-width:100%;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:var(--radius-xl);box-shadow:var(--shadow-dialog);padding:24px}
+.modal h2{margin:0;font-size:18px;line-height:27px;font-weight:650}
+.modal p{margin:6px 0 0;font-size:13px;line-height:20px;color:var(--muted-foreground)}
+.modal-list{margin:16px 0;border-top:1px solid var(--border)}
+.modal-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--divider-soft);font-size:13px}
+.modal-row b{font-weight:600}
+.modal-row .num{font-family:var(--font-mono);font-weight:600}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.modal .notice{margin-top:14px;font-size:12px;line-height:18px;padding:10px 12px}
+.toast{position:fixed;right:24px;bottom:24px;z-index:110;max-width:min(420px,calc(100vw - 36px));display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:var(--radius-md);background:var(--foreground);color:var(--background);box-shadow:var(--shadow-raised);font-size:13px;line-height:19px}
+.toast button{border:0;background:transparent;color:inherit;opacity:.7;font-size:16px;line-height:18px;padding:0 0 0 4px}
+.toast button:hover{opacity:1}
+.divider{height:1px;background:var(--divider-soft);margin:2px 0}
+.footer-note{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--muted-foreground);padding:0 2px}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:4px;background:var(--surface);color:var(--muted-foreground);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+.tag.red{background:var(--primary-soft);color:var(--primary-text)}
+@media(max-width:1180px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .overview-grid,.settle-grid{grid-template-columns:minmax(0,1fr)}
+  .sticky{position:static}
+}
+@media(max-width:960px){
+  .shell{display:block}
+  .aside{width:100%;height:auto;min-height:0;position:static;flex-direction:row;align-items:center;padding:10px 18px;gap:12px;overflow:visible}
+  .brand{padding:0;gap:9px}
+  .brand img{width:30px;height:30px}
+  .brand span,.nav-label,.aside-foot,.nav-glyph{display:none}
+  .nav-item{display:none}
+  .workspace{min-height:0}
+  .topbar{position:static;padding:0 20px}
+  .topnote{display:none}
+  .main{padding:20px 20px 36px}
+  .decision-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .kpi-grid{grid-template-columns:minmax(0,1fr)}
+  .form-grid,.form-grid.three,.readonly-grid,.derive-metrics{grid-template-columns:minmax(0,1fr)}
+  .preview-total b{font-size:22px}
+  .drawer-head,.drawer-body{padding-left:18px;padding-right:18px}
+  .crumb .parent,.crumb .sep{display:none}
+  .page-head{gap:12px}
+  .head-actions{width:100%}
+  .head-actions .month-select{flex:1}
+  .tier-edit-grid{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr)}
+}
+</style>
+</helmet>
+
+<div class="shell">
+  <aside class="aside">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div><b>间客权证</b><span>财务作业后台</span></div>
+    </div>
+    <div class="nav-label">财务与绩效</div>
+    <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="7">
+      <button type="button" class="{{ item.cls }}" onClick="{{ item.on }}"><span class="nav-glyph">{{ item.glyph }}</span>{{ item.label }}</button>
+    </sc-for>
+    <div class="aside-foot"><b>模拟环境</b>仅用于确认页面与口径<br>不连接业务数据</div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumb"><span class="parent">财务与绩效</span><span class="sep">/</span><b>绩效佣金</b><span class="sep">·</span><span>模拟设计稿</span></div>
+      <div class="topnote">假数据 · 不落库 · 不代表实际发佣</div>
+      <div class="who"><span class="avatar">财</span><div><b>模拟财务</b><span>财务与管理员视角</span></div></div>
+    </header>
+
+    <main class="main">
+      <div class="simbar">
+        <span class="sim-tag"><span class="dot"></span>模拟计算设计稿</span>
+        <p>这里的订单、回款、改规则和“结算”都是内存中的演示操作；刷新恢复初始场景，不会发钱，也不会改动真实财务订单。</p>
+        <div class="scenario-switch">
+          <sc-for list="{{ scenarioChips }}" as="s" hint-placeholder-count="3">
+            <button type="button" class="{{ s.cls }}" onClick="{{ s.on }}">{{ s.label }}</button>
+          </sc-for>
+          <button type="button" class="scenario-btn reset-btn" onClick="{{ onReset }}">重置演示</button>
+        </div>
+      </div>
+
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">{{ eyebrow }}</div>
+          <h1>{{ pageTitle }}</h1>
+          <p class="lede">{{ pageLede }}</p>
+        </div>
+        <div class="head-actions">
+          <label class="sub" for="month-select">签单月</label>
+          <select id="month-select" class="select month-select" value="{{ month }}" onChange="{{ onMonth }}">
+            <sc-for list="{{ monthOptions }}" as="m" hint-placeholder-count="2"><option value="{{ m.value }}">{{ m.label }}</option></sc-for>
+          </select>
+        </div>
+      </div>
+
+      <nav class="viewtabs" aria-label="绩效佣金视图">
+        <sc-for list="{{ viewTabs }}" as="t" hint-placeholder-count="5">
+          <button type="button" class="{{ t.cls }}" aria-current="{{ t.current }}" onClick="{{ t.on }}">{{ t.label }}<span class="mini">{{ t.mini }}</span></button>
+        </sc-for>
+      </nav>
+
+      <sc-if value="{{ showGuide }}" hint-placeholder-val="{{ false }}">
+        <div class="guide">
+          <span class="guide-title">示例路径</span>
+          <sc-for list="{{ guideSteps }}" as="g" hint-placeholder-count="3">
+            <div class="guide-step {{ g.doneCls }}">
+              <span class="guide-num">{{ g.n }}</span>
+              <div class="guide-copy"><b>{{ g.title }}</b><span>{{ g.desc }}</span></div>
+              <button type="button" class="btn sm" onClick="{{ g.on }}" disabled="{{ g.disabled }}">{{ g.btn }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ overviewView }}" hint-placeholder-val="{{ false }}">
+        <div class="kpi-grid">
+          <sc-for list="{{ roleCards }}" as="c" hint-placeholder-count="4">
+            <div class="card kpi">
+              <div class="kpi-label"><span>{{ c.label }}</span><span class="tagnote">{{ c.hint }}</span></div>
+              <div class="kpi-num {{ c.numCls }}">{{ c.targetText }}</div>
+              <div class="kpi-foot"><span>累计可结 <b>{{ c.releaseText }}</b></span><span class="dotsep">·</span><span>已确认 <b>{{ c.recognizedText }}</b></span></div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="recap">
+          <sc-for list="{{ recapChips }}" as="r" hint-placeholder-count="5"><span><span class="rlabel">{{ r.label }}</span><b>{{ r.value }}</b></span></sc-for>
+        </div>
+
+        <div class="notice-stack">
+          <sc-for list="{{ attention }}" as="a" hint-placeholder-count="3">
+            <div class="notice {{ a.cls }}">
+              <span class="notice-mark">{{ a.mark }}</span>
+              <div class="notice-body"><b>{{ a.title }}</b><p>{{ a.desc }}</p></div>
+              <sc-if value="{{ a.showAction }}" hint-placeholder-val="{{ false }}"><button type="button" class="btn linklike notice-action" onClick="{{ a.on }}">{{ a.actionLabel }}</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <div class="overview-grid">
+          <div class="card tablecard">
+            <div class="toolbar">
+              <div><h2 class="card-title">员工应计与待扣<small>{{ monthLabel }} · 按人员与角色</small></h2></div>
+              <button type="button" class="btn sm ghost" onClick="{{ goOrders }}">查看订单核算</button>
+            </div>
+            <sc-if value="{{ peopleEmpty }}" hint-placeholder-val="{{ false }}">
+              <div class="empty"><b>本月还没有可核算的订单</b>切换到其他签单月，或从示例场景开始。</div>
+            </sc-if>
+            <div class="tablewrap" style="display:{{ peopleTableDisplay }}">
+              <table class="data" style="min-width:760px">
+                <thead><tr>
+                  <th scope="col" style="width:24%">人员与角色</th>
+                  <th scope="col" class="r" style="width:19%">本月应计</th>
+                  <th scope="col" class="r" style="width:19%">累计可结</th>
+                  <th scope="col" class="r" style="width:19%">已确认</th>
+                  <th scope="col" class="r" style="width:19%">本人待扣</th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ peopleRows }}" as="p" hint-placeholder-count="6">
+                    <tr>
+                      <td><div class="person-cell"><span class="person-name">{{ p.name }}</span><span class="rolechip {{ p.roleClass }}">{{ p.roleLabel }}</span></div></td>
+                      <td class="r amount">{{ p.targetText }}</td>
+                      <td class="r amount">{{ p.releaseText }}</td>
+                      <td class="r amount">{{ p.recognizedText }}</td>
+                      <td class="r amount {{ p.balanceCls }}">{{ p.balanceText }}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="footnote">“已确认”是历次结算和系统重算已记入个人账的金额，不等于到手现金；“本人待扣”跨月份、跨角色合并。</div>
+          </div>
+
+          <div class="stack">
+            <div class="card pad">
+              <div class="card-head"><h2 class="card-title">本月核对提示</h2><span class="tag">{{ monthLabel }}</span></div>
+              <div class="rule-summary" style="margin-top:8px">
+                <sc-for list="{{ sideFacts }}" as="f" hint-placeholder-count="4">
+                  <div class="rule-kv"><span>{{ f.label }}</span><b>{{ f.value }}</b></div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="card pad">
+              <h2 class="card-title">销售全额跳档<small>按个人月累计</small></h2>
+              <div class="tier-list" style="margin-top:6px">
+                <sc-for list="{{ tierRows }}" as="t" hint-placeholder-count="4">
+                  <div class="tier-row"><div><b>{{ t.range }}</b><span>{{ t.note }}</span></div><span class="tier-rate">{{ t.rate }}</span></div>
+                </sc-for>
+              </div>
+              <p class="preview-note">未放款、未确认的订单也会用兜底金额参与定档；只有满足条件且有回款的订单才进入结算。</p>
+              <button type="button" class="btn linklike" style="margin-top:8px" onClick="{{ goDecisions }}">查看待业务确认的口径</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ ordersView }}" hint-placeholder-val="{{ false }}">
+        <div class="card tablecard">
+          <div class="toolbar">
+            <div class="filters">
+              <sc-for list="{{ orderFilters }}" as="f" hint-placeholder-count="5"><button type="button" class="{{ f.cls }}" onClick="{{ f.on }}">{{ f.label }}<span class="n">{{ f.count }}</span></button></sc-for>
+            </div>
+            <div class="inline-actions">
+              <span class="sub">已勾选 {{ selectedCount }} 笔 · 可结增量 {{ selectedTotalText }}</span>
+              <button type="button" class="btn sm" onClick="{{ onSelectAll }}" disabled="{{ noSelectable }}">全选可结</button>
+              <button type="button" class="btn sm ghost" onClick="{{ onClearSelect }}" disabled="{{ noSelected }}">清空</button>
+              <button type="button" class="btn sm primary" onClick="{{ goSettlement }}" disabled="{{ noSelected }}">去结算</button>
+            </div>
+          </div>
+          <sc-if value="{{ ordersEmpty }}" hint-placeholder-val="{{ false }}">
+            <div class="empty"><b>这个签单月还没有订单</b>切换签单月或重置场景后再试。</div>
+          </sc-if>
+          <sc-if value="{{ ordersFilterEmpty }}" hint-placeholder-val="{{ false }}">
+            <div class="empty"><b>当前筛选下没有订单</b>换一个筛选条件，或回到“全部”。</div>
+          </sc-if>
+          <sc-if value="{{ ordersTableVisible }}" hint-placeholder-val="{{ false }}">
+            <div class="tablewrap">
+              <table class="data" style="min-width:1080px">
+                <thead><tr>
+                  <th scope="col" style="width:4%"><span class="sub">选</span></th>
+                  <th scope="col" style="width:12%">订单 / 签单日</th>
+                  <th scope="col" style="width:13%">核算商贷 · 取数</th>
+                  <th scope="col" style="width:17%">销售分配</th>
+                  <th scope="col" style="width:16%">跟单 / 接待</th>
+                  <th scope="col" class="r" style="width:11%">本月应计</th>
+                  <th scope="col" style="width:13%">回款比例</th>
+                  <th scope="col" style="width:10%">状态</th>
+                  <th scope="col" class="r" style="width:9%">操作</th>
+                </tr></thead>
+                <tbody>
+                  <sc-for list="{{ displayOrders }}" as="o" hint-placeholder-count="6">
+                    <tr>
+                      <td><sc-if value="{{ o.selectable }}" hint-placeholder-val="{{ false }}"><input type="checkbox" class="check" checked="{{ o.selected }}" aria-label="选择 {{ o.code }} 参与结算" onChange="{{ o.onCheck }}"></sc-if><sc-if value="{{ o.notSelectable }}" hint-placeholder-val="{{ false }}"><span class="sub">—</span></sc-if></td>
+                      <td><div class="order-code">{{ o.code }}</div><div class="date-sub">{{ o.dateLabel }}</div></td>
+                      <td><div class="amount">{{ o.baseWan }} <span class="sub">万</span></div><div class="date-sub">{{ o.baseSource }}</div></td>
+                      <td>{{ o.salesSummary }}</td>
+                      <td>{{ o.followerSummary }}<div class="date-sub">{{ o.receiverSummary }}</div></td>
+                      <td class="r amount">{{ o.targetText }}<div class="date-sub">{{ o.pendingLabel }}</div></td>
+                      <td><div class="num">{{ o.receiptPct }}</div><div class="receipt-line">{{ o.receiptDetail }}</div></td>
+                      <td><span class="badge {{ o.statusClass }}"><span class="bdot"></span>{{ o.statusLabel }}</span><div class="date-sub">{{ o.statusNote }}</div></td>
+                      <td class="r"><button type="button" class="btn linklike" onClick="{{ o.onOpen }}">核算明细</button></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div class="footnote">有效订单无论是否可结都参与当月的金额汇总和定档。修改金额、状态、归属或回款后，已结订单只产生差额，不改历史。</div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ settlementView }}" hint-placeholder-val="{{ false }}">
+        <div class="settle-grid">
+          <div class="stack">
+            <div class="card tablecard">
+              <div class="toolbar">
+                <div><h2 class="card-title">选择待结订单<small>{{ monthLabel }}</small></h2><p class="card-sub">只有已放款、业务确认通过、已核销回款且尚有可结增量的订单出现。</p></div>
+                <div class="inline-actions">
+                  <button type="button" class="btn sm" onClick="{{ onSelectAll }}" disabled="{{ noSelectable }}">全选可结</button>
+                  <button type="button" class="btn sm ghost" onClick="{{ onClearSelect }}" disabled="{{ noSelected }}">清空</button>
+                </div>
+              </div>
+              <sc-if value="{{ candidatesEmpty }}" hint-placeholder-val="{{ false }}">
+                <div class="empty"><b>本月暂无待结增量</b>切换签单月，或在订单核算里模拟新的回款/放款。</div>
+              </sc-if>
+              <sc-if value="{{ candidatesTableVisible }}" hint-placeholder-val="{{ false }}">
+                <div class="tablewrap">
+                  <table class="data" style="min-width:700px">
+                    <thead><tr>
+                      <th scope="col" style="width:7%"><span class="sub">选</span></th>
+                      <th scope="col" style="width:23%">订单</th>
+                      <th scope="col" class="r" style="width:20%">核算商贷</th>
+                      <th scope="col" style="width:25%">累计回款比例</th>
+                      <th scope="col" class="r" style="width:25%">本次可结增量</th>
+                    </tr></thead>
+                    <tbody>
+                      <sc-for list="{{ candidateRows }}" as="c" hint-placeholder-count="4">
+                        <tr>
+                          <td><input type="checkbox" class="check" checked="{{ c.selected }}" aria-label="选择 {{ c.code }}" onChange="{{ c.onCheck }}"></td>
+                          <td><div class="order-code">{{ c.code }}</div><div class="date-sub">{{ c.dateLabel }} · {{ c.statusNote }}</div></td>
+                          <td class="r amount">{{ c.baseWan }} <span class="sub">万</span></td>
+                          <td><div class="num">{{ c.receiptPct }}</div><div class="receipt-line">{{ c.receiptDetail }}</div></td>
+                          <td class="r amount red-text">{{ c.pendingText }}</td>
+                        </tr>
+                      </sc-for>
+                    </tbody>
+                  </table>
+                </div>
+              </sc-if>
+            </div>
+
+            <div class="toolbar" style="margin-top:4px">
+              <div><h2 class="card-title">结算批次与重算<small>{{ monthLabel }}发生的批次</small></h2><p class="card-sub">结算后原记录不动；自动调整只重算归属已确认的订单差额。</p></div>
+            </div>
+            <div class="stack" style="gap:10px">
+              <sc-if value="{{ batchesEmpty }}" hint-placeholder-val="{{ false }}"><div class="card empty"><b>还没有结算批次</b>勾选上方的可结订单，先看右侧预览再确认。</div></sc-if>
+              <sc-for list="{{ batchCards }}" as="b" hint-placeholder-count="3">
+                <div class="card batch">
+                  <div class="batch-head">
+                    <div><b>{{ b.no }}</b> <span class="badge {{ b.kindClass }}"><span class="bdot"></span>{{ b.kindLabel }}</span><div class="batch-meta"><span>{{ b.time }}</span><span>·</span><span>{{ b.operator }}</span><span>·</span><span>{{ b.orderCountText }}</span></div></div>
+                    <div class="inline-actions"><span class="amount">{{ b.totalPaidText }}</span><button type="button" class="btn sm ghost" onClick="{{ b.onToggle }}">{{ b.toggleLabel }}</button></div>
+                  </div>
+                  <sc-if value="{{ b.expanded }}" hint-placeholder-val="{{ false }}">
+                    <div class="batch-body">
+                      <div class="batch-payouts" style="margin-top:0;padding-top:0;border-top:0">
+                        <sc-for list="{{ b.people }}" as="bp" hint-placeholder-count="3">
+                          <div class="payout-line"><span class="name">{{ bp.name }}</span><span class="detail">确认 {{ bp.deltaText }} · 抵扣 {{ bp.withheldText }} · 实发 <b class="strong">{{ bp.paidText }}</b></span></div>
+                        </sc-for>
+                      </div>
+                      <div class="batch-section-label" style="margin-top:14px">本批确认明细</div>
+                      <div class="batch-lines">
+                        <sc-for list="{{ b.entries }}" as="be" hint-placeholder-count="5">
+                          <div class="batch-line"><span class="left"><b>{{ be.orderCode }}</b> · {{ be.personName }} · {{ be.roleLabel }} <span>{{ be.kindLabel }}</span></span><span class="amount {{ be.tone }}">{{ be.deltaText }}</span></div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div class="card preview sticky">
+            <h2 class="card-title">本次结算预览</h2>
+            <p class="card-sub">只算所选订单的新增部分；之前已确认订单的差额会在本人本次结算时自动并入。</p>
+            <sc-if value="{{ previewEmpty }}" hint-placeholder-val="{{ false }}">
+              <div class="empty" style="padding:28px 8px 18px"><b>还没有选订单</b>在左侧勾选可结订单，预览会列出每个人本次确认、抵扣和实发。</div>
+            </sc-if>
+            <sc-if value="{{ previewHasLines }}" hint-placeholder-val="{{ false }}">
+              <div class="preview-list">
+                <sc-for list="{{ previewLines }}" as="l" hint-placeholder-count="5">
+                  <div class="preview-line"><div class="who-line"><b>{{ l.personName }} <span class="rolechip {{ l.roleClass }}">{{ l.roleLabel }}</span></b><span>{{ l.detailLabel }} · {{ l.kindLabel }}</span></div><span class="amount {{ l.tone }}">{{ l.deltaText }}</span></div>
+                </sc-for>
+              </div>
+              <div class="paylist">
+                <sc-for list="{{ previewPeople }}" as="p" hint-placeholder-count="3">
+                  <div class="payrow"><div class="payrow-head"><b>{{ p.name }}</b><span class="gain">实发 {{ p.paidText }}</span></div><span>本次确认 {{ p.deltaText }} · 原待扣 {{ p.debtText }} · 抵扣 {{ p.withheldText }}</span></div>
+                </sc-for>
+              </div>
+              <div class="preview-total"><span>本次模拟实发合计<br><span class="sub">确认 {{ planTotalDeltaText }} · 抵扣 {{ planTotalWithheldText }}</span></span><b>{{ planTotalPaidText }}</b></div>
+            </sc-if>
+            <div class="preview-actions">
+              <button type="button" class="btn primary" onClick="{{ onOpenConfirm }}" disabled="{{ confirmDisabled }}">确认模拟结算</button>
+              <button type="button" class="btn ghost sm" onClick="{{ onClearSelect }}" disabled="{{ noSelected }}">清空本次勾选</button>
+            </div>
+            <p class="preview-note">确认后只记入这张设计稿的内存账，并标记为“模拟已结算”。不会修改任何真实财务数据。</p>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ rulesView }}" hint-placeholder-val="{{ false }}">
+        <div class="overview-grid">
+          <div class="stack">
+            <div class="card pad">
+              <div class="card-head">
+                <div><h2 class="card-title">{{ monthLabel }}适用的核算规则<small>{{ currentSchemeLabel }}</small></h2><p class="card-sub">版本按生效签单月切换；已发生结算的签单月会固定当时的版本和管理人。</p></div>
+                <button type="button" class="btn sm" onClick="{{ onStartRulesEdit }}" disabled="{{ editDisabled }}">调整后续规则</button>
+              </div>
+              <sc-if value="{{ ruleLocked }}" hint-placeholder-val="{{ false }}">
+                <div class="lock-note" style="margin-top:14px"><span>锁</span><div><b>{{ monthLabel }}已发生结算，该月规则与管理人不可再改。</b><br>要试不同口径，请选一个未发生结算的签单月，或生成更晚生效的新版本。</div></div>
+              </sc-if>
+              <div class="rule-summary" style="margin-top:12px">
+                <sc-for list="{{ ruleCurrentRows }}" as="r" hint-placeholder-count="7"><div class="rule-kv"><span>{{ r.label }}</span><b>{{ r.value }}</b></div></sc-for>
+              </div>
+              <sc-if value="{{ ruleEditing }}" hint-placeholder-val="{{ false }}">
+                <div class="rule-editor">
+                  <h3>编辑试算规则 · 保存为新版本</h3>
+                  <div class="form-grid" style="margin-bottom:14px">
+                    <div class="form-field"><label class="field-label" for="rule-eff">生效签单月</label><select id="rule-eff" class="select" value="{{ ruleDraft.effectiveMonth }}" onChange="{{ ruleDraft.onEffective }}"><sc-for list="{{ ruleMonthOptions }}" as="rm" hint-placeholder-count="3"><option value="{{ rm.value }}">{{ rm.label }}</option></sc-for></select><p class="field-hint">只影响该月及之后、且尚未被下一版本覆盖的签单月。</p></div>
+                    <div class="form-field"><label class="field-label" for="rule-mgr-rate">管理佣金点数（万）</label><input id="rule-mgr-rate" class="input" type="number" min="0" step="0.1" value="{{ ruleDraft.managerRate }}" onChange="{{ ruleDraft.onManagerRate }}"></div>
+                  </div>
+                  <div class="field-label">销售阶梯（累计金额为个人分摊基数，全额跳档）</div>
+                  <div class="tier-edit-grid"><span class="idx"></span><span class="field-label" style="margin:0">该档上限（万元，留空表示无上限）</span><span class="field-label" style="margin:0">点数（万）</span></div>
+                  <sc-for list="{{ ruleDraft.tiers }}" as="t" hint-placeholder-count="4">
+                    <div class="tier-edit-grid">
+                      <span class="idx">{{ t.idx }}</span>
+                      <input class="input" type="number" min="0" step="0.01" value="{{ t.upTo }}" placeholder="{{ t.placeholder }}" aria-label="第 {{ t.idx }} 档累计上限（万元）" onChange="{{ t.onUpTo }}">
+                      <input class="input" type="number" min="0" step="0.1" value="{{ t.rate }}" aria-label="第 {{ t.idx }} 档点数（万）" onChange="{{ t.onRate }}">
+                    </div>
+                  </sc-for>
+                  <div class="form-grid three" style="margin-top:14px">
+                    <div class="form-field"><label class="field-label" for="rule-follower-th">跟单门槛（万元）</label><input id="rule-follower-th" class="input" type="number" min="0" step="0.01" value="{{ ruleDraft.followerThreshold }}" onChange="{{ ruleDraft.onFollowerThreshold }}"></div>
+                    <div class="form-field"><label class="field-label" for="rule-follower-fixed">门槛内固定额（元）</label><input id="rule-follower-fixed" class="input" type="number" min="0" step="0.01" value="{{ ruleDraft.followerFixed }}" onChange="{{ ruleDraft.onFollowerFixed }}"></div>
+                    <div class="form-field"><label class="field-label" for="rule-follower-rate">超门槛点数（万）</label><input id="rule-follower-rate" class="input" type="number" min="0" step="0.1" value="{{ ruleDraft.followerRate }}" onChange="{{ ruleDraft.onFollowerRate }}"></div>
+                  </div>
+                  <div class="form-grid" style="margin-top:12px">
+                    <div class="form-field"><label class="field-label" for="rule-rec-cost">接待人每单定额 / 跟单扣款（元）</label><input id="rule-rec-cost" class="input" type="number" min="0" step="0.01" value="{{ ruleDraft.receptionistCost }}" onChange="{{ ruleDraft.onReceptionistCost }}"><p class="field-hint">只有登记接待人时才从跟单佣金扣同额并转给接待人。</p></div>
+                  </div>
+                  <sc-if value="{{ ruleDraft.hasError }}" hint-placeholder-val="{{ false }}"><div class="error-line">{{ ruleDraft.error }}</div></sc-if>
+                  <div class="inline-actions" style="margin-top:14px"><button type="button" class="btn primary" onClick="{{ ruleDraft.onSave }}">保存为规则版本</button><button type="button" class="btn" onClick="{{ ruleDraft.onCancel }}">取消编辑</button></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ noEditableRuleMonths }}" hint-placeholder-val="{{ false }}"><p class="field-hint" style="margin-top:12px">当前场景没有尚未结算的可编辑签单月，只能查看规则。</p></sc-if>
+            </div>
+
+            <div class="card pad">
+              <div class="card-head"><div><h2 class="card-title">规则版本记录</h2><p class="card-sub">新版本不会回改已经发生结算的签单月。</p></div></div>
+              <div class="rule-summary" style="margin-top:12px">
+                <sc-for list="{{ ruleVersionRows }}" as="v" hint-placeholder-count="3">
+                  <div class="version-row"><div><b>{{ v.id }}</b> <span class="tag">{{ v.effectiveLabel }}</span><p>{{ v.summary }}</p></div><span class="badge {{ v.cls }}"><span class="bdot"></span>{{ v.status }}</span></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card manager-panel">
+              <div class="manager-head"><div><div class="sub">当前签单月管理人</div><div class="manager-name">{{ managerBox.currentName }}</div></div><span class="badge {{ managerBox.statusClass }}"><span class="bdot"></span>{{ managerBox.statusLabel }}</span></div>
+              <p class="card-sub">同一时期只有一名管理人，从跟单人中选。管理佣金按全公司当月商贷金额 × 万0.5 计；管理人自己的跟单佣金另算。</p>
+              <div class="form-field"><label class="field-label" for="manager-select">调整管理人</label><select id="manager-select" class="select" value="{{ managerBox.value }}" onChange="{{ managerBox.onChange }}" disabled="{{ managerBox.locked }}"><sc-for list="{{ managerBox.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></div>
+              <p class="field-hint">{{ managerBox.hint }}</p>
+            </div>
+            <div class="card pad">
+              <h2 class="card-title">各签单月管理人</h2>
+              <div style="margin-top:8px">
+                <sc-for list="{{ managerScheduleRows }}" as="s" hint-placeholder-count="3">
+                  <div class="schedule-row"><span class="month">{{ s.monthLabel }}</span><span class="name">{{ s.name }}</span><span class="badge {{ s.cls }}"><span class="bdot"></span>{{ s.stateText }}</span></div>
+                </sc-for>
+              </div>
+            </div>
+            <div class="card pad">
+              <h2 class="card-title">结算门槛速览</h2>
+              <div class="rule-summary" style="margin-top:8px">
+                <div class="rule-kv"><span>业务与财务前提</span><b>已放款 + 业务确认通过</b></div>
+                <div class="rule-kv"><span>可释放比例</span><b>已确认核销银行应收 ÷ 应收总额</b></div>
+                <div class="rule-kv"><span>分次回款</span><b>累计可结额减已确认额</b></div>
+                <div class="rule-kv"><span>无应收</span><b>不视作已全额回款</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ decisionsView }}" hint-placeholder-val="{{ false }}">
+        <div class="notice amber">
+          <span class="notice-mark">?</span>
+          <div class="notice-body"><b>以下不是已经拍板的制度，而是这张设计稿为了能模拟而暂用的处理。</b><p>请业务确认或给出替代。确认后再写需求和正式实现；核心口径以本轮对话为准。</p></div>
+        </div>
+        <div class="decision-grid">
+          <sc-for list="{{ decisionItems }}" as="d" hint-placeholder-count="6">
+            <div class="card decision"><h3><span class="n">{{ d.no }}</span>{{ d.title }}</h3><p>{{ d.now }}</p><div class="choice"><b>备选：</b>{{ d.alt }}</div></div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <div class="footer-note"><span>{{ footerText }}</span><span>设计稿 · 模拟数据 · 非生产口径实现</span></div>
+    </main>
+  </div>
+</div>
+
+<sc-if value="{{ drawer.open }}" hint-placeholder-val="{{ false }}">
+  <div class="drawer-overlay">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="订单模拟核算">
+      <div class="drawer-head">
+        <div><div class="status-strip"><h2>{{ drawer.code }}</h2><span class="badge {{ drawer.statusClass }}"><span class="bdot"></span>{{ drawer.statusLabel }}</span></div><div class="sub">{{ drawer.dateLabel }} · {{ drawer.baseSourceText }} · {{ drawer.lockLabel }}</div></div>
+        <button type="button" class="btn sm ghost" onClick="{{ drawer.onClose }}" aria-label="关闭核算明细">关闭</button>
+      </div>
+      <div class="drawer-body">
+        <section>
+          <div class="card-head" style="margin-bottom:9px"><h3 class="drawer-section-title" style="margin:0">核算金额与回款</h3><span class="sub">取数 {{ drawer.baseWan }} 万元</span></div>
+          <div class="recap" style="margin-bottom:10px"><span>采用 <b>{{ drawer.baseSourceText }}</b></span><span>·</span><span>银行回款 <b>{{ drawer.receiptPct }}</b>（{{ drawer.receiptDetail }}）</span></div>
+          <div class="stack" style="gap:9px">
+            <sc-for list="{{ drawer.entries }}" as="e" hint-placeholder-count="5">
+              <div class="derive-box">
+                <div class="derive-top"><div class="derive-name"><b>{{ e.personName }}</b><span class="rolechip {{ e.roleClass }}">{{ e.roleLabel }}</span></div><span class="derive-money">{{ e.targetText }}</span></div>
+                <div class="derive-metrics"><div class="derive-metric"><span>应计目标</span><b>{{ e.targetText }}</b></div><div class="derive-metric"><span>累计可结</span><b>{{ e.releaseText }}</b></div><div class="derive-metric"><span>{{ e.pendingLabel }}</span><b class="{{ e.pendingClass }}">{{ e.pendingText }}</b></div></div>
+                <p class="derive-note">{{ e.note }}<br>已确认 {{ e.recognizedText }}，回款比例 {{ e.receiptPct }}。</p>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="drawer-section-title">模拟业务与财务事实</h3>
+          <div class="editor-block">
+            <div class="form-grid">
+              <div class="form-field"><label class="field-label" for="d-sign">签单商贷（万元）</label><input id="d-sign" name="sign" class="input" type="number" min="0" step="0.000001" value="{{ drawer.sign }}" onChange="{{ drawer.onDraftField }}"></div>
+              <div class="form-field"><label class="field-label" for="d-appr">审批通过商贷（万元）</label><input id="d-appr" name="approval" class="input" type="number" min="0" step="0.000001" value="{{ drawer.approval }}" onChange="{{ drawer.onDraftField }}"></div>
+              <div class="form-field"><label class="field-label" for="d-disb">放款商贷（万元）</label><input id="d-disb" name="disbursement" class="input" type="number" min="0" step="0.000001" value="{{ drawer.disbursement }}" onChange="{{ drawer.onDraftField }}"></div>
+              <div class="form-field"><label class="field-label" for="d-recv">银行应收总额（元）</label><input id="d-recv" name="receiptTotal" class="input" type="number" min="0" step="0.01" value="{{ drawer.receiptTotal }}" onChange="{{ drawer.onDraftField }}"></div>
+            </div>
+            <sc-if value="{{ drawer.draftDirty }}" hint-placeholder-val="{{ false }}"><p class="dirty-note">金额已改但尚未应用；当前明细仍按旧值展示。</p></sc-if>
+            <div class="inline-actions" style="margin-top:10px"><button type="button" class="btn sm" onClick="{{ drawer.onApply }}">应用金额变更</button><span class="field-hint" style="margin:0">输入单位不同：贷款用万元，银行应收用元。确认前可反复改。</span></div>
+            <div class="divider" style="margin:12px 0"></div>
+            <div class="checkrow"><input type="checkbox" id="d-appr-ok" checked="{{ drawer.approvalPassed }}" onChange="{{ drawer.onApprovalPassed }}"><label for="d-appr-ok">审批通过，且有审批通过商贷金额</label></div>
+            <div class="checkrow"><input type="checkbox" id="d-disb-ok" checked="{{ drawer.disbursed }}" onChange="{{ drawer.onDisbursed }}"><label for="d-disb-ok">已实际放款，且有放款商贷金额</label></div>
+            <div class="checkrow"><input type="checkbox" id="d-conf-ok" checked="{{ drawer.businessConfirmed }}" onChange="{{ drawer.onBusinessConfirmed }}"><label for="d-conf-ok">业务确认通过</label></div>
+            <div class="divider" style="margin:9px 0"></div>
+            <label class="field-label" for="d-pct">银行回款已确认核销比例</label>
+            <div class="range-row"><input id="d-pct" type="range" min="0" max="100" step="1" value="{{ drawer.ratioPct }}" disabled="{{ drawer.draftDirty }}" onChange="{{ drawer.onReceiptPct }}"><b>{{ drawer.ratioPct }}%</b></div>
+            <p class="field-hint">{{ drawer.receiptHint }}</p>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="drawer-section-title">模拟归属</h3>
+          <div class="editor-block">
+            <sc-if value="{{ drawer.ownershipLocked }}" hint-placeholder-val="{{ false }}">
+              <div class="lock-note"><span>锁</span><div><b>该单已发生佣金结算，归属已锁。</b><br>取消、改金额或回款仍可模拟，变化只形成差额；销售人/跟单人/接待人不再改。</div></div>
+              <div class="readonly-grid">
+                <div class="readonly-item"><span>销售分配</span><b>{{ drawer.salesReadonly }}</b></div>
+                <div class="readonly-item"><span>跟单人</span><b>{{ drawer.followerReadonly }}</b></div>
+                <div class="readonly-item"><span>接待人</span><b>{{ drawer.receiverReadonly }}</b></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ drawer.ownershipEditable }}" hint-placeholder-val="{{ false }}">
+              <div class="form-grid">
+                <div class="form-field"><label class="field-label" for="d-primary">报单人</label><select id="d-primary" class="select" value="{{ drawer.primarySalesId }}" onChange="{{ drawer.onPrimary }}"><option value="s1">模拟销售甲</option><option value="s2">模拟销售乙</option></select></div>
+                <div class="form-field"><label class="field-label" for="d-secondary">第二销售人</label><select id="d-secondary" class="select" value="{{ drawer.secondarySalesId }}" onChange="{{ drawer.onSecondary }}"><option value="">无</option><option value="s1">模拟销售甲</option><option value="s2">模拟销售乙</option></select></div>
+                <div class="form-field"><label class="field-label" for="d-follower">跟单人</label><select id="d-follower" class="select" value="{{ drawer.followerId }}" onChange="{{ drawer.onFollower }}"><option value="f1">模拟跟单甲</option><option value="f2">模拟跟单乙</option><option value="f3">模拟跟单丙</option></select></div>
+                <div class="form-field"><label class="field-label" for="d-receiver">接待人</label><select id="d-receiver" class="select" value="{{ drawer.receiverId }}" onChange="{{ drawer.onReceiver }}"><option value="">无</option><option value="r1">模拟接待甲</option><option value="r2">模拟接待乙</option></select></div>
+              </div>
+              <sc-if value="{{ drawer.hasSecondary }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:12px"><label class="field-label" for="d-share">第二销售人贡献比例</label><div class="range-row"><input id="d-share" type="range" min="1" max="99" step="0.01" value="{{ drawer.secondaryShare }}" onChange="{{ drawer.onShare }}"><b>{{ drawer.secondaryShareText }}%</b></div><p class="field-hint">报单人自动取 {{ drawer.primaryShareText }}%；只影响销售提成基数，不影响跟单、接待和管理佣金。</p></div>
+              </sc-if>
+              <p class="field-hint">只有登记接待人时，才从跟单佣金扣接待人定额并转给接待人；未登记时两边都不发生。</p>
+            </sc-if>
+            <div class="divider" style="margin:12px 0"></div>
+            <button type="button" class="btn sm danger" onClick="{{ drawer.onToggleCancel }}">{{ drawer.cancelLabel }}</button>
+            <p class="field-hint">{{ drawer.cancelHint }}</p>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</sc-if>
+
+<sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="确认本次模拟结算">
+      <h2>确认本次模拟结算</h2>
+      <p>将把所选订单的新增可结额，以及相关员工已确认订单的补差/扣回，一并记入内存账。原结算记录不会修改。</p>
+      <div class="modal-list">
+        <sc-for list="{{ previewPeople }}" as="p" hint-placeholder-count="3">
+          <div class="modal-row"><span><b>{{ p.name }}</b><br><span class="sub">确认 {{ p.deltaText }} · 抵扣 {{ p.withheldText }}</span></span><span class="num">实发 {{ p.paidText }}</span></div>
+        </sc-for>
+        <div class="modal-row"><b>本次合计</b><span class="num">{{ planTotalPaidText }}</span></div>
+      </div>
+      <div class="notice amber"><span class="notice-mark">!</span><div>这是模拟设计稿的确认，不会实际发佣，也不会写入真实系统。</div></div>
+      <div class="modal-actions"><button type="button" class="btn" onClick="{{ onCancelConfirm }}">返回查看</button><button type="button" class="btn primary" onClick="{{ onConfirmSettlement }}">确认模拟结算</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status"><span>{{ toast }}</span><button type="button" aria-label="关闭提示" onClick="{{ onDismissToast }}">×</button></div>
+</sc-if>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+/* ------------------------------------------------------------------
+   绩效佣金 · 模拟计算设计稿
+   这里是为业务确认而做的内存模拟器：全部假数据，不调用接口、不落库。
+   结算金额用 BigInt 分和整数比率计算，避免浮点累计误差。
+   ------------------------------------------------------------------ */
+const PF_PEOPLE = {
+  s1: { name: '模拟销售甲', kind: '销售' },
+  s2: { name: '模拟销售乙', kind: '销售' },
+  f1: { name: '模拟跟单甲', kind: '跟单' },
+  f2: { name: '模拟跟单乙', kind: '跟单' },
+  f3: { name: '模拟跟单丙', kind: '跟单 / 管理候选' },
+  r1: { name: '模拟接待甲', kind: '接待' },
+  r2: { name: '模拟接待乙', kind: '接待' }
+};
+const PF_ROLES = {
+  sales: { label: '销售', cls: 'sales' },
+  follower: { label: '跟单', cls: 'follower' },
+  receptionist: { label: '接待', cls: 'receptionist' },
+  manager: { label: '管理', cls: 'manager' }
+};
+const PF_START = '2026-03';
+const PF_RATE_SCALE = 1000000;
+const PF_WAN = 1000000;
+
+function pfRateMicro(rate) { return BigInt(Math.round(Number(rate) * PF_RATE_SCALE)); }
+function pfHalfUpDiv(n, d) {
+  if (d < 0n) { n = -n; d = -d; }
+  const neg = n < 0n;
+  if (neg) n = -n;
+  let q = n / d;
+  const r = n % d;
+  if (r * 2n >= d) q += 1n;
+  return neg ? -q : q;
+}
+
+/* 返回十进制整数；digits 是允许的小数位数，例如万元→分是 6 位。 */
+function pfDecimalToInt(value, digits) {
+  let s = String(value === null || value === undefined ? '' : value).trim().replace(/,/g, '');
+  if (!s) return null;
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
+  s = s.replace(/^\+/, '');
+  let neg = false;
+  if (s[0] === '-') { neg = true; s = s.slice(1); }
+  const parts = s.split('.');
+  let frac = parts[1] || '';
+  if (frac.length > digits) return null;
+  if (frac.length === 0 && s.endsWith('.')) return null;
+  frac = frac.padEnd(digits, '0');
+  const whole = parts[0] || '0';
+  const raw = (whole + frac).replace(/^0+(?=\d)/, '');
+  const num = Number(raw || '0');
+  if (!Number.isSafeInteger(num)) return null;
+  return neg ? -num : num;
+}
+function pfWanToCents(v) { return pfDecimalToInt(v, 6); }
+function pfYuanToCents(v) { return pfDecimalToInt(v, 2); }
+function pfCentsToWanText(c) { return String(Math.round(Number(c) || 0) / PF_WAN); }
+function pfCentsToYuanText(c) { return String(Math.round(Number(c) || 0) / 100); }
+function pfFmtMoney(cents) {
+  const n = Math.round(Number(cents) || 0);
+  const neg = n < 0;
+  const abs = Math.abs(n);
+  return (neg ? '−' : '') + '¥' + Math.floor(abs / 100).toLocaleString('en-US') + '.' + String(abs % 100).padStart(2, '0');
+}
+function pfSignedMoney(cents) {
+  const n = Math.round(Number(cents) || 0);
+  if (n === 0) return pfFmtMoney(0);
+  return (n > 0 ? '+' : '−') + '¥' + Math.floor(Math.abs(n) / 100).toLocaleString('en-US') + '.' + String(Math.abs(n) % 100).padStart(2, '0');
+}
+function pfFmtWan(cents, digits) {
+  const max = digits === undefined ? 6 : digits;
+  return (Number(cents || 0) / PF_WAN).toLocaleString('zh-CN', { minimumFractionDigits: Math.min(2, max), maximumFractionDigits: max }) + ' 万';
+}
+function pfRateText(rate) { return '万' + Number(rate); }
+function pfPct(fraction) {
+  const n = Math.round((Number(fraction) || 0) * 1000) / 10;
+  return (Number.isInteger(n) ? String(n) : n.toFixed(1)) + '%';
+}
+function pfShareText(pct) {
+  const n = Math.round((Number(pct) || 0) * 100) / 100;
+  return String(n) + '%';
+}
+function pfYmLabel(ym) {
+  if (!ym) return '';
+  const p = ym.split('-');
+  return p[0] + ' 年 ' + Number(p[1]) + ' 月';
+}
+function pfYmShort(ym) {
+  const p = ym.split('-');
+  return p[0] + '.' + p[1];
+}
+function pfNowText() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function pfDefaultScheme(id, eff) {
+  return {
+    id: id, effectiveMonth: eff,
+    salesTiers: [
+      { upToCents: 1000 * PF_WAN, rate: 2 },
+      { upToCents: 2000 * PF_WAN, rate: 2.5 },
+      { upToCents: 3000 * PF_WAN, rate: 3 },
+      { upToCents: null, rate: 4 }
+    ],
+    followerThresholdCents: 200 * PF_WAN,
+    followerFixedCents: 5000,
+    followerRate: 0.5,
+    receptionistCostCents: 2000,
+    managerRate: 0.5
+  };
+}
+
+function pfRulesForMonth(rules, month) {
+  let hit = null;
+  (rules || []).forEach(r => { if (r.effectiveMonth <= month && (!hit || r.effectiveMonth >= hit.effectiveMonth)) hit = r; });
+  return hit;
+}
+function pfBaseCentsOf(o) {
+  if (o.cancelled) return 0;
+  if (o.disbursed) return o.disbursementAmountCents;
+  if (o.approvalPassed) return o.approvalAmountCents;
+  return o.signAmountCents;
+}
+function pfIsEligible(o) {
+  return !o.cancelled && !!o.disbursed && !!o.businessConfirmed && o.receiptTotalCents > 0 && o.receiptPaidCents > 0;
+}
+function pfMakeOrder(id, code, date, signWan, extra) {
+  const sign = pfWanToCents(signWan);
+  const base = {
+    id: id, code: code, signDate: date,
+    signAmountCents: sign,
+    approvalPassed: false, approvalAmountCents: sign,
+    disbursed: false, disbursementAmountCents: sign,
+    businessConfirmed: false,
+    cancelled: false,
+    receiptTotalCents: 0, receiptPaidCents: 0,
+    primarySalesId: 's1', secondarySalesId: null, secondaryShare: 0,
+    followerId: 'f1', receiverId: null
+  };
+  return Object.assign(base, extra || {});
+}
+
+function pfAllocate(totalCents, weights) {
+  const total = BigInt(totalCents);
+  if (weights.length === 0) return [];
+  const sum = weights.reduce((a, w) => a + BigInt(w), 0n);
+  if (total === 0n || sum === 0n) return weights.map(() => 0);
+  const rows = weights.map((w, i) => {
+    const prod = total * BigInt(w);
+    return { i: i, floor: prod / sum, rem: prod % sum };
+  });
+  let allocated = 0n;
+  rows.forEach(r => { allocated += r.floor; });
+  const remaining = Number(total - allocated);
+  const order = rows.slice().sort((a, b) => {
+    if (a.rem !== b.rem) return b.rem > a.rem ? 1 : -1;
+    return a.i - b.i;
+  });
+  const result = rows.map(r => r.floor);
+  for (let k = 0; k < remaining; k++) result[order[k % order.length].i] += 1n;
+  return result.map(v => Number(v));
+}
+
+function pfDerive(state) {
+  const orders = state.orders || [];
+  const byId = {};
+  orders.forEach(o => { byId[o.id] = o; });
+  const start = state.startMonth || PF_START;
+  const monthOf = o => o.signDate.slice(0, 7);
+  const months = Array.from(new Set(orders.filter(o => monthOf(o) >= start).map(monthOf))).sort();
+  const targetList = [];
+  const addTarget = (o, personId, role, targetCents, note) => {
+    targetList.push({
+      key: o.id + '|' + personId + '|' + role,
+      orderId: o.id, month: monthOf(o), personId: personId,
+      personName: PF_PEOPLE[personId] ? PF_PEOPLE[personId].name : personId,
+      role: role, targetCents: targetCents, note: note
+    });
+  };
+  const salesByMonth = {};
+  const monthInfos = {};
+
+  for (const month of months) {
+    const all = orders.filter(o => monthOf(o) === month);
+    const active = all.filter(o => !o.cancelled);
+    const scheme = pfRulesForMonth(state.rules, month);
+    const managerId = (state.managers || {})[month] || null;
+    const baseByOrder = {};
+    let companyBase = 0;
+    active.forEach(o => { const b = pfBaseCentsOf(o); baseByOrder[o.id] = b; companyBase += b; });
+    monthInfos[month] = { scheme: scheme, managerId: managerId, companyBaseCents: companyBase, activeCount: active.length, totalCount: all.length };
+    if (!scheme) continue;
+
+    const groups = {};
+    active.forEach(o => {
+      const B = baseByOrder[o.id];
+      const primary = o.primarySalesId || 's1';
+      let sec = o.secondarySalesId || null;
+      let secBp = sec ? Math.round((Number(o.secondaryShare) || 0) * 100) : 0;
+      if (sec && (sec === primary || secBp <= 0 || secBp >= 10000)) sec = null;
+      const pBp = sec ? 10000 - secBp : 10000;
+      if (!groups[primary]) groups[primary] = { totalWeight: 0n, items: [] };
+      groups[primary].totalWeight += BigInt(B) * BigInt(pBp);
+      groups[primary].items.push({ order: o, weight: BigInt(B) * BigInt(pBp), sharePct: pBp / 100 });
+      if (sec) {
+        if (!groups[sec]) groups[sec] = { totalWeight: 0n, items: [] };
+        groups[sec].totalWeight += BigInt(B) * BigInt(secBp);
+        groups[sec].items.push({ order: o, weight: BigInt(B) * BigInt(secBp), sharePct: secBp / 100 });
+      }
+    });
+    const infos = [];
+    Object.keys(groups).forEach(personId => {
+      const g = groups[personId];
+      let tier = scheme.salesTiers[scheme.salesTiers.length - 1];
+      for (const t of scheme.salesTiers) {
+        if (t.upToCents === null || t.upToCents === undefined || g.totalWeight <= BigInt(t.upToCents) * 10000n) { tier = t; break; }
+      }
+      const rm = pfRateMicro(tier.rate);
+      const target = Number(pfHalfUpDiv(g.totalWeight * rm, 100000000000000n));
+      const allocs = pfAllocate(target, g.items.map(it => it.weight));
+      const baseCents = Number(pfHalfUpDiv(g.totalWeight, 10000n));
+      const info = { month: month, personId: personId, name: PF_PEOPLE[personId].name, baseCents: baseCents, tierRate: tier.rate, targetCents: target };
+      infos.push(info);
+      g.items.forEach((it, i) => {
+        addTarget(it.order, personId, 'sales', allocs[i],
+          '个人当月分摊基数 ' + pfFmtWan(baseCents) + '，按全额跳档命中 ' + pfRateText(tier.rate) + '；本单贡献 ' + pfShareText(it.sharePct) + '，分摊应计 ' + pfFmtMoney(allocs[i]));
+      });
+    });
+    salesByMonth[month] = infos;
+
+    active.forEach(o => {
+      const B = baseByOrder[o.id];
+      let gross;
+      if (B <= scheme.followerThresholdCents) gross = scheme.followerFixedCents;
+      else gross = Number(pfHalfUpDiv(BigInt(B) * pfRateMicro(scheme.followerRate), 10000000000n));
+      const hasRec = !!o.receiverId;
+      const cost = hasRec ? scheme.receptionistCostCents : 0;
+      const net = Math.max(0, gross - cost);
+      let baseNote;
+      if (B <= scheme.followerThresholdCents) {
+        baseNote = pfFmtWan(B) + ' ≤ ' + pfFmtWan(scheme.followerThresholdCents) + '，固定 ' + pfFmtMoney(gross);
+      } else {
+        baseNote = pfFmtWan(B) + ' > ' + pfFmtWan(scheme.followerThresholdCents) + '，' + pfFmtWan(B) + ' × ' + pfRateText(scheme.followerRate) + ' = ' + pfFmtMoney(gross);
+      }
+      addTarget(o, o.followerId, 'follower', net,
+        baseNote + (hasRec ? '；登记了接待人，扣 ' + pfFmtMoney(cost) + '，净 ' + pfFmtMoney(net) : '；未登记接待人，不扣接待人成本'));
+      if (hasRec) addTarget(o, o.receiverId, 'receptionist', cost, '订单已登记接待人，每单定额 ' + pfFmtMoney(cost) + '，由跟单佣金中扣除并转入');
+    });
+
+    if (managerId && PF_PEOPLE[managerId]) {
+      const target = Number(pfHalfUpDiv(BigInt(companyBase) * pfRateMicro(scheme.managerRate), 10000000000n));
+      const allocs = pfAllocate(target, active.map(o => BigInt(baseByOrder[o.id])));
+      active.forEach((o, i) => {
+        addTarget(o, managerId, 'manager', allocs[i],
+          '全公司当月核算基数 ' + pfFmtWan(companyBase) + ' × ' + pfRateText(scheme.managerRate) + ' = ' + pfFmtMoney(target) + '；本单按基数占比分摊 ' + pfFmtMoney(allocs[i]));
+      });
+    }
+  }
+
+  const ledger = state.ledger || [];
+  const payouts = state.payouts || [];
+  const ledByKey = {};
+  const touchedByKey = {};
+  const touchedOrders = {};
+  ledger.forEach(e => {
+    ledByKey[e.key] = (ledByKey[e.key] || 0) + e.deltaCents;
+    if (!touchedByKey[e.key]) touchedByKey[e.key] = e;
+    touchedOrders[e.orderId] = true;
+  });
+  const targetKeys = new Set(targetList.map(t => t.key));
+  const entries = [];
+  targetList.forEach(t => {
+    const o = byId[t.orderId];
+    const eligible = o ? pfIsEligible(o) : false;
+    let ratio = 0;
+    let releasable = 0;
+    if (o && o.receiptTotalCents > 0) {
+      ratio = Math.min(1, o.receiptPaidCents / o.receiptTotalCents);
+      if (eligible && t.targetCents > 0) {
+        const paid = Math.min(o.receiptPaidCents, o.receiptTotalCents);
+        releasable = Number(pfHalfUpDiv(BigInt(t.targetCents) * BigInt(paid), BigInt(o.receiptTotalCents)));
+      }
+    }
+    const recognized = ledByKey[t.key] || 0;
+    entries.push(Object.assign({}, t, {
+      eligible: eligible, ratio: ratio, releasableCents: releasable, recognizedCents: recognized,
+      touched: !!touchedByKey[t.key], pendingCents: releasable - recognized, ghost: false
+    }));
+  });
+  Object.keys(ledByKey).forEach(key => {
+    if (targetKeys.has(key)) return;
+    const le = touchedByKey[key];
+    entries.push({
+      key: key, orderId: le.orderId, month: le.month, personId: le.personId, personName: le.personName, role: le.role,
+      targetCents: 0, note: '订单已取消、签单失效或已移出核算月，冲回此前已确认金额',
+      eligible: false, ratio: 0, releasableCents: 0, recognizedCents: ledByKey[key], touched: true,
+      pendingCents: -ledByKey[key], ghost: true
+    });
+  });
+
+  entries.forEach(e => {
+    e.roleLabel = PF_ROLES[e.role].label;
+    e.roleClass = PF_ROLES[e.role].cls;
+    e.targetText = pfFmtMoney(e.targetCents);
+    e.releaseText = pfFmtMoney(e.releasableCents);
+    e.recognizedText = pfFmtMoney(e.recognizedCents);
+    e.pendingText = pfSignedMoney(e.pendingCents);
+    e.receiptPct = pfPct(e.touched ? e.ratio : e.ratio);
+  });
+
+  const entriesByOrder = {};
+  entries.forEach(e => { if (!entriesByOrder[e.orderId]) entriesByOrder[e.orderId] = []; entriesByOrder[e.orderId].push(e); });
+  const orderResults = orders.filter(o => monthOf(o) >= start).map(o => {
+    const month = monthOf(o);
+    const info = monthInfos[month] || {};
+    const es = entriesByOrder[o.id] || [];
+    const target = es.reduce((a, e) => a + e.targetCents, 0);
+    const releasable = es.reduce((a, e) => a + e.releasableCents, 0);
+    const recognized = es.reduce((a, e) => a + e.recognizedCents, 0);
+    const pending = releasable - recognized;
+    const eligible = pfIsEligible(o);
+    const locked = !!touchedOrders[o.id];
+    let statusLabel = '待结算', statusTone = 'grey';
+    if (o.cancelled) { statusLabel = '已取消'; statusTone = 'grey'; }
+    else if (!info.scheme) { statusLabel = '缺少规则'; statusTone = 'amber'; }
+    else if (!eligible) { statusLabel = '不可结算'; statusTone = 'amber'; }
+    else if (pending > 0) { statusLabel = locked ? '待补结' : '待结算'; statusTone = 'red'; }
+    else if (pending < 0) { statusLabel = '待扣回'; statusTone = 'amber'; }
+    else if (recognized !== 0) {
+      if (o.receiptPaidCents < o.receiptTotalCents) { statusLabel = '部分已结'; statusTone = 'blue'; }
+      else { statusLabel = '已结清'; statusTone = 'green'; }
+    }
+    else if (target > 0) { statusLabel = '待结算'; statusTone = 'grey'; }
+    else { statusLabel = '无可结额'; statusTone = 'grey'; }
+    const lacks = [];
+    if (!o.cancelled) {
+      if (!o.disbursed) lacks.push('未放款');
+      if (!o.businessConfirmed) lacks.push('业务未确认');
+      if (!(o.receiptTotalCents > 0)) lacks.push('无应收');
+      else if (!(o.receiptPaidCents > 0)) lacks.push('无回款');
+    }
+    let baseSource = '签单商贷';
+    if (o.disbursed) baseSource = '放款商贷';
+    else if (o.approvalPassed) baseSource = '审批通过商贷';
+    if (o.cancelled) baseSource = '已取消，不参与';
+    let sText = PF_PEOPLE[o.primarySalesId].name + ' 100%';
+    if (o.secondarySalesId && o.secondarySalesId !== o.primarySalesId) {
+      const sec = Math.max(0, Math.min(100, Number(o.secondaryShare) || 0));
+      sText = PF_PEOPLE[o.primarySalesId].name + ' ' + pfShareText(100 - sec) + ' + ' + PF_PEOPLE[o.secondarySalesId].name + ' ' + pfShareText(sec);
+    }
+    let ratioPct = 0;
+    if (o.receiptTotalCents > 0) ratioPct = Math.min(100, Math.round(Math.min(o.receiptPaidCents, o.receiptTotalCents) / o.receiptTotalCents * 100));
+    let receiptDetail = '还没有银行应收';
+    if (o.receiptTotalCents > 0) receiptDetail = '已核销 ' + pfFmtMoney(Math.min(o.receiptPaidCents, o.receiptTotalCents)) + ' / ' + pfFmtMoney(o.receiptTotalCents);
+    const ro = {
+      orderId: o.id, code: o.code, month: month, dateLabel: o.signDate.slice(5), signDate: o.signDate,
+      baseCents: pfBaseCentsOf(o), baseWan: pfFmtWan(pfBaseCentsOf(o), 6).replace(' 万', ''), baseSource: baseSource,
+      targetCents: target, releasableCents: releasable, recognizedCents: recognized, pendingCents: pending,
+      targetText: pfFmtMoney(target), pendingText: pfSignedMoney(pending), recognizedText: pfFmtMoney(recognized),
+      receiptPaidCents: o.receiptPaidCents, receiptTotalCents: o.receiptTotalCents,
+      selectable: !o.cancelled && eligible && pending > 0, eligible: eligible, locked: locked, cancelled: o.cancelled,
+      statusLabel: statusLabel, statusTone: statusTone,
+      statusNote: o.cancelled ? '不参与定档' : (!eligible ? lacks.join(' · ') : (locked ? '归属已锁' : '归属可调整')),
+      salesSummary: sText,
+      followerSummary: PF_PEOPLE[o.followerId].name,
+      receiverSummary: o.receiverId ? '接待 ' + PF_PEOPLE[o.receiverId].name : '未登记接待人',
+      receiptPct: o.receiptTotalCents > 0 ? ratioPct + '%' : '—',
+      receiptDetail: receiptDetail,
+      pendingLabel: locked && pending > 0 ? '待补差' : (recognized !== 0 ? '已确认 ' + pfFmtMoney(recognized) : '尚未确认'),
+      entries: es, primarySalesId: o.primarySalesId, secondarySalesId: o.secondarySalesId || '',
+      secondaryShare: o.secondaryShare || 0, followerId: o.followerId, receiverId: o.receiverId || '',
+      scheme: info.scheme || null
+    };
+    return ro;
+  });
+  const orderResultsById = {};
+  orderResults.forEach(r => { orderResultsById[r.orderId] = r; });
+
+  const balanceByPerson = {};
+  Object.keys(PF_PEOPLE).forEach(id => { balanceByPerson[id] = 0; });
+  ledger.forEach(e => { balanceByPerson[e.personId] = (balanceByPerson[e.personId] || 0) + e.deltaCents; });
+  payouts.forEach(p => { balanceByPerson[p.personId] = (balanceByPerson[p.personId] || 0) - p.amountCents; });
+
+  const roleTotals = {};
+  const personRows = {};
+  months.forEach(month => {
+    roleTotals[month] = {
+      sales: { target: 0, releasable: 0, recognized: 0 },
+      follower: { target: 0, releasable: 0, recognized: 0 },
+      receptionist: { target: 0, releasable: 0, recognized: 0 },
+      manager: { target: 0, releasable: 0, recognized: 0 }
+    };
+    const rows = {};
+    entries.filter(e => e.month === month).forEach(e => {
+      const rt = roleTotals[month][e.role];
+      if (rt) { rt.target += e.targetCents; rt.releasable += e.releasableCents; rt.recognized += e.recognizedCents; }
+      const pk = e.personId + '|' + e.role;
+      if (!rows[pk]) rows[pk] = { personId: e.personId, name: e.personName, role: e.role, roleLabel: e.roleLabel, roleClass: e.roleClass, targetCents: 0, releasableCents: 0, recognizedCents: 0 };
+      rows[pk].targetCents += e.targetCents;
+      rows[pk].releasableCents += e.releasableCents;
+      rows[pk].recognizedCents += e.recognizedCents;
+    });
+    personRows[month] = Object.keys(rows).map(k => rows[k]).filter(r => r.targetCents !== 0 || r.recognizedCents !== 0 || r.releasableCents !== 0)
+      .sort((a, b) => b.targetCents - a.targetCents);
+  });
+
+  const totals = { target: 0, releasable: 0, recognized: 0, paid: 0, debt: 0 };
+  orderResults.forEach(r => { totals.target += r.targetCents; totals.releasable += r.releasableCents; totals.recognized += r.recognizedCents; });
+  totals.paid = payouts.reduce((a, p) => a + p.amountCents, 0);
+  totals.debt = Object.keys(balanceByPerson).reduce((a, id) => a + Math.max(0, -balanceByPerson[id]), 0);
+
+  return {
+    months: months, monthInfos: monthInfos, entries: entries, entriesByOrder: entriesByOrder,
+    orderResults: orderResults, orderResultsById: orderResultsById, salesByMonth: salesByMonth,
+    ledger: ledger, payouts: payouts, balanceByPerson: balanceByPerson, roleTotals: roleTotals,
+    personRows: personRows, totals: totals
+  };
+}
+
+/* 只把已确认过的订单差额中为负的部分立刻记账；正差额等下一次财务结算时补发。 */
+function pfReconcile(state) {
+  const d = pfDerive(state);
+  const negatives = d.entries.filter(e => e.touched && e.pendingCents < 0);
+  if (!negatives.length) return state;
+  let seq = state.nextId || 1;
+  const batchId = 'b' + (seq++);
+  const time = pfNowText();
+  const autoNo = (state.batches || []).filter(b => b.kind === 'auto').length + 1;
+  const newEntries = negatives.map(e => ({
+    id: 'l' + (seq++), batchId: batchId, key: e.key, orderId: e.orderId, month: e.month,
+    personId: e.personId, personName: e.personName, role: e.role, deltaCents: e.pendingCents
+  }));
+  const batch = {
+    id: batchId, no: 'ADJ-' + String(autoNo).padStart(3, '0'), kind: 'auto', time: time,
+    primaryMonth: negatives[0].month, selectedOrderIds: [], operator: '系统重算'
+  };
+  return Object.assign({}, state, {
+    ledger: (state.ledger || []).concat(newEntries),
+    batches: (state.batches || []).concat(batch),
+    nextId: seq
+  });
+}
+
+function pfBuildPlan(state) {
+  const d = pfDerive(state);
+  const chosen = new Set(state.selectedIds || []);
+  const selectedResults = d.orderResults.filter(r => r.selectable && chosen.has(r.orderId));
+  const lines = [];
+  const included = new Set();
+  const peopleSet = new Set();
+  selectedResults.forEach(ro => {
+    ro.entries.forEach(e => { peopleSet.add(e.personId); });
+    ro.entries.forEach(e => {
+      if (e.pendingCents !== 0) {
+        lines.push({ key: e.key, orderId: e.orderId, orderCode: ro.code, month: e.month, personId: e.personId, personName: e.personName, role: e.role, roleLabel: e.roleLabel, roleClass: e.roleClass, deltaCents: e.pendingCents, kind: 'new', kindLabel: e.touched ? '补差 / 本次新增' : '本次新增' });
+        included.add(e.key);
+      }
+    });
+  });
+  d.entries.forEach(e => {
+    if (!peopleSet.has(e.personId) || included.has(e.key) || !e.touched || e.pendingCents === 0) return;
+    const ro = d.orderResultsById[e.orderId];
+    lines.push({ key: e.key, orderId: e.orderId, orderCode: ro ? ro.code : e.orderId, month: e.month, personId: e.personId, personName: e.personName, role: e.role, roleLabel: e.roleLabel, roleClass: e.roleClass, deltaCents: e.pendingCents, kind: 'adjust', kindLabel: '自动补差' });
+    included.add(e.key);
+  });
+  const grouped = {};
+  lines.forEach(l => {
+    if (!grouped[l.personId]) grouped[l.personId] = { personId: l.personId, name: l.personName, deltaCents: 0 };
+    grouped[l.personId].deltaCents += l.deltaCents;
+  });
+  const people = Object.keys(grouped).map(pid => {
+    const g = grouped[pid];
+    const before = d.balanceByPerson[pid] || 0;
+    const debtBefore = Math.max(0, -before);
+    const paid = Math.max(0, before + g.deltaCents);
+    const withheld = Math.max(0, Math.min(Math.max(0, g.deltaCents), debtBefore));
+    return { personId: pid, name: g.name, deltaCents: g.deltaCents, balanceBeforeCents: before, debtBeforeCents: debtBefore, paidCents: paid, withheldCents: withheld };
+  }).sort((a, b) => b.paidCents - a.paidCents || b.deltaCents - a.deltaCents);
+  const totalDelta = people.reduce((a, p) => a + p.deltaCents, 0);
+  const totalPaid = people.reduce((a, p) => a + p.paidCents, 0);
+  const totalWithheld = people.reduce((a, p) => a + p.withheldCents, 0);
+  return { selectedResults: selectedResults, lines: lines, people: people, totalDelta: totalDelta, totalPaid: totalPaid, totalWithheld: totalWithheld };
+}
+
+function pfExecuteSettlement(state) {
+  let next = pfReconcile(state);
+  const plan = pfBuildPlan(next);
+  if (!plan.lines.length) return { state: next, batch: null };
+  let seq = next.nextId || 1;
+  const batchId = 'b' + (seq++);
+  const time = pfNowText();
+  const no = 'W-' + next.month.replace('-', '') + '-' + String((next.batches || []).filter(b => b.kind === 'settle' && b.primaryMonth === next.month).length + 1).padStart(3, '0');
+  const batch = {
+    id: batchId, no: no, kind: 'settle', time: time, primaryMonth: next.month,
+    selectedOrderIds: plan.selectedResults.map(r => r.orderId), operator: '模拟财务'
+  };
+  const newEntries = plan.lines.map(l => ({
+    id: 'l' + (seq++), batchId: batchId, key: l.key, orderId: l.orderId, month: l.month,
+    personId: l.personId, personName: l.personName, role: l.role, deltaCents: l.deltaCents
+  }));
+  const newPayouts = plan.people.filter(p => p.paidCents > 0).map(p => ({
+    id: 'p' + (seq++), batchId: batchId, personId: p.personId, personName: p.name, amountCents: p.paidCents
+  }));
+  next = Object.assign({}, next, {
+    ledger: (next.ledger || []).concat(newEntries),
+    payouts: (next.payouts || []).concat(newPayouts),
+    batches: (next.batches || []).concat(batch),
+    selectedIds: [], confirmOpen: false, openBatchId: batchId, nextId: seq
+  });
+  return { state: next, batch: batch };
+}
+
+function pfDraftFromOrder(o) {
+  return {
+    sign: pfCentsToWanText(o.signAmountCents),
+    approval: pfCentsToWanText(o.approvalAmountCents),
+    disbursement: pfCentsToWanText(o.disbursementAmountCents),
+    receiptTotal: pfCentsToYuanText(o.receiptTotalCents)
+  };
+}
+
+function pfSchemeSummary(scheme) {
+  if (!scheme) return '未配置';
+  return scheme.salesTiers.map((t, i) => {
+    let range = '';
+    if (i === 0) range = '≤' + pfFmtWan(t.upToCents, 0);
+    else if (t.upToCents === null) range = '>' + pfFmtWan(scheme.salesTiers[i - 1].upToCents, 0);
+    else range = '>' + pfFmtWan(scheme.salesTiers[i - 1].upToCents, 0) + ' 至 ' + pfFmtWan(t.upToCents, 0);
+    return range + ' ' + pfRateText(t.rate);
+  }).join('；');
+}
+
+function pfRuleChangeError(state, eff) {
+  const orderMonths = Array.from(new Set((state.orders || []).map(o => o.signDate.slice(0, 7)).filter(m => m >= (state.startMonth || PF_START)))).sort();
+  if (orderMonths.indexOf(eff) < 0) return '请选择一个有订单的签单月作为生效月';
+  const later = (state.rules || []).map(r => r.effectiveMonth).filter(m => m > eff).sort()[0];
+  const affected = orderMonths.filter(m => m >= eff && (!later || m < later));
+  const pinned = affected.filter(m => (state.ledger || []).some(e => e.month === m));
+  if (pinned.length) return '这个生效月会改动已发生结算的签单月（' + pinned.join('、') + '），请改用更晚的生效月';
+  return '';
+}
+
+function pfMakeRuleDraft(scheme, eff) {
+  return {
+    effectiveMonth: eff, error: '',
+    tiers: scheme.salesTiers.map(t => ({ upTo: t.upToCents === null ? '' : pfCentsToWanText(t.upToCents), rate: String(t.rate) })),
+    followerThreshold: pfCentsToWanText(scheme.followerThresholdCents),
+    followerFixed: pfCentsToYuanText(scheme.followerFixedCents),
+    followerRate: String(scheme.followerRate),
+    receptionistCost: pfCentsToYuanText(scheme.receptionistCostCents),
+    managerRate: String(scheme.managerRate)
+  };
+}
+
+function pfParseRuleDraft(draft, existingId) {
+  const tiers = [];
+  for (let i = 0; i < draft.tiers.length; i++) {
+    const t = draft.tiers[i];
+    const isLast = i === draft.tiers.length - 1;
+    let upTo = null;
+    if (!isLast) {
+      upTo = pfWanToCents(t.upTo);
+      if (upTo === null || upTo <= 0) return { error: '第 ' + (i + 1) + ' 档的上限必须是大于 0 的金额（万元）' };
+      if (tiers.length && upTo <= tiers[tiers.length - 1].upToCents) return { error: '销售阶梯上限必须逐档递增' };
+    } else if (String(t.upTo).trim() !== '') {
+      return { error: '最后一档不设上限，上限请留空' };
+    }
+    const rate = Number(t.rate);
+    if (!Number.isFinite(rate) || rate < 0) return { error: '第 ' + (i + 1) + ' 档的点数不能为负数' };
+    tiers.push({ upToCents: upTo, rate: Math.round(rate * 100) / 100 });
+  }
+  if (!tiers.length) return { error: '至少需要一个销售阶梯' };
+  const threshold = pfWanToCents(draft.followerThreshold);
+  if (threshold === null || threshold <= 0) return { error: '跟单门槛必须是大于 0 的金额（万元）' };
+  const fixed = pfYuanToCents(draft.followerFixed);
+  if (fixed === null || fixed < 0) return { error: '跟单门槛内固定额必须是非负金额（元）' };
+  const fr = Number(draft.followerRate);
+  if (!Number.isFinite(fr) || fr < 0) return { error: '跟单超门槛点数不能为负数' };
+  const cost = pfYuanToCents(draft.receptionistCost);
+  if (cost === null || cost < 0) return { error: '接待人每单定额必须是非负金额（元）' };
+  const mr = Number(draft.managerRate);
+  if (!Number.isFinite(mr) || mr < 0) return { error: '管理佣金点数不能为负数' };
+  return {
+    scheme: {
+      id: existingId || 'v', effectiveMonth: draft.effectiveMonth, salesTiers: tiers,
+      followerThresholdCents: threshold, followerFixedCents: fixed, followerRate: Math.round(fr * 100) / 100,
+      receptionistCostCents: cost, managerRate: Math.round(mr * 100) / 100
+    }
+  };
+}
+
+function pfMakeScenario(name) {
+  const state = {
+    scenario: name, view: 'overview', month: '2026-03',
+    orders: [], rules: [], managers: {}, ledger: [], payouts: [], batches: [],
+    selectedIds: [], orderFilter: 'all', drawerOrderId: null, orderDraft: null,
+    ruleEditing: false, ruleDraft: null, ruleMonths: [], ruleError: '',
+    confirmOpen: false, openBatchId: null,
+    toast: '', nextId: 1, startMonth: PF_START
+  };
+  if (name === 'daily') {
+    state.rules = [pfDefaultScheme('v1', '2026-03')];
+    state.managers = { '2026-03': 'f3' };
+    state.month = '2026-03';
+    state.orders = [
+      pfMakeOrder('m1', '模拟-03-01', '2026-03-03', '800', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('800'), disbursed: true, disbursementAmountCents: pfWanToCents('800'),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('96000'), receiptPaidCents: pfYuanToCents('96000'),
+        primarySalesId: 's1', secondarySalesId: 's2', secondaryShare: 30, followerId: 'f1', receiverId: 'r1'
+      }),
+      pfMakeOrder('m2', '模拟-03-08', '2026-03-08', '500', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('480'), disbursed: true, disbursementAmountCents: pfWanToCents('480'),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('60000'), receiptPaidCents: pfYuanToCents('30000'),
+        primarySalesId: 's1', followerId: 'f1'
+      }),
+      pfMakeOrder('m3', '模拟-03-12', '2026-03-12', '300', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('310'),
+        primarySalesId: 's2', followerId: 'f2', receiverId: 'r2'
+      }),
+      pfMakeOrder('m4', '模拟-03-18', '2026-03-18', '120', {
+        primarySalesId: 's1', secondarySalesId: 's2', secondaryShare: 20, followerId: 'f2'
+      }),
+      pfMakeOrder('m5', '模拟-03-22', '2026-03-22', '600', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('600'), disbursed: true, disbursementAmountCents: pfWanToCents('600'),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('80000'), receiptPaidCents: pfYuanToCents('80000'),
+        primarySalesId: 's2', secondarySalesId: 's1', secondaryShare: 40, followerId: 'f3', receiverId: 'r1'
+      })
+    ];
+  } else if (name === 'boundary') {
+    state.rules = [pfDefaultScheme('v1', '2026-03')];
+    state.managers = { '2026-05': 'f3' };
+    state.month = '2026-05';
+    state.orders = [
+      pfMakeOrder('b1', '模拟-05-01', '2026-05-04', '1000', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('1000'), disbursed: true, disbursementAmountCents: pfWanToCents('1000'),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('100000'), receiptPaidCents: pfYuanToCents('100000'),
+        primarySalesId: 's1', followerId: 'f1'
+      }),
+      pfMakeOrder('b2', '模拟-05-02', '2026-05-09', '200', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('200'), disbursed: true, disbursementAmountCents: pfWanToCents('200'),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('30000'), receiptPaidCents: pfYuanToCents('30000'),
+        primarySalesId: 's2', followerId: 'f2'
+      }),
+      pfMakeOrder('b3', '模拟-05-03', '2026-05-15', '200.000001', {
+        approvalPassed: true, approvalAmountCents: pfWanToCents('200.000001'), disbursed: true, disbursementAmountCents: pfWanToCents('200.000001'),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('30000'), receiptPaidCents: pfYuanToCents('30000'),
+        primarySalesId: 's2', followerId: 'f3', receiverId: 'r1'
+      })
+    ];
+  } else {
+    state.scenario = 'clawback';
+    state.rules = [pfDefaultScheme('v1', '2026-03')];
+    state.managers = { '2026-03': 'f3', '2026-04': 'f3' };
+    state.month = '2026-03';
+    const amounts = ['300', '300', '300', '300', '300', '300', '250', '250', '200'];
+    state.orders = amounts.map((amt, i) => {
+      const day = String(i + 1).padStart(2, '0');
+      return pfMakeOrder('k' + (i + 1), '模拟-03-' + day, '2026-03-' + day, amt, {
+        approvalPassed: true, approvalAmountCents: pfWanToCents(amt), disbursed: true, disbursementAmountCents: pfWanToCents(amt),
+        businessConfirmed: true, receiptTotalCents: pfYuanToCents('100000'), receiptPaidCents: pfYuanToCents('100000'),
+        primarySalesId: 's1', followerId: 'f1', receiverId: i < 3 ? 'r1' : null
+      });
+    });
+    state.orders.push(pfMakeOrder('k10', '模拟-03-10', '2026-03-10', '1500', {
+      primarySalesId: 's1', followerId: 'f1'
+    }));
+    state.orders.push(pfMakeOrder('a1', '模拟-04-01', '2026-04-06', '2000', {
+      approvalPassed: true, approvalAmountCents: pfWanToCents('2000'), disbursed: true, disbursementAmountCents: pfWanToCents('2000'),
+      businessConfirmed: true, receiptTotalCents: pfYuanToCents('100000'), receiptPaidCents: pfYuanToCents('100000'),
+      primarySalesId: 's1', followerId: 'f2'
+    }));
+  }
+  return state;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = pfMakeScenario('clawback');
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this._toastTimer);
+  }
+
+  flash(msg) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: msg });
+    this._toastTimer = setTimeout(() => { try { this.setState({ toast: '' }); } catch (e) {} }, 4200);
+  }
+
+  withReconcile(next, msg) {
+    const beforeCount = (this.state.batches || []).length;
+    const out = pfReconcile(next);
+    const addedAuto = (out.batches || []).length > beforeCount && out.batches[out.batches.length - 1].kind === 'auto' ? out.batches[out.batches.length - 1].id : out.openBatchId;
+    out.openBatchId = addedAuto;
+    this.setState(out);
+    if (msg) this.flash(msg);
+  }
+
+  goView(view) {
+    this.setState({ view: view, confirmOpen: false });
+  }
+
+  switchScenario(name) {
+    clearTimeout(this._toastTimer);
+    this.setState(pfMakeScenario(name));
+  }
+
+  resetScenario() {
+    clearTimeout(this._toastTimer);
+    this.setState(pfMakeScenario(this.state.scenario));
+  }
+
+  changeMonth(e) {
+    this.setState({ month: e.target.value, selectedIds: [], drawerOrderId: null, orderDraft: null, confirmOpen: false, openBatchId: null, orderFilter: 'all', ruleEditing: false, ruleDraft: null });
+  }
+
+  goOrdersFilter(filter) {
+    this.setState({ view: 'orders', orderFilter: filter, drawerOrderId: null, orderDraft: null });
+  }
+
+  toggleSelect(id) {
+    const cur = this.state.selectedIds || [];
+    this.setState({ selectedIds: cur.indexOf(id) >= 0 ? cur.filter(x => x !== id) : cur.concat(id) });
+  }
+
+  selectAll() {
+    const d = pfDerive(this.state);
+    const ids = d.orderResults.filter(r => r.month === this.state.month && r.selectable).map(r => r.orderId);
+    this.setState({ selectedIds: ids });
+    if (!ids.length) this.flash('本月暂时没有可结订单');
+  }
+
+  clearSelect() { this.setState({ selectedIds: [] }); }
+
+  openOrder(id) {
+    const o = this.state.orders.find(x => x.id === id);
+    if (!o) return;
+    this.setState({ drawerOrderId: id, orderDraft: pfDraftFromOrder(o), selectedIds: (this.state.selectedIds || []).filter(x => x !== '__none') });
+  }
+
+  closeOrder() { this.setState({ drawerOrderId: null, orderDraft: null }); }
+
+  changeDraft(field, value) {
+    const draft = Object.assign({}, this.state.orderDraft || {});
+    draft[field] = value;
+    this.setState({ orderDraft: draft });
+  }
+
+  replaceOrder(o, msg) {
+    const orders = this.state.orders.map(x => x.id === o.id ? o : x);
+    const selectedIds = (this.state.selectedIds || []).filter(id => id !== o.id || !o.cancelled);
+    this.withReconcile(Object.assign({}, this.state, { orders: orders, selectedIds: selectedIds, orderDraft: pfDraftFromOrder(o) }), msg);
+  }
+
+  applyOrderDraft() {
+    const o = this.state.orders.find(x => x.id === this.state.drawerOrderId);
+    if (!o || !this.state.orderDraft) return;
+    const dr = this.state.orderDraft;
+    const sign = pfWanToCents(dr.sign);
+    const appr = pfWanToCents(dr.approval);
+    const disb = pfWanToCents(dr.disbursement);
+    const total = pfYuanToCents(dr.receiptTotal);
+    if (sign === null || sign < 0) return this.flash('签单商贷金额无效：请输入不小于 0 的金额（万元）');
+    if (appr === null || appr < 0) return this.flash('审批通过商贷金额无效：请输入不小于 0 的金额（万元）');
+    if (disb === null || disb < 0) return this.flash('放款商贷金额无效：请输入不小于 0 的金额（万元）');
+    if (total === null || total < 0) return this.flash('银行应收总额无效：请输入不小于 0 的金额（元）');
+    const ratio = o.receiptTotalCents > 0 ? Math.min(1, o.receiptPaidCents / o.receiptTotalCents) : 0;
+    let paid = o.receiptPaidCents;
+    if (total !== o.receiptTotalCents) paid = ratio > 0 ? Number(pfHalfUpDiv(BigInt(total) * BigInt(Math.round(ratio * 10000)), 10000n)) : 0;
+    if (paid > total) paid = total;
+    const next = Object.assign({}, o, { signAmountCents: sign, approvalAmountCents: appr, disbursementAmountCents: disb, receiptTotalCents: total, receiptPaidCents: paid });
+    this.replaceOrder(next, '已应用模拟金额，核算结果实时重算');
+  }
+
+  toggleOrderFlag(id, field, value) {
+    const o = this.state.orders.find(x => x.id === id);
+    if (!o) return;
+    const next = Object.assign({}, o);
+    next[field] = !!value;
+    if (field === 'disbursed' && value && (!next.disbursementAmountCents || next.disbursementAmountCents === 0)) {
+      next.disbursementAmountCents = next.approvalPassed ? next.approvalAmountCents : next.signAmountCents;
+    }
+    if (field === 'approvalPassed' && value && (!next.approvalAmountCents || next.approvalAmountCents === 0)) {
+      next.approvalAmountCents = next.signAmountCents;
+    }
+    this.replaceOrder(next, '');
+  }
+
+  setReceiptPercent(pct) {
+    const o = this.state.orders.find(x => x.id === this.state.drawerOrderId);
+    if (!o) return;
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    let paid = o.receiptTotalCents > 0 ? Number(pfHalfUpDiv(BigInt(o.receiptTotalCents) * BigInt(Math.round(p * 100)), 10000n)) : 0;
+    if (paid > o.receiptTotalCents) paid = o.receiptTotalCents;
+    const next = Object.assign({}, o, { receiptPaidCents: paid });
+    const orders = this.state.orders.map(x => x.id === o.id ? next : x);
+    this.withReconcile(Object.assign({}, this.state, { orders: orders }), '银行回款比例已更新');
+  }
+
+  changeOwnership(field, value) {
+    const id = this.state.drawerOrderId;
+    const o = this.state.orders.find(x => x.id === id);
+    if (!o) return;
+    const d = pfDerive(this.state);
+    const ro = d.orderResultsById[id];
+    if (ro && ro.locked) return this.flash('该单已发生佣金结算，归属已锁，不能再改销售人、跟单人或接待人');
+    const next = Object.assign({}, o);
+    if (field === 'primarySalesId') {
+      next.primarySalesId = value;
+      if (next.secondarySalesId === value) { next.secondarySalesId = null; next.secondaryShare = 0; }
+    } else if (field === 'secondarySalesId') {
+      if (!value) { next.secondarySalesId = null; next.secondaryShare = 0; }
+      else if (value === next.primarySalesId) return this.flash('第二销售人不能与报单人相同');
+      else { next.secondarySalesId = value; if (!(next.secondaryShare > 0 && next.secondaryShare < 100)) next.secondaryShare = 30; }
+    } else if (field === 'secondaryShare') {
+      const n = Math.max(0.01, Math.min(99.99, Math.round((Number(value) || 0) * 100) / 100));
+      next.secondaryShare = n;
+    } else if (field === 'followerId') {
+      next.followerId = value;
+      if (next.receiverId === value) next.receiverId = null;
+    } else if (field === 'receiverId') {
+      if (value === next.followerId) return this.flash('接待人不能与跟单人相同');
+      if (value === next.primarySalesId || value === next.secondarySalesId) return this.flash('接待人不能是销售人');
+      next.receiverId = value || null;
+    }
+    const orders = this.state.orders.map(x => x.id === id ? next : x);
+    this.withReconcile(Object.assign({}, this.state, { orders: orders }), '');
+  }
+
+  toggleCancel(id) {
+    const o = this.state.orders.find(x => x.id === id);
+    if (!o) return;
+    const next = Object.assign({}, o, { cancelled: !o.cancelled });
+    const before = this.state;
+    const updated = pfReconcile(Object.assign({}, before, {
+      orders: before.orders.map(x => x.id === id ? next : x),
+      selectedIds: (before.selectedIds || []).filter(x => x !== id || !next.cancelled)
+    }));
+    if ((updated.batches || []).length > (before.batches || []).length) updated.openBatchId = updated.batches[updated.batches.length - 1].id;
+    this.setState(updated);
+    if (next.cancelled) {
+      const d = pfDerive(updated);
+      const ro = d.orderResultsById[id];
+      if (ro && ro.recognizedCents !== 0) {
+        const latest = (updated.batches || []).filter(b => b.kind === 'auto').slice(-1)[0];
+        const adj = latest ? updated.ledger.filter(e => e.batchId === latest.id).reduce((a, e) => a + e.deltaCents, 0) : 0;
+        this.flash('已模拟取消，原结算不修改；重算产生差额 ' + pfSignedMoney(adj) + '，进入本人待扣');
+      } else {
+        this.flash('已模拟取消；该单未发生已确认佣金，直接移出本月基数');
+      }
+    } else {
+      this.flash('已恢复订单；此前锁定的归属不会恢复为可编辑，后续可继续重算差额');
+    }
+  }
+
+  openRuleEditor() {
+    const d = pfDerive(this.state);
+    const months = d.months.filter(m => !pfRuleChangeError(this.state, m));
+    if (!months.length) return this.flash('当前没有尚未结算且可调整规则的签单月');
+    const scheme = pfRulesForMonth(this.state.rules, this.state.month) || this.state.rules[this.state.rules.length - 1];
+    const eff = months.indexOf(this.state.month) >= 0 ? this.state.month : months[0];
+    this.setState({ ruleEditing: true, ruleDraft: pfMakeRuleDraft(scheme, eff), ruleMonths: months, ruleError: '' });
+  }
+
+  changeRuleDraft(field, value) {
+    const rd = Object.assign({}, this.state.ruleDraft);
+    rd[field] = value;
+    rd.error = '';
+    this.setState({ ruleDraft: rd });
+  }
+
+  changeTierDraft(index, field, value) {
+    const rd = Object.assign({}, this.state.ruleDraft);
+    rd.tiers = rd.tiers.map((t, i) => i === index ? Object.assign({}, t, { [field]: value }) : t);
+    rd.error = '';
+    this.setState({ ruleDraft: rd });
+  }
+
+  saveRuleDraft() {
+    const rd = this.state.ruleDraft;
+    if (!rd) return;
+    const pinErr = pfRuleChangeError(this.state, rd.effectiveMonth);
+    if (pinErr) {
+      const out = Object.assign({}, rd, { error: pinErr });
+      this.setState({ ruleDraft: out });
+      return;
+    }
+    const existing = this.state.rules.find(r => r.effectiveMonth === rd.effectiveMonth);
+    const parsed = pfParseRuleDraft(rd, existing ? existing.id : '');
+    if (parsed.error) {
+      this.setState({ ruleDraft: Object.assign({}, rd, { error: parsed.error }) });
+      return;
+    }
+    let maxV = 0;
+    this.state.rules.forEach(r => { const n = Number(String(r.id).replace('v', '')); if (Number.isFinite(n) && n > maxV) maxV = n; });
+    const scheme = Object.assign({}, parsed.scheme, { id: existing ? existing.id : 'v' + (maxV + 1) });
+    let rules = this.state.rules.filter(r => r.effectiveMonth !== scheme.effectiveMonth).concat([scheme]);
+    rules.sort((a, b) => a.effectiveMonth < b.effectiveMonth ? -1 : 1);
+    this.setState({ rules: rules, ruleEditing: false, ruleDraft: null, ruleError: '', toast: '' });
+    this.flash('已保存规则版本 ' + scheme.id + '，自 ' + rd.effectiveMonth + ' 签单月起生效；历史规则不变');
+  }
+
+  cancelRuleEditor() { this.setState({ ruleEditing: false, ruleDraft: null, ruleError: '' }); }
+
+  setManager(month, value) {
+    if ((this.state.ledger || []).some(e => e.month === month)) return this.flash('该签单月已发生结算，管理人已固定');
+    const managers = Object.assign({}, this.state.managers);
+    if (value) managers[month] = value; else delete managers[month];
+    this.setState({ managers: managers });
+    this.flash(value ? '已更新 ' + month + ' 签单月的管理人，管理佣金实时重算' : '已取消 ' + month + ' 签单月的管理人，管理佣金按 0 计');
+  }
+
+  toggleBatch(id, currentExpanded) {
+    this.setState({ openBatchId: currentExpanded ? '__closed__' : id });
+  }
+
+  prepareClawbackNine() {
+    const d = pfDerive(this.state);
+    const ids = d.orderResults.filter(r => r.month === '2026-03' && r.signDate < '2026-03-10' && r.selectable).map(r => r.orderId);
+    this.setState({ view: 'settlement', month: '2026-03', selectedIds: ids, drawerOrderId: null, orderDraft: null });
+  }
+
+  cancelClawbackTail() {
+    const d = pfDerive(this.state);
+    if (!(this.state.batches || []).some(b => b.kind === 'settle' && b.primaryMonth === '2026-03')) return this.flash('先完成第一批模拟结算，再看取消尾单对已发佣金的影响');
+    const tail = this.state.orders.find(o => o.id === 'k10');
+    if (!tail || tail.cancelled) return;
+    this.setState({ month: '2026-03', selectedIds: [] });
+    this.toggleCancel('k10');
+  }
+
+  prepareClawbackApril() {
+    const d = pfDerive(this.state);
+    const tail = this.state.orders.find(o => o.id === 'k10');
+    if (!tail || !tail.cancelled) return this.flash('先模拟取消 3 月的未放款尾单，形成待扣后再结 4 月订单');
+    this.setState({ view: 'settlement', month: '2026-04', selectedIds: ['a1'], drawerOrderId: null, orderDraft: null });
+  }
+
+  renderVals() {
+    const state = this.state;
+    const d = pfDerive(state);
+    const month = state.month;
+    const monthLabel = pfYmLabel(month);
+    const monthOrders = d.orderResults.filter(r => r.month === month);
+    const info = d.monthInfos[month] || { scheme: null, managerId: null, companyBaseCents: 0, activeCount: 0, totalCount: 0 };
+    const scheme = info.scheme;
+    const monthOptions = d.months.map(m => ({ value: m, label: pfYmLabel(m) }));
+    const selectedSet = new Set(state.selectedIds || []);
+    const selectedValid = monthOrders.filter(r => r.selectable && selectedSet.has(r.orderId));
+    const selectedCount = selectedValid.length;
+    const selectedTotalCents = selectedValid.reduce((a, r) => a + r.pendingCents, 0);
+    const selectedTotalText = pfFmtMoney(selectedTotalCents);
+    const wanLite = c => (Number(c || 0) / PF_WAN).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) + ' 万';
+    const disabledNav = () => this.flash('这张设计稿只演示绩效佣金，其他财务模块不在本次范围。');
+    const navItems = [
+      { glyph: '单', label: '财务订单', cls: 'nav-item', on: disabledNav },
+      { glyph: '收', label: '银行结算', cls: 'nav-item', on: disabledNav },
+      { glyph: '付', label: '员工结算', cls: 'nav-item', on: disabledNav },
+      { glyph: '期', label: '到期提醒', cls: 'nav-item', on: disabledNav },
+      { glyph: '导', label: '回款导入', cls: 'nav-item', on: disabledNav },
+      { glyph: '绩', label: '绩效佣金', cls: 'nav-item active', on: () => this.goView('overview') }
+    ];
+    const scenarioChips = [
+      { key: 'clawback', label: '先结后扣', on: () => this.switchScenario('clawback') },
+      { key: 'daily', label: '日常混合', on: () => this.switchScenario('daily') },
+      { key: 'boundary', label: '边界值', on: () => this.switchScenario('boundary') }
+    ].map(c => ({ label: c.label, cls: 'scenario-btn' + (state.scenario === c.key ? ' on' : ''), on: c.on }));
+
+    const viewMeta = {
+      overview: { title: '绩效佣金', lede: '按签单月核算四类内部佣金。先确认放款、业务确认和回款，再按单释放；以后的取消、改金额或降档只重算差额，不改原结算。' },
+      orders: { title: '订单核算', lede: '从一笔订单看金额取数、档位、贡献比例、回款和已确认金额。打开“核算明细”可以直接改动演示事实，观察整月如何重算。' },
+      settlement: { title: '结算与调整', lede: '财务勾选有可结增量的订单，先预览本次确认、历史差额、本人抵扣和实发；确认后原记录保留，后续变化自动进入下一次结算。' },
+      rules: { title: '规则与管理', lede: '全部数值都能改。规则以签单月生效并保留版本；一个签单月只有一名管理人，首次结算后该月的规则和管理人一起固定。' },
+      decisions: { title: '待业务确认的口径', lede: '核心规则已按本轮对话确认；这里单独列出设计稿为了完成模拟而暂用的边界处理，等业务确认后再固化。' }
+    };
+    const meta = viewMeta[state.view] || viewMeta.overview;
+    const viewTabs = [
+      { key: 'overview', label: '月度总览', mini: '概览' },
+      { key: 'orders', label: '订单核算', mini: String(monthOrders.length) },
+      { key: 'settlement', label: '结算与调整', mini: selectedCount ? '已选 ' + selectedCount : '预览' },
+      { key: 'rules', label: '规则与管理', mini: '配置' },
+      { key: 'decisions', label: '待确认', mini: '7' }
+    ].map(t => ({
+      label: t.label, mini: t.mini,
+      cls: 'viewtab' + (state.view === t.key ? ' on' : ''),
+      current: state.view === t.key ? 'page' : 'false',
+      on: () => this.goView(t.key)
+    }));
+
+    /* 示例引导路径 */
+    const tail = state.orders.find(o => o.id === 'k10');
+    const firstDone = (state.batches || []).some(b => b.kind === 'settle' && b.primaryMonth === '2026-03');
+    const tailDone = !!(tail && tail.cancelled);
+    const aprilDone = (state.batches || []).some(b => b.kind === 'settle' && b.primaryMonth === '2026-04');
+    const showGuide = state.scenario === 'clawback';
+    const guideSteps = showGuide ? [
+      { n: '01', title: '先看 9 笔已回款订单的结算预览', desc: '勾选但还没有结算。此时 10 单都参与 3 月定档。', btn: firstDone ? '已结算' : '准备预览', disabled: firstDone, doneCls: firstDone ? 'done' : '', on: () => this.prepareClawbackNine() },
+      { n: '02', title: '模拟取消 3 月那笔未放款的 1,500 万尾单', desc: '原 9 单从万4降为万3，重算后由 10,000 元变 7,500 元。', btn: tailDone ? '已取消' : '模拟取消', disabled: !firstDone || tailDone, doneCls: tailDone ? 'done' : '', on: () => this.cancelClawbackTail() },
+      { n: '03', title: '结算 4 月的后续订单，看 2,500 元如何扣回', desc: '4 月销售应计 5,000 元，先抵 2,500 元，实发 2,500 元。', btn: aprilDone ? '已抵扣' : '准备 4 月', disabled: !tailDone || aprilDone, doneCls: aprilDone ? 'done' : '', on: () => this.prepareClawbackApril() }
+    ] : [];
+
+    const overviewView = state.view === 'overview';
+    const ordersView = state.view === 'orders';
+    const settlementView = state.view === 'settlement';
+    const rulesView = state.view === 'rules';
+    const decisionsView = state.view === 'decisions';
+
+    /* 月度总览 */
+    const rt = d.roleTotals[month] || {
+      sales: { target: 0, releasable: 0, recognized: 0 }, follower: { target: 0, releasable: 0, recognized: 0 },
+      receptionist: { target: 0, releasable: 0, recognized: 0 }, manager: { target: 0, releasable: 0, recognized: 0 }
+    };
+    const roleDefs = [
+      { key: 'sales', label: '销售提成', hint: '个人累计 · 全额跳档', numCls: 'red' },
+      { key: 'follower', label: '跟单佣金', hint: '按单 · 有接待人时扣成本', numCls: '' },
+      { key: 'receptionist', label: '接待佣金', hint: '有接待人时才发', numCls: '' },
+      { key: 'manager', label: '管理佣金', hint: scheme ? '全公司 × ' + pfRateText(scheme.managerRate) : '全公司 · 需配管理人', numCls: '' }
+    ];
+    const roleCards = roleDefs.map(r => ({
+      label: r.label, hint: r.hint, numCls: r.numCls,
+      targetText: pfFmtMoney(rt[r.key].target), releaseText: pfFmtMoney(rt[r.key].releasable), recognizedText: pfFmtMoney(rt[r.key].recognized)
+    }));
+    const recapChips = [
+      { label: '公司核算基数', value: pfFmtWan(info.companyBaseCents) },
+      { label: '有效订单', value: info.activeCount + ' 笔' },
+      { label: '累计模拟实发', value: pfFmtMoney(d.totals.paid) },
+      { label: '当前待扣回', value: pfFmtMoney(d.totals.debt) },
+      { label: '当前规则', value: scheme ? scheme.id + ' · ' + pfRateText(scheme.managerRate) + ' 管理' : '未配置' }
+    ];
+    const pendingOrders = monthOrders.filter(r => r.selectable);
+    const blockedOrders = monthOrders.filter(r => !r.cancelled && !r.eligible);
+    const attention = [];
+    if (!scheme) {
+      attention.push({ cls: 'red', mark: '!', title: monthLabel + '没有适用的核算规则', desc: '先到规则与管理保存一个生效月不晚于本月的版本；当前无法计算四类佣金。', showAction: true, actionLabel: '查看规则', on: () => this.goView('rules') });
+    } else if (!info.managerId) {
+      attention.push({ cls: 'amber', mark: '!', title: monthLabel + '还没有配置管理人', desc: '管理佣金当前按 0 计，销售、跟单、接待佣金不受影响；选择管理人后会即时重算。', showAction: true, actionLabel: '配置管理人', on: () => this.goView('rules') });
+    }
+    if (pendingOrders.length > 0) {
+      attention.push({ cls: 'red', mark: '!', title: '本月有 ' + pendingOrders.length + ' 笔订单存在可结增量', desc: '已放款且业务确认通过，按银行回款核销比例释放；其他有效订单即使未放款，也仍用兜底金额参与本月定档。', showAction: true, actionLabel: '去结算', on: () => this.goView('settlement') });
+    }
+    if (blockedOrders.length > 0) {
+      attention.push({ cls: 'amber', mark: 'i', title: '另有 ' + blockedOrders.length + ' 笔有效订单暂不能结算', desc: '常见原因是未放款、业务确认未通过或无银行回款；它们仍参与定档，所以会影响本月其他订单的销售档位。', showAction: true, actionLabel: '看原因', on: () => this.goOrdersFilter('blocked') });
+    }
+    if (d.totals.debt > 0) {
+      attention.push({ cls: 'amber', mark: 'i', title: '当前有员工待扣回 ' + pfFmtMoney(d.totals.debt), desc: '来自已结订单的取消、改金额、降档或回款核销更正。下一次该员工任一角色的正向结算会自动抵扣，不会出现负实发。', showAction: true, actionLabel: '查看批次', on: () => this.goView('settlement') });
+    }
+    const peopleRows = (d.personRows[month] || []).map(p => {
+      const bal = d.balanceByPerson[p.personId] || 0;
+      return {
+        name: p.name, roleLabel: p.roleLabel, roleClass: p.roleClass,
+        targetText: pfFmtMoney(p.targetCents), releaseText: pfFmtMoney(p.releasableCents), recognizedText: pfFmtMoney(p.recognizedCents),
+        balanceText: bal < 0 ? pfFmtMoney(-bal) : (bal > 0 ? pfFmtMoney(bal) : '—'),
+        balanceCls: bal < 0 ? 'danger-text' : (bal > 0 ? 'red-text' : '')
+      };
+    });
+    const peopleEmpty = peopleRows.length === 0;
+    const peopleTableDisplay = peopleRows.length ? 'block' : 'none';
+    const eligibleCount = monthOrders.filter(r => r.eligible).length;
+    const receiptCount = monthOrders.filter(r => r.receiptPaidCents > 0).length;
+    const lockedCount = monthOrders.filter(r => r.locked).length;
+    const sideFacts = [
+      { label: '有效订单 / 全部', value: info.activeCount + ' / ' + info.totalCount + ' 笔' },
+      { label: '已放款且业务确认', value: eligibleCount + ' 笔' },
+      { label: '已有核销回款', value: receiptCount + ' 笔' },
+      { label: '已有已确认佣金', value: lockedCount + ' 笔' }
+    ];
+    let tierRows = [];
+    if (scheme) {
+      tierRows = scheme.salesTiers.map((t, i) => {
+        let range = '';
+        let note = '';
+        if (i === 0) { range = '月累计 ≤ ' + wanLite(t.upToCents); note = '含上限，达到即按该档点数统提'; }
+        else if (t.upToCents === null) { range = '月累计 > ' + wanLite(scheme.salesTiers[i - 1].upToCents); note = '不设上限，超过后全额按最高档'; }
+        else { range = '月累计 > ' + wanLite(scheme.salesTiers[i - 1].upToCents) + ' 且 ≤ ' + wanLite(t.upToCents); note = '含上限'; }
+        return { range: range, note: note, rate: pfRateText(t.rate) };
+      });
+    }
+
+    /* 订单列表、筛选与勾选 */
+    const filterKey = state.orderFilter || 'all';
+    const filterDefs = [
+      { key: 'all', label: '全部', test: r => true },
+      { key: 'pending', label: '待结算', test: r => r.selectable },
+      { key: 'blocked', label: '不可结算', test: r => !r.cancelled && !r.eligible },
+      { key: 'partial', label: '部分已结', test: r => !r.cancelled && r.eligible && r.pendingCents === 0 && r.recognizedCents !== 0 && r.receiptPaidCents < r.receiptTotalCents },
+      { key: 'settled', label: '已结清', test: r => !r.cancelled && r.eligible && r.pendingCents === 0 && r.recognizedCents !== 0 && r.receiptPaidCents >= r.receiptTotalCents },
+      { key: 'cancelled', label: '已取消', test: r => r.cancelled }
+    ];
+    const orderFilters = filterDefs.map(f => ({
+      label: f.label, count: monthOrders.filter(f.test).length, cls: 'filter-btn' + (filterKey === f.key ? ' on' : ''), on: () => this.setState({ orderFilter: f.key })
+    }));
+    const activeFilter = filterDefs.find(f => f.key === filterKey) || filterDefs[0];
+    const filteredOrders = monthOrders.filter(activeFilter.test);
+    const displayOrders = filteredOrders.map(r => ({
+      orderId: r.orderId, code: r.code, dateLabel: r.signDate, baseWan: r.baseWan, baseSource: r.baseSource,
+      salesSummary: r.salesSummary, followerSummary: r.followerSummary, receiverSummary: r.receiverSummary,
+      targetText: r.targetText, pendingLabel: r.pendingLabel, receiptPct: r.receiptPct, receiptDetail: r.receiptDetail,
+      statusLabel: r.statusLabel, statusClass: r.statusTone, statusNote: r.statusNote,
+      selected: selectedSet.has(r.orderId), selectable: r.selectable, notSelectable: !r.selectable,
+      onCheck: () => this.toggleSelect(r.orderId), onOpen: () => this.openOrder(r.orderId)
+    }));
+    const ordersEmpty = monthOrders.length === 0;
+    const ordersFilterEmpty = !ordersEmpty && displayOrders.length === 0;
+    const ordersTableVisible = displayOrders.length > 0;
+    const selectableCount = monthOrders.filter(r => r.selectable).length;
+    const noSelectable = selectableCount === 0;
+    const noSelected = selectedCount === 0;
+
+    /* 结算与调整 */
+    const candidates = monthOrders.filter(r => r.selectable);
+    const candidatesEmpty = candidates.length === 0;
+    const candidatesTableVisible = !candidatesEmpty;
+    const candidateRows = candidates.map(r => ({
+      orderId: r.orderId, code: r.code, dateLabel: r.signDate, statusNote: r.statusNote, baseWan: r.baseWan,
+      receiptPct: r.receiptPct, receiptDetail: r.receiptDetail, pendingText: r.pendingText,
+      selected: selectedSet.has(r.orderId), onCheck: () => this.toggleSelect(r.orderId)
+    }));
+    const plan = pfBuildPlan(state);
+    const previewGroups = {};
+    plan.lines.forEach(l => {
+      const key = l.personId + '|' + l.role + '|' + l.kind;
+      if (!previewGroups[key]) previewGroups[key] = { personName: l.personName, roleLabel: l.roleLabel, roleClass: l.roleClass, kind: l.kind, count: 0, deltaCents: 0 };
+      previewGroups[key].count += 1;
+      previewGroups[key].deltaCents += l.deltaCents;
+    });
+    const previewLines = Object.keys(previewGroups).map(k => {
+      const g = previewGroups[k];
+      return {
+        personName: g.personName, roleLabel: g.roleLabel, roleClass: g.roleClass,
+        detailLabel: g.count + ' 笔订单', kindLabel: g.kind === 'adjust' ? '自动补差' : '本次新增',
+        deltaText: pfSignedMoney(g.deltaCents), tone: g.deltaCents >= 0 ? 'red-text' : 'danger-text'
+      };
+    });
+    const previewPeople = plan.people.map(p => ({
+      name: p.name, deltaText: pfSignedMoney(p.deltaCents), debtText: pfFmtMoney(p.debtBeforeCents),
+      withheldText: pfFmtMoney(p.withheldCents), paidText: pfFmtMoney(p.paidCents)
+    }));
+    const previewEmpty = plan.lines.length === 0;
+    const previewHasLines = !previewEmpty;
+    const planTotalDeltaText = pfSignedMoney(plan.totalDelta);
+    const planTotalWithheldText = pfFmtMoney(plan.totalWithheld);
+    const planTotalPaidText = pfFmtMoney(plan.totalPaid);
+    const confirmDisabled = previewEmpty;
+    const batchList = (state.batches || []).filter(b => b.primaryMonth === month).slice().reverse();
+    const batchesEmpty = batchList.length === 0;
+    const explicitOpen = state.openBatchId;
+    const batchCards = batchList.map((b, idx) => {
+      const els = (state.ledger || []).filter(e => e.batchId === b.id);
+      const pays = (state.payouts || []).filter(p => p.batchId === b.id);
+      const grouped = {};
+      els.forEach(e => {
+        if (!grouped[e.personId]) grouped[e.personId] = { personId: e.personId, name: e.personName, deltaCents: 0, paidCents: 0 };
+        grouped[e.personId].deltaCents += e.deltaCents;
+      });
+      pays.forEach(p => {
+        if (!grouped[p.personId]) grouped[p.personId] = { personId: p.personId, name: p.personName, deltaCents: 0, paidCents: 0 };
+        grouped[p.personId].paidCents += p.amountCents;
+      });
+      const people = Object.keys(grouped).map(k => grouped[k]).map(p => ({
+        name: p.name, deltaText: pfSignedMoney(p.deltaCents),
+        withheldText: pfFmtMoney(Math.max(0, p.deltaCents - p.paidCents)), paidText: pfFmtMoney(p.paidCents)
+      }));
+      const entries = els.map(e => {
+        const ro = d.orderResultsById[e.orderId];
+        let kindLabel = '自动调整';
+        if (b.kind === 'settle') kindLabel = b.selectedOrderIds.indexOf(e.orderId) >= 0 ? '所选订单' : '同人补差 / 扣回';
+        return {
+          orderCode: ro ? ro.code : e.orderId, personName: e.personName,
+          roleLabel: PF_ROLES[e.role].label, kindLabel: kindLabel,
+          deltaText: pfSignedMoney(e.deltaCents), tone: e.deltaCents >= 0 ? 'red-text' : 'danger-text'
+        };
+      });
+      const totalPaid = pays.reduce((a, p) => a + p.amountCents, 0);
+      let expanded = false;
+      if (explicitOpen === '__closed__') expanded = false;
+      else if (explicitOpen) expanded = explicitOpen === b.id;
+      else expanded = idx === 0;
+      return {
+        id: b.id, no: b.no, time: b.time, operator: b.operator,
+        kindLabel: b.kind === 'auto' ? '自动调整' : '财务结算',
+        kindClass: b.kind === 'auto' ? 'amber' : 'blue',
+        orderCountText: b.kind === 'auto' ? '系统自动重算' : '本次选单 ' + b.selectedOrderIds.length + ' 笔',
+        totalPaidText: b.kind === 'auto' ? pfSignedMoney(els.reduce((a, e) => a + e.deltaCents, 0)) : pfFmtMoney(totalPaid),
+        expanded: expanded, toggleLabel: expanded ? '收起明细' : '展开明细',
+        onToggle: () => this.toggleBatch(b.id, expanded),
+        people: people, entries: entries
+      };
+    });
+
+    /* 规则与管理人 */
+    const ruleLocked = (state.ledger || []).some(e => e.month === month);
+    const editableMonths = d.months.filter(m => !pfRuleChangeError(state, m));
+    const editDisabled = state.ruleEditing || editableMonths.length === 0;
+    const noEditableRuleMonths = !state.ruleEditing && editableMonths.length === 0;
+    const currentSchemeLabel = scheme ? scheme.id + ' · 生效自 ' + pfYmLabel(scheme.effectiveMonth) : '未配置规则';
+    const ruleCurrentRows = scheme ? [
+      { label: '生效版本', value: scheme.id + ' · 自 ' + pfYmShort(scheme.effectiveMonth) + ' 签单月' },
+      { label: '销售阶梯', value: pfSchemeSummary(scheme) },
+      { label: '跟单佣金', value: wanLite(scheme.followerThresholdCents) + '以内 ' + pfFmtMoney(scheme.followerFixedCents) + ' / 单；超过按 ' + pfRateText(scheme.followerRate) },
+      { label: '接待人定额 / 跟单扣款', value: pfFmtMoney(scheme.receptionistCostCents) + ' / 单，仅登记接待人时发生' },
+      { label: '管理佣金', value: '全公司当月核算基数 × ' + pfRateText(scheme.managerRate) },
+      { label: '金额取值顺序', value: '放款商贷 → 审批通过商贷 → 签单商贷' },
+      { label: '可结前提', value: '实际放款 + 业务确认通过 + 银行回款比例 > 0' }
+    ] : [{ label: '配置状态', value: '当前签单月没有适用的规则版本' }];
+    const ruleVersionRows = state.rules.slice().sort((a, b) => a.effectiveMonth < b.effectiveMonth ? -1 : 1).map(r => {
+      const active = scheme && r.id === scheme.id;
+      return {
+        id: r.id, effectiveLabel: '生效自 ' + pfYmLabel(r.effectiveMonth), status: active ? '当前适用' : (r.effectiveMonth > month ? '后续版本' : '历史版本'),
+        cls: active ? 'red' : 'grey',
+        summary: pfSchemeSummary(r) + '；跟单 ' + wanLite(r.followerThresholdCents) + '内 ' + pfFmtMoney(r.followerFixedCents) + '，超过 ' + pfRateText(r.followerRate) + '；接待定额 ' + pfFmtMoney(r.receptionistCostCents) + '；管理 ' + pfRateText(r.managerRate)
+      };
+    });
+    let ruleDraftView = null;
+    if (state.ruleDraft) {
+      const rd = state.ruleDraft;
+      ruleDraftView = {
+        effectiveMonth: rd.effectiveMonth,
+        managerRate: rd.managerRate, followerThreshold: rd.followerThreshold, followerFixed: rd.followerFixed,
+        followerRate: rd.followerRate, receptionistCost: rd.receptionistCost,
+        onEffective: e => this.changeRuleDraft('effectiveMonth', e.target.value),
+        onManagerRate: e => this.changeRuleDraft('managerRate', e.target.value),
+        onFollowerThreshold: e => this.changeRuleDraft('followerThreshold', e.target.value),
+        onFollowerFixed: e => this.changeRuleDraft('followerFixed', e.target.value),
+        onFollowerRate: e => this.changeRuleDraft('followerRate', e.target.value),
+        onReceptionistCost: e => this.changeRuleDraft('receptionistCost', e.target.value),
+        onSave: () => this.saveRuleDraft(), onCancel: () => this.cancelRuleEditor(),
+        error: rd.error || '', hasError: !!rd.error,
+        tiers: (rd.tiers || []).map((t, i) => ({
+          idx: i + 1, upTo: t.upTo, rate: t.rate,
+          placeholder: i === (rd.tiers.length - 1) ? '无上限（留空）' : '例如 1000',
+          onUpTo: e => this.changeTierDraft(i, 'upTo', e.target.value),
+          onRate: e => this.changeTierDraft(i, 'rate', e.target.value)
+        }))
+      };
+    }
+    const ruleMonthOptions = (state.ruleMonths || []).map(m => ({ value: m, label: pfYmLabel(m) }));
+    const managerId = state.managers[month] || '';
+    const managerBox = {
+      currentName: managerId ? PF_PEOPLE[managerId].name : '未配置',
+      locked: ruleLocked,
+      statusLabel: ruleLocked ? '已固定' : (managerId ? '在任' : '未配置'),
+      statusClass: ruleLocked ? 'grey' : (managerId ? 'green' : 'amber'),
+      value: managerId,
+      options: [{ value: '', label: '未配置' }].concat(['f1', 'f2', 'f3'].map(id => ({ value: id, label: PF_PEOPLE[id].name + '（跟单）' }))),
+      onChange: e => this.setManager(month, e.target.value),
+      hint: ruleLocked ? '该签单月已发生结算，管理佣金继续归当时在任的管理人；换人只影响之后尚未结算的签单月。' : (managerId ? '保存后只影响尚未发生结算的签单月。' : '未配置时管理佣金按 0 计；选择一名跟单人后即时重算。')
+    };
+    const managerScheduleRows = d.months.map(m => {
+      const mid = state.managers[m] || '';
+      const pin = (state.ledger || []).some(e => e.month === m);
+      return {
+        monthLabel: pfYmLabel(m), name: mid ? PF_PEOPLE[mid].name : '未配置',
+        stateText: !mid ? '未配置' : (pin ? '已固定' : '可调整'), cls: pin ? 'grey' : (mid ? 'green' : 'amber')
+      };
+    });
+
+    /* 待业务确认的边界处理 */
+    const decisionItems = [
+      { no: '01', title: '没有银行应收的订单', now: '回款比例按 0，不视作已全额回款；即使已放款且业务确认通过，也要先补全财务应收并有确认核销才可结算。', alt: '应收为 0 代表无需回款，可直接全额释放。' },
+      { no: '02', title: '未配置管理人', now: '管理佣金按 0 计并提示，但不阻塞销售、跟单、接待佣金的结算。', alt: '未配置管理人的签单月不得首次结算，直到补上管理人。' },
+      { no: '03', title: '规则与管理人的固定时点', now: '一个签单月首次发生结算后，该月规则版本和管理人固定；同月未结订单继续沿用同一版本，之后的变化只生成差额。', alt: '只固定已结订单当时的结果，同月未结订单仍可用新规则或新管理人。' },
+      { no: '04', title: '“结算”代表哪一步', now: '财务确认这些佣金已发放，系统记一笔不可改的结算记录；不代发、不要求上传凭证。', alt: '结算仅确认应付，实际发放还需另记付款和凭证。' },
+      { no: '05', title: '差额抵扣的范围', now: '同一员工以后各月、各角色的正向佣金都自动抵扣，不足部分结转；不转给他人，不出现负实发。', alt: '只抵同一角色或同一签单月后续产生的佣金。' },
+      { no: '06', title: '舍入与订单分摊尾差', now: '月度目标先四舍五入到分，再按订单基数占比用最大余数法分摊到分，所以各订单分摊之和恒等于月度目标。', alt: '每单独立算再汇总，可能与月度目标差几分钱。' },
+      { no: '07', title: '接待定额高于跟单基础佣金', now: '跟单净佣最低按 0 计，接待人仍足额拿配置的每单定额，超出部分视为公司承担。', alt: '跟单净佣允许为负，由公司向跟单员工追收。' }
+    ];
+
+    /* 订单抽屉 */
+    let drawer = { open: false };
+    if (state.drawerOrderId) {
+      const o = state.orders.find(x => x.id === state.drawerOrderId);
+      const ro = d.orderResultsById[state.drawerOrderId];
+      if (o && ro) {
+        const rd = state.orderDraft || pfDraftFromOrder(o);
+        const canon = pfDraftFromOrder(o);
+        const draftDirty = rd.sign !== canon.sign || rd.approval !== canon.approval || rd.disbursement !== canon.disbursement || rd.receiptTotal !== canon.receiptTotal;
+        const ratioPct = o.receiptTotalCents > 0 ? Math.round(Math.min(1, o.receiptPaidCents / o.receiptTotalCents) * 100) : 0;
+        const sec = Number(o.secondaryShare) || 0;
+        const entries = ro.entries.map(e => Object.assign({}, e, {
+          pendingLabel: e.pendingCents > 0 ? '待结 / 待补' : (e.pendingCents < 0 ? '待扣回' : '已对齐'),
+          pendingClass: e.pendingCents > 0 ? 'red-text' : (e.pendingCents < 0 ? 'danger-text' : '')
+        }));
+        drawer = {
+          open: true, code: o.code, dateLabel: o.signDate, baseSourceText: ro.baseSource, baseWan: ro.baseWan,
+          statusLabel: ro.statusLabel, statusClass: ro.statusTone, lockLabel: ro.locked ? '归属已锁' : '归属可调整',
+          receiptPct: ro.receiptPct, receiptDetail: ro.receiptDetail, entries: entries,
+          sign: rd.sign, approval: rd.approval, disbursement: rd.disbursement, receiptTotal: rd.receiptTotal,
+          draftDirty: draftDirty,
+          onDraftField: e => this.changeDraft(e.target.name, e.target.value),
+          onApply: () => this.applyOrderDraft(),
+          approvalPassed: !!o.approvalPassed, disbursed: !!o.disbursed, businessConfirmed: !!o.businessConfirmed,
+          onApprovalPassed: e => this.toggleOrderFlag(o.id, 'approvalPassed', e.target.checked),
+          onDisbursed: e => this.toggleOrderFlag(o.id, 'disbursed', e.target.checked),
+          onBusinessConfirmed: e => this.toggleOrderFlag(o.id, 'businessConfirmed', e.target.checked),
+          ratioPct: ratioPct,
+          onReceiptPct: e => this.setReceiptPercent(e.target.value),
+          receiptHint: o.receiptTotalCents > 0 ? '当前已确认核销 ' + pfFmtMoney(Math.min(o.receiptPaidCents, o.receiptTotalCents)) + '。调整上方应收金额时请先应用，再拖回款比例。' : '当前没有银行应收，回款比例按 0；先在金额区填入应收并应用，再调回款比例。',
+          ownershipLocked: ro.locked, ownershipEditable: !ro.locked,
+          salesReadonly: ro.salesSummary, followerReadonly: PF_PEOPLE[o.followerId].name,
+          receiverReadonly: o.receiverId ? PF_PEOPLE[o.receiverId].name : '未登记接待人',
+          primarySalesId: o.primarySalesId, secondarySalesId: o.secondarySalesId || '',
+          secondaryShare: sec, hasSecondary: !!o.secondarySalesId,
+          secondaryShareText: pfShareText(sec), primaryShareText: pfShareText(100 - sec),
+          followerId: o.followerId, receiverId: o.receiverId || '',
+          onPrimary: e => this.changeOwnership('primarySalesId', e.target.value),
+          onSecondary: e => this.changeOwnership('secondarySalesId', e.target.value),
+          onShare: e => this.changeOwnership('secondaryShare', e.target.value),
+          onFollower: e => this.changeOwnership('followerId', e.target.value),
+          onReceiver: e => this.changeOwnership('receiverId', e.target.value),
+          onToggleCancel: () => this.toggleCancel(o.id),
+          cancelLabel: o.cancelled ? '恢复此模拟订单' : '模拟取消订单',
+          cancelHint: o.cancelled ? '恢复后会重新参与原签单月的定档；已经锁定的归属和原结算记录不会回退。' : '取消后移出原签单月定档；若该单已有已确认佣金，差额会立刻进入本人待扣。',
+          onClose: () => this.closeOrder()
+        };
+      }
+    }
+
+    return {
+      navItems: navItems, scenarioChips: scenarioChips, onReset: () => this.resetScenario(),
+      eyebrow: '财务与绩效 · ' + monthLabel, pageTitle: meta.title, pageLede: meta.lede,
+      month: month, monthOptions: monthOptions, onMonth: e => this.changeMonth(e),
+      viewTabs: viewTabs, showGuide: showGuide, guideSteps: guideSteps,
+
+      overviewView: overviewView, roleCards: roleCards, recapChips: recapChips, attention: attention,
+      monthLabel: monthLabel, goOrders: () => this.goView('orders'), goDecisions: () => this.goView('decisions'),
+      peopleEmpty: peopleEmpty, peopleTableDisplay: peopleTableDisplay, peopleRows: peopleRows,
+      sideFacts: sideFacts, tierRows: tierRows,
+
+      ordersView: ordersView, orderFilters: orderFilters, selectedCount: selectedCount,
+      selectedTotalText: selectedTotalText, noSelectable: noSelectable, noSelected: noSelected,
+      onSelectAll: () => this.selectAll(), onClearSelect: () => this.clearSelect(),
+      goSettlement: () => this.goView('settlement'),
+      ordersEmpty: ordersEmpty, ordersFilterEmpty: ordersFilterEmpty, ordersTableVisible: ordersTableVisible,
+      displayOrders: displayOrders,
+
+      settlementView: settlementView, candidatesEmpty: candidatesEmpty, candidatesTableVisible: candidatesTableVisible,
+      candidateRows: candidateRows, batchesEmpty: batchesEmpty, batchCards: batchCards,
+      previewEmpty: previewEmpty, previewHasLines: previewHasLines, previewLines: previewLines, previewPeople: previewPeople,
+      planTotalDeltaText: planTotalDeltaText, planTotalWithheldText: planTotalWithheldText, planTotalPaidText: planTotalPaidText,
+      confirmDisabled: confirmDisabled,
+      onOpenConfirm: () => { if (plan.lines.length) this.setState({ confirmOpen: true }); },
+      onCancelConfirm: () => this.setState({ confirmOpen: false }),
+      onConfirmSettlement: () => {
+        const res = pfExecuteSettlement(this.state);
+        if (res.batch) {
+          this.setState(res.state);
+          this.flash('已记录模拟结算批次 ' + res.batch.no + '；原记录保留，后续变化只形成差额');
+        } else {
+          this.setState({ confirmOpen: false });
+          this.flash('当前没有可模拟结算的金额');
+        }
+      },
+
+      rulesView: rulesView, currentSchemeLabel: currentSchemeLabel, editDisabled: editDisabled,
+      onStartRulesEdit: () => this.openRuleEditor(), ruleLocked: ruleLocked, ruleCurrentRows: ruleCurrentRows,
+      ruleEditing: !!state.ruleEditing, ruleDraft: ruleDraftView, ruleMonthOptions: ruleMonthOptions,
+      noEditableRuleMonths: noEditableRuleMonths, ruleVersionRows: ruleVersionRows, managerBox: managerBox,
+      managerScheduleRows: managerScheduleRows,
+
+      decisionsView: decisionsView, decisionItems: decisionItems,
+      footerText: '口径来源：本轮业务对话及会议记录。设计稿只用于确认，规则与管理人待业务确认后再固化到需求文档。',
+      drawer: drawer,
+      confirmOpen: !!state.confirmOpen && plan.lines.length > 0,
+      hasToast: !!state.toast, toast: state.toast, onDismissToast: () => this.setState({ toast: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-17T13:47:09Z"},
+  "title": "绩效佣金 · 模拟计算设计稿",
+  "launch": {"view": "focused", "file": "Main.dc.html"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1760,
+      "title": "绩效佣金 · 模拟核算工作台",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": ["Main.dc.html"],
+  "notes": {},
+  "designSystems": [
+    {
+      "title": "间客权证",
+      "namespace": "jiankesh",
+      "artifact": "/Users/bugco/Desktop/jiankesh/designs/jiankesh-design-system",
+      "version": null,
+      "copiedAt": "2026-12-17T13:47:09Z"
+    }
+  ]
+}
