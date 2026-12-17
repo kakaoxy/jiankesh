@@ -1601,6 +1601,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wechat/oa/qrcode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 生成扫码绑定服务号的二维码（主路径）
+         * @description 临时带参二维码，scene = 绑定票据；用户扫码关注/扫码即完成绑定（走 /event 推送）。
+         */
+        post: operations["create_bind_qrcode_api_v1_wechat_oa_qrcode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wechat/oa/authorize": {
         parameters: {
             query?: never;
@@ -5328,8 +5348,18 @@ export interface components {
             ctx?: Record<string, never>;
         };
         /**
+         * WechatBindQrcodeResponse
+         * @description 扫码绑定：服务号带参二维码图片地址 + 有效期（秒）。
+         */
+        WechatBindQrcodeResponse: {
+            /** Qrcode Url */
+            qrcode_url: string;
+            /** Expires In */
+            expires_in: number;
+        };
+        /**
          * WechatBindTicketResponse
-         * @description 一次性绑定链接（5 分钟有效），小程序用 web-view 打开。
+         * @description 一次性绑定链接（5 分钟有效），微信内置浏览器兜底路径用。
          */
         WechatBindTicketResponse: {
             /** Url */
@@ -8825,6 +8855,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WechatBindTicketResponse"];
+                };
+            };
+        };
+    };
+    create_bind_qrcode_api_v1_wechat_oa_qrcode_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WechatBindQrcodeResponse"];
                 };
             };
         };

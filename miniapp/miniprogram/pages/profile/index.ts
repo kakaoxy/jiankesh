@@ -14,9 +14,8 @@ import {
 } from "../../utils/auth";
 import { errorMessage, request } from "../../utils/request";
 import {
+  fetchBindQrcode,
   fetchWechatStatus,
-  openBindPage,
-  refreshWechatSubscribe,
   toReminderView,
   type WechatReminderView,
 } from "../../utils/wechat";
@@ -32,6 +31,9 @@ import {
   type SalesLedgerCard,
   type SalesLedgerSummary,
 } from "./sales-ledger";
+
+/** 042：扫码绑定轮询定时器（页面上只允许存在一个）。 */
+let wechatPollTimer: number | null = null;
 
 Page({
   data: {
@@ -65,6 +67,8 @@ Page({
     wechatActionText: "",
     wechatAction: "" as WechatReminderView["action"],
     wechatBusy: false,
+    wechatQrShow: false,
+    wechatQrUrl: "",
   },
 
   onShow() {
@@ -73,6 +77,11 @@ Page({
       (tabBar as unknown as { refresh: () => void }).refresh();
     }
     void this.loadProfile();
+  },
+
+  onHide() {
+    // 离开页面时收掉扫码轮询（弹层下次进入重新点开）。
+    this.stopWechatPoll();
   },
 
   onPullDownRefresh() {
@@ -272,14 +281,7 @@ Page({
   /** 042：拉取服务号绑定与关注状态，只渲染 utils/wechat 给出的唯一文案口径。 */
   async loadWechat() {
     try {
-      const view = toReminderView(await fetchWechatStatus());
-      this.setData({
-        wechatTone: view.tone,
-        wechatStateText: view.stateText,
-        wechatNote: view.note,
-        wechatActionText: view.actionText,
-        wechatAction: view.action,
-      });
+      this.applyWechatView(toReminderView(await fetchWechatStatus()));
     } catch (error) {
       this.setData({
         wechatTone: "off",
@@ -291,38 +293,66 @@ Page({
     }
   },
 
+  applyWechatView(view: WechatReminderView) {
+    this.setData({
+      wechatTone: view.tone,
+      wechatStateText: view.stateText,
+      wechatNote: view.note,
+      wechatActionText: view.actionText,
+      wechatAction: view.action,
+    });
+  },
+
+  /** 点「开启报单提醒」→ 取带参二维码弹层展示 → 轮询 /status 看绑定结果。 */
   async onWechatAction() {
     if (this.data.wechatBusy || !this.data.wechatAction) {
       return;
     }
     this.setData({ wechatBusy: true });
     try {
-      if (this.data.wechatAction === "bind") {
-        await openBindPage();
-        return;
-      }
-      const result = await refreshWechatSubscribe();
-      if (result.subscribe_status !== "subscribed") {
-        wx.showModal({
-          title: "还没检测到关注",
-          content: "微信只把提醒发给关注了服务号的用户。请先关注「间客权证」服务号，或重新发起绑定。",
-          confirmText: "重新绑定",
-          cancelText: "稍后再说",
-          success: (res) => {
-            if (res.confirm) {
-              void openBindPage().catch((error) => {
-                wx.showToast({ title: errorMessage(error), icon: "none" });
-              });
-            }
-          },
-        });
-      }
-      await this.loadWechat();
+      const { qrcode_url } = await fetchBindQrcode();
+      this.setData({ wechatQrShow: true, wechatQrUrl: qrcode_url });
+      this.startWechatPoll();
     } catch (error) {
       wx.showToast({ title: errorMessage(error), icon: "none" });
     } finally {
       this.setData({ wechatBusy: false });
     }
+  },
+
+  startWechatPoll() {
+    this.stopWechatPoll();
+    wechatPollTimer = setInterval(() => {
+      void this.pollWechatBind();
+    }, 2000);
+  },
+
+  stopWechatPoll() {
+    if (wechatPollTimer !== null) {
+      clearInterval(wechatPollTimer);
+      wechatPollTimer = null;
+    }
+  },
+
+  /** 扫码关注后后端写入绑定，这里看到 bound+subscribed 就关弹层。 */
+  async pollWechatBind() {
+    try {
+      const status = await fetchWechatStatus();
+      if (status.bound && status.subscribe_status === "subscribed") {
+        this.stopWechatPoll();
+        this.setData({ wechatQrShow: false, wechatQrUrl: "" });
+        this.applyWechatView(toReminderView(status));
+        wx.showToast({ title: "微信提醒已开启", icon: "success" });
+      }
+    } catch {
+      // 轮询偶发失败不打断扫码，下一轮再查。
+    }
+  },
+
+  onWechatQrClose() {
+    this.stopWechatPoll();
+    this.setData({ wechatQrShow: false, wechatQrUrl: "" });
+    void this.loadWechat();
   },
 
   onLogout() {

@@ -4,12 +4,13 @@
 因此 authorize/callback 一律 302 回前端绑定页并按 `result` 展示，不抛 JSON 错误。
 """
 
+import asyncio
 import logging
 from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Query, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import CurrentUserDep, require_password_settled, require_permission
@@ -18,21 +19,31 @@ from app.core.db import get_db
 from app.core.errors import AppError
 from app.schemas.wechat import (
     WechatBindingStatus,
+    WechatBindQrcodeResponse,
     WechatBindTicketResponse,
     WechatNotificationItem,
     WechatNotificationListResponse,
     WechatSubscribeRefreshResponse,
 )
 from app.services.wechat import (
+    TICKET_TTL_SECONDS,
+    PushError,
     TicketError,
+    WechatApiError,
+    WechatTransportError,
     bind_by_auth_code,
     build_authorize_url,
+    create_temp_qrcode,
     get_binding,
+    handle_event,
     issue_state,
     issue_ticket,
     list_notifications,
     mask_openid,
+    parse_incoming,
     refresh_subscribe_status_for_user,
+    showqrcode_url,
+    verify_signature,
     verify_state,
     verify_ticket,
 )
@@ -83,6 +94,52 @@ def create_bind_ticket(current: CurrentUserDep) -> WechatBindTicketResponse:
         raise AppError("微信提醒暂未开放", code=40910, status_code=409)
     url = f"{settings.app_origin.rstrip('/')}{BIND_PATH}?ticket={quote(issue_ticket(current.id))}"
     return WechatBindTicketResponse(url=url)
+
+
+@router.post(
+    "/qrcode",
+    response_model=WechatBindQrcodeResponse,
+    dependencies=[Depends(require_password_settled())],
+    summary="生成扫码绑定服务号的二维码（主路径）",
+)
+def create_bind_qrcode(current: CurrentUserDep) -> WechatBindQrcodeResponse:
+    """临时带参二维码，scene = 绑定票据；用户扫码关注/扫码即完成绑定（走 /event 推送）。"""
+    if not settings.wechat_oa_enabled:
+        raise AppError("微信提醒暂未开放", code=40910, status_code=409)
+    scene = issue_ticket(current.id)
+    try:
+        qr_ticket = create_temp_qrcode(scene, expire_seconds=TICKET_TTL_SECONDS)
+    except (WechatApiError, WechatTransportError) as exc:
+        logger.warning("生成服务号绑定二维码失败 user_id=%s：%s", current.id, exc)
+        raise AppError("生成绑定二维码失败，请稍后重试", code=50210, status_code=502) from exc
+    return WechatBindQrcodeResponse(
+        qrcode_url=showqrcode_url(qr_ticket), expires_in=TICKET_TTL_SECONDS
+    )
+
+
+@router.get("/event", include_in_schema=False, summary="服务号消息推送接入校验（微信调用）")
+def wechat_event_verify(
+    signature: str = Query(""),
+    timestamp: str = Query(""),
+    nonce: str = Query(""),
+    echostr: str = Query("", max_length=2048),
+) -> PlainTextResponse:
+    if not verify_signature(signature, timestamp, nonce):
+        return PlainTextResponse("invalid signature", status_code=403)
+    return PlainTextResponse(echostr)
+
+
+@router.post("/event", include_in_schema=False, summary="服务号消息推送事件（微信调用）")
+async def wechat_event(request: Request, db: DbDep) -> PlainTextResponse:
+    body = await request.body()
+    params = dict(request.query_params)
+    try:
+        message = await asyncio.to_thread(parse_incoming, body, params)
+    except PushError as exc:
+        logger.warning("服务号推送验签/解密失败：%s", exc)
+        return PlainTextResponse("invalid", status_code=403)
+    await asyncio.to_thread(handle_event, message, db)
+    return PlainTextResponse("success")
 
 
 @router.get("/authorize", summary="跳转服务号网页授权（浏览器整页）")

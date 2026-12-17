@@ -4,7 +4,11 @@
 测试数据均为虚构员工与门店，不含真实客户信息。
 """
 
+import base64
+import hashlib
+import os
 import re
+import struct
 from datetime import UTC, date, datetime, time, timedelta
 from types import SimpleNamespace
 from uuid import uuid4
@@ -536,3 +540,183 @@ def test_follow_up_recipients_match_dispatch_candidates(client, db: Session, wec
     assert recipients == options
     assert db.scalar(select(func.count()).select_from(UserWechatBinding)) == 1
     assert wechat_env["follow_up_id"] in recipients
+
+
+# ---------------------------------------------------------------------------
+# 扫码绑定（服务号消息推送 / 带参二维码）——2026-12-17 起的绑定主路径
+# ---------------------------------------------------------------------------
+
+PUSH_TOKEN = "push-token-for-test"
+
+
+def _signature(*parts: str) -> str:
+    return hashlib.sha1("".join(sorted(parts)).encode("utf-8")).hexdigest()
+
+
+def _event_xml(*, event: str, openid: str, event_key: str = "") -> str:
+    return (
+        "<xml><ToUserName><![CDATA[gh_test]]></ToUserName>"
+        f"<FromUserName><![CDATA[{openid}]]></FromUserName>"
+        "<CreateTime>1797490000</CreateTime><MsgType><![CDATA[event]]></MsgType>"
+        f"<Event><![CDATA[{event}]]></Event><EventKey><![CDATA[{event_key}]]></EventKey></xml>"
+    )
+
+
+def _post_event(client, xml: str, *, timestamp: str = "1797490000", nonce: str = "n1"):
+    signature = _signature(PUSH_TOKEN, timestamp, nonce)
+    return client.post(
+        f"{WECHAT}/event?signature={signature}&timestamp={timestamp}&nonce={nonce}",
+        content=xml.encode("utf-8"),
+        headers={"Content-Type": "application/xml"},
+    )
+
+
+@pytest.fixture
+def push_env(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(settings, "wechat_oa_push_token", PUSH_TOKEN)
+    monkeypatch.setattr(settings, "wechat_oa_aes_key", "")
+    return PUSH_TOKEN
+
+
+def test_event_url_verification_echo(client, push_env):
+    timestamp, nonce = "1797490000", "n1"
+    signature = _signature(PUSH_TOKEN, timestamp, nonce)
+    ok = client.get(
+        f"{WECHAT}/event?signature={signature}&timestamp={timestamp}&nonce={nonce}&echostr=hello"
+    )
+    assert ok.status_code == 200
+    assert ok.text == "hello"
+
+    bad = client.get(
+        f"{WECHAT}/event?signature=deadbeef&timestamp={timestamp}&nonce={nonce}&echostr=hello"
+    )
+    assert bad.status_code == 403
+
+
+def test_subscribe_event_with_qrscene_binds_openid(client, db: Session, wechat_env, push_env):
+    from app.services.wechat import issue_ticket
+
+    ticket = issue_ticket(1)
+    response = _post_event(
+        client, _event_xml(event="subscribe", openid="o_scanned_new", event_key=f"qrscene_{ticket}")
+    )
+    assert response.status_code == 200
+    assert response.text == "success"
+
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1))
+    db.refresh(binding) if binding is not None else None
+    assert binding is not None
+    assert binding.openid == "o_scanned_new"
+    assert binding.subscribe_status == "subscribed"
+
+
+def test_scan_event_for_existing_follower_binds_openid(client, db: Session, wechat_env, push_env):
+    from app.services.wechat import issue_ticket
+
+    ticket = issue_ticket(2)
+    response = _post_event(
+        client, _event_xml(event="SCAN", openid="o_scanned_old", event_key=ticket)
+    )
+    assert response.status_code == 200
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 2))
+    assert binding is not None
+    assert binding.openid == "o_scanned_old"
+    assert binding.subscribe_status == "subscribed"
+
+
+def test_event_with_bad_signature_is_rejected(client, db: Session, push_env):
+    from app.services.wechat import issue_ticket
+
+    ticket = issue_ticket(1)
+    xml = _event_xml(event="subscribe", openid="o_bad_sig", event_key=f"qrscene_{ticket}")
+    response = client.post(
+        f"{WECHAT}/event?signature=bad&timestamp=1797490000&nonce=n1",
+        content=xml.encode("utf-8"),
+        headers={"Content-Type": "application/xml"},
+    )
+    assert response.status_code == 403
+    assert db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 1)) is None
+
+
+def test_unsubscribe_event_marks_binding(client, db: Session, wechat_env, push_env):
+    response = _post_event(client, _event_xml(event="unsubscribe", openid=OPENID))
+    assert response.status_code == 200
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.openid == OPENID))
+    db.refresh(binding)
+    assert binding.subscribe_status == "unsubscribed"
+
+
+def test_encrypted_subscribe_event_is_decrypted_and_binds(
+    client, db: Session, wechat_env, push_env, monkeypatch
+):
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+    from app.services.wechat import issue_ticket
+
+    aes_key_b64 = base64.b64encode(os.urandom(32)).decode("ascii").rstrip("=")
+    monkeypatch.setattr(settings, "wechat_oa_aes_key", aes_key_b64)
+    ticket = issue_ticket(2)
+    plain_xml = _event_xml(
+        event="subscribe", openid="o_aes_bound", event_key=f"qrscene_{ticket}"
+    ).encode("utf-8")
+
+    key = base64.b64decode(aes_key_b64 + "=")
+    raw = (
+        os.urandom(16)
+        + struct.pack(">I", len(plain_xml))
+        + plain_xml
+        + settings.wechat_oa_appid.encode()
+    )
+    pad = 32 - len(raw) % 32
+    raw += bytes([pad]) * pad
+    encryptor = Cipher(algorithms.AES(key), modes.CBC(key[:16])).encryptor()
+    encrypted = base64.b64encode(encryptor.update(raw) + encryptor.finalize()).decode("ascii")
+    body = (
+        "<xml><ToUserName><![CDATA[gh_test]]></ToUserName>"
+        f"<Encrypt><![CDATA[{encrypted}]]></Encrypt></xml>"
+    )
+
+    timestamp, nonce = "1797490000", "n1"
+    msg_signature = _signature(PUSH_TOKEN, timestamp, nonce, encrypted)
+    response = client.post(
+        f"{WECHAT}/event?signature={_signature(PUSH_TOKEN, timestamp, nonce)}"
+        f"&timestamp={timestamp}&nonce={nonce}&encrypt_type=aes&msg_signature={msg_signature}",
+        content=body.encode("utf-8"),
+        headers={"Content-Type": "application/xml"},
+    )
+    assert response.status_code == 200
+    assert response.text == "success"
+    binding = db.scalar(select(UserWechatBinding).where(UserWechatBinding.user_id == 2))
+    assert binding is not None
+    assert binding.openid == "o_aes_bound"
+
+
+def test_qrcode_endpoint_returns_showqrcode_url(
+    client, db: Session, wechat_env, monkeypatch, push_env
+):
+    import app.api.routes.wechat as wechat_route
+
+    monkeypatch.setattr(
+        wechat_route, "create_temp_qrcode", lambda scene, expire_seconds=300: "QR+/=ticket"
+    )
+    response = client.post(f"{WECHAT}/qrcode", headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["qrcode_url"].startswith("https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket=")
+    # ticket 里的 + / = 必须被 URL 编码
+    assert "QR%2B%2F%3Dticket" in body["qrcode_url"]
+    assert body["expires_in"] == 300
+
+    monkeypatch.setattr(settings, "wechat_oa_enabled", False)
+    disabled = client.post(f"{WECHAT}/qrcode", headers=ORIGIN)
+    assert disabled.status_code == 409
+    assert disabled.json()["code"] == 40910
+
+
+def test_ticket_fits_qrcode_scene_limit():
+    """scene_str 上限 64 位：票据（含长 user_id）必须装得下。"""
+    from app.services.wechat import issue_ticket, verify_ticket
+
+    ticket = issue_ticket(12_345_678)
+    assert len(ticket) <= 64
+    assert verify_ticket(ticket) == 12_345_678

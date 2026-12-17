@@ -77,6 +77,10 @@ class Settings(BaseSettings):
     wechat_oa_appid: str = ""
     wechat_oa_appsecret: str = ""
     wechat_oa_template_id: str = ""
+    # 公众号「设置与开发 → 基本配置 → 服务器配置（消息推送）」的令牌与消息加解密密钥：
+    # 扫码关注事件靠它验签/解密（WX-OA-10）。Token 自定、EncodingAESKey 为 43 位。
+    wechat_oa_push_token: str = ""
+    wechat_oa_aes_key: str = ""
     wechat_oa_miniprogram_appid: str = "wx3bbcc87eec1c452a"
     wechat_oa_miniprogram_page: str = "pages/ops/index/index"
     wechat_oa_send_interval_seconds: int = Field(default=10, ge=1, le=300)
@@ -139,6 +143,8 @@ class Settings(BaseSettings):
                 ("WECHAT_OA_APPID", self.wechat_oa_appid),
                 ("WECHAT_OA_APPSECRET", self.wechat_oa_appsecret),
                 ("WECHAT_OA_TEMPLATE_ID", self.wechat_oa_template_id),
+                ("WECHAT_OA_PUSH_TOKEN", self.wechat_oa_push_token),
+                ("WECHAT_OA_AES_KEY", self.wechat_oa_aes_key),
             )
             if not value.strip()
         ]

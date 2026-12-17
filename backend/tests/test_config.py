@@ -80,9 +80,23 @@ def test_wechat_oa_enabled_with_credentials_is_accepted():
         wechat_oa_appid="wx-test-appid",
         wechat_oa_appsecret="test-secret",
         wechat_oa_template_id="test-template",
+        wechat_oa_push_token="push-token",
+        wechat_oa_aes_key="a" * 43,
     )
     assert settings.wechat_oa_enabled is True
     assert settings.wechat_oa_miniprogram_page == "pages/ops/index/index"
+
+
+def test_wechat_oa_enabled_requires_push_token_and_aes_key():
+    with pytest.raises(ValidationError, match="WECHAT_OA_PUSH_TOKEN"):
+        _settings(
+            wechat_oa_enabled=True,
+            wechat_oa_appid="wx-test-appid",
+            wechat_oa_appsecret="test-secret",
+            wechat_oa_template_id="test-template",
+            wechat_oa_push_token="",
+            wechat_oa_aes_key="",
+        )
 
 
 def test_wechat_oa_disabled_allows_empty_credentials():

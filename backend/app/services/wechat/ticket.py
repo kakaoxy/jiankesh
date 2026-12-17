@@ -1,7 +1,11 @@
 """绑定票据与网页授权 state 的 HMAC 签名（042）。
 
-小程序里点「开启报单提醒」拿到的是一次性票据，微信 web-view 打开 H5 后凭票据换
-网页授权链接，因此绑定流程不依赖 H5 端的登录态（微信内置浏览器里免登录）。
+小程序里点「开启报单提醒」拿到的票据有两个用途：
+- 直接作为**服务号带参二维码的 scene_str**（≤64 位）：用户扫码关注/扫码后，
+  微信把 subscribe/SCAN 事件推给 /api/v1/wechat/oa/event，凭 scene 反查是哪个员工；
+- 作为 H5 绑定页（微信内置浏览器）的网页授权 state（兜底路径）。
+
+签名取 HMAC-SHA256 前 16 字节（128 位），保证票据长度 ~43 位、稳在 scene_str 64 位内。
 
 `kind` 前缀隔离两种用途，防止票据被拿去当 state 复用。
 """
@@ -24,11 +28,15 @@ class TicketError(Exception):
     """票据/state 格式、签名或时效不合法。"""
 
 
+# 微信带参二维码 scene_str 上限 64 位：16 字节摘要 → 22 位 base64url，票据总长 ≤ 45。
+SIGNATURE_BYTES = 16
+
+
 def _sign(raw: str) -> str:
     digest = hmac.new(
         settings.auth_hmac_secret.encode("utf-8"), raw.encode("utf-8"), hashlib.sha256
     ).digest()
-    return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+    return base64.urlsafe_b64encode(digest[:SIGNATURE_BYTES]).decode("ascii").rstrip("=")
 
 
 def _issue(kind: str, user_id: int, ttl_seconds: int) -> str:

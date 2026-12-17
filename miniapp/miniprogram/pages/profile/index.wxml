@@ -248,3 +248,21 @@
     <button class="btn btn-primary {{settling ? 'btn-disabled' : ''}}" disabled="{{settling}}" bindtap="onSettleConfirm">{{settling ? '提交中…' : '确认结算'}}</button>
   </view>
 </app-sheet>
+
+<!-- 042：扫码绑定服务号（长按识别二维码关注即绑定，轮询 /status 自动关闭） -->
+<app-sheet show="{{wechatQrShow}}" title="扫码开启微信提醒" bindclose="onWechatQrClose">
+  <view class="wx-qr-body">
+    <image
+      wx:if="{{wechatQrUrl}}"
+      class="wx-qr-img"
+      src="{{wechatQrUrl}}"
+      mode="aspectFit"
+      show-menu-by-longpress="{{true}}"
+    />
+    <view class="wx-qr-tip">长按图片 → 识别图中二维码 → 关注「间客权证」服务号，即完成绑定。</view>
+    <view class="wx-qr-sub">已经关注过的同事扫码后同样自动绑定。二维码 5 分钟内有效。</view>
+  </view>
+  <view slot="footer" class="sheet-foot">
+    <button class="btn btn-ghost" bindtap="onWechatQrClose">关闭</button>
+  </view>
+</app-sheet>

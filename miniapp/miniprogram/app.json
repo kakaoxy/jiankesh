@@ -13,8 +13,7 @@
     "pages/order/dispatch/index",
     "pages/order/sign-confirm/index",
     "pages/order/approval/index",
-    "pages/order/disbursement/index",
-    "pages/webview/index"
+    "pages/order/disbursement/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#fcfaf7",

@@ -1,15 +1,18 @@
 /**
- * 服务号微信提醒（042）：绑定状态、一次性绑定链接、关注状态刷新。
+ * 服务号微信提醒（042）：绑定状态、扫码绑定二维码、关注状态刷新。
  *
- * 绑定本身在 H5 完成（微信网页授权需要在微信内置浏览器里整页跳转），
- * 小程序只负责拿票据并打开 web-view，见 pages/webview/index。
+ * 绑定走「服务号带参二维码 + 关注/扫码事件」：后端生成二维码（scene=一次性票据），
+ * 用户在小程序里长按识别二维码关注服务号，微信把 subscribe/SCAN 事件推给后端完成绑定；
+ * 小程序轮询 /status 看到 bound+subscribed 即关闭二维码。
+ *
+ * 网页授权只能在微信内置浏览器里做（小程序 web-view 打不开 open.weixin.qq.com），
+ * 所以不再在小程序里用 web-view 打开授权页。
  */
 import type { components } from "../../types/api";
 import { request } from "./request";
 
 export type WechatBindingStatus = components["schemas"]["WechatBindingStatus"];
-type WechatBindTicket = components["schemas"]["WechatBindTicketResponse"];
-type WechatSubscribeRefresh = components["schemas"]["WechatSubscribeRefreshResponse"];
+type WechatBindQrcode = components["schemas"]["WechatBindQrcodeResponse"];
 
 export interface WechatReminderView {
   /** 顶部状态词：已开启 / 待关注 / 未开启 / 暂未开放 */
@@ -25,12 +28,8 @@ export function fetchWechatStatus(): Promise<WechatBindingStatus> {
   return request<WechatBindingStatus>("/wechat/oa/status");
 }
 
-export function createBindTicket(): Promise<WechatBindTicket> {
-  return request<WechatBindTicket>("/wechat/oa/bind-ticket", { method: "POST" });
-}
-
-export function refreshWechatSubscribe(): Promise<WechatSubscribeRefresh> {
-  return request<WechatSubscribeRefresh>("/wechat/oa/refresh-status", { method: "POST" });
+export function fetchBindQrcode(): Promise<WechatBindQrcode> {
+  return request<WechatBindQrcode>("/wechat/oa/qrcode", { method: "POST" });
 }
 
 /** 状态 → 文案与唯一动作；页面不自行拼状态判断，避免两处口径不一致。 */
@@ -65,16 +64,8 @@ export function toReminderView(status: WechatBindingStatus | null): WechatRemind
   return {
     stateText: "待关注",
     tone: "warn",
-    note: "微信只能把提醒发给关注了服务号的用户，请先关注再刷新。",
-    actionText: "我已关注，刷新",
-    action: "refresh",
+    note: "扫一扫绑定过但还没关注服务号，重新扫码关注即可。",
+    actionText: "重新扫码绑定",
+    action: "bind",
   };
-}
-
-/** 绑定/重新绑定：拿一次性票据并在 web-view 里完成网页授权。 */
-export async function openBindPage(): Promise<void> {
-  const { url } = await createBindTicket();
-  wx.navigateTo({
-    url: `/pages/webview/index?url=${encodeURIComponent(url)}`,
-  });
 }

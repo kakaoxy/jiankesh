@@ -139,6 +139,27 @@ def send_template_message(body: dict[str, Any]) -> dict[str, Any]:
     return _call_api("/cgi-bin/message/template/send", body)
 
 
+def create_temp_qrcode(scene: str, expire_seconds: int = 300) -> str:
+    """生成临时带参二维码（scene_str），返回二维码 ticket（图片用 showqrcode_url 拼）。"""
+    payload = _call_api(
+        "/cgi-bin/qrcode/create",
+        {
+            "expire_seconds": expire_seconds,
+            "action_name": "QR_STR_SCENE",
+            "action_info": {"scene": {"scene_str": scene}},
+        },
+    )
+    qr_ticket = str(payload.get("ticket") or "").strip()
+    if not qr_ticket:
+        raise WechatApiError(-1, "qrcode/create 未返回 ticket")
+    return qr_ticket
+
+
+def showqrcode_url(qr_ticket: str) -> str:
+    """ticket 换二维码图片（免登录，ticket 必须 URL 编码）。"""
+    return f"https://mp.weixin.qq.com/cgi-bin/showqrcode?ticket={quote(qr_ticket, safe='')}"
+
+
 def exchange_code_for_openid(code: str) -> tuple[str, str | None]:
     """网页授权 code 换 openid（snsapi_base 即可），顺带取 unionid（如已绑开放平台）。"""
     payload = _get_json(

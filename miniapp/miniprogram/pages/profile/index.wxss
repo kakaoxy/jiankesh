@@ -126,6 +126,34 @@
   margin-top: 8rpx;
 }
 
+/* 042：扫码绑定服务号弹层 */
+.wx-qr-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+  padding: 8rpx 0 4rpx;
+}
+
+.wx-qr-img {
+  width: 400rpx;
+  height: 400rpx;
+}
+
+.wx-qr-tip {
+  color: var(--text);
+  font-size: 28rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.wx-qr-sub {
+  color: var(--text-3);
+  font-size: 24rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
 .profile-logout {
   margin-top: 0;
 }

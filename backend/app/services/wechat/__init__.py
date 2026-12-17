@@ -13,8 +13,16 @@ from app.services.wechat.client import (
     WechatApiError,
     WechatTransportError,
     build_authorize_url,
+    create_temp_qrcode,
     exchange_code_for_openid,
     reset_token_cache,
+    showqrcode_url,
+)
+from app.services.wechat.event import (
+    PushError,
+    handle_event,
+    parse_incoming,
+    verify_signature,
 )
 from app.services.wechat.notify import (
     STATUS_FAILED,
@@ -28,6 +36,7 @@ from app.services.wechat.notify import (
 )
 from app.services.wechat.payload import build_order_created_data
 from app.services.wechat.ticket import (
+    TICKET_TTL_SECONDS,
     TicketError,
     issue_state,
     issue_ticket,
@@ -36,6 +45,8 @@ from app.services.wechat.ticket import (
 )
 
 __all__ = [
+    "TICKET_TTL_SECONDS",
+    "PushError",
     "STATUS_FAILED",
     "STATUS_PENDING",
     "STATUS_SENT",
@@ -47,19 +58,24 @@ __all__ = [
     "bind_openid",
     "build_authorize_url",
     "build_order_created_data",
+    "create_temp_qrcode",
     "drain_pending",
     "enqueue_order_created",
     "exchange_code_for_openid",
     "follow_up_recipients",
     "get_binding",
+    "handle_event",
     "issue_state",
     "issue_ticket",
     "list_notifications",
     "mask_openid",
+    "parse_incoming",
     "refresh_subscribe_status",
     "refresh_subscribe_status_for_user",
     "reset_token_cache",
     "set_subscribed",
+    "showqrcode_url",
+    "verify_signature",
     "verify_state",
     "verify_ticket",
 ]

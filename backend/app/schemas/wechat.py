@@ -21,9 +21,16 @@ class WechatBindingStatus(BaseModel):
 
 
 class WechatBindTicketResponse(BaseModel):
-    """一次性绑定链接（5 分钟有效），小程序用 web-view 打开。"""
+    """一次性绑定链接（5 分钟有效），微信内置浏览器兜底路径用。"""
 
     url: str
+
+
+class WechatBindQrcodeResponse(BaseModel):
+    """扫码绑定：服务号带参二维码图片地址 + 有效期（秒）。"""
+
+    qrcode_url: str
+    expires_in: int
 
 
 class WechatSubscribeRefreshResponse(BaseModel):
