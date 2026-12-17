@@ -34,6 +34,11 @@ MSG_LAST_ADMIN = "必须保留至少一名启用的管理员"
 MSG_SELF_ROLE_OR_DEPT = "不能修改自己的角色或部门"
 
 reset_password_limiter = SlidingWindowRateLimiter()
+_DB_ID_MAX = 2_147_483_647
+
+
+def _valid_db_id(value: int) -> bool:
+    return 1 <= value <= _DB_ID_MAX
 
 
 def _client_ip(request: Request) -> str:
@@ -41,6 +46,8 @@ def _client_ip(request: Request) -> str:
 
 
 def _user_or_404(db: Session, user_id: int) -> User:
+    if not _valid_db_id(user_id):
+        raise AppError(MSG_USER_NOT_FOUND, code=40401, status_code=404)
     user = db.get(User, user_id)
     if user is None:
         raise AppError(MSG_USER_NOT_FOUND, code=40401, status_code=404)
@@ -151,6 +158,10 @@ def _resolve_roles(db: Session, current: CurrentUser, role_ids: list[int]) -> li
             status_code=422,
             field_errors={"role_ids": "请至少选择一个角色"},
         )
+    if any(not _valid_db_id(role_id) for role_id in unique_ids):
+        raise AppError(
+            "角色不存在", code=42201, status_code=422, field_errors={"role_ids": "角色不存在"}
+        )
     roles = list(db.scalars(select(Role).where(Role.id.in_(unique_ids))).all())
     if len(roles) != len(unique_ids):
         raise AppError(
@@ -167,6 +178,13 @@ def _resolve_roles(db: Session, current: CurrentUser, role_ids: list[int]) -> li
 
 
 def _resolve_department(db: Session, department_id: int) -> Department:
+    if not _valid_db_id(department_id):
+        raise AppError(
+            "请选择有效的归属部门",
+            code=42201,
+            status_code=422,
+            field_errors={"department_id": "请选择有效的归属部门"},
+        )
     department = db.get(Department, department_id)
     if department is None or not department.enabled:
         raise AppError(

@@ -65,6 +65,13 @@ def create_role(
 
     source: Role | None = None
     if payload.copy_from_role_id is not None:
+        if not 1 <= payload.copy_from_role_id <= 2_147_483_647:
+            raise AppError(
+                "复制来源角色不存在",
+                code=42201,
+                status_code=422,
+                field_errors={"copy_from_role_id": "复制来源角色不存在"},
+            )
         source = db.get(Role, payload.copy_from_role_id)
         if source is None:
             raise AppError(
@@ -256,6 +263,8 @@ def remove_member(
 ) -> RemoveMemberResponse:
     """移除成员：与 PUT /users/{id}/roles 共用最后管理员守卫（§5.3）。"""
     role = _role_or_404(db, role_id)
+    if not 1 <= user_id <= 2_147_483_647:
+        raise AppError("用户不存在", code=40401, status_code=404)
     user = db.get(User, user_id)
     if user is None:
         raise AppError("用户不存在", code=40401, status_code=404)

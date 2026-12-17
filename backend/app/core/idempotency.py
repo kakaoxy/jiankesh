@@ -21,6 +21,7 @@ from starlette.responses import JSONResponse, Response
 from app.core.config import settings
 from app.core.db import SessionLocal
 from app.core.security import hash_session_token
+from app.models import AuthSession, RolePermission, User, UserRole
 from app.models.idempotency import IdempotencyRecord
 
 logger = logging.getLogger(__name__)
@@ -33,8 +34,14 @@ IDEMPOTENT_FINANCE_PAYMENT_PATH_RE = re.compile(
 )
 _HEADER = "idempotency-key"
 _RETENTION_DAYS = 7
+_IN_FLIGHT_TTL = timedelta(seconds=120)
 _DROP_HEADERS = {"content-length", "content-encoding", "transfer-encoding", "connection"}
 MSG_IN_FLIGHT = "请求处理中，请稍候再试"
+
+
+def _normalize_path(path: str) -> str:
+    """路径中的纯数字段按数值规范（去掉前导零），避免 `/orders/01/...` 绕过同键幂等。"""
+    return "/".join(str(int(part)) if part.isdigit() else part for part in path.split("/"))
 
 
 def _room_key(request: Request) -> tuple[str, str, str, str] | None:
@@ -47,7 +54,7 @@ def _room_key(request: Request) -> tuple[str, str, str, str] | None:
     key = request.headers.get(_HEADER, "").strip()
     if not key or request.method not in IDEMPOTENT_WRITE_METHODS or len(key) > 128:
         return None
-    path = request.url.path
+    path = _normalize_path(request.url.path)
     is_finance_payment = IDEMPOTENT_FINANCE_PAYMENT_PATH_RE.match(path) is not None
     if not is_finance_payment and not IDEMPOTENT_PATH_RE.match(path):
         return None
@@ -65,6 +72,37 @@ def _room_key(request: Request) -> tuple[str, str, str, str] | None:
     if not token:
         return None
     return hash_session_token(token), request.method, path, key
+
+
+def _session_can_replay(session, room: tuple[str, str, str, str]) -> bool:
+    """回放前复核会话与权限，避免退出登录/禁用/撤权后仍回放成功响应。"""
+    token_hash, _method, path, _key = room
+    now = datetime.now(UTC)
+    auth = session.scalar(
+        select(AuthSession).where(
+            AuthSession.token_hash == token_hash,
+            AuthSession.revoked_at.is_(None),
+            AuthSession.expires_at > now,
+        )
+    )
+    if auth is None:
+        return False
+    user = session.get(User, auth.user_id)
+    if user is None or user.status != "active" or user.must_change_password:
+        return False
+    if IDEMPOTENT_FINANCE_PAYMENT_PATH_RE.match(path) is not None:
+        permission = session.scalar(
+            select(RolePermission.permission_key)
+            .join(UserRole, UserRole.role_id == RolePermission.role_id)
+            .where(
+                UserRole.user_id == user.id,
+                RolePermission.permission_key == "finance.order.view",
+            )
+            .limit(1)
+        )
+        if permission is None:
+            return False
+    return True
 
 
 def _find(session, room: tuple[str, str, str, str]) -> IdempotencyRecord | None:
@@ -128,8 +166,17 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
             existing = _find(session, room)
             if existing is not None:
                 if existing.status_code is not None and existing.response_body is not None:
-                    return _replay(existing)
-                return _conflict()
+                    if _session_can_replay(session, room):
+                        return _replay(existing)
+                    # 会话已失效/被禁用/强制改密/撤掉财务权限：不再回放缓存响应，
+                    # 交回路由鉴权返回 401/403，避免绕过认证与权限撤销。
+                    return await call_next(request)
+                if existing.created_at < datetime.now(UTC) - _IN_FLIGHT_TTL:
+                    # 进程崩溃/请求取消可能留下永久占位：超过租约视为失效，允许同键重新占位。
+                    session.delete(existing)
+                    session.commit()
+                else:
+                    return _conflict()
             token_hash, method, path, key = room
             record = IdempotencyRecord(
                 token_hash=token_hash, method=method, path=path, idem_key=key

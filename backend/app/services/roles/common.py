@@ -27,9 +27,16 @@ MSG_ROLE_IN_USE = "角色仍被成员使用，不能删除"
 MSG_ADMIN_FIXED = "管理员角色的权限与数据范围不可修改"
 MSG_MEMBER_NOT_FOUND = "该用户不属于此角色"
 MSG_PERMISSION_INVALID = "权限键不合法"
+_DB_ID_MAX = 2_147_483_647
+
+
+def _valid_db_id(value: int) -> bool:
+    return 1 <= value <= _DB_ID_MAX
 
 
 def _role_or_404(db: Session, role_id: int) -> Role:
+    if not _valid_db_id(role_id):
+        raise AppError(MSG_ROLE_NOT_FOUND, code=40401, status_code=404)
     role = db.get(Role, role_id)
     if role is None:
         raise AppError(MSG_ROLE_NOT_FOUND, code=40401, status_code=404)
