@@ -4,7 +4,9 @@
 测试数据均为虚构员工与门店，不含真实客户信息。
 """
 
-from datetime import UTC, date, datetime, timedelta
+import re
+from datetime import UTC, date, datetime, time, timedelta
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
@@ -207,7 +209,16 @@ def test_order_created_enqueues_only_follow_up_active_users(client, db: Session,
     flattened = str(bound.payload)
     assert "测试客户甲" not in flattened
     assert "13800001111" not in flattened
-    assert bound.payload["character_string2"]["value"] == order["appointment_no"]
+    # 047（模板「客户预约成功通知」）：客户名称 → 预约单号占位；预约服务 → 贷款方式；
+    # 预约时间 → time 型年月日时分；预约对象 → 门店·销售人。
+    assert set(bound.payload) == {"thing1", "thing3", "time6", "thing13"}
+    assert bound.payload["thing1"]["value"] == order["appointment_no"]
+    assert bound.payload["thing3"]["value"] == "商贷"
+    assert re.fullmatch(r"\d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}", bound.payload["time6"]["value"])
+    # 门店取订单上的 store_name（门店档案名），后缀是当前登录的销售人姓名
+    assert "测试报单门店" in bound.payload["thing13"]["value"]
+    assert "陈知行" in bound.payload["thing13"]["value"]
+    assert len(bound.payload["thing13"]["value"]) <= 20
 
     unbound = next(row for row in rows if row.user_id == 1)
     assert unbound.status == wechat_notify.STATUS_SKIPPED
@@ -480,6 +491,40 @@ def test_notifications_endpoint_requires_follow_up_permission(client, db: Sessio
     _login(client, account=wechat_env["sales_only"].account)
     forbidden = client.get(f"{WECHAT}/notifications?order_id={order['id']}", headers=ORIGIN)
     assert forbidden.status_code == 403
+
+
+def test_payload_fields_follow_wechat_limits():
+    """thing ≤20 字、time 为年月日+时分；超长截断而不是让整条消息 47003 失败。"""
+    from app.services.wechat.payload import build_order_created_data
+
+    order = SimpleNamespace(
+        appointment_no="A-1001",
+        loan_method="组合贷",
+        appointment_date=date(2026, 12, 20),
+        appointment_time=time(9, 5),
+        store_name="一个名字特别特别长的测试门店名称啊",
+        sales_name="测试销售人",
+    )
+    data = build_order_created_data(order)
+    assert data["thing1"]["value"] == "A-1001"
+    assert data["thing3"]["value"] == "组合贷"
+    assert data["time6"]["value"] == "2026年12月20日 09:05"
+    assert len(data["thing13"]["value"]) <= 20
+    assert data["thing13"]["value"].endswith("…")
+
+    # 时间缺失时只给日期；门店/销售人缺失给兜底文案。
+    empty = SimpleNamespace(
+        appointment_no="A-1002",
+        loan_method=None,
+        appointment_date=date(2026, 1, 3),
+        appointment_time=None,
+        store_name=None,
+        sales_name=None,
+    )
+    fallback = build_order_created_data(empty)
+    assert fallback["time6"]["value"] == "2026年1月3日"
+    assert fallback["thing3"]["value"] == "未填写"
+    assert fallback["thing13"]["value"] == "未填写"
 
 
 def test_follow_up_recipients_match_dispatch_candidates(client, db: Session, wechat_env):
