@@ -6,7 +6,7 @@
 
 from typing import Any, Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.core.business_permissions import FOLLOW_UP_PERMISSION_KEYS
@@ -53,6 +53,22 @@ __all__ = [
     "list_sales_options",
     "order_stats",
 ]
+
+# 名册先按作业阶段推进，再按同阶段的预约签单日期、时间升序；
+# 同值的 id 倒序兜底，保证分页顺序稳定。
+ORDER_STAGE_PRIORITY: tuple[str, ...] = (
+    "dispatch",
+    "sign",
+    "approval",
+    "disbursed",
+    "done",
+    "cancelled",
+)
+_ORDER_STAGE_RANK = case(
+    {stage: index for index, stage in enumerate(ORDER_STAGE_PRIORITY)},
+    value=MortgageOrder.stage,
+    else_=len(ORDER_STAGE_PRIORITY),
+)
 
 
 def sales_options_statement() -> Any:
@@ -119,7 +135,12 @@ def list_orders(db: Session, current: CurrentUser, filters: OrderFilter) -> Orde
         db.scalars(
             select(MortgageOrder)
             .where(*conditions)
-            .order_by(MortgageOrder.updated_at.desc(), MortgageOrder.id.desc())
+            .order_by(
+                _ORDER_STAGE_RANK,
+                MortgageOrder.appointment_date.asc(),
+                MortgageOrder.appointment_time.asc().nulls_last(),
+                MortgageOrder.id.desc(),
+            )
             .offset(offset)
             .limit(filters.page_size)
         ).all()

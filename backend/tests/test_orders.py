@@ -3,7 +3,7 @@
 测试数据全部为虚构客户与机构，禁止真实 PII。
 """
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import uuid4
 
@@ -1003,6 +1003,151 @@ def test_list_orders_default_page_size_is_8(client, order_env):
     response = client.get(ORDERS, headers=ORIGIN)
     assert response.status_code == 200, response.text
     assert response.json()["page_size"] == 8
+
+
+def test_list_orders_sorted_by_stage_then_appointment_time(client, order_env):
+    """名册阶段顺序优先于预约时间与更新时间；跨阶段分页仍保持同一顺序。"""
+    db: Session = order_env["db"]
+    done_source = _disbursed_order(client, order_env)
+    completed = client.post(f"{ORDERS}/{done_source['id']}/complete", headers=ORIGIN)
+    assert completed.status_code == 200, completed.text
+
+    cancelled = _create_order(client)
+    cancelled_resp = client.post(
+        f"{ORDERS}/{cancelled['id']}/cancel",
+        json={"reason": "排序测试取消"},
+        headers=ORIGIN,
+    )
+    assert cancelled_resp.status_code == 200, cancelled_resp.text
+
+    stage_orders = [
+        ("dispatch", _create_order(client)),
+        ("sign", _create_order(client)),
+        ("approval", _signed_order(client, order_env)),
+        ("disbursed", _disbursed_order(client, order_env)),
+        ("done", completed.json()),
+        ("cancelled", cancelled_resp.json()),
+    ]
+    _dispatch(client, stage_orders[1][1]["id"], order_env)
+    schedules = {
+        "dispatch": (TODAY + timedelta(days=5), time(16, 0)),
+        "sign": (TODAY - timedelta(days=2), time(9, 0)),
+        "approval": (TODAY + timedelta(days=2), time(12, 0)),
+        "disbursed": (TODAY - timedelta(days=4), time(8, 0)),
+        "done": (TODAY, time(10, 0)),
+        "cancelled": (TODAY - timedelta(days=6), time(23, 0)),
+    }
+    updated_base = datetime(2026, 1, 1, tzinfo=UTC)
+    for index, (stage, order) in enumerate(stage_orders):
+        day, clock = schedules[stage]
+        db.execute(
+            update(MortgageOrder)
+            .where(MortgageOrder.id == order["id"])
+            .values(
+                appointment_date=day,
+                appointment_time=clock,
+                updated_at=updated_base + timedelta(days=index),
+            )
+        )
+    db.commit()
+
+    expected_stages = ["dispatch", "sign", "approval", "disbursed", "done", "cancelled"]
+    expected_ids = [order["id"] for _, order in stage_orders]
+    response = client.get(f"{ORDERS}?page_size=100", headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [item["stage"] for item in body["items"]] == expected_stages
+    assert [item["id"] for item in body["items"]] == expected_ids
+
+    paged_ids: list[int] = []
+    for page in (1, 2, 3):
+        paged = client.get(f"{ORDERS}?page={page}&page_size=2", headers=ORIGIN)
+        assert paged.status_code == 200, paged.text
+        assert paged.json()["total"] == len(stage_orders)
+        paged_ids.extend(item["id"] for item in paged.json()["items"])
+    assert paged_ids == expected_ids
+
+
+def test_list_orders_same_stage_sorted_by_appointment_ascending(client, order_env):
+    """同阶段按预约日期、时间升序；同值按 id 倒序，缺失时间排在同日之后。"""
+    db: Session = order_env["db"]
+    orders = [_create_order(client) for _ in range(7)]
+    schedules = [
+        (TODAY - timedelta(days=1), time(16, 0)),
+        (TODAY + timedelta(days=1), time(8, 0)),
+        (TODAY, time(9, 0)),
+        (TODAY, time(15, 0)),
+        (TODAY, None),
+        (TODAY, time(12, 0)),
+        (TODAY, time(12, 0)),
+    ]
+    updated_base = datetime(2026, 2, 1, tzinfo=UTC)
+    for index, (order, (day, clock)) in enumerate(zip(orders, schedules, strict=True)):
+        db.execute(
+            update(MortgageOrder)
+            .where(MortgageOrder.id == order["id"])
+            .values(
+                appointment_date=day,
+                appointment_time=clock,
+                updated_at=updated_base + timedelta(days=index),
+            )
+        )
+    db.commit()
+
+    expected_ids = [
+        orders[0]["id"],
+        orders[2]["id"],
+        orders[6]["id"],
+        orders[5]["id"],
+        orders[3]["id"],
+        orders[4]["id"],
+        orders[1]["id"],
+    ]
+    response = client.get(f"{ORDERS}?page_size=100", headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    assert [item["id"] for item in response.json()["items"]] == expected_ids
+
+
+def test_list_orders_approval_stage_mixes_results_by_appointment_for_ops(client, order_env):
+    """跟单首页无筛选时按 stage=approval 取数：审批结果不同不改变同阶段预约时间升序。"""
+    db: Session = order_env["db"]
+    pending = _signed_order(client, order_env)
+    approved = _approved_order(client, order_env)
+    rejected_base = _signed_order(client, order_env)
+    rejected_resp = client.post(
+        f"{ORDERS}/{rejected_base['id']}/approval",
+        json=_approval_payload(approval_result="rejected", approval_amount="0"),
+        headers=ORIGIN,
+    )
+    assert rejected_resp.status_code == 200, rejected_resp.text
+    rejected = rejected_resp.json()
+    schedules = {
+        approved["id"]: (TODAY, time(9, 0)),
+        rejected["id"]: (TODAY, time(10, 0)),
+        pending["id"]: (TODAY, time(11, 0)),
+    }
+    for order_id, (day, clock) in schedules.items():
+        db.execute(
+            update(MortgageOrder)
+            .where(MortgageOrder.id == order_id)
+            .values(appointment_date=day, appointment_time=clock)
+        )
+    db.commit()
+
+    response = client.get(f"{ORDERS}?scope=ops&stage=approval&page=1&page_size=4", headers=ORIGIN)
+    assert response.status_code == 200, response.text
+    items = response.json()["items"]
+    assert [item["id"] for item in items] == [approved["id"], rejected["id"], pending["id"]]
+    assert [item["approval_result"] for item in items] == ["approved", "rejected", "pending"]
+
+    unapproved = client.get(
+        f"{ORDERS}?scope=ops&phase=approval_unapproved&page_size=10", headers=ORIGIN
+    )
+    assert [item["id"] for item in unapproved.json()["items"]] == [rejected["id"], pending["id"]]
+    disburse = client.get(
+        f"{ORDERS}?scope=ops&phase=pending_disbursement&page_size=10", headers=ORIGIN
+    )
+    assert [item["id"] for item in disburse.json()["items"]] == [approved["id"]]
 
 
 def test_reassignment_requires_approval_and_resets_policy(client, order_env):

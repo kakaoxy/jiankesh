@@ -210,7 +210,7 @@ export function OrdersBoard({
           <h2 className="text-[14px] font-semibold text-foreground">
             订单名册{" "}
             <span className="text-[12px] font-normal text-muted-foreground">
-              {list.status === "loading" ? "加载中…" : `${list.total} 笔 · 按最近更新排序`}
+              {list.status === "loading" ? "加载中…" : `${list.total} 笔 · 按阶段顺序、预约签单时间升序`}
             </span>
           </h2>
           {state.needsConfirm ? (
