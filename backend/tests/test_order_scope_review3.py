@@ -322,13 +322,35 @@ def test_in_scope_followup_admin_and_pure_sales_writes_still_work(
     assert follow_approved.json()["customer_name"] == PII_NAME
     assert follow_approved.json()["approval_result"] == "approved"
 
-    # 3) 纯 sales-only（role codes 恰为 sales）即使额外授予 case.update，仍可写但响应脱敏。
+    # 3) 纯 sales-only（role codes 恰为 sales）即使额外授予 case.update，也只能写本人报单；
+    #    写他人订单必须 403 且不产生任何写入（范围守卫不再对 sales-only 无条件放行）。
     _login(client)
     sales_order = _signed_order(client, order_env)
     _grant(db, 2, ("order.case.update",))
     _login(client, "viewer", "Viewer@12345")
-    sales_approved = client.post(
+    denied_other = client.post(
         f"{ORDERS}/{sales_order['id']}/approval", json=_approval_payload(), headers=ORIGIN
+    )
+    assert denied_other.status_code == 403, denied_other.text
+    assert denied_other.json()["code"] == 40301
+    db.expire_all()
+    other_row = db.get(MortgageOrder, sales_order["id"])
+    assert other_row is not None and other_row.approval_result == "pending"
+
+    # 本人报单仍可写，且响应按销售视图脱敏。
+    store, agent = _store_with_agent(db, 2, "纯销售本人门店", "纯销售本人经纪人")
+    _login(client, "viewer", "Viewer@12345")
+    sales_own = _create_order(client, store_id=store.id, agent_id=agent.id)
+    _login(client)
+    _dispatch(client, sales_own["id"], order_env, follow_up_id=1)
+    _login(client, "viewer", "Viewer@12345")
+    sales_approved = client.post(
+        f"{ORDERS}/{sales_own['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN
+    )
+    assert sales_approved.status_code == 200, sales_approved.text
+    assert _masked(sales_approved.json()["customer_name"])
+    sales_approved = client.post(
+        f"{ORDERS}/{sales_own['id']}/approval", json=_approval_payload(), headers=ORIGIN
     )
     assert sales_approved.status_code == 200, sales_approved.text
     sales_body = sales_approved.json()

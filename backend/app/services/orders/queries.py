@@ -97,6 +97,14 @@ def _scope_conditions(current: CurrentUser, filters: OrderFilter, *, sales_view:
     """数据范围与业务筛选（不含阶段/阶段键）：列表与统计共用。"""
     conditions: list[Any] = []
     if filters.keyword:
+        if any(ord(char) < 32 for char in filters.keyword):
+            # PostgreSQL text 不接受 NUL；控制字符也不应进入 ILIKE，统一中文 422。
+            raise AppError(
+                "搜索关键词格式不正确",
+                code=42201,
+                status_code=422,
+                field_errors={"keyword": "格式不正确"},
+            )
         like = f"%{filters.keyword}%"
         non_pii_keyword = or_(
             MortgageOrder.order_no.ilike(like),

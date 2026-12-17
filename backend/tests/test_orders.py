@@ -611,8 +611,16 @@ def test_disbursement_not_blocked_by_pending_business_confirm(client, order_env)
 def test_order_write_response_is_masked_for_sales_role(client, order_env):
     """032 §4.5/C2：纯销售角色即使被额外授予办理权限，写接口也不得下发客户明文 PII。"""
     db: Session = order_env["db"]
-    order = _signed_order(client, order_env)
     _grant(db, 2, ("order.case.update",))
+    store, agent = _store_with_agent(db, 2, "销售写响应门店", "销售写响应经纪人")
+    _login(client, "viewer", "Viewer@12345")
+    order = _create_order(client, store_id=store.id, agent_id=agent.id)
+    _login(client)
+    _dispatch(client, order["id"], order_env)
+    signed = client.post(
+        f"{ORDERS}/{order['id']}/sign-confirm", json=_sign_payload(), headers=ORIGIN
+    )
+    assert signed.status_code == 200, signed.text
     _login(client, "viewer", "Viewer@12345")
 
     approved = client.post(
@@ -3091,8 +3099,16 @@ def test_create_order_sales_id_and_bank_snapshot(client, order_env):
     assert order["sales_id"] == 1
     assert order["sales_name"] == "陈知行"
     assert order["intention_bank_id"] == bank.id
-    assert order["intention_bank_name"] == bank.name
+    # 销售视图不下发银行全称（D16）；落库快照仍保留正确全称，管理员/跟单视角可读。
+    assert order["intention_bank_name"] is None
     assert order["intention_bank_short"] == bank.short_name
+    db.expire_all()
+    stored = db.get(MortgageOrder, order["id"])
+    assert stored is not None and stored.intention_bank_name == bank.name
+    _login(client)
+    admin_view = client.get(f"{ORDERS}/{order['id']}", headers=ORIGIN)
+    assert admin_view.status_code == 200, admin_view.text
+    assert admin_view.json()["intention_bank_name"] == bank.name
 
     no_permission = client.post(ORDERS, json=_order_payload(sales_id=outsider.id), headers=ORIGIN)
     assert no_permission.status_code == 422

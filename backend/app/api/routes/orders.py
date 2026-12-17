@@ -134,7 +134,7 @@ def list_orders(
     stage: Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"] | None = None,
     phase: Phase | None = None,
     tab: Literal["pending", "signed", "approval", "disbursed"] | None = None,
-    keyword: Annotated[str | None, Query(max_length=64)] = None,
+    keyword: Annotated[str | None, Query(max_length=64, pattern=r"^[^\x00-\x1f]*$")] = None,
     bank_branch_id: Annotated[int | None, Query(ge=1)] = None,
     follow_up_id: Annotated[int | None, Query(ge=1)] = None,
     only_assigned: bool = False,
@@ -180,7 +180,7 @@ def order_stats(
     stage: Literal["dispatch", "sign", "approval", "disbursed", "done", "cancelled"] | None = None,
     phase: Phase | None = None,
     tab: Literal["pending", "signed", "approval", "disbursed"] | None = None,
-    keyword: Annotated[str | None, Query(max_length=64)] = None,
+    keyword: Annotated[str | None, Query(max_length=64, pattern=r"^[^\x00-\x1f]*$")] = None,
     bank_branch_id: Annotated[int | None, Query(ge=1)] = None,
     follow_up_id: Annotated[int | None, Query(ge=1)] = None,
     only_assigned: bool = False,
@@ -236,6 +236,7 @@ def get_order(
     scope: Literal["sales", "ops"] | None = None,
 ) -> OrderResponse:
     """订单详情；`scope` 显式按报单/跟单工作台校验数据范围，缺省沿用既有口径。"""
+    require_password_changed(current)
     return order_service.get_order_detail(db, current, key, scope=scope)
 
 
@@ -507,6 +508,7 @@ def attachment_summary(
     current: CurrentUserDep,
     db: DbDep,
 ) -> AttachmentSummaryResponse:
+    require_password_changed(current)
     return order_service.summarize_attachments(db, current, order_id)
 
 

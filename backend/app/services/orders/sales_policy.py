@@ -151,7 +151,10 @@ def resolve_sales_policy(
     special_applied: bool,
 ) -> SalesPolicySelection:
     """解析派单日政策并校验选项；失败抛 42233/42241，调用前不写订单。"""
-    result = resolve_policy(db, branch_id, policy_date, loan_amount)
+    # 纯公积金等基数为 0 的场景不参与分档金额匹配：不传金额取版本级摘要，
+    # 否则最低档 >0 的分档政策会把合法纯公积金订单误判为未匹配/缺档位费率。
+    zero_base = loan_amount <= 0
+    result = resolve_policy(db, branch_id, policy_date, None if zero_base else loan_amount)
     if result.matched is None:
         raise AppError(
             f"未匹配到银行政策：{result.message}",
@@ -160,7 +163,11 @@ def resolve_sales_policy(
             field_errors={"sales_policy_side": "未匹配到银行政策"},
         )
     summary = result.matched
-    rate = _side_rate(summary, result.matched_tier, side)
+    if zero_base and result.matched_tier is None and summary.rate_tiers:
+        # 分档政策无版本级费率；基数恒为 0，费率取 0 仅用于快照/文案占位。
+        rate = Decimal("0")
+    else:
+        rate = _side_rate(summary, result.matched_tier, side)
 
     stage_mode = summary.stage_mode
     stage_value = summary.stage_value

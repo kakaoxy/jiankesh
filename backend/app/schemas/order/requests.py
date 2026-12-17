@@ -6,7 +6,7 @@ from datetime import date, time
 from decimal import Decimal
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from app.schemas.order.common import (
     DisbursementCondition,
@@ -20,7 +20,8 @@ from app.schemas.order.common import (
     WorkType,
     _clean_id_card,
     _clean_phone,
-    _validate_supervision_fields,
+    _validate_supervision_agency,
+    _validate_supervision_agency_name,
 )
 
 
@@ -53,8 +54,8 @@ class OrderCreate(OrderRequest):
     intention_bank_short: str | None = Field(None, max_length=20)
     merchant_policy: str | None = Field(None, max_length=200)
     supervision: Supervision | None = None
-    supervision_agency: SupervisionAgency | None = None
-    supervision_agency_name: str | None = Field(None, max_length=50)
+    supervision_agency: SupervisionAgency | None = Field(None, validate_default=True)
+    supervision_agency_name: str | None = Field(None, max_length=50, validate_default=True)
     follow_up_id: int | None = Field(None, ge=1)
     receiver_id: int | None = Field(None, ge=1)
 
@@ -68,19 +69,32 @@ class OrderCreate(OrderRequest):
             return None
         return value
 
-    @model_validator(mode="after")
-    def _validate_amounts(self) -> "OrderCreate":
+    @field_validator("loan_amount", mode="after")
+    @classmethod
+    def _validate_loan_amount(cls, value: Decimal | None, info: ValidationInfo) -> Decimal | None:
+        contract_amount = info.data.get("contract_amount")
         if (
-            self.contract_amount is not None
-            and self.loan_amount is not None
-            and self.contract_amount > 0
-            and self.loan_amount > self.contract_amount
+            value is not None
+            and contract_amount is not None
+            and contract_amount > 0
+            and value > contract_amount
         ):
             raise ValueError("按揭金额不能大于合同价")
-        _validate_supervision_fields(
-            self.supervision, self.supervision_agency, self.supervision_agency_name
-        )
-        return self
+        return value
+
+    @field_validator("supervision_agency", mode="after")
+    @classmethod
+    def _validate_agency(
+        cls, value: SupervisionAgency | None, info: ValidationInfo
+    ) -> SupervisionAgency | None:
+        _validate_supervision_agency(info.data.get("supervision"), value)
+        return value
+
+    @field_validator("supervision_agency_name", mode="after")
+    @classmethod
+    def _validate_agency_name(cls, value: str | None, info: ValidationInfo) -> str | None:
+        _validate_supervision_agency_name(info.data.get("supervision_agency"), value)
+        return value
 
 
 class OrderDispatch(OrderRequest):
@@ -94,8 +108,8 @@ class OrderDispatch(OrderRequest):
     follow_up_id: int = Field(ge=1)
     receiver_id: int | None = Field(None, ge=1)
     supervision: Supervision | None = None
-    supervision_agency: SupervisionAgency | None = None
-    supervision_agency_name: str | None = Field(None, max_length=50)
+    supervision_agency: SupervisionAgency | None = Field(None, validate_default=True)
+    supervision_agency_name: str | None = Field(None, max_length=50, validate_default=True)
     appointment_date: date | None = None
     appointment_time: time | None = None
     # 字段清单-配单.md：派单时签单地址必填且 ≥2 字，与签单确认的 sign_address 同值。
@@ -105,12 +119,19 @@ class OrderDispatch(OrderRequest):
     commercial_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     fund_loan_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
 
-    @model_validator(mode="after")
-    def _validate_supervision(self) -> "OrderDispatch":
-        _validate_supervision_fields(
-            self.supervision, self.supervision_agency, self.supervision_agency_name
-        )
-        return self
+    @field_validator("supervision_agency", mode="after")
+    @classmethod
+    def _validate_agency(
+        cls, value: SupervisionAgency | None, info: ValidationInfo
+    ) -> SupervisionAgency | None:
+        _validate_supervision_agency(info.data.get("supervision"), value)
+        return value
+
+    @field_validator("supervision_agency_name", mode="after")
+    @classmethod
+    def _validate_agency_name(cls, value: str | None, info: ValidationInfo) -> str | None:
+        _validate_supervision_agency_name(info.data.get("supervision_agency"), value)
+        return value
 
 
 class OrderSignConfirm(OrderRequest):
@@ -143,10 +164,12 @@ class OrderSignConfirm(OrderRequest):
     sales_special_applied: bool = False
     sales_policy: str | None = Field(None, max_length=200)
     supervision: Supervision
-    supervision_agency: SupervisionAgency | None = None
-    supervision_agency_name: str | None = Field(None, max_length=50)
+    supervision_agency: SupervisionAgency | None = Field(None, validate_default=True)
+    supervision_agency_name: str | None = Field(None, max_length=50, validate_default=True)
     has_cost: bool
-    cost_amount: Decimal | None = Field(None, max_digits=12, decimal_places=2)
+    cost_amount: Decimal | None = Field(
+        None, max_digits=12, decimal_places=2, validate_default=True
+    )
     cost_note: str | None = Field(None, max_length=200)
     multi_child: bool | None = None
 
@@ -177,19 +200,39 @@ class OrderSignConfirm(OrderRequest):
             return None
         return value
 
-    @model_validator(mode="after")
-    def _validate_sign(self) -> "OrderSignConfirm":
-        if self.supervision == "暂不确定":
+    @field_validator("supervision", mode="after")
+    @classmethod
+    def _validate_sign_supervision(cls, value: Supervision) -> Supervision:
+        if value == "暂不确定":
             raise ValueError("签单确认需选择不监管/纯监管/带押过户")
-        _validate_supervision_fields(
-            self.supervision, self.supervision_agency, self.supervision_agency_name
-        )
-        if self.has_cost:
-            if self.cost_amount is None or self.cost_amount == 0:
+        return value
+
+    @field_validator("supervision_agency", mode="after")
+    @classmethod
+    def _validate_agency(
+        cls, value: SupervisionAgency | None, info: ValidationInfo
+    ) -> SupervisionAgency | None:
+        _validate_supervision_agency(info.data.get("supervision"), value)
+        return value
+
+    @field_validator("supervision_agency_name", mode="after")
+    @classmethod
+    def _validate_agency_name(cls, value: str | None, info: ValidationInfo) -> str | None:
+        _validate_supervision_agency_name(info.data.get("supervision_agency"), value)
+        return value
+
+    @field_validator("cost_amount", mode="after")
+    @classmethod
+    def _validate_cost_amount(cls, value: Decimal | None, info: ValidationInfo) -> Decimal | None:
+        has_cost = info.data.get("has_cost")
+        if has_cost is None:
+            return value
+        if has_cost:
+            if value is None or value == 0:
                 raise ValueError("有支出时成本金额不能为 0")
-        elif self.cost_amount not in (None, Decimal("0")):
+        elif value not in (None, Decimal("0")):
             raise ValueError("无支出时成本金额必须为 0")
-        return self
+        return value
 
 
 class OrderSalesFieldsUpdate(OrderRequest):
@@ -262,33 +305,50 @@ class OrderApproval(OrderRequest):
     approval_result: Literal["approved", "rejected"]
     # 直接落库 int4 列，上限与 PostgreSQL INTEGER 一致，避免越界 500。
     approval_bank_branch_id: int | None = Field(None, ge=1, le=2_147_483_647)
-    approval_bank_name: str | None = Field(None, max_length=50)
+    approval_bank_name: str | None = Field(None, max_length=50, validate_default=True)
     approval_bank_short: str | None = Field(None, max_length=20)
-    approval_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    approval_amount: Decimal | None = Field(
+        None, ge=0, max_digits=14, decimal_places=2, validate_default=True
+    )
     approval_commercial_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     approval_fund_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
-    disbursement_condition: DisbursementCondition | None = None
+    disbursement_condition: DisbursementCondition | None = Field(None, validate_default=True)
     approval_note: str | None = Field(None, max_length=200)
 
-    @model_validator(mode="after")
-    def _validate_approval(self) -> "OrderApproval":
-        if self.approval_result == "approved":
-            if not self.approval_bank_name:
-                raise ValueError("审批通过时审批银行必填")
-            if self.approval_amount is None:
+    @field_validator("approval_bank_name", mode="after")
+    @classmethod
+    def _validate_approval_bank_name(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if info.data.get("approval_result") == "approved" and not value:
+            raise ValueError("审批通过时审批银行必填")
+        return value
+
+    @field_validator("approval_amount", mode="after")
+    @classmethod
+    def _validate_approval_amount(
+        cls, value: Decimal | None, info: ValidationInfo
+    ) -> Decimal | None:
+        if info.data.get("approval_result") == "approved":
+            if value is None:
                 raise ValueError("审批通过时审批金额必填")
-            if self.approval_amount <= 0:
+            if value <= 0:
                 raise ValueError("审批通过时审批金额必须大于 0")
-            if self.disbursement_condition is None:
-                raise ValueError("审批通过时放款条件必填")
-        return self
+        return value
+
+    @field_validator("disbursement_condition", mode="after")
+    @classmethod
+    def _validate_disbursement_condition(
+        cls, value: DisbursementCondition | None, info: ValidationInfo
+    ) -> DisbursementCondition | None:
+        if info.data.get("approval_result") == "approved" and value is None:
+            raise ValueError("审批通过时放款条件必填")
+        return value
 
 
 class OrderBusinessConfirm(OrderRequest):
     """销售业务确认：确认时对接经纪人必填，可由销售在此补充/更换；驳回必须填写原因。"""
 
     result: Literal["confirmed", "rejected", "pending"]
-    reason: str | None = Field(None, max_length=200)
+    reason: str | None = Field(None, max_length=200, validate_default=True)
     agent_id: int | None = Field(None, ge=1, description="对接经纪人；业务确认时可补充或更换")
 
     @field_validator("reason", mode="before")
@@ -296,11 +356,12 @@ class OrderBusinessConfirm(OrderRequest):
     def _strip_reason(cls, value: Any) -> Any:
         return value.strip() if isinstance(value, str) else value
 
-    @model_validator(mode="after")
-    def _validate_reason(self) -> "OrderBusinessConfirm":
-        if self.result == "rejected" and not self.reason:
+    @field_validator("reason", mode="after")
+    @classmethod
+    def _validate_reason(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if info.data.get("result") == "rejected" and not value:
             raise ValueError("驳回时必须填写原因")
-        return self
+        return value
 
 
 class OrderDisbursement(OrderRequest):

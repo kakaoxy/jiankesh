@@ -37,7 +37,8 @@ def dispatch_order(
     follow_up_id, follow_up_name = resolve_user_name(
         db, payload.follow_up_id, "跟单人", "follow_up_id"
     )
-    receiver_name = order.receiver_name
+    # 接待人随本次派单目标态保存：清空（null/未传）时姓名同步清空，避免 id=null 残留旧姓名。
+    receiver_name: str | None = None
     if payload.receiver_id is not None:
         _, receiver_name = resolve_user_name(db, payload.receiver_id, "接待人", "receiver_id")
 

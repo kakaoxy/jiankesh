@@ -344,7 +344,8 @@ def resolve_policy_snapshot(
     db: Session, order: MortgageOrder, branch_id: int, sign_date: date, loan_amount: Decimal
 ) -> dict[str, Any]:
     """签单时解析政策并转成可落 JSONB 的快照；无匹配政策直接拦截。"""
-    result = resolve_policy(db, branch_id, sign_date, loan_amount)
+    # 基数为 0（纯公积金）时不按档位金额匹配，取版本级摘要，避免分档最低档 >0 时误拒。
+    result = resolve_policy(db, branch_id, sign_date, None if loan_amount <= 0 else loan_amount)
     if result.matched is None:
         raise AppError(
             f"未匹配到银行政策：{result.message}",
@@ -428,9 +429,23 @@ def serialize_order(
     if sales_view:
         # D16：销售视角不下发机构全称；D21：保留信贷员电话供前端脱敏展示与直拨。
         # 032 §4.5：客户姓名/电话/证件号仅以脱敏值下发销售端，前端原样展示、不做二次截断。
+        # Base 业务规范第 2/21 条：公司端三项积分比例不下发销售端，仅保留员工端口径。
+        snapshot = response.policy_snapshot
+        if isinstance(snapshot, dict):
+            snapshot = {
+                key: value for key, value in snapshot.items() if not key.startswith("company_")
+            }
+            tier = snapshot.get("matched_tier")
+            if isinstance(tier, dict):
+                snapshot["matched_tier"] = {
+                    key: value for key, value in tier.items() if not key.startswith("company_")
+                }
         response = response.model_copy(
             update={
                 "bank_full_name": None,
+                "approval_bank_name": None,
+                "intention_bank_name": None,
+                "policy_snapshot": snapshot,
                 "customer_name": mask_name(response.customer_name)
                 if response.customer_name
                 else None,
@@ -580,20 +595,27 @@ def can_view_all_orders(current: CurrentUser) -> bool:
     return "finance" in {role.code for role in current.roles}
 
 
+def _has_order_view_permission(current: CurrentUser) -> bool:
+    """订单读取权限：仅 `case.view`（案件）或 `dispatch.view`（派单）可看全量明文字段。"""
+    return bool({"order.case.view", "order.dispatch.view"} & current.permissions)
+
+
 def can_access_ops_scope(current: CurrentUser) -> bool:
     """跟单工作台（scope=ops）准入（032 D5 / AC-18）。
 
     先排除 sales-only：角色恰为 sales 时即使被直接授予 dispatch.view/case.update，
-    仍只走报单台；admin/finance 全量；其余须同时具备跟单身份（dispatch.view 或
-    case.update）与查看权限（case.view 或 dispatch.view）。仅持 case.view 不满足跟单身份。
+    仍只走报单台；任何身份（含 admin/finance/all 数据范围）都先要求查看权限，
+    避免仅持数据范围、无订单权限的角色绕过列表直读全量；其余须同时具备跟单身份
+    （dispatch.view 或 case.update）与查看权限。仅持 case.view 不满足跟单身份。
     """
     if is_sales_only(current):
+        return False
+    if not _has_order_view_permission(current):
         return False
     if can_view_all_orders(current):
         return True
     has_follow_up_identity = bool(current.permissions.intersection(FOLLOW_UP_PERMISSION_KEYS))
-    has_view_permission = bool({"order.case.view", "order.dispatch.view"} & current.permissions)
-    return has_follow_up_identity and has_view_permission
+    return has_follow_up_identity
 
 
 def can_view_full(current: CurrentUser) -> bool:
@@ -648,12 +670,11 @@ def ensure_order_visible(
         if order.follow_up_id is None or order.follow_up_id == current.id:
             return False
         raise AppError("无访问权限", code=40301, status_code=403)
-    if can_view_all_orders(current):
+    if can_view_all_orders(current) and _has_order_view_permission(current):
         return False
     if (order.follow_up_id is None or order.follow_up_id == current.id) and {
         "order.dispatch.view",
         "order.case.view",
-        "order.case.update",
     } & current.permissions:
         return False
     if "order.appointment.view" in current.permissions and is_sales_participant(order, current):
@@ -670,21 +691,26 @@ def sales_view_for_response(order: MortgageOrder, current: CurrentUser) -> bool:
     if is_sales_only(current):
         return True
     if can_view_all_orders(current):
-        return False
+        return not _has_order_view_permission(current)
     full_view = (order.follow_up_id is None or order.follow_up_id == current.id) and bool(
-        {"order.dispatch.view", "order.case.view", "order.case.update"} & current.permissions
+        {"order.dispatch.view", "order.case.view"} & current.permissions
     )
     return not full_view
 
 
 def ensure_order_writable(order: MortgageOrder, current: CurrentUser) -> None:
-    """写操作数据范围守卫：admin/finance 与 sales-only 放行，其余仅未分配/本人跟单。
+    """写操作数据范围守卫：admin/finance 放行；其余仅本人报单或未分配/本人跟单。
 
-    纯销售继续由各写服务已有的显式授权规则约束（如仅本人取消/保存资料），此处不收紧；
-    非销售角色必须落在 `ensure_order_visible` 的跟单数据范围内，越界统一 403 40301。
+    纯销售即使被直接授予 case.update/dispatch.update 仍保持 sales-only 口径：
+    只能写本人报单；审批/签单/放款/完结/派单/改派/附件/过户等写接口不再因权限被直接
+    授予而放行他人订单。非销售角色限于未分配/本人跟单范围；越界统一 403 40301。
     """
-    if can_view_all_orders(current) or is_sales_only(current):
+    if can_view_all_orders(current):
         return
+    if is_sales_only(current):
+        if order.sales_id == current.id:
+            return
+        raise AppError("无访问权限", code=40301, status_code=403)
     if order.follow_up_id is None or order.follow_up_id == current.id:
         return
     raise AppError("无访问权限", code=40301, status_code=403)
