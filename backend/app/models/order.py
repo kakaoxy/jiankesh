@@ -26,6 +26,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
+from app.models.finance import FinanceOrder as FinanceOrder
 
 
 class MortgageOrder(Base):
@@ -484,49 +485,6 @@ class OrderTransferMaintenance(Base):
     transfer_saved_by_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
     cert_saved_by_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
     release_saved_by_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
-    )
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
-    )
-
-
-class FinanceOrder(Base):
-    """财务订单：签单确认创建，业务确认解锁归档与佣金，放款登记推进状态。"""
-
-    __tablename__ = "finance_orders"
-    __table_args__ = (
-        CheckConstraint("status IN ('pending', 'disbursed')", name="status"),
-        Index("ix_finance_orders_status", "status"),
-        Index("ix_finance_orders_advance_subsidy", "advance_subsidy"),
-    )
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    order_id: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
-    order_no: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(16), nullable=False, default="pending", server_default="pending"
-    )
-    other_cost: Mapped[Decimal] = mapped_column(
-        Numeric(12, 2), nullable=False, default=Decimal("0"), server_default="0"
-    )
-    archive_ready: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default="false"
-    )
-    commission_locked: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=True, server_default="true"
-    )
-    disbursed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    # 049：财务垫付补贴标记（仅新增列，不回写既有 status/other_cost 语义）。
-    advance_subsidy: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default="false"
-    )
-    advance_subsidy_updated_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    advance_subsidy_updated_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    advance_subsidy_updated_by_name: Mapped[str | None] = mapped_column(String(20), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

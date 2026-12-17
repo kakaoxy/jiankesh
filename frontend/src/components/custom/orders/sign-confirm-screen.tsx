@@ -3,28 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
-import { ActionButton } from "@/components/custom/action-button";
 import { useToast } from "@/components/custom/toast";
-import {
-  OrderLoadState,
-  OrderScreenHeader,
-  OrderStepper,
-  Pill,
-  WarningBanner,
-} from "@/components/custom/orders/order-ui";
-import { todayISO } from "@/lib/orders/presentation";
+import { OrderLoadState } from "@/components/custom/orders/order-ui";
 import { fetchNextOrderNo, signConfirmRequest } from "@/lib/orders/api";
-import { isValidIdCard, isValidPhone, isOrderNo, orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
-import { canPerform, orderPhase, phaseLabel, phaseTone } from "@/lib/orders/lifecycle";
+import { orderNoMonth, yearMonthOf } from "@/lib/orders/order-no";
+import { canPerform, orderPhase, phaseLabel } from "@/lib/orders/lifecycle";
 import { useOrderDetail } from "@/lib/orders/use-order-detail";
 import { useSubmission } from "@/lib/orders/use-submission";
-import { SignConfirmAside, SignConfirmDialog } from "@/components/custom/orders/sign-confirm-aside";
 import type { DispatchBranch } from "@/components/custom/orders/dispatch-screen";
-import { SignConfirmBasicPanel } from "@/components/custom/orders/sign-confirm-basic-panel";
-import { SignConfirmLoanPanel } from "@/components/custom/orders/sign-confirm-loan-panel";
-import { SignConfirmCustomerPanel } from "@/components/custom/orders/sign-confirm-customer-panel";
-import { SignConfirmInstitutionPanel } from "@/components/custom/orders/sign-confirm-institution-panel";
-import { SignConfirmPolicyCostPanel } from "@/components/custom/orders/sign-confirm-policy-cost-panel";
 import { SignSuccess } from "@/components/custom/orders/sign-success";
 import type { AgentOption, StoreOption } from "@/lib/orders/store-options";
 import {
@@ -41,6 +27,8 @@ import {
   type SignPolicyStatus,
 } from "@/lib/orders/sign-form";
 import { buildSignConfirmPayload } from "@/lib/orders/sign-payload";
+import { getSignBlockErrors } from "@/components/custom/orders/sign-confirm-validation";
+import { SignConfirmContent } from "@/components/custom/orders/sign-confirm-content";
 
 export function SignConfirmScreen({
   orderKey,
@@ -228,73 +216,19 @@ export function SignConfirmScreen({
   }
 
   function blockErrors(block: EditBlock): FieldErrors {
-    const next: FieldErrors = {};
-    if (block === "basic") {
-      if (!form.signDate) next.date = "请选择签单日期";
-      else if (form.signDate > todayISO()) next.date = "签单日期不得晚于今天";
-      if (!form.address.trim()) next.address = "请填写签单地址";
-      else if (form.address.trim().length < 2) next.address = "签单地址至少 2 个字";
-      if (!form.storeId) next.store = "请选择签单门店";
-      if (!form.salesId) next.sales = "请选择销售人";
-      const orderNoValue = form.orderNo.trim().toUpperCase();
-      if (orderNoValue && !isOrderNo(orderNoValue)) {
-        next.orderNo = "订单编号格式不正确，应为 JK+签单年月+至少 3 位序号";
-      } else if (orderNoValue && orderNoMonth(orderNoValue) !== yearMonthOf(form.signDate)) {
-        next.orderNo = "订单编号年月需与签单日期一致";
-      }
-    }
-    if (block === "loan") {
-      if (!form.contractAmount.trim() || !Number.isFinite(contractValue) || contractValue <= 0) {
-        next.contractAmount = "合同价必须大于 0";
-      }
-      if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
-      if (!form.loanCount) next.loanCount = "请选择贷款套数";
-      if (isCombo) {
-        if (!form.commercialAmount.trim() || commercialValue <= 0) {
-          next.commercialAmount = "组合贷商贷金额必须大于 0";
-        }
-        if (!form.fundAmount.trim() || fundValue <= 0) {
-          next.fundAmount = "组合贷公积金金额必须大于 0";
-        }
-        if (contractValue > 0 && loanValue > contractValue) {
-          next.commercialAmount = "商贷与公积金合计不能大于合同价";
-        }
-      } else if (!form.loanAmount.trim() || !Number.isFinite(loanValue) || loanValue <= 0) {
-        next.loanAmount = `${nonComboAmountLabel}必须大于 0`;
-      } else if (contractValue > 0 && loanValue > contractValue) {
-        next.loanAmount = `${nonComboAmountLabel}不能大于合同价`;
-      }
-    }
-    if (block === "customer") {
-      const name = form.clientName.trim();
-      if (!name) next.clientName = "请填写主贷人姓名";
-      else if (name.length < 2) next.clientName = "姓名至少 2 个字";
-      else if (name.length > 50) next.clientName = "姓名不超过 50 个字";
-      const phone = form.clientPhone.trim();
-      if (phone && !isValidPhone(phone)) next.clientPhone = "请填写正确的手机号或固话";
-      const idCard = form.clientIdCard.trim();
-      if (idCard && !isValidIdCard(idCard)) {
-        next.clientIdCard = "请填写 15/18 位身份证号（末位可为 X）";
-      }
-      // 040：物业地址随客户信息区块校验，首错顺序排在客户字段之后。
-      if (!form.propertyAddress.trim()) next.propertyAddress = "请填写物业地址";
-      else if (form.propertyAddress.trim().length < 2) {
-        next.propertyAddress = "物业地址至少 2 个字";
-      }
-    }
-    if (block === "institution") {
-      if (!bankBranchId) next.bank = "请选择签单机构";
-      if (!officerId) next.officer = "请选择信贷员";
-      if (!form.supervision) next.supervision = "请选择监管情况";
-      if (needsAgency && !form.agency) next.agency = "请选择监管机构";
-      if (needsAgency && form.agency === "其他机构" && !form.otherAgency.trim()) {
-        next.agency = "请填写监管机构名称";
-      }
-    }
-    if (block === "policy" && form.costIncurred && costValue === 0) {
-      next.cost = "有支出时成本金额不能为 0";
-    }
-    return next;
+    return getSignBlockErrors(block, {
+      form,
+      bankBranchId,
+      officerId,
+      needsAgency,
+      costValue,
+      contractValue,
+      loanValue,
+      commercialValue,
+      fundValue,
+      isCombo,
+      nonComboAmountLabel,
+    });
   }
 
   function beginBlock(block: EditBlock) {
@@ -485,162 +419,62 @@ export function SignConfirmScreen({
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <OrderScreenHeader
-        eyebrow="SIGNING · 签单确认"
-        title="签单确认"
-        badges={
-          <>
-            <Pill tone={phaseTone(currentOrder)}>{phaseLabel(currentOrder)}</Pill>
-            <span className="font-mono text-[13px] text-muted-foreground">{currentOrder.appointmentNo ?? currentOrder.key}</span>
-          </>
-        }
-        description={`${form.clientName || "未填写"} · ${currentOrder.store || "签单门店未登记"} · ${currentOrder.bankShort || "银行未登记"}${currentOrder.branch ? ` ${currentOrder.branch}` : ""} · 预约 ${currentOrder.appointmentDate ? `${currentOrder.appointmentDate}${currentOrder.appointmentTime ? ` ${currentOrder.appointmentTime}` : ""}` : "未登记"}`}
-        back={{ href: "/orders", label: "返回名册" }}
-      />
-
-      <OrderStepper
-        steps={[
-          { label: "报单", hint: "预约已提交", state: "done" },
-          { label: "派单", hint: "机构已分配", state: "done" },
-          { label: "签单确认", hint: "待提交", state: "on" },
-          { label: "贷款合同审批", hint: "待登记", state: "todo" },
-          { label: "放款", hint: "待登记", state: "todo" },
-          { label: "完结归档", hint: "待处理", state: "todo" },
-        ]}
-      />
-
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="flex min-w-0 flex-col gap-4">
-          {submitError ? <WarningBanner>{submitError}</WarningBanner> : null}
-
-          <SignConfirmBasicPanel
-            form={form}
-            errors={errors}
-            {...sectionProps("basic")}
-            stores={stores}
-            agents={agents}
-            salesOptions={salesOptions}
-            identityError={identityError}
-            patch={patch}
-            clearError={clearError}
-          />
-
-          <SignConfirmLoanPanel
-            form={form}
-            errors={errors}
-            {...sectionProps("loan")}
-            patch={patch}
-            clearError={clearError}
-          />
-
-          <SignConfirmCustomerPanel
-            order={currentOrder}
-            form={form}
-            errors={errors}
-            {...sectionProps("customer")}
-            canUpload={canPerform(currentOrder, "upload_attachment")}
-            onUploaded={() => {
-              void refresh();
-            }}
-            patch={patch}
-            clearError={clearError}
-          />
-
-          <SignConfirmInstitutionPanel
-            order={currentOrder}
-            form={form}
-            errors={errors}
-            {...sectionProps("institution")}
-            branches={branches}
-            selectedBranchId={selectedBranchId}
-            selectedOfficerId={selectedOfficerId}
-            onBranchChange={(next) => {
-              setSelectedBranchId(next);
-              setSelectedOfficerId(null);
-              setErrors((current) => ({ ...current, bank: undefined, officer: undefined }));
-            }}
-            onOfficerChange={(next) => {
-              setSelectedOfficerId(next);
-              setErrors((current) => ({ ...current, officer: undefined }));
-            }}
-            officersError={officersError}
-            patch={patch}
-            clearError={clearError}
-          />
-
-          <SignConfirmPolicyCostPanel
-            key={`${bankBranchId ?? "none"}-${form.signDate}`}
-            branchId={bankBranchId}
-            policyDate={form.signDate}
-            policyForm={policyForm}
-            onPolicyChange={updatePolicy}
-            policyError={errors.policy}
-            onStatus={handlePolicyStatus}
-            form={form}
-            errors={errors}
-            {...sectionProps("policy")}
-            baseAmountWan={policyBaseValue}
-            patch={patch}
-            clearError={clearError}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-4 py-3">
-            <p className="text-[12px] text-muted-foreground">
-              提交后<strong className="font-semibold text-foreground">订单成立</strong>并生成编号与政策快照，签单信息将锁定。
-            </p>
-            <div className="flex gap-2">
-              <ActionButton onClick={beginSign} disabled={submitting || editingBlock !== null}>
-                {editingBlock ? "请先完成当前区块修改" : submitting ? "提交中…" : "提交并生成编号"}
-              </ActionButton>
-            </div>
-          </div>
-        </div>
-
-        <SignConfirmAside
-          order={currentOrder}
-          orderNo={displayOrderNo}
-          financeNo={financeNo}
-          policy={policyStatus.label ?? policy}
-          policyTotal={policyStatus.ready ? policyStatus.amount : undefined}
-          policyDetail={policyStatus.detail}
-          signDate={form.signDate}
-          clientName={form.clientName}
-          costIncurred={form.costIncurred}
-          costValue={costValue}
-          address={form.address}
-          propertyAddress={form.propertyAddress}
-          supervision={supervisionLabel}
-          agency={needsAgency ? (form.agency === "其他机构" ? form.otherAgency : form.agency) : ""}
-          loanAmount={loanValue}
-          commercialAmount={signCommercialValue}
-          fundAmount={signFundValue}
-          editable={!currentOrder.orderNo}
-          policyEditing={policyEditing}
-          onEditOrderNo={() => {
-            beginBlock("basic");
-            focusField("orderNo");
-          }}
-        />
-      </div>
-
-      <SignConfirmDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        order={currentOrder}
-        orderNo={displayOrderNo}
-        signDate={form.signDate}
-        propertyAddress={form.propertyAddress}
-        clientName={form.clientName}
-        costIncurred={form.costIncurred}
-        costValue={costValue}
-        loanAmount={loanValue}
-        commercialAmount={signCommercialValue}
-        fundAmount={signFundValue}
-        policyDetail={policyStatus.detail}
-        onConfirm={confirmSign}
-        submitting={submitting}
-      />
-    </div>
+    <SignConfirmContent
+      order={currentOrder}
+      form={form}
+      errors={errors}
+      submitting={submitting}
+      submitError={submitError}
+      stores={stores}
+      agents={agents}
+      salesOptions={salesOptions}
+      identityError={identityError}
+      branches={branches}
+      officersError={officersError}
+      selectedBranchId={selectedBranchId}
+      selectedOfficerId={selectedOfficerId}
+      onBranchChange={(next) => {
+        setSelectedBranchId(next);
+        setSelectedOfficerId(null);
+        setErrors((current) => ({ ...current, bank: undefined, officer: undefined }));
+      }}
+      onOfficerChange={(next) => {
+        setSelectedOfficerId(next);
+        setErrors((current) => ({ ...current, officer: undefined }));
+      }}
+      patch={patch}
+      clearError={clearError}
+      policyForm={policyForm}
+      onPolicyChange={updatePolicy}
+      policyError={errors.policy}
+      onPolicyStatus={handlePolicyStatus}
+      baseAmountWan={policyBaseValue}
+      sectionProps={sectionProps}
+      editingBlock={editingBlock}
+      beginSign={beginSign}
+      canUpload={canPerform(currentOrder, "upload_attachment")}
+      onUploaded={() => {
+        void refresh();
+      }}
+      bankBranchId={bankBranchId}
+      policyStatus={policyStatus}
+      displayOrderNo={displayOrderNo}
+      financeNo={financeNo}
+      policy={policy}
+      costValue={costValue}
+      loanValue={loanValue}
+      signCommercialValue={signCommercialValue}
+      signFundValue={signFundValue}
+      supervisionLabel={supervisionLabel}
+      needsAgency={needsAgency}
+      policyEditing={policyEditing}
+      onEditOrderNo={() => {
+        beginBlock("basic");
+        focusField("orderNo");
+      }}
+      confirmOpen={confirmOpen}
+      onConfirmOpenChange={setConfirmOpen}
+      confirmSign={confirmSign}
+    />
   );
 }

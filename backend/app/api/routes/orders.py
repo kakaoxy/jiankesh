@@ -4,18 +4,25 @@
 销售 scope 的裁剪由服务层完成，路由不查库。
 """
 
-from collections.abc import Callable, Iterator
 from datetime import date
-from typing import Annotated, BinaryIO, Literal
-from urllib.parse import quote
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile, status
-from fastapi.responses import StreamingResponse
-from sqlalchemy.orm import Session
-from starlette.types import Receive, Scope, Send
+from fastapi import APIRouter, Query, Request, status
 
-from app.api.deps import CurrentUserDep, require_password_changed, require_permission
-from app.core.db import get_db
+from app.api.deps import CurrentUserDep, require_password_changed
+from app.api.routes.order_attachments import router as attachment_router
+from app.api.routes.order_deps import (
+    APPOINTMENT_UPDATE,
+    APPOINTMENT_VIEW,
+    CASE_UPDATE,
+    CREATE,
+    DISPATCH,
+    FOLLOW_UP_OPTIONS,
+    SALES_ALLOCATION_UPDATE,
+    SALES_OPTIONS,
+    TRANSFER_WRITE,
+    DbDep,
+)
 from app.schemas.merchant_ledger import (
     MerchantLedgerListResponse,
     MerchantLedgerPaymentCreate,
@@ -23,10 +30,6 @@ from app.schemas.merchant_ledger import (
     MerchantLedgerUpdate,
 )
 from app.schemas.order import (
-    AttachmentCategory,
-    AttachmentResponse,
-    AttachmentStage,
-    AttachmentSummaryResponse,
     OrderApproval,
     OrderBusinessConfirm,
     OrderCancelRequest,
@@ -52,79 +55,6 @@ from app.schemas.order import (
 from app.services import orders as order_service
 
 router = APIRouter(prefix="/orders", tags=["orders"])
-
-DbDep = Annotated[Session, Depends(get_db)]
-
-CREATE = [Depends(require_permission("order.appointment.create"))]
-DISPATCH = [Depends(require_permission("order.dispatch.update"))]
-CASE_UPDATE = [Depends(require_permission("order.case.update"))]
-APPOINTMENT_UPDATE = [Depends(require_permission("order.appointment.update"))]
-APPOINTMENT_VIEW = [Depends(require_permission("order.appointment.view"))]
-# 销售人候选：报单、派单、签单都需要读取，不能只依赖报单权限。
-SALES_OPTIONS = [
-    Depends(
-        require_permission(
-            "order.appointment.create",
-            "order.dispatch.update",
-            "order.case.update",
-            "order.sales_allocation.update",
-        )
-    )
-]
-# 跟单人/接待人候选：派单、签单确认等跟单办理角色可读。
-FOLLOW_UP_OPTIONS = [Depends(require_permission("order.dispatch.view", "order.case.update"))]
-SALES_ALLOCATION_UPDATE = [Depends(require_permission("order.sales_allocation.update"))]
-# 资料上传：跟单/办理角色，或本人补传；服务层再校验订单归属与阶段（D20）。
-ATTACHMENT_UPLOAD = [
-    Depends(
-        require_permission(
-            "order.case.update", "order.appointment.create", "order.appointment.update"
-        )
-    )
-]
-# 过户文件写操作（D20）：跟单办理权限，或销售本人已批/已放款单的 appointment.update。
-TRANSFER_WRITE = [Depends(require_permission("order.case.update", "order.appointment.update"))]
-
-
-def _content_disposition(filename: str, *, inline: bool = False) -> str:
-    """附件下载/预览头：ASCII 兜底 + UTF-8 百分号编码，避免中文名被截断。"""
-    kind = "inline" if inline else "attachment"
-    encoded = quote(filename, safe="")
-    return f"{kind}; filename=\"attachment\"; filename*=UTF-8''{encoded}"
-
-
-def _iter_stream(stream: BinaryIO, chunk_size: int = 64 * 1024) -> Iterator[bytes]:
-    while chunk := stream.read(chunk_size):
-        yield chunk
-
-
-class _ClosingStreamingResponse(StreamingResponse):
-    """客户端中途断开时 Starlette 不执行 background 任务，这里兜底关闭底层流。"""
-
-    def __init__(
-        self,
-        content: Iterator[bytes],
-        *,
-        on_close: Callable[[], None],
-        media_type: str,
-        headers: dict[str, str],
-    ) -> None:
-        super().__init__(content, media_type=media_type, headers=headers)
-        self._on_close = on_close
-
-    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        try:
-            await super().__call__(scope, receive, send)
-        finally:
-            self._on_close()
-
-
-def _attachment_response(attachment) -> AttachmentResponse:
-    return AttachmentResponse.model_validate(attachment).model_copy(
-        update={
-            "download_url": (f"/api/v1/orders/{attachment.order_id}/attachments/{attachment.id}")
-        }
-    )
 
 
 @router.get("", response_model=OrderListResponse)
@@ -481,72 +411,8 @@ def reject_reassignment(
     )
 
 
-@router.post(
-    "/{order_id}/attachments",
-    response_model=AttachmentResponse,
-    status_code=status.HTTP_201_CREATED,
-    dependencies=ATTACHMENT_UPLOAD,
-)
-def upload_attachment(
-    order_id: int,
-    request: Request,
-    current: CurrentUserDep,
-    db: DbDep,
-    file: Annotated[UploadFile, File()],
-    stage: Annotated[AttachmentStage, Form()],
-    category: Annotated[AttachmentCategory, Form()],
-) -> AttachmentResponse:
-    attachment = order_service.create_attachment(
-        db, current, order_id, file, stage, category, request
-    )
-    return _attachment_response(attachment)
-
-
-@router.get("/{order_id}/attachments", response_model=AttachmentSummaryResponse)
-def attachment_summary(
-    order_id: int,
-    current: CurrentUserDep,
-    db: DbDep,
-) -> AttachmentSummaryResponse:
-    require_password_changed(current)
-    return order_service.summarize_attachments(db, current, order_id)
-
-
-@router.get("/{order_id}/attachments/{attachment_id}")
-def download_attachment(
-    order_id: int,
-    attachment_id: int,
-    current: CurrentUserDep,
-    db: DbDep,
-    inline: bool = False,
-) -> StreamingResponse:
-    require_password_changed(current)
-    attachment, _ = order_service.get_attachment_for_download(db, current, order_id, attachment_id)
-    opened = order_service.open_attachment(attachment)
-    headers = {"Content-Disposition": _content_disposition(attachment.original_name, inline=inline)}
-    if opened.content_length is not None:
-        headers["Content-Length"] = str(opened.content_length)
-    return _ClosingStreamingResponse(
-        _iter_stream(opened.stream),
-        on_close=opened.close,
-        media_type=attachment.content_type,
-        headers=headers,
-    )
-
-
-@router.delete(
-    "/{order_id}/attachments/{attachment_id}",
-    status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=TRANSFER_WRITE,
-)
-def delete_attachment(
-    order_id: int,
-    attachment_id: int,
-    request: Request,
-    current: CurrentUserDep,
-    db: DbDep,
-) -> None:
-    order_service.remove_attachment(db, current, order_id, attachment_id, request)
+# 附件上传/汇总/下载/删除集中在 `order_attachments.py`；此处按原注册位置挂载，保持路由顺序。
+router.include_router(attachment_router)
 
 
 @router.put(
