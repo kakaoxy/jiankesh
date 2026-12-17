@@ -207,6 +207,72 @@ def finance_order_or_404(
     return finance
 
 
+def lock_finance_order_for_write(
+    db: Session, finance_order_id: int
+) -> tuple[FinanceOrder, MortgageOrder]:
+    """财务写路径统一锁顺序：先锁父订单，再锁财务单，最后复核已取消状态。
+
+    取消订单只锁 `mortgage_orders` 行；若先锁 `finance_orders` 再读父订单，
+    在 READ COMMITTED 下会读到取消前的旧状态并写入已取消订单（TOCTOU）。
+    统一「订单 → 财务单」锁顺序还可与改派/签单/放款等订单侧流程保持一致。
+    """
+    _ensure_order_id_range(finance_order_id)
+    row = db.execute(
+        select(FinanceOrder.id, FinanceOrder.order_id).where(FinanceOrder.id == finance_order_id)
+    ).first()
+    if row is None:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    order = db.scalar(
+        select(MortgageOrder).where(MortgageOrder.id == row.order_id).with_for_update()
+    )
+    if order is None:
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    finance = db.scalar(
+        select(FinanceOrder).where(FinanceOrder.id == finance_order_id).with_for_update()
+    )
+    if finance is None or order.stage == "cancelled":
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    return finance, order
+
+
+def lock_finance_orders_for_write(
+    db: Session, finance_order_ids: Iterable[int]
+) -> tuple[dict[int, FinanceOrder], dict[int, MortgageOrder]]:
+    """批量财务写路径：先按父订单 id 升序加锁，再按财务单 id 升序加锁。"""
+    ids = sorted(set(finance_order_ids))
+    rows = db.execute(
+        select(FinanceOrder.id, FinanceOrder.order_id).where(FinanceOrder.id.in_(ids))
+    ).all()
+    if len(rows) != len(ids):
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    order_ids = sorted({row.order_id for row in rows})
+    orders = {
+        order.id: order
+        for order in db.scalars(
+            select(MortgageOrder)
+            .where(MortgageOrder.id.in_(order_ids))
+            .order_by(MortgageOrder.id)
+            .with_for_update()
+        )
+    }
+    if len(orders) != len(order_ids) or any(
+        order.stage == "cancelled" for order in orders.values()
+    ):
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    finance_orders = {
+        finance.id: finance
+        for finance in db.scalars(
+            select(FinanceOrder)
+            .where(FinanceOrder.id.in_(ids))
+            .order_by(FinanceOrder.id)
+            .with_for_update()
+        )
+    }
+    if len(finance_orders) != len(ids):
+        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    return finance_orders, orders
+
+
 def mortgage_order_for(db: Session, finance: FinanceOrder) -> MortgageOrder:
     order = db.get(MortgageOrder, finance.order_id)
     if order is None:  # pragma: no cover - 数据完整性异常兜底

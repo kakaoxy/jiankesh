@@ -227,13 +227,17 @@ def _resolve_institution(
                 candidates.append(item)
         if len(candidates) == 1:
             branch = candidates[0]
+    raw = order.bank_full_name or (branch.full_name if branch is not None else None)
+    # 049 §10.5：既无现存 branch 行、又无名称快照的订单统一归入「未登记机构」，
+    # 不下发任何真实 bank_id/bank_name，避免未登记组被真实银行筛选/选项命中。
+    if branch is None and not raw:
+        return None, None, None, UNREGISTERED_INSTITUTION
     bank = banks.get(order.bank_id) if order.bank_id is not None else None
     if bank is None and branch is not None:
         bank = banks.get(branch.bank_id)
     # 049 §4.5：归属/筛选只下发仍存在的机构/银行 id；悬空历史 id 不作为真实机构返回。
     branch_id = branch.id if branch is not None else None
     bank_id = bank.id if bank is not None else None
-    raw = order.bank_full_name or (branch.full_name if branch is not None else None)
     if not raw and bank is not None and branch is not None:
         raw = f"{bank.name}{branch.name}"
     institution_name = normalize_institution(raw)

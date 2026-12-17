@@ -9,13 +9,12 @@ from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 
 from fastapi import Request, UploadFile
-from sqlalchemy import select, text
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.models import (
-    FinanceOrder,
     FinancePayment,
     FinanceReceipt,
     FinanceReceivableSettlement,
@@ -52,9 +51,9 @@ from app.services.finance.common import (
     MSG_RECEIPT_NOT_DISBURSED,
     MSG_RECEIVABLE_SETTLED,
     compute_pairs,
-    finance_order_or_404,
     load_finance_data,
-    mortgage_order_for,
+    lock_finance_order_for_write,
+    lock_finance_orders_for_write,
     record_finance_audit,
 )
 from app.services.finance.orders import get_order_detail
@@ -181,21 +180,9 @@ def update_advance_subsidy(
         raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
     target = payload.mode == "mark"
     now = datetime.now(UTC)
-    locked = list(
-        db.scalars(
-            select(FinanceOrder)
-            .where(FinanceOrder.id.in_(ids))
-            .order_by(FinanceOrder.id)
-            .with_for_update()
-        )
-    )
-    by_id = {row.id: row for row in locked}
-    if any(order_id not in by_id for order_id in ids):
-        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
-    orders = {order_id: mortgage_order_for(db, by_id[order_id]) for order_id in ids}
-    # 已取消订单的财务单不可再标记/取消垫付补贴（与列表/详情/导出同口径）。
-    if any(orders[order_id].stage == "cancelled" for order_id in ids):
-        raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    # 锁顺序：父订单（按 id 升序）→ 财务单（按 id 升序）；锁内已复核无已取消订单。
+    by_id, locked_orders = lock_finance_orders_for_write(db, ids)
+    orders = {order_id: locked_orders[by_id[order_id].order_id] for order_id in ids}
     data = load_finance_data(db)
     before_map: dict[int, ComputedOrder] = {}
     for order_id in ids:
@@ -319,8 +306,7 @@ def create_receipt(
         )
     voucher_file = storage.read_voucher(voucher)
 
-    finance = finance_order_or_404(db, finance_order_id, for_update=True)
-    order = mortgage_order_for(db, finance)
+    finance, order = lock_finance_order_for_write(db, finance_order_id)
     data = load_finance_data(db, [finance.id])
     calc = compute_pairs([(finance, order)], data)[0]
     if not calc.disbursed:
@@ -399,6 +385,9 @@ def create_receipt(
                 "voucher_name": stored.name if stored is not None else None,
             },
         )
+        # 先在事务内组装响应再提交：commit 后不再做可能失败的读取，避免「已入账但 5xx」
+        # 导致幂等占位被清理后同键重试重复登记。
+        detail = get_order_detail(db, finance.id)
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -416,7 +405,7 @@ def create_receipt(
         if stored is not None:
             storage.remove_voucher(stored.storage, stored.key)
         raise
-    return get_order_detail(db, finance.id)
+    return detail
 
 
 # ---------- 登记员工付款 ----------
@@ -446,8 +435,7 @@ def create_payment(
     clean_remark = _clean_remark(remark)
     voucher_file = storage.read_voucher(voucher)
 
-    finance = finance_order_or_404(db, finance_order_id, for_update=True)
-    order = mortgage_order_for(db, finance)
+    finance, order = lock_finance_order_for_write(db, finance_order_id)
     data = load_finance_data(db, [finance.id])
     calc = compute_pairs([(finance, order)], data)[0]
     if not calc.disbursed:
@@ -504,10 +492,12 @@ def create_payment(
                 "voucher_name": stored.name if stored is not None else None,
             },
         )
+        # 同回款：响应在 commit 前组装，commit 后仅返回已构建模型，消除响应阶段失败窗口。
+        detail = get_order_detail(db, finance.id)
         db.commit()
     except Exception:
         db.rollback()
         if stored is not None:
             storage.remove_voucher(stored.storage, stored.key)
         raise
-    return get_order_detail(db, finance.id)
+    return detail
