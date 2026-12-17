@@ -1,7 +1,9 @@
 """销售详情页「买房情况/客户与资料」保存（032 §5.4）。
 
 字段均可选、按提交项局部更新；校验与 OrderCreate 同口径（监管机构条件必填、
-合同价与贷款总额比较），仅本人订单且终态不可改。
+合同价与贷款总额比较），仅本人订单且终态不可改。未签单合同价仍可选填/清空；
+已签单（order_no 非空）合同价是审批金额上限（42241）的基准，不得清空/置 0
+或改到低于现有贷款总额、已登记审批金额。
 """
 
 from fastapi import Request
@@ -93,7 +95,14 @@ def update_sales_fields(
     agency_name = updates.get("supervision_agency_name", order.supervision_agency_name)
     _validate_supervision(supervision, agency, agency_name)
 
+    signed = bool(order.order_no)
+    contract_updated = "contract_amount" in updates
     contract_amount = updates.get("contract_amount", order.contract_amount)
+    if signed and contract_updated and (contract_amount is None or contract_amount <= 0):
+        message = "合同价必须大于 0"
+        raise AppError(
+            message, code=42232, status_code=422, field_errors={"contract_amount": message}
+        )
     if (
         contract_amount is not None
         and contract_amount > 0
@@ -101,7 +110,26 @@ def update_sales_fields(
         and order.loan_amount > contract_amount
     ):
         message = "按揭金额不能大于合同价"
-        raise AppError(message, code=42234, status_code=422, field_errors={"loan_amount": message})
+        field_errors = {"loan_amount": message}
+        if signed and contract_updated:
+            # 销售详情可改的是合同价：同时挂合同价字段，便于定位到合同价控件。
+            field_errors["contract_amount"] = message
+        raise AppError(message, code=42234, status_code=422, field_errors=field_errors)
+    if (
+        signed
+        and contract_updated
+        and contract_amount is not None
+        and order.approval_result == "approved"
+        and order.approval_amount is not None
+        and order.approval_amount > contract_amount
+    ):
+        message = "审批金额不能大于合同价"
+        raise AppError(
+            message,
+            code=42234,
+            status_code=422,
+            field_errors={"contract_amount": message, "approval_amount": message},
+        )
 
     before = {field: getattr(order, field) for field in _ALLOWED_FIELDS}
     before.update(order_snapshot(order))

@@ -60,6 +60,9 @@ export const salesHandlers = {
       } else if (toNumber(order.loan_amount) > Number(wanToYuan(form.contract_wan))) {
         errors.contract_wan = "按揭金额不能大于合同价";
       }
+    } else if (order.order_no) {
+      // 已签单订单合同价须保持 >0（签单确认/审批上限口径）；未签单仍可选填清空。
+      errors.contract_wan = "合同价须大于 0";
     }
     if (form.supervision === "纯监管" || form.supervision === "带押过户") {
       if (!form.supervision_agency) {
@@ -100,9 +103,13 @@ export const salesHandlers = {
     } catch (error) {
       if (isApiError(error) && Object.keys(error.fieldErrors).length > 0) {
         const fieldErrors = { ...error.fieldErrors };
-        // 后端把「按揭金额不能大于合同价」挂在 loan_amount 上，页面对应合同价字段。
+        // 后端把按揭金额/合同价校验挂在 loan_amount / contract_amount 上，页面对应合同价控件。
         if (fieldErrors.loan_amount) {
           fieldErrors.contract_wan = fieldErrors.loan_amount;
+        }
+        if (fieldErrors.contract_amount) {
+          fieldErrors.contract_wan = fieldErrors.contract_amount;
+          delete fieldErrors.contract_amount;
         }
         this.setData({ houseErrors: fieldErrors });
       }
