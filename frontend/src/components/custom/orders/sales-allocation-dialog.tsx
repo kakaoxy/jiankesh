@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 
 import { ActionButton } from "@/components/custom/action-button";
-import { Field, Input } from "@/components/custom/form-controls";
 import { OverlayPanel } from "@/components/custom/overlay-panel";
 import { useToast } from "@/components/custom/toast";
 import { ApiError } from "@/lib/api-client";
@@ -16,7 +21,8 @@ import {
   validateContributionPercent,
 } from "@/lib/orders/sales-allocation";
 import type { Order, SalesAllocation } from "@/lib/orders/types";
-import { cn } from "@/lib/utils";
+import { SalesAllocationCandidateField } from "@/components/custom/orders/sales-allocation-candidate-field";
+import { SalesAllocationPreview } from "@/components/custom/orders/sales-allocation-preview";
 
 type FieldErrors = { candidate?: string; percent?: string; general?: string };
 
@@ -45,12 +51,15 @@ export function SalesAllocationDialog({
   );
   const [query, setQuery] = useState(secondary?.salesName ?? "");
   const [listOpen, setListOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [percent, setPercent] = useState(
     secondary ? formatContributionPercent(secondary.contributionPercent) : "",
   );
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const comboRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const candidateInputId = useId();
   const candidateListId = useId();
   const percentInputId = useId();
@@ -80,13 +89,40 @@ export function SalesAllocationDialog({
   useEffect(() => {
     if (!listOpen) return;
     function onDocumentClick(event: MouseEvent) {
-      if (comboRef.current && !comboRef.current.contains(event.target as Node)) {
-        setListOpen(false);
+      // 点击重试等会卸载自身节点的内部按钮时，event.target 已脱离 DOM；用事件路径判断是否仍在 combobox 内。
+      if (
+        comboRef.current &&
+        (event.composedPath().includes(comboRef.current) ||
+          comboRef.current.contains(event.target as Node))
+      ) {
+        return;
       }
+      setListOpen(false);
+      setActiveIndex(-1);
     }
     // 用 click 而不是 pointerdown：先让目标按钮完成点击，避免候选列表收起导致布局位移吞掉点击。
-    document.addEventListener("click", onDocumentClick);
-    return () => document.removeEventListener("click", onDocumentClick);
+    // 延迟到本次点击派发结束再监听：避免「点击保存/输入框打开列表」的同一次点击立刻把列表收起。
+    const timer = window.setTimeout(() => {
+      document.addEventListener("click", onDocumentClick);
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("click", onDocumentClick);
+    };
+  }, [listOpen]);
+
+  // Radix Dialog 在 document 捕获阶段监听 Escape；窗口捕获先拦截，让第一次 Escape 只收起候选列表。
+  useEffect(() => {
+    if (!listOpen) return;
+    function onWindowKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setListOpen(false);
+      setActiveIndex(-1);
+    }
+    window.addEventListener("keydown", onWindowKeyDown, true);
+    return () => window.removeEventListener("keydown", onWindowKeyDown, true);
   }, [listOpen]);
 
   const candidates = [...options];
@@ -103,6 +139,17 @@ export function SalesAllocationDialog({
     !queryText || (picked && queryText === picked.name)
       ? selectableCandidates
       : selectableCandidates.filter((item) => item.name.includes(queryText));
+  // 列表/输入变化后 activeIndex 可能越界：派生夹紧后的下标，保证 aria-activedescendant 不指向不存在的项。
+  const activeOptionIndex =
+    activeIndex >= 0 && activeIndex < visibleOptions.length ? activeIndex : -1;
+  const activeOption = activeOptionIndex >= 0 ? visibleOptions[activeOptionIndex] : undefined;
+
+  useEffect(() => {
+    if (!listOpen || activeOptionIndex < 0) return;
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-index="${activeOptionIndex}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [listOpen, activeOptionIndex]);
 
   const remainder = contributionRemainder(percent);
   const previewPercent = validateContributionPercent(percent)
@@ -116,6 +163,111 @@ export function SalesAllocationDialog({
     : `${percentInputId}-description`;
 
   function clearErrors() {
+    setErrors({});
+  }
+
+  function closeList() {
+    setListOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function chooseCandidate(item: { id: number; name: string }) {
+    setPicked({ id: item.id, name: item.name });
+    setQuery(item.name);
+    closeList();
+    clearErrors();
+  }
+
+  function handleInputClick() {
+    if (!listOpen) {
+      setListOpen(true);
+      setActiveIndex(-1);
+    }
+  }
+
+  function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value;
+    setQuery(value);
+    if (!picked || picked.name !== value) setPicked(null);
+    setListOpen(true);
+    setActiveIndex(-1);
+    setErrors((current) => ({
+      ...current,
+      candidate: undefined,
+      general: undefined,
+    }));
+  }
+
+  function handleInputKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      // 列表打开时只收起列表并阻止冒泡；列表已关闭时交给 Radix Dialog 关闭弹层。
+      if (listOpen) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeList();
+      }
+      return;
+    }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      if (!listOpen) {
+        setListOpen(true);
+        setActiveIndex(
+          visibleOptions.length === 0
+            ? -1
+            : step === 1
+              ? 0
+              : visibleOptions.length - 1,
+        );
+        return;
+      }
+      if (visibleOptions.length === 0) {
+        setActiveIndex(-1);
+        return;
+      }
+      setActiveIndex((index) => {
+        if (index < 0 || index >= visibleOptions.length) {
+          return step === 1 ? 0 : visibleOptions.length - 1;
+        }
+        return (index + step + visibleOptions.length) % visibleOptions.length;
+      });
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      if (!listOpen || visibleOptions.length === 0) return;
+      event.preventDefault();
+      setActiveIndex(event.key === "Home" ? 0 : visibleOptions.length - 1);
+      return;
+    }
+    if (event.key === "Enter" && listOpen) {
+      // active 缺失（刚展开/筛选后）时回退到首个可见候选，保持原 Enter 选择语义。
+      const target = activeOption ?? visibleOptions[0];
+      if (!target) return;
+      event.preventDefault();
+      chooseCandidate(target);
+    }
+  }
+
+  function retryOptions() {
+    setActiveIndex(-1);
+    setReloadKey((value) => value + 1);
+    // 重试按钮会随加载态卸载，先把焦点还给 combobox，键盘用户可继续方向键选人。
+    inputRef.current?.focus();
+  }
+
+  function handlePercentChange(value: string) {
+    setPercent(value);
+    setErrors((current) => ({
+      ...current,
+      percent: undefined,
+      general: undefined,
+    }));
+  }
+
+  function requestClear() {
+    setConfirmClear(true);
+    closeList();
     setErrors({});
   }
 
@@ -146,6 +298,7 @@ export function SalesAllocationDialog({
     if (!picked) {
       setErrors({ candidate: "请选择第二销售人" });
       setListOpen(true);
+      setActiveIndex(-1);
       return;
     }
     const parsed = salesAllocationSchema.safeParse({
@@ -271,207 +424,45 @@ export function SalesAllocationDialog({
         </>
       ) : (
         <div className="flex flex-col gap-4">
-          <Field
-            label="第二销售人"
-            htmlFor={candidateInputId}
-            required
+          <SalesAllocationCandidateField
+            candidateInputId={candidateInputId}
+            candidateListId={candidateListId}
+            comboRef={comboRef}
+            inputRef={inputRef}
+            listRef={listRef}
+            query={query}
+            listOpen={listOpen}
+            picked={picked}
+            activeOption={activeOption}
+            activeOptionIndex={activeOptionIndex}
+            visibleOptions={visibleOptions}
+            optionsStatus={optionsStatus}
+            selectableCandidateCount={selectableCandidates.length}
+            candidateDescribedBy={candidateDescribedBy}
             error={errors.candidate}
-            description="输入姓名搜索并选择；仅展示在职且具备报单权限的销售人。"
-          >
-            <div ref={comboRef} className="relative">
-              <div
-                className={cn(
-                  "flex h-9 items-center gap-2 rounded-[6px] border border-input bg-card px-[10px] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/12",
-                  errors.candidate && "border-destructive",
-                )}
-              >
-                <Search aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                <input
-                  id={candidateInputId}
-                  role="combobox"
-                  aria-expanded={listOpen}
-                  aria-controls={candidateListId}
-                  aria-autocomplete="list"
-                  aria-required="true"
-                  aria-describedby={candidateDescribedBy}
-                  aria-invalid={errors.candidate ? true : undefined}
-                  autoComplete="off"
-                  value={query}
-                  placeholder="搜索并选择第二销售人"
-                  onFocus={(event) => {
-                    if (picked) event.currentTarget.select();
-                  }}
-                  onClick={() => setListOpen(true)}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setQuery(value);
-                    if (!picked || picked.name !== value) setPicked(null);
-                    setListOpen(true);
-                    setErrors((current) => ({
-                      ...current,
-                      candidate: undefined,
-                      general: undefined,
-                    }));
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") {
-                      setListOpen(false);
-                      event.stopPropagation();
-                    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-                      // 标准 combobox：方向键展开候选；Enter 选择首个可见候选，避免键盘用户无法展开。
-                      event.preventDefault();
-                      setListOpen(true);
-                    } else if (event.key === "Enter" && listOpen && visibleOptions.length > 0) {
-                      event.preventDefault();
-                      const first = visibleOptions[0];
-                      setPicked({ id: first.id, name: first.name });
-                      setQuery(first.name);
-                      setListOpen(false);
-                      clearErrors();
-                    }
-                  }}
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 text-[14px] text-foreground outline-none placeholder:text-text-faint"
-                />
-              </div>
-              {listOpen ? (
-                <div
-                  id={candidateListId}
-                  role="listbox"
-                  aria-label="第二销售人候选"
-                  className="mt-1.5 overflow-hidden rounded-[8px] border border-border bg-card shadow-raised"
-                >
-                  {optionsStatus === "loading" && selectableCandidates.length === 0 ? (
-                    <p className="px-3 py-3 text-[12px] text-muted-foreground">
-                      正在加载销售人…
-                    </p>
-                  ) : null}
-                  {optionsStatus === "error" ? (
-                    <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-[12px] text-danger-deep">
-                      <span>销售人列表加载失败</span>
-                      <button
-                        type="button"
-                        className="font-semibold text-primary-text underline-offset-2 hover:underline"
-                        onClick={() => setReloadKey((value) => value + 1)}
-                      >
-                        重试
-                      </button>
-                    </div>
-                  ) : null}
-                  {visibleOptions.length > 0 ? (
-                    <div className="max-h-[200px] overflow-y-auto p-1">
-                      {visibleOptions.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          role="option"
-                          aria-selected={picked?.id === item.id}
-                          onClick={() => {
-                            setPicked({ id: item.id, name: item.name });
-                            setQuery(item.name);
-                            setListOpen(false);
-                            clearErrors();
-                          }}
-                          className={cn(
-                            "flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left text-[13px] hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-primary-focus",
-                            picked?.id === item.id && "bg-primary-soft",
-                          )}
-                        >
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-semibold text-primary-text">
-                            {item.name.slice(0, 1)}
-                          </span>
-                          <span className="text-foreground">{item.name}</span>
-                          {picked?.id === item.id ? (
-                            <span className="ml-auto text-[12px] font-semibold text-primary-text">
-                              已选
-                            </span>
-                          ) : null}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                  {optionsStatus !== "loading" &&
-                  optionsStatus !== "error" &&
-                  visibleOptions.length === 0 ? (
-                    <p className="px-3 py-3 text-[12px] text-muted-foreground">
-                      没有匹配的在职销售人，请更换关键词。
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </Field>
+            onInputClick={handleInputClick}
+            onInputChange={handleInputChange}
+            onInputKeyDown={handleInputKeyDown}
+            onChooseCandidate={chooseCandidate}
+            onSetActiveIndex={setActiveIndex}
+            onRetry={retryOptions}
+          />
 
-          <Field
-            label="第二销售人贡献比例"
-            htmlFor={percentInputId}
-            required
-            error={errors.percent}
-            description="按百分数录入，最多 2 位小数，范围 0.01%–99.99%。"
-          >
-            <div className="flex">
-              <Input
-                id={percentInputId}
-                inputMode="decimal"
-                autoComplete="off"
-                value={percent}
-                placeholder="如 30 或 12.5"
-                aria-required="true"
-                aria-describedby={percentDescribedBy}
-                aria-invalid={errors.percent ? true : undefined}
-                onChange={(event) => {
-                  setPercent(event.target.value);
-                  setErrors((current) => ({
-                    ...current,
-                    percent: undefined,
-                    general: undefined,
-                  }));
-                }}
-                className="rounded-r-none"
-              />
-              <span className="flex h-9 items-center rounded-r-[6px] border border-l-0 border-input bg-surface-group px-3 text-[13px] text-muted-foreground">
-                %
-              </span>
-            </div>
-          </Field>
-
-          <div className="rounded-[8px] border border-border bg-surface-group px-3.5 py-3">
-            <p className="text-[12px] text-muted-foreground">保存后的分配预览</p>
-            <div className="mt-2 flex flex-col gap-1.5 text-[13px]">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-foreground">报单人 · {primaryName}（自动取剩余）</span>
-                <span className="font-semibold tabular-nums">{remainder ? `${remainder}%` : "—"}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-foreground">第二销售人 · {picked?.name ?? "未选择"}</span>
-                <span className="font-semibold tabular-nums">
-                  {picked ? `${previewPercent}%` : "—"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {errors.general ? (
-            <p role="alert" className="text-[13px] text-danger-deep">
-              {errors.general}
-            </p>
-          ) : null}
-
-          {hasSecond ? (
-            <div className="flex justify-end">
-              <ActionButton
-                variant="dangerText"
-                size="sm"
-                disabled={submitting}
-                onClick={() => {
-                  setConfirmClear(true);
-                  setListOpen(false);
-                  setErrors({});
-                }}
-              >
-                清除第二销售人
-              </ActionButton>
-            </div>
-          ) : null}
+          <SalesAllocationPreview
+            percentInputId={percentInputId}
+            percent={percent}
+            percentDescribedBy={percentDescribedBy}
+            percentError={errors.percent}
+            remainder={remainder}
+            previewPercent={previewPercent}
+            primaryName={primaryName}
+            picked={picked}
+            generalError={errors.general}
+            hasSecond={hasSecond}
+            submitting={submitting}
+            onPercentChange={handlePercentChange}
+            onRequestClear={requestClear}
+          />
         </div>
       )}
     </OverlayPanel>
