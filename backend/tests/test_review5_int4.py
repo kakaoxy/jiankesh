@@ -178,6 +178,27 @@ def test_bank_body_reference_and_sort_order_out_of_range_return_422(
         )
 
 
+def test_branch_auto_sort_order_overflow_returns_422(
+    client: TestClient, int4_env: dict[str, int]
+) -> None:
+    """已有最大 sort_order 达 int4 上界时，省略 sort_order 的自动递增也不能 500。"""
+    updated = client.patch(f"{BANKS}/branches/1", json={"sort_order": DB_ID_MAX})
+    assert updated.status_code == 200, updated.text
+    message = _expected_id_message(DB_ID_MAX + 1)
+    _assert_field_error(
+        client.post(f"{BANKS}/branches", json={**BRANCH_PAYLOAD, "bank_id": 1}),
+        "sort_order",
+        message,
+    )
+    # 显式给合法排序值不受最大值影响，也不应被自动递增守卫误拒。
+    explicit = client.post(
+        f"{BANKS}/branches",
+        json={**BRANCH_PAYLOAD, "bank_id": 1, "sort_order": 0},
+    )
+    assert explicit.status_code == 201, explicit.text
+    assert explicit.json()["sort_order"] == 0
+
+
 def test_loan_officer_path_ids_out_of_range_return_404(
     client: TestClient, int4_env: dict[str, int]
 ) -> None:

@@ -204,6 +204,8 @@ def create_branch(
     max_sort = (
         db.scalar(select(func.max(BankBranch.sort_order)).where(BankBranch.bank_id == bank.id)) or 0
     )
+    sort_order = payload.sort_order if payload.sort_order is not None else max_sort + 1
+    _ensure_sort_order_range(sort_order)
     branch = BankBranch(
         bank_id=bank.id,
         name=payload.name,
@@ -216,7 +218,7 @@ def create_branch(
         contact_department=payload.contact_department,
         contact_name=payload.contact_name,
         status=payload.status,
-        sort_order=payload.sort_order if payload.sort_order is not None else max_sort + 1,
+        sort_order=sort_order,
         remark=payload.remark,
         created_by=current.id,
         created_by_name=current.name,
