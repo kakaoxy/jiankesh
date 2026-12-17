@@ -87,13 +87,13 @@ function buildTags(order: Order): { text: string; tone: string }[] {
   return tags;
 }
 
-/** 拉全本人已签单订单（最多 10 页 ×100），按签单日期倒序生成账本卡。 */
+/** 按页拉全本人订单（每页 100），再按签单日期倒序生成账本卡；不能依赖默认阶段排序截断。 */
 export async function loadSalesLedger(): Promise<{
   summary: SalesLedgerSummary;
   cards: SalesLedgerCard[];
 }> {
   const orders: Order[] = [];
-  for (let page = 1; page <= 10; page += 1) {
+  for (let page = 1; ; page += 1) {
     const response = await request<{ items: Order[]; total: number }>(
       `/orders?scope=sales&page=${page}&page_size=100`,
     );
