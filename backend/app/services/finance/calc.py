@@ -267,8 +267,14 @@ def compute_order(
     finance: FinanceOrder,
     order: MortgageOrder,
     ctx: CalcContext,
+    *,
+    build_payable_items: bool = True,
 ) -> ComputedOrder:
-    """按 049 §4 计算单个财务订单的全部派生值。"""
+    """按 049 §4 计算单个财务订单的全部派生值。
+
+    `build_payable_items=False` 仅跳过应付分项展示明细（`payable_items`）的组装；
+    应付合计/已付/未付、到期状态等全部派生值仍由本函数同一公式计算，不变。
+    """
     today = ctx.today
     cfg = ctx.config
     disbursed = finance.status == "disbursed"
@@ -323,14 +329,18 @@ def compute_order(
     payable_total = q2(policy_total + advance_amount)
     payable_paid = q2(sum((row.amount for row in payments), ZERO))
     payable_out = max(ZERO, payable_total - payable_paid)
-    payable_items = _payable_items(
-        order,
-        finance,
-        disbursed=disbursed,
-        base=base,
-        subsidy_rate=subsidy_rate,
-        advance_amount=advance_amount,
-        payable_total=payable_total,
+    payable_items = (
+        _payable_items(
+            order,
+            finance,
+            disbursed=disbursed,
+            base=base,
+            subsidy_rate=subsidy_rate,
+            advance_amount=advance_amount,
+            payable_total=payable_total,
+        )
+        if build_payable_items
+        else []
     )
     payable_days = (
         cfg.employee_advance_days if finance.advance_subsidy else cfg.employee_non_advance_days

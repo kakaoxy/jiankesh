@@ -93,7 +93,8 @@ def _bank_group_order_key(calc: ComputedOrder) -> tuple[int, bool, date, int]:
 
 
 def list_bank_settlements(db: Session) -> FinanceBankSettlementsResponse:
-    _, calcs = load_all_computed(db)
+    # 银行结算需要逐笔回款行，但不使用应付分项展示明细。
+    _, calcs = load_all_computed(db, build_payable_items=False)
     grouped: dict[tuple[str, object], list[ComputedOrder]] = {}
     for calc in calcs:
         grouped.setdefault(_bank_group_key(calc), []).append(calc)
@@ -253,7 +254,8 @@ def _employee_group_order_key(calc: ComputedOrder) -> tuple[int, bool, date, int
 
 
 def list_employee_settlements(db: Session) -> FinanceEmployeeSettlementsResponse:
-    _, calcs = load_all_computed(db)
+    # 员工结算只使用付款行与应付汇总，不读取回款行与应付分项。
+    _, calcs = load_all_computed(db, include_receipts=False, build_payable_items=False)
     grouped: dict[str, list[ComputedOrder]] = {}
     for calc in calcs:
         grouped.setdefault(calc.employee_key, []).append(calc)

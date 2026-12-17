@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from fastapi import Request
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session, load_only
 
 from app.core.errors import AppError
 from app.models import (
@@ -89,22 +89,75 @@ class FinanceData:
         return build_config(self.setting, self.branch_settings)
 
 
+def _load_institutions(
+    db: Session, orders: list[MortgageOrder]
+) -> tuple[dict[int, Bank], dict[int, BankBranch]]:
+    """只读这批订单实际可能引用的机构/银行，结果与全量加载后解析完全等价。
+
+    - 直接引用：`order.bank_branch_id` 指向的机构；对应银行取 `order.bank_id` 与机构 `bank_id`。
+    - 悬空/缺失机构：`calc._resolve_institution` 会按 `bank_full_name` /
+      `bank_branch_name` 全表回退匹配，这里按订单快照值补齐全部候选机构，
+      保证候选去重结果与加载全表一致。
+    """
+    branch_ids = {order.bank_branch_id for order in orders if order.bank_branch_id is not None}
+    branches: dict[int, BankBranch] = {}
+    if branch_ids:
+        branches = {
+            row.id: row
+            for row in db.scalars(select(BankBranch).where(BankBranch.id.in_(branch_ids)))
+        }
+    unresolved = [
+        order
+        for order in orders
+        if order.bank_branch_id is None or order.bank_branch_id not in branches
+    ]
+    full_names = {order.bank_full_name for order in unresolved if order.bank_full_name}
+    branch_names = {order.bank_branch_name for order in unresolved if order.bank_branch_name}
+    if full_names or branch_names:
+        clauses = []
+        if full_names:
+            clauses.append(BankBranch.full_name.in_(full_names))
+        if branch_names:
+            clauses.append(BankBranch.name.in_(branch_names))
+        for row in db.scalars(select(BankBranch).where(or_(*clauses))):
+            branches.setdefault(row.id, row)
+    bank_ids = {order.bank_id for order in orders if order.bank_id is not None}
+    bank_ids.update(branch.bank_id for branch in branches.values())
+    banks = (
+        {row.id: row for row in db.scalars(select(Bank).where(Bank.id.in_(bank_ids)))}
+        if bank_ids
+        else {}
+    )
+    return banks, branches
+
+
 def load_finance_data(
     db: Session,
     finance_ids: Iterable[int] | None = None,
     *,
+    orders: Iterable[MortgageOrder] | None = None,
+    include_receipts: bool = True,
     today: date | None = None,
 ) -> FinanceData:
-    """批量读取计算所需全部数据；finance_ids 为空列表时只读配置（不读订单）。"""
+    """批量读取计算所需数据；finance_ids 为空列表时只读配置（不读订单明细）。
+
+    - `finance_ids` 非 None 时：收付款/结算项只查这些财务单，避免全量明细加载。
+    - `orders` 非 None 时：只读这些订单可能引用的银行/机构（None 保持全量读取兼容）。
+    - `include_receipts=False`：跳过回款明细（列表/提醒/员工结算等不使用回款行的场景）。
+    """
     ids: list[int] | None = None if finance_ids is None else list(finance_ids)
+    order_list: list[MortgageOrder] | None = None if orders is None else list(orders)
     setting = db.get(FinanceSetting, 1)
     branch_settings = list(
         db.scalars(
             select(FinanceBranchReminderSetting).order_by(FinanceBranchReminderSetting.branch_id)
         )
     )
-    banks = {row.id: row for row in db.scalars(select(Bank))}
-    branches = {row.id: row for row in db.scalars(select(BankBranch))}
+    if order_list is None:
+        banks = {row.id: row for row in db.scalars(select(Bank))}
+        branches = {row.id: row for row in db.scalars(select(BankBranch))}
+    else:
+        banks, branches = _load_institutions(db, order_list)
     data = FinanceData(
         today=today or today_shanghai(),
         setting=setting,
@@ -115,21 +168,81 @@ def load_finance_data(
     if ids is not None and not ids:
         return data
     settlement_stmt = select(FinanceReceivableSettlement).order_by(FinanceReceivableSettlement.id)
-    receipt_stmt = select(FinanceReceipt).order_by(FinanceReceipt.id)
     payment_stmt = select(FinancePayment).order_by(FinancePayment.id)
     if ids is not None:
         settlement_stmt = settlement_stmt.where(
             FinanceReceivableSettlement.finance_order_id.in_(ids)
         )
-        receipt_stmt = receipt_stmt.where(FinanceReceipt.finance_order_id.in_(ids))
         payment_stmt = payment_stmt.where(FinancePayment.finance_order_id.in_(ids))
     for row in db.scalars(settlement_stmt):
         data.settlements.setdefault(row.finance_order_id, []).append(row)
-    for row in db.scalars(receipt_stmt):
-        data.receipts.setdefault(row.finance_order_id, []).append(row)
+    if include_receipts:
+        receipt_stmt = select(FinanceReceipt).order_by(FinanceReceipt.id)
+        if ids is not None:
+            receipt_stmt = receipt_stmt.where(FinanceReceipt.finance_order_id.in_(ids))
+        for row in db.scalars(receipt_stmt):
+            data.receipts.setdefault(row.finance_order_id, []).append(row)
     for row in db.scalars(payment_stmt):
         data.payments.setdefault(row.finance_order_id, []).append(row)
     return data
+
+
+# 财务只读路径真实使用的列（MortgageOrder 共 100+ 列，含审批/预约/客户证件等财务无关字段）。
+# 漏列会在访问时触发按需 SELECT（正确但退化为 N+1），由
+# tests/test_review5_finance_perf.py 的 SQL 计数回归拦截。
+_FINANCE_PAIR_FIELDS: tuple[str, ...] = (
+    "id",
+    "order_id",
+    "order_no",
+    "status",
+    "disbursed_at",
+    "advance_subsidy",
+)
+_MORTGAGE_PAIR_FIELDS: tuple[str, ...] = (
+    "id",
+    "order_no",
+    "customer_name",
+    "sales_id",
+    "sales_name",
+    "secondary_sales_name",
+    "secondary_sales_contribution_percent",
+    "sales_contribution_locked_at",
+    "contract_amount",
+    "loan_method",
+    "loan_amount",
+    "commercial_loan_amount",
+    "fund_loan_amount",
+    "bank_branch_id",
+    "bank_branch_name",
+    "bank_full_name",
+    "bank_id",
+    "officer_name",
+    "follow_up_name",
+    "receiver_name",
+    "sales_policy_side",
+    "sales_policy_rate",
+    "sales_pub_subsidy",
+    "sales_pub_subsidy_rate",
+    "sales_stage_mode",
+    "sales_stage_value",
+    "sales_special_mode",
+    "sales_special_value",
+    "sales_policy_amount",
+    "policy_snapshot",
+    "supervision",
+    "supervision_agency",
+    "supervision_agency_name",
+    "has_cost",
+    "cost_amount",
+    "cost_note",
+    "sign_date",
+    "property_address",
+    "disbursement_date",
+    "disbursement_amount",
+    "disbursement_commercial_amount",
+    "disbursement_fund_amount",
+    "stage",
+)
 
 
 def load_pairs(
@@ -143,6 +256,10 @@ def load_pairs(
     """
     stmt = (
         select(FinanceOrder, MortgageOrder)
+        .options(
+            load_only(*(getattr(FinanceOrder, name) for name in _FINANCE_PAIR_FIELDS)),
+            load_only(*(getattr(MortgageOrder, name) for name in _MORTGAGE_PAIR_FIELDS)),
+        )
         .join(MortgageOrder, MortgageOrder.id == FinanceOrder.order_id)
         .order_by(FinanceOrder.id.desc())
         .where(MortgageOrder.stage != "cancelled")
@@ -156,7 +273,10 @@ def load_pairs(
 
 
 def compute_pairs(
-    pairs: Iterable[tuple[FinanceOrder, MortgageOrder]], data: FinanceData
+    pairs: Iterable[tuple[FinanceOrder, MortgageOrder]],
+    data: FinanceData,
+    *,
+    build_payable_items: bool = True,
 ) -> list[ComputedOrder]:
     context = CalcContext(
         today=data.today,
@@ -167,26 +287,44 @@ def compute_pairs(
         receipts=data.receipts,
         payments=data.payments,
     )
-    return [compute_order(finance, order, context) for finance, order in pairs]
+    return [
+        compute_order(finance, order, context, build_payable_items=build_payable_items)
+        for finance, order in pairs
+    ]
 
 
 def load_all_computed(
-    db: Session, *, today: date | None = None
+    db: Session,
+    *,
+    today: date | None = None,
+    include_receipts: bool = True,
+    build_payable_items: bool = True,
 ) -> tuple[FinanceData, list[ComputedOrder]]:
     """批量读取并计算全部财务订单（列表/结算/提醒/筛选导出复用）。"""
-    data = load_finance_data(db, today=today)
     pairs = load_pairs(db)
-    return data, compute_pairs(pairs, data)
+    # 全量列表场景所有未取消订单都需要计算，明细不传 id 过滤：
+    # 1200 个 id 的 IN 列表会让 PostgreSQL/SQLAlchemy 绑定多花约 12–15ms
+    # （1200 单实测），反而比不传过滤更慢；取消单的明细仍按原口径读取，
+    # 不参与计算。按 ids 过滤只在批量垫付/单笔详情等子集读取时生效。
+    data = load_finance_data(
+        db,
+        [] if not pairs else None,
+        orders=[order for _, order in pairs],
+        include_receipts=include_receipts,
+        today=today,
+    )
+    return data, compute_pairs(pairs, data, build_payable_items=build_payable_items)
 
 
 def load_one_computed(
     db: Session, finance_order_id: int, *, today: date | None = None
 ) -> tuple[FinanceData, ComputedOrder]:
     _ensure_order_id_range(finance_order_id)
-    data = load_finance_data(db, [finance_order_id], today=today)
     pairs = load_pairs(db, [finance_order_id])
     if not pairs:
         raise AppError(MSG_ORDER_NOT_FOUND, code=CODE_ORDER_NOT_FOUND, status_code=404)
+    finance, order = pairs[0]
+    data = load_finance_data(db, [finance_order_id], orders=[order], today=today)
     return data, compute_pairs(pairs, data)[0]
 
 

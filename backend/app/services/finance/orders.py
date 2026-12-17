@@ -151,7 +151,10 @@ def list_orders(
     page_size: int,
     today: date | None = None,
 ) -> FinanceOrderListResponse:
-    data, calcs = load_all_computed(db, today=today)
+    # 列表响应不包含应付分项/回款明细：跳过展示用分项组装与回款行读取，统计口径不变。
+    data, calcs = load_all_computed(
+        db, today=today, include_receipts=False, build_payable_items=False
+    )
     stats, _ = _build_stats(calcs)
     filtered = filter_calcs(calcs, filters)
     start = (page - 1) * page_size
@@ -176,7 +179,7 @@ def selectable_ids(
     *,
     today: date | None = None,
 ) -> FinanceSelectableIdsResponse:
-    _, calcs = load_all_computed(db, today=today)
+    _, calcs = load_all_computed(db, today=today, include_receipts=False, build_payable_items=False)
     filtered = filter_calcs(calcs, filters)
     ids = [calc.finance.id for calc in filtered if calc.selectable]
     return FinanceSelectableIdsResponse(ids=ids, count=len(ids))

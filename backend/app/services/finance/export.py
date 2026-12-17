@@ -236,7 +236,10 @@ def export_orders(
     today: date | None = None,
 ) -> ExportFile:
     """导出当前筛选全部命中或已选订单（均按默认排序）；写导出审计后提交。"""
-    data, all_calcs = load_all_computed(db, today=today)
+    # 导出只使用汇总/状态字段，不需要应付分项与回款明细。
+    data, all_calcs = load_all_computed(
+        db, today=today, include_receipts=False, build_payable_items=False
+    )
     selected_ids: list[int] | None = None
     if scope == "selected":
         ids = _parse_ids(ids_raw)

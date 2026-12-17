@@ -4,12 +4,9 @@
 写库失败回滚并清理已上传凭证，成功与审计同事务提交（导出审计见 export.py）。
 """
 
-import re
 from datetime import UTC, date, datetime
-from decimal import Decimal, InvalidOperation
 
 from fastapi import Request, UploadFile
-from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -27,7 +24,6 @@ from app.schemas.finance import (
     FinanceOrderDetailResponse,
 )
 from app.services.auth import CurrentUser
-from app.services.banks.common import today_shanghai
 from app.services.finance import storage
 from app.services.finance.calc import (
     ZERO,
@@ -57,99 +53,25 @@ from app.services.finance.common import (
     record_finance_audit,
 )
 from app.services.finance.orders import get_order_detail
+from app.services.finance.write_helpers import (
+    _check_not_future,
+    _clean_item_keys,
+    _clean_remark,
+    _is_unique_violation,
+    _next_id,
+    _parse_amount,
+)
 
 MSG_RECEIPT_EMPTY_ITEMS = "请选择本次结清的应收结算项"
 MSG_RECEIPT_UNKNOWN_ITEMS = "所选应收结算项不存在"
 MSG_RECEIPT_DATE_FUTURE = "到账日期不能晚于今天"
 MSG_PAYMENT_DATE_FUTURE = "付款日期不能晚于今天"
-MSG_AMOUNT_FORMAT = "请输入正确的积分数值（最多两位小数）"
 MSG_AMOUNT_ZERO = "本次付款积分需大于 0"
-MSG_REMARK_TOO_LONG = "备注不能超过 200 个字符"
-MSG_REMARK_INVALID = "备注包含不支持的字符"
 MSG_ADVANCE_OVERPAID = "取消后员工应付将低于已付积分，不可取消垫付补贴"
-MSG_AMOUNT_MAX = Decimal("999999999999.99")
-# 仅接受普通小数或规范千分位（`,` 或单个空格分组，1–3 位 + 若干 3 位）；不得通过删除
-# 逗号/空格把 "1,2,3"、"1 2 3" 静默改写成 123。与前端 checkAmount 一致：不收 `+`，负号
-# 保留用于返回「本次付款积分需大于 0」。
-_AMOUNT_RE = re.compile(
-    r"-?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?: [0-9]{3})+)(?:\.[0-9]{1,2})?"
-)
 _RECEIPT_AUDIT_ACTION = "finance.receipt.create"
 _PAYMENT_AUDIT_ACTION = "finance.payment.create"
 _ADVANCE_AUDIT_ACTION = "finance.advance_subsidy.update"
 _DB_ID_MAX = 2_147_483_647  # PostgreSQL INTEGER 上限；越界 id 视作不存在，避免绑定报错 500。
-
-
-def _next_id(db: Session, table: str) -> int:
-    """先取序列值再插入，用于回填 `RC-/PAY-YYYYMMDD-{id:04d}` 单号（列 NOT NULL UNIQUE）。"""
-    value = db.execute(
-        text("SELECT nextval(pg_get_serial_sequence(:table_name, 'id'))"),
-        {"table_name": table},
-    ).scalar_one()
-    return int(value)
-
-
-def _is_unique_violation(exc: IntegrityError) -> bool:
-    orig = exc.orig
-    return getattr(orig, "sqlstate", None) == "23505" or getattr(orig, "pgcode", None) == "23505"
-
-
-def _clean_remark(remark: str | None) -> str | None:
-    if remark is None:
-        return None
-    trimmed = remark.strip()
-    if len(trimmed) > 200:
-        raise AppError(
-            MSG_REMARK_TOO_LONG,
-            code=CODE_INPUT_INVALID,
-            status_code=422,
-            field_errors={"remark": MSG_REMARK_TOO_LONG},
-        )
-    if "\x00" in trimmed:
-        # PostgreSQL text 不接受 NUL：不拦截会在 flush 时抛 DataError → 500；显式拒绝，
-        # 不静默删除/改写用户备注。
-        raise AppError(
-            MSG_REMARK_INVALID,
-            code=CODE_INPUT_INVALID,
-            status_code=422,
-            field_errors={"remark": MSG_REMARK_INVALID},
-        )
-    return trimmed or None
-
-
-def _check_not_future(value: date, message: str, field: str) -> None:
-    if value > today_shanghai():
-        raise AppError(
-            message, code=CODE_INPUT_INVALID, status_code=422, field_errors={field: message}
-        )
-
-
-def _parse_amount(raw: str) -> Decimal:
-    text_value = (raw or "").strip()
-    if not _AMOUNT_RE.fullmatch(text_value):
-        raise AppError(
-            MSG_AMOUNT_FORMAT,
-            code=CODE_INPUT_INVALID,
-            status_code=422,
-            field_errors={"amount": MSG_AMOUNT_FORMAT},
-        )
-    try:
-        value = Decimal(text_value.replace(",", "").replace(" ", ""))
-    except InvalidOperation:
-        raise AppError(
-            MSG_AMOUNT_FORMAT,
-            code=CODE_INPUT_INVALID,
-            status_code=422,
-            field_errors={"amount": MSG_AMOUNT_FORMAT},
-        ) from None
-    if not value.is_finite() or abs(value) > MSG_AMOUNT_MAX:
-        raise AppError(
-            MSG_AMOUNT_FORMAT,
-            code=CODE_INPUT_INVALID,
-            status_code=422,
-            field_errors={"amount": MSG_AMOUNT_FORMAT},
-        )
-    return q2(value)
 
 
 # ---------- 批量垫付补贴 ----------
@@ -183,10 +105,13 @@ def update_advance_subsidy(
     # 锁顺序：父订单（按 id 升序）→ 财务单（按 id 升序）；锁内已复核无已取消订单。
     by_id, locked_orders = lock_finance_orders_for_write(db, ids)
     orders = {order_id: locked_orders[by_id[order_id].order_id] for order_id in ids}
-    data = load_finance_data(db)
+    # 只读取本次 ids 的明细与这些订单引用的机构，避免批量垫付触发全库收付款加载。
+    data = load_finance_data(db, ids, orders=list(orders.values()), include_receipts=False)
     before_map: dict[int, ComputedOrder] = {}
     for order_id in ids:
-        before_map[order_id] = compute_pairs([(by_id[order_id], orders[order_id])], data)[0]
+        before_map[order_id] = compute_pairs(
+            [(by_id[order_id], orders[order_id])], data, build_payable_items=False
+        )[0]
 
     reason_text = "财务标记垫付补贴" if target else "财务取消垫付补贴"
     changed: list[FinanceAdvanceChangedItem] = []
@@ -231,7 +156,9 @@ def update_advance_subsidy(
         finance.advance_subsidy_updated_at = now
         finance.advance_subsidy_updated_by = current.id
         finance.advance_subsidy_updated_by_name = current.name
-        after_calc = compute_pairs([(finance, orders[order_id])], data)[0]
+        after_calc = compute_pairs([(finance, orders[order_id])], data, build_payable_items=False)[
+            0
+        ]
         after_snapshot = _advance_snapshot(after_calc, reason_text)
         delta_total += after_calc.advance_subsidy_amount - before_calc.advance_subsidy_amount
         changed.append(
@@ -277,11 +204,6 @@ def update_advance_subsidy(
 # ---------- 单笔登记银行回款 ----------
 
 
-def _clean_item_keys(item_keys: list[str]) -> list[str]:
-    # 保序去重；dict.fromkeys 为 O(n)，避免大量重复 item_keys 退化为 O(n²)。
-    return list(dict.fromkeys(key for raw in item_keys if (key := (raw or "").strip())))
-
-
 def create_receipt(
     db: Session,
     current: CurrentUser,
@@ -307,7 +229,7 @@ def create_receipt(
     voucher_file = storage.read_voucher(voucher)
 
     finance, order = lock_finance_order_for_write(db, finance_order_id)
-    data = load_finance_data(db, [finance.id])
+    data = load_finance_data(db, [finance.id], orders=[order])
     calc = compute_pairs([(finance, order)], data)[0]
     if not calc.disbursed:
         raise AppError(MSG_RECEIPT_NOT_DISBURSED, code=CODE_RECEIPT_NOT_DISBURSED, status_code=409)
@@ -436,7 +358,7 @@ def create_payment(
     voucher_file = storage.read_voucher(voucher)
 
     finance, order = lock_finance_order_for_write(db, finance_order_id)
-    data = load_finance_data(db, [finance.id])
+    data = load_finance_data(db, [finance.id], orders=[order])
     calc = compute_pairs([(finance, order)], data)[0]
     if not calc.disbursed:
         raise AppError(MSG_PAYMENT_NOT_DISBURSED, code=CODE_PAYMENT_NOT_DISBURSED, status_code=409)

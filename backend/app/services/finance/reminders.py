@@ -100,7 +100,10 @@ def _settings_response(data: FinanceData, calcs: list[ComputedOrder]) -> Finance
 
 
 def build_reminders(db: Session, *, today: date | None = None) -> FinanceRemindersResponse:
-    data, calcs = load_all_computed(db, today=today)
+    # 提醒列表/汇总只用到到期状态与金额，不展示应付分项与回款明细。
+    data, calcs = load_all_computed(
+        db, today=today, include_receipts=False, build_payable_items=False
+    )
     rows = _build_reminder_items(calcs)
     items: list[FinanceReminderItem] = []
     for entry, calc in rows:
@@ -162,7 +165,7 @@ def build_reminders(db: Session, *, today: date | None = None) -> FinanceReminde
 
 
 def reminder_summary(db: Session, *, today: date | None = None) -> FinanceReminderSummary:
-    _, calcs = load_all_computed(db, today=today)
+    _, calcs = load_all_computed(db, today=today, include_receipts=False, build_payable_items=False)
     stats = alert_stats_for(calcs)
     return FinanceReminderSummary(
         reminder_count=stats.reminder_count,

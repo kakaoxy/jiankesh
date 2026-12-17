@@ -211,50 +211,53 @@ def _payable_items(
     display_rate = order.sales_policy_rate if order.sales_policy_rate is not None else ZERO
     base_formula = f"{fmt_money(base)} × {fmt_rate(display_rate)}‰（积分比例，销售政策二选一）"
     extra: list[PayableItemCalc] = []
+    extra_total = ZERO
     for key, name, mode_attr, value_attr in PAYABLE_POLICY_KEYS:
         mode = getattr(order, mode_attr)
         value = getattr(order, value_attr)
         included = mode is not None and value is not None
         amount = policy_component(base, mode, value) if included else ZERO
-        extra.append(
-            PayableItemCalc(
-                key=key,
-                name=name,
-                formula=policy_formula(base, mode, value),
-                amount=amount,
-                included=included,
-                tag=None,
-            )
+        item = PayableItemCalc(
+            key=key,
+            name=name,
+            formula=policy_formula(base, mode, value),
+            amount=amount,
+            included=included,
+            tag=None,
         )
+        extra.append(item)
+        extra_total += item.amount
     if order.sales_pub_subsidy and order.sales_pub_subsidy_rate is not None:
         legacy_rate = order.sales_pub_subsidy_rate
-        extra.append(
-            PayableItemCalc(
-                key="legacy_pub_subsidy",
-                name="历史对公补贴",
-                formula=f"{fmt_money(base)} × {fmt_rate(legacy_rate)}‰（历史）",
-                amount=q2(base * legacy_rate / THOUSAND),
-                included=True,
-                tag="历史对公补贴",
-            )
+        item = PayableItemCalc(
+            key="legacy_pub_subsidy",
+            name="历史对公补贴",
+            formula=f"{fmt_money(base)} × {fmt_rate(legacy_rate)}‰（历史）",
+            amount=q2(base * legacy_rate / THOUSAND),
+            included=True,
+            tag="历史对公补贴",
         )
+        extra.append(item)
+        extra_total += item.amount
     advance_included = bool(finance.advance_subsidy)
     if advance_included:
         suffix = "（财务已标记垫付，可配置）" if disbursed else "（财务已标记垫付，按签单商贷预估）"
         advance_formula = f"{fmt_money(base)} × {fmt_rate(subsidy_rate)}‰{suffix}"
     else:
         advance_formula = "财务未标记垫付"
-    extra.append(
-        PayableItemCalc(
-            key="advance_subsidy",
-            name="垫付补贴",
-            formula=advance_formula,
-            amount=advance_amount,
-            included=advance_included,
-            tag="垫付政策" if advance_included else None,
-        )
+    advance_item = PayableItemCalc(
+        key="advance_subsidy",
+        name="垫付补贴",
+        formula=advance_formula,
+        amount=advance_amount,
+        included=advance_included,
+        tag="垫付政策" if advance_included else None,
     )
-    base_amount = q2(payable_total - sum((item.amount for item in extra), ZERO))
+    extra.append(advance_item)
+    extra_total += advance_item.amount
+    # 与 sum((item.amount for item in extra), ZERO) 相同的逐项累加顺序（stage→special→
+    # legacy→advance），避免每次生成器 + sum 的固定开销，结果与舍入完全一致。
+    base_amount = q2(payable_total - extra_total)
     base_item = PayableItemCalc(
         key="base",
         name=base_name,
