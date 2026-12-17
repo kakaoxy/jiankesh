@@ -1,0 +1,133 @@
+/Users/bugco/Desktop/jiankesh/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+[after] total=130 status_counts={'404': 61, '422': 34, '200': 35}
+GET /banks/{big} -> 404 code=40410 msg='合作银行不存在'
+PATCH /banks/{big} -> 404 code=40410 msg='合作银行不存在'
+GET /banks/branches/{big} -> 404 code=40411 msg='银行机构不存在'
+PATCH /banks/branches/{big} -> 404 code=40411 msg='银行机构不存在'
+GET /banks/branches/{big}/policies -> 404 code=40411 msg='银行机构不存在'
+GET resolve (no min) -> 404 code=40411 msg='银行机构不存在'
+GET resolve (min=1) -> 404 code=40411 msg='银行机构不存在'
+POST /banks/branches bank_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'bank_id': '不能大于 2147483647'}
+GET /loan-officers/{big} -> 404 code=40413 msg='信贷员不存在'
+PATCH /loan-officers/{big} -> 404 code=40413 msg='信贷员不存在'
+GET /loan-officers?branch_id=big&bank_id=big -> 200 code=None msg=None total=0
+GET /merchant/stores/{big} -> 404 code=40421 msg='门店不存在'
+GET /merchant/agents/{big} -> 404 code=40422 msg='经纪人不存在'
+POST /banks/branches/{big}/policies (valid body) -> 404 code=40411 msg='银行机构不存在'
+PATCH /merchant/stores/{big} -> 404 code=40421 msg='门店不存在'
+DELETE /merchant/stores/{big} -> 404 code=40421 msg='门店不存在'
+PATCH /merchant/agents/{big} -> 404 code=40422 msg='经纪人不存在'
+DELETE /merchant/agents/{big} -> 404 code=40422 msg='经纪人不存在'
+GET /banks/{huge} -> 404 code=40410 msg='合作银行不存在'
+GET /banks/branches/{huge} -> 404 code=40411 msg='银行机构不存在'
+GET /banks/branches/{huge}/policies -> 404 code=40411 msg='银行机构不存在'
+GET resolve huge min=1 -> 404 code=40411 msg='银行机构不存在'
+GET /loan-officers/{huge} -> 404 code=40413 msg='信贷员不存在'
+PATCH /loan-officers/{huge} -> 404 code=40413 msg='信贷员不存在'
+GET /merchant/stores/{huge} -> 404 code=40421 msg='门店不存在'
+GET /merchant/agents/{huge} -> 404 code=40422 msg='经纪人不存在'
+GET /loan-officers?branch_id=big -> 200 code=None msg=None total=0
+GET /loan-officers?bank_id=big -> 200 code=None msg=None total=0
+GET /loan-officers/stats?branch_id=big&bank_id=big -> 200 code=None msg=None total=0 branch_total=0
+GET /loan-officers/stats?branch_id=big -> 200 code=None msg=None total=0 branch_total=0
+GET /loan-officers/stats?bank_id=big -> 200 code=None msg=None total=0 branch_total=0
+GET /loan-officers/stats?branch_id=big&bank_id=1 -> 200 code=None msg=None total=0 branch_total=0
+GET /loan-officers/stats?branch_id=1&bank_id=big -> 200 code=None msg=None total=0 branch_total=0
+GET /loan-officers?branch_id=big&bank_id=1 -> 200 code=None msg=None total=0
+GET /loan-officers?branch_id=1&bank_id=big -> 200 code=None msg=None total=0
+GET /merchant/stores?owner_id=big -> 200 code=None msg=None total=0
+GET /merchant/agents?store_id=big&owner_id=big -> 200 code=None msg=None total=0
+GET /merchant/agents?store_id=big -> 200 code=None msg=None total=0
+GET /merchant/agents?owner_id=big -> 200 code=None msg=None total=0
+GET /merchant/stores/export?owner_id=big -> 200 code=None msg=None csv_lines=1 rows=0
+GET /merchant/agents/export?store_id=big&owner_id=big -> 200 code=None msg=None csv_lines=1 rows=0
+GET /banks/roster?bank_id=big -> 200 code=None msg=None
+POST /banks/branches bank_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'bank_id': '不能大于 2147483647'}
+POST /loan-officers branch_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'branch_id': '不能大于 2147483647'}
+POST /loan-officers branch_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'branch_id': '不能大于 2147483647'}
+PATCH /loan-officers/1 branch_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'branch_id': '不能大于 2147483647'}
+PATCH /loan-officers/1 branch_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'branch_id': '不能大于 2147483647'}
+POST /merchant/stores owner_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'owner_id': '不能大于 2147483647'}
+POST /merchant/stores owner_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'owner_id': '不能大于 2147483647'}
+PATCH /merchant/stores/{valid} owner_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'owner_id': '不能大于 2147483647'}
+PATCH /merchant/stores/{valid} owner_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'owner_id': '不能大于 2147483647'}
+POST /merchant/agents store_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'store_id': '不能大于 2147483647'}
+POST /merchant/agents store_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'store_id': '不能大于 2147483647'}
+PATCH /merchant/agents/{valid} store_id=big -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'store_id': '不能大于 2147483647'}
+PATCH /merchant/agents/{valid} store_id=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'store_id': '不能大于 2147483647'}
+GET /banks/{0} -> 404 code=40410 msg='合作银行不存在'
+PATCH /banks/{0} -> 404 code=40410 msg='合作银行不存在'
+GET /banks/branches/{0} -> 404 code=40411 msg='银行机构不存在'
+PATCH /banks/branches/{0} -> 404 code=40411 msg='银行机构不存在'
+GET /banks/branches/{0}/policies -> 404 code=40411 msg='银行机构不存在'
+GET resolve {0} min=1 -> 404 code=40411 msg='银行机构不存在'
+POST /banks/branches/{0}/policies -> 404 code=40411 msg='银行机构不存在'
+POST /banks/branches bank_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'bank_id': '不能小于 1'}
+GET /loan-officers/{0} -> 404 code=40413 msg='信贷员不存在'
+PATCH /loan-officers/{0} -> 404 code=40413 msg='信贷员不存在'
+GET /loan-officers?branch_id=0&bank_id=0 -> 200 code=None msg=None total=0
+GET /loan-officers/stats?branch_id=0&bank_id=0 -> 200 code=None msg=None total=0 branch_total=0
+POST /loan-officers branch_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'branch_id': '不能小于 1'}
+PATCH /loan-officers/1 branch_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'branch_id': '不能小于 1'}
+GET /merchant/stores/{0} -> 404 code=40421 msg='门店不存在'
+PATCH /merchant/stores/{0} -> 404 code=40421 msg='门店不存在'
+DELETE /merchant/stores/{0} -> 404 code=40421 msg='门店不存在'
+GET /merchant/agents/{0} -> 404 code=40422 msg='经纪人不存在'
+PATCH /merchant/agents/{0} -> 404 code=40422 msg='经纪人不存在'
+DELETE /merchant/agents/{0} -> 404 code=40422 msg='经纪人不存在'
+GET /merchant/stores?owner_id=0 -> 200 code=None msg=None total=0
+GET /merchant/agents?store_id=0&owner_id=0 -> 200 code=None msg=None total=0
+GET /banks/roster?bank_id=0 -> 200 code=None msg=None
+GET /banks/{-1} -> 404 code=40410 msg='合作银行不存在'
+PATCH /banks/{-1} -> 404 code=40410 msg='合作银行不存在'
+GET /banks/branches/{-1} -> 404 code=40411 msg='银行机构不存在'
+PATCH /banks/branches/{-1} -> 404 code=40411 msg='银行机构不存在'
+GET /banks/branches/{-1}/policies -> 404 code=40411 msg='银行机构不存在'
+GET resolve {-1} min=1 -> 404 code=40411 msg='银行机构不存在'
+POST /banks/branches/{-1}/policies -> 404 code=40411 msg='银行机构不存在'
+POST /banks/branches bank_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'bank_id': '不能小于 1'}
+GET /loan-officers/{-1} -> 404 code=40413 msg='信贷员不存在'
+PATCH /loan-officers/{-1} -> 404 code=40413 msg='信贷员不存在'
+GET /loan-officers?branch_id=-1&bank_id=-1 -> 200 code=None msg=None total=0
+GET /loan-officers/stats?branch_id=-1&bank_id=-1 -> 200 code=None msg=None total=0 branch_total=0
+POST /loan-officers branch_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'branch_id': '不能小于 1'}
+PATCH /loan-officers/1 branch_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'branch_id': '不能小于 1'}
+GET /merchant/stores/{-1} -> 404 code=40421 msg='门店不存在'
+PATCH /merchant/stores/{-1} -> 404 code=40421 msg='门店不存在'
+DELETE /merchant/stores/{-1} -> 404 code=40421 msg='门店不存在'
+GET /merchant/agents/{-1} -> 404 code=40422 msg='经纪人不存在'
+PATCH /merchant/agents/{-1} -> 404 code=40422 msg='经纪人不存在'
+DELETE /merchant/agents/{-1} -> 404 code=40422 msg='经纪人不存在'
+GET /merchant/stores?owner_id=-1 -> 200 code=None msg=None total=0
+GET /merchant/agents?store_id=-1&owner_id=-1 -> 200 code=None msg=None total=0
+GET /banks/roster?bank_id=-1 -> 200 code=None msg=None
+POST /merchant/stores owner_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'owner_id': '不能小于 1'}
+POST /merchant/stores owner_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'owner_id': '不能小于 1'}
+PATCH /merchant/stores/{valid} owner_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'owner_id': '不能小于 1'}
+PATCH /merchant/stores/{valid} owner_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'owner_id': '不能小于 1'}
+POST /merchant/agents store_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'store_id': '不能小于 1'}
+POST /merchant/agents store_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'store_id': '不能小于 1'}
+PATCH /merchant/agents/{valid} store_id=0 -> 422 code=42201 msg='不能小于 1' fieldErrors={'store_id': '不能小于 1'}
+PATCH /merchant/agents/{valid} store_id=-1 -> 422 code=42201 msg='不能小于 1' fieldErrors={'store_id': '不能小于 1'}
+GET /loan-officers?page=huge -> 200 code=None msg=None total=31
+GET /merchant/stores?page=huge -> 200 code=None msg=None total=1
+GET /merchant/agents?page=huge -> 200 code=None msg=None total=1
+GET /loan-officers?q=64chars -> 200 code=None msg=None total=0
+POST /banks/branches sort_order=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'sort_order': '不能大于 2147483647'}
+PATCH /banks/branches/1 sort_order=huge -> 422 code=42201 msg='不能大于 2147483647' fieldErrors={'sort_order': '不能大于 2147483647'}
+GET /banks/999999 -> 404 code=40410 msg='合作银行不存在'
+GET /banks/branches/999999 -> 404 code=40411 msg='银行机构不存在'
+GET /loan-officers/999999 -> 404 code=40413 msg='信贷员不存在'
+GET /merchant/stores/999999 -> 404 code=40421 msg='门店不存在'
+GET /merchant/agents/999999 -> 404 code=40422 msg='经纪人不存在'
+POST /banks/branches bank_id=999999 -> 404 code=40410 msg='合作银行不存在'
+POST /loan-officers branch_id=999999 -> 422 code=42216 msg='银行机构不存在' fieldErrors={'branch_id': '银行机构不存在'}
+PATCH /loan-officers/1 branch_id=999999 -> 422 code=42216 msg='银行机构不存在' fieldErrors={'branch_id': '银行机构不存在'}
+POST /merchant/stores owner_id=999999 -> 422 code=42222 msg='所属销售不存在或不是销售角色' fieldErrors={'owner_id': '所属销售不存在或不是销售角色'}
+POST /merchant/agents store_id=999999 -> 422 code=42223 msg='所属门店不存在' fieldErrors={'store_id': '所属门店不存在'}
+PATCH /merchant/agents/{valid} store_id=999999 -> 404 code=40421 msg='门店不存在'
+GET /loan-officers?branch_id=999999&bank_id=999999 -> 200 code=None msg=None total=0
+GET /loan-officers/stats?branch_id=999999&bank_id=999999 -> 200 code=None msg=None total=0 branch_total=0
+GET /merchant/stores?owner_id=999999 -> 200 code=None msg=None total=0
+GET /merchant/agents?store_id=999999&owner_id=999999 -> 200 code=None msg=None total=0

@@ -1,0 +1,62 @@
+PASS orders: 5 个 tab 全部 aria-controls=orders-list-panel
+PASS orders: 唯一 tabpanel id=orders-list-panel role=tabpanel
+PASS orders: 初始 tabpanel aria-labelledby 指向已选 tab
+PASS orders: tablist 在 tabpanel 之外，无嵌套 tabpanel
+PASS orders: tabpanel 含筛选/表格/分页（受控内容）
+PASS orders: roving tabindex（选中 0，其余 -1）
+PASS orders: ArrowRight 切换+聚焦且 aria-labelledby 跟随
+PASS orders: 切换后 tabpanel 仍含受控内容（不空壳）
+PASS orders: ArrowLeft 回到全部
+PASS orders: End 到已结清
+PASS orders: Home 回全部
+PASS orders: 点击 tab 后 aria-labelledby 跟随 active
+PASS meters: 原生 progress 且默认 role=progressbar（orders 2 个） — roleCount=2
+PASS meters: 无内联 style / 无子元素 hack
+PASS meters: aria-label 含指标名与百分比
+PASS meters: aria-valuemin/max/now 与 value/max 保留
+PASS meters: 6px 圆角轨道（surface）+ 无 appearance 默认样式
+PASS meters: runtime CSSOM 中 webkit progress 规则使用语义变量与 6px 高度 — rules=4
+PASS meters: globals.css 含 webkit 轨道/填充与 moz 填充规则（语义变量，无硬编码色值）
+PASS meters: 视觉填充/轨道色由截图像素分析另证（meter-pixels.txt）
+PASS reminders: 3 个 tab 均 aria-controls 指向既有 tabpanel
+PASS reminders: tabpanel role/labelledby 正确且在 tablist 之外
+PASS reminders: roving tabindex 初始正确
+PASS reminders: ArrowRight 切换 roving 与 tabpanel labelledby
+PASS reminders: End 到 7 天内到期且 labelledby 跟随
+PASS combo: 初始关闭，无 aria-activedescendant
+PASS combo: 保留 aria-required/aria-controls
+PASS combo: ArrowDown 展开并定位首个 active option
+PASS combo: active option 稳定 id 属于 listbox 内的 option
+PASS combo: aria-selected 仅表示已选项（初始全 false）
+PASS combo: active 视觉高亮（2px 焦点环，区别于未 active 项） — bg=rgb(243, 241, 238) other=rgba(0, 0, 0, 0)
+PASS combo: option 不再进入 Tab 顺序（tabIndex=-1）
+PASS combo: 再次 ArrowDown 移动到第二项
+PASS combo: ArrowUp 回到第一项
+PASS combo: ArrowUp 从首项循环到末项
+PASS combo: 末项 active 自动滚动到可见 — scrollTop=804
+PASS combo: Home 到首项并滚回顶部可见 — scrollTop=4
+PASS combo: End 到末项并滚到可见 — scrollTop=804
+PASS combo: Enter 选中 active 项并收起列表 — value=顾清和 expected=顾清和
+PASS combo: 选中后预览与已选语义更新
+PASS combo: 重新展开后仅已选项 aria-selected=true
+PASS combo: 已选项与 active 高亮可区分（selected 仍为 primary-soft）
+PASS combo: 列表打开时 Escape 只关列表并阻止冒泡（弹窗保留）
+PASS combo: 列表关闭后 Escape 交给弹窗关闭
+PASS combo: 输入后列表打开且 active 重置（aria-activedescendant 省略） — options=2
+PASS combo: 无 active 时 Enter 选中首个可见候选 — value=林晚晴 first=林晚晴
+PASS combo: 输入变化时 activeIndex 重置（无悬空 activedescendant） — before=_r_1o_-option-17 after=null
+PASS combo: 关闭状态 ArrowUp 展开并定位末项
+PASS combo: 鼠标 hover 更新 active 到悬停项
+PASS combo: 鼠标点击正常选中并收起
+PASS combo: 鼠标选择后焦点仍在 combobox — focused=_r_1n_ input=_r_1n_
+PASS combo: 未选人保存的既有错误语义保留（aria-invalid/describedby/文案） — {"describedBy":"_r_21_-error","describedText":"请选择第二销售人","ariaInvalid":"true"}
+PASS combo: 错误态下 Escape 仍先关列表
+PASS combo: 候选加载失败显示既有错误与重试
+PASS combo: 重试后候选恢复并可继续键盘选择
+PASS combo: 重试后 ArrowDown 可定位 active
+PASS shell: 财务 zhouya 顶栏为到期提醒链接，侧栏有提醒入口 — {"bell":{"tag":"A","href":"/finance/reminders","ariaLabel":"到期提醒","text":"","badge":false,"html":"<a aria-label=\"到期提醒\" class=\"relative flex size-[34px] items-center justify-center rounded-[8px] border border-white/14 bg-white/8 text-white/80 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-focus-inverse\" href=\"/finance/reminders\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke"},"nav":{"text":"到期提醒","html":"<a href=\"/finance/reminders\" class=\"app-nav-item\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-bell size-[15px]\" aria-hidden=\"true\"><path d=\"M10.268 21a2 2 0 0 0","hasBadge":false}}
+PASS shell: 管理员 chenzx 仍显示到期提醒铃铛与财务导航
+PASS shell: 非财务 linwq 为静态通知按钮、无财务铃铛与财务导航 — {"notify":{"tag":"BUTTON","ariaLabel":"通知","html":"<button type=\"button\" aria-label=\"通知\" class=\"relative flex size-[34px] items-center justify-center rounded-[8px] border border-white/14 bg-white/8 text-white/80 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-focus-inverse\"><svg xmlns=\"http://w"},"nav":null}
+PASS shell: 非财务 shenjh 仍为静态通知按钮
+ERRORS: []
+SUMMARY: {"pass":60,"fail":0}

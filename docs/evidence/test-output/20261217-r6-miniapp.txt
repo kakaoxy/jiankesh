@@ -1,0 +1,4 @@
+
+> jiankesh-miniapp@0.1.0 typecheck /Users/bugco/Desktop/jiankesh/miniapp
+> tsc --noEmit
+

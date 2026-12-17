@@ -452,8 +452,8 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 7. **已结清订单到期日**：`*_due_date` 仍按 `D0 + 当前配置天数` 派生（无快照列），但状态/`due_label`/提醒队列保持已结清，保存提醒设置不改变已结清项。
 8. **提醒机构范围**：`settings.branches` 仅返回仍存在于 `bank_branches` 的机构（悬空 branch_id 的历史订单按默认 90 天计算、不提供单独覆盖）；`PUT` 仍校验机构存在。修复了初始实现将悬空机构返回导致「按 GET 分支原样保存必失败」的联调缺陷，并补测试。
 9. **并发失败兜底**：顺序重复回款 → 40943（全结清则 40942）；重复付款或已付清 → 40945；部分已付后再超付按锁后最新余额 422 并带中文 `fieldErrors.amount`；保留码 40946 在行锁下不触发。
-10. **业务错误码**：40401 订单不存在；40941–40945 未放款/已结清/结算项已结清/付款未放款/应付已结清；42251 导出空结果；42252 凭证校验；42253 表单/日期/金额/超付校验；42254 导出 ids 非法/不存在；42255 提醒机构重复/不存在；50301 存储不可用。
-11. **重试/幂等说明**：PC 收付款写接口 `POST /finance/orders/{id}/receipts|payments` 支持可选 `Idempotency-Key` 请求头（会话 Cookie 或 Bearer 均可；同键同路径成功回放首次 201 响应，同键并发返回 409 `40934`；不带头时维持原行为；详见 §10.6）。其它写接口仍通过行锁 + 状态检查防重（重复成功结算项返回 409、重复同值垫付标记返回 0 changed + skipped）。前端同一表单内容的重试复用同键、任一字段变化换键，40934 不报错不刷新。
+10. **业务错误码**：40401 订单不存在；40941–40945 未放款/已结清/结算项已结清/付款未放款/应付已结清；幂等同键不同体 40935、同键处理中 40934（详见 §10.8）；42251 导出空结果；42252 凭证校验；42253 表单/日期/金额/超付校验；42254 导出 ids 非法/不存在；42255 提醒机构重复/不存在；全局 413 请求体过大 `41300`；50301 存储不可用。
+11. **重试/幂等说明**：PC 收付款写接口 `POST /finance/orders/{id}/receipts|payments` 支持可选 `Idempotency-Key` 请求头（会话 Cookie 或 Bearer 均可；同键同路径且请求体指纹相同成功回放首次 201 响应，同键不同请求体返回 409 `40935`，同键同体并发返回 409 `40934`，`Idempotency-Key` 超过 128 字符返回 422 `42201`；不带头时维持原行为；详见 §10.8）。其它写接口仍通过行锁 + 状态检查防重（重复成功结算项返回 409、重复同值垫付标记返回 0 changed + skipped）。前端同一表单内容的重试复用同键、任一字段变化换键，40934 不报错不刷新；40935 走通用中文错误提示（如需自动刷新/换键另议）。
 12. **未覆盖限制**：真实 OSS 分支未连真实桶；真实并发事务未自动化（顺序重复请求模拟）；迁移 `downgrade` 未在开发库执行；测试文件沿用仓库既有大测试文件惯例（应用源码全部 ≤500 行/文件）。
 
 ### 10.3 验收清单（对应 §7）
@@ -499,7 +499,7 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 > 完整问题清单、证据与提交见 [第三轮复审报告](../evidence/REPORT-20261216-post-iteration-review-round3.md)。以下仅记录对契约/实现口径的补充。
 
 1. **已取消订单不进入财务口径**：订单在「改派通过 → 待重签（sign）」窗口被取消后，`FinanceOrder` 行保留供审计追溯，但列表、可处理 ID、详情、详情导出、银行/员工结算、提醒与提醒规则机构均排除 `stage='cancelled'` 的订单；收付款/垫付写接口与详情导出对该类财务单统一返回 404 `40401`，不写库/不写审计。
-2. **收付款可选幂等**：幂等中间件扩展财务收付款路径（会话 Cookie 优先、无 Cookie 回退 Bearer），`Idempotency-Key` 作用域为「token + 方法 + 路径（含订单 id）+ key」，成功响应存 JSON 并回放，同键并发 409 `40934`，失败清理占位；`/orders*` 既有 Bearer 行为不变。前端付款/回款请求按表单内容生成 UUID 键（内容不变的重试复用，字段变化换键），40934 静默等待首个请求完成。
+2. **收付款可选幂等**：幂等中间件扩展财务收付款路径（会话 Cookie 优先、无 Cookie 回退 Bearer），`Idempotency-Key` 作用域为「token + 方法 + 路径（含订单 id）+ key + 请求体指纹（§10.8）」，成功响应存 JSON 并回放，同键同体并发 409 `40934`，同键不同体 409 `40935`，失败清理占位；`/orders*` 既有 Bearer 行为不变。前端付款/回款请求按表单内容生成 UUID 键（内容不变的重试复用，字段变化换键），40934 静默等待首个请求完成。
 3. **来源校验与错误契约**：只要请求携带会话 Cookie，写请求一律校验 Origin/Referer 同源（同时带任意 `Authorization: Bearer` 不再跳过）；Starlette 解析 multipart 失败的 400 英文原文映射为中文统一文案（仍保留 400 状态与 `code≠0`）。
 4. **输入边界**：导出 `ids` 仅接受 ASCII 数字（`1٢` 等混合数字 422 `42254`）；回款 `item_keys` 保序去重改为 O(n)。
 5. **订单侧同批修复**：多角色销售仅叠加无关角色时仍按 sales-only 脱敏/收窄；非全量角色的写操作增加数据范围校验（仅未分配/本人跟单，先于写入/审计），写响应统一 `sales_view_for_response`（`business_confirm` 保留 `order.case.update` 可代确认但范围外响应脱敏）；改派 422/404 `fieldErrors` 键统一为 `to_branch_id`/`to_officer_id`。
@@ -510,8 +510,20 @@ Query：同 5.1 过滤参数（`tab,q,bank_id,risk,cost,advance`）+ `scope: Lit
 > 完整问题清单、证据与提交见 [第四轮审查报告](../evidence/REPORT-20261217-post-iteration-review.md)。以下仅记录对契约/实现口径的补充。
 
 1. **提交后响应失败不重复入账**：回款/付款先在事务内组装详情响应并 `flush`，再 `commit`；响应组装失败整体回滚并清理凭证。幂等中间件对 5xx 仍清占位（重试安全，因为业务未提交）；成功响应存库后同键重放。
-2. **幂等路径/会话/租约**：路径数字段归一（`/orders/01/...` 与 `/orders/1/...` 同 room）；回放前校验会话未撤销/未过期、用户 active、非强制改密、财务路径仍有 `finance.order.view`；in-flight 占位超过 120s 视为过期可重新占位。
+2. **幂等路径/会话/租约**：路径数字段归一（`/orders/01/...` 与 `/orders/1/...` 同 room）；回放前校验会话未撤销/未过期、用户 active、非强制改密、财务路径仍有 `finance.order.view`；in-flight 占位超过 120s 视为过期可重新占位；请求体指纹与严格校验见 §10.8。
 3. **锁顺序**：财务写路径统一「父订单 `FOR UPDATE`（批量按 order id 升序）→ 财务单 `FOR UPDATE`（按 finance id 升序）」，并在锁内复核未取消，消除取消与垫付标记的 TOCTOU 及与改派/签单的死锁风险。
 4. **未登记机构**：无现存 branch 且无名称快照的订单统一 `branch_id/bank_id/bank_name=None` + `institution_name="未登记机构"`，不再下发真实银行 id/名、不再进入银行筛选/选项。
 5. **纯公积金分档政策**：政策基数为 0 时不按最低档金额匹配（取版本级摘要，分档无版本费率时按 0 占位），避免合法纯公积金订单因最低档 >0 被误拒；非零金额仍校验最低档。
 6. **前端**：付款抽屉 409 后刷新失败进入冲突阻断态（禁用提交、隐藏成功预测、提供「刷新详情」）；40934 改为可见提示并刷新；员工结算明细到期列补 `MM-DD ·`；`FinanceMeter` 增加可访问名称；备注/凭证错误关联 `aria-describedby`；页签键盘 roving；批量弹层焦点回退。
+
+### 10.8 第五轮残留问题修复补充（2026-12-17）
+
+> 本轮针对第四轮审查 §8 列出的残留逐项复现、修复或给出量化结论；完整证据见 [残留修复报告](../evidence/REPORT-20261217-residual-fix.md)。本节记录契约补充。
+
+1. **幂等请求体严格校验（迁移 0028）**：`idempotency_records` 新增 `request_hash VARCHAR(64) NULL`；指纹为 SHA-256(域前缀 + 规范化请求体)：JSON 按 `sort_keys`、紧凑分隔符、UTF-8 重编码（键序/空白/`\uXXXX` 转义等价）；`application/x-www-form-urlencoded` 按解码后的 `(name, value)` 排序；`multipart/form-data` 按文本字段 + `UploadFile` 内容摘要排序（忽略 boundary/filename/part content-type，避免同表单重试被误判不同体）；其他/解析失败按原始字节。同键同体成功回放；同键不同体（已完成或处理中）返回 409 `40935`「幂等键已用于不同的请求内容，请更换新的幂等键后重试」；同键同体并发仍为 409 `40934`。`request_hash` 为 NULL 的历史记录无法校验内容，fail-closed 返回 409 `40935`（不误回放、不删除后重复入账），7 天保留期清理；租约过期回收后旧响应不会写到新记录（`_save/_forget` 同时限定 request_hash 与 in-flight）。
+2. **`Idempotency-Key` 长度边界**：写方法且命中 `/orders*` 或财务收付款路径时，strip 后非空且超过 128 字符返回 422 `42201`「Idempotency-Key 长度不能超过 128 个字符」，`fieldErrors["Idempotency-Key"]` 且 `detail[0].loc=["header","Idempotency-Key"]`；恰好 128 字符允许；空 key 按未携带处理；非幂等路径不校验。超长 key 不建占位、不落库。
+3. **413 / 404 / 405 统一错误契约**：新增纯 ASGI `BodyLimitMiddleware` 替代 Starlette `max_body_size`，上限在 `create_app()` 一次性快照 `settings.order_attachment_max_bytes * 2`（与原行为一致）。`Content-Length` 预判与流式累计超限均返回 HTTP 413 `{"code":41300,"message":"请求体过大","request_id":...}` JSON（保留安全头/`X-Request-ID`），位于 CSRF 之后、幂等之前，不创建幂等占位；全局 404 → `{"code":40400,"message":"接口不存在"}`，405 → `{"code":40500,"message":"请求方法不被支持"}` 并保留 `Allow` 等 `exc.headers`；`test_health` 的 404 文案断言随本次用户要求更新（状态码/形状不变）。
+4. **越界 int4 ID（银行/商户/信贷员域）**：路径 ID 越界（<1 或 >2147483647）按不存在返回对应域 404（40410/40411/40413/40421/40422）；列表/统计 ID 过滤越界按无命中（200 空列表/零统计，含 `branch_total`/导出 0 行），不绑定 int4 参数；请求体引用 ID 越界返回 422 + `fieldErrors.<field>`；同时修复 `sort_order` 上界与 `page=10**20` 的 BIGINT OFFSET 溢出（返回空页 200）。不改变 OpenAPI/生成类型。
+5. **已签单合同价不变量**：`PATCH /orders/{id}/sales-fields` 仅对已签单（`order_no` 非空）且本次显式提交合同价的请求限制：null/0 → 422 `42232`「合同价必须大于 0」+ `fieldErrors.contract_amount`；低于现有贷款总额 → 422 `42234`（保留 `fieldErrors.loan_amount` 并同时挂 `contract_amount`）；低于已登记审批金额（`approval_result=approved`）→ 422 `42234`「审批金额不能大于合同价」+ `fieldErrors.contract_amount`/`approval_amount`。未签单仍按 032 §5.4 选填允许清空/置 0。这是防止破坏签单/审批口径的最小修复，**产品最终是否允许签单后修改合同价仍待裁决**；PC 审批页 `disbursement_condition` 已映射到放款条件控件（错误位/`aria-describedby`/聚焦/清除），小程序已把 `contract_amount`/`loan_amount` 错误映射到 `contract_wan`。
+6. **财务全量加载性能**：1200 单基准复现全量内存计算风险；在不复制 `calc.py` 公式（C3）前提下完成增量优化：批量垫付按 ids 读明细与引用机构、`load_only` 列裁剪、`include_receipts`/`build_payable_items` 轻量模式（列表/全选/提醒/员工结算/导出跳过不用的回款行/应付分项），17 个接口响应逐字节一致；实测 1200 单场景列表/提醒/结算耗时下降约 6%–33%，批量垫付 20 单 SQL 行数 4292→179。**仍为 O(N) 全量读 pairs + 全量内存计算**（tabs/stats/bank_options/筛选/提醒依赖全量口径）；彻底消除需单独立项的汇总投影/带版本缓存，当前不复制公式、不改 schema。
+7. **前端 a11y 与布局**：财务订单 tabs 补 `aria-controls="orders-list-panel"` 与 `tabpanel`/`aria-labelledby`（筛选/表格/空态/分页为受控区）；销售人分配 combobox 补 `aria-activedescendant`、ArrowUp/Down/Home/End、Enter 选 active、Escape 两段式关闭、hover/滚动/焦点归还；`FinanceMeter` 改原生 `<progress>`（无内联 style，CSS 语义变量样式）；根 layout `headers()`/`getCurrentUser()` 并行，提醒汇总用 Suspense 独立服务端组件 + `React cache()` 去重 + 3s 超时降级，不阻塞外壳（壳首字 1904ms→88ms，summary 延迟 1800ms 场景）；既有超长业务文件已拆分至 ≤500 行。

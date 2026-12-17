@@ -1,0 +1,24 @@
+$ alembic upgrade head  # first
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+$ alembic upgrade head  # repeat
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+$ alembic current
+20261217_0028 (head)
+$ alembic downgrade 20261216_0027
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade 20261217_0028 -> 20261216_0027, 幂等记录增加请求体指纹 request_hash（049 §10.6/§10.7）。
+$ alembic upgrade head  # re-upgrade
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 20261216_0027 -> 20261217_0028, 幂等记录增加请求体指纹 request_hash（049 §10.6/§10.7）。
+$ idempotency_records columns
+id integer NO
+token_hash character varying NO
+method character varying NO
+path character varying NO
+idem_key character varying NO
+status_code integer YES
+response_body jsonb YES
+created_at timestamp with time zone NO
+request_hash character varying YES

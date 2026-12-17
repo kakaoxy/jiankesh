@@ -1,0 +1,68 @@
+# 财务性能（task-5）改动前后证据摘要（tmp，不入库）
+
+数据库：`jiankesh_r6_fin`（隔离库；conftest drop/create 全表）。1200 单 = 1200 财务单 + 1200 按揭订单（默认组合贷，d0=今天-88 天，全部待结算）；每轮探针独立进程、同一天、同种子顺序。
+- 场景 A：仅 1200 单裸订单、2 银行/3 机构、无收付款/结算明细（对应第 5 轮探针）。
+- 场景 B：A + 20 未引用银行/300 未引用机构 + 600 张回款（3000 条结算项）+ 300 笔员工付款。
+- 场景 C：场景 B 下批量垫付 20 单（10 单有回款、10 单有付款）。
+- 说明：宿主机为共享环境，顺序跑分受其他代理负载漂移影响（load avg 3.5–5.0），因此另做**同进程交替 A/B**（每轮 7 次取中位数）隔离漂移；行数为确定性证据。
+- 探针：`test_probe_perf.py`（before/after3/after4）、`test_ab_micro.py`（B 场景 A/B）、`test_ab_a.py`（A 场景 A/B）；快照 `snapshot-{before,after1..4}.json`：**17 个接口响应（8 端点 × A/B + advance）before 与 4 个 after 均逐字节一致**（JSON 对象相等）。
+
+## 顺序跑分（中位数 ms；before vs after4）
+
+| 端点 | A before | A after4 | B before | B after4 |
+|---|---:|---:|---:|---:|
+| list page1 size8 | 70.4 | 62.7 (−11%) | 79.8 | 74.9 (−6%) |
+| list page100 size8 | 69.6 | 60.2 (−14%) | 83.5 | 66.5 (−20%) |
+| list 过滤 tab=todo&advance=unmarked | 69.7 | 59.0 (−15%) | 88.8 | 72.4 (−19%) |
+| selectable-ids | 51.2 | 62.2 (+22%，before 偏低/噪声) | 87.6 | 70.7 (−19%) |
+| reminders/summary | 63.0 | 62.5 (−1%) | 86.2 | 76.2 (−12%) |
+| reminders | 76.2 | 72.5 (−5%) | 121.5 | 80.9 (−33%) |
+| settlements/bank | 68.6 | 68.0 (−1%) | 87.8 | 84.3 (−4%) |
+| settlements/employees | 73.4 | 67.2 (−8%) | 89.5 | 81.0 (−10%) |
+| advance-subsidy（20 单） | — | — | 41.4 | 37.5（after3 为 24.7） |
+
+- 同进程 A 场景 A/B：旧全量 pipeline 62.0 → 新 list 轻量 pipeline 53.8ms（−13.2%）。
+- 同进程 B 场景 A/B（两次运行区间）：旧全量 pipeline 70.5–80.2 → 新 list 66.3–66.9ms；bank 69.4–69.5；employee 67.4–68.5；compute 完整 25.5–28.2 → 轻量 21.8–22.4ms；pairs 旧全列 34.5–35.8 → 新 load_only 29.2–32.5ms。
+- 20 ids loader：4.4–5.4ms vs 旧全量 loader 14.7–19.6ms（−70%+）；明确不应在全量列表传 1200 个 id（IN 1200 约 +12–18ms，实测 15.5–16.3 → 30.2–33.9ms）。
+
+## SQL 行数（SELECT rowcount）
+
+| 请求 | before | after | 说明 |
+|---|---:|---:|---|
+| B list/selectable/reminders summary/full/employee/export | 5432 | 4509 | 回款 600→0，机构 303→1、银行 22→1；结算 3000、付款 300 仍需全量 |
+| B bank settlements | 5432 | 5109 | 回款 600 必读；机构 303→1、银行 22→1 |
+| B advance 20 ids | 4292 | 179 | 结算 3000→100、回款 600→0、付款 300→10、机构 303→1、银行 22→1 |
+| A 全部端点 | 1212 | 1209 | 银行 2→1、机构 3→1 |
+
+列裁剪：`MortgageOrder` 104 列 → load_only 43 列（排除 61 列，含 customer_phone/customer_id_card 等财务无关字段）；`FinanceOrder` 14 → 6 列。
+
+## 改动（仅 backend/app/services/finance/ + 新测试）
+
+1. `writes.update_advance_subsidy`：`load_finance_data(db, ids, orders=..., include_receipts=False)`，按 ids 取明细/引用机构；before/after 计算跳过应付分项。
+2. `common.load_finance_data`：新增 `orders`（只读被引用银行/机构，含悬空 branch 的名称快照回退候选补齐）、`include_receipts`；保留 `finance_ids` 明细范围；全量列表不传 id 过滤（避免 1200 id IN 的额外 12–18ms）。
+3. `load_all_computed / load_one_computed`：先读 pairs，再传 orders/ids 装载数据；空列表不读明细；`load_pairs` 使用 `load_only` 裁剪列（为漏列加 N+1 回归守卫）。
+4. `calc.compute_order / common.compute_pairs`：新增 `build_payable_items`（默认 True），仅跳过展示用应付分项；金额/状态/日期公式仍唯一来源 calc.py；列表/全选/提醒/结算/导出/批量垫付传 False，详情/详情导出保留 True。
+5. 调用点：list/selectable/reminders/reminder_summary/export 跳过回款行；bank settlements 需要回款行但跳过应付分项；employee settlements 跳过回款行与应付分项；create_receipt/create_payment 传 orders 限定机构。
+6. `calc_items._payable_items`：逐项累加 `extra_total` 替代 `sum(generator)`（相同顺序 Decimal 加法，审计/分项金额不变）。
+7. 新测试 `backend/tests/test_review5_finance_perf.py`（4 例）：批量垫付按 ids 行数断言；机构/轻量口径与全量逐字段一致（含悬空、同名歧义、bank_id 覆盖/悬空、未登记机构）；8 个读接口 + 详情/导出无 N+1 与未使用回款行断言；1200 单行数预算+宽松延迟断言。
+
+## 验证
+
+- `cd backend && DATABASE_URL=... TEST_DATABASE_URL=... .venv/bin/pytest -q -p no:cacheprovider <11 个财务测试文件>` → **69 passed, 1 warning in 53.93s**；原 65 例断言零修改，新增 4 例通过。
+- `ruff check .` → All checks passed；`ruff format --check .` → 236 files already formatted。
+- 1200 单快照前后 17 项 JSON 完全一致（排序/分页/统计/机构/提醒/结算/垫付响应零差异）。
+- 日志：`before.log`、`after3.log`、`after4.log`、`ab-micro.log`、`ab-a.log`、`pytest-finance.log`。
+
+## 剩余风险（未消除）
+
+- 列表/全选/提醒/银行/员工结算/导出仍 O(N) 全量读 pairs（1200 行 join）+ 全量内存计算（compute_order）；tabs/stats/bank_options/筛选/提醒均依赖全量口径，未做 SQL 公式下推、未加缓存/汇总表、未改 schema/迁移/索引。完整消除需单独立项（汇总投影表或带数据版本失效的缓存 + 版本/写入钩子，并评估 C3 公式单一来源）。
+- 取消单的明细在全量列表路径仍会被读取（因 1200 id IN 实测更慢）；仅不参与计算。大量取消单明细场景有进一步浪费。
+- 导出仍全量构建 xlsx，无行数上限（原样）。
+- 合规范围外未改：schemas/migrations/frontend/docs。
+
+## 后续建议
+
+1. 若规模继续增长（万级），做“数据版本”缓存或离线汇总表：列表 stats/tabs/bank_options/提醒 summary 只依赖少量汇总字段，可在写路径（签单/放款/收付款/垫付/提醒规则/机构改名）失效或增量维护；需单独立项与 C3 评审。
+2. 导出加流式写入/合理上限（需产品确认“全部命中”口径）。
+3. 数据治理：恢复/清理已取消财务单的明细或增加 stage 过滤覆盖索引（需迁移号审批；当前 0028 已被占用，未新增迁移）。
+4. 若未来列表/全选用 SQL 过滤分页，先拆分“全量汇总口径”，并在同一 calc 模块产出汇总投影，避免复制公式。

@@ -1,0 +1,4 @@
+5646f43a07c5d6cf6f49c7e0aa112f518af2de6e5ea5a26580810b279ca43759  frontend/src/types/api.ts
+5646f43a07c5d6cf6f49c7e0aa112f518af2de6e5ea5a26580810b279ca43759  miniapp/types/api.d.ts
+5646f43a07c5d6cf6f49c7e0aa112f518af2de6e5ea5a26580810b279ca43759  tmp/r6-lead/frontend-api.gen.ts
+5646f43a07c5d6cf6f49c7e0aa112f518af2de6e5ea5a26580810b279ca43759  tmp/r6-lead/miniapp-api.gen.d.ts
