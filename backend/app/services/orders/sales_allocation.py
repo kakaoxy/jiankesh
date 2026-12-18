@@ -11,7 +11,7 @@ from fastapi import Request
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import MortgageOrder
+from app.models import MortgageOrder, PerformanceOrderLock
 from app.schemas.order import OrderResponse, OrderSalesAllocationUpdate
 from app.services.auth import CurrentUser
 from app.services.orders.common import (
@@ -61,7 +61,10 @@ def update_sales_allocation(
     order = order_or_404(db, order_id, for_update=True)
     # 响应脱敏口径与详情可见性一致：无可读全量权限者只返回销售脱敏视图。
     sales_view = sales_view_for_response(order, current)
-    if order.sales_contribution_locked_at is not None:
+    if (
+        order.sales_contribution_locked_at is not None
+        or db.get(PerformanceOrderLock, order.id) is not None
+    ):
         raise AppError(MSG_ALLOCATION_LOCKED, code=40930, status_code=409)
     if order.order_no is None or order.stage == "cancelled":
         raise AppError(MSG_NOT_SIGNED, code=40930, status_code=409)
@@ -122,6 +125,14 @@ def update_sales_allocation(
         summary,
         before=before,
         after=after,
+    )
+    from app.services.performance.writes import reconcile_performance
+
+    reconcile_performance(
+        db,
+        reason=f"销售人分配变更：{order.order_no or order.appointment_no}",
+        current=current,
+        request=request,
     )
     db.commit()
     db.refresh(order)

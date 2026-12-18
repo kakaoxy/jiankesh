@@ -132,6 +132,15 @@ def business_confirm_order(
             "commission_locked": finance.commission_locked,
         },
     )
+    # 绩效资格随业务确认解锁/锁定变化：同一事务处理待结资格或已结回调。
+    from app.services.performance.writes import reconcile_performance
+
+    reconcile_performance(
+        db,
+        reason=f"业务确认：{order.order_no or order.appointment_no} {title}",
+        current=current,
+        request=request,
+    )
     db.commit()
     db.refresh(order)
     return serialize_order(

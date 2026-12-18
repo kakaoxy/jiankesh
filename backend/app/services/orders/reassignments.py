@@ -215,6 +215,15 @@ def review_reassignment(
             "officer_id": order.officer_id,
         },
     )
+    if approve:
+        from app.services.performance.writes import reconcile_performance
+
+        reconcile_performance(
+            db,
+            reason=f"改派通过导致绩效资格变化：{order.order_no or order.appointment_no}",
+            current=current,
+            request=request,
+        )
     db.commit()
     db.refresh(order)
     return serialize_order(

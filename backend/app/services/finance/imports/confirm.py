@@ -179,6 +179,14 @@ def confirm_import_batch(
             },
         )
         db.flush()
+        from app.services.performance.writes import reconcile_performance
+
+        reconcile_performance(
+            db,
+            reason=f"回款导入确认：{batch.batch_no}",
+            current=current,
+            request=request,
+        )
         detail = get_import_batch_detail(db, batch.id)
         db.commit()
         return detail

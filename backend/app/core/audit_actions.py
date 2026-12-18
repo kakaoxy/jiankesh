@@ -84,6 +84,18 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "finance.reminder.settings.update": AuditActionMeta(
         label="保存到期提醒规则", sensitive=False, module="财务订单"
     ),
+    "performance.rule.save": AuditActionMeta(
+        label="保存绩效核算规则", sensitive=False, module="财务订单"
+    ),
+    "performance.manager.save": AuditActionMeta(
+        label="设置绩效管理人", sensitive=False, module="财务订单"
+    ),
+    "performance.settlement.confirm": AuditActionMeta(
+        label="确认绩效汇总结算", sensitive=False, module="财务订单"
+    ),
+    "performance.adjustment.create": AuditActionMeta(
+        label="生成绩效回调", sensitive=False, module="财务订单"
+    ),
     "appointment.submit": AuditActionMeta(label="提交报单", sensitive=False, module="报单预约"),
     "bank.policy.update": AuditActionMeta(label="修改政策", sensitive=False, module="基础数据"),
     "bank.branch.create": AuditActionMeta(label="新增银行机构", sensitive=False, module="基础数据"),

@@ -32,6 +32,15 @@ from app.models.order import (
     OrderReassignmentRequest,
     OrderTransferMaintenance,
 )
+from app.models.performance import (
+    PerformanceAccount,
+    PerformanceBatch,
+    PerformanceLedgerEntry,
+    PerformanceManagerAssignment,
+    PerformanceOrderLock,
+    PerformancePayout,
+    PerformanceRuleVersion,
+)
 from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
 from app.models.user import User
@@ -69,6 +78,13 @@ __all__ = [
     "OrderNumberSequence",
     "OrderReassignmentRequest",
     "OrderTransferMaintenance",
+    "PerformanceAccount",
+    "PerformanceBatch",
+    "PerformanceLedgerEntry",
+    "PerformanceManagerAssignment",
+    "PerformanceOrderLock",
+    "PerformancePayout",
+    "PerformanceRuleVersion",
     "Role",
     "RolePermission",
     "User",

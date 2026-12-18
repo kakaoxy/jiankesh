@@ -55,6 +55,14 @@ def cancel_order(
         before=before,
         after=order_snapshot(order),
     )
+    from app.services.performance.writes import reconcile_performance
+
+    reconcile_performance(
+        db,
+        reason=f"订单取消：{order.order_no or order.appointment_no}",
+        current=current,
+        request=request,
+    )
     db.commit()
     db.refresh(order)
     return serialize_order(

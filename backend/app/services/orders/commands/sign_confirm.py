@@ -44,6 +44,17 @@ def sign_confirm_order(
     order = order_or_404(db, order_id, for_update=True)
     ensure_order_writable(order, current)
     assert_action(db, order, OrderAction.SIGN_CONFIRM)
+    from app.models import PerformanceOrderLock
+
+    perf_locked = db.get(PerformanceOrderLock, order.id) is not None
+    original_locked_inputs = (
+        order.sales_id,
+        order.secondary_sales_id,
+        order.secondary_sales_contribution_percent,
+        order.follow_up_id,
+        order.receiver_id,
+        order.sign_date,
+    )
     existing_order_no = order.order_no
     if payload.sign_date > today_shanghai():
         raise AppError(
@@ -259,6 +270,29 @@ def sign_confirm_order(
             "sales_id": order.sales_id,
             "cost_amount": str(cost_amount),
         },
+    )
+    if perf_locked:
+        current_locked_inputs = (
+            order.sales_id,
+            order.secondary_sales_id,
+            order.secondary_sales_contribution_percent,
+            order.follow_up_id,
+            order.receiver_id,
+            order.sign_date,
+        )
+        if current_locked_inputs != original_locked_inputs:
+            raise AppError(
+                "该订单已发生绩效结算，归属与签单日期已锁定，不能修改",
+                code=40964,
+                status_code=409,
+            )
+    from app.services.performance.writes import reconcile_performance
+
+    reconcile_performance(
+        db,
+        reason=f"签单确认更新：{order.order_no}",
+        current=current,
+        request=request,
     )
     try:
         db.commit()
