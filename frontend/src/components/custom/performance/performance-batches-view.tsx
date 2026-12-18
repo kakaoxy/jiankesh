@@ -142,11 +142,11 @@ function BatchCard({
           </colgroup>
           <thead>
             <tr>
-              <th className={FINANCE_TH_CLASS}>订单</th>
-              <th className={FINANCE_TH_CLASS}>签单月</th>
-              <th className={cn(FINANCE_TH_CLASS, "text-right")}>签单商贷</th>
-              <th className={FINANCE_TH_CLASS}>销售月度点数</th>
-              <th className={FINANCE_TH_CLASS}>本批状态</th>
+              <th scope="col" className={FINANCE_TH_CLASS}>订单</th>
+              <th scope="col" className={FINANCE_TH_CLASS}>签单月</th>
+              <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>签单商贷</th>
+              <th scope="col" className={FINANCE_TH_CLASS}>销售月度点数</th>
+              <th scope="col" className={FINANCE_TH_CLASS}>本批状态</th>
             </tr>
           </thead>
           <tbody>

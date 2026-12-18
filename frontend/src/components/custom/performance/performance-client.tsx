@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 
 import { ErrorState } from "@/components/custom/empty-state";
 import {
@@ -39,8 +38,9 @@ function messageOf(caught: unknown): string {
   return caught instanceof ApiError ? caught.message : "网络异常，请稍后重试。";
 }
 
+const DEBT_GONE_MESSAGE = "当前没有待抵扣的待扣明细，可能已被后续结算抵扣。";
+
 export function PerformanceClient({ initialOverview, failed }: Props) {
-  const router = useRouter();
   const [overview, setOverview] = React.useState<PerformanceOverview | null>(initialOverview);
   const [overviewError, setOverviewError] = React.useState<string | null>(null);
   const [view, setView] = React.useState<PerformanceView>("points");
@@ -60,6 +60,9 @@ export function PerformanceClient({ initialOverview, failed }: Props) {
   const [debtError, setDebtError] = React.useState<string | null>(null);
   const [debtData, setDebtData] = React.useState<PerformanceDebtDetail | null>(null);
   const [debtPersonId, setDebtPersonId] = React.useState<number | null>(null);
+  const overviewSeqRef = React.useRef(0);
+  const calcSeqRef = React.useRef(0);
+  const debtSeqRef = React.useRef(0);
 
   const scopeTag =
     overview?.scope.min_month && overview.scope.max_month
@@ -67,11 +70,14 @@ export function PerformanceClient({ initialOverview, failed }: Props) {
       : "暂无签单月";
 
   const refreshOverview = React.useCallback(async () => {
+    const seq = ++overviewSeqRef.current;
     try {
       const next = await fetchPerformanceOverview();
+      if (seq !== overviewSeqRef.current) return;
       setOverview(next);
       setOverviewError(null);
     } catch (caught) {
+      if (seq !== overviewSeqRef.current) return;
       setOverviewError(messageOf(caught));
     }
   }, []);
@@ -82,44 +88,63 @@ export function PerformanceClient({ initialOverview, failed }: Props) {
   }, [refreshOverview]);
 
   async function loadCalculation(orderId: number) {
+    const seq = ++calcSeqRef.current;
     setCalcOpen(true);
     setCalcOrderId(orderId);
     setCalcLoading(true);
     setCalcError(null);
+    setCalcData(null);
     try {
-      setCalcData(await fetchPerformanceCalculation(orderId));
+      const next = await fetchPerformanceCalculation(orderId);
+      if (seq !== calcSeqRef.current) return;
+      setCalcData(next);
     } catch (caught) {
+      if (seq !== calcSeqRef.current) return;
       setCalcData(null);
       setCalcError(messageOf(caught));
     } finally {
-      setCalcLoading(false);
+      if (seq === calcSeqRef.current) setCalcLoading(false);
     }
   }
 
   async function loadDebt(personId: number) {
+    const seq = ++debtSeqRef.current;
     setDebtOpen(true);
     setDebtPersonId(personId);
     setDebtLoading(true);
     setDebtError(null);
+    setDebtData(null);
     try {
-      setDebtData(await fetchPerformanceDebt(personId));
+      const next = await fetchPerformanceDebt(personId);
+      if (seq !== debtSeqRef.current) return;
+      setDebtData(next);
     } catch (caught) {
+      if (seq !== debtSeqRef.current) return;
       setDebtData(null);
-      setDebtError(messageOf(caught));
+      // 待扣可能已被后续结算抵扣完（后端 404），不按网络异常提示。
+      setDebtError(
+        caught instanceof ApiError && caught.status === 404
+          ? DEBT_GONE_MESSAGE
+          : messageOf(caught),
+      );
     } finally {
-      setDebtLoading(false);
+      if (seq === debtSeqRef.current) setDebtLoading(false);
     }
   }
 
   function closeCalculation() {
+    calcSeqRef.current += 1;
     setCalcOpen(false);
+    setCalcLoading(false);
     setCalcData(null);
     setCalcError(null);
     setCalcOrderId(null);
   }
 
   function closeDebt() {
+    debtSeqRef.current += 1;
     setDebtOpen(false);
+    setDebtLoading(false);
     setDebtData(null);
     setDebtError(null);
     setDebtPersonId(null);
@@ -167,10 +192,7 @@ export function PerformanceClient({ initialOverview, failed }: Props) {
           <ErrorState
             title="绩效佣金加载失败"
             description={overviewError ?? "暂时无法获取绩效佣金数据，请稍后重试。"}
-            onRetry={() => {
-              if (overviewError) void refreshOverview();
-              else router.refresh();
-            }}
+            onRetry={() => void refreshOverview()}
           />
         </section>
       </div>

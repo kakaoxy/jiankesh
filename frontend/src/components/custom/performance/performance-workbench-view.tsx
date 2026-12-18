@@ -45,6 +45,17 @@ import {
   PerformanceNotice,
 } from "./performance-ui";
 
+/** 确认弹层关闭后，若原按钮已因选择清空而禁用，把焦点交给当前页签。 */
+function focusActiveViewTab() {
+  if (typeof window === "undefined") return;
+  window.requestAnimationFrame(() => {
+    const tab = document.querySelector<HTMLElement>(
+      'nav[aria-label="绩效佣金视图"] button[aria-current="page"]',
+    );
+    tab?.focus();
+  });
+}
+
 export function PerformanceWorkbenchView({
   employeeFilter,
   monthFilter,
@@ -71,6 +82,11 @@ export function PerformanceWorkbenchView({
   const [confirming, setConfirming] = React.useState(false);
   const [confirmError, setConfirmError] = React.useState<string | null>(null);
   const confirmKeyRef = React.useRef("");
+  const selectedKeysRef = React.useRef<string[]>([]);
+
+  React.useEffect(() => {
+    selectedKeysRef.current = selectedKeys;
+  }, [selectedKeys]);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -84,7 +100,25 @@ export function PerformanceWorkbenchView({
       batch_key: batchFilter === "all" ? null : batchFilter,
     })
       .then((next) => {
-        if (!cancelled) setData(next);
+        if (cancelled) return;
+        // 新数据到达后把选中修剪为当前筛选仍存在的 key，避免对隐藏旧行继续预览/确认。
+        const validKeys = new Set(next.rows.map((row) => row.key));
+        const current = selectedKeysRef.current;
+        const pruned = current.filter((key) => validKeys.has(key));
+        if (pruned.length !== current.length) {
+          selectedKeysRef.current = pruned;
+          if (pruned.length === 0) {
+            setPreview(null);
+            setPreviewError(null);
+            setPreviewLoading(false);
+          } else {
+            // 选中被裁剪后必须重新预览，期间禁止拿旧预览确认。
+            setPreviewLoading(true);
+            setPreviewError(null);
+          }
+          setSelectedKeys(pruned);
+        }
+        setData(next);
       })
       .catch((caught) => {
         if (!cancelled) setError(messageOf(caught));
@@ -102,7 +136,10 @@ export function PerformanceWorkbenchView({
     let cancelled = false;
     previewPerformanceSettlement(selectedKeys)
       .then((next) => {
-        if (!cancelled) setPreview(next);
+        if (!cancelled) {
+          setPreview(next);
+          setPreviewError(null);
+        }
       })
       .catch((caught) => {
         if (!cancelled) {
@@ -118,9 +155,17 @@ export function PerformanceWorkbenchView({
     };
   }, [selectedKeys, previewNonce]);
 
-  const rows = data?.rows ?? [];
+  const rows = React.useMemo(() => data?.rows ?? [], [data]);
   const selectedSet = React.useMemo(() => new Set(selectedKeys), [selectedKeys]);
+  const selectedOrderCount = React.useMemo(() => {
+    const orderIds = new Set<number>();
+    for (const row of rows) {
+      if (selectedSet.has(row.key)) orderIds.add(row.order_id);
+    }
+    return orderIds.size;
+  }, [rows, selectedSet]);
   const updateSelection = (next: string[]) => {
+    selectedKeysRef.current = next;
     if (next.length === 0) {
       setPreview(null);
       setPreviewError(null);
@@ -132,10 +177,10 @@ export function PerformanceWorkbenchView({
     setSelectedKeys(next);
   };
   const toggle = (key: string) => {
+    if (loading || error) return;
+    const current = selectedKeysRef.current;
     updateSelection(
-      selectedKeys.includes(key)
-        ? selectedKeys.filter((item) => item !== key)
-        : [...selectedKeys, key],
+      current.includes(key) ? current.filter((item) => item !== key) : [...current, key],
     );
   };
   const changeEmployee = (value: string) => {
@@ -157,10 +202,20 @@ export function PerformanceWorkbenchView({
     onBatchFilter("all");
   };
   const retryPreview = () => {
-    if (selectedKeys.length === 0) return;
+    if (selectedKeysRef.current.length === 0) return;
     setPreviewLoading(true);
     setPreviewError(null);
     setPreviewNonce((value) => value + 1);
+    // 先刷新待结算行，再按最新可结集合重算预览，避免失效 key 反复 40960。
+    setDataNonce((value) => value + 1);
+  };
+  const refreshAfterStale = () => {
+    setDataNonce((value) => value + 1);
+    if (selectedKeysRef.current.length > 0) {
+      setPreviewLoading(true);
+      setPreviewError(null);
+      setPreviewNonce((value) => value + 1);
+    }
   };
 
   const employeeSelect = employeeOptions(
@@ -180,14 +235,32 @@ export function PerformanceWorkbenchView({
   const filterSummary = `${employeeLabel} · ${monthLabel} · ${batchLabel}`;
 
   function openConfirm() {
-    if (!preview) return;
+    if (
+      !preview ||
+      loading ||
+      error ||
+      previewLoading ||
+      confirming ||
+      selectedKeys.length === 0 ||
+      preview.selected_count !== selectedKeys.length
+    ) {
+      return;
+    }
     confirmKeyRef.current = makeIdempotencyKey();
     setConfirmError(null);
     setConfirmOpen(true);
   }
 
   async function handleConfirm() {
-    if (!preview || confirming) return;
+    if (
+      !preview ||
+      confirming ||
+      loading ||
+      error ||
+      preview.selected_count !== selectedKeys.length
+    ) {
+      return;
+    }
     setConfirming(true);
     setConfirmError(null);
     try {
@@ -202,12 +275,14 @@ export function PerformanceWorkbenchView({
         title: `已记录汇总结算 ${response.batch.batch_no}`,
         description: "原结算保留，回调只生成差额。已刷新结算数据。",
       });
+      focusActiveViewTab();
     } catch (caught) {
       const message = messageOf(caught);
       if (caught instanceof ApiError && caught.code === 40960) {
         setConfirmOpen(false);
-        retryPreview();
         toast({ title: "绩效数据已变化", description: message, variant: "error" });
+        refreshAfterStale();
+        focusActiveViewTab();
       } else {
         setConfirmError(message);
       }
@@ -232,7 +307,7 @@ export function PerformanceWorkbenchView({
                 variant="secondary"
                 size="sm"
                 onClick={() => updateSelection(rows.map((row) => row.key))}
-                disabled={rows.length === 0 || loading}
+                disabled={rows.length === 0 || loading || Boolean(error)}
               >
                 全选当前筛选
               </ActionButton>
@@ -249,6 +324,7 @@ export function PerformanceWorkbenchView({
                 size="sm"
                 className="text-muted-foreground hover:bg-surface hover:text-foreground"
                 onClick={resetFilters}
+                disabled={loading}
               >
                 重置筛选
               </ActionButton>
@@ -308,8 +384,11 @@ export function PerformanceWorkbenchView({
               description={error}
               onRetry={() => setDataNonce((value) => value + 1)}
             />
-          ) : loading && !data ? (
-            <div className="grid min-h-[220px] place-items-center text-[13px] text-muted-foreground">
+          ) : loading ? (
+            <div
+              role="status"
+              className="grid min-h-[220px] place-items-center text-[13px] text-muted-foreground"
+            >
               正在加载待结算订单…
             </div>
           ) : rows.length === 0 ? (
@@ -336,16 +415,16 @@ export function PerformanceWorkbenchView({
                   </colgroup>
                   <thead>
                     <tr>
-                      <th className={cn(FINANCE_TH_CLASS, "pl-5")}>
+                      <th scope="col" className={cn(FINANCE_TH_CLASS, "pl-5")}>
                         <span className="sr-only">选择</span>
                       </th>
-                      <th className={FINANCE_TH_CLASS}>订单 / 签单日</th>
-                      <th className={FINANCE_TH_CLASS}>员工 / 角色</th>
-                      <th className={FINANCE_TH_CLASS}>签单月点数</th>
-                      <th className={cn(FINANCE_TH_CLASS, "text-right")}>本单签单额</th>
-                      <th className={cn(FINANCE_TH_CLASS, "text-right")}>本单应结</th>
-                      <th className={FINANCE_TH_CLASS}>银行回款批</th>
-                      <th className={cn(FINANCE_TH_CLASS, "pr-5 text-right")}>操作</th>
+                      <th scope="col" className={FINANCE_TH_CLASS}>订单 / 签单日</th>
+                      <th scope="col" className={FINANCE_TH_CLASS}>员工 / 角色</th>
+                      <th scope="col" className={FINANCE_TH_CLASS}>签单月点数</th>
+                      <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>本单签单额</th>
+                      <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>本单应结</th>
+                      <th scope="col" className={FINANCE_TH_CLASS}>银行回款批</th>
+                      <th scope="col" className={cn(FINANCE_TH_CLASS, "pr-5 text-right")}>操作</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -354,6 +433,7 @@ export function PerformanceWorkbenchView({
                         key={row.key}
                         row={row}
                         selected={selectedSet.has(row.key)}
+                        disabled={loading || Boolean(error)}
                         onToggle={() => toggle(row.key)}
                         onOpenCalculation={() => onOpenCalculation(row.order_id)}
                       />
@@ -367,6 +447,7 @@ export function PerformanceWorkbenchView({
                     key={`${row.key}-mobile`}
                     row={row}
                     selected={selectedSet.has(row.key)}
+                    disabled={loading || Boolean(error)}
                     onToggle={() => toggle(row.key)}
                     onOpenCalculation={() => onOpenCalculation(row.order_id)}
                   />
@@ -384,7 +465,7 @@ export function PerformanceWorkbenchView({
         <DataCard className="px-5 py-5">
           <CardTitle>汇总结算预览</CardTitle>
           <CardSub>
-            已选 {preview?.selected_count ?? 0} 条 · {preview?.order_count ?? 0} 笔订单。按员工、签单月、点数分组；同一个人跨月不混用点数。
+            已选 {selectedKeys.length} 条 · {preview?.order_count ?? selectedOrderCount} 笔订单。按员工、签单月、点数分组；同一个人跨月不混用点数。
           </CardSub>
           {selectedKeys.length === 0 ? (
             <div className="px-2 pt-7 pb-[18px] text-center text-[13px] leading-5 text-muted-foreground">
@@ -414,7 +495,15 @@ export function PerformanceWorkbenchView({
           <div className="mt-4 flex flex-col gap-2">
             <ActionButton
               onClick={openConfirm}
-              disabled={!preview || previewLoading || selectedKeys.length === 0 || Boolean(previewError)}
+              disabled={
+                !preview ||
+                previewLoading ||
+                loading ||
+                Boolean(error) ||
+                selectedKeys.length === 0 ||
+                Boolean(previewError) ||
+                preview.selected_count !== selectedKeys.length
+              }
               className="w-full"
             >
               确认汇总结算
@@ -442,6 +531,7 @@ export function PerformanceWorkbenchView({
         }}
         title="确认汇总结算"
         description="把所选订单的待结佣金按员工、签单月点数汇总；如果本人有以前取消的回调，先抵扣再实发。原结算记录不会被修改。"
+        submitting={confirming}
         footer={
           <>
             <ActionButton

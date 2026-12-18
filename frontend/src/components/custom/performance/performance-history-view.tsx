@@ -108,7 +108,7 @@ export function PerformanceHistoryView({
                 options={employeeSelect}
                 ariaLabel="按员工筛选已结算记录"
                 className="w-[200px]"
-                disabled={loading && !data}
+                disabled={loading}
               />
             </label>
             <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
@@ -119,7 +119,7 @@ export function PerformanceHistoryView({
                 options={monthSelect}
                 ariaLabel="按签单月筛选已结算记录"
                 className="w-[160px]"
-                disabled={loading && !data}
+                disabled={loading}
               />
             </label>
           </div>
@@ -132,8 +132,11 @@ export function PerformanceHistoryView({
               onRetry={() => setRetryNonce((value) => value + 1)}
             />
           </div>
-        ) : loading && !data ? (
-          <div className="mt-4 grid min-h-[160px] place-items-center text-[13px] text-muted-foreground">
+        ) : loading ? (
+          <div
+            role="status"
+            className="mt-4 grid min-h-[160px] place-items-center text-[13px] text-muted-foreground"
+          >
             正在加载已结算与调整…
           </div>
         ) : (
@@ -189,13 +192,13 @@ export function PerformanceHistoryView({
                     </colgroup>
                     <thead>
                       <tr>
-                        <th className={FINANCE_TH_CLASS}>订单 / 签单月</th>
-                        <th className={FINANCE_TH_CLASS}>员工 / 角色</th>
-                        <th className={FINANCE_TH_CLASS}>签单月点数</th>
-                        <th className={cn(FINANCE_TH_CLASS, "text-right")}>原结算</th>
-                        <th className={cn(FINANCE_TH_CLASS, "text-right")}>调整（回调）</th>
-                        <th className={cn(FINANCE_TH_CLASS, "text-right")}>当前净额</th>
-                        <th className={FINANCE_TH_CLASS}>状态</th>
+                        <th scope="col" className={FINANCE_TH_CLASS}>订单 / 签单月</th>
+                        <th scope="col" className={FINANCE_TH_CLASS}>员工 / 角色</th>
+                        <th scope="col" className={FINANCE_TH_CLASS}>签单月点数</th>
+                        <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>原结算</th>
+                        <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>调整（回调）</th>
+                        <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>当前净额</th>
+                        <th scope="col" className={FINANCE_TH_CLASS}>状态</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -211,7 +214,7 @@ export function PerformanceHistoryView({
                   ))}
                 </div>
                 <p className="mt-3 mb-0 text-[12px] leading-[18px] text-muted-foreground">
-                  调整来自订单取消导致签单月实际签单金额减少、销售点数重新命中更低档位。只对已结算过的订单生成回调；未结算订单直接按新点数显示，不产生历史差额。
+                  调整来自取消、签单金额/归属或计佣资格变化后按当前有效目标重算的结果，具体原因以每行说明为准。只对已结算过的订单生成回调；未结算订单直接按当前结果展示，不产生历史差额。
                 </p>
               </>
             )}
@@ -221,10 +224,27 @@ export function PerformanceHistoryView({
 
       <DataCard className="overflow-hidden">
         <div className="px-5 pt-4 pb-3">
-          <CardTitle small={`${data?.settlement_records.length ?? 0} 笔`}>汇总结算记录</CardTitle>
+          <CardTitle
+            small={
+              loading ? "加载中…" : error ? "—" : `${data?.settlement_records.length ?? 0} 笔`
+            }
+          >
+            汇总结算记录
+          </CardTitle>
           <CardSub>每次财务确认的结算；单据号固定，不因后续回调改写。</CardSub>
         </div>
-        {data && data.settlement_records.length > 0 ? (
+        {loading ? (
+          <div
+            role="status"
+            className="px-5 pb-8 text-center text-[13px] text-muted-foreground"
+          >
+            正在加载汇总结算记录…
+          </div>
+        ) : error ? (
+          <div className="px-5 pb-8 text-center text-[13px] text-muted-foreground">
+            汇总结算记录暂未加载，请重试。
+          </div>
+        ) : data && data.settlement_records.length > 0 ? (
           <>
             <div className="hidden overflow-x-auto min-[641px]:block">
               <table
@@ -241,12 +261,12 @@ export function PerformanceHistoryView({
                 </colgroup>
                 <thead>
                   <tr>
-                    <th className={FINANCE_TH_CLASS}>结算单</th>
-                    <th className={FINANCE_TH_CLASS}>操作 / 时间</th>
-                    <th className={FINANCE_TH_CLASS}>覆盖签单月</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>确认条数</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>抵扣</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>实发</th>
+                    <th scope="col" className={FINANCE_TH_CLASS}>结算单</th>
+                    <th scope="col" className={FINANCE_TH_CLASS}>操作 / 时间</th>
+                    <th scope="col" className={FINANCE_TH_CLASS}>覆盖签单月</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>确认条数</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>抵扣</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>实发</th>
                   </tr>
                 </thead>
                 <tbody>

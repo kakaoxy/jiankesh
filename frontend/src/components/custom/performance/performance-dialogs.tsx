@@ -250,11 +250,11 @@ export function PerformanceDebtModal({
               </colgroup>
               <thead>
                 <tr>
-                  <th className={FINANCE_TH_CLASS}>订单 / 签单月</th>
-                  <th className={FINANCE_TH_CLASS}>签单月点数</th>
-                  <th className={cn(FINANCE_TH_CLASS, "text-right")}>原结算</th>
-                  <th className={cn(FINANCE_TH_CLASS, "text-right")}>回调</th>
-                  <th className={cn(FINANCE_TH_CLASS, "text-right")}>回调后应结</th>
+                  <th scope="col" className={FINANCE_TH_CLASS}>订单 / 签单月</th>
+                  <th scope="col" className={FINANCE_TH_CLASS}>签单月点数</th>
+                  <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>原结算</th>
+                  <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>回调</th>
+                  <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>回调后应结</th>
                 </tr>
               </thead>
               <tbody>

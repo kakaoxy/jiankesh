@@ -55,6 +55,7 @@ export function PerformancePointsView({
       ? data.rows
       : data.rows.filter((row) => String(row.person_id) === employeeFilter);
   const empty = rows.length === 0;
+  const filteredByEmployee = employeeFilter !== "all";
   const k = data.kpis;
   const highlights = data.rule_highlights;
   const ruleCards: { title: string; text: string }[] = highlights
@@ -137,8 +138,14 @@ export function PerformancePointsView({
         </div>
         {empty ? (
           <EmptyState
-            title="当前筛选下没有销售月度点数"
-            description="销售点数只看销售员工；把员工切回“全部人员”或选择一名销售。"
+            title={
+              filteredByEmployee ? "当前筛选下没有销售月度点数" : "还没有可核算的销售月度点数"
+            }
+            description={
+              filteredByEmployee
+                ? "销售点数只看销售员工；把员工切回“全部人员”或选择一名销售。"
+                : "请先在“规则与口径”设置核算规则并完成签单；之后这里会按销售员工展示每个签单月的点数与结算进度。"
+            }
           />
         ) : (
           <>
@@ -159,14 +166,14 @@ export function PerformancePointsView({
                 </colgroup>
                 <thead>
                   <tr>
-                    <th className={FINANCE_TH_CLASS}>销售员工</th>
-                    <th className={FINANCE_TH_CLASS}>签单月</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>月度签单金额</th>
-                    <th className={FINANCE_TH_CLASS}>月度点数</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>有效订单</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>待结算</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>已结算</th>
-                    <th className={cn(FINANCE_TH_CLASS, "text-right")}>调整</th>
+                    <th scope="col" className={FINANCE_TH_CLASS}>销售员工</th>
+                    <th scope="col" className={FINANCE_TH_CLASS}>签单月</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>月度签单金额</th>
+                    <th scope="col" className={FINANCE_TH_CLASS}>月度点数</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>有效订单</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>待结算</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>已结算</th>
+                    <th scope="col" className={cn(FINANCE_TH_CLASS, "text-right")}>调整</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -274,7 +281,7 @@ export function PerformancePointsView({
               ))}
             </div>
             <p className="m-0 border-t border-divider-soft px-4 py-3 text-[12px] leading-[18px] text-muted-foreground">
-              “待结算”是对公积分应收已结清、业务确认已解锁计佣且尚未汇总结算的订单；“已结算”保留原始结算，“调整”是订单取消导致签单月降档后的回调，抵扣以前的佣金，不改历史。
+              “待结算”是对公积分应收已结清、业务确认已解锁计佣且尚未汇总结算的订单；“已结算”保留原始结算，“调整”是按当前有效目标重算形成的回调，仅抵扣后续正向佣金，不改历史。
             </p>
           </>
         )}

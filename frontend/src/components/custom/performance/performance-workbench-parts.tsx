@@ -35,11 +35,13 @@ export function FilterField({ label, children }: { label: string; children: Reac
 export function PendingRow({
   row,
   selected,
+  disabled,
   onToggle,
   onOpenCalculation,
 }: {
   row: PerformancePendingRow;
   selected: boolean;
+  disabled?: boolean;
   onToggle: () => void;
   onOpenCalculation: () => void;
 }) {
@@ -49,9 +51,10 @@ export function PendingRow({
         <input
           type="checkbox"
           checked={selected}
+          disabled={disabled}
           onChange={onToggle}
           aria-label={`选择 ${row.person_name} 在 ${row.order_no} 的佣金`}
-          className="size-4 cursor-pointer accent-primary"
+          className="size-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-45"
         />
       </td>
       <td className={FINANCE_TD_CLASS}>
@@ -95,11 +98,13 @@ export function PendingRow({
 export function PendingMobileRow({
   row,
   selected,
+  disabled,
   onToggle,
   onOpenCalculation,
 }: {
   row: PerformancePendingRow;
   selected: boolean;
+  disabled?: boolean;
   onToggle: () => void;
   onOpenCalculation: () => void;
 }) {
@@ -110,9 +115,10 @@ export function PendingMobileRow({
           <input
             type="checkbox"
             checked={selected}
+            disabled={disabled}
             onChange={onToggle}
             aria-label={`选择 ${row.person_name} 在 ${row.order_no} 的佣金`}
-            className="mt-1 size-4 cursor-pointer accent-primary"
+            className="mt-1 size-4 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-45"
           />
           <span>
             <b className="block font-mono text-[13px]">{row.order_no}</b>

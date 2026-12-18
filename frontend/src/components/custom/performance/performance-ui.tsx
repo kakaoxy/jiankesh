@@ -98,18 +98,6 @@ export function PerformanceNotice({
   );
 }
 
-export function LoadingBlock({ label = "加载中…" }: { label?: string }) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="grid min-h-[220px] place-items-center rounded-[12px] border border-border bg-card text-[13px] text-muted-foreground shadow-subtle"
-    >
-      {label}
-    </div>
-  );
-}
-
 export function DataCard({
   children,
   className,

@@ -35,6 +35,15 @@ const SUMMARY_LABELS: Record<string, string> = {
   settle: "结算触发",
 };
 
+const DRAFT_FIELD_ERROR_KEYS: Partial<Record<keyof RuleDraft, string>> = {
+  effectiveMonth: "effective_month",
+  followerThreshold: "follower_threshold_amount",
+  followerFixed: "follower_fixed_amount",
+  followerOverRate: "follower_over_rate",
+  receptionistCost: "receptionist_amount",
+  managerRate: "manager_rate",
+};
+
 function messageOf(caught: unknown): string {
   return caught instanceof ApiError ? caught.message : "网络异常，请稍后重试。";
 }
@@ -52,6 +61,9 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
   const [saving, setSaving] = React.useState(false);
   const [savingManager, setSavingManager] = React.useState(false);
   const [openingEditor, setOpeningEditor] = React.useState(false);
+  const [monthSwitching, setMonthSwitching] = React.useState(false);
+  // 编辑器内「生效签单月」切换/打开/关闭的请求序号：迟到响应不得覆盖当前草稿。
+  const editorSeqRef = React.useRef(0);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -77,24 +89,38 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
   }, [selectedMonth, retryNonce]);
 
   async function changeViewMonth(value: string) {
+    editorSeqRef.current += 1;
+    setMonthSwitching(false);
     setDraft(null);
     setFieldErrors({});
     setEditorError("");
     setSelectedMonth(value);
   }
 
+  function closeEditor() {
+    editorSeqRef.current += 1;
+    setMonthSwitching(false);
+    setDraft(null);
+    setFieldErrors({});
+    setEditorError("");
+  }
+
   async function openEditor() {
-    if (!rules) return;
+    if (!rules || openingEditor || loading || error) return;
     const editable = rules.editable_months;
     if (editable.length === 0) return;
     const target =
       selectedMonth && editable.includes(selectedMonth) ? selectedMonth : editable[0];
+    editorSeqRef.current += 1;
+    const seq = editorSeqRef.current;
     setOpeningEditor(true);
+    setMonthSwitching(false);
     try {
       if (rules.is_empty) {
         setDraft(blankRuleDraft(target));
       } else {
         const targetRules = await fetchPerformanceRules(target);
+        if (seq !== editorSeqRef.current) return;
         const base = targetRules.rule;
         setDraft(
           base
@@ -118,7 +144,8 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
   function changeDraftField(field: keyof RuleDraft, value: string) {
     setFieldErrors((current) => {
       const next = { ...current };
-      delete next.sales_tiers;
+      const errorKey = DRAFT_FIELD_ERROR_KEYS[field];
+      if (errorKey) delete next[errorKey];
       return next;
     });
     setEditorError("");
@@ -129,6 +156,8 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
     setFieldErrors((current) => {
       const next = { ...current };
       delete next.sales_tiers;
+      delete next.rate;
+      delete next.up_to_amount;
       return next;
     });
     setEditorError("");
@@ -145,12 +174,21 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
   }
 
   async function handleEffectiveMonthChange(value: string) {
-    setDraft((current) => (current ? { ...current, effectiveMonth: value } : current));
+    if (!draft || saving || monthSwitching || value === draft.effectiveMonth) return;
+    const previousDraft = draft;
+    const seq = ++editorSeqRef.current;
+    setMonthSwitching(true);
     setFieldErrors({});
     setEditorError("");
-    if (!rules || rules.is_empty) return;
+    // 切换期间锁定输入/保存；失败时整体恢复切换前的月份与草稿，不留下“新月 + 旧草稿”。
+    setDraft({ ...previousDraft, effectiveMonth: value, expectedUpdatedAt: null });
+    if (!rules || rules.is_empty) {
+      setMonthSwitching(false);
+      return;
+    }
     try {
       const targetRules = await fetchPerformanceRules(value);
+      if (seq !== editorSeqRef.current) return;
       const base = targetRules.rule;
       setDraft(
         base
@@ -162,12 +200,16 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
           : blankRuleDraft(value),
       );
     } catch (caught) {
+      if (seq !== editorSeqRef.current) return;
+      setDraft(previousDraft);
       setEditorError(messageOf(caught));
+    } finally {
+      if (seq === editorSeqRef.current) setMonthSwitching(false);
     }
   }
 
   async function handleSaveRule() {
-    if (!draft || saving) return;
+    if (!draft || saving || monthSwitching || loading || error) return;
     const { payload, errors } = buildRulePayload(draft);
     if (!payload || Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -178,6 +220,8 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
     setEditorError("");
     try {
       const next = await savePerformanceRule(draft.effectiveMonth, payload);
+      editorSeqRef.current += 1;
+      setMonthSwitching(false);
       setRules(next);
       setSelectedMonth(next.selected_month);
       setDraft(null);
@@ -200,7 +244,7 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
   }
 
   async function handleManagerChange(value: string) {
-    if (!rules?.selected_month || savingManager) return;
+    if (!rules?.selected_month || savingManager || loading || error || monthSwitching) return;
     const managerId = value === "" ? null : Number(value);
     if (managerId !== null && (!Number.isInteger(managerId) || managerId <= 0)) return;
     setSavingManager(true);
@@ -210,6 +254,7 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
         expected_updated_at: rules.manager.updated_at,
       });
       setRules(next);
+      if (next.selected_month !== selectedMonth) setSelectedMonth(next.selected_month);
       toast({
         title: managerId === null ? "已清除管理人" : "已更新管理人",
         description: "仅影响之后尚未发生结算的签单月。",
@@ -261,26 +306,47 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
   const managerRateText = (rules.rule?.manager_rate ?? "—")
     .replace(/(\.\d*?)0+$/, "$1")
     .replace(/\.$/, "");
+  // 切月失败时 rules 仍是旧月数据：下拉与内容一起显示旧月，重试仍按 selectedMonth 目标重取。
+  const viewMonthValue = error
+    ? (rules.selected_month ?? "")
+    : (selectedMonth ?? rules.selected_month ?? "");
   const editorNode = draft ? (
     <PerformanceRuleEditor
       draft={draft}
       monthOptions={editableOptions}
       saving={saving}
+      monthSwitching={monthSwitching}
       error={editorError}
       fieldErrors={fieldErrors}
       onFieldChange={changeDraftField}
       onTierChange={changeTier}
       onEffectiveMonthChange={(value) => void handleEffectiveMonthChange(value)}
       onSave={() => void handleSaveRule()}
-      onCancel={() => {
-        setDraft(null);
-        setFieldErrors({});
-        setEditorError("");
-      }}
+      onCancel={closeEditor}
     />
   ) : null;
   return (
     <div className="flex flex-col gap-4">
+      {error ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-2 rounded-[8px] border border-primary-border bg-primary-soft px-3 py-2 text-[12px] leading-[18px] text-primary-text"
+        >
+          <span className="min-w-0 flex-1">规则与口径加载失败：{error}</span>
+          <button
+            type="button"
+            className="rounded-[4px] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary-focus"
+            onClick={() => setRetryNonce((value) => value + 1)}
+          >
+            重试
+          </button>
+        </div>
+      ) : null}
+      {loading ? (
+        <p role="status" className="m-0 text-[12px] leading-[18px] text-muted-foreground">
+          正在加载规则与口径…
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="m-0 text-[12px] leading-[18px] text-muted-foreground">
           规则与管理人按签单月生效，已发生结算的签单月自动锁定；销售阶梯档位固定 4 行，可填写 0–4 档有效值。
@@ -288,12 +354,19 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
         <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
           查看签单月
           <FinanceSelect
-            value={rules.selected_month ?? ""}
+            value={viewMonthValue}
             onChange={(value) => void changeViewMonth(value)}
             options={rules.month_options}
             ariaLabel="选择要查看的签单月规则"
             className="w-[160px]"
-            disabled={loading || rules.month_options.length === 0 || Boolean(draft)}
+            disabled={
+              loading ||
+              rules.month_options.length === 0 ||
+              Boolean(draft) ||
+              openingEditor ||
+              savingManager ||
+              monthSwitching
+            }
           />
         </label>
       </div>
@@ -313,7 +386,13 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
                   <div className="mt-4">
                     <ActionButton
                       onClick={() => void openEditor()}
-                      disabled={!hasEditable || Boolean(draft) || openingEditor}
+                      disabled={
+                        !hasEditable ||
+                        Boolean(draft) ||
+                        openingEditor ||
+                        loading ||
+                        Boolean(error)
+                      }
                     >
                       {openingEditor ? "正在打开…" : "设置核算规则"}
                     </ActionButton>
@@ -346,7 +425,13 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
                     variant="secondary"
                     size="sm"
                     onClick={() => void openEditor()}
-                    disabled={!hasEditable || Boolean(draft) || openingEditor}
+                    disabled={
+                      !hasEditable ||
+                      Boolean(draft) ||
+                      openingEditor ||
+                      loading ||
+                      Boolean(error)
+                    }
                   >
                     {openingEditor ? "正在打开…" : "调整未结算月规则"}
                   </ActionButton>
@@ -441,7 +526,13 @@ export function PerformanceRulesView({ onDataChanged }: { onDataChanged: () => v
                 onChange={(value) => void handleManagerChange(value)}
                 options={managerOptions}
                 ariaLabel={`调整 ${selectedLabel} 管理人`}
-                disabled={manager.locked || savingManager}
+                disabled={
+                  manager.locked ||
+                  savingManager ||
+                  loading ||
+                  Boolean(error) ||
+                  monthSwitching
+                }
               />
             </label>
             <p className="m-0 text-[12px] leading-[17px] text-muted-foreground">{manager.hint}</p>

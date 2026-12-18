@@ -101,8 +101,12 @@ export function validateRuleDraft(draft: RuleDraft): {
       errors.sales_tiers = `第 ${index + 1} 档的点数（万）必填`;
       break;
     }
-    if (!isDecimalInput(row.rate) || decimalPlaces(row.rate) > 2) {
-      errors.sales_tiers = `第 ${index + 1} 档的点数必须是非负数字，最多 2 位小数`;
+    if (
+      !isDecimalInput(row.rate) ||
+      decimalPlaces(row.rate) > 2 ||
+      Number(row.rate) > 999.99
+    ) {
+      errors.sales_tiers = `第 ${index + 1} 档的点数必须是 0–999.99 的数字，最多 2 位小数`;
       break;
     }
     if (isLast) {
@@ -113,8 +117,15 @@ export function validateRuleDraft(draft: RuleDraft): {
     } else if (!row.upTo) {
       errors.sales_tiers = `第 ${index + 1} 档的签单商贷金额上限必填（万元）`;
       break;
-    } else if (!isDecimalInput(row.upTo) || decimalPlaces(row.upTo) > 6) {
+    } else if (
+      !isDecimalInput(row.upTo) ||
+      decimalPlaces(row.upTo) > 6 ||
+      Number(row.upTo) <= 0
+    ) {
       errors.sales_tiers = `第 ${index + 1} 档的上限必须大于 0，金额最多 6 位小数（万元）`;
+      break;
+    } else if (Number(wanInputToYuanRaw(row.upTo)) >= 999999999999.99) {
+      errors.sales_tiers = `第 ${index + 1} 档的上限金额过大（需小于 999,999,999,999.99 元）`;
       break;
     } else if (previousUpperWan !== null && Number(row.upTo) <= previousUpperWan) {
       errors.sales_tiers = "销售阶梯上限必须逐档递增";
@@ -127,7 +138,13 @@ export function validateRuleDraft(draft: RuleDraft): {
       rate: row.rate,
     });
   }
-  const checkWanAmount = (field: keyof RuleDraft, key: string, message: string, allowZero: boolean) => {
+  const checkWanAmount = (
+    field: keyof RuleDraft,
+    key: string,
+    message: string,
+    allowZero: boolean,
+    tooLargeMessage: string,
+  ) => {
     const value = String(draft[field]).trim();
     if (!value || !isDecimalInput(value) || decimalPlaces(value) > 6) {
       errors[key] = message;
@@ -137,50 +154,70 @@ export function validateRuleDraft(draft: RuleDraft): {
       errors[key] = message;
       return;
     }
+    const yuanText = wanInputToYuanRaw(value);
+    if (!yuanText || Number(yuanText) >= 999999999999.99) {
+      errors[key] = tooLargeMessage;
+    }
   };
-  const checkMoney = (field: keyof RuleDraft, key: string, message: string, allowZero: boolean) => {
+  const checkMoney = (
+    field: keyof RuleDraft,
+    key: string,
+    message: string,
+    allowZero: boolean,
+    tooLargeMessage: string,
+  ) => {
     const value = String(draft[field]).trim();
     if (!value || !isDecimalInput(value) || decimalPlaces(value) > 2) {
       errors[key] = message;
       return;
     }
-    if (!allowZero && Number(value) <= 0) errors[key] = message;
+    if (!allowZero && Number(value) <= 0) {
+      errors[key] = message;
+      return;
+    }
+    if (Number(value) >= 999999999999.99) errors[key] = tooLargeMessage;
   };
   const checkRate = (field: keyof RuleDraft, key: string, message: string) => {
     const value = String(draft[field]).trim();
-    if (!value || !isDecimalInput(value) || decimalPlaces(value) > 2) {
+    if (
+      !value ||
+      !isDecimalInput(value) ||
+      decimalPlaces(value) > 2 ||
+      Number(value) > 999.99
+    ) {
       errors[key] = message;
-      return;
     }
-    if (Number(value) > 999.99) errors[key] = message;
   };
   checkWanAmount(
     "followerThreshold",
     "follower_threshold_amount",
     "跟单门槛必须大于 0，金额最多 6 位小数（万元）",
     false,
+    "跟单门槛金额过大（需小于 999,999,999,999.99 元）",
   );
   checkMoney(
     "followerFixed",
     "follower_fixed_amount",
     "门槛内固定额必须是非负金额（元），最多 2 位小数",
     true,
+    "门槛内固定额金额过大（需小于 999,999,999,999.99 元）",
   );
   checkRate(
     "followerOverRate",
     "follower_over_rate",
-    "超门槛点数必须是非负数字（万），最多 2 位小数",
+    "超门槛点数必须是 0–999.99 的数字（万），最多 2 位小数",
   );
   checkMoney(
     "receptionistCost",
     "receptionist_amount",
     "接待人每单定额必须是非负金额（元），最多 2 位小数",
     true,
+    "接待人每单定额金额过大（需小于 999,999,999,999.99 元）",
   );
   checkRate(
     "managerRate",
     "manager_rate",
-    "管理佣金点数必须是非负数字（万），最多 2 位小数",
+    "管理佣金点数必须是 0–999.99 的数字（万），最多 2 位小数",
   );
   if (Object.keys(errors).length > 0) return { errors };
   return {
@@ -209,6 +246,7 @@ export function PerformanceRuleEditor({
   draft,
   monthOptions,
   saving,
+  monthSwitching,
   error,
   fieldErrors,
   onFieldChange,
@@ -220,6 +258,7 @@ export function PerformanceRuleEditor({
   draft: RuleDraft;
   monthOptions: { value: string; label: string }[];
   saving: boolean;
+  monthSwitching: boolean;
   error: string;
   fieldErrors: RuleDraftErrors;
   onFieldChange: (field: keyof RuleDraft, value: string) => void;
@@ -228,25 +267,31 @@ export function PerformanceRuleEditor({
   onSave: () => void;
   onCancel: () => void;
 }) {
-  const tiersError = fieldErrors.sales_tiers;
+  const tiersError = fieldErrors.sales_tiers ?? fieldErrors.rate ?? fieldErrors.up_to_amount;
+  const inputsDisabled = saving || monthSwitching;
   return (
     <div className="mt-4 rounded-[12px] border border-border bg-surface-group p-[18px]">
       <h3 className="m-0 mb-3 text-[14px] leading-5 font-semibold text-foreground">
         编辑核算规则 · 保存为新版本
       </h3>
       <div className="mb-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-        <Field label="生效签单月" error={fieldErrors.effective_month} htmlFor="rule-effective-month">
+        <Field label="生效签单月" error={fieldErrors.effective_month}>
           <FinanceSelect
             value={draft.effectiveMonth}
             onChange={onEffectiveMonthChange}
             options={monthOptions}
             ariaLabel="生效签单月"
             className="w-full"
-            disabled={saving || monthOptions.length === 0}
+            disabled={inputsDisabled || monthOptions.length === 0}
           />
           <p className="mt-1 mb-0 text-[12px] leading-[17px] text-muted-foreground">
             只影响该月及之后、且尚未被下一版本覆盖的签单月。首次保存的生效月就是起点，早于该月不回填。
           </p>
+          {monthSwitching ? (
+            <p role="status" className="mt-1 mb-0 text-[12px] leading-[17px] text-muted-foreground">
+              正在加载该生效月的规则…
+            </p>
+          ) : null}
         </Field>
         <Field label="管理佣金点数（万）" error={fieldErrors.manager_rate} htmlFor="rule-manager-rate">
           <input
@@ -257,7 +302,7 @@ export function PerformanceRuleEditor({
             step="0.01"
             value={draft.managerRate}
             onChange={(event) => onFieldChange("managerRate", event.target.value)}
-            disabled={saving}
+            disabled={inputsDisabled}
           />
         </Field>
       </div>
@@ -295,7 +340,7 @@ export function PerformanceRuleEditor({
               placeholder={index === 0 ? "无上限（留空）或例如 1000" : "无上限（留空）"}
               aria-label={`第 ${index + 1} 档累计上限（万元）`}
               onChange={(event) => onTierChange(index, "upTo", event.target.value)}
-              disabled={saving}
+              disabled={inputsDisabled}
             />
             <input
               className={cn(FINANCE_INPUT_CLASS, tiersError && "border-destructive")}
@@ -305,7 +350,7 @@ export function PerformanceRuleEditor({
               value={tier.rate}
               aria-label={`第 ${index + 1} 档点数（万）`}
               onChange={(event) => onTierChange(index, "rate", event.target.value)}
-              disabled={saving}
+              disabled={inputsDisabled}
             />
           </div>
         ))}
@@ -326,7 +371,7 @@ export function PerformanceRuleEditor({
             step="0.000001"
             value={draft.followerThreshold}
             onChange={(event) => onFieldChange("followerThreshold", event.target.value)}
-            disabled={saving}
+            disabled={inputsDisabled}
           />
         </Field>
         <Field label="门槛内固定额（元）" error={fieldErrors.follower_fixed_amount} htmlFor="rule-follower-fixed">
@@ -338,7 +383,7 @@ export function PerformanceRuleEditor({
             step="0.01"
             value={draft.followerFixed}
             onChange={(event) => onFieldChange("followerFixed", event.target.value)}
-            disabled={saving}
+            disabled={inputsDisabled}
           />
         </Field>
         <Field label="超门槛点数（万）" error={fieldErrors.follower_over_rate} htmlFor="rule-follower-rate">
@@ -350,7 +395,7 @@ export function PerformanceRuleEditor({
             step="0.01"
             value={draft.followerOverRate}
             onChange={(event) => onFieldChange("followerOverRate", event.target.value)}
-            disabled={saving}
+            disabled={inputsDisabled}
           />
         </Field>
       </div>
@@ -364,7 +409,7 @@ export function PerformanceRuleEditor({
             step="0.01"
             value={draft.receptionistCost}
             onChange={(event) => onFieldChange("receptionistCost", event.target.value)}
-            disabled={saving}
+            disabled={inputsDisabled}
           />
         </Field>
       </div>
@@ -374,8 +419,8 @@ export function PerformanceRuleEditor({
         </p>
       ) : null}
       <div className="mt-3.5 flex flex-wrap items-center gap-2">
-        <ActionButton onClick={onSave} disabled={saving}>
-          {saving ? "正在保存…" : "保存为规则版本"}
+        <ActionButton onClick={onSave} disabled={inputsDisabled}>
+          {saving ? "正在保存…" : monthSwitching ? "正在加载该月规则…" : "保存为规则版本"}
         </ActionButton>
         <ActionButton variant="secondary" onClick={onCancel} disabled={saving}>
           取消编辑

@@ -35,13 +35,6 @@ export const ROLE_CHIP_CLASS: Record<string, string> = {
   manager: "bg-pill-plum text-pill-plum-ink",
 };
 
-export const ROLE_ORDER: Record<string, number> = {
-  sales: 0,
-  follower: 1,
-  receptionist: 2,
-  manager: 3,
-};
-
 const TONE_MAP = {
   grey: "grey",
   amber: "amber",
@@ -110,8 +103,10 @@ export function shiftDecimalText(raw: string, places: number): string | null {
   const clean = raw.trim().replace(/,/g, "");
   if (!/^\d+(?:\.\d+)?$/.test(clean)) return null;
   const [wholeRaw = "0", fracRaw = ""] = clean.split(".");
-  const digits = `${wholeRaw.replace(/^0+(?=\d)/, "") || "0"}${fracRaw}`;
-  const point = wholeRaw.length + places;
+  // 先去前导零再计算小数点位置；否则 0100 万元会被当成 1000 万元（放大 10 倍）。
+  const whole = wholeRaw.replace(/^0+(?=\d)/, "") || "0";
+  const digits = `${whole}${fracRaw}`;
+  const point = whole.length + places;
   let result: string;
   if (point <= 0) result = `0.${"0".repeat(-point)}${digits}`;
   else if (point >= digits.length) result = `${digits}${"0".repeat(point - digits.length)}`;
@@ -136,10 +131,6 @@ export function decimalPlaces(raw: string): number {
 
 export function isDecimalInput(raw: string): boolean {
   return /^\d+(?:\.\d+)?$/.test(raw.trim());
-}
-
-export function truncateText(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
 export function optionValueToId(value: string): number | null {
