@@ -19,7 +19,7 @@
 
 - 计佣范围：`mortgage_orders` 中已签单（`order_no IS NOT NULL`、`sign_date IS NOT NULL`）且 `sign_date` 所在月 ≥ **最早规则版本 `MIN(effective_month)`** 的订单。最早生效月由首次保存规则确定，之后不可创建更早版本/不可前移；之前的历史不回填、不建期初台账或待扣。没有规则版本时没有计佣目标。已取消订单保留历史记录，但不属于有效基数。
 - 签单月 = `sign_date` 的 `YYYY-MM`（Asia/Shanghai 业务日）；归签单月，不按放款日、回款日或结算日。
-- “签单商贷额” = 签单确认时的 **`mortgage_orders.commercial_loan_amount`（签单商贷）**；不使用审批额、放款额、销售政策积分、回款额兜底。`commercial_loan_amount` 为空/负的历史已签单属数据异常，不算作有效目标（服务返回 `data_issues` 标记，不猜 0，不作为可结）。
+- “签单商贷额” = 签单确认时的 **`mortgage_orders.commercial_loan_amount`（签单商贷）**；不使用审批额、放款额、销售政策积分、回款额兜底。`commercial_loan_amount` 为空/负的历史已签单属数据异常，不算作有效目标（订单结果标记 `no_amount`，不猜 0，不作为可结；接口不另返回 `data_issues` 列表）。
 - 有效订单 = 未取消且已签单的上述订单。取消订单从当月个人分摊、全公司总额、阶梯和所有按单目标剔除；取消前已记的结算不删除，见 §2.6。
 - 适用的规则版本 = `effective_month <= 签单月` 中生效月最大的一版；无适用版本时该月无可结目标，页面显示“缺少规则”。
 - 点数/规则以月内当前有效订单动态重算（不是落库一次性永久快照）；已结算订单不因后续改规则而变（规则不可改已结算月），只可能因该月订单有效集合/签单金额按取消等业务变化而降档并产生回调。
@@ -62,16 +62,16 @@
 - `recognized_amount` = 该 `entry_key` 已写入的结算/调整台账之和（原结算 + 回调/补差）。`pending_amount = eligible_amount - recognized_amount`。
 - `pending_amount > 0`：可结正数（未结或待补结）；`pending_amount < 0`：说明已结算的金额高于当前目标/资格已撤回，必须自动生成回调，见 §2.6。
 - 已结算记录不因目标变成 0 而消失。当前有效目标已不存在的已结 `entry_key` 为 ghost（如取消后）；保留原记录和回调，仍可进入历史与待扣明细，不出现在待结行。
-- 订单状态（后端以枚举+中文 label+tone 返回，前端不推导）：`pending_settlement` 待结算、`pending_supplement` 待补结、`pending_clawback` 待扣回（自动回调同事务内完成后应为 0 的瞬时态）、`adjusted` 有调整、`settled` 已结算、`awaiting_receipt` 待对公结算、`awaiting_confirm` 待业务确认、`cancelled` 已取消、`missing_rule` 缺少规则、`no_amount` 无可结额、`missing_public_item` 无对公积分项。判定顺序：已取消 > 缺少规则 > 无对公应收项/金额 0→`missing_public_item`（不可结）> 需业务确认但未解锁→`awaiting_confirm` > 对公积分未结清→`awaiting_receipt`（文案“待对公结算”）> pending>0（已有 ledger→待补结，否则待结算）> pending<0→待扣回 > 已有 recognized（有 adjust→有调整，否则已结算）> target>0 而其他条件未命中→待结算 > 无可结额；以服务单一函数为准，接口直接返回最终值。`awaiting_confirm` 与 `awaiting_receipt` 可并存时先报待确认。
+- 订单状态（后端以枚举+中文 label+tone 返回，前端不推导）：`pending_settlement` 待结算、`pending_supplement` 待补结、`pending_clawback` 待扣回（自动回调同事务内完成后应为 0 的瞬时态）、`adjusted` 有调整、`settled` 已结算、`awaiting_receipt` 待对公结算、`awaiting_confirm` 待业务确认、`cancelled` 已取消、`missing_rule` 缺少规则、`no_amount` 无可结额、`missing_public_item` 无对公积分项。判定顺序：已取消 > 缺少规则 > 无可结额（商贷额为空/负，`no_amount`）> 无财务计算结果→`awaiting_confirm` > 无对公应收项/金额 0→`missing_public_item`（不可结）> 需业务确认但未解锁→`awaiting_confirm` > 未放款或对公积分未结清→`awaiting_receipt`（文案“待对公结算”）> pending>0（已有 ledger→待补结，否则待结算）> pending<0→待扣回 > 已有 recognized（有 adjust→有调整，否则已结算）> target>0 而其他条件未命中→待结算 > 无可结额；以服务单一函数为准，接口直接返回最终值。`awaiting_confirm` 与 `awaiting_receipt` 可并存时先报待确认。
 
 ### 2.6 回调、补差、待扣与不出现负实发
 
 - 任何能改变目标/资格的业务变化（签单金额、取消/恢复、参与人/比例、签单日期、规则或管理人、业务确认/改派导致 `commission_locked` 变化、`company_pub` 结清/资格撤回）在同一事务触发对受影响订单/签单月的重算。
 - 对**已有 ledger 的 entry_key**：
   - `pending_amount < 0` → 立即生成一笔自动调整台账（`kind=adjust`, 负数 `delta=pending_amount`），归入 `kind=auto` 调整批（不计入“汇总结算记录”、不是财务手动结算/实发）；写入后该 key 的 recognized 调低到当前 eligible target，pending 归 0；同时把等额加入该员工 `performance_accounts.outstanding_debt`。重复重算不得重复记（重算后 pending=0）。
-  - `pending_amount > 0` → 不自动入账；成为该 key 的待补结/新 eligible 待结，允许财务在预览/确认中使用。已有 ledger 的正差额在 §2.7 选中该员工时自动并入本次结算。
+  - `pending_amount > 0` → 不自动入账；成为该 key 的待补结/新 eligible 待结，允许财务在预览/确认中使用。已有 ledger 的正差额记 `kind=adjust` 补差，无论直接勾选还是随同员工其他待结行自动并入，均不得再记 `kind=new`。
   - 目标及 ledger 都没有的 key 不生成 phantom。
-- 原结算/原 `kind=new` 行永不修改或删除；回调另记负数，净额 = 原结算 + 所有调整。原点数展示取第一条原结算的 rate 快照，当前点数取当前目标；`original_rate_label -> current_rate_label` 只对销售因重算变档时有意义，其它角色用规则标签。
+- 原结算/原 `kind=new` 行永不修改或删除；回调与补差另记 `kind=adjust`，净额 = 原结算 + 所有调整。**原结算只累计 `kind=new`（首次结算），不得为已有 ledger 的 key 再写 `kind=new`**。原点数展示取第一条原结算的 rate 快照，当前点数取当前目标；`original_rate_label -> current_rate_label` 只对销售因重算变档时有意义，其它角色用规则标签。销售 `original_rate_label != 当前 rate_label`（或 ghost）即 `point_changed=true`，不要求 `adjustment_cents != 0`（升档补差在结算前也应展示原点数）。
 - `outstanding_debt` 是按员工（不按角色、不按订单、不按月）的待扣余额，非负；只有本人未来正向结算可抵扣。`本次确认合计 delta` 定义为选中员工当次新增+自动补差的正向之和（≥0）；`debt_before` 取自账户，`withheld = min(delta, debt_before)`，`paid = delta - withheld`，新待扣 `debt_after = debt_before - withheld`。不足结转，不转给他人，不出现负的 paid 或负发放记录；不回填历史，不设期初已发/待扣或正余额补发。
 - 实发记录是实际发放的 `paid`，账面每位员工每次结算行保留 `delta/待扣前/抵扣/实发`，即使 paid=0 也保留一行抵扣记录。待扣余额只通过抵扣减少，不能手工清零/转人（除非另立经审计调账需求）。
 
@@ -79,12 +79,12 @@
 
 - 待结可选集合 = `pending>0 && eligible && !ghost` 的计佣行。
 - 预览输入仅为用户勾选的 `entry_keys`。服务端实时重算：
-  1. 对每个选中行，必须仍满足可选；生成 `kind=new` 行，`delta=pending`；
+  1. 对每个选中行，必须仍满足可选；尚未发生 ledger（`touched=false`）生成 `kind=new`，已有 ledger（补差）生成 `kind=adjust`，`delta=pending`；
   2. 对选中行出现的每个员工，自动加入其所有「已有 ledger、pending>0、未在已选列表」的补差行（`kind=adjust`，按设计稿“回调补差”自动并入），不得加入未选员工、不得自动加入新的未选订单待结；
   3. 生成行按员工 × 签单月 × 角色 × 点数 × kind 分组供展示；员工实发部分按 §2.6 抵扣公式汇总；
   4. 返回服务端计算的预览合计（本次确认、抵扣、实发）与 `preview_token`。
 - 确认必须携带同一 `selected_keys + preview_token` 再在事务中重算并比较：任何目标、资格、已结、待扣、规则、批次变化使结果/令牌失效 → 40960「绩效数据已变化，请重新预览后再确认」，不写任何账。预览本身无副作用。
-- 确认成功在一个事务中：锁定选中与自动补差的行相关员工账户和当月绩效写锁；复核后新增一个 `performance_batches(kind=settle)`、逐行 ledger（选中=new，补差=adjust）、逐人 account/payout（扣待扣、实发），清零本次选中；不删除/改写历史；不产生银行支付/工资单。返回本批明细与汇总。相同 Idempotency-Key 重试返回同一批，不重复发/扣。
+- 确认成功在一个事务中：锁定选中与自动补差的行相关员工账户和当月绩效写锁；复核后新增一个 `performance_batches(kind=settle)`、逐行 ledger（首次结算=new，已有 ledger 的补差=adjust）、逐人 account/payout（扣待扣、实发），清零本次选中；不删除/改写历史；不产生银行支付/工资单。返回本批明细与汇总。相同 Idempotency-Key 重试返回同一批，不重复发/扣。
 - 如数据变化仅导致校验失败，返回 409；不得部分写、不能“先用旧金额确认再回滚”。并发下两个财务同时结算同一员工，后到者依据第一个提交后的 ledger/账户返回 0 可结或 409，不可重复发。
 - 本次结算边界：只结算有勾选待结行或自动补差可入账的员工；未被选且无正补差的人不产生空批、不先扣待扣。
 
@@ -121,7 +121,7 @@
 - 规则保存：`effective_month` 必须是有效签单订单存在的签单月（YYYY-MM）。**无任何规则时**首个版本可保存到任一有签单订单的月份，该月即起始月且不可前移；已有规则后不能创建早于当前最早 `effective_month` 的版本，最早版本自身不能改生效月（更新时以路径月份为准）。
 - 从该月到下一更晚生效版本的前一月（无下一版则到有订单的最晚月）为受影响区间；区间内任一签单月若有任何 `performance_ledger_entries`（含 auto 回调），拒绝 40961「该生效月会改动已发生结算的签单月（…），请改用更晚的生效月」。
 - 相同 `effective_month` 已存在且受影响区间未锁定：更新该行并沿用版本号；否则在晚于等于起始月的位置生成下一个 `v{n}` 版本（从有效期起覆盖后续月直到下一版本）。保存后版本列表按生效月升序、当前/后续/历史状态按所选查看月判断。历史版本不可删除/不改变生效月；不支持修改已结算月份规则。
-- 校验（服务端权威，前端即时提示不替代）：销售阶梯 0–4 档；空白尾行忽略但有效档必须从第 1 行连续，无中间空档；非末档（n>1 时前 n−1 档）上限 >0 且逐档严格递增；最后有效档上限必须留空；各档点数有限且 ≥0、最多 2 位小数；0 档=不计销售佣金；跟单门槛 >0；跟单固定额/接待定额 ≥0；跟单/管理点数有限、≥0、最多 2 位小数；折算到分无精度溢出；不合法 422 + `fieldErrors`（`sales_tiers`, `follower_threshold`, `follower_fixed`, `follower_over_rate`, `receptionist_cost`, `manager_rate` 等）。
+- 校验（服务端权威，前端即时提示不替代）：销售阶梯 0–4 档；空白尾行忽略但有效档必须从第 1 行连续，无中间空档；非末档（n>1 时前 n−1 档）上限 >0 且逐档严格递增；最后有效档上限必须留空；各档点数有限且 ≥0、最多 2 位小数；0 档=不计销售佣金；跟单门槛 >0；跟单固定额/接待定额 ≥0；跟单/管理点数有限、≥0、最多 2 位小数；折算到分无精度溢出；金额需小于 `999999999999.99` 元（`Numeric(14,2)` 上界）；不合法 422 + `fieldErrors`（`sales_tiers` / 嵌套 `rate`、`up_to_amount`，`follower_threshold_amount`, `follower_fixed_amount`, `follower_over_rate`, `receptionist_amount`, `manager_rate`, `effective_month`, `manager_user_id`, `expected_updated_at` 等）。`manager_user_id` 非空时必须为 `1..2147483647`，否则 422（防 int4 溢出 500）。
 - 管理人：`month` 必须是范围内有订单月份；`manager_user_id` 为空表示未配置（删除该月配置），非空必须是启用且可作跟单的人员（候选由服务返回）。该签单月已有任一 ledger 则拒绝 40962「该签单月已发生结算，管理人已固定」；修改只影响该月尚未结算目标（管理人是月级全公司目标，整月已有 ledger 即锁定，不因该人暂未收款而部分改）。
 - 归属锁定：**按订单首次结算锁定**——该订单第一次有 `kind=new` ledger 时写 `performance_order_locks` 并在同事务写既有 `mortgage_orders.sales_contribution_locked_at`。锁后禁止改 `sales_id`、第二销售人/比例、`follow_up_id`、`receiver_id`；既有订单/销售分配服务在修改这些字段前检查 `performance_order_locks`，拒绝并返回中文原因。未发生首次结算前不锁；即使该月其他订单已结算，也不提前锁本单。
 - 已确认仍允许的既有业务变化：取消（以及既有系统如提供的恢复）、签单商贷额变更；按 §2.6 同事务自动回调/生成待补差。签单日期属于计佣归属关键字段，首次结算后应锁定不改；如果既有订单入口目前允许改签单日期，则在首次结算后返回中文锁定原因，不重解释历史。
@@ -141,12 +141,12 @@
 
 | 方法与路径 | 用途 | 关键输入 | 关键响应/行为 |
 |---|---|---|---|
-| `GET /overview?employee_id=` | 员工月度点数页全部数据 | 可选员工筛选；服务端校验未知员工时视为非法请求 422，前端丢弃非法筛选 | `scope{min_month,max_month,receipt_batch_count}`（最早为起始月，max_month 为范围内最晚有效订单月/已选月）；`tab_badges{pending_orders,settled_entries,batches}`；`kpis{pending_amount,pending_order_count,pending_entry_count,paid_amount,settle_count,debt_amount,adjust_count,unreceived_order_count}`（`unreceived_order_count`=尚未完成 `company_pub` 对公积分结算的未取消签单订单）；`employee_options`；`rows`（person_id/name、month、base_amount、tier_rate、point_label、point_note、original_rates[]、order_count、pending_order_count、pending_amount、settled_order_count、original_settled_amount、adjustment_amount、has_adjustment；0 档版本 tier_rate=null、point_label="—"）；`rule_highlights{...}`（当前适用规则速览，仅按规则值组好的数据）。无任何数据/规则返回空数组+0，不造示例。 |
-| `GET /pending?employee_id=&month=&batch_key=` | 订单结算筛选结果 | 查询参数可为空（全部）；`month` 限 `YYYY-MM`，`batch_key` 为归属到账批的 key | `rows[]{key,order_id,order_no,sign_date,person_id,person_name,role,role_label,month,rate_label,rate_tag,point_sub,base_allocated,base_company,note,sign_amount,pending_amount,batch_key,batch_no,batch_date,bank_label,point_label,status_label,status_tone}`；`filters{employees,months,batches}`；`row_count,order_count`。只含 §2.7 可选行（未取消、已确认解锁、`company_pub` 已结清且 pending>0）；按角色顺序→员工→签单月→编号稳定排序。 |
-| `POST /settlements/preview` | 汇总结算预览（无副作用） | `{selected_keys:[...]}`，必须为非空、无重复的当前可选 key | 未知 key/重复 key 或空选中：422（空选中提示「请先选择待结算订单」）；任一 key 因数据变化不再可选的，整体 40960，要求重新选择/预览。响应 `{groups[]{person_id,person_name,role,role_label,point_label,month,kind,kind_label,count,delta_amount}, people[]{person_id,person_name,delta_amount,debt_before_amount,withheld_amount,paid_amount}, totals{delta_amount,withheld_amount,paid_amount}, selected_count,order_count, preview_token, rules_footnote}`。令牌为服务端防改动的不可预测值/签名摘要（不返回敏感明细），绑定选中 keys、当前账/目标/资格/规则状态。 |
-| `POST /settlements` | 确认汇总结算（真实写入） | Header `Idempotency-Key` 必填（1–64，客户端每次确认生成，重试复用）；JSON `{selected_keys, preview_token}` | 成功 201 `{batch{id,batch_no,settled_at,operator_name,months,line_count,withheld_amount,paid_amount}, people[]}`。校验令牌/重算不一致 40960；重复相同幂等键返回同批 200/201（同一内容）；缺/错幂等键 422。事务写 batch/ledger/payout/account，清空旧选中；失败不写、不部分发。 |
-| `GET /history?employee_id=&month=` | 已结算与调整及结算记录 | 同上筛选 | `rows[]{key,order_id,order_no,sign_date,month,person_id,person_name,role,role_label,point_display,point_note,point_changed,original_settled_amount,adjustment_amount,net_amount,status_label,status_tone}`；`recap{entry_count,original_total,adjustment_total,net_total}`；`settlement_records[]{batch_no,operator_name,settled_at,months[],line_count,withheld_amount,paid_amount}`（仅 kind=settle，时间倒序）；`filters`。行含历史已取消记录，净额为 0 的也保留。 |
-| `GET /adjustments/debts/{person_id}` | 原待扣明细 | 员工 id | `person_name,total_debt,count,cause_text,rows[]{order_id,order_no,month,role,role_label,point_display,original_settled_amount,adjustment_amount,net_amount,created_at,batch_no}`；负数调整（`adjustment_amount<0`）才列。`cause_text` 由真实原因/订单/规则/角色组装，不区分代理时不得套用“销售降档”。该员工当前无待扣时 404 `{code:40404,message:"当前没有待扣明细"}`。 |
+| `GET /overview?employee_id=` | 员工月度点数页全部数据 | 可选员工筛选；服务端校验未知员工时视为非法请求 422，前端丢弃非法筛选 | `scope{min_month,max_month,receipt_batch_count}`（最早为起始月，max_month 为范围内最晚有效订单月/已选月）；`tab_badges{pending_orders,settled_entries,batches}`；`kpis{pending_amount,pending_order_count,pending_entry_count,paid_amount,settle_count,debt_amount,adjust_count,unreceived_order_count}`（`unreceived_order_count`=尚未完成 `company_pub` 对公积分结算的未取消签单订单）；`employee_options[]`；`month_options[]`；`rows`（person_id、person_name、month、month_label、base_amount、tier_rate、point_label、point_note、original_rates[]、order_count、pending_order_count、pending_amount、settled_order_count、original_settled_amount、adjustment_amount、has_adjustment；0 档版本 tier_rate=null、point_label="—"）；`rule_highlights{...}`（当前适用规则速览，仅按规则值组好的数据）；`selected_employee`。无任何数据/规则返回空数组+0，不造示例。 |
+| `GET /pending?employee_id=&month=&batch_key=` | 订单结算筛选结果 | 查询参数可为空（全部）；`month` 限 `YYYY-MM`，`batch_key` 为归属到账批的 key | `rows[]{key,order_id,order_no,sign_date,person_id,person_name,role,role_label,month,month_label,rate_label,point_text,point_sub,note,sign_amount,pending_amount,batch_key,batch_no,batch_date,bank_label}`；`employees[]`、`months[]`、`batches[]`（顶层，非 `filters` 包装）；`row_count,order_count`。只含 §2.7 可选行（未取消、已确认解锁、`company_pub` 已结清且 pending>0）；按角色顺序→员工→签单月→编号稳定排序。 |
+| `POST /settlements/preview` | 汇总结算预览（无副作用） | `{selected_keys:[...]}`，必须为非空、无重复的当前可选 key | 空/重复/格式非法或无法对应范围内订单的 key：422（空选中提示「请先选择待结算订单」）；任一格式合法且对应范围内订单、但已因数据变化不可选的 key（含分配/规则/管理人变化后消失的 key），整体 40960，要求重新选择/预览。响应 `{groups[]{person_id,person_name,role,role_label,month,month_label,kind,kind_label,rate_label,count,delta_amount}, people[]{person_id,person_name,delta_amount,debt_before_amount,withheld_amount,paid_amount}, totals{delta_amount,withheld_amount,paid_amount}, selected_count,order_count, preview_token}`（无 `rules_footnote`）。令牌为服务端摘要，绑定选中 keys、当前账/目标/资格/规则状态（实现为计划内容确定性 SHA-256；不返回敏感明细）。 |
+| `POST /settlements` | 确认汇总结算（真实写入） | Header `Idempotency-Key` 必填（1–64，客户端每次确认生成，重试复用）；JSON `{selected_keys, preview_token}` | 成功 201 `{batch{batch_no,settled_at,operator_name,months,line_count,withheld_amount,paid_amount}, people[]}`。校验令牌/重算不一致 40960；重复相同幂等键返回同批 200/201（同一内容）；缺/错幂等键 422。事务写 batch/ledger/payout/account，清空旧选中；失败不写、不部分发。 |
+| `GET /history?employee_id=&month=` | 已结算与调整及结算记录 | 同上筛选 | `rows[]{key,order_id,order_no,sign_date,month,month_label,person_id,person_name,role,role_label,point_display,point_note,point_changed,original_settled_amount,adjustment_amount,net_amount,status_label,status_tone}`；`recap{entry_count,original_total,adjustment_total,net_total}`；`settlement_records[]{batch_no,operator_name,settled_at,months[],month_labels[],line_count,withheld_amount,paid_amount}`（仅 kind=settle，时间倒序，不受行筛选影响）；`employees[]`、`months[]`（顶层，非 `filters`）。行含历史已取消记录，净额为 0 的也保留。 |
+| `GET /adjustments/debts/{person_id}` | 原待扣明细 | 员工 id | `person_id,person_name,total_debt,count,cause_text,rows[]{order_id,order_no,sign_date,month,month_label,role,role_label,point_display,original_settled_amount,adjustment_amount,net_amount,created_at,batch_no}`；`adjustment_amount` 取该计佣行调整净额且仅 `<0` 才列，`count` 为涉及订单去重数。`cause_text` 取实际调整批次 reason（取消/业务确认/改派/分配等）组装，不套用无关取消单或“销售降档”模板。该员工当前无待扣时 404 `{code:40404,message:"当前没有待扣明细"}`。 |
 | `GET /orders/{order_id}/calculation` | 核算明细抽屉 | 订单 id | `order_no,sign_date,month,sign_amount,status_label,status_tone,receipt_batch{batch_no,batch_date,bank_label}|null,point_note,entries[]{person_id,person_name,role,role_label,point_display,target_amount,original_settled_amount,adjustment_amount,adjust_label,note}`；仅只读，无改/取消字段。订单不在计佣范围 404。 |
 | `GET /receipt-batches` | 银行回款批次卡 | 无（本期按设计稿全量返回，不另分页） | `batches[]{batch_key,batch_no,batch_date,batch_date_label,bank_label,month_tag,is_cross_month,order_count,rows[]{order_id,order_no,sign_date,month,month_label,sign_amount,points_text,status_label,status_tone},pending_amount,settled_amount}`；只列至少使一张订单 `company_pub` 对公积分结清的批；订单仅归使其对公结清的那一批一次；按结清到账日/批号倒序；无批空数组。批定义见 §4。 |
 | `GET /rules?month=` | 规则/管理人/版本 | 可选签单月；无规则时为最近有签单订单月 | `selected_month,default_month,month_options,rule{version_label,effective_month,updated_at,sales_tiers[],follower_threshold_amount,follower_fixed_amount,follower_over_rate,receptionist_amount,manager_rate,summary_rows[]}|null,rule_summary,versions[],editable_months[],manager{current_id,current_name,locked,status_label,status_tone,hint,updated_at,options[]},rule_locked,can_edit_rule,start_month,is_empty`。`month_options`=有签单订单的月份（不写示例）；`start_month`=有规则时 MIN(effective_month)，无规则 null；`editable_months` 在无规则时=有订单月份，有规则时=可按 §5 创建/更新的月份（不含早于 start 的月、不含受影响区间已有 ledger 的月）；`rule.sales_tiers` 0–4 档；无规则 `rule=null`、`is_empty=true`。 |
@@ -154,15 +154,15 @@
 | `PUT /managers/{month}` | 设置/清除管理人 | `{manager_user_id:int|null,expected_updated_at:string|null}`（未配置时 expected 为 null） | 成功 200 返回 rules 最新数据；manager 无效 422；已锁定 40962；并发更新 40963。审计。清除管理人时该月无 ledger 才允许。 |
 
 补充：
-- POST 预览/确认的 `selected_keys`：未知 key 或重复 key 返回 422，格式合法但已因数据变化不可选的 key 返回 40960；实现固定为同一规则。`employee_id/month/batch_key` 非法 URL 参数按 AGENTS §8 丢弃或提示，不透传整页 422；服务端仍需校验。
+- POST 预览/确认的 `selected_keys`：空、重复、格式非法或无法对应范围内订单的 key 返回 422；格式合法且指向范围内订单、但因数据变化不可选（含 key 已随分配/规则/管理人变更消失）的 key 返回 40960；实现固定为同一规则。`employee_id/month/batch_key` 非法 URL 参数按 AGENTS §8 丢弃或提示，不透传整页 422；服务端仍需校验。
 - 写操作不返回“前端自行重算后的数据”；客户端成功后重新 GET 相关端点。确认成功后的 toast 用响应 batch_no。
 - 所有接口只返回当前登录财务/管理员可见的真实数据，不返回 PII 以外的敏感字段；订单号、姓名可（内部系统），不带客户手机号/身份证/银行账号。日志/审计只写 order_id/员工 id/金额/批号，不记录整行数据。
 
 ## 8. 权限、错误、并发、审计与性能
 
 - 所有新端点仅认现有 `finance.order.view`；无权限 403 `{code:40301,message:"无访问权限"}`，不满足于隐藏菜单；401 沿用。不新增权限键/不改角色种子/不授予被禁的 `performance.commission.*`。
-- 新错误码预留：40960 数据/预览已过期须重预览、40961 规则生效影响已结算月、40962 管理人月已固定、40963 规则/管理人乐观锁冲突、40964 订单归属已锁、40965 创建早于起始签单月、42260 规则校验；实际编号以仓库错误码注册表为准不得复用已有码，message 中文；422 返回 `code/message/fieldErrors`。
-- 结算事务：`SELECT … FOR UPDATE` 锁定涉及的 `performance_accounts` 行（按 person_id 排序防死锁），并对涉及的签单月使用事务级 advisory lock 或等效串行化，使重算→验证 preview_token→写 ledger/account/payout 原子。任何规则/管理人/订单 hook 写同月需共享同一锁；不得只依赖前端禁用。幂等键唯一约束兜底。预览 token 绑定数据版本（不能只用 keys 的 hash，否则数据变更也可通过）；建议由服务端生成带随机会话/短期记录或 HMAC 签名摘要。
+- 新错误码：40960 数据/预览已过期须重预览、40961 规则生效影响已结算月、40962 管理人月已固定、40963 规则/管理人乐观锁冲突、40964 订单归属已锁、40965 创建早于起始签单月、**42265 绩效参数/规则校验**（42260 已由 `finance/imports` 的 `CODE_FILE_INVALID` 占用，不得复用）；实际编号以仓库错误码注册表为准不得复用已有码，message 中文；422 返回 `code/message/fieldErrors`。Pydantic 基础类型错误沿用全局 42201。
+- 结算事务：统一锁序为“业务行 → 绩效全局写锁”：hooks 先锁订单/财务行，再在 `reconcile_performance` 内取 `pg_advisory_xact_lock(20261218,1)`；`POST /settlements` 必须先按 `order_id` 升序 `SELECT … FOR UPDATE` 锁定本次将写入归属快照的订单行，再取绩效全局写锁并 `expire_all()` 重读校验，禁止先取全局锁再 UPDATE 订单行（否则与 hooks 形成 ABBA 死锁）。锁内再按 person_id 排序锁 `performance_accounts` 行，使重算→验证 preview_token→写 ledger/account/payout 原子。任何规则/管理人/订单 hook 写同月需共享同一锁；不得只依赖前端禁用。幂等键唯一约束兜底。只读 `load_derived`/`get_rules` 取共享事务级 advisory lock，避免 READ COMMITTED 下多 SELECT 读到结算提交前后混合快照；写路径持排他锁后不再取共享锁。预览 token 绑定数据版本；当前为计划内容确定性 SHA-256，不可篡改金额/资格（confirm 始终重算），非 HMAC/随机会话，属可接受的完整性摘要。
 - 审计：规则修改、管理人设置/清除、人工汇总结算、自动回调均需审计日志（操作人、时间、批次/版本、前后金额、受影响订单/人数）；不记客户 PII；审计失败随事务回滚。回调自动生成写明确 reason（导致改变的订单/事件，如取消）。
 - 性能：按老板/员工/月查询需走索引；重算只在受影响月份，不逐单 N+1；回款批读取需一次取 receipts/import batches 映射；目标不前置存动态表。以真实数据量评估，不预建无依据缓存/队列。
 
@@ -193,5 +193,5 @@
 - 已新增 `/api/v1/performance/*` 的 overview/pending/preview/settlement/history/debt/calculation/receipt-batches/rules/managers 路由，全部 `finance.order.view`；金额 Decimal→两位字符串，写操作审计动作 `performance.rule.save`、`performance.manager.save`、`performance.settlement.confirm`、`performance.adjustment.create` 已在审计字典登记。
 - 已接入内部 hook：订单取消（`close.py`）、签单确认（`sign_confirm.py`，归属/签单日期首次结算后锁定）、业务确认（`business_confirm.py`）、改派审批（`reassignments.py`）、销售人分配（`sales_allocation.py`）、单笔回款（`finance/writes.py`）、回款导入确认（`finance/imports/confirm.py`）；在既有事务内调用 `reconcile_performance` 并随业务失败回滚。未改任何既有 HTTP 路径/请求/响应字段。
 - 已生成并同步 `frontend/src/types/api.ts` 与 `miniapp/types/api.d.ts`；新增 `frontend/src/lib/api/performance.ts` 与 `/performance` 页面组件。
-- 已补 `backend/tests/test_performance.py`：纯整数舍入/最大余数分摊；首次空规则/0 档与不可前移起点；业务确认门槛、只认 `company_pub` 结清、待结/预览/确认/幂等/并发过期线索；取消降档自动回调与下月抵扣；二级销售分摊/跟单/接待/管理佣金；导入批与单笔批归属、跨月/权限/锁定/审计/历史。临时 SQL 造数 10 余组使用完整姓名假数据，验收后已从开发库清理。
+- 已补 `backend/tests/test_performance.py`：纯整数舍入/最大余数分摊；首次空规则/0 档与不可前移起点；业务确认门槛、只认 `company_pub` 结清、待结/预览/确认/幂等/过期令牌；取消降档自动回调与下月抵扣；二级销售分摊/跟单/接待/管理佣金；导入批与单笔批归属、跨月筛选/权限/规则与管理人锁定/历史。**未自动化覆盖**：并发确认/并发 hooks 死锁、失败事务回滚、审计 before/after 内容、写接口 403 等；由 r9 审查临时探针补验（见 [REPORT-20261218-post-iteration-review-r9](../evidence/REPORT-20261218-post-iteration-review-r9.md)），不作为仓库单测覆盖。临时 SQL 造数 10 余组使用完整姓名假数据，验收后已从开发库清理。
 - 验证证据：见 [REPORT-20261218-performance](../evidence/REPORT-20261218-performance.md) 与 `tmp/perf-live-*.png`、`tmp/perf-ui-flow.log`、`tmp/perf-mobile-*.png`、`tmp/perf-full-pytest.log`（tmp 不入库）。本文件为当前契约；不把实现中的临时脚本/截图提交仓库。
