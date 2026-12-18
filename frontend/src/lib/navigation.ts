@@ -111,7 +111,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: "imports",
         permission: "finance.order.view",
       },
-      { label: "绩效佣金", href: "/performance", icon: "performance" },
+      { label: "绩效佣金", href: "/performance", icon: "performance", permission: "finance.order.view" },
     ],
   },
   {
