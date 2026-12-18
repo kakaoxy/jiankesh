@@ -81,7 +81,12 @@ def current_batch_cards(data: Derived) -> list[dict[str, Any]]:
 
 
 def build_order_entries_text(result: OrderResult) -> str:
-    parts = [f"{e.person_name} {e.rate_label}" for e in result.entries if e.role == "sales"]
+    parts = [
+        f"{e.person_name} "
+        f"{e.original_rate_label if e.ghost and e.original_rate_label else e.rate_label}"
+        for e in result.entries
+        if e.role == "sales"
+    ]
     return "；".join(parts) if parts else "按单规则（跟单/接待/管理）"
 
 

@@ -20,6 +20,7 @@ from app.models import (
 )
 from app.schemas.performance import (
     PerformanceManagerUpdateRequest,
+    PerformanceRulesResponse,
     PerformanceRuleUpdateRequest,
 )
 from app.services.audit import write_audit
@@ -115,7 +116,7 @@ def _validate_rule_payload(
         )
 
     if not amount_ok(payload.follower_threshold_amount) or payload.follower_threshold_amount <= 0:
-        errors["follower_threshold_amount"] = "跟单门槛必须是大于 0 的金额（万元）"
+        errors["follower_threshold_amount"] = "跟单门槛必须是大于 0 的金额"
     for field in ("follower_fixed_amount", "receptionist_amount"):
         value = getattr(payload, field)
         if not amount_ok(value):
@@ -157,13 +158,13 @@ def _rule_snapshot(rule: PerformanceRuleVersion | None) -> dict[str, Any] | None
     }
 
 
-def _parse_month(value: str) -> date:
+def _parse_month(value: str, *, field: str = "effective_month") -> date:
     if not re.fullmatch(r"\d{4}-\d{2}", value or ""):
         raise AppError(
             "签单月格式应为 YYYY-MM",
             code=CODE_INPUT_INVALID,
             status_code=422,
-            field_errors={"effective_month": "签单月格式应为 YYYY-MM"},
+            field_errors={field: "签单月格式应为 YYYY-MM"},
         )
     try:
         return date(int(value[:4]), int(value[5:7]), 1)
@@ -172,7 +173,7 @@ def _parse_month(value: str) -> date:
             "签单月不合法",
             code=CODE_INPUT_INVALID,
             status_code=422,
-            field_errors={"effective_month": "签单月不合法"},
+            field_errors={field: "签单月不合法"},
         ) from exc
 
 
@@ -187,7 +188,7 @@ def save_rule_version(
     request: Request,
     effective_month: str,
     payload: PerformanceRuleUpdateRequest,
-) -> Any:
+) -> PerformanceRulesResponse:
     eff = _parse_month(effective_month)
     tiers_out, values = _validate_rule_payload(payload)
     signed = _signed_months(db)
@@ -287,8 +288,8 @@ def save_manager(
     request: Request,
     month: str,
     payload: PerformanceManagerUpdateRequest,
-) -> Any:
-    month_date = _parse_month(month)
+) -> PerformanceRulesResponse:
+    month_date = _parse_month(month, field="month")
     if month_key(month_date) not in _signed_months(db):
         raise _bad("请选择一个有签单订单的签单月", "month")
     _acquire_write_lock(db)

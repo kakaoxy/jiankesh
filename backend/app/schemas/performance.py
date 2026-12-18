@@ -386,5 +386,5 @@ class PerformanceRulesResponse(BaseModel):
 
 class PerformanceManagerUpdateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    manager_user_id: int | None
+    manager_user_id: int | None = Field(ge=1, le=2_147_483_647)
     expected_updated_at: datetime | None

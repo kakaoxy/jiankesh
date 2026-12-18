@@ -28,7 +28,6 @@ from app.services.performance.core import (
     Entry,
     build_order_entries_text,
     current_batch_cards,
-    fmt_wan,
     load_derived,
     month_key,
     month_label,
@@ -167,6 +166,7 @@ def get_debt_detail(db: Session, person_id: int) -> PerformanceDebtDetailRespons
     entries.sort(key=lambda e: (e.month, e.order_id, ROLE_ORDER.get(e.role, 9)))
     batch_by_id = {b.id: b for b in data.batches}
     rows: list[PerformanceDebtRow] = []
+    reason_parts: list[str] = []
     for e in entries:
         order = data.order_by_id.get(e.order_id)
         neg_rows = [
@@ -180,7 +180,11 @@ def get_debt_detail(db: Session, person_id: int) -> PerformanceDebtDetailRespons
             if latest is not None and latest.batch_id in batch_by_id
             else None
         )
-        neg_sum = sum(to_cents(row.delta_amount) for row in neg_rows)
+        for row in neg_rows:
+            batch = batch_by_id.get(row.batch_id)
+            reason = (batch.reason or "").strip() if batch is not None else ""
+            if reason and reason not in reason_parts:
+                reason_parts.append(reason)
         rows.append(
             PerformanceDebtRow(
                 order_id=e.order_id,
@@ -194,7 +198,7 @@ def get_debt_detail(db: Session, person_id: int) -> PerformanceDebtDetailRespons
                 role_label=ROLE_LABELS.get(e.role, e.role),
                 point_display=e.point_display,
                 original_settled_amount=money(e.original_settled_cents),
-                adjustment_amount=money(neg_sum),
+                adjustment_amount=money(e.adjustment_cents),
                 net_amount=money(e.recognized_cents),
                 created_at=latest.created_at,
                 batch_no=batch_no,
@@ -203,38 +207,27 @@ def get_debt_detail(db: Session, person_id: int) -> PerformanceDebtDetailRespons
 
     person_name = entries[0].person_name
     relevant_months = sorted({e.month for e in entries})
-    canceled = [
-        o
-        for o in data.orders
-        if o.stage == "cancelled"
-        and o.sign_date is not None
-        and month_key(o.sign_date) in relevant_months
-    ]
-    month_labels = "、".join(month_label(m) for m in relevant_months)
-    if canceled:
-        orders_text = "、".join(
-            f"{o.order_no}（{fmt_wan(to_cents(o.commercial_loan_amount))}）" for o in canceled
-        )
-        changed = next((e for e in entries if e.role == "sales" and e.point_changed), None)
-        if changed is not None:
-            rate_part = f"{changed.original_rate_label} → {changed.rate_label}"
-        else:
-            rate_part = "相关角色按单规则重算"
+    order_count = len({e.order_id for e in entries})
+    month_text = "、".join(month_label(m) for m in relevant_months)
+    if reason_parts:
+        shown = reason_parts[:3]
+        events_text = "；".join(shown)
+        extra = f"（共 {len(reason_parts)} 项变动）" if len(reason_parts) > len(shown) else ""
         cause_text = (
-            f"{orders_text} 已取消，{month_labels}有效签单金额减少，"
-            f"{person_name}月度点数{rate_part}；"
-            f"此前按原点数结算的这 {len(entries)} 笔订单按差额冲回。"
+            f"{month_text}：{events_text}{extra}。"
+            f"{person_name} 此前按原结果结算的这 {order_count} 笔订单（{len(entries)} 条计佣行）"
+            f"按差额冲回，计入本人待扣。"
         )
     else:
         cause_text = (
-            f"{month_labels}计佣基础或结算资格变化，{person_name}相关计佣行按当前规则重算；"
-            f"此前按原结果结算的这 {len(entries)} 笔订单按差额冲回，计入本人待扣。"
+            f"{month_text}相关计佣基础或结算资格变化，{person_name} 此前按原结果结算的这 "
+            f"{order_count} 笔订单（{len(entries)} 条计佣行）按差额冲回，计入本人待扣。"
         )
     return PerformanceDebtDetailResponse(
         person_id=person_id,
         person_name=person_name,
         total_debt=money(account_debt),
-        count=len(rows),
+        count=order_count,
         cause_text=cause_text,
         rows=rows,
     )

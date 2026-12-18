@@ -11,11 +11,12 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.models import (
     FinanceImportBatch,
+    FinanceOrder,
     FinanceReceipt,
     FinanceReceivableSettlement,
     MortgageOrder,
@@ -54,8 +55,15 @@ from app.services.performance.model import (
 from app.services.performance.views import _bank_label, batch_key_for_receipt
 
 
-def load_derived(db: Session) -> Derived:
-    """读取全部绩效事实并计算结果。无规则版本时返回空绩效域。"""
+def load_derived(db: Session, *, snapshot: bool = True) -> Derived:
+    """读取全部绩效事实并计算结果。无规则版本时返回空绩效域。
+
+    只读入口默认取共享绩效锁：load_derived 由多条 SELECT 组成，而库为 READ COMMITTED；
+    共享锁与写路径的排他锁互斥，可避免读到一笔结算提交前后的混合快照。写路径已持有
+    排他锁或正在按“订单行→排他锁”的顺序加锁，传 snapshot=False 复用同一快照。
+    """
+    if snapshot:
+        db.execute(text("SELECT pg_advisory_xact_lock_shared(20261218, 1)"))
     rules = list(
         db.scalars(
             select(PerformanceRuleVersion).order_by(
@@ -146,6 +154,18 @@ def load_derived(db: Session) -> Derived:
         )
     )
     order_by_id = {o.id: o for o in orders}
+    # 财务计算统一排除已取消订单（load_pairs）；但绩效历史仍需把“曾由本批结清的已取消订单”
+    # 归属到原回款批，故用逻辑外键单独映射，避免丢失历史批卡与核算抽屉的回款批信息。
+    finance_id_by_order = (
+        {
+            row.order_id: row.id
+            for row in db.scalars(
+                select(FinanceOrder).where(FinanceOrder.order_id.in_([o.id for o in orders]))
+            )
+        }
+        if orders
+        else {}
+    )
     months = sorted({month_key(o.sign_date) for o in orders if o.sign_date is not None})
     active_orders = [
         o
@@ -176,11 +196,12 @@ def load_derived(db: Session) -> Derived:
         base_alloc: int | None = None,
         base_company: int | None = None,
     ) -> None:
+        assert order.sign_date is not None
         key = f"{order.id}:{person_id}:{role}"
         entry = Entry(
             key=key,
             order_id=order.id,
-            month=month_key(order.sign_date or date.today()),
+            month=month_key(order.sign_date),
             person_id=person_id,
             person_name=person_name or NAME_FALLBACK,
             role=role,
@@ -355,9 +376,10 @@ def load_derived(db: Session) -> Derived:
     def batch_for(
         calc: ComputedOrder | None, order: MortgageOrder
     ) -> tuple[FinanceReceivableSettlement | None, FinanceReceipt | None, str | None]:
-        if calc is None:
+        finance_id = calc.finance.id if calc is not None else finance_id_by_order.get(order.id)
+        if finance_id is None:
             return None, None, None
-        row = public_by_finance.get(calc.finance.id)
+        row = public_by_finance.get(finance_id)
         if row is None:
             return None, None, None
         receipt = receipt_by_id.get(row.receipt_id)
@@ -488,12 +510,7 @@ def load_derived(db: Session) -> Derived:
     for entry in entries:
         entries_by_order.setdefault(entry.order_id, []).append(entry)
         orig = entry.original_rate_label
-        if (
-            entry.role == "sales"
-            and entry.adjustment_cents != 0
-            and orig
-            and (entry.ghost or orig != entry.rate_label)
-        ):
+        if entry.role == "sales" and orig and (entry.ghost or orig != entry.rate_label):
             entry.point_changed = True
         if entry.role == "sales" and entry.point_changed:
             entry.point_display = f"{orig} → {'已取消' if entry.ghost else entry.rate_label}"

@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.models import (
+    MortgageOrder,
     PerformanceAccount,
     PerformanceBatch,
     PerformanceLedgerEntry,
@@ -60,7 +61,7 @@ def reconcile_performance(
     """把已结算条目当前应得低于已记金额的差额立即挂回调/待扣。"""
     db.flush()
     _acquire_write_lock(db)
-    data = load_derived(db)
+    data = load_derived(db, snapshot=False)
     negatives: list[tuple[Any, int]] = []
     for e in data.entries:
         if e.recognized_cents > e.eligible_cents:
@@ -68,6 +69,26 @@ def reconcile_performance(
     if not negatives:
         return None
     now = now_utc()
+    affected_people = sorted({e.person_id for e, _ in negatives})
+    debt_before_by_person = {pid: data.accounts.get(pid, 0) for pid in affected_people}
+    debt_after_by_person = dict(debt_before_by_person)
+    for e, delta in negatives:
+        debt_after_by_person[e.person_id] += -delta
+    before_entries = [
+        {
+            "entry_key": e.key,
+            "order_id": e.order_id,
+            "person_id": e.person_id,
+            "role": e.role,
+            "recognized": format(from_cents(e.recognized_cents), "f"),
+            "eligible": format(from_cents(e.eligible_cents), "f"),
+        }
+        for e, _ in negatives
+    ]
+    before_accounts = [
+        {"person_id": pid, "outstanding_debt_amount": format(from_cents(debt), "f")}
+        for pid, debt in debt_before_by_person.items()
+    ]
     batch_id = _next_id(db, "performance_batches")
     batch_no = f"ADJ-{batch_id:06d}"
     months = sorted({e.month for e, _ in negatives})
@@ -112,6 +133,7 @@ def reconcile_performance(
         )
         account.updated_at = now
     db.flush()
+    order_count = len({e.order_id for e, _ in negatives})
     write_audit(
         db,
         actor=current,  # type: ignore[arg-type]
@@ -122,12 +144,30 @@ def reconcile_performance(
         object_type="performance_batch",
         object_id=str(batch_id),
         object_name=batch_no,
-        detail_summary=f"自动回调 {len(negatives)} 条计佣行 · {reason}"[:255],
+        detail_summary=(
+            f"自动回调 {len(negatives)} 条计佣行 · {order_count} 笔订单 · "
+            f"{len(affected_people)} 人 · {reason}"
+        )[:255],
+        before_json={"entries": before_entries, "accounts": before_accounts},
         after_json={
             "batch_no": batch_no,
             "entries": [
-                {"entry_key": e.key, "delta": format(from_cents(delta), "f")}
+                {
+                    "entry_key": e.key,
+                    "order_id": e.order_id,
+                    "person_id": e.person_id,
+                    "role": e.role,
+                    "delta": format(from_cents(delta), "f"),
+                    "recognized_after": format(from_cents(e.recognized_cents + delta), "f"),
+                }
                 for e, delta in negatives
+            ],
+            "accounts": [
+                {
+                    "person_id": pid,
+                    "outstanding_debt_amount": format(from_cents(debt), "f"),
+                }
+                for pid, debt in debt_after_by_person.items()
             ],
         },
     )
@@ -186,6 +226,21 @@ def _existing_response(db: Session, batch: PerformanceBatch) -> PerformanceSettl
     )
 
 
+def _existing_settlement(
+    db: Session, key: str, digest: str
+) -> PerformanceSettlementResponse | None:
+    existing = db.scalar(select(PerformanceBatch).where(PerformanceBatch.request_key == key))
+    if existing is None:
+        return None
+    if existing.request_hash != digest or existing.kind != "settle":
+        raise AppError(
+            "幂等键已用于不同的请求内容，请更换新的幂等键后重试",
+            code=40935,
+            status_code=409,
+        )
+    return _existing_response(db, existing)
+
+
 def confirm_settlement(
     db: Session,
     current: CurrentUser,
@@ -208,21 +263,58 @@ def confirm_settlement(
             status_code=422,
             field_errors={"Idempotency-Key": "Idempotency-Key 长度不能超过 64 个字符"},
         )
-    _acquire_write_lock(db)
     digest = _request_hash(payload)
-    existing = db.scalar(select(PerformanceBatch).where(PerformanceBatch.request_key == key))
-    if existing is not None:
-        if existing.request_hash != digest or existing.kind != "settle":
-            raise AppError(
-                "幂等键已用于不同的请求内容，请更换新的幂等键后重试",
-                code=40935,
-                status_code=409,
-            )
-        return _existing_response(db, existing)
+    replay = _existing_settlement(db, key, digest)
+    if replay is not None:
+        return replay
 
-    data = load_derived(db)
+    # 锁序与业务写路径保持一致：业务 hook 先锁订单行再取绩效全局写锁。
+    # 若这里先取全局锁、稍后 UPDATE 订单行，会与并发取消/确认/分配/回款相互等待形成死锁。
+    # 因此先在事务内锁定本次将写入归属快照的订单行（按 id 升序），再取全局写锁并重新校验。
+    try:
+        pre_data = load_derived(db, snapshot=False)
+        pre_plan = build_plan(pre_data, payload.selected_keys)
+    except AppError:
+        replay = _existing_settlement(db, key, digest)
+        if replay is not None:
+            return replay
+        raise
+    if pre_plan.token != payload.preview_token:
+        replay = _existing_settlement(db, key, digest)
+        if replay is not None:
+            return replay
+        raise AppError(MSG_PREVIEW_STALE, code=CODE_PREVIEW_STALE, status_code=409)
+    prelocked_order_ids = sorted(
+        {
+            line.order_id
+            for line in pre_plan.lines
+            if line.kind == "new" and line.order_id not in pre_data.locks
+        }
+    )
+    if prelocked_order_ids:
+        db.scalars(
+            select(MortgageOrder)
+            .where(MortgageOrder.id.in_(prelocked_order_ids))
+            .order_by(MortgageOrder.id)
+            .with_for_update()
+        ).all()
+
+    _acquire_write_lock(db)
+    replay = _existing_settlement(db, key, digest)
+    if replay is not None:
+        return replay
+    # 预读数据可能已被并发提交改写；等待锁期间不得复用 identity map 中的旧值。
+    db.expire_all()
+    data = load_derived(db, snapshot=False)
     plan = build_plan(data, payload.selected_keys)
     if plan.token != payload.preview_token:
+        raise AppError(MSG_PREVIEW_STALE, code=CODE_PREVIEW_STALE, status_code=409)
+    current_new_order_ids = {
+        line.order_id
+        for line in plan.lines
+        if line.kind == "new" and line.order_id not in data.locks
+    }
+    if not current_new_order_ids.issubset(set(prelocked_order_ids)):
         raise AppError(MSG_PREVIEW_STALE, code=CODE_PREVIEW_STALE, status_code=409)
     now = now_utc()
     batch_id = _next_id(db, "performance_batches")

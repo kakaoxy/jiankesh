@@ -29,6 +29,21 @@ from app.services.performance.core import (
 )
 from app.services.performance.queries import _bad_input, money
 
+MSG_PREVIEW_STALE = "绩效数据已变化，请重新预览后再确认"
+
+
+def _key_refers_to_known_order(data: Derived, key: str) -> bool:
+    """判断 key 是否指向当前范围内的真实订单：用于区分“未知 key”与“已失效 key”。"""
+    parts = key.split(":")
+    if len(parts) != 3 or parts[2] not in ROLE_ORDER:
+        return False
+    try:
+        order_id = int(parts[0])
+        person_id = int(parts[1])
+    except ValueError:
+        return False
+    return order_id > 0 and person_id > 0 and order_id in data.order_by_id
+
 
 def build_plan(data: Derived, selected_keys: list[str]) -> Plan:
     if not selected_keys:
@@ -37,6 +52,12 @@ def build_plan(data: Derived, selected_keys: list[str]) -> Plan:
         raise _bad_input("待结算订单选择包含重复项")
     for key in selected_keys:
         if key not in data.entries_by_key:
+            if _key_refers_to_known_order(data, key):
+                raise AppError(
+                    MSG_PREVIEW_STALE,
+                    code=CODE_PREVIEW_STALE,
+                    status_code=409,
+                )
             raise _bad_input("待结算订单选择包含未知项")
     selected_entry_by_key = {e.key: e for e in data.entries}
     selected: list[Entry] = []
@@ -44,7 +65,7 @@ def build_plan(data: Derived, selected_keys: list[str]) -> Plan:
         entry = selected_entry_by_key.get(key)
         if entry is None or entry.ghost or entry.pending_cents <= 0 or entry.eligible_cents <= 0:
             raise AppError(
-                "绩效数据已变化，请重新预览后再确认",
+                MSG_PREVIEW_STALE,
                 code=CODE_PREVIEW_STALE,
                 status_code=409,
             )
@@ -63,7 +84,7 @@ def build_plan(data: Derived, selected_keys: list[str]) -> Plan:
                 person_id=e.person_id,
                 person_name=e.person_name,
                 role=e.role,
-                kind="new",
+                kind="adjust" if e.touched else "new",
                 delta_cents=e.pending_cents,
                 rate_label=e.rate_label,
                 original_rate_label=e.original_rate_label,

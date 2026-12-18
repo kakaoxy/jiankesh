@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
@@ -67,6 +67,14 @@ def _rate_text_from_micro(micro: int) -> str:
     return rate_text(Decimal(micro) / Decimal(1_000_000))
 
 
+def _fmt_wan_compact(cents: int) -> str:
+    """规则摘要用万元：保留真实小数（最多 6 位）并去掉尾随 0，避免 10.5 万被显示成 10 万。"""
+    number = fmt_wan(cents, 6).removesuffix(" 万")
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    return f"{number} 万"
+
+
 def _scheme_summary(rule: PerformanceRuleVersion) -> str:
     tiers = _tiers_for(rule)
     if not tiers:
@@ -76,16 +84,16 @@ def _scheme_summary(rule: PerformanceRuleVersion) -> str:
         prev: int | None = None
         for i, (up_to, rate_m) in enumerate(tiers):
             if up_to is None:
-                prefix = f">{fmt_wan(prev, 0)}" if prev is not None else "全部金额"
+                prefix = f">{_fmt_wan_compact(prev)}" if prev is not None else "全部金额"
             elif i == 0:
-                prefix = f"≤{fmt_wan(up_to, 0)}"
+                prefix = f"≤{_fmt_wan_compact(up_to)}"
             else:
-                prefix = f">{fmt_wan(prev, 0)} 至 ≤{fmt_wan(up_to, 0)}"
+                prefix = f">{_fmt_wan_compact(prev)} 至 ≤{_fmt_wan_compact(up_to)}"
             parts.append(f"{prefix} 万{_rate_text_from_micro(rate_m)}")
             prev = up_to
         tier_text = "；".join(parts)
     return (
-        f"{tier_text}；跟单 {fmt_wan(to_cents(rule.follower_threshold_amount), 0)}内 "
+        f"{tier_text}；跟单 {_fmt_wan_compact(to_cents(rule.follower_threshold_amount))}以内 "
         f"{fmt_yuan(to_cents(rule.follower_fixed_amount))}，超过 "
         f"万{rate_text(rule.follower_over_rate)}；接待定额 "
         f"{fmt_yuan(to_cents(rule.receptionist_amount))}；管理 万{rate_text(rule.manager_rate)}"
@@ -107,7 +115,7 @@ def _summary_rows(rule: PerformanceRuleVersion) -> list[PerformanceFilterOption]
         PerformanceFilterOption(
             value="follower",
             label=(
-                f"{fmt_wan(to_cents(rule.follower_threshold_amount), 0)}以内 "
+                f"{_fmt_wan_compact(to_cents(rule.follower_threshold_amount))}以内 "
                 f"{fmt_yuan(to_cents(rule.follower_fixed_amount))} / 单；超过按 "
                 f"万{rate_text(rule.follower_over_rate)}"
             ),
@@ -194,6 +202,8 @@ def _manager_options(db: Session) -> list[PerformanceFilterOption]:
 
 
 def get_rules(db: Session, month: str | None = None) -> PerformanceRulesResponse:
+    # 与绩效写路径的排他锁互斥：规则/管理人/台账多个 SELECT 取同一已提交快照。
+    db.execute(text("SELECT pg_advisory_xact_lock_shared(20261218, 1)"))
     rules = list(
         db.scalars(
             select(PerformanceRuleVersion).order_by(
@@ -218,7 +228,22 @@ def get_rules(db: Session, month: str | None = None) -> PerformanceRulesResponse
     selected_date = month_start(selected) if selected else None
     applicable = _applicable_rule(rules, selected_date) if selected_date is not None else None
     all_ledger_months = _ledger_months(db)
-    rule_locked = bool(selected and selected in all_ledger_months)
+    selected_has_ledger = bool(selected and selected in all_ledger_months)
+    rule_locked = False
+    if applicable is not None:
+        next_effective = min(
+            (
+                rule.effective_month
+                for rule in rules
+                if rule.effective_month > applicable.effective_month
+            ),
+            default=None,
+        )
+        start_key = month_key(applicable.effective_month)
+        next_key = month_key(next_effective) if next_effective is not None else None
+        rule_locked = any(
+            m >= start_key and (next_key is None or m < next_key) for m in all_ledger_months
+        )
 
     versions: list[PerformanceRuleVersionRow] = []
     for rule in rules:
@@ -255,7 +280,7 @@ def get_rules(db: Session, month: str | None = None) -> PerformanceRulesResponse
         status_label, tone = "尚未开始", "grey"
         hint = "所选签单月早于核算起始月，不参与绩效。"
         current_name = assignment.manager_name if assignment else "未配置"
-    elif rule_locked:
+    elif selected_has_ledger:
         locked = True
         status_label, tone = "已固定", "grey"
         hint = "该签单月已发生结算，管理人和点数规则已固定；换人只影响之后尚未结算的签单月。"
