@@ -80,8 +80,9 @@ export type FinanceImportCandidateListResponse =
   components["schemas"]["FinanceImportCandidateListResponse"];
 export type FinanceImportCaliber = components["schemas"]["FinanceImportBatchSummary"]["caliber"];
 export type FinanceImportMatchRequest = components["schemas"]["FinanceImportMatchRequest"];
-export type FinanceImportConfirmRequest =
-  components["schemas"]["FinanceImportConfirmRequest"];
+export type FinanceImportConfirmExpectedRow =
+  components["schemas"]["FinanceImportConfirmExpectedRow"];
+export type FinanceImportConfirmRequest = components["schemas"]["FinanceImportConfirmRequest"];
 
 export type FinanceOrderStatus = FinanceOrderListItem["status"];
 export type FinanceOrderTab = FinanceOrderTabItem["key"];
@@ -342,9 +343,9 @@ export function manualMatchFinanceImportRow(
 
 export function confirmFinanceImportBatch(
   batchId: number,
-  expectedRowIds: number[],
+  expectedRows: FinanceImportConfirmExpectedRow[],
 ): Promise<FinanceImportBatchDetail> {
-  const payload: FinanceImportConfirmRequest = { expected_row_ids: expectedRowIds };
+  const payload: FinanceImportConfirmRequest = { expected_rows: expectedRows };
   return apiFetch<FinanceImportBatchDetail>(`/finance/imports/${batchId}/confirm`, {
     method: "POST",
     body: payload,

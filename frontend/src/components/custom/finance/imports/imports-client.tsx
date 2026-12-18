@@ -68,6 +68,7 @@ export function FinanceImportsClient({ initialList, initialDetail, initialTarget
   const [pollNonce, setPollNonce] = React.useState(0);
   const [listError, setListError] = React.useState<string | null>(null);
   const detailIdRef = React.useRef<number | null>(initialDetail?.id ?? null);
+  const listSeqRef = React.useRef(0);
 
   const applyDetail = React.useCallback((next: FinanceImportBatchDetail | null) => {
     detailIdRef.current = next?.id ?? null;
@@ -92,19 +93,24 @@ export function FinanceImportsClient({ initialList, initialDetail, initialTarget
   const pollingStatus = currentParsing && detail ? detail.parse_status : null;
 
   const refreshList = React.useCallback(async () => {
+    const seq = ++listSeqRef.current;
     try {
       const next = await fetchFinanceImports();
+      if (listSeqRef.current !== seq) return;
       setList(next);
       setListError(null);
       const currentId = detailIdRef.current;
       if (currentId !== null && next.latest_id !== null && currentId !== next.latest_id) {
         void fetchFinanceImportBatch(currentId)
           .then((updated) => {
-            if (detailIdRef.current === currentId) applyDetail(updated);
+            if (listSeqRef.current === seq && detailIdRef.current === currentId) {
+              applyDetail(updated);
+            }
           })
           .catch(() => undefined);
       }
     } catch (caught) {
+      if (listSeqRef.current !== seq) return;
       setListError(messageOf(caught));
     }
   }, [applyDetail]);
@@ -239,6 +245,7 @@ export function FinanceImportsClient({ initialList, initialDetail, initialTarget
   }
 
   async function submitUpload(caliber: FinanceImportCaliber, file: File) {
+    setVoucherError(null);
     const updated = await uploadFinanceImport(caliber, file);
     applyDetail(updated);
     setDrawer(null);

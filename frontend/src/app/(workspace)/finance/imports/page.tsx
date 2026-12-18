@@ -43,7 +43,7 @@ export default async function FinanceImportsPage({
     }
     if (listResult.status === 403) return <ForbiddenState />;
     return (
-      <FinanceImportsClient initialList={null} initialDetail={null} initialTargetId={null} />
+      <FinanceImportsClient initialList={null} initialDetail={null} initialTargetId={requested} />
     );
   }
 

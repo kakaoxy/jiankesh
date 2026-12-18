@@ -177,14 +177,15 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
         if not workbook.worksheets:
             raise ImportFileError("文件中没有工作表")
         sheet = workbook.worksheets[0]
-        if (sheet.max_column or 0) > MAX_IMPORT_COLUMNS:
+        # openpyxl 只读模式默认信任工作表 XML 的 <dimension>：声明偏小会漏读数据行，
+        # 缺失时 max_row/max_column 为 None 又会绕过范围上限。重置后按实际单元格遍历并自行计数。
+        sheet.reset_dimensions()
+        row_iter = sheet.iter_rows(min_row=1, values_only=True)
+        header_row = next(row_iter, None)
+        header_values = header_row or ()
+        if len(header_values) > MAX_IMPORT_COLUMNS:
             raise ImportFileError(f"工作表列数超过 {MAX_IMPORT_COLUMNS} 列上限，请整理模板后重试")
-        if (sheet.max_row or 0) > MAX_IMPORT_SHEET_ROWS:
-            raise ImportFileError(
-                f"工作表范围超过 {MAX_IMPORT_SHEET_ROWS} 行上限，请清理多余空白行列后重试"
-            )
-        header_row = next(sheet.iter_rows(min_row=1, max_row=1, values_only=True), None)
-        headers = [str(item).strip() if item is not None else "" for item in (header_row or ())]
+        headers = [str(item).strip() if item is not None else "" for item in header_values]
         positions: dict[str, int] = {}
         for required in REQUIRED_HEADERS:
             found = [index for index, value in enumerate(headers) if value == required]
@@ -194,7 +195,15 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
                 raise ImportFileError(f"必需列重复：{required}")
             positions[required] = found[0]
         rows: list[ParsedRow] = []
-        for values in sheet.iter_rows(min_row=2, values_only=True):
+        for physical_row, values in enumerate(row_iter, start=2):
+            if physical_row > MAX_IMPORT_SHEET_ROWS:
+                raise ImportFileError(
+                    f"工作表范围超过 {MAX_IMPORT_SHEET_ROWS} 行上限，请清理多余空白行列后重试"
+                )
+            if len(values) > MAX_IMPORT_COLUMNS:
+                raise ImportFileError(
+                    f"工作表列数超过 {MAX_IMPORT_COLUMNS} 列上限，请整理模板后重试"
+                )
             if not any(_has_content(value) for value in values):
                 continue
             if len(rows) >= MAX_IMPORT_ROWS:
@@ -219,15 +228,17 @@ def parse_workbook(content: bytes, *, today: date | None = None) -> list[ParsedR
             branch_name: str | None = None
             if _is_formula(branch_value):
                 issues.append(("branch_invalid", "银行支行不支持公式"))
-            elif not isinstance(branch_value, str):
-                issues.append(("branch_invalid", "银行支行为必填文本，长度 1–200 字"))
-            else:
+            elif branch_value is None:
+                branch_name = None
+            elif isinstance(branch_value, str):
                 branch_name = normalize_text(branch_value)
                 if len(branch_name) > 200:
                     issues.append(("branch_invalid", "银行支行为必填文本，长度 1–200 字"))
                     branch_name = None
                 elif not branch_name:
                     branch_name = None
+            else:
+                issues.append(("branch_invalid", "银行支行为必填文本，长度 1–200 字"))
             loan_amount, loan_message = _parse_loan(cells["商贷金额"])
             if loan_message:
                 issues.append(("loan_amount_invalid", loan_message))

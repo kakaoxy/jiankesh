@@ -75,11 +75,15 @@ def confirm_import_batch(
     calcs = load_active_calcs(db, referenced) if referenced else {}
     evaluated = evaluate_rows(rows, batch, calcs, receipts_by_row, editable=True)
     ready = [item for item in evaluated if item.status == "ready"]
+    actual_pairs = {(item.row.id, item.row.finance_order_id) for item in ready}
     if payload is not None:
-        expected_ids = set(payload.expected_row_ids)
-        actual_ids = {item.row.id for item in ready}
-        if expected_ids != actual_ids:
+        expected_pairs = {
+            (expected.row_id, expected.finance_order_id) for expected in payload.expected_rows
+        }
+        if expected_pairs != actual_pairs:
             raise _conflict()
+    else:
+        expected_pairs = actual_pairs
     if not ready:
         detail = get_import_batch_detail(db, batch.id)
         db.commit()
@@ -97,6 +101,12 @@ def confirm_import_batch(
     if any(item.status != "ready" for item in fresh) or any(
         item.calc is None or item.item is None for item in fresh
     ):
+        db.rollback()
+        raise _conflict()
+    fresh_pairs = {
+        (item.row.id, item.row.finance_order_id) for item in fresh if item.status == "ready"
+    }
+    if fresh_pairs != expected_pairs:
         db.rollback()
         raise _conflict()
 
@@ -179,14 +189,15 @@ def confirm_import_batch(
             },
         )
         db.flush()
-        from app.services.performance.writes import reconcile_performance
+        if batch.caliber == "company_pub":
+            from app.services.performance.writes import reconcile_performance
 
-        reconcile_performance(
-            db,
-            reason=f"回款导入确认：{batch.batch_no}",
-            current=current,
-            request=request,
-        )
+            reconcile_performance(
+                db,
+                reason=f"回款导入确认：{batch.batch_no}",
+                current=current,
+                request=request,
+            )
         detail = get_import_batch_detail(db, batch.id)
         db.commit()
         return detail

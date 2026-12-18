@@ -307,15 +307,16 @@ def create_receipt(
                 "voucher_name": stored.name if stored is not None else None,
             },
         )
-        # 对公积分结清（或其他应收到账）后同事务刷新绩效待结/资格；无负差额则不写绩效账。
-        from app.services.performance.writes import reconcile_performance
+        # 只有对公积分项到账才会改变绩效资格；其他口径到账不触发全量绩效重算。
+        if "company_pub" in keys:
+            from app.services.performance.writes import reconcile_performance
 
-        reconcile_performance(
-            db,
-            reason=f"银行回款确认：{receipt_no}",
-            current=current,
-            request=request,
-        )
+            reconcile_performance(
+                db,
+                reason=f"银行回款确认：{receipt_no}",
+                current=current,
+                request=request,
+            )
         # 先在事务内组装响应再提交：commit 后不再做可能失败的读取，避免「已入账但 5xx」
         # 导致幂等占位被清理后同键重试重复登记。
         detail = get_order_detail(db, finance.id)

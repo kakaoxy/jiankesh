@@ -3326,12 +3326,22 @@ export interface components {
             total: number;
         };
         /**
+         * FinanceImportConfirmExpectedRow
+         * @description 确认预览中的一行及其绑定的财务订单。
+         */
+        FinanceImportConfirmExpectedRow: {
+            /** Row Id */
+            row_id: number;
+            /** Finance Order Id */
+            finance_order_id: number;
+        };
+        /**
          * FinanceImportConfirmRequest
-         * @description 确认入账动作请求：携带用户预览过的可确认行，防止并发变化后多入账未展示行。
+         * @description 确认入账动作请求：携带用户预览过的可确认行及其订单，防止并发变化后多入账或错配订单。
          */
         FinanceImportConfirmRequest: {
-            /** Expected Row Ids */
-            expected_row_ids: number[];
+            /** Expected Rows */
+            expected_rows: components["schemas"]["FinanceImportConfirmExpectedRow"][];
         };
         /** FinanceImportListResponse */
         FinanceImportListResponse: {

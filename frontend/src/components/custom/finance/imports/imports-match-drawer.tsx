@@ -67,10 +67,17 @@ export function ImportMatchDrawer({
           .then((response) => {
             if (cancelled) return;
             setItems(response.items);
+            setSelectedId((current) =>
+              current !== null &&
+              !response.items.some((item) => item.finance_order_id === current)
+                ? null
+                : current,
+            );
           })
           .catch((caught: unknown) => {
             if (cancelled) return;
             setItems([]);
+            setSelectedId(null);
             setLoadError(caught instanceof ApiError ? caught.message : "候选订单加载失败，请重试。");
           })
           .finally(() => {
@@ -88,12 +95,9 @@ export function ImportMatchDrawer({
   const selected = items.find((item) => item.finance_order_id === selectedId) ?? null;
 
   async function submit() {
-    if (submitting || !canSubmit) return;
+    if (submitting || !canSubmit || !selected) return;
+    const chosen = selected;
     const trimmed = reason.trim();
-    if (!selectedId) {
-      setFormError("请选择一张要匹配的财务订单。");
-      return;
-    }
     if (!trimmed) {
       setReasonError("请填写人工匹配原因。");
       return;
@@ -107,15 +111,15 @@ export function ImportMatchDrawer({
     setReasonError(null);
     try {
       const updated = await manualMatchFinanceImportRow(batch.id, row.id, {
-        finance_order_id: selectedId,
+        finance_order_id: chosen.finance_order_id,
         reason: trimmed,
       });
-      if (selected) onMatched(updated, selected);
+      onMatched(updated, chosen);
     } catch (caught) {
       if (caught instanceof ApiError) {
         const fields = caught.fieldErrors ?? {};
         setReasonError(fields.reason ?? null);
-        setFormError(fields.finance_order_id ?? fields.reason ?? null);
+        setFormError(fields.finance_order_id ?? null);
         if (!fields.finance_order_id && !fields.reason) setFormError(caught.message);
         if (caught.status === 409) await onRefresh();
       } else {
@@ -143,7 +147,7 @@ export function ImportMatchDrawer({
           <ActionButton
             size="lg"
             onClick={submit}
-            disabled={submitting || !canSubmit || !selectedId || !reason.trim()}
+            disabled={submitting || !canSubmit || !selected || !reason.trim()}
           >
             {submitting ? "正在匹配…" : "确认人工匹配"}
           </ActionButton>

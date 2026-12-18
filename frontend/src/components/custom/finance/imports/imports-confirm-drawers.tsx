@@ -9,6 +9,7 @@ import {
   closeFinanceImportBatch,
   confirmFinanceImportBatch,
   type FinanceImportBatchDetail,
+  type FinanceImportConfirmExpectedRow,
 } from "@/lib/api/finance";
 import { formatAmount } from "@/lib/finance/format";
 
@@ -33,11 +34,18 @@ export function ImportConfirmDrawer({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const readyRows = detail.rows.filter((row) => row.status === "ready");
+  const expectedRows: FinanceImportConfirmExpectedRow[] = readyRows.flatMap((row) =>
+    row.matched_order
+      ? [{ row_id: row.id, finance_order_id: row.matched_order.finance_order_id }]
+      : [],
+  );
+  const allReadyBound = expectedRows.length === readyRows.length;
   const canSubmit =
     detail.parse_status === "parsed" &&
     !detail.closed_at &&
     !detail.read_only &&
-    readyRows.length > 0;
+    readyRows.length > 0 &&
+    allReadyBound;
 
   async function submit() {
     if (busy || !canSubmit) return;
@@ -46,7 +54,7 @@ export function ImportConfirmDrawer({
     try {
       const updated = await confirmFinanceImportBatch(
         detail.id,
-        readyRows.map((row) => row.id),
+        expectedRows,
       );
       onDone(
         updated,
@@ -72,7 +80,7 @@ export function ImportConfirmDrawer({
       description={`以下行将按本批已确认的 ${detail.caliber_label} 口径生成银行回款，并整项结清对应未结项。`}
       submitting={busy}
       footer={
-        <>
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
           <ActionButton variant="secondary" size="lg" onClick={onClose} disabled={busy}>
             返回检查
           </ActionButton>
@@ -81,9 +89,11 @@ export function ImportConfirmDrawer({
               ? "正在入账…"
               : canSubmit
                 ? `确认入账 · ${formatAmount(detail.confirm_total)} 积分`
-                : "暂无可确认行"}
+                : readyRows.length > 0 && !allReadyBound
+                  ? "匹配订单信息缺失，请刷新"
+                  : "暂无可确认行"}
           </ActionButton>
-        </>
+        </div>
       }
     >
       {error ? (
@@ -206,14 +216,14 @@ export function ImportCloseDrawer({
       description={description}
       submitting={busy}
       footer={
-        <>
+        <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
           <ActionButton variant="secondary" size="lg" onClick={onClose} disabled={busy}>
             保持现状
           </ActionButton>
           <ActionButton size="lg" onClick={submit} disabled={busy || !canSubmit}>
             {busy ? "正在处理…" : canSubmit ? actionLabel : "批次已不可操作"}
           </ActionButton>
-        </>
+        </div>
       }
     >
       {error ? (

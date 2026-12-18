@@ -153,14 +153,30 @@ class FinanceImportMatchRequest(BaseModel):
         return value
 
 
+class FinanceImportConfirmExpectedRow(BaseModel):
+    """确认预览中的一行及其绑定的财务订单。"""
+
+    row_id: int
+    finance_order_id: int
+
+
 class FinanceImportConfirmRequest(BaseModel):
-    """确认入账动作请求：携带用户预览过的可确认行，防止并发变化后多入账未展示行。"""
+    """确认入账动作请求：携带用户预览过的可确认行及其订单，防止并发变化后多入账或错配订单。"""
 
-    expected_row_ids: list[int] = Field(max_length=2000)
+    expected_rows: list[FinanceImportConfirmExpectedRow] = Field(max_length=2000)
 
-    @field_validator("expected_row_ids")
+    @field_validator("expected_rows")
     @classmethod
-    def validate_expected_row_ids(cls, value: list[int]) -> list[int]:
-        if any(row_id < 1 or row_id > 2_147_483_647 for row_id in value):
-            raise ValueError("可确认行标识不合法")
+    def validate_expected_rows(
+        cls, value: list[FinanceImportConfirmExpectedRow]
+    ) -> list[FinanceImportConfirmExpectedRow]:
+        seen_row_ids: set[int] = set()
+        for item in value:
+            if item.row_id < 1 or item.row_id > 2_147_483_647:
+                raise ValueError("可确认行标识不合法")
+            if item.finance_order_id < 1 or item.finance_order_id > 2_147_483_647:
+                raise ValueError("可确认财务订单标识不合法")
+            if item.row_id in seen_row_ids:
+                raise ValueError("可确认行标识重复")
+            seen_row_ids.add(item.row_id)
         return value
