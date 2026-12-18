@@ -1738,6 +1738,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/performance/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance Overview */
+        get: operations["get_performance_overview_api_v1_performance_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance Pending */
+        get: operations["get_performance_pending_api_v1_performance_pending_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/settlements/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Performance Settlement */
+        post: operations["preview_performance_settlement_api_v1_performance_settlements_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Performance Settlement */
+        post: operations["confirm_performance_settlement_api_v1_performance_settlements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance History */
+        get: operations["get_performance_history_api_v1_performance_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/adjustments/debts/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance Debt */
+        get: operations["get_performance_debt_api_v1_performance_adjustments_debts__person_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/orders/{order_id}/calculation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance Calculation */
+        get: operations["get_performance_calculation_api_v1_performance_orders__order_id__calculation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/receipt-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance Receipt Batches */
+        get: operations["get_performance_receipt_batches_api_v1_performance_receipt_batches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Performance Rules */
+        get: operations["get_performance_rules_api_v1_performance_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/rules/{effective_month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Performance Rule */
+        put: operations["save_performance_rule_api_v1_performance_rules__effective_month__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/performance/managers/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Performance Manager */
+        put: operations["save_performance_manager_api_v1_performance_managers__month__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wechat/oa/status": {
         parameters: {
             query?: never;
@@ -5209,6 +5396,668 @@ export interface components {
             page: number;
             /** Page Size */
             page_size: number;
+        };
+        /** PerformanceBatchSummary */
+        PerformanceBatchSummary: {
+            /** Batch No */
+            batch_no: string;
+            /** Settled At */
+            settled_at: string;
+            /** Operator Name */
+            operator_name: string | null;
+            /** Months */
+            months: string[];
+            /** Line Count */
+            line_count: number;
+            /** Withheld Amount */
+            withheld_amount: string;
+            /** Paid Amount */
+            paid_amount: string;
+        };
+        /** PerformanceCalculationBatch */
+        PerformanceCalculationBatch: {
+            /** Batch No */
+            batch_no: string;
+            /** Batch Date */
+            batch_date: string | null;
+            /** Bank Label */
+            bank_label: string | null;
+        };
+        /** PerformanceCalculationEntry */
+        PerformanceCalculationEntry: {
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "sales" | "follower" | "receptionist" | "manager";
+            /** Role Label */
+            role_label: string;
+            /** Point Display */
+            point_display: string;
+            /** Target Amount */
+            target_amount: string;
+            /** Original Settled Amount */
+            original_settled_amount: string;
+            /** Adjustment Amount */
+            adjustment_amount: string;
+            /** Adjust Label */
+            adjust_label: string;
+            /** Note */
+            note: string | null;
+        };
+        /** PerformanceCalculationResponse */
+        PerformanceCalculationResponse: {
+            /** Order Id */
+            order_id: number;
+            /** Order No */
+            order_no: string;
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /** Sign Amount */
+            sign_amount: string;
+            /** Status Label */
+            status_label: string;
+            /** Status Tone */
+            status_tone: string;
+            receipt_batch: components["schemas"]["PerformanceCalculationBatch"] | null;
+            /** Point Note */
+            point_note: string;
+            /** Entries */
+            entries: components["schemas"]["PerformanceCalculationEntry"][];
+        };
+        /** PerformanceDebtDetailResponse */
+        PerformanceDebtDetailResponse: {
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /** Total Debt */
+            total_debt: string;
+            /** Count */
+            count: number;
+            /** Cause Text */
+            cause_text: string;
+            /** Rows */
+            rows: components["schemas"]["PerformanceDebtRow"][];
+        };
+        /** PerformanceDebtRow */
+        PerformanceDebtRow: {
+            /** Order Id */
+            order_id: number;
+            /** Order No */
+            order_no: string;
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "sales" | "follower" | "receptionist" | "manager";
+            /** Role Label */
+            role_label: string;
+            /** Point Display */
+            point_display: string;
+            /** Original Settled Amount */
+            original_settled_amount: string;
+            /** Adjustment Amount */
+            adjustment_amount: string;
+            /** Net Amount */
+            net_amount: string;
+            /** Created At */
+            created_at: string;
+            /** Batch No */
+            batch_no: string | null;
+        };
+        /** PerformanceEmployeeOption */
+        PerformanceEmployeeOption: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
+            /** Roles */
+            roles: string[];
+        };
+        /** PerformanceFilterOption */
+        PerformanceFilterOption: {
+            /** Value */
+            value: string;
+            /** Label */
+            label: string;
+        };
+        /** PerformanceHistoryResponse */
+        PerformanceHistoryResponse: {
+            /** Rows */
+            rows: components["schemas"]["PerformanceHistoryRow"][];
+            recap: components["schemas"]["PerformanceRecap"];
+            /** Settlement Records */
+            settlement_records: components["schemas"]["PerformanceSettlementRecord"][];
+            /** Employees */
+            employees: components["schemas"]["PerformanceEmployeeOption"][];
+            /** Months */
+            months: components["schemas"]["PerformanceFilterOption"][];
+        };
+        /** PerformanceHistoryRow */
+        PerformanceHistoryRow: {
+            /** Key */
+            key: string;
+            /** Order Id */
+            order_id: number;
+            /** Order No */
+            order_no: string;
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "sales" | "follower" | "receptionist" | "manager";
+            /** Role Label */
+            role_label: string;
+            /** Point Display */
+            point_display: string;
+            /** Point Note */
+            point_note: string;
+            /** Point Changed */
+            point_changed: boolean;
+            /** Original Settled Amount */
+            original_settled_amount: string;
+            /** Adjustment Amount */
+            adjustment_amount: string;
+            /** Net Amount */
+            net_amount: string;
+            /** Status Label */
+            status_label: string;
+            /** Status Tone */
+            status_tone: string;
+        };
+        /** PerformanceKpis */
+        PerformanceKpis: {
+            /** Pending Amount */
+            pending_amount: string;
+            /** Pending Order Count */
+            pending_order_count: number;
+            /** Pending Entry Count */
+            pending_entry_count: number;
+            /** Paid Amount */
+            paid_amount: string;
+            /** Settle Count */
+            settle_count: number;
+            /** Debt Amount */
+            debt_amount: string;
+            /** Adjust Count */
+            adjust_count: number;
+            /** Unreceived Order Count */
+            unreceived_order_count: number;
+        };
+        /** PerformanceManagerBox */
+        PerformanceManagerBox: {
+            /** Current Id */
+            current_id: number | null;
+            /** Current Name */
+            current_name: string;
+            /** Locked */
+            locked: boolean;
+            /** Status Label */
+            status_label: string;
+            /** Status Tone */
+            status_tone: string;
+            /** Hint */
+            hint: string;
+            /** Updated At */
+            updated_at: string | null;
+            /** Options */
+            options: components["schemas"]["PerformanceFilterOption"][];
+        };
+        /** PerformanceManagerUpdateRequest */
+        PerformanceManagerUpdateRequest: {
+            /** Manager User Id */
+            manager_user_id: number | null;
+            /** Expected Updated At */
+            expected_updated_at: string | null;
+        };
+        /** PerformanceOverviewResponse */
+        PerformanceOverviewResponse: {
+            scope: components["schemas"]["PerformanceScope"];
+            tab_badges: components["schemas"]["PerformanceTabBadges"];
+            kpis: components["schemas"]["PerformanceKpis"];
+            /** Employee Options */
+            employee_options: components["schemas"]["PerformanceEmployeeOption"][];
+            /** Month Options */
+            month_options: components["schemas"]["PerformanceFilterOption"][];
+            /** Rows */
+            rows: components["schemas"]["PerformancePointRow"][];
+            rule_highlights: components["schemas"]["PerformanceRuleHighlights"] | null;
+            /** Selected Employee */
+            selected_employee: number | null;
+        };
+        /** PerformancePendingResponse */
+        PerformancePendingResponse: {
+            /** Rows */
+            rows: components["schemas"]["PerformancePendingRow"][];
+            /** Row Count */
+            row_count: number;
+            /** Order Count */
+            order_count: number;
+            /** Employees */
+            employees: components["schemas"]["PerformanceEmployeeOption"][];
+            /** Months */
+            months: components["schemas"]["PerformanceFilterOption"][];
+            /** Batches */
+            batches: components["schemas"]["PerformanceFilterOption"][];
+        };
+        /** PerformancePendingRow */
+        PerformancePendingRow: {
+            /** Key */
+            key: string;
+            /** Order Id */
+            order_id: number;
+            /** Order No */
+            order_no: string;
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "sales" | "follower" | "receptionist" | "manager";
+            /** Role Label */
+            role_label: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /** Rate Label */
+            rate_label: string;
+            /** Point Text */
+            point_text: string;
+            /** Point Sub */
+            point_sub: string;
+            /** Note */
+            note: string | null;
+            /** Sign Amount */
+            sign_amount: string;
+            /** Pending Amount */
+            pending_amount: string;
+            /** Batch Key */
+            batch_key: string | null;
+            /** Batch No */
+            batch_no: string | null;
+            /** Batch Date */
+            batch_date: string | null;
+            /** Bank Label */
+            bank_label: string | null;
+        };
+        /** PerformancePointRow */
+        PerformancePointRow: {
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /** Base Amount */
+            base_amount: string;
+            /** Tier Rate */
+            tier_rate: string | null;
+            /** Point Label */
+            point_label: string;
+            /** Point Note */
+            point_note: string;
+            /** Original Rates */
+            original_rates: string[];
+            /** Order Count */
+            order_count: number;
+            /** Pending Order Count */
+            pending_order_count: number;
+            /** Pending Amount */
+            pending_amount: string;
+            /** Settled Order Count */
+            settled_order_count: number;
+            /** Original Settled Amount */
+            original_settled_amount: string;
+            /** Adjustment Amount */
+            adjustment_amount: string;
+            /** Has Adjustment */
+            has_adjustment: boolean;
+        };
+        /** PerformancePreviewGroup */
+        PerformancePreviewGroup: {
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "sales" | "follower" | "receptionist" | "manager";
+            /** Role Label */
+            role_label: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "new" | "adjust";
+            /** Kind Label */
+            kind_label: string;
+            /** Rate Label */
+            rate_label: string;
+            /** Count */
+            count: number;
+            /** Delta Amount */
+            delta_amount: string;
+        };
+        /** PerformancePreviewPerson */
+        PerformancePreviewPerson: {
+            /** Person Id */
+            person_id: number;
+            /** Person Name */
+            person_name: string;
+            /** Delta Amount */
+            delta_amount: string;
+            /** Debt Before Amount */
+            debt_before_amount: string;
+            /** Withheld Amount */
+            withheld_amount: string;
+            /** Paid Amount */
+            paid_amount: string;
+        };
+        /** PerformancePreviewRequest */
+        PerformancePreviewRequest: {
+            /** Selected Keys */
+            selected_keys: string[];
+        };
+        /** PerformancePreviewResponse */
+        PerformancePreviewResponse: {
+            /** Groups */
+            groups: components["schemas"]["PerformancePreviewGroup"][];
+            /** People */
+            people: components["schemas"]["PerformancePreviewPerson"][];
+            totals: components["schemas"]["PerformancePreviewTotals"];
+            /** Selected Count */
+            selected_count: number;
+            /** Order Count */
+            order_count: number;
+            /** Preview Token */
+            preview_token: string;
+        };
+        /** PerformancePreviewTotals */
+        PerformancePreviewTotals: {
+            /** Delta Amount */
+            delta_amount: string;
+            /** Withheld Amount */
+            withheld_amount: string;
+            /** Paid Amount */
+            paid_amount: string;
+        };
+        /** PerformanceRecap */
+        PerformanceRecap: {
+            /** Entry Count */
+            entry_count: number;
+            /** Original Total */
+            original_total: string;
+            /** Adjustment Total */
+            adjustment_total: string;
+            /** Net Total */
+            net_total: string;
+        };
+        /** PerformanceReceiptBatchCard */
+        PerformanceReceiptBatchCard: {
+            /** Batch Key */
+            batch_key: string;
+            /** Batch No */
+            batch_no: string;
+            /** Batch Date */
+            batch_date: string | null;
+            /** Batch Date Label */
+            batch_date_label: string;
+            /** Bank Label */
+            bank_label: string;
+            /** Month Tag */
+            month_tag: string;
+            /** Is Cross Month */
+            is_cross_month: boolean;
+            /** Order Count */
+            order_count: number;
+            /** Rows */
+            rows: components["schemas"]["PerformanceReceiptBatchRow"][];
+            /** Pending Amount */
+            pending_amount: string;
+            /** Settled Amount */
+            settled_amount: string;
+        };
+        /** PerformanceReceiptBatchRow */
+        PerformanceReceiptBatchRow: {
+            /** Order Id */
+            order_id: number;
+            /** Order No */
+            order_no: string;
+            /**
+             * Sign Date
+             * Format: date
+             */
+            sign_date: string;
+            /** Month */
+            month: string;
+            /** Month Label */
+            month_label: string;
+            /** Sign Amount */
+            sign_amount: string;
+            /** Points Text */
+            points_text: string;
+            /** Status Label */
+            status_label: string;
+            /** Status Tone */
+            status_tone: string;
+        };
+        /** PerformanceReceiptBatchesResponse */
+        PerformanceReceiptBatchesResponse: {
+            /** Batches */
+            batches: components["schemas"]["PerformanceReceiptBatchCard"][];
+        };
+        /** PerformanceRuleData */
+        PerformanceRuleData: {
+            /** Version Label */
+            version_label: string;
+            /** Effective Month */
+            effective_month: string;
+            /** Effective Month Label */
+            effective_month_label: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Sales Tiers */
+            sales_tiers: components["schemas"]["PerformanceSalesTierOut"][];
+            /** Follower Threshold Amount */
+            follower_threshold_amount: string;
+            /** Follower Fixed Amount */
+            follower_fixed_amount: string;
+            /** Follower Over Rate */
+            follower_over_rate: string;
+            /** Receptionist Amount */
+            receptionist_amount: string;
+            /** Manager Rate */
+            manager_rate: string;
+            /** Summary Rows */
+            summary_rows: components["schemas"]["PerformanceFilterOption"][];
+        };
+        /** PerformanceRuleHighlights */
+        PerformanceRuleHighlights: {
+            /** Follower Threshold Amount */
+            follower_threshold_amount: string;
+            /** Follower Fixed Amount */
+            follower_fixed_amount: string;
+            /** Follower Over Rate */
+            follower_over_rate: string;
+            /** Receptionist Amount */
+            receptionist_amount: string;
+            /** Manager Rate */
+            manager_rate: string;
+        };
+        /** PerformanceRuleUpdateRequest */
+        PerformanceRuleUpdateRequest: {
+            /** Expected Updated At */
+            expected_updated_at: string | null;
+            /** Sales Tiers */
+            sales_tiers?: components["schemas"]["PerformanceSalesTierInput"][];
+            /** Follower Threshold Amount */
+            follower_threshold_amount: number | string;
+            /** Follower Fixed Amount */
+            follower_fixed_amount: number | string;
+            /** Follower Over Rate */
+            follower_over_rate: number | string;
+            /** Receptionist Amount */
+            receptionist_amount: number | string;
+            /** Manager Rate */
+            manager_rate: number | string;
+        };
+        /** PerformanceRuleVersionRow */
+        PerformanceRuleVersionRow: {
+            /** Version Label */
+            version_label: string;
+            /** Effective Month */
+            effective_month: string;
+            /** Effective Month Label */
+            effective_month_label: string;
+            /** Status Label */
+            status_label: string;
+            /** Status Tone */
+            status_tone: string;
+            /** Summary */
+            summary: string;
+        };
+        /** PerformanceRulesResponse */
+        PerformanceRulesResponse: {
+            /** Selected Month */
+            selected_month: string | null;
+            /** Default Month */
+            default_month: string | null;
+            /** Month Options */
+            month_options: components["schemas"]["PerformanceFilterOption"][];
+            rule: components["schemas"]["PerformanceRuleData"] | null;
+            /** Rule Summary */
+            rule_summary: string;
+            /** Versions */
+            versions: components["schemas"]["PerformanceRuleVersionRow"][];
+            /** Editable Months */
+            editable_months: string[];
+            manager: components["schemas"]["PerformanceManagerBox"];
+            /** Rule Locked */
+            rule_locked: boolean;
+            /** Can Edit Rule */
+            can_edit_rule: boolean;
+            /** Start Month */
+            start_month: string | null;
+            /** Is Empty */
+            is_empty: boolean;
+        };
+        /** PerformanceSalesTierInput */
+        PerformanceSalesTierInput: {
+            /** Up To Amount */
+            up_to_amount?: number | string | null;
+            /** Rate */
+            rate: number | string;
+        };
+        /** PerformanceSalesTierOut */
+        PerformanceSalesTierOut: {
+            /** Up To Amount */
+            up_to_amount?: string | null;
+            /** Rate */
+            rate: string;
+        };
+        /** PerformanceScope */
+        PerformanceScope: {
+            /** Min Month */
+            min_month: string | null;
+            /** Max Month */
+            max_month: string | null;
+            /** Receipt Batch Count */
+            receipt_batch_count: number;
+        };
+        /** PerformanceSettlementConfirmRequest */
+        PerformanceSettlementConfirmRequest: {
+            /** Selected Keys */
+            selected_keys: string[];
+            /** Preview Token */
+            preview_token: string;
+        };
+        /** PerformanceSettlementRecord */
+        PerformanceSettlementRecord: {
+            /** Batch No */
+            batch_no: string;
+            /** Operator Name */
+            operator_name: string | null;
+            /** Settled At */
+            settled_at: string;
+            /** Months */
+            months: string[];
+            /** Month Labels */
+            month_labels: string[];
+            /** Line Count */
+            line_count: number;
+            /** Withheld Amount */
+            withheld_amount: string;
+            /** Paid Amount */
+            paid_amount: string;
+        };
+        /** PerformanceSettlementResponse */
+        PerformanceSettlementResponse: {
+            batch: components["schemas"]["PerformanceBatchSummary"];
+            /** People */
+            people: components["schemas"]["PerformancePreviewPerson"][];
+        };
+        /** PerformanceTabBadges */
+        PerformanceTabBadges: {
+            /** Pending Orders */
+            pending_orders: number;
+            /** Settled Entries */
+            settled_entries: number;
+            /** Batches */
+            batches: number;
         };
         /**
          * PermissionCatalog
@@ -9600,6 +10449,353 @@ export interface operations {
                 };
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_performance_overview_api_v1_performance_overview_get: {
+        parameters: {
+            query?: {
+                employee_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_performance_pending_api_v1_performance_pending_get: {
+        parameters: {
+            query?: {
+                employee_id?: number | null;
+                month?: string | null;
+                batch_key?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformancePendingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_performance_settlement_api_v1_performance_settlements_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerformancePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformancePreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_performance_settlement_api_v1_performance_settlements_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerformanceSettlementConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceSettlementResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_performance_history_api_v1_performance_history_get: {
+        parameters: {
+            query?: {
+                employee_id?: number | null;
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceHistoryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_performance_debt_api_v1_performance_adjustments_debts__person_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceDebtDetailResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_performance_calculation_api_v1_performance_orders__order_id__calculation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceCalculationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_performance_receipt_batches_api_v1_performance_receipt_batches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceReceiptBatchesResponse"];
+                };
+            };
+        };
+    };
+    get_performance_rules_api_v1_performance_rules_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceRulesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_performance_rule_api_v1_performance_rules__effective_month__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                effective_month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerformanceRuleUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceRulesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_performance_manager_api_v1_performance_managers__month__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerformanceManagerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerformanceRulesResponse"];
                 };
             };
             /** @description Validation Error */
