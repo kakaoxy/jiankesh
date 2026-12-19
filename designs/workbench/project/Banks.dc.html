@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>银行签单 · 签单机构累计</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/jiankesh/tokens.css">
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+
+<div class="shell">
+  <aside class="aside" aria-label="主导航">
+    <div class="brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div><b>间客权证</b><span>内部作业平台</span></div>
+    </div>
+    <div class="nav-label">总览</div>
+    <span class="nav-item active" aria-current="page"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>工作台</span>
+    <div class="nav-label">业务</div>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>按揭订单</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>销售报单</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>我的订单</span>
+    <div class="nav-label">基础数据</div>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h4"></path><path d="M10 8h4"></path><path d="M14 21v-3a2 2 0 0 0-4 0v3"></path><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"></path><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"></path></svg>合作银行</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>信贷员名册</span>
+    <div class="nav-label">商户门店</div>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"></path><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"></path><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"></path></svg>门店名册</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>经纪人名册</span>
+    <div class="nav-label">财务与绩效</div>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line><path d="M6 14h2"></path></svg>财务订单</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18v-7"></path><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"></path><path d="M14 18v-7"></path><path d="M18 18v-7"></path><path d="M3 22h18"></path><path d="M6 18v-7"></path></svg>银行结算</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>员工结算</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>到期提醒</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>回款导入</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>绩效佣金</span>
+    <div class="nav-label">系统管理</div>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>用户管理</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>角色权限</span>
+    <span class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg>操作日志</span>
+    <div class="aside-foot"><b>内部作业系统</b>仅限授权员工使用</div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumb"><span>总览</span><span class="sep">/</span><b>工作台</b><span class="sep">/</span><span>银行签单</span></div>
+      <div class="topbar-right">
+        <span class="top-search" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          搜索
+          <span class="kbd">⌘K</span>
+        </span>
+        <span class="env-pill"><span class="env-dot"></span>演示数据</span>
+        <span class="icon-btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>
+        </span>
+        <div class="who"><span class="avatar">陈</span><div><b>陈知行</b><span>管理员 · 全量</span></div></div>
+      </div>
+    </header>
+
+    <main class="main">
+      <header class="page-head">
+        <div>
+          <div class="eyebrow">总览 · WORKBENCH</div>
+          <h1>银行签单</h1>
+          <p class="lede">按签单机构查看今日、本周累计与本月累计签单；金额为签单商贷额，单位万元。</p>
+        </div>
+        <div class="head-side">
+          <span class="month-chip" aria-label="统计月份 2026年12月">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 11h18"></path></svg>
+            2026年12月 <span class="chev">▾</span>
+          </span>
+          <span class="cutoff">截至 12-18 18:00</span>
+        </div>
+      </header>
+
+      <nav class="viewtabs" aria-label="工作台视图">
+        <a class="viewtab" href="Main.dc.html">总览</a>
+        <a class="viewtab" href="People.dc.html">个人签单</a>
+        <a class="viewtab on" href="Banks.dc.html" aria-current="page">银行签单</a>
+        <a class="viewtab" href="Finance.dc.html">财务情况</a>
+      </nav>
+
+      <section class="card period-band" aria-label="签单周期摘要">
+        <div class="period-cell">
+          <div class="period-top"><span class="period-name"><span class="ord">01</span>今日签单</span><span class="period-range">12-18 周五</span></div>
+          <div class="metric-row">
+            <div class="metric"><span class="metric-key">单量</span><span class="metric-val">6<span class="unit">单</span></span></div>
+            <div class="metric"><span class="metric-key">签单商贷额</span><span class="metric-val">1,560.00<span class="unit">万</span></span></div>
+          </div>
+          <div class="period-foot">今日新增 · 按签单日期归日</div>
+        </div>
+        <div class="period-cell">
+          <div class="period-top"><span class="period-name"><span class="ord">02</span>本周累计</span><span class="period-range">12-14 至 12-18</span></div>
+          <div class="metric-row">
+            <div class="metric"><span class="metric-key">单量</span><span class="metric-val">18<span class="unit">单</span></span></div>
+            <div class="metric"><span class="metric-key">签单商贷额</span><span class="metric-val">4,620.00<span class="unit">万</span></span></div>
+          </div>
+          <div class="period-foot">本周一至统计日累计</div>
+        </div>
+        <div class="period-cell">
+          <div class="period-top"><span class="period-name"><span class="ord">03</span>本月累计</span><span class="period-range">12-01 至 12-18</span></div>
+          <div class="metric-row">
+            <div class="metric"><span class="metric-key">单量</span><span class="metric-val">42<span class="unit">单</span></span></div>
+            <div class="metric"><span class="metric-key">签单商贷额</span><span class="metric-val">10,480.00<span class="unit">万</span></span></div>
+          </div>
+          <div class="period-foot">本月 1 日至统计日累计</div>
+        </div>
+      </section>
+
+      <div class="bank-layout">
+        <section class="card table-card" aria-labelledby="bank-table-title">
+          <div class="table-toolbar">
+            <div>
+              <h2 class="card-title" id="bank-table-title">签单机构明细 <small>银行按签单机构汇总</small></h2>
+              <p class="card-sub">同一银行的不同签单机构不合并；今日、本周累计与本月累计同时展示。</p>
+            </div>
+            <div class="toolbar-side"><span class="table-meta">6 家签单机构 · 金额单位：万元</span></div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table bank-table">
+              <thead>
+                <tr>
+                  <th scope="col" style="width:31%">签单机构（银行）</th>
+                  <th scope="col" class="r" style="width:23%">今日 · 12-18</th>
+                  <th scope="col" class="r" style="width:23%">本周累计 · 12-14 至 12-18</th>
+                  <th scope="col" class="r" style="width:23%">本月累计 · 12-01 至 12-18</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><div class="cell-person"><span class="person-avatar">招</span><div><span class="person-name">招商银行</span><span class="person-meta">上海浦东支行</span></div></div></th>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">2 单</span><span class="stat-amount">520.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">5 单</span><span class="stat-amount">1,360.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">12 单</span><span class="stat-amount">3,180.00 万</span></div></td>
+                </tr>
+                <tr>
+                  <th scope="row"><div class="cell-person"><span class="person-avatar">工</span><div><span class="person-name">工商银行</span><span class="person-meta">上海徐汇支行</span></div></div></th>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">1 单</span><span class="stat-amount">320.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">4 单</span><span class="stat-amount">1,080.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">9 单</span><span class="stat-amount">2,380.00 万</span></div></td>
+                </tr>
+                <tr>
+                  <th scope="row"><div class="cell-person"><span class="person-avatar">建</span><div><span class="person-name">建设银行</span><span class="person-meta">上海闵行支行</span></div></div></th>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">2 单</span><span class="stat-amount">400.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">4 单</span><span class="stat-amount">990.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">8 单</span><span class="stat-amount">1,930.00 万</span></div></td>
+                </tr>
+                <tr>
+                  <th scope="row"><div class="cell-person"><span class="person-avatar">中</span><div><span class="person-name">中国银行</span><span class="person-meta">上海静安支行</span></div></div></th>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">1 单</span><span class="stat-amount">320.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">3 单</span><span class="stat-amount">750.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">7 单</span><span class="stat-amount">1,720.00 万</span></div></td>
+                </tr>
+                <tr>
+                  <th scope="row"><div class="cell-person"><span class="person-avatar">上</span><div><span class="person-name">上海银行</span><span class="person-meta">浦东支行</span></div></div></th>
+                  <td class="r"><div class="stat-cell is-zero"><span class="stat-count">0 单</span><span class="stat-amount">0.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">1 单</span><span class="stat-amount">260.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">4 单</span><span class="stat-amount">890.00 万</span></div></td>
+                </tr>
+                <tr>
+                  <th scope="row"><div class="cell-person"><span class="person-avatar">交</span><div><span class="person-name">交通银行</span><span class="person-meta">上海虹口支行</span></div></div></th>
+                  <td class="r"><div class="stat-cell is-zero"><span class="stat-count">0 单</span><span class="stat-amount">0.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">1 单</span><span class="stat-amount">180.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">2 单</span><span class="stat-amount">380.00 万</span></div></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row">合计 <span class="table-meta">6 家机构</span></th>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">6 单</span><span class="stat-amount">1,560.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">18 单</span><span class="stat-amount">4,620.00 万</span></div></td>
+                  <td class="r"><div class="stat-cell"><span class="stat-count">42 单</span><span class="stat-amount">10,480.00 万</span></div></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div class="card-foot">按订单签单机构汇总；签单日期落入对应周期且订单未取消。金额取签单商贷额，不含公积金。</div>
+        </section>
+
+        <aside class="card side-card" aria-labelledby="bank-share-title">
+          <div class="card-head card-pad">
+            <div>
+              <h2 class="card-title" id="bank-share-title">本月金额分布</h2>
+              <p class="card-sub">按签单机构 · 本月累计</p>
+            </div>
+          </div>
+          <div class="share-list">
+            <div class="share-row">
+              <div class="share-top"><span class="share-name">招商银行</span><span class="share-val">3,180.00 万</span></div>
+              <div class="share-track"><span style="width:100%"></span></div>
+              <div class="share-sub"><span>上海浦东支行 · 12 单</span><span>占比 30.3%</span></div>
+            </div>
+            <div class="share-row">
+              <div class="share-top"><span class="share-name">工商银行</span><span class="share-val">2,380.00 万</span></div>
+              <div class="share-track"><span style="width:74.8%"></span></div>
+              <div class="share-sub"><span>上海徐汇支行 · 9 单</span><span>占比 22.7%</span></div>
+            </div>
+            <div class="share-row">
+              <div class="share-top"><span class="share-name">建设银行</span><span class="share-val">1,930.00 万</span></div>
+              <div class="share-track"><span style="width:60.7%"></span></div>
+              <div class="share-sub"><span>上海闵行支行 · 8 单</span><span>占比 18.4%</span></div>
+            </div>
+            <div class="share-row">
+              <div class="share-top"><span class="share-name">中国银行</span><span class="share-val">1,720.00 万</span></div>
+              <div class="share-track"><span style="width:54.1%"></span></div>
+              <div class="share-sub"><span>上海静安支行 · 7 单</span><span>占比 16.4%</span></div>
+            </div>
+            <div class="share-row">
+              <div class="share-top"><span class="share-name">上海银行</span><span class="share-val">890.00 万</span></div>
+              <div class="share-track"><span style="width:28.0%"></span></div>
+              <div class="share-sub"><span>浦东支行 · 4 单</span><span>占比 8.5%</span></div>
+            </div>
+            <div class="share-row">
+              <div class="share-top"><span class="share-name">交通银行</span><span class="share-val">380.00 万</span></div>
+              <div class="share-track"><span style="width:11.9%"></span></div>
+              <div class="share-sub"><span>上海虹口支行 · 2 单</span><span>占比 3.6%</span></div>
+            </div>
+          </div>
+          <div class="insight-foot">
+            <div class="table-meta">前 3 家签单机构集中度</div>
+            <div class="insight-big">71.4%<small>本月签单金额</small></div>
+            <div class="table-meta">招商银行 / 工商银行 / 建设银行</div>
+          </div>
+          <div class="card-foot">条形长度按金额相对最高机构展示；占比按本月签单商贷额合计计算。</div>
+        </aside>
+      </div>
+
+      <p class="table-foot-note">演示数据均为虚构，仅用于确认工作台布局与口径；未写入真实业务数据。</p>
+    </main>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1230}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

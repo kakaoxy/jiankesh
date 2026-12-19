@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工作台 · 口径与交接</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/jiankesh/tokens.css">
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+
+<div class="doc-page">
+  <header class="doc-hero">
+    <div class="doc-inner doc-hero-inner">
+      <div class="doc-brand-line">
+        <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+        <b>间客权证</b><span>· 工作台设计交接</span>
+      </div>
+      <div class="doc-kicker">总览 · WORKBENCH / DESIGN NOTES</div>
+      <h1 class="doc-title">工作台：把签单与财务放在同一张纸上</h1>
+      <p class="doc-lede">四块内容对应四张可点击画板：先用总览看今天、本周和本月，再按个人或银行拆开看，最后把本月的垫付、应收与应付对齐。下面是这版设计采用的口径、边界和需要确认的地方。</p>
+      <div class="doc-index-grid" aria-label="画板入口">
+        <a class="doc-link-card" href="Main.dc.html"><span class="step">01 / OVERVIEW</span><b>总览</b><span>日、周、月签单带；趋势与财务快照</span></a>
+        <a class="doc-link-card" href="People.dc.html"><span class="step">02 / PEOPLE</span><b>个人签单</b><span>报单人分组；组内小计；全部人员排序</span></a>
+        <a class="doc-link-card" href="Banks.dc.html"><span class="step">03 / BANKS</span><b>银行签单</b><span>按签单机构；今日 / 本周 / 本月累计</span></a>
+        <a class="doc-link-card" href="Finance.dc.html"><span class="step">04 / FINANCE</span><b>财务情况</b><span>每月垫款、公司垫付、银行应收、个人应付</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="doc-inner doc-body">
+    <section class="doc-section" aria-labelledby="spec-title">
+      <h2 class="doc-h2" id="spec-title"><span class="n">01</span>指标口径 <small>演示数据截至 2026-12-18；口径已于 2026-12-19 确认</small></h2>
+      <div class="spec-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width:15%">指标</th>
+              <th scope="col" style="width:34%">本稿展示与交互</th>
+              <th scope="col" style="width:51%">口径与边界</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>签单量</td>
+              <td>总览先给全司日 / 周 / 月摘要；个人页与银行页同屏给出今日、本周累计、本月累计的单量，并与金额成对出现。</td>
+              <td>按签单日期归集：今日 = 统计日 12-18；本周 = 周一 12-14 至统计日；本月 = 自然月 12-01 至统计日。沿用 Base 的签单月口径「已签单且未取消」；重签、退单等边界由后端统一判定。</td>
+            </tr>
+            <tr>
+              <td>签单金额</td>
+              <td>与单量同周期、同列展示，单位万元（沿用 050 去尾零）；用于个人排行与银行金额分布。</td>
+              <td>取<strong>签单商贷额</strong>，不含公积金。不是合同价，也不是放款额；前端只负责格式化，不在页面重算口径。</td>
+            </tr>
+            <tr>
+              <td>个人签单归属</td>
+              <td>个人签单与「应付到个人」按销售人展示；签单金额按贡献比例拆分，单量只归报单人。</td>
+              <td>已确认（2026-12-19）：有第二销售人时，金额按贡献比例拆分（第二销售人取录入比例，报单人取尾差）；单量只给报单人计 1 单。第二销售人仅获得分摊金额、不计单量；无第二销售人时 100% 归报单人。财务应付归属不因此改变。</td>
+            </tr>
+            <tr>
+              <td>银行口径</td>
+              <td>按订单签单机构（银行）汇总；同银行不同机构不合并。总览展示本月前 5，银行页展示全部 6 家，并附本月金额占比。</td>
+              <td>签单机构取订单上的签单机构，支行名称仅作识别。银行签单额是业务贡献口径，不是财务应收；两者不要互相替代。</td>
+            </tr>
+            <tr>
+              <td>财务统计范围</td>
+              <td>财务摘要、应收表、应付表统一只统计本月已放款财务订单。</td>
+              <td>已确认（2026-12-19）：统一按<strong>签单日期</strong>归月，且只纳入已放款财务订单；待放款不计入。历史月按当前收付款状态实时回算，不是月末快照。</td>
+            </tr>
+            <tr>
+              <td>应收 / 应付</td>
+              <td>应收按签单机构到银行，应付按销售个人；同时展示已收 / 未收、已付 / 未付与进度条。</td>
+              <td>以<strong>积分</strong>计（1 元 = 1 积分，保留两位小数）。应收 = 公司端对公 + 对私 + 对公补贴 + 阶段政策 + 特别政策，全部计入，单项整项结清；应付 = 销售政策 + 已标记垫付补贴，付款只记应付 / 已付总额、不按分项归集。未收 = 应收 − 已收，未付 = 应付 − 已付。</td>
+            </tr>
+            <tr>
+              <td>每月垫款</td>
+              <td>近 6 个月柱图，同时标注公司垫款单量与公司垫款积分；所选月高亮。</td>
+              <td>已确认（2026-12-19）：只展示<strong>公司垫款</strong>。逐单判断：已放款财务订单中，银行应收尚未全部结清（未收 &gt; 0）时，已结算给员工的金额（已付员工积分）全额计入；银行结清后该单移出。按当前时点回算，历史月不是月末快照。员工垫付补贴不进入本图。</td>
+            </tr>
+            <tr>
+              <td>公司垫付情况</td>
+              <td>本月公司垫款 12 单、10 人、68,400.00 积分；按报单人分组展示分布。</td>
+              <td>已确认（2026-12-19）：公司垫款 = 银行应收未结清订单的已付员工金额；<strong>不是</strong>财务订单的「垫付补贴」。员工垫付补贴（财务订单标记垫付后按放款商贷额 × 0.3‰ 加计员工应付）仍只体现在「含垫付补贴」，二者不混加、不重复计入。</td>
+            </tr>
+            <tr>
+              <td>报单人分组</td>
+              <td>只在工作台「个人签单」出现「按分组 / 全部人员」切换、组内小计与组名；工作台内弹窗维护，本稿使用 4 个组。</td>
+              <td>已确认（2026-12-19）：新增工作台专用分组（非部门），一人最多一组，未入组归「未分组」并计入合计；仅管理员 / 财务在工作台内弹窗维护。分组只用于工作台展示与筛选，不写入订单，不改变订单归属、销售人分配、财务归属或绩效归属。</td>
+            </tr>
+            <tr>
+              <td>术语</td>
+              <td>界面区分「公司垫款 / 公司垫付」与「员工垫付补贴」；财务订单既有「垫付补贴」不更名。</td>
+              <td>已确认（2026-12-19）：公司垫款是银行未结清但已结算给员工的金额；员工垫付补贴是财务订单标记垫付后按放款商贷额 × 0.3‰ 加计的补贴。两者含义、计算与展示都不同，不混加。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout amber" style="margin-top:12px">
+        <span class="callout-mark">!</span>
+        <div><b>已确认（2026-12-19）</b>　① 公司垫款 = 银行应收未结清订单的已付员工金额，与员工垫付补贴分开；每月垫款图只展示公司垫款。② 签单金额按销售人贡献比例拆分、单量只归报单人。③ 新增工作台专用分组，一人最多一组、未入组归「未分组」，管理员 / 财务在工作台内弹窗维护；④ 财务按签单日期归月且只含已放款订单；⑤ 销售仅本人、运营看签单全量、财务 / 管理员看全部；月份可切换，历史月以月末为统计日。</div>
+      </div>
+    </section>
+
+    <section class="doc-section" aria-labelledby="scope-title">
+      <h2 class="doc-h2" id="scope-title"><span class="n">02</span>信息架构与分组边界</h2>
+      <div class="doc-split">
+        <div class="doc-card">
+          <h3>在工作台内</h3>
+          <ul class="doc-list yes">
+            <li><span class="mark">✓</span><span><b>总览</b>：全司日 / 周 / 月签单摘要、近 6 个月趋势、财务快照与前 5 排行；顶部页签可直达三个明细视图。</span></li>
+            <li><span class="mark">✓</span><span><b>个人签单</b>：默认按报单人分组；组行同时是组内小计；可切「全部人员」按本月金额降序查看。</span></li>
+            <li><span class="mark">✓</span><span><b>银行签单</b>：签单机构明细与本月金额分布；只看银行签单，不混入财务应收。</span></li>
+            <li><span class="mark">✓</span><span><b>财务情况</b>：每月垫款、公司垫付、银行应收、个人应付；应付表可按「全部 / 有未付 / 含垫付」筛选。</span></li>
+          </ul>
+        </div>
+        <div class="doc-card">
+          <h3>离开工作台就不带分组</h3>
+          <ul class="doc-list">
+            <li><span class="mark">×</span><span>按揭订单、销售报单、我的订单、财务订单和绩效佣金，不出现「报单人分组」筛选、列或分组行。</span></li>
+            <li><span class="mark">×</span><span>分组只影响工作台展示，不改变订单报单人、销售人分配、财务归属或绩效归属；也不是权限范围。</span></li>
+            <li><span class="mark">×</span><span>实施补充（2026-12-19）：月份可切换历史月；新增工作台内「管理分组」弹窗（仅管理员 / 财务）；仍不做导出、自定义日期、下钻明细。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" aria-labelledby="access-title">
+      <h2 class="doc-h2" id="access-title"><span class="n">03</span>权限与数据范围 <small>已于 2026-12-19 确认</small></h2>
+      <div class="doc-split">
+        <div class="doc-card">
+          <h3>本稿画的是管理员 / 财务的全量视角</h3>
+          <ul class="doc-list">
+            <li><span class="mark">1</span><span>「财务情况」仅具备 <b>finance.order.view</b> 的财务与管理员可见；其他角色隐藏该页签。</span></li>
+            <li><span class="mark">2</span><span>销售：只显示本人签单；不显示全员排行、报单人分组、他人应付与银行应收。运营：可看全量签单，不看财务。财务 / 管理员：可看全部与财务，并可维护分组。</span></li>
+            <li><span class="mark">3</span><span>银行应收、员工应付、公司垫款属于公司级数据，不因为销售能看到个人签单而放开。</span></li>
+          </ul>
+        </div>
+        <div class="doc-card">
+          <h3>口径与安全边界</h3>
+          <ul class="doc-list">
+            <li><span class="mark">1</span><span>所有数字按角色在后端裁剪后返回；前端不靠隐藏列或隐藏 Tab 当作权限。</span></li>
+            <li><span class="mark">2</span><span>签单金额用万元、财务数值用积分，两个单位在同一页出现时必须各自带单位。</span></li>
+            <li><span class="mark">3</span><span>本稿全部为虚构演示数据（沈嘉禾、招商银行上海浦东支行等）；未使用真实客户、真实员工或真实银行对账数据。</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section" aria-labelledby="states-title">
+      <h2 class="doc-h2" id="states-title"><span class="n">04</span>数据面的四态 <small>每个数据区都要有，不用「0」冒充空或失败</small></h2>
+      <div class="doc-state-grid">
+        <article class="doc-state">
+          <div class="state-k">LOADING</div>
+          <h3>加载中</h3>
+          <p>保留页头、页签与筛选；指标卡、图表、表格分别出骨架，不用全屏转圈。</p>
+          <div class="skeleton-mini" aria-hidden="true"><span class="sk-line w40"></span><span class="sk-line w72"></span><span class="sk-line w58"></span></div>
+        </article>
+        <article class="doc-state">
+          <div class="state-k">EMPTY</div>
+          <h3>空态</h3>
+          <p>签单：该周期还没有签单记录 +「查看全部签单」。财务：本月还没有已放款财务订单 +「去财务订单」。空态不是失败。</p>
+        </article>
+        <article class="doc-state">
+          <div class="state-k">ERROR</div>
+          <h3>失败</h3>
+          <p>局部失败不拖垮已加载区块；说清哪块没取到并给「重试」。401 去登录，不伪装成空数据。</p>
+        </article>
+        <article class="doc-state">
+          <div class="state-k">NO ACCESS</div>
+          <h3>无权限</h3>
+          <p>隐藏无权页签；直达时说明当前角色能看到什么。没有财务权限就不展示财务情况，更不显示 0。</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>间客权证 · 工作台模块设计稿 · 2026-12-19</span>
+      <span>四个可点击画板：总览 / 个人签单 / 银行签单 / 财务情况　·　全部数据均为虚构演示数据</span>
+    </footer>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2280}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

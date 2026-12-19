@@ -1,0 +1,139 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-19T01:08:06Z"
+  },
+  "title": "工作台 · 签单与财务总览设计",
+  "launch": {
+    "view": "focused",
+    "file": "Main.dc.html"
+  },
+  "pages": [
+    {
+      "id": "overview",
+      "name": "总览"
+    },
+    {
+      "id": "people",
+      "name": "个人签单"
+    },
+    {
+      "id": "banks",
+      "name": "银行签单"
+    },
+    {
+      "id": "finance",
+      "name": "财务情况"
+    },
+    {
+      "id": "handoff",
+      "name": "口径与交接"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1440,
+      "page": "overview",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "工作台 · 经营总览"
+    },
+    "People.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2080,
+      "page": "people",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "个人签单 · 报单人分组"
+    },
+    "Banks.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1230,
+      "page": "banks",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "银行签单 · 签单机构累计"
+    },
+    "Finance.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2720,
+      "page": "finance",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "财务情况 · 垫付、应收与应付"
+    },
+    "Handoff.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2280,
+      "page": "handoff",
+      "expand": "fill",
+      "is_interactive": false,
+      "title": "工作台 · 口径与交接"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "People.dc.html",
+    "Banks.dc.html",
+    "Finance.dc.html",
+    "Handoff.dc.html"
+  ],
+  "notes": {
+    "overview-note": {
+      "x": 0,
+      "y": -260,
+      "w": 480,
+      "page": "overview",
+      "text": "演示数据 · 截至 2026-12-18。点顶部页签可进入个人签单、银行签单与财务情况；个人签单里可切换「按分组 / 全部人员」。"
+    },
+    "people-note": {
+      "x": 0,
+      "y": -260,
+      "w": 480,
+      "page": "people",
+      "text": "可点击「按分组 / 全部人员」切换视图。分组仅用于工作台展示与筛选，不改变订单归属、销售人分配与绩效归属。"
+    },
+    "banks-note": {
+      "x": 0,
+      "y": -260,
+      "w": 480,
+      "page": "banks",
+      "text": "按签单机构（银行）汇总。金额为签单商贷额（万元），今日 / 本周累计 / 本月累计同口径。右侧显示本月金额分布。"
+    },
+    "finance-note": {
+      "x": 0,
+      "y": -260,
+      "w": 520,
+      "page": "finance",
+      "text": "演示数据。财务数值沿用财务订单口径，以积分计（1 元 = 1 积分）；按签单日期归月，只统计已放款财务订单。公司垫款 = 银行应收未结清但已结算给员工的金额；员工垫付补贴另含在员工应付中。可切换员工应付筛选。"
+    },
+    "handoff-note": {
+      "x": 0,
+      "y": -260,
+      "w": 520,
+      "page": "handoff",
+      "text": "设计交接：指标口径、报单人分组边界、权限与四态。口径已于 2026-12-19 确认；实施补充（月份切换、工作台内管理分组弹窗）见 docs/To-do/057 与 058。"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "间客权证",
+      "namespace": "jiankesh",
+      "artifact": "open-artifacts://artifact/art_0mxmt6kms92523cb3073d10f6",
+      "version": null,
+      "copiedAt": "2026-12-19T01:09:00Z"
+    }
+  ]
+}
