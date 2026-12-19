@@ -81,6 +81,15 @@ AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "finance.advance_subsidy.update": AuditActionMeta(
         label="变更垫付补贴", sensitive=False, module="财务订单"
     ),
+    "workbench.group.create": AuditActionMeta(
+        label="创建报单人分组", sensitive=False, module="财务订单"
+    ),
+    "workbench.group.update": AuditActionMeta(
+        label="编辑报单人分组", sensitive=False, module="财务订单"
+    ),
+    "workbench.group.delete": AuditActionMeta(
+        label="删除报单人分组", sensitive=False, module="财务订单"
+    ),
     "finance.reminder.settings.update": AuditActionMeta(
         label="保存到期提醒规则", sensitive=False, module="财务订单"
     ),

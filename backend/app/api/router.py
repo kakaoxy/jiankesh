@@ -15,6 +15,7 @@ from app.api.routes import (
     roles,
     users,
     wechat,
+    workbench,
 )
 
 api_router = APIRouter()
@@ -31,5 +32,6 @@ api_router.include_router(finance.router)
 api_router.include_router(finance_imports.router)
 api_router.include_router(performance.router)
 api_router.include_router(wechat.router)
+api_router.include_router(workbench.router)
 # /metrics 挂在根路径（不属于 /api/v1 业务契约），此处单独导出给 main.py 挂载。
 metrics_router = metrics.router

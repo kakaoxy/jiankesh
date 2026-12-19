@@ -50,6 +50,8 @@ from app.models import (
     UserRole,
     UserWechatBinding,
     WechatNotification,
+    WorkbenchReporterGroup,
+    WorkbenchReporterGroupMember,
 )
 
 TEST_DATABASE_URL = os.environ.get(
@@ -127,6 +129,8 @@ def _clean_tables() -> Generator[None, None, None]:
             OrderMerchantLedger,
             OrderReassignmentRequest,
             OrderTransferMaintenance,
+            WorkbenchReporterGroupMember,
+            WorkbenchReporterGroup,
             MortgageOrder,
             OrderNumberSequence,
             UserRole,

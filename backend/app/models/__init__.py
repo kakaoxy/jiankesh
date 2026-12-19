@@ -45,6 +45,7 @@ from app.models.role import Role, RolePermission, UserRole
 from app.models.session import AuthSession
 from app.models.user import User
 from app.models.wechat import UserWechatBinding, WechatNotification
+from app.models.workbench import WorkbenchReporterGroup, WorkbenchReporterGroupMember
 
 __all__ = [
     "AuditExportTask",
@@ -91,4 +92,6 @@ __all__ = [
     "UserRole",
     "UserWechatBinding",
     "WechatNotification",
+    "WorkbenchReporterGroup",
+    "WorkbenchReporterGroupMember",
 ]
