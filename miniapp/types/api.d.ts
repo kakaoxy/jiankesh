@@ -2047,6 +2047,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workbench/signing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workbench Signing */
+        get: operations["get_workbench_signing_api_v1_workbench_signing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/finance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workbench Finance */
+        get: operations["get_workbench_finance_api_v1_workbench_finance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workbench Groups */
+        get: operations["list_workbench_groups_api_v1_workbench_groups_get"];
+        put?: never;
+        /** Create Workbench Group */
+        post: operations["create_workbench_group_api_v1_workbench_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workbench/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Workbench Group */
+        delete: operations["delete_workbench_group_api_v1_workbench_groups__group_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Workbench Group */
+        patch: operations["update_workbench_group_api_v1_workbench_groups__group_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6742,6 +6812,301 @@ export interface components {
              */
             subscribe_status: "unknown" | "subscribed" | "unsubscribed";
         };
+        /** WorkbenchBankReceivable */
+        WorkbenchBankReceivable: {
+            /** Branch Id */
+            branch_id: number | null;
+            /** Bank Name */
+            bank_name: string | null;
+            /** Institution Name */
+            institution_name: string;
+            /** Total */
+            total: string;
+            /** Paid */
+            paid: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Paid Pct */
+            paid_pct: string;
+        };
+        /** WorkbenchBankRow */
+        WorkbenchBankRow: {
+            /** Bank Branch Id */
+            bank_branch_id: number | null;
+            /** Bank Name */
+            bank_name: string | null;
+            /** Institution Name */
+            institution_name: string;
+            day: components["schemas"]["WorkbenchPeriodStat"];
+            week: components["schemas"]["WorkbenchPeriodStat"];
+            month: components["schemas"]["WorkbenchPeriodStat"];
+        };
+        /** WorkbenchCompanyAdvanceDetail */
+        WorkbenchCompanyAdvanceDetail: {
+            /** Amount */
+            amount: string;
+            /** Order Count */
+            order_count: number;
+            /** People Count */
+            people_count: number;
+            /** Groups */
+            groups: components["schemas"]["WorkbenchCompanyAdvanceGroup"][];
+        };
+        /** WorkbenchCompanyAdvanceGroup */
+        WorkbenchCompanyAdvanceGroup: {
+            /** Group Id */
+            group_id: number | null;
+            /** Group Name */
+            group_name: string;
+            /** Order Count */
+            order_count: number;
+            /** People Count */
+            people_count: number;
+            /** Amount */
+            amount: string;
+        };
+        /** WorkbenchCompanyAdvanceSummary */
+        WorkbenchCompanyAdvanceSummary: {
+            /** Amount */
+            amount: string;
+            /** Order Count */
+            order_count: number;
+            /** People Count */
+            people_count: number;
+        };
+        /** WorkbenchEmployeePayable */
+        WorkbenchEmployeePayable: {
+            /** Employee Id */
+            employee_id: number | null;
+            /** Name */
+            name: string;
+            /** Group Id */
+            group_id: number | null;
+            /** Group Name */
+            group_name: string;
+            /** Total */
+            total: string;
+            /** Paid */
+            paid: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Advance Subsidy */
+            advance_subsidy: string;
+            /** Advance Order Count */
+            advance_order_count: number;
+            /** Has Unpaid */
+            has_unpaid: boolean;
+            /** Has Advance Subsidy */
+            has_advance_subsidy: boolean;
+        };
+        /** WorkbenchFinanceResponse */
+        WorkbenchFinanceResponse: {
+            /** Month */
+            month: string;
+            /** Is Current Month */
+            is_current_month: boolean;
+            summary: components["schemas"]["WorkbenchFinanceSummary"];
+            /** Monthly Advances */
+            monthly_advances: components["schemas"]["WorkbenchMonthlyAdvanceItem"][];
+            company_advance: components["schemas"]["WorkbenchCompanyAdvanceDetail"];
+            /** Bank Receivables */
+            bank_receivables: components["schemas"]["WorkbenchBankReceivable"][];
+            /** Employee Payables */
+            employee_payables: components["schemas"]["WorkbenchEmployeePayable"][];
+        };
+        /** WorkbenchFinanceSummary */
+        WorkbenchFinanceSummary: {
+            receivable: components["schemas"]["WorkbenchReceivableSummary"];
+            payable: components["schemas"]["WorkbenchPayableSummary"];
+            company_advance: components["schemas"]["WorkbenchCompanyAdvanceSummary"];
+        };
+        /** WorkbenchGroupCandidate */
+        WorkbenchGroupCandidate: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Group Id */
+            group_id: number | null;
+            /** Group Name */
+            group_name: string | null;
+        };
+        /** WorkbenchGroupCreate */
+        WorkbenchGroupCreate: {
+            /** Name */
+            name: string;
+            /** Member Ids */
+            member_ids?: number[];
+        };
+        /** WorkbenchGroupItem */
+        WorkbenchGroupItem: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Sort Order */
+            sort_order: number;
+            /** Members */
+            members: components["schemas"]["WorkbenchGroupMember"][];
+        };
+        /** WorkbenchGroupMember */
+        WorkbenchGroupMember: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** WorkbenchGroupUpdate */
+        WorkbenchGroupUpdate: {
+            /** Name */
+            name: string;
+            /** Member Ids */
+            member_ids: number[];
+        };
+        /** WorkbenchGroupsResponse */
+        WorkbenchGroupsResponse: {
+            /** Groups */
+            groups: components["schemas"]["WorkbenchGroupItem"][];
+            /** Candidates */
+            candidates: components["schemas"]["WorkbenchGroupCandidate"][];
+        };
+        /** WorkbenchMonthlyAdvanceItem */
+        WorkbenchMonthlyAdvanceItem: {
+            /** Month */
+            month: string;
+            /** Order Count */
+            order_count: number;
+            /** Amount */
+            amount: string;
+        };
+        /** WorkbenchPayableSummary */
+        WorkbenchPayableSummary: {
+            /** Total */
+            total: string;
+            /** Paid */
+            paid: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Paid Pct */
+            paid_pct: string;
+            /** Advance Subsidy Included */
+            advance_subsidy_included: string;
+        };
+        /** WorkbenchPeople */
+        WorkbenchPeople: {
+            /** Show Groups */
+            show_groups: boolean;
+            /** Groups */
+            groups: components["schemas"]["WorkbenchPeopleGroup"][];
+            /** All */
+            all: components["schemas"]["WorkbenchPersonRow"][];
+        };
+        /** WorkbenchPeopleGroup */
+        WorkbenchPeopleGroup: {
+            /** Id */
+            id: number | null;
+            /** Name */
+            name: string;
+            /** Is Ungrouped */
+            is_ungrouped: boolean;
+            totals: components["schemas"]["WorkbenchPeriodStats"];
+            /** Rows */
+            rows: components["schemas"]["WorkbenchPersonRow"][];
+        };
+        /** WorkbenchPeriodRange */
+        WorkbenchPeriodRange: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+        };
+        /** WorkbenchPeriodStat */
+        WorkbenchPeriodStat: {
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+        };
+        /** WorkbenchPeriodStats */
+        WorkbenchPeriodStats: {
+            day: components["schemas"]["WorkbenchPeriodStat"];
+            week: components["schemas"]["WorkbenchPeriodStat"];
+            month: components["schemas"]["WorkbenchPeriodStat"];
+        };
+        /** WorkbenchPeriods */
+        WorkbenchPeriods: {
+            day: components["schemas"]["WorkbenchPeriodRange"];
+            week: components["schemas"]["WorkbenchPeriodRange"];
+            month: components["schemas"]["WorkbenchPeriodRange"];
+        };
+        /** WorkbenchPersonRow */
+        WorkbenchPersonRow: {
+            /** User Id */
+            user_id: number | null;
+            /** Name */
+            name: string;
+            /** Group Id */
+            group_id: number | null;
+            /** Group Name */
+            group_name: string | null;
+            day: components["schemas"]["WorkbenchPeriodStat"];
+            week: components["schemas"]["WorkbenchPeriodStat"];
+            month: components["schemas"]["WorkbenchPeriodStat"];
+        };
+        /** WorkbenchReceivableSummary */
+        WorkbenchReceivableSummary: {
+            /** Total */
+            total: string;
+            /** Paid */
+            paid: string;
+            /** Outstanding */
+            outstanding: string;
+            /** Paid Pct */
+            paid_pct: string;
+        };
+        /** WorkbenchSigningResponse */
+        WorkbenchSigningResponse: {
+            /** Month */
+            month: string;
+            /** Is Current Month */
+            is_current_month: boolean;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "full" | "self";
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            periods: components["schemas"]["WorkbenchPeriods"];
+            /** Available Months */
+            available_months: string[];
+            /** Can Manage Groups */
+            can_manage_groups: boolean;
+            totals: components["schemas"]["WorkbenchPeriodStats"];
+            /** Trend */
+            trend: components["schemas"]["WorkbenchTrendItem"][];
+            people: components["schemas"]["WorkbenchPeople"];
+            /** Banks */
+            banks: components["schemas"]["WorkbenchBankRow"][];
+        };
+        /** WorkbenchTrendItem */
+        WorkbenchTrendItem: {
+            /** Month */
+            month: string;
+            /** Count */
+            count: number;
+            /** Amount */
+            amount: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -10982,6 +11347,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WechatNotificationListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workbench_signing_api_v1_workbench_signing_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchSigningResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workbench_finance_api_v1_workbench_finance_get: {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchFinanceResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workbench_groups_api_v1_workbench_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchGroupsResponse"];
+                };
+            };
+        };
+    };
+    create_workbench_group_api_v1_workbench_groups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkbenchGroupCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchGroupsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_workbench_group_api_v1_workbench_groups__group_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchGroupsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_workbench_group_api_v1_workbench_groups__group_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkbenchGroupUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbenchGroupsResponse"];
                 };
             };
             /** @description Validation Error */
