@@ -88,6 +88,7 @@ export function GroupEditForm({
   selectedIds,
   errors,
   saving,
+  disabled,
   onNameChange,
   onToggle,
   onCancel,
@@ -99,6 +100,7 @@ export function GroupEditForm({
   selectedIds: number[];
   errors: GroupFieldErrors;
   saving: boolean;
+  disabled: boolean;
   onNameChange: (value: string) => void;
   onToggle: (id: number) => void;
   onCancel: () => void;
@@ -122,6 +124,7 @@ export function GroupEditForm({
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
           maxLength={20}
+          disabled={disabled}
           autoComplete="off"
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? `wb-edit-group-name-error-${group.id}` : undefined}
@@ -142,7 +145,7 @@ export function GroupEditForm({
         selectedIds={selectedIds}
         onToggle={onToggle}
         editingGroupId={group.id}
-        disabled={saving}
+        disabled={disabled}
         idPrefix={`wb-edit-${group.id}`}
       />
       {nonCandidates.length > 0 ? (
@@ -162,10 +165,10 @@ export function GroupEditForm({
         </p>
       ) : null}
       <div className="flex justify-end gap-2">
-        <ActionButton variant="secondary" size="md" disabled={saving} onClick={onCancel}>
+        <ActionButton variant="secondary" size="md" disabled={disabled} onClick={onCancel}>
           取消
         </ActionButton>
-        <ActionButton type="submit" size="md" disabled={saving}>
+        <ActionButton type="submit" size="md" disabled={disabled}>
           {saving ? "正在保存…" : "保存分组"}
         </ActionButton>
       </div>

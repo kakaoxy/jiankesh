@@ -97,6 +97,15 @@ export function WorkbenchClient({
   const [groupsOpen, setGroupsOpen] = React.useState(false);
   const signingSeq = React.useRef(0);
   const financeSeq = React.useRef(0);
+  const monthRef = React.useRef(month);
+  const financeAllowedRef = React.useRef(financeAllowed);
+
+  React.useEffect(() => {
+    monthRef.current = month;
+  }, [month]);
+  React.useEffect(() => {
+    financeAllowedRef.current = financeAllowed;
+  }, [financeAllowed]);
 
   React.useEffect(
     () => () => {
@@ -142,6 +151,7 @@ export function WorkbenchClient({
         if (seq !== financeSeq.current) return;
         if (error instanceof ApiError && error.status === 403) {
           financeSeq.current += 1;
+          financeAllowedRef.current = false;
           setFinanceAllowed(false);
           setFinance(null);
           setFinanceLoading(false);
@@ -159,6 +169,7 @@ export function WorkbenchClient({
   const changeMonth = React.useCallback(
     (nextMonth: string) => {
       if (!nextMonth || nextMonth === month) return;
+      monthRef.current = nextMonth;
       setMonth(nextMonth);
       setSigning(null);
       setSigningError(null);
@@ -191,15 +202,17 @@ export function WorkbenchClient({
   }, [financeAllowed, month, runFinanceRequest]);
 
   const handleGroupsChanged = React.useCallback(() => {
+    // 分组写请求可能在切月后才返回：始终刷新最新月份，不能使用提交时捕获的旧 month。
+    const targetMonth = monthRef.current;
     setSigning(null);
     setSigningError(null);
-    runSigningRequest(month);
-    if (financeAllowed) {
+    runSigningRequest(targetMonth);
+    if (financeAllowedRef.current) {
       setFinance(null);
       setFinanceError(null);
-      runFinanceRequest(month);
+      runFinanceRequest(targetMonth);
     }
-  }, [financeAllowed, month, runFinanceRequest, runSigningRequest]);
+  }, [runFinanceRequest, runSigningRequest]);
 
   const activeView: WorkbenchView = view === "finance" && !financeAllowed ? "overview" : view;
   const visibleViews = financeAllowed
@@ -276,7 +289,7 @@ export function WorkbenchClient({
               type="button"
               role="tab"
               aria-selected={active}
-              aria-controls={`workbench-panel-${item}`}
+              aria-controls={active ? `workbench-panel-${item}` : undefined}
               aria-current={active ? "page" : undefined}
               tabIndex={active ? 0 : -1}
               onClick={() => setView(item)}

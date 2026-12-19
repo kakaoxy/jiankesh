@@ -81,7 +81,10 @@ function ShareCard({
   signing: WorkbenchSigningResponse;
   monthName: string;
 }) {
-  const banks = signing.banks;
+  // 左表需要保留仅日 / 周命中的机构来核对周期合计；右卡是“当月金额分布”，只看本月数据。
+  const banks = signing.banks.filter(
+    (bank) => bank.month.count > 0 || !isZeroAmount(bank.month.amount),
+  );
   const total = signing.totals.month.amount;
   const maxAmount = maxAmountString(banks.map((bank) => bank.month.amount));
   const top3 = banks.slice(0, 3);

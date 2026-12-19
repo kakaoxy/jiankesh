@@ -345,12 +345,16 @@ export function BanksTopCard({
   signing: WorkbenchSigningResponse;
   onOpen: () => void;
 }) {
-  const banks = signing.banks.slice(0, 5);
+  // 周跨上月时 banks 仍包含仅周命中的机构；月度 Top5 只看本月有单量或金额的机构。
+  const monthBanks = signing.banks.filter(
+    (bank) => bank.month.count > 0 || !isZeroAmount(bank.month.amount),
+  );
+  const banks = monthBanks.slice(0, 5);
   const total = signing.totals.month.amount;
-  const maxAmount = maxAmountString(signing.banks.map((bank) => bank.month.amount));
-  const top3 = sumAmountStrings(signing.banks.slice(0, 3).map((bank) => bank.month.amount));
+  const maxAmount = maxAmountString(monthBanks.map((bank) => bank.month.amount));
+  const top3 = sumAmountStrings(monthBanks.slice(0, 3).map((bank) => bank.month.amount));
   const monthName = signing.is_current_month ? "本月" : "当月";
-  const hasBanks = signing.banks.length > 0;
+  const hasBanks = monthBanks.length > 0;
   const concentration =
     hasBanks && !isZeroAmount(total)
       ? `前 3 家签单机构贡献${monthName}签单金额的 ${ratioPercentText(top3, total)}%。`
@@ -458,4 +462,3 @@ export function MySigningCard({ signing }: { signing: WorkbenchSigningResponse }
     </section>
   );
 }
-

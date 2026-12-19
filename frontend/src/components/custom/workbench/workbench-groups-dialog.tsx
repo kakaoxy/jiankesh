@@ -82,7 +82,7 @@ export function WorkbenchGroupsDialog({
 
   const [deleteTarget, setDeleteTarget] = React.useState<WorkbenchGroupItem | null>(null);
   const [deleting, setDeleting] = React.useState(false);
-  const deleteGuard = React.useRef(false);
+  const busyRef = React.useRef(false);
   const busy = creating || saving || deleting;
 
   React.useEffect(() => {
@@ -106,6 +106,7 @@ export function WorkbenchGroupsDialog({
   }, [open, reloadKey]);
 
   function handleOpenChange(next: boolean) {
+    if (!next && busyRef.current) return;
     if (!next) {
       setFeedback(null);
       setResult(null);
@@ -122,12 +123,14 @@ export function WorkbenchGroupsDialog({
   }
 
   function toggleCreate(id: number) {
+    if (busyRef.current) return;
     setCreateIds((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
   }
 
   function toggleEdit(id: number) {
+    if (busyRef.current) return;
     setEditIds((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
@@ -135,7 +138,8 @@ export function WorkbenchGroupsDialog({
 
   async function handleCreate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (creating) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setCreating(true);
     setCreateErrors({});
     setFeedback(null);
@@ -146,15 +150,18 @@ export function WorkbenchGroupsDialog({
       setCreateName("");
       setCreateIds([]);
       setFeedback({ tone: "success", message: "已创建分组" });
+      if (editingId !== null) syncEditingFromResponse(response, editingId);
       onChanged();
     } catch (error) {
       setCreateErrors(mapFormError(error));
     } finally {
+      busyRef.current = false;
       setCreating(false);
     }
   }
 
   function startEdit(group: WorkbenchGroupItem) {
+    if (busyRef.current) return;
     const candidateIds = new Set((data?.candidates ?? []).map((candidate) => candidate.id));
     setEditingId(group.id);
     setEditName(group.name);
@@ -163,14 +170,33 @@ export function WorkbenchGroupsDialog({
   }
 
   function cancelEdit() {
-    if (saving) return;
+    if (busyRef.current || saving) return;
     setEditingId(null);
+    setEditErrors({});
+  }
+
+  function syncEditingFromResponse(response: WorkbenchGroupsResponse, groupId: number | null) {
+    if (groupId === null) return;
+    const nextGroup = response.groups.find((item) => item.id === groupId);
+    if (!nextGroup) {
+      setEditingId(null);
+      setEditErrors({});
+      return;
+    }
+    const candidateIds = new Set(response.candidates.map((candidate) => candidate.id));
+    setEditName(nextGroup.name);
+    setEditIds(
+      nextGroup.members
+        .filter((member) => candidateIds.has(member.id))
+        .map((member) => member.id),
+    );
     setEditErrors({});
   }
 
   async function handleSaveEdit(event: React.FormEvent<HTMLFormElement>, groupId: number) {
     event.preventDefault();
-    if (saving) return;
+    if (busyRef.current) return;
+    busyRef.current = true;
     setSaving(true);
     setEditErrors({});
     setFeedback(null);
@@ -187,13 +213,14 @@ export function WorkbenchGroupsDialog({
     } catch (error) {
       setEditErrors(mapFormError(error));
     } finally {
+      busyRef.current = false;
       setSaving(false);
     }
   }
 
   async function handleConfirmDelete() {
-    if (!deleteTarget || deleteGuard.current) return;
-    deleteGuard.current = true;
+    if (!deleteTarget || busyRef.current) return;
+    busyRef.current = true;
     setDeleting(true);
     setFeedback(null);
     const target = deleteTarget;
@@ -201,13 +228,18 @@ export function WorkbenchGroupsDialog({
       const response = await deleteWorkbenchGroup(target.id);
       setResult({ key: reloadKey, data: response });
       setErrorState(null);
-      if (editingId === target.id) setEditingId(null);
+      if (editingId === target.id) {
+        setEditingId(null);
+        setEditErrors({});
+      } else {
+        syncEditingFromResponse(response, editingId);
+      }
       setFeedback({ tone: "success", message: "已删除分组" });
       onChanged();
     } catch (error) {
       setFeedback({ tone: "error", message: `删除分组失败：${describeError(error)}` });
     } finally {
-      deleteGuard.current = false;
+      busyRef.current = false;
       setDeleting(false);
       setDeleteTarget(null);
     }
@@ -222,6 +254,7 @@ export function WorkbenchGroupsDialog({
         title="管理报单人分组"
         description="分组只用于工作台的展示与筛选，不改变订单归属、销售人分配与绩效佣金归属。一人只能加入一个分组。"
         icon={<UsersRound aria-hidden="true" className="size-[18px]" />}
+        submitting={busy}
         footer={
           <p className="m-0 w-full text-left text-[12px] leading-[18px] text-muted-foreground">
             分组仅在工作台生效；「未分组」不是实际组，不能重命名 / 删除。
@@ -303,6 +336,7 @@ export function WorkbenchGroupsDialog({
                     value={createName}
                     onChange={(event) => setCreateName(event.target.value)}
                     maxLength={20}
+                    disabled={busy}
                     autoComplete="off"
                     placeholder="例如：按揭一组"
                     aria-invalid={createErrors.name ? true : undefined}
@@ -324,7 +358,7 @@ export function WorkbenchGroupsDialog({
                   selectedIds={createIds}
                   onToggle={toggleCreate}
                   editingGroupId={null}
-                  disabled={creating}
+                  disabled={busy}
                   idPrefix="wb-create"
                 />
                 {createErrors.member_ids ? (
@@ -338,7 +372,7 @@ export function WorkbenchGroupsDialog({
                   </p>
                 ) : null}
                 <div className="flex justify-end">
-                  <ActionButton type="submit" size="md" disabled={creating}>
+                  <ActionButton type="submit" size="md" disabled={busy}>
                     <Plus aria-hidden="true" className="size-3.5" />
                     {creating ? "正在创建…" : "创建分组"}
                   </ActionButton>
@@ -372,6 +406,7 @@ export function WorkbenchGroupsDialog({
                           selectedIds={editIds}
                           errors={editErrors}
                           saving={saving}
+                          disabled={busy}
                           onNameChange={setEditName}
                           onToggle={toggleEdit}
                           onCancel={cancelEdit}
