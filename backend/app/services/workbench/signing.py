@@ -7,7 +7,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, load_only
 
 from app.models import (
@@ -33,6 +33,7 @@ from app.services.banks.common import today_shanghai
 from app.services.orders.access import can_access_ops_scope
 from app.services.orders.queries import sales_options_statement
 from app.services.workbench.common import (
+    MIN_QUERYABLE_MONTH,
     ZERO,
     MonthWindow,
     PeriodAccumulator,
@@ -151,8 +152,10 @@ def _available_months(db: Session, today: date) -> list[str]:
     current_key = today.strftime("%Y-%m")
     months = {str(row) for row in rows if row}
     months.add(current_key)
-    # 未来月份不可查询，不进入前端月份选项。
-    return sorted((month for month in months if month <= current_key), reverse=True)
+    # 未来或无法生成近 6 月趋势的月份不可查询，不进入前端月份选项。
+    return sorted(
+        (month for month in months if MIN_QUERYABLE_MONTH <= month <= current_key), reverse=True
+    )
 
 
 def _sum_row_stats(rows: list[WorkbenchPersonRow]) -> WorkbenchPeriodStats:
@@ -172,8 +175,8 @@ def _row_sort_key(row: WorkbenchPersonRow) -> tuple[Any, ...]:
     return (
         -row.month.amount,
         -row.month.count,
-        row.name,
         1 if row.user_id is None else 0,
+        row.name,
         row.user_id or 0,
     )
 
@@ -197,15 +200,24 @@ def get_signing(db: Session, current: CurrentUser, month: str | None) -> Workben
 
     spans = six_month_spans(window.year, window.month_num)
     range_start = min(spans[0].start, window.week_start, window.start)
+    order_conditions: list[Any] = [
+        *_valid_order_conditions(),
+        MortgageOrder.sign_date >= range_start,
+        MortgageOrder.sign_date <= window.as_of,
+    ]
+    if not is_full:
+        # 本人视角只读取自己参与的有效签单，减少加载量并避免把他人订单带入进程内聚合。
+        order_conditions.append(
+            or_(
+                MortgageOrder.sales_id == current.id,
+                MortgageOrder.secondary_sales_id == current.id,
+            )
+        )
     orders = list(
         db.scalars(
             select(MortgageOrder)
             .options(load_only(*(getattr(MortgageOrder, name) for name in _ORDER_FIELDS)))
-            .where(
-                *_valid_order_conditions(),
-                MortgageOrder.sign_date >= range_start,
-                MortgageOrder.sign_date <= window.as_of,
-            )
+            .where(*order_conditions)
         )
     )
     available_months = _available_months(db, today)
@@ -253,7 +265,8 @@ def get_signing(db: Session, current: CurrentUser, month: str | None) -> Workben
     user_names.setdefault(current.id, current.name)
 
     def _name_of(user_id: int) -> str:
-        return user_names.get(user_id) or snapshot_names.get(user_id) or UNASSIGNED_PERSON_FALLBACK
+        # 订单快照姓名为先（与 finance.employee_payables 同源），无快照时才取 users.name。
+        return snapshot_names.get(user_id) or user_names.get(user_id) or UNASSIGNED_PERSON_FALLBACK
 
     branch_ids = {order.bank_branch_id for order in orders if order.bank_branch_id is not None}
     branches = (

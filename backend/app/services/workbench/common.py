@@ -22,8 +22,10 @@ TENTH = Decimal("0.1")
 CODE_INPUT_INVALID = 42201
 MSG_MONTH_INVALID = "月份格式不正确，应为 YYYY-MM"
 MSG_MONTH_FUTURE = "不能查询未来月份"
+MSG_MONTH_OUT_OF_RANGE = "月份超出可查询范围"
+MIN_QUERYABLE_MONTH = "0001-06"
 
-_MONTH_PATTERN = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
+_MONTH_PATTERN = re.compile(r"^([0-9]{4})-(0[1-9]|1[0-2])$")
 
 
 def q2(value: Decimal) -> Decimal:
@@ -114,6 +116,10 @@ def resolve_month(raw: str | None, *, today: date) -> MonthWindow:
             raise _month_error(MSG_MONTH_INVALID)
         if (year, month_num) > (today.year, today.month):
             raise _month_error(MSG_MONTH_FUTURE)
+        # 趋势固定返回近 6 个自然月；月号低于 0001-06 时向前取 6 个月会构造
+        # year=0 并触发 ValueError（500），入口统一按超出可查询范围 422。
+        if (year, month_num) < (1, 6):
+            raise _month_error(MSG_MONTH_OUT_OF_RANGE)
     span = month_span(year, month_num)
     is_current = (year, month_num) == (today.year, today.month)
     as_of = today if is_current else span.end

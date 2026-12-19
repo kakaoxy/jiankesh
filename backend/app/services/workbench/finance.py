@@ -93,7 +93,7 @@ def get_finance(db: Session, month: str | None) -> WorkbenchFinanceResponse:
     groups, group_map, membership = _load_groups(db)
     group_rank = {group.id: index for index, group in enumerate(groups)}
 
-    _, calcs = load_all_computed(db, include_receipts=False, build_payable_items=False)
+    _, calcs = load_all_computed(db, today=today, include_receipts=False, build_payable_items=False)
     month_calcs: list[ComputedOrder] = [
         calc
         for calc in calcs

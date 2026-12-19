@@ -219,6 +219,13 @@ def _clean_name(value: object) -> str:
         raise ValueError("分组名称不能为空")
     if len(name) > NAME_MAX_LENGTH:
         raise ValueError(f"分组名称不能超过 {NAME_MAX_LENGTH} 个字符")
+    if "\x00" in name:
+        # PostgreSQL text 不接受 NUL；入口统一 422，避免写库时 DataError 变成 500。
+        raise ValueError("分组名称不能包含空字符")
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("分组名称包含不支持的字符") from None
     return name
 
 
