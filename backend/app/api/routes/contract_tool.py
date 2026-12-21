@@ -26,7 +26,18 @@ def list_contract_tool_files(current: CurrentUserDep) -> ContractToolFileCatalog
     return contract_tool_service.get_file_catalog()
 
 
-@router.get("/files/{file_id:path}/download")
+@router.get(
+    "/files/{file_id:path}/download",
+    response_class=FileResponse,
+    responses={
+        200: {
+            "description": "合同工具文件附件流",
+            "content": {
+                "application/octet-stream": {"schema": {"type": "string", "format": "binary"}}
+            },
+        }
+    },
+)
 def download_contract_tool_file(
     file_id: str,
     current: CurrentUserDep,
