@@ -2117,6 +2117,40 @@ export interface paths {
         patch: operations["update_workbench_group_api_v1_workbench_groups__group_id__patch"];
         trace?: never;
     };
+    "/api/v1/contract-tool/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Contract Tool Files */
+        get: operations["list_contract_tool_files_api_v1_contract_tool_files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contract-tool/files/{file_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Contract Tool File */
+        get: operations["download_contract_tool_file_api_v1_contract_tool_files__file_id__download_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2789,6 +2823,43 @@ export interface components {
         ChangePhoneResponse: {
             /** Ok */
             ok: boolean;
+        };
+        /** ContractToolFileCatalogResponse */
+        ContractToolFileCatalogResponse: {
+            /** Groups */
+            groups: components["schemas"]["ContractToolFileGroupResponse"][];
+            /** Total Count */
+            total_count: number;
+            /** Downloadable Count */
+            downloadable_count: number;
+        };
+        /** ContractToolFileGroupResponse */
+        ContractToolFileGroupResponse: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Items */
+            items: components["schemas"]["ContractToolFileResponse"][];
+        };
+        /** ContractToolFileResponse */
+        ContractToolFileResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Download Name */
+            download_name: string;
+            /** Ext */
+            ext: string;
+            /** Enabled */
+            enabled: boolean;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Download Url */
+            download_url: string | null;
         };
         /**
          * DataScope
@@ -11528,6 +11599,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkbenchGroupsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_contract_tool_files_api_v1_contract_tool_files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractToolFileCatalogResponse"];
+                };
+            };
+        };
+    };
+    download_contract_tool_file_api_v1_contract_tool_files__file_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
