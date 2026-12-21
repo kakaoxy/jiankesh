@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计说明与交接 · 合同工具</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/jiankesh-design-system/tokens.css">
+<link rel="stylesheet" href="handoff.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div>
+  <div class="hd-top">
+    <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+    <b>合同工具</b>
+    <span class="sep" aria-hidden="true"></span>
+    <span>设计说明与交接</span>
+    <span class="ver">v1 · 2026-12-21</span>
+  </div>
+
+  <div class="hd-wrap">
+    <header class="hd-hero">
+      <div>
+        <div class="eyebrow">合同工具 · DESIGN HANDOFF</div>
+        <h1>设计说明与交接</h1>
+        <p class="lede">把旧系统 contract.jiankesh.top 的四个签约文书模块迁入间客权证：入口在顶栏右上角，工作区全屏打开。选项含义、条款正文、条款编号与「生成 → 核对 → 复制」流程按 SPEC.md 保留；视觉与组件使用间客权证设计系统。</p>
+      </div>
+      <div class="meta">
+        <span><b>依据</b>　docs/To-do/contract-tool/SPEC.md（2026-12-13 实测）</span>
+        <span><b>设计系统</b>　间客权证设计系统 · DESIGN.md</span>
+        <span><b>演示数据</b>　均为虚构，金额与名称不对应真实交易</span>
+      </div>
+    </header>
+
+    <!-- 01 -->
+    <section class="hd-section" aria-labelledby="hd-1">
+      <div class="hd-head">
+        <span class="hd-idx">01</span>
+        <div><h2 id="hd-1">入口与打开方式</h2><p>入口只加一个按钮，不新增侧栏项，不改动现有页面结构。</p></div>
+      </div>
+      <div class="hd-grid cols-3">
+        <article class="hd-tile">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>入口位置</h3>
+          <p>顶栏右侧动作区，<b>搜索框之后、日期之前</b>。外壳幽灵按钮 34px 高、8px 圆角、<code>white/8</code> 底 + <code>white/14</code> 描边，与通知铃同规格；图标 <code>file-pen-line</code> + 文字「合同工具」。</p>
+        </article>
+        <article class="hd-tile">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="4" rx="2"></rect><path d="M8 20h8"></path><path d="M12 18v2"></path></svg>全屏工作区</h3>
+          <p>点击后覆盖当前页面打开全屏工作区，<b>不销毁原页面状态</b>（筛选、滚动位置保留）。右上角「返回系统」关闭；有已填内容时先二次确认；实现时同时支持 Esc。</p>
+        </article>
+        <article class="hd-tile">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>登录与权限</h3>
+          <p>复用新系统登录态与账号，<b>不再设独立登录页</b>，不做前端口令校验；不加载旧站 IP 上报、ServerChan 推送与第三方地图脚本。工具内不保存数据。</p>
+        </article>
+      </div>
+      <div class="hd-callout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+        <span><b>为什么是全屏工作区：</b>工具不依赖当前订单上下文，旧系统本身就是独立站点；552px 表单 + 文书预览需要完整宽度，560px 抽屉放不下双栏与长文书，新增一级导航又会把工具误当成业务模块。</span>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="hd-section" aria-labelledby="hd-2">
+      <div class="hd-head">
+        <span class="hd-idx">02</span>
+        <div><h2 id="hd-2">交互模型：与旧系统保持一致</h2><p>心智不变：选好交易情况 → 点生成 → 核对黄底差异 → 一键复制到 Word。变化的是反馈更清楚。</p></div>
+      </div>
+      <div class="hd-flow" aria-label="四步操作流">
+        <div class="hd-step"><span class="n"><i>1</i>填写</span><b>选择交易情况</b><span>四个页签同名同序；选项默认都不选中，条件字段随选项显隐。</span></div>
+        <div class="hd-step"><span class="n"><i>2</i>生成</span><b>点击「生成条款」</b><span>不自动刷新；校验不过则清空预览、字段标红并聚焦首个错误。</span></div>
+        <div class="hd-step"><span class="n"><i>3</i>核对</span><b>看黄底差异片段</b><span>金额、时间、条件句、条款编号均随选项变化；可关闭高亮。</span></div>
+        <div class="hd-step"><span class="n"><i>4</i>复制</span><b>「复制条款」到 Word</b><span>一次点击同时写入 HTML 与纯文本；只含条款正文。</span></div>
+      </div>
+      <div class="hd-table-wrap">
+        <table class="hd-table">
+          <thead><tr><th scope="col">旧系统行为（SPEC）</th><th scope="col">新设计</th><th scope="col">说明</th></tr></thead>
+          <tbody>
+            <tr><td>四个模块：违约条款 / 补充条款一 / 付款协议 / 协议等文件</td><td><b>同名同序</b>的顶栏分段页签</td><td class="muted">标签不带【】；「协议等文件」不改名、不拆成新模块。</td></tr>
+            <tr><td>选项变化不自动刷新，必须重新点「提交」</td><td>预览保留上次结果 + 状态「有未生成的修改」+ 琥珀提示条</td><td class="muted">仍需点「生成条款」；旧文书可继续复制，提示条说明下方是上次内容。</td></tr>
+            <tr><td>点提交生成；输出区从空白出现条款</td><td>「生成条款」为主按钮；成功后主按钮变为「复制条款」</td><td class="muted">一屏最多一个红色主按钮，按钮顺序随状态切换。</td></tr>
+            <tr><td>由选项决定的差异片段加黄底（#FF0）</td><td>预览与复制默认带黄底（<code>#FEF9C2</code>）；新增「高亮变动内容」开关</td><td class="muted">默认开 = 与旧一致；关闭后预览与复制均无底纹（F10）。违约条款按第九 / 十条整段切换，不设差异底纹。</td></tr>
+            <tr><td>点「复制」一次生效，剪贴板同时含 HTML 与纯文本</td><td>「复制条款」写入 <code>text/html</code> + <code>text/plain</code>；按钮 2 秒内显示「已复制」</td><td class="muted">复制内容只有条款正文，不含预览标题、按钮与页脚；失败时提示手动选择复制。</td></tr>
+            <tr><td>校验失败弹窗并清空输出框</td><td>字段级红框 + 错误文案 + 预览错误态；自动聚焦首个错误字段</td><td class="muted">修正笔误（F7），不再用 alert；表单顶部显示「还有 N 项需要补全」。</td></tr>
+            <tr><td>协议等文件：4 组 49 项，1 项禁用</td><td>4 组 + 搜索 + 分组筛选；禁用项保留并标「暂未提供」</td><td class="muted">下载名统一补全扩展名；正式环境走受控下载接口，演示环境只弹提示。</td></tr>
+            <tr><td>不保存任何数据；切页签/刷新即丢失</td><td>仍不保存；同一工作区会话内切换页签保留输入</td><td class="muted">关闭工作区前有已填内容时二次确认；刷新仍丢失；草稿持久化（F9）待确认。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="hd-section" aria-labelledby="hd-3">
+      <div class="hd-head">
+        <span class="hd-idx">03</span>
+        <div><h2 id="hd-3">新系统适配：视觉与状态</h2><p>旧站的水墨背景、红底导航、蓝框输出与蓝色提示条全部退役；只保留间客权证的暖纸白、毛玻璃外壳与深红信号。</p></div>
+      </div>
+      <div class="hd-grid cols-4">
+        <article class="hd-tile"><h3>视觉语言</h3><p>页面底 <code>#FCFAF7</code>，卡片白底 1px 描边 + <code>shadow-subtle</code>；顶栏与旧系统一致为 70% 黑 + 12px 模糊；主按钮 <code>#CC0000</code>，悬停 <code>#8F0000</code>；红色只给动作、当前页签与选中态。</p></article>
+        <article class="hd-tile"><h3>两栏工作区</h3><p>容器 1400px 居中、左右 32px；左表单 <b>552px</b>、右预览自适应，栏距 20px。预览工具栏 <code>sticky</code> 在顶栏下 12px，长文书滚动时始终可复制/重新生成；≤1180px 改单栏。</p></article>
+        <article class="hd-tile"><h3>表单控件</h3><p>单选为 36px 选项按钮：选中 = 淡红底 + 红描边 + 红字 + 圆点，不靠颜色单一表意。输入 36px、圆角 6px、描边 <code>#D1D5DC</code>，聚焦红描边 + 淡红光晕；按钮 40px，工具栏小按钮 32px。</p></article>
+        <article class="hd-tile"><h3>文书正文</h3><p>系统宋体 <code>Songti SC / SimSun</code>，14px / 24px 行高，对应粘贴到 Word 后的观感；界面其余全部系统 sans，等宽只给金额与编号。不引入 Web 字体；高亮用 <code>status-mock-bg</code>。</p></article>
+      </div>
+      <div class="hd-states" aria-label="预览状态样例">
+        <div class="hd-state"><span class="hd-pill grey"><span class="dot"></span>尚未生成</span><p>首次进入或重置后。预览为空态：<b>「还没有生成条款」</b> + 下一步说明 + 「不会自动刷新」提示。</p></div>
+        <div class="hd-state"><span class="hd-pill green"><span class="dot"></span>已生成 · 共 7 条</span><p>生成成功且表单未改动。显示黄底差异；主按钮为<b>「复制条款」</b>，次按钮「重新生成」。</p></div>
+        <div class="hd-state"><span class="hd-pill amber"><span class="dot"></span>有未生成的修改</span><p>表单已改但未重新生成。旧文书保留 + 琥珀提示条；主按钮变回<b>「生成条款」</b>。</p></div>
+        <div class="hd-state"><span class="hd-pill red"><span class="dot"></span>未生成 · 缺少 3 项</span><p>校验失败。预览清空为错误态；字段红框 + 文案；顶部汇总条；焦点到首个错误字段。</p></div>
+        <div class="hd-state"><span class="hd-pill green"><span class="dot"></span>✓ 已复制</span><p>复制按钮 2 秒内显示「已复制」；底部出现深色提示 <b>「已复制到剪贴板，可直接粘贴到 Word」</b>。</p></div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="hd-section" aria-labelledby="hd-4">
+      <div class="hd-head">
+        <span class="hd-idx">04</span>
+        <div><h2 id="hd-4">金额、校验与输出规则</h2><p>SPEC §4.4 对新项目的最低要求已纳入设计；下列「新增校验」上线前请业务确认。</p></div>
+      </div>
+      <div class="hd-two">
+        <div class="hd-tile">
+          <h3>金额规则</h3>
+          <ul>
+            <li><b>输入即清洗：</b>只保留数字与小数点；最多 9 位整数 + 2 位小数，千分位展示（如 50,000），上限 <b>999,999,999.99 元</b>；字母、负号、多余小数点不进入输入框。</li>
+            <li><b>大写与小写同源：</b>由同一次解析生成，输入框下方实时显示大写；空值或 0 不可提交（F3）。</li>
+            <li><b>条款正文的小写金额不带千分位</b>（如 2000000元整），与旧版文本一致；输入框里带千分位，仅改善录入。</li>
+            <li><b>大写样例：</b>50000 → 伍万元整；1005 → 壹仟零伍元整；10500 → 壹万零伍佰元整；100000005 → 壹亿零伍元整；50000.5 → 伍万元伍角；50000.56 → 伍万元伍角陆分；0.5 → 伍角；12.345 不接受输入（F2 / F4）。</li>
+            <li><b>不做算术：</b>首付全额独立手填，不自动求和；二期款金额在下家贷款=有时同时充当贷款金额；定金 / 首付 / 首付全额 / 二期款 / 尾款在对应可见条件下必填。</li>
+          </ul>
+        </div>
+        <div class="hd-tile">
+          <h3>校验与输出</h3>
+          <ul>
+            <li><b>付款协议校验顺序（定位首个错误）：</b>上家抵押 → 下家贷款 → 是否有尾款 → 是否首付中留 → 保管方 → 居间方名称；其后校验金额、首期支付时间、二期支付时间（仅无贷款）、交接时间。校验失败时输出清空。</li>
+            <li><b>补充条款一：</b>物业交接费用 → 户口 → 动迁房 → 乙方人数 → 户口迁出时间（仅户口=有时校验）。</li>
+            <li><b>违约条款：</b>第九条 / 第十条二选一；未选点生成给出字段提示（旧系统无反应，C-03 待业务确认）。</li>
+            <li><b>复制格式：</b>每个条款一段 <code>&lt;p&gt;</code>，HTML 中差异片段用 <code>&lt;span style="background-color:#FEF9C2"&gt;</code> 包裹，关闭高亮后不包裹；纯文本按段落换行。不含合同标题、甲乙方、日期与落款。</li>
+            <li><b>条件显隐保留已填值：</b>切换选项只隐藏字段，不清空已填值；户口切回「有」时迁出时间保留。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="hd-section" aria-labelledby="hd-5">
+      <div class="hd-head">
+        <span class="hd-idx">05</span>
+        <div><h2 id="hd-5">待业务确认（SPEC §6.2）</h2><p>必须原样保留的条款文本与条件规则没有擅自改写；建议修复项按下表处理，标「待确认」的需业务 / 法务签字后再定。</p></div>
+      </div>
+      <div class="hd-table-wrap">
+        <table class="hd-table">
+          <thead><tr><th scope="col">编号</th><th scope="col">事项</th><th scope="col">本设计的处理</th><th scope="col">状态</th></tr></thead>
+          <tbody>
+            <tr><td class="id">F1</td><td>4.1 过户「三个 / 七个工作日」互相覆盖；无贷款时句首不完整</td><td>原样保留旧文案：贷款=有 → 「待乙方之贷款申请经贷款银行审核通过后七个工作日内，且最晚不得超过…」；贷款=无 → 以「最晚不得超过…」开头。未擅自改写。</td><td><span class="hd-pill amber"><span class="dot"></span>待法务确认</span></td></tr>
+            <tr><td class="id">F2</td><td>大写金额零的合并错误（如 1005 → 壹仟零零伍）</td><td>按规范大写展示并同源解析（§4.4）；开发重写转换器并补单元测试。</td><td><span class="hd-pill green"><span class="dot"></span>已纳入设计</span></td></tr>
+            <tr><td class="id">F3</td><td>空金额产生「______元整【大写：零元整】」</td><td>金额必填；空值 / 0 阻止生成，字段红框提示「请填写金额」或「金额必须大于 0」。</td><td><span class="hd-pill green"><span class="dot"></span>已纳入设计</span></td></tr>
+            <tr><td class="id">F4</td><td>三位小数大写截断，小写仍保留原值</td><td>输入最多 2 位小数，超出不接受；大小写来自同一次解析。</td><td><span class="hd-pill green"><span class="dot"></span>已纳入设计</span></td></tr>
+            <tr><td class="id">F5</td><td>乙方一人 / 多人、共同共有规则</td><td>保持旧行为：一人不输出 6.2；多人输出「共同共有」。未新增按份共有 / 单独所有选项。</td><td><span class="hd-pill amber"><span class="dot"></span>待业务确认</span></td></tr>
+            <tr><td class="id">F6</td><td>户口=无时仍保留迁出义务与默认时间</td><td>保持旧行为：标题带「（若有）」，正文仍写迁出时间当前值；表单在户口=无时给出黄色说明条。</td><td><span class="hd-pill amber"><span class="dot"></span>待业务确认</span></td></tr>
+            <tr><td class="id">F7</td><td>校验弹窗文案有笔误（「物业费是交接」「请选乙方人数」）</td><td>统一为规范中文 + 字段级提示，如「请选择物业交接费用是否已含」「请选择乙方人数」；去掉感叹号。</td><td><span class="hd-pill green"><span class="dot"></span>已纳入设计</span></td></tr>
+            <tr><td class="id">F8</td><td>选项靠 DOM 下标控制显隐</td><td>开发改用状态驱动的显式条件；不属于界面改动。</td><td><span class="hd-pill grey"><span class="dot"></span>开发事项</span></td></tr>
+            <tr><td class="id">F9</td><td>无持久化，误刷新即丢全部输入</td><td>本期不做草稿落库；同一工作区会话内切换页签保留输入；关闭工作区前有已填内容时二次确认；是否做草稿 / 历史记录待定。</td><td><span class="hd-pill amber"><span class="dot"></span>待业务确认</span></td></tr>
+            <tr><td class="id">F10</td><td>复制内容带黄色高亮，需人工去底色</td><td>默认保留黄底（与旧一致）；新增「高亮变动内容」开关，关闭后预览与复制均无底纹。</td><td><span class="hd-pill green"><span class="dot"></span>已纳入设计</span></td></tr>
+            <tr><td class="id">新增</td><td>重置当前页；金额 / 时间必填；校验失败清空预览；下载名补全扩展名；协议等文件支持搜索</td><td>已画入设计稿（顶部「重置」带二次确认；文件库搜索与分组筛选）。上线前请业务确认。</td><td><span class="hd-pill amber"><span class="dot"></span>待确认</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="hd-section" aria-labelledby="hd-6">
+      <div class="hd-head">
+        <span class="hd-idx">06</span>
+        <div><h2 id="hd-6">视觉 token 与尺寸</h2><p>全部取自 DESIGN.md / 间客权证设计系统 tokens.css；没有新造颜色、圆角或阴影。</p></div>
+      </div>
+      <div class="hd-swatches" aria-label="颜色 token">
+        <span class="hd-swatch"><i style="background:#fcfaf7"></i>background <code>#FCFAF7</code></span>
+        <span class="hd-swatch"><i style="background:#ffffff"></i>card <code>#FFFFFF</code></span>
+        <span class="hd-swatch"><i style="background:#423d38"></i>foreground <code>#423D38</code></span>
+        <span class="hd-swatch"><i style="background:#797067"></i>muted-foreground <code>#797067</code></span>
+        <span class="hd-swatch"><i style="background:#e3e0dd"></i>border <code>#E3E0DD</code></span>
+        <span class="hd-swatch"><i style="background:#d1d5dc"></i>input <code>#D1D5DC</code></span>
+        <span class="hd-swatch"><i style="background:#cc0000"></i>primary <code>#CC0000</code></span>
+        <span class="hd-swatch"><i style="background:#8f0000"></i>primary-strong <code>#8F0000</code></span>
+        <span class="hd-swatch"><i style="background:#990000"></i>primary-text <code>#990000</code></span>
+        <span class="hd-swatch"><i style="background:#fff1f1"></i>primary-soft <code>#FFF1F1</code></span>
+        <span class="hd-swatch"><i style="background:#f5b5b5"></i>primary-border <code>#F5B5B5</code></span>
+        <span class="hd-swatch"><i style="background:#fef9c2"></i>status-mock-bg <code>#FEF9C2</code> 差异高亮</span>
+        <span class="hd-swatch"><i style="background:#e7f8ec"></i>pill-green <code>#E7F8EC / #016630</code></span>
+        <span class="hd-swatch"><i style="background:#fff8e6"></i>pill-amber <code>#FFF8E6 / #8A5A00</code></span>
+        <span class="hd-swatch"><i style="background:#fff1f1"></i>pill-red <code>#FFF1F1 / #990000</code></span>
+        <span class="hd-swatch"><i style="background:#f3f1ee"></i>pill-grey <code>#F3F1EE / #5F5851</code></span>
+        <span class="hd-swatch dark"><i style="background:rgba(0,0,0,.7)"></i>sidebar <code>rgba(0,0,0,.70)</code> + blur 12px</span>
+        <span class="hd-swatch"><i style="background:#ffb3b3"></i>focus-inverse <code>#FFB3B3</code></span>
+      </div>
+      <div class="hd-grid cols-4">
+        <article class="hd-tile"><h3>版式</h3><p>容器 1400px，页内边距 32px；顶栏 64px；表单栏 552px；卡片圆角 12px、内边距 18–22px；输入与按钮圆角 6px；选项组 / 提示条圆角 8px；徽标全圆。</p></article>
+        <article class="hd-tile"><h3>控件高度</h3><p>主 / 次按钮 40px；工具栏小按钮 32px；输入框与选项按钮 36px；外壳图标按钮 34px；文件行最小 56px；状态胶囊 22px。</p></article>
+        <article class="hd-tile"><h3>字号</h3><p>页面标题 24 / 32；区块与卡片标题 18 / 28；表单组标题 16 / 24；正文、输入值 14 / 20（文书 14 / 24）；标签 13 / 18；辅助、徽标 12 / 16–18。最小 12px。</p></article>
+        <article class="hd-tile"><h3>焦点与动效</h3><p>浅色面焦点环 2px <code>#A30000</code> + 2px 偏移；外壳内 <code>#FFB3B3</code>。悬停 / 按压 150ms，统一 <code>cubic-bezier(.4,0,.2,1)</code>；<code>prefers-reduced-motion</code> 降到 0.01ms。</p></article>
+      </div>
+    </section>
+
+    <!-- 07 -->
+    <section class="hd-section" aria-labelledby="hd-7">
+      <div class="hd-head">
+        <span class="hd-idx">07</span>
+        <div><h2 id="hd-7">Demo 验收清单</h2><p>在「合同工具」画板的 Play 中逐项点按；初始为已生成示例（P-01 / S-01 / 第九条），点顶部「重置」回到真实初始态：全部未选、金额为空、预览为空态。</p></div>
+      </div>
+      <div class="hd-table-wrap">
+        <table class="hd-table">
+          <thead><tr><th scope="col">编号</th><th scope="col">操作（Play 中）</th><th scope="col">期望</th></tr></thead>
+          <tbody>
+            <tr><td class="id">P-01</td><td>初始状态：抵押有 / 贷款有 / 尾款有 / 首付中留是 / 保管乙方；金额 5万、200万、300万、80万、15万</td><td>生成 7 条；含 2.x 还款与抵押注销、3.1–3.4 贷款流程、4.1「七个工作日内，且…」；1.3 与第 6 条保管方为「乙方」；大写：伍万 / 贰佰万 / 叁佰万 / 捌拾万 / 壹拾伍万。</td></tr>
+            <tr><td class="id">P-02</td><td>上家抵押 = 无；下家贷款 = 无；是否有尾款 = 无；金额改为 3万 / 150万 / 200万 / 60万，点「生成条款」</td><td>生成 5 条；无 2.x 还款节；第 2 条为「乙方应于…当日内向甲方支付第二期房价款…」；交接用「收到所有房价款后七日内」长版本；末条编号 5。</td></tr>
+            <tr><td class="id">P-03</td><td>尾款 = 有，首付中留 = 否</td><td>保管方整行隐藏；不输出 1.3；第 6 条尾款条仍输出且保管方写「乙方」；末条编号 7。</td></tr>
+            <tr><td class="id">P-04</td><td>首付中留 = 是，保管方 = 居间方，填写「某某地产」</td><td>1.3 与尾款条均写「居间方（某某地产）」；清空公司名点生成 → 字段红框「请填写居间方名称」，预览清空为错误态。</td></tr>
+            <tr><td class="id">P-05</td><td>任意改一个选项但不点生成</td><td>状态变「有未生成的修改」，旧文书保留 + 琥珀提示条，主按钮变回「生成条款」；点生成后更新并回到「已生成」。</td></tr>
+            <tr><td class="id">P-06</td><td>点「重置」→「清空重填」→ 直接点「生成条款」</td><td>回到真实初始态；出现错误态、字段红框、顶部汇总条，焦点落在「上家抵押情况」；逐个补全后错误消失。</td></tr>
+            <tr><td class="id">S-01</td><td>切到「补充条款一」（初始：含 / 有户口 / 动迁 / 多人）</td><td>1.1 含「均已包含在房价款内，不再另行结算」；5.7、6.2 输出并高亮；6.2 为「共同共有」。</td></tr>
+            <tr><td class="id">S-02</td><td>不含 / 无户口 / 非动迁 / 一人</td><td>1.1 变「均不包含…另行结算」；第 2 条标题带「（若有）」；无 5.7、无 6.2；迁出时间输入隐藏但正文仍写当前值；出现黄色说明条。</td></tr>
+            <tr><td class="id">C-01</td><td>切到「违约条款」，选第十条 → 点「重新生成」；再选第九条 → 生成</td><td>3 段条款正文，分别为甲方 / 乙方违约责任；不含标题与落款；未选时点生成出现字段提示。</td></tr>
+            <tr><td class="id">F-01</td><td>切到「协议等文件」；搜索「承诺书」；切换分组「常用文书」；点任一文件行</td><td>全部 4 组 49 项、48 项可下载；搜索剩 4 项；分组只显示该组；点下载出现演示提示（不真实下载）。</td></tr>
+            <tr><td class="id">F-02</td><td>在任一模块点「复制条款」；关闭 / 打开「高亮变动内容」再复制</td><td>按钮变「已复制」并出现底部提示；剪贴板同时写入 HTML 与纯文本（需浏览器授权剪贴板）；关闭高亮后复制的 HTML 不含底纹样式。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hd-callout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+        <span><b>演示与正式环境的差异：</b>画板内已填数据是虚构示例；文件下载只弹提示，不下载真实文件；剪贴板能力取决于浏览器授权。真实文件位于 docs/To-do/contract-tool/files/，上线时由后端受控接口提供并校验登录态与权限。</span>
+      </div>
+    </section>
+
+    <footer class="hd-foot">
+      <span><b>合同工具 · 设计稿 v1</b> · 2026-12-21 · 设计系统：间客权证设计系统</span>
+      <span>演示数据均为虚构 · 仅用于确认界面与交互</span>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

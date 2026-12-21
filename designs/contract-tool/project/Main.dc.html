@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合同工具 · 签约文书生成</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/jiankesh-design-system/tokens.css">
+<link rel="stylesheet" href="contract-tool.css">
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div class="tool">
+  <header class="toolbar-top">
+    <div class="tb-brand">
+      <img src="/_blob/bbf53fda51aeeff5ee9fdf5a09c1c518" alt="间客权证">
+      <div><b>合同工具</b><span>签约文书生成</span></div>
+    </div>
+    <div class="tb-right">
+      <span class="env-pill" title="演示数据均为虚构，仅用于确认界面与交互"><span class="env-dot"></span>演示数据</span>
+    </div>
+  </header>
+
+  <main class="tool-main">
+    <header class="page-head">
+      <div>
+        <div class="eyebrow">{{ head.eyebrow }}</div>
+        <h1>{{ head.title }}</h1>
+        <p class="lede">{{ head.lede }}</p>
+      </div>
+      <span class="head-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        {{ head.note }}
+      </span>
+    </header>
+
+    <div class="module-bar">
+      <nav class="module-tabs" aria-label="合同工具模块">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button type="button" class="{{ t.cls }}" aria-current="{{ t.current }}" onClick="{{ t.pick }}">{{ t.label }}</button>
+        </sc-for>
+      </nav>
+      <div class="module-actions">
+        <sc-if value="{{ !isFiles }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="btn ghost-sm" onClick="{{ openReset }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            重置
+          </button>
+        </sc-if>
+        <a class="btn outline btn-sm" href="Entry.dc.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          返回系统
+        </a>
+      </div>
+    </div>
+
+    <sc-if value="{{ isFiles }}" hint-placeholder-val="{{ false }}">
+      <div class="files-wrap">
+        <div class="files-toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <input type="search" aria-label="搜索文件名称" placeholder="搜索文件名称" value="{{ fileQuery }}" onChange="{{ onFileQuery }}">
+            <sc-if value="{{ hasFileQuery }}" hint-placeholder-val="{{ false }}">
+              <button type="button" class="clear" aria-label="清空搜索" onClick="{{ clearFileQuery }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+            </sc-if>
+          </div>
+          <div class="seg" role="group" aria-label="文件分组">
+            <sc-for list="{{ fileChips }}" as="c" hint-placeholder-count="5">
+              <button type="button" class="{{ c.cls }}" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}">{{ c.label }}<span class="cnt">{{ c.count }}</span></button>
+            </sc-for>
+          </div>
+          <span class="files-summary">{{ filesSummary }}</span>
+        </div>
+
+        <sc-if value="{{ hasVisibleGroups }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ visibleGroups }}" as="g" hint-placeholder-count="4">
+            <section class="file-group" aria-labelledby="{{ g.headId }}">
+              <div class="fg-head">
+                <h2 class="fg-title" id="{{ g.headId }}">{{ g.title }}</h2>
+                <span class="fg-count">{{ g.meta }}</span>
+                <span class="fg-desc">{{ g.desc }}</span>
+              </div>
+              <div class="file-grid">
+                <sc-for list="{{ g.items }}" as="f" hint-placeholder-count="6">
+                  <sc-if value="{{ !f.disabled }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" class="file-row" onClick="{{ f.pick }}" aria-label="下载 {{ f.name }}">
+                      <span class="ftype" aria-hidden="true">{{ f.ext }}</span>
+                      <span class="fname">{{ f.name }}</span>
+                      <span class="fdl" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+                      </span>
+                    </button>
+                  </sc-if>
+                  <sc-if value="{{ f.disabled }}" hint-placeholder-val="{{ false }}">
+                    <div class="file-row disabled" aria-disabled="true">
+                      <span class="ftype" aria-hidden="true">{{ f.ext }}</span>
+                      <span class="fname">{{ f.name }}</span>
+                      <span class="fmeta">暂未提供</span>
+                    </div>
+                  </sc-if>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+        </sc-if>
+
+        <sc-if value="{{ noFileResults }}" hint-placeholder-val="{{ false }}">
+          <div class="card files-empty">
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="M8 11h6"></path></svg>
+            </span>
+            <h3>没有找到匹配的文件</h3>
+            <p>换个关键词，或查看全部分组。</p>
+            <button type="button" class="btn outline" onClick="{{ resetFiles }}">清空筛选</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ !isFiles }}" hint-placeholder-val="{{ true }}">
+      <div class="work-grid">
+        <div class="form-col">
+
+          <!-- ============ 付款协议 ============ -->
+          <sc-if value="{{ isPayment }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ hasPayErr }}" hint-placeholder-val="{{ false }}">
+              <div class="err-banner" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                <span>还有 {{ payErrCount }} 项需要补全，已在下方用红框标出。</span>
+              </div>
+            </sc-if>
+
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">交易情况</h2><span class="fc-meta">决定协议结构</span></div>
+              <div class="field-row">
+                <div class="field" data-field="mortgage">
+                  <span class="f-label" id="lbl-mortgage">上家抵押情况<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ payOptCls.mortgage }}" role="group" aria-labelledby="lbl-mortgage" aria-required="true">
+                    <sc-for list="{{ mortgageOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ payBad.mortgage }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.mortgage }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="buyerLoan">
+                  <span class="f-label" id="lbl-loan">下家贷款情况<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ payOptCls.buyerLoan }}" role="group" aria-labelledby="lbl-loan" aria-required="true">
+                    <sc-for list="{{ loanOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ payBad.buyerLoan }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.buyerLoan }}</span></p>
+                  </sc-if>
+                </div>
+              </div>
+            </section>
+
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">首期款</h2><span class="fc-meta">对应第 1 条</span></div>
+              <div class="field-row">
+                <div class="field" data-field="deposit">
+                  <label class="f-label" for="pay-deposit">定金<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.deposit }}"><span class="prefix" aria-hidden="true">¥</span><input id="pay-deposit" inputmode="decimal" autocomplete="off" placeholder="0.00" value="{{ pay.depositFmt }}" onChange="{{ onDeposit }}" aria-required="true" aria-invalid="{{ payBad.deposit }}" aria-describedby="pay-deposit-upper"><span class="suffix">元</span></div>
+                  <p class="upper" id="pay-deposit-upper"><sc-if value="{{ up.deposit !== '' }}" hint-placeholder-val="{{ true }}"><span>大写：</span><b>{{ up.deposit }}</b></sc-if><sc-if value="{{ up.deposit === '' }}" hint-placeholder-val="{{ false }}"><span class="upper-empty">大写将自动生成</span></sc-if></p>
+                  <sc-if value="{{ payBad.deposit }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.deposit }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="downPayment">
+                  <label class="f-label" for="pay-down">首付<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.downPayment }}"><span class="prefix" aria-hidden="true">¥</span><input id="pay-down" inputmode="decimal" autocomplete="off" placeholder="0.00" value="{{ pay.downPaymentFmt }}" onChange="{{ onDownPayment }}" aria-required="true" aria-invalid="{{ payBad.downPayment }}" aria-describedby="pay-down-upper"><span class="suffix">元</span></div>
+                  <p class="upper" id="pay-down-upper"><sc-if value="{{ up.downPayment !== '' }}" hint-placeholder-val="{{ true }}"><span>大写：</span><b>{{ up.downPayment }}</b></sc-if><sc-if value="{{ up.downPayment === '' }}" hint-placeholder-val="{{ false }}"><span class="upper-empty">大写将自动生成</span></sc-if></p>
+                  <sc-if value="{{ payBad.downPayment }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.downPayment }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="downPaymentTotal">
+                  <label class="f-label" for="pay-total">首付全额<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.downPaymentTotal }}"><span class="prefix" aria-hidden="true">¥</span><input id="pay-total" inputmode="decimal" autocomplete="off" placeholder="0.00" value="{{ pay.downPaymentTotalFmt }}" onChange="{{ onDownPaymentTotal }}" aria-required="true" aria-invalid="{{ payBad.downPaymentTotal }}" aria-describedby="pay-total-upper"><span class="suffix">元</span></div>
+                  <p class="upper" id="pay-total-upper"><sc-if value="{{ up.downPaymentTotal !== '' }}" hint-placeholder-val="{{ true }}"><span>大写：</span><b>{{ up.downPaymentTotal }}</b></sc-if><sc-if value="{{ up.downPaymentTotal === '' }}" hint-placeholder-val="{{ false }}"><span class="upper-empty">大写将自动生成</span></sc-if></p>
+                  <sc-if value="{{ payBad.downPaymentTotal }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.downPaymentTotal }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="downPaymentTime">
+                  <label class="f-label" for="pay-time1">支付时间<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.downPaymentTime }}"><input id="pay-time1" autocomplete="off" value="{{ pay.downPaymentTime }}" onChange="{{ onDownPaymentTime }}" aria-required="true" aria-invalid="{{ payBad.downPaymentTime }}"></div>
+                  <p class="f-help">写入 1.2 条「乙方应于……支付首期房价款」。</p>
+                  <sc-if value="{{ payBad.downPaymentTime }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.downPaymentTime }}</span></p>
+                  </sc-if>
+                </div>
+              </div>
+              <p class="f-help">首付全额按合同手填，系统不会用「定金 + 首付」自动求和。</p>
+            </section>
+
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">二期款</h2></div>
+              <div class="field-row">
+                <div class="field" data-field="secondPayment">
+                  <label class="f-label" for="pay-second">金额（二期款）<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.secondPayment }}"><span class="prefix" aria-hidden="true">¥</span><input id="pay-second" inputmode="decimal" autocomplete="off" placeholder="0.00" value="{{ pay.secondPaymentFmt }}" onChange="{{ onSecondPayment }}" aria-required="true" aria-invalid="{{ payBad.secondPayment }}" aria-describedby="pay-second-upper"><span class="suffix">元</span></div>
+                  <p class="upper" id="pay-second-upper"><sc-if value="{{ up.secondPayment !== '' }}" hint-placeholder-val="{{ true }}"><span>大写：</span><b>{{ up.secondPayment }}</b></sc-if><sc-if value="{{ up.secondPayment === '' }}" hint-placeholder-val="{{ false }}"><span class="upper-empty">大写将自动生成</span></sc-if></p>
+                  <sc-if value="{{ payBad.secondPayment }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.secondPayment }}</span></p>
+                  </sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ showSecondTime }}" hint-placeholder-val="{{ true }}">
+                <div class="field" data-field="secondPaymentTime">
+                  <label class="f-label" for="pay-time2">支付时间<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.secondPaymentTime }}"><input id="pay-time2" autocomplete="off" value="{{ pay.secondPaymentTime }}" onChange="{{ onSecondPaymentTime }}" aria-required="true" aria-invalid="{{ payBad.secondPaymentTime }}"></div>
+                  <p class="f-help">仅在「下家贷款 = 无」时写入第二期房价款的支付时间。</p>
+                  <sc-if value="{{ payBad.secondPaymentTime }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.secondPaymentTime }}</span></p>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ loanNote !== '' }}" hint-placeholder-val="{{ true }}">
+                <div class="inline-note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  <span>{{ loanNote }}</span>
+                </div>
+              </sc-if>
+            </section>
+
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">尾款</h2><span class="fc-meta">决定是否输出 1.3 与尾款条</span></div>
+              <div class="field-row">
+                <div class="field" data-field="hasTail">
+                  <span class="f-label" id="lbl-tail">是否有尾款<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ payOptCls.hasTail }}" role="group" aria-labelledby="lbl-tail" aria-required="true">
+                    <sc-for list="{{ tailOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ payBad.hasTail }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.hasTail }}</span></p>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ showTailAmount }}" hint-placeholder-val="{{ true }}">
+                  <div class="field" data-field="tailAmount">
+                    <label class="f-label" for="pay-tail">尾款金额<span class="req" aria-hidden="true">*</span></label>
+                    <div class="{{ payCls.tailAmount }}"><span class="prefix" aria-hidden="true">¥</span><input id="pay-tail" inputmode="decimal" autocomplete="off" placeholder="0.00" value="{{ pay.tailAmountFmt }}" onChange="{{ onTailAmount }}" aria-required="true" aria-invalid="{{ payBad.tailAmount }}" aria-describedby="pay-tail-upper"><span class="suffix">元</span></div>
+                    <p class="upper" id="pay-tail-upper"><sc-if value="{{ up.tailAmount !== '' }}" hint-placeholder-val="{{ true }}"><span>大写：</span><b>{{ up.tailAmount }}</b></sc-if><sc-if value="{{ up.tailAmount === '' }}" hint-placeholder-val="{{ false }}"><span class="upper-empty">大写将自动生成</span></sc-if></p>
+                    <sc-if value="{{ payBad.tailAmount }}" hint-placeholder-val="{{ false }}">
+                      <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.tailAmount }}</span></p>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+              <sc-if value="{{ showTailRetained }}" hint-placeholder-val="{{ true }}">
+                <div class="field-row">
+                  <div class="field" data-field="tailRetained">
+                    <span class="f-label" id="lbl-retained">是否首付中留<span class="req" aria-hidden="true">*</span></span>
+                    <div class="{{ payOptCls.tailRetained }}" role="group" aria-labelledby="lbl-retained" aria-required="true">
+                      <sc-for list="{{ retainedOpts }}" as="o" hint-placeholder-count="2">
+                        <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                      </sc-for>
+                    </div>
+                    <sc-if value="{{ payBad.tailRetained }}" hint-placeholder-val="{{ false }}">
+                      <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.tailRetained }}</span></p>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{ showCustodian }}" hint-placeholder-val="{{ true }}">
+                    <div class="field" data-field="custodian">
+                      <span class="f-label" id="lbl-custodian">保管方<span class="req" aria-hidden="true">*</span></span>
+                      <div class="{{ payOptCls.custodian }}" role="group" aria-labelledby="lbl-custodian" aria-required="true">
+                        <sc-for list="{{ custodianOpts }}" as="o" hint-placeholder-count="2">
+                          <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{ payBad.custodian }}" hint-placeholder-val="{{ false }}">
+                        <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.custodian }}</span></p>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ showCompany }}" hint-placeholder-val="{{ true }}">
+                <div class="field" data-field="custodianCompany">
+                  <label class="f-label" for="pay-company">居间方名称<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ payCls.custodianCompany }}"><input id="pay-company" autocomplete="off" placeholder="请填写居间方公司名称" value="{{ pay.custodianCompany }}" onChange="{{ onCustodianCompany }}" aria-required="true" aria-invalid="{{ payBad.custodianCompany }}"></div>
+                  <p class="f-help">写入 1.3 与尾款条，呈现为「居间方（公司名称）」。</p>
+                  <sc-if value="{{ payBad.custodianCompany }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ payMsg.custodianCompany }}</span></p>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ tailNote !== '' }}" hint-placeholder-val="{{ true }}">
+                <div class="inline-note">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  <span>{{ tailNote }}</span>
+                </div>
+              </sc-if>
+            </section>
+
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">交房</h2></div>
+              <div class="field" data-field="{{ handoverField }}">
+                <label class="f-label" for="pay-handover">交接时间<span class="req" aria-hidden="true">*</span></label>
+                <div class="{{ handoverCls }}"><input id="pay-handover" autocomplete="off" placeholder="选择是否有尾款后自动带出" value="{{ handoverValue }}" onChange="{{ onHandover }}" disabled="{{ handoverDisabled }}" aria-required="true" aria-invalid="{{ handoverBad }}"></div>
+                <p class="f-help">{{ handoverHelp }}</p>
+                <sc-if value="{{ handoverBad }}" hint-placeholder-val="{{ false }}">
+                  <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ handoverErrMsg }}</span></p>
+                </sc-if>
+              </div>
+            </section>
+          </sc-if>
+
+          <!-- ============ 补充条款一 ============ -->
+          <sc-if value="{{ isSupplement }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ hasSupErr }}" hint-placeholder-val="{{ false }}">
+              <div class="err-banner" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                <span>还有 {{ supErrCount }} 项需要补全，已在下方用红框标出。</span>
+              </div>
+            </sc-if>
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">补充约定</h2><span class="fc-meta">对应正文第十二条</span></div>
+              <p class="fc-sub">四项均需选择；选择结果决定第 1、2、5、6 条中的差异片段。</p>
+              <div class="field-row">
+                <div class="field" data-field="propertyFee">
+                  <span class="f-label" id="lbl-pf">物业交接费用是否已含<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ supOptCls.propertyFee }}" role="group" aria-labelledby="lbl-pf" aria-required="true">
+                    <sc-for list="{{ propertyFeeOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ supBad.propertyFee }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ supMsg.propertyFee }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="household">
+                  <span class="f-label" id="lbl-hh">户口<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ supOptCls.household }}" role="group" aria-labelledby="lbl-hh" aria-required="true">
+                    <sc-for list="{{ householdOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ supBad.household }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ supMsg.household }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="relocation">
+                  <span class="f-label" id="lbl-reloc">甲方是否动迁房<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ supOptCls.relocation }}" role="group" aria-labelledby="lbl-reloc" aria-required="true">
+                    <sc-for list="{{ relocationOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ supBad.relocation }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ supMsg.relocation }}</span></p>
+                  </sc-if>
+                </div>
+                <div class="field" data-field="buyerCount">
+                  <span class="f-label" id="lbl-count">乙方人数<span class="req" aria-hidden="true">*</span></span>
+                  <div class="{{ supOptCls.buyerCount }}" role="group" aria-labelledby="lbl-count" aria-required="true">
+                    <sc-for list="{{ buyerCountOpts }}" as="o" hint-placeholder-count="2">
+                      <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}"><span class="dot" aria-hidden="true"></span>{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ supBad.buyerCount }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ supMsg.buyerCount }}</span></p>
+                  </sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ showMoveOut }}" hint-placeholder-val="{{ true }}">
+                <div class="field" data-field="householdMoveOutDate">
+                  <label class="f-label" for="sup-moveout">户口迁出时间<span class="req" aria-hidden="true">*</span></label>
+                  <div class="{{ supCls.householdMoveOutDate }}"><input id="sup-moveout" autocomplete="off" placeholder="办理产权过户手续之前" value="{{ sup.householdMoveOutDate }}" onChange="{{ onMoveOut }}" aria-required="true" aria-invalid="{{ supBad.householdMoveOutDate }}"></div>
+                  <p class="f-help">写入第 2 条「甲方应于……办理原有户口的迁出手续」。</p>
+                  <sc-if value="{{ supBad.householdMoveOutDate }}" hint-placeholder-val="{{ false }}">
+                    <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ supMsg.householdMoveOutDate }}</span></p>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ hhNoNote !== '' }}" hint-placeholder-val="{{ true }}">
+                <div class="inline-note warn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                  <span>{{ hhNoNote }}</span>
+                </div>
+              </sc-if>
+              <p class="f-help">乙方人数选「多人」时输出 6.2 条（共同共有）；选「一人」时不输出 6.2 条。</p>
+            </section>
+          </sc-if>
+
+          <!-- ============ 违约条款 ============ -->
+          <sc-if value="{{ isClause }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ hasClauseErr }}" hint-placeholder-val="{{ false }}">
+              <div class="err-banner" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+                <span>请先选择要生成的条款。</span>
+              </div>
+            </sc-if>
+            <section class="card form-card">
+              <div class="fc-head"><h2 class="fc-title">选择正文条款</h2><span class="fc-meta">二选一</span></div>
+              <p class="fc-sub">选定后只生成所选一方的违约责任条款，两份不会同时输出。</p>
+              <div class="{{ clauseCls }}" role="group" aria-label="正文条款" aria-required="true" data-field="selected">
+                <sc-for list="{{ clauseOpts }}" as="o" hint-placeholder-count="2">
+                  <button type="button" class="{{ o.cls }}" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}">
+                    <span class="radio" aria-hidden="true"></span>
+                    <span><b>{{ o.label }}</b><span class="sub">{{ o.sub }}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ clauseBad }}" hint-placeholder-val="{{ false }}">
+                <p class="f-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>{{ clauseErrMsg }}</span></p>
+              </sc-if>
+              <div class="inline-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                <span>输出仅包含条款正文（1）（2）（3），不含合同抬头、甲乙方与落款。</span>
+              </div>
+            </section>
+          </sc-if>
+        </div>
+
+        <!-- ============ 条款预览（三个模块共用） ============ -->
+        <div class="preview-col">
+          <div class="pv-bar">
+            <span class="pv-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+              条款预览
+            </span>
+            <span class="{{ status.cls }}"><span class="dot" aria-hidden="true"></span>{{ status.text }}</span>
+            <div class="pv-actions">
+              <sc-if value="{{ !isClause }}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="{{ hlCls }}" aria-pressed="{{ highlight }}" onClick="{{ toggleHighlight }}">
+                  <span class="track" aria-hidden="true"><span class="knob"></span></span>
+                  高亮变动内容
+                </button>
+              </sc-if>
+              <sc-for list="{{ actions }}" as="a" hint-placeholder-count="2">
+                <button type="button" class="{{ a.cls }}" onClick="{{ a.pick }}" disabled="{{ a.disabled }}">
+                  <sc-if value="{{ a.icon === 'copy' }}" hint-placeholder-val="{{ true }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{ a.icon === 'check' }}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{ a.icon === 'refresh' }}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                  </sc-if>
+                  <sc-if value="{{ a.icon === 'file' }}" hint-placeholder-val="{{ false }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M9 15h6"></path><path d="M9 11h2"></path></svg>
+                  </sc-if>
+                  {{ a.label }}
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div class="card preview-card">
+            <sc-if value="{{ stale }}" hint-placeholder-val="{{ false }}">
+              <div class="stale-bar" role="status">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                <span><b>选项已修改</b>，下方仍是上次生成的条款；点击「生成条款」更新预览。</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ showDoc }}" hint-placeholder-val="{{ true }}">
+              <div class="doc" lang="zh-CN" aria-label="生成的条款正文">
+                <sc-for list="{{ docBlocks }}" as="b" hint-placeholder-count="8">
+                  <p class="{{ b.cls }}"><sc-for list="{{ b.segs }}" as="s" hint-placeholder-count="2"><sc-if value="{{ s.mark }}" hint-placeholder-val="{{ false }}"><mark class="hl">{{ s.t }}</mark></sc-if><sc-if value="{{ !s.mark }}" hint-placeholder-val="{{ true }}"><span>{{ s.t }}</span></sc-if></sc-for></p>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
+              <div class="pv-state">
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M9 13h6"></path><path d="M9 17h4"></path></svg>
+                </span>
+                <h3>还没有生成条款</h3>
+                <p>{{ emptyDesc }}</p>
+                <span class="pv-state-hint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 8v4"></path><path d="M12 16h.01"></path><circle cx="12" cy="12" r="10"></circle></svg>
+                  条款不会自动刷新，每次修改后都需要重新生成
+                </span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+              <div class="pv-state error">
+                <span class="ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+                </span>
+                <h3>条款未生成</h3>
+                <p>{{ errorDesc }}</p>
+              </div>
+            </sc-if>
+            <div class="pv-foot">
+              <span>仅复制条款正文，不含合同抬头、甲乙方与落款。</span>
+              <span class="legend">{{ hlLegend }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div class="toast {{ toastCls }}" role="status" aria-live="polite">
+      <sc-if value="{{ !toastErr }}" hint-placeholder-val="{{ true }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+      </sc-if>
+      <sc-if value="{{ toastErr }}" hint-placeholder-val="{{ false }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+      </sc-if>
+      <span>{{ toastText }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ resetOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="modal-mask">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+        <h3 id="reset-title">清空当前页？</h3>
+        <p>{{ resetDesc }}</p>
+        <div class="modal-actions">
+          <button type="button" class="btn outline" onClick="{{ closeReset }}">继续填写</button>
+          <button type="button" class="btn primary" onClick="{{ confirmReset }}">清空重填</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  state = this.makeInitialState();
+
+  /* ================= 静态规则 ================= */
+
+  static payDefaults() {
+    return {
+      mortgage: null, buyerLoan: null,
+      deposit: '', downPayment: '', downPaymentTime: '签订本合同后当日内', downPaymentTotal: '',
+      secondPayment: '', secondPaymentTime: '甲乙双方共赴该不动产所在区不动产登记事务中心申请办理产权过户当日内',
+      hasTail: null, tailAmount: '', tailRetained: null, custodian: null, custodianCompany: '',
+      handoverTimeWithTail: '待甲方收到除尾款以外的所有房价款后七日内',
+      handoverTimeNoTail: '待甲方收到所有房价款后七日内'
+    };
+  }
+
+  static supDefaults() {
+    return { propertyFee: null, household: null, relocation: null, householdMoveOutDate: '办理产权过户手续之前', buyerCount: null };
+  }
+
+  static clauseDefaults() { return { selected: null }; }
+
+  static tabs() {
+    return [
+      { id: 'clause', label: '违约条款' },
+      { id: 'supplement', label: '补充条款一' },
+      { id: 'payment', label: '付款协议' },
+      { id: 'files', label: '协议等文件' }
+    ];
+  }
+
+  static fileGroups() {
+    return [
+      {
+        id: 'g1', title: '签约条款及模板', desc: '主合同、补充协议与各门店签约模板', items: [
+          { name: '间客主条款', file: 'A1.docx', download: '间客签约条款2019版【定稿】.docx' },
+          { name: '做低协议', file: 'A2.docx', download: '做低补充条款.docx' },
+          { name: '做高协议', file: 'A3.docx', download: '做高协议不动产买卖合同之补充协议.docx' },
+          { name: '网签合同空白模板', file: 'A4.doc', download: '网签合同空白版.doc' },
+          { name: '非居签约主条款', file: 'A5.doc', download: '非居补充条款.doc' },
+          { name: '动迁线下合同', file: 'A6.docx', download: '动迁房模板.docx' },
+          { name: '车位合同', file: 'A7.doc', download: '车位补充条款.doc' },
+          { name: '佳歆【谢守琴】签约款模板', file: 'A8.doc', download: '光新路佳歆地产合同样张模板.doc' },
+          { name: '周浦印象生活广场签约所有版本', file: 'A9.doc', download: '周浦印象生活广场签约所有版本.doc' },
+          { name: '麦横签约模板', file: 'A10.docx', download: '麦横线下版合同.docx' },
+          { name: '宸乙签约模板', file: 'A11.doc', download: '宸乙违约+补充+付款协议.doc' },
+          { name: '房屋买卖合同条款【旭驰版】', file: 'A12.doc', download: '房屋买卖合同条款【旭驰版】.doc' },
+          { name: '瑞阳【刘总店】第九、十条 违约责任', file: 'A13.doc', download: '瑞阳【刘总店】第九、十条 违约责任.doc' }
+        ]
+      },
+      {
+        id: 'g2', title: '签约工具表单', desc: '案件跟踪、卷宗封面、身份核验与税费公示', items: [
+          { name: '案件跟踪卡', file: 'B1.xlsx', download: '案件跟踪卡.xlsx' },
+          { name: '卷宗封面电子版', file: 'B2.xlsx', download: '卷宗封面电子版.xlsx' },
+          { name: '身份核验材料（鉴恪全套）', file: 'B3.pdf', download: '身份核验材料（鉴恪全套）.pdf' },
+          { name: '网签确认书（手拉手）', file: 'B4.docx', download: '网签确认书（手拉手）.docx' },
+          { name: '居间方及合同方不一致确认书', file: 'B5.docx', download: '居间方及合同方不一致确认书.docx' },
+          { name: '商用税费计算表', file: '', download: '', disabled: true },
+          { name: '住宅税费公示表', file: 'B7.jpg', download: '住宅税费公示表.jpg' },
+          { name: '网签确认书【无居间】', file: 'B8.docx', download: '网签确认书【无居间】.docx' },
+          { name: '网签服务确认书【鉴恪】', file: 'B9.doc', download: '网签服务确认书【鉴恪】.doc' }
+        ]
+      },
+      {
+        id: 'g3', title: '常用文书', desc: '收据、承诺书、交接书、委托与解约协议', items: [
+          { name: '收款收据', file: 'C1.doc', download: '收款收据.doc' },
+          { name: '测试版承诺书', file: 'C2.docx', download: '测试版承诺书.docx' },
+          { name: '承诺书【出售方有代理人】', file: 'C3.doc', download: '承诺书【出售方有代理人】.doc' },
+          { name: '承诺书【买售方有代理人】', file: 'C4.doc', download: '承诺书【买售方有代理人】.doc' },
+          { name: '上海市居住房屋租赁合同', file: 'C5.doc', download: '上海市居住房屋租赁合同.doc' },
+          { name: '承租人放弃优先购买切结书', file: 'C6.doc', download: '承租人放弃优先购买切结书.doc' },
+          { name: '房屋家具清单', file: 'C7.doc', download: '房屋家具清单.doc' },
+          { name: '房屋交接书', file: 'C8.doc', download: '房屋交接书.doc' },
+          { name: '配偶同意出售承诺书（到场版）', file: 'C9.doc', download: '配偶同意出售承诺书（到场版）.doc' },
+          { name: '配偶同意出售承诺（未到场）', file: 'C10.doc', download: '配偶同意出售承诺（未到场）.doc' },
+          { name: '租约转让协议', file: 'C11.doc', download: '租约转让协议.doc' },
+          { name: '产证等材料收据', file: 'C12.doc', download: '产证等材料收据.doc' },
+          { name: '账号确认书', file: 'C13.doc', download: '账号确认书.doc' },
+          { name: '公证委托【出售方】', file: 'C14.docx', download: '公证委托【出售方】.docx' },
+          { name: '公证委托【购买方】', file: 'C15.doc', download: '公证委托【购买方】.doc' },
+          { name: '中介方承担事宜承诺函', file: 'C16.doc', download: '中介方承担事宜承诺函.doc' },
+          { name: '解约协议（买卖合意解除）', file: 'C17.doc', download: '解约协议（买卖合意解除）.doc' },
+          { name: '解约协议（居间合意解除）', file: 'C18.docx', download: '解约协议（居间合意解除）.docx' },
+          { name: '未到场确认(上家)', file: 'C19.doc', download: '未到场确认(上家).doc' },
+          { name: '未到场确认(下家)', file: 'C20.doc', download: '未到场确认(下家).doc' },
+          { name: '贷款承诺函', file: 'C21.pdf', download: '贷款承诺函.pdf' }
+        ]
+      },
+      {
+        id: 'g4', title: '交易中心文书', desc: '拉产调、身份核验、住房情况与抵押借款', items: [
+          { name: '委托书（拉产调）', file: 'D1.doc', download: '委托书（拉产调）.doc' },
+          { name: '委托书（身份核验）', file: 'D2.doc', download: '委托书（身份核验）.doc' },
+          { name: '家庭住房情况成员表', file: 'D3.doc', download: '家庭住房情况成员表.doc' },
+          { name: '房地产抵押借款合同', file: 'D4.doc', download: '房地产抵押借款合同.doc' },
+          { name: '领证声明', file: 'D5.pdf', download: '领证声明.pdf' },
+          { name: '涉税表扫描件', file: 'D6.pdf', download: '涉税表扫描件.pdf' }
+        ]
+      }
+    ];
+  }
+
+  static clauseBlocks(selected) {
+    const T = t => ({ t, m: false });
+    const P = (...segs) => ({ cls: 'doc-p', segs });
+    if (selected === 'article09') {
+      return [
+        P(T('（1）乙方未按照本合同及各项附件等约定履行的，每逾期一日，需向甲方支付总房价款万分之五的违约金，并应继续履行。')),
+        P(T('（2）若乙方逾期超过十五个工作日仍未消除违约情形的，则视为乙方已构成根本性违约，甲方有权单方解除本合同。甲方应书面通知乙方。乙方承担根本性违约责任，即除本条第一款已发生的违约金外，乙方还应向甲方支付数额为总房价款 20% 的根本性违约金。甲方可从乙方已支付的款项中先行扣除违约金后三个工作日内无息退还剩余款项；若已支付的款项不足以支付违约金，乙方应在接到通知之日起的三个工作日内予以支付。')),
+        P(T('（3）若乙方支付的违约金不足以覆盖对甲方造成的实际损失时，甲方可主张差额部分的赔偿。'))
+      ];
+    }
+    if (selected === 'article10') {
+      return [
+        P(T('（1）甲方未按照本合同及各项附件等约定履行的，每逾期一日，需向乙方支付总房价款万分之五的违约金，并应继续履行。')),
+        P(T('（2）若甲方逾期超过十五个工作日仍未消除违约情形的，则视为甲方已构成根本性违约，乙方有权单方解除本合同。乙方应书面通知甲方。甲方承担根本性违约责任，即除本条第一款已发生的违约金外，甲方还应向乙方支付数额为总房价款 20% 的根本性违约金。甲方应在接到通知之日起的三个工作日内向乙方支付违约金，同时一并无息退还乙方已支付的款项。')),
+        P(T('（3）若甲方支付的违约金不足以覆盖对乙方造成的实际损失时，乙方可主张差额部分的赔偿。'))
+      ];
+    }
+    return [];
+  }
+
+  /* ================= 金额：清洗、格式化、大写 ================= */
+
+  static cleanAmount(raw) {
+    let s = String(raw == null ? '' : raw).replace(/[^\d.]/g, '');
+    const dot = s.indexOf('.');
+    if (dot !== -1) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+    let intPart = s.split('.')[0] || '';
+    let decPart = s.includes('.') ? s.slice(s.indexOf('.') + 1).slice(0, 2) : null;
+    intPart = intPart.replace(/^0+(?=\d)/, '').slice(0, 9);
+    if (intPart === '' && s.startsWith('.')) intPart = '0';
+    if (intPart === '' && !s.includes('.')) return '';
+    return intPart + (decPart !== null ? '.' + decPart : '');
+  }
+
+  static fmtAmount(raw) {
+    if (!raw) return '';
+    const parts = String(raw).split('.');
+    const intPart = (parts[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.length > 1 ? intPart + '.' + parts[1] : intPart;
+  }
+
+  static amountError(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (s === '') return '请填写金额';
+    if (!/^\d+(\.\d{1,2})?$/.test(s)) return '请输入有效金额，最多 2 位小数';
+    if (!/[1-9]/.test(s.replace('.', ''))) return '金额必须大于 0';
+    if (s.split('.')[0].length > 9) return '金额不能超过 999,999,999.99 元';
+    return '';
+  }
+
+  static fourToUpper(group) {
+    const digits = '零壹贰叁肆伍陆柒捌玖';
+    const units = ['', '拾', '佰', '仟'];
+    let out = '';
+    let zero = false;
+    for (let i = 0; i < group.length; i++) {
+      const d = Number(group[i]);
+      const pos = group.length - 1 - i;
+      if (d === 0) { if (out !== '') zero = true; }
+      else { if (zero) { out += '零'; zero = false; } out += digits[d] + units[pos]; }
+    }
+    return out;
+  }
+
+  static upperAmount(raw) {
+    if (!raw) return '';
+    const parts = String(raw).split('.');
+    const digits = '零壹贰叁肆伍陆柒捌玖';
+    const intPart = (parts[0] || '0').replace(/^0+(?=\d)/, '') || '0';
+    const dec = (parts[1] || '').padEnd(2, '0').slice(0, 2);
+    const jiao = Number(dec[0]); const fen = Number(dec[1]);
+    let res = '';
+    if (intPart !== '0') {
+      const groups = [];
+      for (let i = intPart.length; i > 0; i -= 4) groups.unshift(intPart.slice(Math.max(0, i - 4), i));
+      const bigUnits = ['', '万', '亿'];
+      let out = '';
+      let pendingZero = false;
+      let prevEndedZero = false;
+      for (let gi = 0; gi < groups.length; gi++) {
+        const g = groups[gi];
+        const val = Number(g);
+        const bigUnit = bigUnits[groups.length - 1 - gi];
+        if (val === 0) { if (out !== '') pendingZero = true; prevEndedZero = false; continue; }
+        if (out !== '' && (pendingZero || g[0] === '0' || prevEndedZero)) out += '零';
+        out += Component.fourToUpper(g) + bigUnit;
+        pendingZero = false;
+        prevEndedZero = g[g.length - 1] === '0';
+      }
+      res = out + '元';
+    }
+    if (jiao === 0 && fen === 0) return res === '' ? '零元整' : res + '整';
+    if (intPart === '0') {
+      if (jiao > 0) return digits[jiao] + '角' + (fen > 0 ? digits[fen] + '分' : '');
+      return digits[fen] + '分';
+    }
+    if (jiao === 0) return res + '零' + digits[fen] + '分';
+    if (fen === 0) return res + digits[jiao] + '角';
+    return res + digits[jiao] + '角' + digits[fen] + '分';
+  }
+
+  /* ================= 文书拼装 ================= */
+
+  static buildPaymentDoc(f) {
+    const T = t => ({ t, m: false });
+    const H = t => ({ t, m: true });
+    const blocks = [];
+    const add = (...segs) => blocks.push({ cls: 'doc-p', segs });
+    const addH = (...segs) => blocks.push({ cls: 'doc-h', segs });
+    const small = k => String(Number(f[k]));
+    const big = k => Component.upperAmount(f[k]);
+    const hasTail = f.hasTail === true;
+    const retained = hasTail && f.tailRetained === true;
+    const loan = f.buyerLoan === true;
+    let custodianText = '乙方';
+    if (retained && f.custodian === 'agency') custodianText = '居间方（' + String(f.custodianCompany).trim() + '）';
+
+    add(T('根据本合同第十二条的规定，经甲乙双方协商，就付款相关事宜达成如下一致 ：'));
+
+    addH(T('1、关于首期房价款的支付：'));
+    add(T('1.1 乙方已于签订本合同前向甲方支付定金计人民币'), H(small('deposit')), T('元整【大写：'), H(big('deposit')), T('】，待本合同签订后，该定金自动转为部分首期房价款；'));
+    add(T('1.2 乙方应于'), H(String(f.downPaymentTime).trim()), T('，向甲方支付首期房价款计人民币'), H(small('downPayment')), T('元整【大写：'), H(big('downPayment')), T('】。'));
+    if (retained) {
+      add(T('1.3 甲方同意乙方从本条 1.2 款所述房款中先行扣留尾款计人民币'), H(small('tailAmount')), T('元整【大写：'), H(big('tailAmount')), T('】，由'), H(custodianText), T('保管，待尾款支付条件成就后，依据相关约定再行支付甲方。'));
+    }
+    add(T('如此，共同构成全额首期房价款计人民币'), H(small('downPaymentTotal')), T('元整【大写：'), H(big('downPaymentTotal')), T('】。'));
+
+    if (f.mortgage === true) {
+      addH(T('2、关于甲方的还款以及抵押注销的办理：'));
+      add(T('2.1 预约还款：待甲乙双方签订合同后二个工作日内，甲方应向抵押权人预约还款，并确认抵押权人许可的最早的具体还款日期；'));
+      add(T('2.2 专款专用：甲方承诺，甲方所收到的首期房价款将于抵押权人许可的最早还款日专项用于且仅用于全额还清其尚欠抵押权人的借款余额。（不足部分由甲方自行补足）否则，甲方自收到该款项之日起向乙方承担违约责任。'));
+      add(T('2.3 抵押注销材料的取得：待甲方还清全部欠款后，应于抵押权人许可的最短时限内，从抵押权人处取得该不动产之他项权证、注销抵押申请书、还款凭证等相关材料之原件并办理抵押注销手续。'));
+    }
+
+    const n = f.mortgage === true ? 3 : 2;
+    addH(T(n + '、关于第二期房价款的支付：'));
+    if (loan) {
+      add(T(n + '.1 甲方同意乙方通过向贷款银行申请人民币'), H(small('secondPayment')), T('元整【大写：'), H(big('secondPayment')), T('】贷款的形式支付第二期房价款；'));
+      add(T(n + '.2 贷款申请：乙方应于签订本合同后七日内向贷款银行等申请贷款，签订相关合同或协议，办理一切相关手续。甲方应积极配合乙方办理贷款申请手续并及时提供所需材料。'));
+      add(T(n + '.3 贷款支付：乙方应于该不动产所在区不动产登记事务中心办理完成以乙方为所有权人的不动产权证和以贷款银行为抵押权人的他项权证后三个工作日之内自行或委托他人领取上述权证原件，并于一个工作日内提供给贷款银行配合放款。第二期房价款由贷款银行代为支付，放款期限以贷款银行为准，甲乙双方应积极配合及时向贷款银行提供所需材料。'));
+      add(T(n + '.4 贷款差额的补足：若乙方之贷款申请未经审核通过或未全额审核通过，乙方应于办理产权过户手续当日内将第二期房价款全额或差额补足并支付甲方。'));
+    } else {
+      add(T('乙方应于'), H(String(f.secondPaymentTime).trim()), T('向甲方支付第二期房价款计人民币'), H(small('secondPayment')), T('元整【大写：'), H(big('secondPayment')), T('】。'));
+    }
+
+    const m = n + 1;
+    addH(T(m + '、关于产权过户等交易手续的办理：'));
+    if (loan) {
+      add(T(m + '.1 过户：'), H('待乙方之贷款申请经贷款银行审核通过后七个工作日内，且'), T('最晚不得超过本合同正文第六条约定日期，甲乙双方应赴该不动产所在区不动产登记事务中心申请办理产权过户及抵押登记手续（若有），并取得收件收据等相关文件；'));
+    } else {
+      add(T(m + '.1 过户：最晚不得超过本合同正文第六条约定日期，甲乙双方应赴该不动产所在区不动产登记事务中心申请办理产权过户及抵押登记手续（若有），并取得收件收据等相关文件；'));
+    }
+    add(T(m + '.2 缴税：待可缴税之日起五个工作日内，甲乙双方需共同（或委托某方或第三方）前往该区不动产登记事务中心缴纳本次交易过程中应缴的税和费，并取得完税证明及相关发票原件。（实际缴税方应于缴税后五个工作日内将对应的票据相应联交付票据所示的纳税人）'));
+    add(T(m + '.3 领证：待可领取新的不动产权证及他项权利证明（若有）之日起三个工作日内，乙方应自行或委托他人及时领取权证文件。'));
+
+    const k = m + 1;
+    addH(T(k + '、关于不动产的交接：'));
+    if (hasTail) {
+      add(H(String(f.handoverTimeWithTail).trim()), T('，甲乙双方应对该不动产进行验看、清点，甲方应将该不动产交付乙方。'));
+    } else {
+      add(H(String(f.handoverTimeNoTail).trim()), T('，甲乙双方应按照本合同或另行达成的约定对该不动产进行验看、清点，甲方应将该不动产交付乙方。待水电及物业费等费用结清（若有），租赁主体变更手续完成（若有）且甲方已将该不动产名下的户口全部迁出（若有）后，甲乙双方应签署《房屋交接书》予以确认。'));
+    }
+
+    let last = k;
+    if (hasTail) {
+      last = k + 1;
+      addH(T(last + '、关于尾款的支付：'));
+      add(T('双方确认，房价尾款的支付条件为：甲、乙双方按照本合同或另行达成的约定已完成不动产交接手续、租赁主体变更手续（若有）且甲方已将该不动产名下的户口全部迁出（若有），并签署《房屋交接书》确认无误后，由'), H(custodianText), T('向甲方支付尾款计人民币'), H(small('tailAmount')), T('元整【大写：'), H(big('tailAmount')), T('】。'));
+    }
+    last += 1;
+    add(T(last + '、若甲、乙双方按照本附件（即付款协议）履行与正文条款约定不一致，双方同意按照本附件（即付款协议）约定履行。'));
+    return { blocks, count: last };
+  }
+
+  static buildSupplementDoc(f) {
+    const T = t => ({ t, m: false });
+    const H = t => ({ t, m: true });
+    const blocks = [];
+    const add = (...segs) => blocks.push({ cls: 'doc-p', segs });
+    const addH = (...segs) => blocks.push({ cls: 'doc-h', segs });
+    const included = f.propertyFee === 'included';
+    const hasHH = f.household === 'yes';
+    const reloc = f.relocation === 'relocate';
+    const multi = f.buyerCount === 'multiple';
+    const moveOut = String(f.householdMoveOutDate || '').trim() || '办理产权过户手续之前';
+
+    add(T('根据本合同第十二条的规定，经甲乙双方平等协商一致，达成如下补充条款：'));
+
+    addH(T('1、关于物业交接及各类费用的结算：'));
+    add(T('1.1 甲方已经支付的该不动产名下的维修基金、管理费押金、电话初装费、煤气初装费、有线电视申请费等类似费用（若有）'), H(included ? '均已包含在房价款内，不再另行结算' : '均不包含在房价款内，另行结算'), T('。'));
+    add(T('1.2 交房当日或双方另行商定的其他时间，甲乙双方应办理物业更名以及上述各事项之户名变更手续，各项更名费用由乙方承担。'));
+
+    if (hasHH) addH(T('2、关于不动产内户口的迁出：'));
+    else addH(T('2、关于不动产内户口的迁出'), H('（若有）'), T('：'));
+    add(T('甲方应于'), H(moveOut), T('，向该不动产所在地的公安派出机构办理原有户口的迁出手续，若未在前述期限内迁出原有户口的，每逾期一日，甲方应按照该不动产总价款的日万分之五向乙方支付违约金，直至原有户口迁出时止。（本条款与本合同第十一条约定不一致时以本条款为准）'));
+
+    addH(T('3、关于交易所需材料的提供：'));
+    add(T('3.1 产证密码的正确提供：'));
+    add(T('若甲方已经在该不动产权证上设定密码，甲方应确保在赴不动产登记事务中心申请办理产权过户时输入正确的密码。如因密码纸遗失或遗忘密码，导致本次交易延迟履行或无法履行的，甲方应当按照本合同正文第十条的约定承担违约责任。'));
+    add(T('3.2 材料及相关证明的提供：'));
+    add(T('甲、乙双方应在本合同履行过程中各自及时提供本交易所需的书面材料和相关证明。若因任何一方书面材料、相关证明不齐或税、费不足导致双方无法共同办理产权转让等与本合同履行有关的手续的，则该过错方应承担相应的责任。'));
+
+    addH(T('4、关于其他费用的承担（若有）：'));
+    add(T('4.1 甲、乙双方应在不能及时亲自办理相关手续时公证委托他人办理，公证费由原因方承担。'));
+    add(T('4.2 买卖合同如需公证，公证费用由引发公证的原因方承担。'));
+    add(T('4.3 借款抵押合同如需公证，公证费用由乙方承担。'));
+    add(T('4.4 若因甲方提前偿还尚欠抵押权人的借款余额而产生的违约金或者赔偿金等由甲方自行承担。'));
+
+    addH(T('5、其他：'));
+    add(T('5.1 甲方确认：该不动产产权清晰，且无债务纠纷。甲方保证有权出售该不动产，并在签订本合同前已征得其他权益人的同意（若有）。甲方承诺：签订本合同后不会发生再将该不动产转卖他人、设立新的抵押或担保、或出现该不动产被查封限制交易等情形。否则，甲方应按本合同违约责任条款约定的标准向乙方承担违约责任。'));
+    add(T('5.2 甲方确认：本次交易过程中，若存在房产税则自行承担。'));
+    add(T('5.3 乙方确认：甲方及居间方已明确告知该不动产的基本情况及抵押情况等，乙方已知晓。'));
+    add(T('5.4 甲乙双方确认：在签署本合同时，双方均已审阅了本合同的全部条款，且居间方已对本合同的全部内容进行了详尽的解释及合理的提示，尽到了良好的告知义务。'));
+    add(T('5.5 甲乙双方可另行通过附件对相关事宜进行约定，附件与本合同争议条款具有同等法律效力，约定不一致则按照附件具体约定履行。'));
+    add(T('5.6 甲、乙双方中任何一方未按照本合同约定（包括但不限于本合同正文、本补充条款、附件三即付款协议及本次交易中签署的其他相关法律文书）履行，均视为违约，除另有约定外，应参照本合同正文第九、十条约定的违约责任标准承担相应责任。'));
+    if (reloc) add(H('5.7 甲方确认：该房屋系甲方动迁安置所得。'));
+
+    addH(T('6、本次交易转让的份额及分配方式：'));
+    add(T('6.1 甲方确认，本次交易中，甲方将 100%的产权份额转让给乙方。'));
+    if (multi) add(H('6.2 乙方确认，乙方的产权分配方式为：共同共有。'));
+
+    return { blocks, count: 6 };
+  }
+
+  /* ================= 校验 ================= */
+
+  validatePayment(f) {
+    const e = {};
+    if (f.mortgage == null) e.mortgage = '请选择上家抵押情况';
+    if (f.buyerLoan == null) e.buyerLoan = '请选择下家贷款情况';
+    if (f.hasTail == null) e.hasTail = '请选择是否有尾款';
+    if (f.hasTail === true && f.tailRetained == null) e.tailRetained = '请选择是否首付中留';
+    if (f.hasTail === true && f.tailRetained === true && f.custodian == null) e.custodian = '请选择尾款保管方';
+    if (f.hasTail === true && f.tailRetained === true && f.custodian === 'agency' && !String(f.custodianCompany || '').trim()) e.custodianCompany = '请填写居间方名称';
+    ['deposit', 'downPayment', 'downPaymentTotal', 'secondPayment'].forEach(k => { const msg = Component.amountError(f[k]); if (msg) e[k] = msg; });
+    if (f.hasTail === true) { const msg = Component.amountError(f.tailAmount); if (msg) e.tailAmount = msg; }
+    if (!String(f.downPaymentTime || '').trim()) e.downPaymentTime = '请填写首期款支付时间';
+    if (f.buyerLoan === false && !String(f.secondPaymentTime || '').trim()) e.secondPaymentTime = '请填写二期款支付时间';
+    if (f.hasTail === true && !String(f.handoverTimeWithTail || '').trim()) e.handoverTimeWithTail = '请填写交接时间';
+    if (f.hasTail === false && !String(f.handoverTimeNoTail || '').trim()) e.handoverTimeNoTail = '请填写交接时间';
+    return e;
+  }
+
+  validateSupplement(f) {
+    const e = {};
+    if (!f.propertyFee) e.propertyFee = '请选择物业交接费用是否已含';
+    if (!f.household) e.household = '请选择是否有户口';
+    if (!f.relocation) e.relocation = '请选择是否动迁房';
+    if (!f.buyerCount) e.buyerCount = '请选择乙方人数';
+    if (f.household === 'yes' && !String(f.householdMoveOutDate || '').trim()) e.householdMoveOutDate = '请填写户口迁出时间';
+    return e;
+  }
+
+  validateClause(f) {
+    const e = {};
+    if (!f.selected) e.selected = '请选择要生成的违约条款';
+    return e;
+  }
+
+  /* ================= 状态 ================= */
+
+  makeInitialState() {
+    const pay = Object.assign(Component.payDefaults(), {
+      mortgage: true, buyerLoan: true,
+      deposit: '50000', downPayment: '2000000', downPaymentTotal: '3000000',
+      secondPayment: '800000', hasTail: true, tailAmount: '150000',
+      tailRetained: true, custodian: 'seller', custodianCompany: ''
+    });
+    const sup = Object.assign(Component.supDefaults(), {
+      propertyFee: 'included', household: 'yes', relocation: 'relocate', buyerCount: 'multiple'
+    });
+    const clause = { selected: 'article09' };
+    const payDoc = Component.buildPaymentDoc(pay);
+    const supDoc = Component.buildSupplementDoc(sup);
+    const clauseDoc = Component.clauseBlocks('article09');
+    return {
+      tab: 'payment', pay, sup, clause,
+      files: { q: '', group: 'all' },
+      highlight: true,
+      resetOpen: false, copiedKey: null, toast: null,
+      results: {
+        payment: { ok: true, blocks: payDoc.blocks, count: payDoc.count },
+        supplement: { ok: true, blocks: supDoc.blocks, count: supDoc.count },
+        clause: { ok: true, blocks: clauseDoc, count: 3 }
+      },
+      snapshots: { payment: JSON.stringify(pay), supplement: JSON.stringify(sup), clause: JSON.stringify(clause) },
+      errors: { payment: {}, supplement: {}, clause: {} }
+    };
+  }
+
+  formOf(mod) {
+    return mod === 'payment' ? this.state.pay : mod === 'supplement' ? this.state.sup : this.state.clause;
+  }
+
+  setField(mod, patch) {
+    const key = mod === 'payment' ? 'pay' : mod === 'supplement' ? 'sup' : mod;
+    const form = Object.assign({}, this.state[key], patch);
+    const errs = Object.assign({}, this.state.errors[mod] || {});
+    Object.keys(patch).forEach(k => { delete errs[k]; });
+    if (mod === 'payment') {
+      if (form.hasTail !== true) { delete errs.tailRetained; delete errs.custodian; delete errs.custodianCompany; delete errs.tailAmount; delete errs.handoverTimeWithTail; delete errs.handoverTimeNoTail; }
+      else if (form.hasTail === true) { delete errs.handoverTimeNoTail; }
+      if (form.hasTail === false) delete errs.handoverTimeWithTail;
+      if (form.tailRetained !== true) { delete errs.custodian; delete errs.custodianCompany; }
+      if (form.custodian !== 'agency') delete errs.custodianCompany;
+      if (form.buyerLoan === true) delete errs.secondPaymentTime;
+    }
+    if (mod === 'supplement' && form.household !== 'yes') delete errs.householdMoveOutDate;
+    this.setState({ [key]: form, errors: Object.assign({}, this.state.errors, { [mod]: errs }), copiedKey: null });
+  }
+
+  setAmount(mod, key, raw) {
+    this.setField(mod, { [key]: Component.cleanAmount(raw) });
+  }
+
+  generate(mod) {
+    if (mod === 'files') return;
+    const form = this.formOf(mod);
+    let errors = {};
+    let result;
+    if (mod === 'payment') {
+      errors = this.validatePayment(form);
+      if (Object.keys(errors).length) result = { ok: false };
+      else { const doc = Component.buildPaymentDoc(form); result = { ok: true, blocks: doc.blocks, count: doc.count }; }
+    } else if (mod === 'supplement') {
+      errors = this.validateSupplement(form);
+      if (Object.keys(errors).length) result = { ok: false };
+      else { const doc = Component.buildSupplementDoc(form); result = { ok: true, blocks: doc.blocks, count: doc.count }; }
+    } else {
+      errors = this.validateClause(form);
+      if (Object.keys(errors).length) result = { ok: false };
+      else result = { ok: true, blocks: Component.clauseBlocks(form.selected), count: 3 };
+    }
+    const next = {
+      results: Object.assign({}, this.state.results, { [mod]: result }),
+      errors: Object.assign({}, this.state.errors, { [mod]: errors }),
+      copiedKey: null
+    };
+    if (result.ok) next.snapshots = Object.assign({}, this.state.snapshots, { [mod]: JSON.stringify(form) });
+    this.setState(next);
+    if (!result.ok) {
+      const order = mod === 'payment'
+        ? ['mortgage', 'buyerLoan', 'hasTail', 'tailRetained', 'custodian', 'custodianCompany', 'deposit', 'downPayment', 'downPaymentTotal', 'secondPayment', 'tailAmount', 'downPaymentTime', 'secondPaymentTime', 'handoverTimeWithTail', 'handoverTimeNoTail']
+        : mod === 'supplement'
+          ? ['propertyFee', 'household', 'relocation', 'buyerCount', 'householdMoveOutDate']
+          : ['selected'];
+      const first = order.find(k => errors[k]);
+      if (first) this.focusField(first);
+    }
+  }
+
+  focusField(key) {
+    setTimeout(() => {
+      try {
+        const el = document.querySelector('[data-field="' + key + '"] input, [data-field="' + key + '"] button');
+        if (el && typeof el.focus === 'function') el.focus();
+      } catch (err) { /* 聚焦失败不影响错误提示 */ }
+    }, 60);
+  }
+
+  showToast(text, isError) {
+    clearTimeout(this._toastTimer);
+    this.setState({ toast: { text, err: !!isError } });
+    this._toastTimer = setTimeout(() => {
+      if (this.state.toast && this.state.toast.text === text) this.setState({ toast: null });
+    }, 3600);
+  }
+
+  buildCopyHtml(blocks) {
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const hl = this.state.highlight;
+    const paras = blocks.map(b => {
+      const inner = b.segs.map(sg => (sg.m && hl)
+        ? '<span style="background-color:#FEF9C2">' + esc(sg.t) + '</span>'
+        : esc(sg.t)).join('');
+      const weight = b.cls === 'doc-h' ? ';font-weight:bold' : '';
+      return '<p style="margin:0 0 8pt 0' + weight + '">' + inner + '</p>';
+    }).join('');
+    return '<div style="font-family:\'Songti SC\',SimSun,serif;font-size:11pt;line-height:1.6;color:#000000">' + paras + '</div>';
+  }
+
+  buildCopyText(blocks) {
+    return blocks.map(b => b.segs.map(sg => sg.t).join('')).join('\n');
+  }
+
+  async copyCurrent() {
+    const mod = this.state.tab;
+    const result = this.state.results[mod];
+    if (!result || !result.ok) return;
+    const html = this.buildCopyHtml(result.blocks);
+    const text = this.buildCopyText(result.blocks);
+    let ok = false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+        const item = new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' })
+        });
+        await navigator.clipboard.write([item]);
+        ok = true;
+      }
+    } catch (err) { ok = false; }
+    if (!ok) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (err) { ok = false; }
+    }
+    if (!ok) { this.showToast('复制失败：请在预览区手动选择文本后复制', true); return; }
+    clearTimeout(this._copyTimer);
+    this.setState({ copiedKey: mod });
+    this._copyTimer = setTimeout(() => {
+      if (this.state.copiedKey === mod) this.setState({ copiedKey: null });
+    }, 2000);
+    this.showToast('已复制到剪贴板，可直接粘贴到 Word', false);
+  }
+
+  resetCurrent() {
+    const mod = this.state.tab;
+    const key = mod === 'payment' ? 'pay' : mod === 'supplement' ? 'sup' : mod;
+    const fresh = mod === 'payment' ? Component.payDefaults() : mod === 'supplement' ? Component.supDefaults() : Component.clauseDefaults();
+    const results = Object.assign({}, this.state.results);
+    results[mod] = null;
+    this.setState({
+      [key]: fresh,
+      results,
+      errors: Object.assign({}, this.state.errors, { [mod]: {} }),
+      resetOpen: false,
+      copiedKey: null
+    });
+    this.showToast('已清空当前页，可重新填写', false);
+  }
+
+  fileGroups() { return Component.fileGroups(); }
+
+  componentWillUnmount() {
+    clearTimeout(this._toastTimer);
+    clearTimeout(this._copyTimer);
+  }
+
+  /* ================= 渲染 ================= */
+
+  renderVals() {
+    const s = this.state;
+    const mod = s.tab;
+    const isFiles = mod === 'files';
+    const isPayment = mod === 'payment';
+    const isSupplement = mod === 'supplement';
+    const isClause = mod === 'clause';
+    const pay = s.pay, sup = s.sup, clause = s.clause;
+
+    const tabs = Component.tabs().map(t => ({
+      id: t.id, label: t.label, on: t.id === mod,
+      cls: t.id === mod ? 'module-tab on' : 'module-tab',
+      current: t.id === mod ? 'page' : 'false',
+      pick: () => this.setState({ tab: t.id, copiedKey: null, toast: null })
+    }));
+
+    const heads = {
+      payment: { eyebrow: '合同工具 · 付款协议', title: '付款协议', lede: '按上家抵押、下家贷款与尾款安排生成付款条款，核对后复制到合同正文。', note: '本地生成 · 不保存任何数据' },
+      supplement: { eyebrow: '合同工具 · 补充条款一', title: '补充条款一', lede: '按物业、户口、动迁与乙方人数生成补充条款全文，共 6 条。', note: '本地生成 · 不保存任何数据' },
+      clause: { eyebrow: '合同工具 · 违约条款', title: '违约条款', lede: '选择正文第九条或第十条，生成对应的违约责任条款。', note: '本地生成 · 不保存任何数据' },
+      files: { eyebrow: '合同工具 · 协议等文件', title: '协议等文件', lede: '签约条款、工具表单、常用文书与交易中心文书，共 49 项；下载名统一带扩展名。', note: '模板由后台维护 · 下载走受控接口' }
+    };
+
+    /* ---------- 错误标记 ---------- */
+    const ePay = s.errors.payment || {};
+    const eSup = s.errors.supplement || {};
+    const eClause = s.errors.clause || {};
+    const flags = (obj, keys) => { const o = {}; keys.forEach(k => { o[k] = !!obj[k]; }); return o; };
+    const payKeys = ['mortgage', 'buyerLoan', 'hasTail', 'tailRetained', 'custodian', 'custodianCompany', 'deposit', 'downPayment', 'downPaymentTotal', 'secondPayment', 'tailAmount', 'downPaymentTime', 'secondPaymentTime', 'handoverTimeWithTail', 'handoverTimeNoTail'];
+    const supKeys = ['propertyFee', 'household', 'relocation', 'buyerCount', 'householdMoveOutDate'];
+    const payBad = flags(ePay, payKeys);
+    const supBad = flags(eSup, supKeys);
+    const clauseBad = !!eClause.selected;
+    const payErrCount = Object.keys(ePay).length;
+    const supErrCount = Object.keys(eSup).length;
+    const clsFor = (bad, extra) => (bad ? 'invalid ' : '') + (extra || '');
+
+    const opt = (label, on, pick) => ({ label, on, cls: on ? 'opt on' : 'opt', pick });
+    const mortgageOpts = [opt('有', pay.mortgage === true, () => this.setField('payment', { mortgage: true })), opt('无', pay.mortgage === false, () => this.setField('payment', { mortgage: false }))];
+    const loanOpts = [opt('有', pay.buyerLoan === true, () => this.setField('payment', { buyerLoan: true })), opt('无', pay.buyerLoan === false, () => this.setField('payment', { buyerLoan: false }))];
+    const tailOpts = [opt('有', pay.hasTail === true, () => this.setField('payment', { hasTail: true })), opt('无', pay.hasTail === false, () => this.setField('payment', { hasTail: false }))];
+    const retainedOpts = [opt('是', pay.tailRetained === true, () => this.setField('payment', { tailRetained: true })), opt('否', pay.tailRetained === false, () => this.setField('payment', { tailRetained: false }))];
+    const custodianOpts = [opt('乙方', pay.custodian === 'seller', () => this.setField('payment', { custodian: 'seller' })), opt('居间方', pay.custodian === 'agency', () => this.setField('payment', { custodian: 'agency' }))];
+    const payOptCls = { mortgage: clsFor(payBad.mortgage, 'opts'), buyerLoan: clsFor(payBad.buyerLoan, 'opts'), hasTail: clsFor(payBad.hasTail, 'opts'), tailRetained: clsFor(payBad.tailRetained, 'opts'), custodian: clsFor(payBad.custodian, 'opts') };
+    const payCls = {
+      deposit: clsFor(payBad.deposit, 'input-wrap amount'), downPayment: clsFor(payBad.downPayment, 'input-wrap amount'), downPaymentTotal: clsFor(payBad.downPaymentTotal, 'input-wrap amount'),
+      secondPayment: clsFor(payBad.secondPayment, 'input-wrap amount'), tailAmount: clsFor(payBad.tailAmount, 'input-wrap amount'),
+      downPaymentTime: clsFor(payBad.downPaymentTime, 'input-wrap'), secondPaymentTime: clsFor(payBad.secondPaymentTime, 'input-wrap'), custodianCompany: clsFor(payBad.custodianCompany, 'input-wrap')
+    };
+    const up = {};
+    ['deposit', 'downPayment', 'downPaymentTotal', 'secondPayment', 'tailAmount'].forEach(k => {
+      up[k] = (pay[k] && !Component.amountError(pay[k])) ? Component.upperAmount(pay[k]) : '';
+    });
+    const showTailAmount = pay.hasTail === true;
+    const showTailRetained = pay.hasTail === true;
+    const showCustodian = pay.hasTail === true && pay.tailRetained === true;
+    const showCompany = showCustodian && pay.custodian === 'agency';
+    const showSecondTime = pay.buyerLoan !== true;
+    let loanNote = '';
+    if (pay.buyerLoan === true) loanNote = '已选择有贷款：二期款按银行贷款流程生成，无需填写支付时间；上方金额同时作为贷款金额写入条款。';
+    else if (pay.buyerLoan === false) loanNote = '已选择无贷款：二期款按下方支付时间生成单句支付条款，不使用贷款流程。';
+    else loanNote = '下家贷款情况决定二期款的条款结构：有贷款走贷款流程，无贷款按支付时间单句支付。';
+    let tailNote = '';
+    if (pay.hasTail === false) tailNote = '无尾款：不输出尾款金额、1.3 扣留条款与尾款支付条款，交接使用「收到所有房价款后」的表述。';
+    else if (pay.hasTail === true && pay.tailRetained === false) tailNote = '未在首付中扣留尾款：不输出 1.3 扣留条款；尾款支付条款仍生成，保管方写为「乙方」。';
+    else if (pay.hasTail === true && pay.tailRetained === true && pay.custodian === 'seller') tailNote = '首付中留且由乙方保管：输出 1.3 扣留条款与尾款支付条款，保管方为「乙方」。';
+    else if (pay.hasTail === true && pay.tailRetained === true && pay.custodian === 'agency') tailNote = '首付中留且由居间方保管：1.3 与尾款支付条款中的保管方写作「居间方（公司名称）」。';
+
+    const handoverDisabled = pay.hasTail == null;
+    let handoverValue = '';
+    let handoverField = '';
+    let handoverBad = false;
+    let handoverErrMsg = '';
+    let handoverHelp = '交接时间随「是否有尾款」带出对应默认值，可按本单约定修改。';
+    if (pay.hasTail === true) {
+      handoverField = 'handoverTimeWithTail'; handoverValue = pay.handoverTimeWithTail;
+      handoverBad = payBad.handoverTimeWithTail; handoverErrMsg = ePay.handoverTimeWithTail || '';
+      handoverHelp = '整句写入交接条款；默认「待甲方收到除尾款以外的所有房价款后七日内」，可按本单约定修改。';
+    } else if (pay.hasTail === false) {
+      handoverField = 'handoverTimeNoTail'; handoverValue = pay.handoverTimeNoTail;
+      handoverBad = payBad.handoverTimeNoTail; handoverErrMsg = ePay.handoverTimeNoTail || '';
+      handoverHelp = '整句写入交接条款；默认「待甲方收到所有房价款后七日内」，可按本单约定修改。';
+    }
+    const handoverCls = (handoverBad ? 'input-wrap invalid' : 'input-wrap') + (handoverDisabled ? ' disabled' : '');
+
+    const supOptionDefs = {
+      propertyFee: [['included', '含有'], ['excluded', '不含']],
+      household: [['yes', '有'], ['no', '无']],
+      relocation: [['relocate', '动迁'], ['not', '非动迁']],
+      buyerCount: [['one', '一人'], ['multiple', '多人']]
+    };
+    const supOpts = {};
+    Object.keys(supOptionDefs).forEach(k => {
+      supOpts[k] = supOptionDefs[k].map(pair => opt(pair[1], sup[k] === pair[0], () => this.setField('supplement', { [k]: pair[0] })));
+    });
+    const supOptCls = { propertyFee: clsFor(supBad.propertyFee, 'opts'), household: clsFor(supBad.household, 'opts'), relocation: clsFor(supBad.relocation, 'opts'), buyerCount: clsFor(supBad.buyerCount, 'opts') };
+    const supCls = { householdMoveOutDate: clsFor(supBad.householdMoveOutDate, 'input-wrap') };
+    const showMoveOut = sup.household === 'yes';
+    let hhNoNote = '';
+    if (sup.household === 'no') {
+      const cur = String(sup.householdMoveOutDate || '').trim() || '办理产权过户手续之前';
+      hhNoNote = '户口为「无」时：第 2 条标题带「（若有）」，正文迁出时间仍按当前值「' + cur + '」写入（旧系统既有行为，待业务确认）。';
+    }
+
+    const clauseOpts = [
+      { id: 'article09', label: '第九条 乙方违约责任', sub: '乙方违约时适用 · 逾期每日万分之五 · 根本性违约金 20%' },
+      { id: 'article10', label: '第十条 甲方违约责任', sub: '甲方违约时适用 · 逾期每日万分之五 · 根本性违约金 20%' }
+    ].map(o => ({ label: o.label, sub: o.sub, on: clause.selected === o.id, cls: clause.selected === o.id ? 'clause-opt on' : 'clause-opt', pick: () => this.setField('clause', { selected: o.id }) }));
+    const clauseCls = 'clause-options' + (clauseBad ? ' invalid' : '');
+
+    /* ---------- 结果、脏状态、操作按钮 ---------- */
+    const formNow = mod === 'payment' ? pay : mod === 'supplement' ? sup : mod === 'clause' ? clause : null;
+    const result = isFiles ? null : s.results[mod];
+    const dirty = !isFiles && !!(result && result.ok && s.snapshots[mod] !== JSON.stringify(formNow));
+    const curErrCount = isFiles ? 0 : Object.keys(s.errors[mod] || {}).length;
+    let status = { cls: 'pill grey', text: '尚未生成' };
+    if (result) {
+      if (!result.ok) status = curErrCount > 0 ? { cls: 'pill red', text: '未生成 · 缺少 ' + curErrCount + ' 项' } : { cls: 'pill grey', text: '待生成' };
+      else if (dirty) status = { cls: 'pill amber', text: '有未生成的修改' };
+      else status = { cls: 'pill green', text: '已生成 · 共 ' + result.count + ' 条' };
+    }
+    const showDoc = !!(result && result.ok);
+    const showEmpty = !result;
+    const showError = !!(result && !result.ok);
+    const stale = showDoc && dirty;
+    const docBlocks = showDoc ? result.blocks.map(b => ({ cls: b.cls, segs: b.segs.map(sg => ({ t: sg.t, mark: sg.m && s.highlight })) })) : [];
+    const canCopy = showDoc;
+    const copied = s.copiedKey === mod && canCopy;
+    const cleanState = canCopy && !dirty;
+    const copyLabel = copied ? '已复制' : '复制条款';
+    const copyIcon = copied ? 'check' : 'copy';
+    const copyPick = canCopy ? () => this.copyCurrent() : null;
+    const genPick = () => this.generate(mod);
+    const actions = cleanState
+      ? [
+          { kind: 'generate', label: '重新生成', icon: 'refresh', cls: 'btn outline', disabled: false, pick: genPick },
+          { kind: 'copy', label: copyLabel, icon: copyIcon, cls: 'btn primary', disabled: false, pick: copyPick }
+        ]
+      : [
+          { kind: 'copy', label: copyLabel, icon: copyIcon, cls: 'btn outline' + (canCopy ? '' : ' is-disabled'), disabled: !canCopy, pick: copyPick },
+          { kind: 'generate', label: '生成条款', icon: 'file', cls: 'btn primary', disabled: false, pick: genPick }
+        ];
+    let emptyDesc = '';
+    if (mod === 'payment') emptyDesc = '在左侧选择交易情况并填写金额，然后点击「生成条款」。';
+    else if (mod === 'supplement') emptyDesc = '在左侧选择物业、户口、动迁与乙方人数，然后点击「生成条款」。';
+    else emptyDesc = '在左侧选择第九条或第十条，然后点击「生成条款」。';
+    const errorDesc = curErrCount > 0
+      ? '左侧还有 ' + curErrCount + ' 项必填未完成，已用红框标出。补全后重新点击「生成条款」。'
+      : '必填项已补全，点击「生成条款」重新生成条款。';
+    const hlLegend = isClause ? '整段条款随第九条 / 第十条切换，不设差异底纹' : (s.highlight ? '黄色底纹标记随选项变化的内容' : '已关闭高亮：预览与复制均为纯文本');
+
+    /* ---------- 文件库 ---------- */
+    const q = String(s.files.q || '').trim().toLowerCase();
+    const gf = s.files.group || 'all';
+    const allGroups = this.fileGroups();
+    let visibleCount = 0;
+    let visibleDownloadable = 0;
+    const visibleGroups = allGroups.filter(g => gf === 'all' || g.id === gf).map(g => {
+      const items = g.items.filter(it => {
+        if (!q) return true;
+        const hay = (it.name + ' ' + (it.file || '') + ' ' + (it.download || '')).toLowerCase();
+        return hay.includes(q);
+      }).map(it => {
+        const ext = it.disabled ? 'XLSX' : (it.file.split('.').pop() || '').toUpperCase();
+        return Object.assign({}, it, { ext, pick: it.disabled ? null : () => this.showToast('演示环境不下载文件 · 正式环境将下载「' + it.download + '」', false) });
+      });
+      visibleCount += items.length;
+      visibleDownloadable += items.filter(it => !it.disabled).length;
+      return { id: g.id, headId: 'fg-' + g.id, title: g.title, desc: g.desc, count: items.length, meta: q ? '匹配 ' + items.length + ' / ' + g.items.length : items.length + ' 项', items };
+    }).filter(g => g.count > 0);
+    const chipDefs = [{ id: 'all', label: '全部', count: 49 }].concat(allGroups.map(g => ({ id: g.id, label: g.title, count: g.items.length })));
+    const fileChips = chipDefs.map(c => ({ id: c.id, label: c.label, count: c.count, on: gf === c.id, cls: gf === c.id ? 'seg-btn on' : 'seg-btn', pick: () => this.setState({ files: Object.assign({}, s.files, { group: c.id }) }) }));
+    const hasFileQuery = String(s.files.q || '') !== '';
+    const filesSummary = (gf === 'all' && !q) ? '共 49 项 · 48 项可下载' : '筛选结果 ' + visibleCount + ' 项（可下载 ' + visibleDownloadable + ' 项）';
+
+    const payView = Object.assign({}, pay, {
+      depositFmt: Component.fmtAmount(pay.deposit),
+      downPaymentFmt: Component.fmtAmount(pay.downPayment),
+      downPaymentTotalFmt: Component.fmtAmount(pay.downPaymentTotal),
+      secondPaymentFmt: Component.fmtAmount(pay.secondPayment),
+      tailAmountFmt: Component.fmtAmount(pay.tailAmount)
+    });
+    const resetTitles = { payment: '「付款协议」中已选择和已填写的内容', supplement: '「补充条款一」中已选择的内容与迁出时间', clause: '「违约条款」的条款选择' };
+
+    return {
+      tabs, head: heads[mod] || heads.payment,
+      isFiles, isPayment, isSupplement, isClause,
+      highlight: s.highlight,
+      hlCls: s.highlight ? 'hl-toggle on' : 'hl-toggle',
+      toggleHighlight: () => this.setState({ highlight: !this.state.highlight }),
+
+      pay: payView, sup, clause,
+      payBad, payMsg: ePay, payErrCount, hasPayErr: payErrCount > 0,
+      supBad, supMsg: eSup, supErrCount, hasSupErr: supErrCount > 0,
+      clauseBad, hasClauseErr: clauseBad, clauseErrMsg: eClause.selected || '',
+      payOptCls, payCls, payOptsUnused: null,
+      mortgageOpts, loanOpts, tailOpts, retainedOpts, custodianOpts,
+      supOptCls, supCls, supOptsUnused: null,
+      propertyFeeOpts: supOpts.propertyFee, householdOpts: supOpts.household, relocationOpts: supOpts.relocation, buyerCountOpts: supOpts.buyerCount,
+      clauseOpts, clauseCls,
+      up, showTailAmount, showTailRetained, showCustodian, showCompany, showSecondTime, loanNote, tailNote,
+      handoverField, handoverValue, handoverDisabled, handoverBad, handoverErrMsg, handoverHelp, handoverCls,
+      showMoveOut, hhNoNote,
+      onDeposit: e => this.setAmount('payment', 'deposit', e.target.value),
+      onDownPayment: e => this.setAmount('payment', 'downPayment', e.target.value),
+      onDownPaymentTotal: e => this.setAmount('payment', 'downPaymentTotal', e.target.value),
+      onSecondPayment: e => this.setAmount('payment', 'secondPayment', e.target.value),
+      onTailAmount: e => this.setAmount('payment', 'tailAmount', e.target.value),
+      onDownPaymentTime: e => this.setField('payment', { downPaymentTime: e.target.value }),
+      onSecondPaymentTime: e => this.setField('payment', { secondPaymentTime: e.target.value }),
+      onCustodianCompany: e => this.setField('payment', { custodianCompany: e.target.value }),
+      onHandover: e => { if (this.state.pay.hasTail === true) this.setField('payment', { handoverTimeWithTail: e.target.value }); else if (this.state.pay.hasTail === false) this.setField('payment', { handoverTimeNoTail: e.target.value }); },
+      onMoveOut: e => this.setField('supplement', { householdMoveOutDate: e.target.value }),
+
+      status, actions, showDoc, showEmpty, showError, stale, docBlocks, emptyDesc, errorDesc, hlLegend,
+
+      fileQuery: s.files.q, hasFileQuery, fileChips, visibleGroups, hasVisibleGroups: visibleGroups.length > 0, noFileResults: visibleGroups.length === 0, filesSummary,
+      onFileQuery: e => this.setState({ files: Object.assign({}, this.state.files, { q: e.target.value }) }),
+      clearFileQuery: () => this.setState({ files: Object.assign({}, this.state.files, { q: '' }) }),
+      resetFiles: () => this.setState({ files: { q: '', group: 'all' } }),
+
+      openReset: () => this.setState({ resetOpen: true }),
+      closeReset: () => this.setState({ resetOpen: false }),
+      confirmReset: () => this.resetCurrent(),
+      resetOpen: s.resetOpen,
+      resetDesc: '将清空' + (resetTitles[mod] || '当前页') + '，并移除已生成的条款。此操作不可撤销。',
+
+      hasToast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastErr: !!(s.toast && s.toast.err), toastCls: s.toast && s.toast.err ? 'err' : ''
+    };
+  }
+}
+</script>
+</body>
+</html>

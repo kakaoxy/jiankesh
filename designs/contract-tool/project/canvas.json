@@ -1,0 +1,71 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-21T06:15:44Z"
+  },
+  "title": "合同工具 · 右上角入口与签约文书生成",
+  "launch": {
+    "view": "focused",
+    "file": "Main.dc.html"
+  },
+  "pages": [
+    {
+      "id": "tool",
+      "name": "合同工具"
+    },
+    {
+      "id": "entry",
+      "name": "右上角入口"
+    },
+    {
+      "id": "handoff",
+      "name": "设计说明"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1720,
+      "page": "tool",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "合同工具 · 付款协议（可交互演示）"
+    },
+    "Entry.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1340,
+      "page": "entry",
+      "expand": "fill",
+      "title": "右上角入口 · 顶栏新增「合同工具」"
+    },
+    "Handoff.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4700,
+      "page": "handoff",
+      "expand": "fill",
+      "title": "设计说明与交接 · 合同工具"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Entry.dc.html",
+    "Handoff.dc.html"
+  ],
+  "notes": {},
+  "designSystems": [
+    {
+      "title": "间客权证设计系统",
+      "namespace": "jiankesh-design-system",
+      "artifact": "open-artifacts://artifact/art_0mxmt6kms92523cb3073d10f6",
+      "version": null,
+      "copiedAt": "2026-12-21T06:15:44Z"
+    }
+  ]
+}
