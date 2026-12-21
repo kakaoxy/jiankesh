@@ -1,0 +1,262 @@
+/* 合同工具全屏工作区：从 designs/contract-tool/project/contract-tool.css 1:1 移植（类名加 ct- 前缀）。
+   全部颜色使用 globals.css 既有语义 token，不新增 hex；唯一的复制 HTML 色值在 copy.ts。 */
+
+.ct-tool {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 20px;
+}
+.ct-tool h1,
+.ct-tool h2,
+.ct-tool h3,
+.ct-tool p {
+  margin: 0;
+}
+.ct-tool :where(button, input) {
+  font: inherit;
+  color: inherit;
+}
+.ct-tool :where(button) {
+  cursor: pointer;
+}
+.ct-tool :where(button:disabled) {
+  cursor: not-allowed;
+}
+.ct-tool svg {
+  display: block;
+  flex: none;
+}
+.ct-tool :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ---------- 工作区顶栏 ---------- */
+.ct-toolbar-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 24px;
+  color: var(--sidebar-foreground);
+  background: var(--sidebar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--sidebar-border);
+}
+.ct-tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ct-tb-brand b {
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ct-tb-brand span {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 15px;
+  color: rgba(255, 255, 255, 0.58);
+  white-space: nowrap;
+}
+
+/* ---------- 页面标题 ---------- */
+.ct-tool-main {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 22px 32px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+}
+.ct-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+.ct-eyebrow {
+  margin-bottom: 5px;
+  color: var(--primary-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.ct-page-head h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+}
+.ct-page-head .ct-lede {
+  margin-top: 4px;
+  max-width: 760px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 22px;
+}
+.ct-head-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 5px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.ct-head-note svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- 模块页签栏 ---------- */
+.ct-module-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--border);
+  margin-top: -4px;
+}
+.ct-module-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  min-width: 0;
+}
+.ct-module-tab {
+  height: 42px;
+  margin-bottom: -1px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ct-module-tab:hover {
+  color: var(--foreground);
+}
+.ct-module-tab.ct-on {
+  color: var(--primary-text);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+.ct-module-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+/* ---------- 按钮（工作区） ---------- */
+.ct-btn {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ct-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ct-btn-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.ct-btn-primary:hover {
+  background: var(--primary-strong);
+}
+.ct-btn-primary:active {
+  background: var(--primary-deep);
+}
+.ct-btn-primary:focus-visible {
+  outline-color: var(--primary-focus);
+}
+.ct-btn-outline {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+.ct-btn-outline:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
+}
+.ct-btn-outline:disabled,
+.ct-btn-outline.ct-is-disabled {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.ct-btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+.ct-btn-sm {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+  gap: 5px;
+}
+.ct-btn-sm svg {
+  width: 14px;
+  height: 14px;
+}
+.ct-btn-ghost-sm {
+  height: 32px;
+  padding: 0 10px;
+  gap: 5px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.ct-btn-ghost-sm svg {
+  width: 14px;
+  height: 14px;
+}
+.ct-btn-ghost-sm:hover {
+  background: var(--surface-hover);
+  color: var(--foreground);
+}

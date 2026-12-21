@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { AppHeader } from "@/components/custom/app-header";
 import { Sidebar, type ShellUser } from "@/components/custom/app-sidebar";
+import { ContractToolProvider } from "@/components/custom/contract-tool/contract-tool-provider";
 
 export function AppShell({
   user,
@@ -23,17 +24,19 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="app-shell">
-      <Sidebar
-        permissions={permissions}
-        userCount={userCount}
-        roleCount={roleCount}
-        reminderBadge={reminderBadge}
-      />
-      <div className="app-column">
-        <AppHeader user={user} reminderBell={reminderBell} />
-        <main className="app-main">{children}</main>
+    <ContractToolProvider>
+      <div className="app-shell">
+        <Sidebar
+          permissions={permissions}
+          userCount={userCount}
+          roleCount={roleCount}
+          reminderBadge={reminderBadge}
+        />
+        <div className="app-column">
+          <AppHeader user={user} reminderBell={reminderBell} />
+          <main className="app-main">{children}</main>
+        </div>
       </div>
-    </div>
+    </ContractToolProvider>
   );
 }

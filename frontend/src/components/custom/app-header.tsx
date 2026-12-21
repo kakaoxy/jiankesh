@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, Search } from "lucide-react";
+import { Bell, FilePenLine, Search } from "lucide-react";
 
 import { AccountMenu, type ShellUser } from "@/components/custom/app-sidebar";
+import { useContractToolShell } from "@/components/custom/contract-tool/contract-tool-provider";
 import { getBreadcrumb } from "@/lib/navigation";
 
 function todayLabel(): string {
@@ -30,6 +31,7 @@ export function AppHeader({
 }) {
   const pathname = usePathname();
   const breadcrumb = getBreadcrumb(pathname);
+  const { openContractTool } = useContractToolShell();
   const bellClass =
     "relative flex size-[34px] items-center justify-center rounded-[8px] border border-white/14 bg-white/8 text-white/80 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-focus-inverse";
 
@@ -56,6 +58,16 @@ export function AppHeader({
           />
           <span className="app-search-kbd rounded-[4px] border border-white/18 px-[5px] py-[1px] text-[12px] text-white/45">⌘K</span>
         </div>
+        <button
+          type="button"
+          aria-label="合同工具"
+          title="合同工具"
+          onClick={openContractTool}
+          className="inline-flex h-[34px] shrink-0 items-center gap-[6px] rounded-[8px] border border-white/14 bg-white/8 px-[11px] text-[13px] leading-[18px] font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse"
+        >
+          <FilePenLine aria-hidden="true" className="size-[15px] shrink-0" strokeWidth={1.75} />
+          <span className="hidden sm:inline">合同工具</span>
+        </button>
         <span className="hidden text-[12px] whitespace-nowrap text-white/62 xl:inline">
           {todayLabel()}
         </span>
