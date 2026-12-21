@@ -144,7 +144,7 @@ export function ContractToolWorkspace({
                 {tab === "supplement" ? <SupplementForm /> : null}
                 {tab === "clause" ? <ClauseForm /> : null}
               </div>
-              <ContractToolPreview onGenerate={() => handleGenerate(tab)} onCopy={() => void handleCopy()} />
+              <ContractToolPreview mod={tab} onGenerate={() => handleGenerate(tab)} onCopy={() => void handleCopy()} />
             </div>
           )}
         </main>

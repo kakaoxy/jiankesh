@@ -12,9 +12,16 @@ const EMPTY_DESC: Record<TextTabId, string> = {
   clause: "在左侧选择第九条或第十条，然后点击「生成条款」。",
 };
 
-export function ContractToolPreview({ onGenerate, onCopy }: { onGenerate: () => void; onCopy: () => void }) {
+export function ContractToolPreview({
+  mod,
+  onGenerate,
+  onCopy,
+}: {
+  mod: TextTabId;
+  onGenerate: () => void;
+  onCopy: () => void;
+}) {
   const { state, dispatch } = useContractToolState();
-  const mod = state.tab as TextTabId;
   const isClause = mod === "clause";
   const result = state.results[mod];
   const errCount = Object.keys(state.errors[mod] || {}).length;
