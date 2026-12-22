@@ -3,8 +3,10 @@ import { ApiError, request } from "./request";
 import {
   autoLogin,
   clearAuthStorage,
+  getAuthEpoch,
   getCachedUser as readCachedUser,
   getToken as readToken,
+  invalidateAuthAttempts,
   isAutoLoginPaused,
   redirectToLogin,
   setAutoLoginPaused,
@@ -166,8 +168,9 @@ export async function ensureSession(): Promise<LoginUser> {
   if (!getToken()) {
     if (isAutoLoginPaused()) {
       redirectToLogin();
-      throw new Error("未登录");
+      throw new ApiError("请使用账号密码登录", 401, 401);
     }
+    const epochBefore = getAuthEpoch();
     const result = await autoLogin();
     if (!result.ok) {
       const error = new ApiError(
@@ -182,34 +185,48 @@ export async function ensureSession(): Promise<LoginUser> {
       redirectToLogin(result.failure.message);
       throw error;
     }
+    if (getAuthEpoch() !== epochBefore || isAutoLoginPaused()) {
+      throw new ApiError("登录状态已更新，请重试", 401, 401);
+    }
     setLoginSession(result.response);
   }
   return fetchMe();
 }
 
 export async function login(account: string, password: string): Promise<LoginResponse> {
+  // 显式密码登录优先于任何在途自动续期，避免旧续期晚到覆盖刚登录的账号。
+  invalidateAuthAttempts();
   const response = await request<LoginResponse>("/auth/login", {
     method: "POST",
     skipAuth: true,
     data: { account, password, remember: false },
   });
+  if (!response.access_token) {
+    throw new ApiError("登录响应缺少会话凭证，请重试", -1, 0);
+  }
   setLoginSession(response);
   return response;
 }
 
 /** 退出登录：通知后端撤销会话并解除本微信绑定；网络失败也不能阻塞本地退出。 */
 export async function logout(): Promise<void> {
-  if (getToken()) {
-    try {
-      await request("/auth/logout", {
-        method: "POST",
-        data: { unbind_wechat: true },
-        skipAutoRenew: true,
-      });
-    } catch {
-      // 本地仍清会话并暂停自动登录，避免下次启动又自动进入。
-    }
-  }
+  const token = getToken();
+  // 先同步清本地并写暂停标记：弱网/超时也不能让用户停留在已退出状态。
   clearLoginSession();
   setAutoLoginPaused(true);
+  if (!token) {
+    return;
+  }
+  try {
+    await request("/auth/logout", {
+      method: "POST",
+      data: { unbind_wechat: true },
+      skipAuth: true,
+      skipAutoRenew: true,
+      header: { Authorization: `Bearer ${token}` },
+      timeout: 5000,
+    });
+  } catch {
+    // 本地已清会话并暂停自动登录；服务端解绑失败不阻塞退出。
+  }
 }

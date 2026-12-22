@@ -28,6 +28,16 @@ export type AutoLoginResult =
   | { ok: false; failure: SessionFailure };
 
 let redirectingToLogin = false;
+/** 会话代次：显式登录/退出/清会话时自增，用于丢弃在途的自动续期结果。 */
+let authEpoch = 0;
+
+export function getAuthEpoch(): number {
+  return authEpoch;
+}
+
+export function invalidateAuthAttempts(): void {
+  authEpoch += 1;
+}
 
 export function getToken(): string {
   return wx.getStorageSync<string>(TOKEN_KEY) || "";
@@ -43,10 +53,16 @@ export function storeLoginResponse(response: LoginResponse): void {
     wx.setStorageSync(TOKEN_KEY, response.access_token);
   }
   wx.setStorageSync(USER_KEY, response.user);
+  if (response.must_change_password) {
+    wx.setStorageSync("must_change_password", true);
+  } else {
+    wx.removeStorageSync("must_change_password");
+  }
   wx.removeStorageSync(LOGIN_NOTICE_KEY);
 }
 
 export function clearAuthStorage(): void {
+  invalidateAuthAttempts();
   wx.removeStorageSync(TOKEN_KEY);
   wx.removeStorageSync(USER_KEY);
   wx.removeStorageSync(WORKBENCH_KEY);
@@ -153,6 +169,7 @@ function postWechatLogin(code: string): Promise<{ statusCode: number; data: unkn
 }
 
 async function performAutoLogin(): Promise<AutoLoginResult> {
+  const epoch = authEpoch;
   let code: string;
   try {
     code = await getWechatLoginCode();
@@ -169,6 +186,10 @@ async function performAutoLogin(): Promise<AutoLoginResult> {
     if (statusCode >= 200 && statusCode < 300) {
       const body = data as Partial<LoginResponse>;
       if (body.access_token && body.user) {
+        if (epoch !== authEpoch || isAutoLoginPaused()) {
+          // 续期期间发生了退出/重新登录：丢弃晚到的会话，不能把 token 写回覆盖新状态。
+          return failure("transient", "登录状态已更新，请重试", -1, 0);
+        }
         storeLoginResponse(body as LoginResponse);
         return { ok: true, response: body as LoginResponse };
       }

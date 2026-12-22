@@ -1,6 +1,7 @@
 import { API_BASE_URL } from "./env";
 import {
   autoLogin,
+  getAuthEpoch,
   getToken,
   handleSessionLost,
 } from "./session";
@@ -18,6 +19,8 @@ interface RequestOptions {
   skipAuth?: boolean;
   /** 退出登录等动作传 true：401 不自动续期，由调用方自行清理。 */
   skipAutoRenew?: boolean;
+  /** 覆盖微信请求超时（默认取 app.json networkTimeout）。 */
+  timeout?: number;
   /** 弱网重试幂等键：页面进入时生成，重试复用，成功后作废（032 §4.9）。 */
   idempotencyKey?: string;
 }
@@ -56,11 +59,6 @@ export function errorMessage(error: unknown): string {
     return error.message;
   }
   return "网络开小差了，再试一次";
-}
-
-function authHeader(): Record<string, string> {
-  const token = getToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 function assertReachableBaseUrl(): void {
@@ -130,10 +128,12 @@ function sendRequest<TResponse>(
   allowRenew: boolean,
 ): Promise<TResponse> {
   return new Promise((resolve, reject) => {
+    const tokenUsed = options.skipAuth ? "" : getToken();
+    const epochUsed = getAuthEpoch();
     const headers: Record<string, string> = {
       "content-type": "application/json",
       "X-Client": "miniapp",
-      ...(options.skipAuth ? {} : authHeader()),
+      ...(tokenUsed ? { Authorization: `Bearer ${tokenUsed}` } : {}),
       ...options.header,
     };
     if (options.idempotencyKey) {
@@ -144,6 +144,7 @@ function sendRequest<TResponse>(
       method: (options.method ?? "GET") as WechatMiniprogram.RequestOption["method"],
       data: options.data,
       header: headers,
+      ...(options.timeout ? { timeout: options.timeout } : {}),
       success(response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
           resolve(response.data as TResponse);
@@ -156,8 +157,19 @@ function sendRequest<TResponse>(
           !options.skipAuth &&
           !options.skipAutoRenew
         ) {
+          if (getAuthEpoch() !== epochUsed) {
+            // 显式登录/退出已改变会话：不续期、不清新会话，让本次旧请求失败即可。
+            reject(new ApiError("登录状态已更新，请重试", 401, 401));
+            return;
+          }
           if (!allowRenew) {
             reject(sessionLostError(body));
+            return;
+          }
+          const currentToken = getToken();
+          if (currentToken && currentToken !== tokenUsed) {
+            // 其他并发 401 已完成续期：直接复用当前 token，避免晚到 401 再次换 code。
+            sendRequest<TResponse>(path, options, false).then(resolve, reject);
             return;
           }
           void autoLogin().then((result) => {
@@ -213,6 +225,8 @@ function sendUpload<TResponse>(
   allowRenew: boolean,
 ): Promise<TResponse> {
   return new Promise((resolve, reject) => {
+    const tokenUsed = getToken();
+    const epochUsed = getAuthEpoch();
     wx.uploadFile({
       url: `${API_BASE_URL}${path}`,
       filePath,
@@ -220,7 +234,7 @@ function sendUpload<TResponse>(
       formData: options.formData,
       header: {
         "X-Client": "miniapp",
-        ...authHeader(),
+        ...(tokenUsed ? { Authorization: `Bearer ${tokenUsed}` } : {}),
         ...options.header,
       },
       success(response) {
@@ -234,8 +248,17 @@ function sendUpload<TResponse>(
           isSessionExpired(response.statusCode, body) &&
           !options.skipAutoRenew
         ) {
+          if (getAuthEpoch() !== epochUsed) {
+            reject(new ApiError("登录状态已更新，请重试", 401, 401));
+            return;
+          }
           if (!allowRenew) {
             reject(sessionLostError(body));
+            return;
+          }
+          const currentToken = getToken();
+          if (currentToken && currentToken !== tokenUsed) {
+            sendUpload<TResponse>(path, filePath, options, false).then(resolve, reject);
             return;
           }
           void autoLogin().then((result) => {
@@ -275,11 +298,13 @@ export function downloadFile(path: string): Promise<string> {
 
 function sendDownload(path: string, allowRenew: boolean): Promise<string> {
   return new Promise((resolve, reject) => {
+    const tokenUsed = getToken();
+    const epochUsed = getAuthEpoch();
     wx.downloadFile({
       url: `${API_BASE_URL}${path}`,
       header: {
         "X-Client": "miniapp",
-        ...authHeader(),
+        ...(tokenUsed ? { Authorization: `Bearer ${tokenUsed}` } : {}),
       },
       success(response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -287,8 +312,17 @@ function sendDownload(path: string, allowRenew: boolean): Promise<string> {
           return;
         }
         if (response.statusCode === 401) {
+          if (getAuthEpoch() !== epochUsed) {
+            reject(new ApiError("登录状态已更新，请重试", 401, 401));
+            return;
+          }
           if (!allowRenew) {
             reject(sessionLostError(undefined));
+            return;
+          }
+          const currentToken = getToken();
+          if (currentToken && currentToken !== tokenUsed) {
+            sendDownload(path, false).then(resolve, reject);
             return;
           }
           void autoLogin().then((result) => {
