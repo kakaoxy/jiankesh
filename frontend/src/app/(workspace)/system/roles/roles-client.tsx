@@ -214,7 +214,7 @@ export function RolesClient(props: RolesPageData) {
   if (props.roles.items.length === 0) {
     return (
       <div className="rounded-[12px] border border-border bg-card shadow-subtle">
-        <ErrorState title="角色数据缺失，请联系管理员" description="系统至少应包含 4 个内置角色。" />
+        <ErrorState title="角色数据缺失，请联系管理员" description="系统内置角色缺失，请检查角色基础数据。" />
       </div>
     );
   }

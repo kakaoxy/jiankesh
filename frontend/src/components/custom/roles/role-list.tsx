@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   CreditCard,
   Database,
+  FilePenLine,
   Info,
   Plus,
   Shield,
@@ -23,6 +24,10 @@ const ROLE_ICONS: Record<string, { icon: React.ElementType; className: string }>
   operations: { icon: ArrowLeftRight, className: "bg-primary text-primary-foreground" },
   finance: { icon: CreditCard, className: "bg-status-integrated text-status-integrated-foreground" },
   sales: { icon: Users, className: "bg-surface-soft text-foreground" },
+  contract_signer: {
+    icon: FilePenLine,
+    className: "bg-status-production text-status-production-foreground",
+  },
 };
 
 function roleIcon(role: RoleSummary) {

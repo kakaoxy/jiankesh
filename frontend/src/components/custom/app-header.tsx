@@ -23,9 +23,12 @@ function todayLabel(): string {
 
 export function AppHeader({
   user,
+  hasContractToolAccess,
   reminderBell,
 }: {
   user: ShellUser;
+  /** 063：合同工具仅管理员与签约员角色可用；无权限时不渲染入口。 */
+  hasContractToolAccess: boolean;
   /** 财务/管理员的到期提醒铃铛（服务端 Slot）；缺省时渲染非财务的静态通知按钮。 */
   reminderBell?: ReactNode;
 }) {
@@ -58,16 +61,18 @@ export function AppHeader({
           />
           <span className="app-search-kbd rounded-[4px] border border-white/18 px-[5px] py-[1px] text-[12px] text-white/45">⌘K</span>
         </div>
-        <button
-          type="button"
-          aria-label="合同工具"
-          title="合同工具"
-          onClick={openContractTool}
-          className="inline-flex h-[34px] shrink-0 items-center gap-[6px] rounded-[8px] border border-white/14 bg-white/8 px-[11px] text-[13px] leading-[18px] font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse"
-        >
-          <FilePenLine aria-hidden="true" className="size-[15px] shrink-0" strokeWidth={1.75} />
-          <span className="hidden sm:inline">合同工具</span>
-        </button>
+        {hasContractToolAccess ? (
+          <button
+            type="button"
+            aria-label="合同工具"
+            title="合同工具"
+            onClick={openContractTool}
+            className="inline-flex h-[34px] shrink-0 items-center gap-[6px] rounded-[8px] border border-white/14 bg-white/8 px-[11px] text-[13px] leading-[18px] font-semibold whitespace-nowrap text-white transition-colors duration-150 hover:bg-white/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-inverse"
+          >
+            <FilePenLine aria-hidden="true" className="size-[15px] shrink-0" strokeWidth={1.75} />
+            <span className="hidden sm:inline">合同工具</span>
+          </button>
+        ) : null}
         <span className="hidden text-[12px] whitespace-nowrap text-white/62 xl:inline">
           {todayLabel()}
         </span>

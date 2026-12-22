@@ -6,6 +6,13 @@ import type { components } from "@/types/api";
 export type SessionUser = components["schemas"]["LoginUser"];
 export type SessionInfo = components["schemas"]["MeResponse"];
 
+/**
+ * 合同工具授权角色（063）：管理员恒可用，其余员工须持内置「签约员」角色。
+ * 与 `backend/app/core/business_permissions.py` 的 `CONTRACT_SIGNER_ROLE_CODE` 同值；
+ * 角色代码不进入 OpenAPI，故此处手写常量而非生成类型。
+ */
+export const CONTRACT_SIGNER_ROLE_CODE = "contract_signer";
+
 const BACKEND_API_URL = process.env.BACKEND_API_URL ?? "http://127.0.0.1:8000";
 
 /**

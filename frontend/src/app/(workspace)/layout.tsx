@@ -9,7 +9,7 @@ import {
   FinanceReminderBellFallback,
 } from "@/components/custom/finance/finance-reminder-summary";
 import { DATA_SCOPE_LABELS } from "@/lib/data-scope";
-import { getCurrentUser } from "@/lib/session";
+import { CONTRACT_SIGNER_ROLE_CODE, getCurrentUser } from "@/lib/session";
 
 // 工作台布局按服务端会话渲染用户信息与权限，属于阻塞式路由，不参与预渲染。
 export const instant = false;
@@ -33,9 +33,13 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
 
   const { user } = session;
   const primaryRole = user.roles[0];
+  const isAdmin = user.roles.some((role) => role.code === "admin");
   const dataScopeLabel =
     user.effective_scopes.map((scope) => DATA_SCOPE_LABELS[scope] ?? scope).join("、") || "本人";
   const hasFinanceAccess = user.permissions.includes("finance.order.view");
+  // 063：合同工具仅管理员与签约员角色可用；无权限时连入口都不渲染。
+  const hasContractToolAccess =
+    isAdmin || user.roles.some((role) => role.code === CONTRACT_SIGNER_ROLE_CODE);
 
   return (
     <AppShell
@@ -43,9 +47,10 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
         name: user.name,
         roleLabel: primaryRole?.name ?? "未分配角色",
         dataScopeLabel,
-        isAdmin: user.roles.some((role) => role.code === "admin"),
+        isAdmin,
       }}
       permissions={user.permissions}
+      hasContractToolAccess={hasContractToolAccess}
       userCount={null}
       roleCount={null}
       // 提醒汇总用 Suspense 隔离为独立服务端组件：外壳与 children 先流式输出，不等待 summary。

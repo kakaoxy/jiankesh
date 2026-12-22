@@ -5,6 +5,10 @@ const roleStyles: Record<string, { label: string; className: string }> = {
   operations: { label: "跟单人", className: "bg-status-development text-status-development-foreground" },
   finance: { label: "财务", className: "bg-status-integrated text-status-integrated-foreground" },
   sales: { label: "销售/报单人", className: "bg-status-planned text-status-planned-foreground" },
+  contract_signer: {
+    label: "签约员",
+    className: "bg-status-production text-status-production-foreground",
+  },
 };
 
 export type RoleCode = keyof typeof roleStyles;

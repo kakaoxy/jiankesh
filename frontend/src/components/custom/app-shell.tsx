@@ -7,6 +7,7 @@ import { ContractToolProvider } from "@/components/custom/contract-tool/contract
 export function AppShell({
   user,
   permissions,
+  hasContractToolAccess,
   userCount,
   roleCount,
   reminderBell,
@@ -15,6 +16,8 @@ export function AppShell({
 }: {
   user: ShellUser;
   permissions: string[];
+  /** 063：合同工具入口仅管理员与签约员角色渲染。 */
+  hasContractToolAccess: boolean;
   userCount?: number | null;
   roleCount?: number | null;
   /** 顶栏到期提醒铃铛（财务/管理员由服务端 Slot 流式注入；缺省为非财务通知按钮）。 */
@@ -33,7 +36,11 @@ export function AppShell({
           reminderBadge={reminderBadge}
         />
         <div className="app-column">
-          <AppHeader user={user} reminderBell={reminderBell} />
+          <AppHeader
+            user={user}
+            hasContractToolAccess={hasContractToolAccess}
+            reminderBell={reminderBell}
+          />
           <main className="app-main">{children}</main>
         </div>
       </div>

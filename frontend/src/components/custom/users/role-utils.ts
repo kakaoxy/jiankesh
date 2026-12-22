@@ -26,6 +26,7 @@ const ROLE_TONES: Record<string, string> = {
   operations: "bg-status-development text-status-development-foreground",
   finance: "bg-status-integrated text-status-integrated-foreground",
   sales: "bg-status-planned text-status-planned-foreground",
+  contract_signer: "bg-status-production text-status-production-foreground",
 };
 
 export function roleTone(code: string): string {
