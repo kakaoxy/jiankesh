@@ -10,7 +10,7 @@
     "gen:config": "node scripts/gen-config.mjs"
   },
   "devDependencies": {
-    "miniprogram-api-typings": "^5.3.1",
+    "miniprogram-api-typings": "^5.3.2",
     "openapi-typescript": "^7.13.0",
     "typescript": "~5.9.3"
   }
