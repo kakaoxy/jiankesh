@@ -2,7 +2,7 @@
 
 - 需求：[065 生产数据库每日邮件备份](../To-do/065-生产数据库每日邮件备份.md)
 - 环境：本地 macOS（开发库 `jiankesh`）+ 生产 ECS `8.153.157.189`（Ubuntu 26.04 / systemd 259 / Docker）
-- 结论：备份、定时器、保留策略、恢复演练、邮件投递均已在生产验证通过；待用户回执收件箱可见、当晚 23:30 自动运行核对。
+- 结论：备份、定时器、保留策略、恢复演练、邮件投递均已在生产验证通过（用户已回执收件）；066 指标巡检告警同日上线并验证；待当晚 23:30 首次自动投递核对。
 - 隐私：本文件不含客户数据、授权码、SMTP 密码与完整发件地址；日志引用只保留大小、哈希、表数与状态。
 
 ## 1. 生产只读预检
@@ -108,6 +108,17 @@ $ bash backup/backup-mail.sh --restore-check
 
 ## 7. 未覆盖 / 待确认
 
-- ⏳ 用户回执：两个收件箱（含 Hotmail 垃圾箱）是否可见；确认后恢复 `MAIL_TO` 为仅 `52151972@qq.com`。
+- ✅ 用户回执（2026-12-22）：`52151972@qq.com` 与 `kakaoxy@hotmail.com` 均收到备份邮件；`MAIL_TO` 已恢复为仅 `52151972@qq.com`（服务器已同步）。
 - ⏳ 当晚 23:30 首次自动投递：次日核对 `journalctl -u jiankesh-backup-mail.service` 时间戳与收件箱。
 - ⚠️ 备份不含 OSS 附件文件与数据库角色（`T#BK-3`）；附件为明文整库（决策 D1）。
+
+## 8. 066 指标巡检告警（2026-12-22 19:00 前后）
+
+- 部署（18:57）：`./deploy-local.sh` 尾部 `install-timers.sh` 写入 `jiankesh-alert-check.{service,timer}`，`已清理旧配置 /etc/logrotate.d/jiankesh-backup`，`2 timers listed`（`alert-check` 下轮 `19:00:00`）。
+- 手动：`systemctl start jiankesh-alert-check.service` → `Result=success`；journald `巡检正常：4 项指标均未越界`。
+- 自动：19:00:01 定时触发 `巡检正常：4 项指标均未越界`；`state.json`（`data/alert/`，uid 1001）5 项指标全 0。
+- 演练（采集失败）：`ALERT_CHECK_BASE=http://127.0.0.1:9 bash backup/alert-check.sh` → `指标采集失败（rc=2）…Connection refused` → `accepted: smtp.qq.com:465 → 52151972@qq.com, kakaoxy@hotmail.com｜1041 字节｜主题：[间客权证] 指标采集失败 2026-12-22 18:58`；节流文件 `指标采集失败|1797937102`。
+- 节流复跑：`同类告警 30 分钟内已发送过，本次跳过邮件`，退出码 0，无第二封。
+- 收件人回退并同步服务器：`MAIL_TO=52151972@qq.com`（600）。
+- 本地逻辑：假 docker 注入 rc=0/1/2 + 缺配置 5 个用例按预期（见 066 §8.1）。
+- ⚠️ 未覆盖：rc=1 真实越界未在生产人为制造；无恢复通知。

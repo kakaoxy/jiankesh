@@ -207,9 +207,12 @@ AccessKey 使用 RAM 子账号，权限限制到该 bucket 及 `order-attachment
 
 正式入口为 <https://jiankesh.net>（`www` 301 到裸域）。宿主机 nginx 终止 TLS，证书由 Certbot 通过 webroot 签发，`certbot.timer` 自动续期并重载 nginx。服务器 `.env` 使用 `APP_ORIGIN=https://jiankesh.net`、同源 `CORS_ORIGINS`、`COOKIE_SECURE=true`；具体步骤与验收记录见 [006 域名与 HTTPS](docs/Done/006-域名与HTTPS.md)。
 
-### 每日数据库备份（邮件）
+### 每日备份与指标告警（邮件）
 
-与部署解耦的兜底备份：每天 **23:30（Asia/Shanghai）** 由 systemd timer 执行整库 `pg_dump`，gzip 后通过 QQ 邮箱 SMTP（465/SSL）发到 `52151972@qq.com`，服务器本地同时保留副本 30 天。
+两条与部署解耦的兜底链路，共用一套发信配置（`deploy/backup/.env.backup-mail`，600，gitignored），邮件发到 `52151972@qq.com`：
+
+- **每日备份**：每天 **23:30（Asia/Shanghai）** 用 systemd timer 执行整库 `pg_dump`，gzip 后经 QQ 邮箱 SMTP（465/SSL）发出，服务器本地同时保留副本 30 天。
+- **指标巡检**：每 **5 分钟**跑 `backend/scripts/alert_check.py` 读 `/metrics`，5xx / 登录失败 / 审计写失败 / 导出失败越界或采集失败即发邮件（同类告警 30 分钟节流，正常时不发信）。巡检状态挂在 `data/alert/`，跨部署保留。
 
 ```bash
 # 首次启用：本地准备配置（含 QQ 授权码，gitignored），再正常部署
@@ -217,17 +220,20 @@ cp deploy/backup/.env.backup-mail.example deploy/backup/.env.backup-mail
 chmod 600 deploy/backup/.env.backup-mail    # 填 SMTP_PASS
 ./deploy-local.sh
 
-# 服务器上查看
-systemctl list-timers jiankesh-backup-mail.timer
-systemctl start jiankesh-backup-mail.service      # 手动跑一次
+# 服务器上查看（两个定时器：备份 23:30 / 巡检每 5 分钟）
+systemctl list-timers 'jiankesh-*'
+systemctl start jiankesh-backup-mail.service      # 手动跑一次备份
+systemctl start jiankesh-alert-check.service      # 手动跑一次巡检
 journalctl -u jiankesh-backup-mail.service -n 50 --no-pager
+journalctl -u jiankesh-alert-check.service -n 30 --no-pager
 tail -n 50 /root/jiankesh/logs/backup-mail.log
+tail -n 50 /root/jiankesh/logs/alert-check.log
 
 # 恢复演练：导入临时库、比对表数后删除（不动业务库）
 bash /root/jiankesh/backup/backup-mail.sh --restore-check
 ```
 
-脚本与配置位于服务器 `backup/`（`backup-mail.sh`、`send-mail.py`、`.env.backup-mail` 600），本地副本在 `backups/daily/`（root 700，保留 30 天），日志 `logs/backup-mail.log`（logrotate 14 天）。`deploy-server.sh` 每次部署都会重装定时器；缺 `backup/.env.backup-mail` 时只告警跳过，不阻断部署。**每天应收到一封带附件的邮件，收不到就是故障信号**。详见 [065 生产数据库每日邮件备份](docs/To-do/065-生产数据库每日邮件备份.md) 与 [deploy/backup/README.md](deploy/backup/README.md)。
+脚本与配置位于服务器 `backup/`（`backup-mail.sh`、`alert-check.sh`、`send-mail.py`、`install-timers.sh`、`.env.backup-mail` 600），本地副本在 `backups/daily/`（root 700，保留 30 天），日志 `logs/backup-mail.log` 与 `logs/alert-check.log`（logrotate 14 天）。`deploy-server.sh` 每次部署都会重装定时器；缺 `backup/.env.backup-mail` 时只告警跳过，不阻断部署。**每天应收到一封带附件的备份邮件，收不到就是故障信号**；巡检正常时不发信。详见 [065 生产数据库每日邮件备份](docs/To-do/065-生产数据库每日邮件备份.md)、[066 生产指标巡检与邮件告警](docs/To-do/066-生产指标巡检邮件告警.md) 与 [deploy/backup/README.md](deploy/backup/README.md)。
 
 > ⚠️ 附件是整库明文备份（含真实客户 PII，需求 065 决策 D1 由业务负责人显式确认）：不要转发，不要存进聊天、网盘或代码库；日志里只出现大小、哈希与状态。
 
