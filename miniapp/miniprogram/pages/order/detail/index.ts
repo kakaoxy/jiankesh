@@ -1,4 +1,11 @@
-import { ensureSession, getCachedUser, setProfileLedgerTab } from "../../../utils/auth";
+import {
+  canAccessOpsWorkbench,
+  ensureSession,
+  getCachedUser,
+  homePath,
+  resolveDefaultWorkbench,
+  setProfileLedgerTab,
+} from "../../../utils/auth";
 import { todayISO } from "../../../utils/format";
 import { createIdempotencyKey, errorMessage, isApiError, request } from "../../../utils/request";
 import { actionHandlers } from "./handlers-actions";
@@ -101,6 +108,25 @@ Page({
       }
     } catch (error) {
       if (isApiError(error) && (error.statusCode === 403 || error.statusCode === 404)) {
+        if (this.data.mode === "ops" && error.statusCode === 403) {
+          if (error.code === 40303) {
+            wx.reLaunch({ url: "/pages/login/index" });
+            return;
+          }
+          // 报单提醒广播给全部跟单权限员工，但详情只允许未分配/本人跟单（及管理员/财务）。
+          // 非认领收件人点击后回跟单首页并提示，避免落在误导性的“这单不在你名下”。
+          const user = getCachedUser();
+          const target = canAccessOpsWorkbench(user)
+            ? "/pages/ops/index/index"
+            : homePath(resolveDefaultWorkbench(user));
+          wx.reLaunch({
+            url: target,
+            success() {
+              wx.showToast({ title: "该单不在你的跟单范围", icon: "none" });
+            },
+          });
+          return;
+        }
         this.setData({ loading: false, forbidden: true });
         return;
       }
