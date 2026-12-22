@@ -107,7 +107,6 @@ export function SignConfirmInstitutionPanel({
           <Field label="信贷员" htmlFor="sign-officer" required error={errors.officer}>
             <Select
               id="sign-officer"
-              controlSize="form"
               value={selectedOfficerId ?? ""}
               disabled={!branch}
               onChange={(event) => {

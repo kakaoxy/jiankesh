@@ -166,7 +166,6 @@ export function EditForm({
           >
             <Select
               id="user-department"
-              controlSize="form"
               value={String(departmentId)}
               disabled={editingSelf}
               aria-invalid={Boolean(errors.department_id)}

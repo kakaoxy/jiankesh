@@ -274,7 +274,6 @@ export function OfficerDrawer({
                 <Field label="归属银行" htmlFor="officer-bank" required>
                   <Select
                     id="officer-bank"
-                    controlSize="form"
                     value={selectedBranch?.bank_id ?? ""}
                     onChange={(event) => {
                       const bankId = Number(event.target.value);

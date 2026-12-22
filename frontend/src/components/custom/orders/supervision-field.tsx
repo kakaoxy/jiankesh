@@ -120,7 +120,6 @@ export function SupervisionField({
           >
             <Select
               id={`${idPrefix}-agency`}
-              controlSize="form"
               value={agency}
               onChange={(event) => {
                 const value = event.target.value;

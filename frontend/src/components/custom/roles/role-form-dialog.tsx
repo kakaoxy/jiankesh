@@ -203,7 +203,6 @@ function CreateForm({
       >
         <Select
           id="role-copy-from"
-          controlSize="form"
           {...register("copy_from_role_id", {
             // 下拉未选择时浏览器给空串，统一归一为 null；非法值同样按“不复制”处理。
             setValueAs: (value: string) => {

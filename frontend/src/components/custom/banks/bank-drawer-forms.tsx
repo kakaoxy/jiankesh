@@ -135,7 +135,6 @@ export function BranchFormBody({
           >
             <Select
               id="branch-bank"
-              controlSize="form"
               value={selectedBankId || ""}
               onChange={(event) =>
                 form.setValue("bank_id", Number(event.target.value), { shouldDirty: true })
@@ -177,7 +176,7 @@ export function BranchFormBody({
             required
             error={form.formState.errors.level?.message}
           >
-            <Select id="branch-level" controlSize="form" {...form.register("level")}>
+            <Select id="branch-level" {...form.register("level")}>
               {BRANCH_LEVELS.map((level) => (
                 <option key={level.value} value={level.value}>
                   {level.label}

@@ -209,7 +209,6 @@ export function CreateForm({
           >
             <Select
               id="user-department"
-              controlSize="form"
               value={departmentId === 0 ? "" : String(departmentId)}
               aria-invalid={Boolean(errors.department_id)}
               aria-describedby={errors.department_id ? "user-department-error" : undefined}

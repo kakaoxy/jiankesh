@@ -233,7 +233,6 @@ export function AgentField({
         <div className="min-w-0 flex-1">
           <Select
             id={id}
-            controlSize="form"
             value={value ?? ""}
             onChange={(event) => onChange(Number(event.target.value) || null)}
             aria-invalid={Boolean(error)}
@@ -280,7 +279,6 @@ export function SalesField({
     <Field label={label} htmlFor={id} required={required} error={error} description={description}>
       <Select
         id={id}
-        controlSize="form"
         value={value ?? ""}
         onChange={(event) => onChange(Number(event.target.value) || null)}
         aria-invalid={Boolean(error)}

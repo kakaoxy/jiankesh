@@ -10,8 +10,8 @@ const controlBase =
 
 export const Input = React.forwardRef<
   HTMLInputElement,
-  React.InputHTMLAttributes<HTMLInputElement> & { controlSize?: "form" | "filter" }
->(({ className, controlSize = "form", ...props }, ref) => (
+  React.InputHTMLAttributes<HTMLInputElement>
+>(({ className, ...props }, ref) => (
   <input
     ref={ref}
     className={cn(controlBase, "h-9 px-[11px]", className)}
@@ -66,8 +66,8 @@ export function SearchInput({
 
 export const Select = React.forwardRef<
   HTMLSelectElement,
-  React.SelectHTMLAttributes<HTMLSelectElement> & { controlSize?: "form" | "filter" }
->(({ className, controlSize = "filter", children, ...props }, ref) => (
+  React.SelectHTMLAttributes<HTMLSelectElement>
+>(({ className, children, ...props }, ref) => (
   <div className={cn("relative", "h-9")}>
     <select
       ref={ref}

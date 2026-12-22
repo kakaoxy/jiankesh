@@ -97,7 +97,6 @@ export function CustomerFields({
           <Field label="婚姻状况" htmlFor={ids.marriage} error={errors.marriage}>
             <Select
               id={ids.marriage}
-              controlSize="form"
               value={value.marriage}
               onChange={(event) => onChange({ marriage: event.target.value as Marriage | "" })}
               aria-invalid={Boolean(errors.marriage)}
@@ -113,7 +112,6 @@ export function CustomerFields({
           <Field label="工作类型" htmlFor={ids.work} error={errors.work}>
             <Select
               id={ids.work}
-              controlSize="form"
               value={value.work}
               onChange={(event) => onChange({ work: event.target.value as WorkType | "" })}
               aria-invalid={Boolean(errors.work)}

@@ -299,7 +299,6 @@ export function DispatchFormPanels({
             <Field label="信贷员" htmlFor="dispatch-officer" required error={errors.officer}>
               <Select
                 id="dispatch-officer"
-                controlSize="form"
                 value={officer?.id ?? ""}
                 onChange={(event) => changeOfficer(event.target.value)}
                 aria-invalid={Boolean(errors.officer)}
@@ -360,7 +359,6 @@ export function DispatchFormPanels({
             <Field label="跟单人" htmlFor="dispatch-owner" required error={errors.owner}>
               <Select
                 id="dispatch-owner"
-                controlSize="form"
                 value={assign.owner}
                 onChange={(event) => updateAssign({ owner: event.target.value }, ["owner"])}
               >
@@ -374,7 +372,6 @@ export function DispatchFormPanels({
             <Field label="接待人" htmlFor="dispatch-receiver" description="选填 · 来自用户列表">
               <Select
                 id="dispatch-receiver"
-                controlSize="form"
                 value={assign.receiverId ?? ""}
                 onChange={(event) =>
                   updateAssign(
