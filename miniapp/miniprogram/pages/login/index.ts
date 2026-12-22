@@ -1,12 +1,12 @@
 import {
   clearLoginSession,
-  fetchMe,
-  getToken,
+  ensureSession,
   homePath,
   login,
   resolveDefaultWorkbench,
 } from "../../utils/auth";
-import { errorMessage, isApiError, request, TOKEN_KEY } from "../../utils/request";
+import { errorMessage, isApiError, request } from "../../utils/request";
+import { takeLoginNotice } from "../../utils/session";
 
 interface FieldErrors {
   account?: string;
@@ -26,18 +26,28 @@ Page({
     cpConfirm: "",
     cpErrors: {} as Record<string, string>,
     cpSubmitting: false,
+    loginNotice: "",
   },
 
   onLoad() {
-    if (!getToken()) {
+    const notice = takeLoginNotice();
+    if (notice) {
+      this.setData({ loginNotice: notice });
       return;
     }
-    fetchMe()
+    ensureSession()
       .then((user) => {
+        if (wx.getStorageSync("must_change_password")) {
+          this.setData({ mustChangePassword: true });
+          return;
+        }
         wx.reLaunch({ url: homePath(resolveDefaultWorkbench(user)) });
       })
       .catch(() => {
-        clearLoginSession();
+        const latestNotice = takeLoginNotice();
+        if (latestNotice) {
+          this.setData({ loginNotice: latestNotice });
+        }
       });
   },
 
@@ -125,7 +135,6 @@ Page({
         method: "POST",
         data: { current_password: this.data.cpCurrent, new_password: this.data.cpNew },
       });
-      wx.removeStorageSync(TOKEN_KEY);
       this.setData({ mustChangePassword: false });
       wx.showToast({ title: "密码已修改，请重新登录", icon: "none" });
       clearLoginSession();

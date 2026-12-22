@@ -1,8 +1,21 @@
 import type { components } from "../../types/api";
-import { request, TOKEN_KEY, USER_KEY, WORKBENCH_KEY } from "./request";
+import { ApiError, request } from "./request";
+import {
+  autoLogin,
+  clearAuthStorage,
+  getCachedUser as readCachedUser,
+  getToken as readToken,
+  isAutoLoginPaused,
+  redirectToLogin,
+  setAutoLoginPaused,
+  storeLoginResponse,
+  USER_KEY,
+  WORKBENCH_KEY,
+  type LoginResponse,
+  type LoginUser,
+} from "./session";
 
-export type LoginUser = components["schemas"]["LoginUser"];
-export type LoginResponse = components["schemas"]["LoginResponse"];
+export type { LoginResponse, LoginUser } from "./session";
 export type MeResponse = components["schemas"]["MeResponse"];
 export type Workbench = "sales" | "ops";
 export type HomeTarget = Workbench | "policy";
@@ -67,20 +80,17 @@ export function resolveDefaultWorkbench(user: LoginUser | null): HomeTarget {
 }
 
 export function getToken(): string {
-  return wx.getStorageSync<string>(TOKEN_KEY) || "";
+  return readToken();
 }
 
 export function getCachedUser(): LoginUser | null {
-  const cached = wx.getStorageSync<LoginUser>(USER_KEY);
-  return cached && cached.id ? cached : null;
+  return readCachedUser();
 }
 
 export function setLoginSession(response: LoginResponse): LoginUser {
-  if (response.access_token) {
-    wx.setStorageSync(TOKEN_KEY, response.access_token);
-  }
-  wx.setStorageSync(USER_KEY, response.user);
+  storeLoginResponse(response);
   wx.setStorageSync(WORKBENCH_KEY, resolveDefaultWorkbench(response.user));
+  setAutoLoginPaused(false);
   return response.user;
 }
 
@@ -89,11 +99,7 @@ export function updateCachedUser(user: LoginUser): void {
 }
 
 export function clearLoginSession(): void {
-  wx.removeStorageSync(TOKEN_KEY);
-  wx.removeStorageSync(USER_KEY);
-  wx.removeStorageSync(WORKBENCH_KEY);
-  // 分段偏好是个跨账号的状态键：退出后不能让下一个账号继承这次的目标分段。
-  wx.removeStorageSync(PROFILE_LEDGER_TAB_KEY);
+  clearAuthStorage();
 }
 
 /** 当前工作台：无缓存或权限变化时回默认台（D15 冷启动回默认）。 */
@@ -158,17 +164,27 @@ export async function fetchMe(): Promise<LoginUser> {
 
 export async function ensureSession(): Promise<LoginUser> {
   if (!getToken()) {
-    wx.reLaunch({ url: "/pages/login/index" });
-    throw new Error("未登录");
-  }
-  try {
-    return await fetchMe();
-  } catch (error) {
-    if (getToken()) {
-      clearLoginSession();
+    if (isAutoLoginPaused()) {
+      redirectToLogin();
+      throw new Error("未登录");
     }
-    throw error;
+    const result = await autoLogin();
+    if (!result.ok) {
+      const error = new ApiError(
+        result.failure.message,
+        result.failure.code,
+        result.failure.statusCode,
+      );
+      if (result.failure.kind === "transient") {
+        throw error;
+      }
+      clearLoginSession();
+      redirectToLogin(result.failure.message);
+      throw error;
+    }
+    setLoginSession(result.response);
   }
+  return fetchMe();
 }
 
 export async function login(account: string, password: string): Promise<LoginResponse> {
@@ -179,4 +195,21 @@ export async function login(account: string, password: string): Promise<LoginRes
   });
   setLoginSession(response);
   return response;
+}
+
+/** 退出登录：通知后端撤销会话并解除本微信绑定；网络失败也不能阻塞本地退出。 */
+export async function logout(): Promise<void> {
+  if (getToken()) {
+    try {
+      await request("/auth/logout", {
+        method: "POST",
+        data: { unbind_wechat: true },
+        skipAutoRenew: true,
+      });
+    } catch {
+      // 本地仍清会话并暂停自动登录，避免下次启动又自动进入。
+    }
+  }
+  clearLoginSession();
+  setAutoLoginPaused(true);
 }

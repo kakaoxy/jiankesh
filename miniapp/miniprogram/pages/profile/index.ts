@@ -4,21 +4,29 @@
  */
 import {
   canAccessSalesWorkbench,
-  clearLoginSession,
   ensureSession,
   getWorkbench,
+  logout as logoutSession,
   setWorkbench,
   takeProfileLedgerTab,
   type LoginUser,
   type ProfileLedgerTab,
 } from "../../utils/auth";
 import { errorMessage, request } from "../../utils/request";
+import { getWechatLoginCode } from "../../utils/session";
 import {
   fetchBindQrcode,
   fetchWechatStatus,
   toReminderView,
   type WechatReminderView,
 } from "../../utils/wechat";
+import {
+  bindWechatLogin as bindWechatLoginApi,
+  fetchWechatLoginStatus,
+  toWechatLoginView,
+  unbindWechatLogin as unbindWechatLoginApi,
+  type WechatLoginView,
+} from "../../utils/wechat-login";
 import {
   emptyMerchantSummary,
   loadMerchantLedger,
@@ -69,6 +77,13 @@ Page({
     wechatBusy: false,
     wechatQrShow: false,
     wechatQrUrl: "",
+    // 微信快捷登录：登录过期后自动续期
+    wechatLoginTone: "off" as WechatLoginView["tone"],
+    wechatLoginStateText: "加载中",
+    wechatLoginNote: "",
+    wechatLoginActionText: "",
+    wechatLoginAction: "" as WechatLoginView["action"],
+    wechatLoginBusy: false,
   },
 
   onShow() {
@@ -85,6 +100,7 @@ Page({
   },
 
   onPullDownRefresh() {
+    void this.loadWechatLogin();
     this.loadActiveTab().finally(() => wx.stopPullDownRefresh());
   },
 
@@ -112,6 +128,7 @@ Page({
         canSwitchSales: workbench === "ops" && canAccessSalesWorkbench(user),
         ...(workbench === "sales" && pendingTab ? { ledgerTab: pendingTab } : {}),
       });
+      void this.loadWechatLogin();
       if (workbench === "ops") {
         this.setData({ mineLoading: false, merchantLoading: false });
         void this.loadWechat();
@@ -303,6 +320,85 @@ Page({
     });
   },
 
+  /** 微信快捷登录绑定状态；与「微信提醒」是两套独立绑定。 */
+  async loadWechatLogin() {
+    try {
+      this.applyWechatLoginView(toWechatLoginView(await fetchWechatLoginStatus()));
+    } catch (error) {
+      this.setData({
+        wechatLoginTone: "off",
+        wechatLoginStateText: "状态未知",
+        wechatLoginNote: errorMessage(error),
+        wechatLoginActionText: "",
+        wechatLoginAction: "",
+      });
+    }
+  },
+
+  applyWechatLoginView(view: WechatLoginView) {
+    this.setData({
+      wechatLoginTone: view.tone,
+      wechatLoginStateText: view.stateText,
+      wechatLoginNote: view.note,
+      wechatLoginActionText: view.actionText,
+      wechatLoginAction: view.action,
+    });
+  },
+
+  onWechatLoginAction() {
+    if (this.data.wechatLoginBusy || !this.data.wechatLoginAction) {
+      return;
+    }
+    if (this.data.wechatLoginAction === "bind") {
+      void this.bindWechatLogin();
+      return;
+    }
+    wx.showModal({
+      title: "解除微信绑定",
+      content: "解除后登录过期需重新输入账号密码。",
+      success: (result) => {
+        if (result.confirm) {
+          void this.unbindWechatLogin();
+        }
+      },
+    });
+  },
+
+  async bindWechatLogin() {
+    if (this.data.wechatLoginBusy) {
+      return;
+    }
+    this.setData({ wechatLoginBusy: true });
+    try {
+      // 先确保会话有效，再取一次性 code，避免绑定请求因 401 重试时 code 已过期。
+      await ensureSession();
+      const code = await getWechatLoginCode();
+      const status = await bindWechatLoginApi(code);
+      this.applyWechatLoginView(toWechatLoginView(status));
+      wx.showToast({ title: "已绑定当前微信", icon: "success" });
+    } catch (error) {
+      wx.showToast({ title: errorMessage(error), icon: "none" });
+    } finally {
+      this.setData({ wechatLoginBusy: false });
+    }
+  },
+
+  async unbindWechatLogin() {
+    if (this.data.wechatLoginBusy) {
+      return;
+    }
+    this.setData({ wechatLoginBusy: true });
+    try {
+      const status = await unbindWechatLoginApi();
+      this.applyWechatLoginView(toWechatLoginView(status));
+      wx.showToast({ title: "已解除绑定", icon: "none" });
+    } catch (error) {
+      wx.showToast({ title: errorMessage(error), icon: "none" });
+    } finally {
+      this.setData({ wechatLoginBusy: false });
+    }
+  },
+
   /** 点「开启报单提醒」→ 取带参二维码弹层展示 → 轮询 /status 看绑定结果。 */
   async onWechatAction() {
     if (this.data.wechatBusy || !this.data.wechatAction) {
@@ -358,14 +454,18 @@ Page({
   onLogout() {
     wx.showModal({
       title: "退出登录",
-      content: "退出后需重新输入账号密码。",
-      success(result) {
+      content: "退出后将解除本微信的快捷登录，下次需输入账号密码。",
+      success: (result) => {
         if (!result.confirm) {
           return;
         }
-        clearLoginSession();
-        wx.reLaunch({ url: "/pages/login/index" });
+        void this.doLogout();
       },
     });
+  },
+
+  async doLogout() {
+    await logoutSession();
+    wx.reLaunch({ url: "/pages/login/index" });
   },
 });

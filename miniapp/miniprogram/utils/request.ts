@@ -1,4 +1,12 @@
 import { API_BASE_URL } from "./env";
+import {
+  autoLogin,
+  getToken,
+  handleSessionLost,
+} from "./session";
+import { shouldRenewSession, type SessionFailure } from "./session-rules";
+
+export { TOKEN_KEY } from "./session";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -8,6 +16,8 @@ interface RequestOptions {
   header?: Record<string, string>;
   /** 登录等公开接口传 true，不注入 token、401 不跳登录页。 */
   skipAuth?: boolean;
+  /** 退出登录等动作传 true：401 不自动续期，由调用方自行清理。 */
+  skipAutoRenew?: boolean;
   /** 弱网重试幂等键：页面进入时生成，重试复用，成功后作废（032 §4.9）。 */
   idempotencyKey?: string;
 }
@@ -16,30 +26,6 @@ interface ErrorBody {
   code?: number;
   message?: string;
   fieldErrors?: Record<string, string>;
-}
-
-export const TOKEN_KEY = "access_token";
-export const USER_KEY = "auth_user";
-export const WORKBENCH_KEY = "workbench";
-
-let redirectingToLogin = false;
-
-function authHeader(): Record<string, string> {
-  const token = wx.getStorageSync<string>(TOKEN_KEY);
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
-function assertReachableBaseUrl(): void {
-  if (!API_BASE_URL) {
-    throw new ApiError("未配置后端 API 地址", -1, 0);
-  }
-  if (API_BASE_URL.includes("127.0.0.1") && wx.getDeviceInfo().platform !== "devtools") {
-    throw new ApiError(
-      "真机无法访问 127.0.0.1：请用 MINIAPP_API_BASE_URL 生成局域网或生产地址（pnpm gen:config）",
-      -1,
-      0,
-    );
-  }
 }
 
 export class ApiError extends Error {
@@ -72,30 +58,22 @@ export function errorMessage(error: unknown): string {
   return "网络开小差了，再试一次";
 }
 
-/** 401 统一回登录页；多个并发请求只跳一次。 */
-function handleUnauthorized(): void {
-  wx.removeStorageSync(TOKEN_KEY);
-  wx.removeStorageSync(USER_KEY);
-  // 会话过期/401 同样属于退出：跨账号残留的工作台偏好、账本分段与改密标记一并清理。
-  wx.removeStorageSync(WORKBENCH_KEY);
-  wx.removeStorageSync("profile_ledger_tab");
-  wx.removeStorageSync("must_change_password");
-  if (redirectingToLogin) {
-    return;
+function authHeader(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function assertReachableBaseUrl(): void {
+  if (!API_BASE_URL) {
+    throw new ApiError("未配置后端 API 地址", -1, 0);
   }
-  const pages = getCurrentPages();
-  const current = pages[pages.length - 1];
-  const route = current ? current.route : "";
-  if (route === "pages/login/index") {
-    return;
+  if (API_BASE_URL.includes("127.0.0.1") && wx.getDeviceInfo().platform !== "devtools") {
+    throw new ApiError(
+      "真机无法访问 127.0.0.1：请用 MINIAPP_API_BASE_URL 生成局域网或生产地址（pnpm gen:config）",
+      -1,
+      0,
+    );
   }
-  redirectingToLogin = true;
-  wx.reLaunch({
-    url: "/pages/login/index",
-    complete() {
-      redirectingToLogin = false;
-    },
-  });
 }
 
 function parseErrorBody(data: unknown): ErrorBody | undefined {
@@ -112,6 +90,28 @@ function parseErrorBody(data: unknown): ErrorBody | undefined {
   return undefined;
 }
 
+function isSessionExpired(statusCode: number, body: ErrorBody | undefined): boolean {
+  return shouldRenewSession(statusCode, body?.code);
+}
+
+function renewFailure(failure: SessionFailure): ApiError {
+  if (failure.kind !== "transient") {
+    handleSessionLost(failure);
+  }
+  return new ApiError(failure.message, failure.code, failure.statusCode);
+}
+
+function sessionLostError(body: ErrorBody | undefined): ApiError {
+  const failure: SessionFailure = {
+    kind: "unbound",
+    message: body?.message ?? "未登录或登录已过期",
+    code: body?.code ?? 40101,
+    statusCode: 401,
+  };
+  handleSessionLost(failure);
+  return new ApiError(failure.message, failure.code, failure.statusCode);
+}
+
 export function request<TResponse>(
   path: string,
   options: RequestOptions = {},
@@ -121,6 +121,14 @@ export function request<TResponse>(
   } catch (error) {
     return Promise.reject(error);
   }
+  return sendRequest<TResponse>(path, options, true);
+}
+
+function sendRequest<TResponse>(
+  path: string,
+  options: RequestOptions,
+  allowRenew: boolean,
+): Promise<TResponse> {
   return new Promise((resolve, reject) => {
     const headers: Record<string, string> = {
       "content-type": "application/json",
@@ -143,8 +151,23 @@ export function request<TResponse>(
         }
 
         const body = parseErrorBody(response.data);
-        if (response.statusCode === 401 && !options.skipAuth) {
-          handleUnauthorized();
+        if (
+          isSessionExpired(response.statusCode, body) &&
+          !options.skipAuth &&
+          !options.skipAutoRenew
+        ) {
+          if (!allowRenew) {
+            reject(sessionLostError(body));
+            return;
+          }
+          void autoLogin().then((result) => {
+            if (!result.ok) {
+              reject(renewFailure(result.failure));
+              return;
+            }
+            sendRequest<TResponse>(path, options, false).then(resolve, reject);
+          });
+          return;
         }
         reject(
           new ApiError(
@@ -166,6 +189,7 @@ interface UploadOptions {
   name?: string;
   formData?: Record<string, string>;
   header?: Record<string, string>;
+  skipAutoRenew?: boolean;
 }
 
 /** 附件上传：multipart/form-data，鉴权头与 request 一致（032 §4.10）。 */
@@ -179,6 +203,15 @@ export function uploadFile<TResponse>(
   } catch (error) {
     return Promise.reject(error);
   }
+  return sendUpload<TResponse>(path, filePath, options, true);
+}
+
+function sendUpload<TResponse>(
+  path: string,
+  filePath: string,
+  options: UploadOptions,
+  allowRenew: boolean,
+): Promise<TResponse> {
   return new Promise((resolve, reject) => {
     wx.uploadFile({
       url: `${API_BASE_URL}${path}`,
@@ -197,8 +230,22 @@ export function uploadFile<TResponse>(
           return;
         }
         const body = parseErrorBody(response.data);
-        if (response.statusCode === 401) {
-          handleUnauthorized();
+        if (
+          isSessionExpired(response.statusCode, body) &&
+          !options.skipAutoRenew
+        ) {
+          if (!allowRenew) {
+            reject(sessionLostError(body));
+            return;
+          }
+          void autoLogin().then((result) => {
+            if (!result.ok) {
+              reject(renewFailure(result.failure));
+              return;
+            }
+            sendUpload<TResponse>(path, filePath, options, false).then(resolve, reject);
+          });
+          return;
         }
         reject(
           new ApiError(
@@ -223,6 +270,10 @@ export function downloadFile(path: string): Promise<string> {
   } catch (error) {
     return Promise.reject(error);
   }
+  return sendDownload(path, true);
+}
+
+function sendDownload(path: string, allowRenew: boolean): Promise<string> {
   return new Promise((resolve, reject) => {
     wx.downloadFile({
       url: `${API_BASE_URL}${path}`,
@@ -236,9 +287,26 @@ export function downloadFile(path: string): Promise<string> {
           return;
         }
         if (response.statusCode === 401) {
-          handleUnauthorized();
+          if (!allowRenew) {
+            reject(sessionLostError(undefined));
+            return;
+          }
+          void autoLogin().then((result) => {
+            if (!result.ok) {
+              reject(renewFailure(result.failure));
+              return;
+            }
+            sendDownload(path, false).then(resolve, reject);
+          });
+          return;
         }
-        reject(new ApiError(`下载失败（${response.statusCode}）`, response.statusCode * 100, response.statusCode));
+        reject(
+          new ApiError(
+            `下载失败（${response.statusCode}）`,
+            response.statusCode * 100,
+            response.statusCode,
+          ),
+        );
       },
       fail(error) {
         reject(new ApiError(error.errMsg || "下载失败，再试一次", -1, 0));

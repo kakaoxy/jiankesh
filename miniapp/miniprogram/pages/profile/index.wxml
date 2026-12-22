@@ -27,6 +27,20 @@
         disabled="{{wechatBusy}}"
       >{{wechatActionText}}</button>
     </view>
+    <view class="wx-card">
+      <view class="wx-head">
+        <text class="wx-title">微信快捷登录</text>
+        <text class="wx-state wx-state-{{wechatLoginTone}}">{{wechatLoginStateText}}</text>
+      </view>
+      <text class="wx-note">{{wechatLoginNote}}</text>
+      <button
+        wx:if="{{wechatLoginActionText}}"
+        class="btn btn-small {{wechatLoginAction === 'unbind' ? 'btn-ghost' : 'btn-small-brand'}} wx-action"
+        bindtap="onWechatLoginAction"
+        loading="{{wechatLoginBusy}}"
+        disabled="{{wechatLoginBusy}}"
+      >{{wechatLoginActionText}}</button>
+    </view>
     <button class="btn btn-ghost profile-logout" bindtap="onLogout">退出登录</button>
     <view class="profile-foot">仅限内部作业使用，客户资料请勿外传</view>
   </block>
@@ -232,6 +246,20 @@
       <empty-state wx:else title="还没有账本记录" desc="填过商户政策或记过支付的单会出现在这里" />
     </block>
 
+    <view class="wx-card">
+      <view class="wx-head">
+        <text class="wx-title">微信快捷登录</text>
+        <text class="wx-state wx-state-{{wechatLoginTone}}">{{wechatLoginStateText}}</text>
+      </view>
+      <text class="wx-note">{{wechatLoginNote}}</text>
+      <button
+        wx:if="{{wechatLoginActionText}}"
+        class="btn btn-small {{wechatLoginAction === 'unbind' ? 'btn-ghost' : 'btn-small-brand'}} wx-action"
+        bindtap="onWechatLoginAction"
+        loading="{{wechatLoginBusy}}"
+        disabled="{{wechatLoginBusy}}"
+      >{{wechatLoginActionText}}</button>
+    </view>
     <button class="btn btn-ghost profile-logout" bindtap="onLogout">退出登录</button>
     <view class="profile-foot">仅限内部作业使用，客户资料请勿外传</view>
   </block>

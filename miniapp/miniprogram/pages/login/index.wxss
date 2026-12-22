@@ -35,6 +35,17 @@
   border-radius: 28rpx;
 }
 
+.login-notice {
+  display: block;
+  margin-bottom: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: var(--pill-amber-bg);
+  color: var(--pill-amber-ink);
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
 .login-field {
   margin-bottom: 32rpx;
 }

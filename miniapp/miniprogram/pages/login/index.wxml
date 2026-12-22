@@ -5,6 +5,8 @@
     <text class="login-slogan">按揭作业 · 双工作台</text>
   </view>
 
+  <text wx:if="{{loginNotice}}" class="login-notice">{{loginNotice}}</text>
+
   <view class="card login-card">
     <view class="login-field">
       <text class="login-label">账号</text>
