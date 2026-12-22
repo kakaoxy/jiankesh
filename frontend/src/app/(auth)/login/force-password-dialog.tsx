@@ -120,7 +120,7 @@ export function ForcePasswordDialog({
         passed: newPassword.length > 0 && passwordByteLength(newPassword) <= PASSWORD_MAX_BYTES,
       },
     ];
-  }, [newPassword, account]);
+  }, [newPassword, account, currentPassword]);
 
   async function onSubmit(values: PasswordValues) {
     setFormError(null);
