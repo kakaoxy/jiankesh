@@ -529,6 +529,7 @@ def test_payload_fields_follow_wechat_limits():
     )
     data = build_order_created_data(order)
     assert data["thing1"]["value"] == "预约单号 A-1001"
+    assert len(data["thing1"]["value"]) <= 20
     assert data["thing3"]["value"] == "组合贷"
     assert data["time6"]["value"] == "2026年12月20日 09:05"
     assert len(data["thing13"]["value"]) <= 20
@@ -548,6 +549,7 @@ def test_payload_fields_follow_wechat_limits():
     assert fallback["thing3"]["value"] == "未填写"
     assert fallback["thing13"]["value"] == "未填写"
     assert fallback["thing1"]["value"] == "预约单号 A-1002"
+    assert len(fallback["thing1"]["value"]) <= 20
 
 
 def test_follow_up_recipients_match_dispatch_candidates(client, db: Session, wechat_env):
