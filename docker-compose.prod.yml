@@ -43,6 +43,8 @@ services:
       AUDIT_EXPORT_DIR: /app/tmp/audit-exports
     volumes:
       - ./data/audit-exports:/app/tmp/audit-exports
+      # 指标巡检状态（066）：跨部署保留，否则每次重建容器都会丢告警基线
+      - ./data/alert:/app/tmp/alert
     expose:
       - "8000"
     healthcheck:

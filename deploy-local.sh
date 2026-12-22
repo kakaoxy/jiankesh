@@ -348,8 +348,9 @@ scp "${SCP_OPTS[@]}" -C \
 remote "mkdir -p '$DEPLOY_PATH/backup'" || fail "无法创建服务器目录 $DEPLOY_PATH/backup"
 scp "${SCP_OPTS[@]}" -C \
     "$ROOT_DIR/deploy/backup/backup-mail.sh" \
+    "$ROOT_DIR/deploy/backup/alert-check.sh" \
     "$ROOT_DIR/deploy/backup/send-mail.py" \
-    "$ROOT_DIR/deploy/backup/install-timer.sh" \
+    "$ROOT_DIR/deploy/backup/install-timers.sh" \
     "$ROOT_DIR/deploy/backup/README.md" \
     "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/backup/" \
     || fail "备份脚本传输失败"
