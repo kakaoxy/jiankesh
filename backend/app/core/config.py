@@ -82,6 +82,7 @@ class Settings(BaseSettings):
     wechat_oa_push_token: str = ""
     wechat_oa_aes_key: str = ""
     wechat_oa_miniprogram_appid: str = "wx3bbcc87eec1c452a"
+    # 仅旧记录/缺省兜底页；新报单通知按订单生成 pages/order/detail/index?id=…&mode=ops。
     wechat_oa_miniprogram_page: str = "pages/ops/index/index"
     wechat_oa_send_interval_seconds: int = Field(default=10, ge=1, le=300)
     wechat_oa_batch_size: int = Field(default=50, ge=1, le=500)

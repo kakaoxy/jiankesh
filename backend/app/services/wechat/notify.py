@@ -26,7 +26,7 @@ from app.models import (
 )
 from app.services.wechat.binding import set_subscribed
 from app.services.wechat.client import WechatApiError, WechatTransportError, send_template_message
-from app.services.wechat.payload import build_order_created_data
+from app.services.wechat.payload import build_order_created_data, order_created_pagepath
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +81,7 @@ def enqueue_order_created(db: Session, order: Any) -> int:
         )
     }
     payload = build_order_created_data(order)
+    page = order_created_pagepath(order.id)
     for user_id, _ in recipients:
         binding = bindings.get(user_id)
         db.add(
@@ -90,7 +91,7 @@ def enqueue_order_created(db: Session, order: Any) -> int:
                 user_id=user_id,
                 to_openid=binding.openid if binding is not None else None,
                 template_id=settings.wechat_oa_template_id,
-                page=settings.wechat_oa_miniprogram_page,
+                page=page,
                 payload=payload,
                 client_msg_id=f"{KIND_ORDER_CREATED}:{order.id}:{user_id}",
                 status=STATUS_PENDING if binding is not None else STATUS_SKIPPED,

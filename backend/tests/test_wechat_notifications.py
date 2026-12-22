@@ -208,7 +208,7 @@ def test_order_created_enqueues_only_follow_up_active_users(client, db: Session,
     assert bound.status == wechat_notify.STATUS_PENDING
     assert bound.to_openid == OPENID
     assert bound.template_id == TEMPLATE_ID
-    assert bound.page == settings.wechat_oa_miniprogram_page
+    assert bound.page == f"pages/order/detail/index?id={order['id']}&mode=ops"
     # C2：消息内容不含客户姓名/手机号。
     flattened = str(bound.payload)
     assert "测试客户甲" not in flattened
@@ -216,7 +216,7 @@ def test_order_created_enqueues_only_follow_up_active_users(client, db: Session,
     # 047（模板「客户预约成功通知」）：客户名称 → 预约单号占位；预约服务 → 贷款方式；
     # 预约时间 → time 型年月日时分；预约对象 → 门店·销售人。
     assert set(bound.payload) == {"thing1", "thing3", "time6", "thing13"}
-    assert bound.payload["thing1"]["value"] == order["appointment_no"]
+    assert bound.payload["thing1"]["value"] == f"预约单号 {order['appointment_no']}"
     assert bound.payload["thing3"]["value"] == "商贷"
     assert re.fullmatch(r"\d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2}", bound.payload["time6"]["value"])
     # 门店取订单上的 store_name（门店档案名），后缀是当前登录的销售人姓名
@@ -263,7 +263,9 @@ def test_drain_sends_bound_notifications(client, db: Session, wechat_env, monkey
     assert sent[0]["touser"] == OPENID
     assert sent[0]["template_id"] == TEMPLATE_ID
     assert sent[0]["client_msg_id"] == f"order.created:{order['id']}:{wechat_env['follow_up_id']}"
-    assert sent[0]["miniprogram"]["pagepath"] == settings.wechat_oa_miniprogram_page
+    assert (
+        sent[0]["miniprogram"]["pagepath"] == f"pages/order/detail/index?id={order['id']}&mode=ops"
+    )
 
     row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
     assert row.status == wechat_notify.STATUS_SENT
@@ -271,6 +273,22 @@ def test_drain_sends_bound_notifications(client, db: Session, wechat_env, monkey
     # 重复 drain 不会重发已发记录。
     assert wechat_service.drain_pending(db) == 0
     assert len(sent) == 1
+
+
+def test_order_created_pagepath_is_per_order(client, db: Session, wechat_env):
+    """每条通知的落点带自己的订单 id 与跟单视角，不能共用全局列表页。"""
+    from urllib.parse import parse_qs, urlsplit
+
+    first = _create_order(client, _order_payload(wechat_env["store_id"]))
+    second = _create_order(client, _order_payload(wechat_env["store_id"]))
+    first_row = _bound_notification(db, first["id"], wechat_env["follow_up_id"])
+    second_row = _bound_notification(db, second["id"], wechat_env["follow_up_id"])
+
+    assert first_row.page != second_row.page
+    parsed = urlsplit(first_row.page or "")
+    assert parsed.path == "pages/order/detail/index"
+    assert parse_qs(parsed.query) == {"id": [str(first["id"])], "mode": ["ops"]}
+    assert second_row.page == f"pages/order/detail/index?id={second['id']}&mode=ops"
 
 
 def test_unsubscribed_error_marks_binding(client, db: Session, wechat_env, monkeypatch):
@@ -510,7 +528,7 @@ def test_payload_fields_follow_wechat_limits():
         sales_name="测试销售人",
     )
     data = build_order_created_data(order)
-    assert data["thing1"]["value"] == "A-1001"
+    assert data["thing1"]["value"] == "预约单号 A-1001"
     assert data["thing3"]["value"] == "组合贷"
     assert data["time6"]["value"] == "2026年12月20日 09:05"
     assert len(data["thing13"]["value"]) <= 20
@@ -529,6 +547,7 @@ def test_payload_fields_follow_wechat_limits():
     assert fallback["time6"]["value"] == "2026年1月3日"
     assert fallback["thing3"]["value"] == "未填写"
     assert fallback["thing13"]["value"] == "未填写"
+    assert fallback["thing1"]["value"] == "预约单号 A-1002"
 
 
 def test_follow_up_recipients_match_dispatch_candidates(client, db: Session, wechat_env):
@@ -847,6 +866,9 @@ def test_invalid_pagepath_falls_back_to_send_without_miniprogram(
 
     assert len(calls) == 2
     assert "miniprogram" in calls[0]
+    assert calls[0]["miniprogram"]["pagepath"] == (
+        f"pages/order/detail/index?id={order['id']}&mode=ops"
+    )
     assert "miniprogram" not in calls[1]
     row = _bound_notification(db, order["id"], wechat_env["follow_up_id"])
     assert row.status == wechat_notify.STATUS_SENT

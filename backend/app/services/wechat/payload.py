@@ -28,6 +28,12 @@ ORDER_CREATED_FIELDS: dict[str, str] = {
 
 THING_MAX_CHARS = 20
 PLACEHOLDER = "未填写"
+ORDER_DETAIL_PAGE = "pages/order/detail/index"
+
+
+def order_created_pagepath(order_id: int) -> str:
+    """报单提醒点击落点：该订单的跟单详情（跟单视角，返回键回跟单首页）。"""
+    return f"{ORDER_DETAIL_PAGE}?id={order_id}&mode=ops"
 
 
 def _thing(value: str) -> str:
@@ -57,7 +63,7 @@ def _store_sales(order: MortgageOrder) -> str:
 def build_order_created_data(order: MortgageOrder) -> dict[str, dict[str, str]]:
     """渲染报单提醒的 `data`；字段缺失用兜底文案，不让一条脏数据阻断整批。"""
     values = {
-        "appointment_no": _thing(order.appointment_no),
+        "appointment_no": _thing(f"预约单号 {order.appointment_no}"),
         "loan_method": _thing(order.loan_method or PLACEHOLDER),
         "appointment_at": _appointment_at(order),
         "store_sales": _store_sales(order),
