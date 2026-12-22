@@ -28,8 +28,8 @@ jobs:
       # tests/conftest.py 会在这个库上 drop_all/create_all，必须指向独立测试库。
       TEST_DATABASE_URL: postgresql+psycopg://jiankesh:jiankesh_ci@127.0.0.1:5432/jiankesh_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
       - run: uv sync --locked
@@ -39,7 +39,7 @@ jobs:
       - run: uv run python scripts/export_openapi.py
       # openapi.json 不入库：导出后作为 artifact 供前端/小程序生成类型；
       # 漂移由下游 gen:api + git diff 拦截（同源再比对本文件无额外检查力）。
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: backend-openapi
           path: ${{ github.workspace }}/backend/openapi.json
@@ -52,15 +52,15 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
         with:
           name: backend-openapi
           path: ${{ github.workspace }}/backend
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -80,15 +80,15 @@ jobs:
       run:
         working-directory: miniapp
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
         with:
           name: backend-openapi
           path: ${{ github.workspace }}/backend
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
