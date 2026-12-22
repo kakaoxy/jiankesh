@@ -23,6 +23,7 @@ from app.models.merchant_ledger import (
     OrderMerchantLedgerPayment,
 )
 from app.models.merchant_store import MerchantStore
+from app.models.miniapp_wechat import MiniappWechatBinding
 from app.models.order import (
     FinanceOrder,
     MortgageOrder,
@@ -70,6 +71,7 @@ __all__ = [
     "LoanOfficer",
     "MerchantAgent",
     "MerchantStore",
+    "MiniappWechatBinding",
     "MortgageOrder",
     "OrderAttachment",
     "OrderEvent",

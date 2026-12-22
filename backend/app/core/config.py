@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     auth_change_password_rate_window_minutes: int = 5
     auth_change_phone_rate_limit: int = Field(default=5, ge=1, le=60)
     auth_change_phone_rate_window_minutes: int = Field(default=5, ge=1, le=60)
+    auth_wechat_login_rate_limit: int = Field(default=30, ge=1, le=300)
+    auth_wechat_login_rate_window_minutes: int = Field(default=5, ge=1, le=60)
     auth_hmac_secret: str = "jiankesh-local-auth-hmac"
     bcrypt_cost: int = 12
 
@@ -87,6 +89,11 @@ class Settings(BaseSettings):
     wechat_oa_send_interval_seconds: int = Field(default=10, ge=1, le=300)
     wechat_oa_batch_size: int = Field(default=50, ge=1, le=500)
     wechat_api_base: str = "https://api.weixin.qq.com"
+
+    # 小程序微信快捷登录：独立于服务号，缺省为空时只关闭快捷登录，不影响密码登录。
+    # T#WX-MP-1：真实小程序凭据与真机 wx.login 联调待补，不能用本地 mock 代替真机结论。
+    wechat_miniapp_appid: str = ""
+    wechat_miniapp_appsecret: str = ""
 
     # 初始管理员：密码只从未入库的 backend/.env / 部署环境变量读取，仓库不提供默认密码。
     initial_admin_account: str = "admin"

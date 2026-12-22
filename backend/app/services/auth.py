@@ -43,6 +43,7 @@ from app.services.auth_common import (
     _role_context,
 )
 from app.services.auth_login import authenticate
+from app.services.miniapp_bindings import delete_binding_for_user
 
 __all__ = [
     "MSG_DETAIL_INVALID",
@@ -182,6 +183,7 @@ def change_password(
         )
         .values(revoked_at=now)
     )
+    delete_binding_for_user(db, user.id)
     record_audit(
         db,
         request,
@@ -260,7 +262,7 @@ def change_phone(
     return ChangePhoneResponse(ok=True)
 
 
-def logout(db: Session, request: Request) -> None:
+def logout(db: Session, request: Request, *, unbind_wechat: bool = False) -> None:
     """退出登录：删除当前会话；未登录也按成功处理（幂等）。"""
     token = extract_session_token(request)
     if not token:
@@ -270,6 +272,8 @@ def logout(db: Session, request: Request) -> None:
     ).scalar_one_or_none()
     if session is not None:
         db.delete(session)
+        if unbind_wechat:
+            delete_binding_for_user(db, session.user_id)
         db.commit()
 
 

@@ -13,10 +13,15 @@ from app.schemas.auth import (
     ChangePhoneResponse,
     LoginRequest,
     LoginResponse,
+    LogoutRequest,
     LogoutResponse,
     MeResponse,
+    MiniappWechatBindingStatus,
+    WechatBindRequest,
+    WechatLoginRequest,
 )
 from app.services import auth as auth_service
+from app.services import auth_wechat
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -51,6 +56,53 @@ def login(
     return result.response
 
 
+@router.post("/wechat/login", response_model=LoginResponse, summary="微信快捷登录")
+def wechat_login(
+    payload: WechatLoginRequest,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+) -> LoginResponse:
+    result = auth_wechat.wechat_login(db, request, code=payload.code)
+    # 小程序只用 Bearer；不写 Cookie，避免把微信快捷登录带进浏览器会话。
+    result.response.access_token = result.token
+    return result.response
+
+
+@router.get(
+    "/wechat/binding",
+    response_model=MiniappWechatBindingStatus,
+    summary="小程序微信绑定状态",
+)
+def wechat_binding_status(
+    current: CurrentUserDep,
+    db: Annotated[Session, Depends(get_db)],
+) -> MiniappWechatBindingStatus:
+    return auth_wechat.binding_status(db, current.id)
+
+
+@router.post("/wechat/binding", response_model=MiniappWechatBindingStatus, summary="绑定小程序微信")
+def bind_wechat(
+    payload: WechatBindRequest,
+    request: Request,
+    current: CurrentUserDep,
+    db: Annotated[Session, Depends(get_db)],
+) -> MiniappWechatBindingStatus:
+    require_password_changed(current)
+    return auth_wechat.bind_wechat(db, request, current, code=payload.code)
+
+
+@router.delete(
+    "/wechat/binding", response_model=MiniappWechatBindingStatus, summary="解除小程序微信绑定"
+)
+def unbind_wechat(
+    request: Request,
+    current: CurrentUserDep,
+    db: Annotated[Session, Depends(get_db)],
+) -> MiniappWechatBindingStatus:
+    require_password_changed(current)
+    return auth_wechat.unbind_wechat(db, request, current)
+
+
 @router.post("/change-password", response_model=ChangePasswordResponse, summary="修改密码")
 def change_password(
     payload: ChangePasswordRequest,
@@ -83,8 +135,13 @@ def logout(
     request: Request,
     response: Response,
     db: Annotated[Session, Depends(get_db)],
+    payload: LogoutRequest | None = None,
 ) -> LogoutResponse:
-    auth_service.logout(db, request)
+    auth_service.logout(
+        db,
+        request,
+        unbind_wechat=payload.unbind_wechat if payload is not None else False,
+    )
     response.delete_cookie(
         key=settings.session_cookie_name,
         path="/",

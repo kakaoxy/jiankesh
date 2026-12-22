@@ -13,6 +13,7 @@ from app.models.user import User
 from app.schemas.user import ResetPasswordResponse, UserCreate, UserResponse, UserUpdate
 from app.services.audit import record_audit
 from app.services.auth import CurrentUser
+from app.services.miniapp_bindings import delete_binding_for_user
 from app.services.users.common import (
     MSG_SELF_ROLE_OR_DEPT,
     _actor,
@@ -270,6 +271,7 @@ def set_user_enabled(
     if not enabled:
         user.status = "disabled"
         _revoke_sessions(db, user.id)
+        delete_binding_for_user(db, user.id)
     else:
         user.status = "active"
 
@@ -309,6 +311,7 @@ def reset_user_password(
     user.must_change_password = True
     user.locked_until = None
     _revoke_sessions(db, user.id)
+    delete_binding_for_user(db, user.id)
     record_audit(
         db,
         request,

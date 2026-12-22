@@ -1,4 +1,4 @@
-"""服务号开放接口的最小同步客户端（042）。
+"""服务号开放接口与小程序登录的最小同步客户端（042/062）。
 
 出网点只有 `_post_json` 与 `_get_json` 两个函数：单测 monkeypatch 它们即可在
 「模板未审核 / 无真机」时验证整条链路（C4）。
@@ -176,6 +176,23 @@ def exchange_code_for_openid(code: str) -> tuple[str, str | None]:
         raise WechatApiError(-1, "网页授权未返回 openid")
     unionid = payload.get("unionid")
     return openid, (str(unionid) if unionid else None)
+
+
+def exchange_miniapp_code(code: str) -> str:
+    """小程序 wx.login code 换 openid；独立 appid/secret，不复用服务号凭据。"""
+    payload = _get_json(
+        "/sns/jscode2session",
+        {
+            "appid": settings.wechat_miniapp_appid,
+            "secret": settings.wechat_miniapp_appsecret,
+            "js_code": code,
+            "grant_type": "authorization_code",
+        },
+    )
+    openid = str(payload.get("openid") or "").strip()
+    if not openid:
+        raise WechatApiError(-1, "小程序登录未返回 openid")
+    return openid
 
 
 def is_subscribed(openid: str) -> bool:

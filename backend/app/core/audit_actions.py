@@ -12,6 +12,11 @@ class AuditActionMeta:
 AUDIT_ACTIONS: dict[str, AuditActionMeta] = {
     "auth.login": AuditActionMeta(label="登录", sensitive=False, module="系统管理"),
     "auth.login_failed": AuditActionMeta(label="登录失败", sensitive=False, module="系统管理"),
+    "auth.wechat_login": AuditActionMeta(label="微信快捷登录", sensitive=False, module="系统管理"),
+    "auth.wechat_bind": AuditActionMeta(label="绑定小程序微信", sensitive=True, module="系统管理"),
+    "auth.wechat_unbind": AuditActionMeta(
+        label="解除小程序微信", sensitive=True, module="系统管理"
+    ),
     "auth.change_password": AuditActionMeta(label="修改密码", sensitive=True, module="系统管理"),
     "auth.change_phone": AuditActionMeta(label="修改手机号", sensitive=True, module="系统管理"),
     "user.create": AuditActionMeta(label="创建用户", sensitive=False, module="用户管理"),

@@ -38,6 +38,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/wechat/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 微信快捷登录 */
+        post: operations["wechat_login_api_v1_auth_wechat_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/wechat/binding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 小程序微信绑定状态 */
+        get: operations["wechat_binding_status_api_v1_auth_wechat_binding_get"];
+        put?: never;
+        /** 绑定小程序微信 */
+        post: operations["bind_wechat_api_v1_auth_wechat_binding_post"];
+        /** 解除小程序微信绑定 */
+        delete: operations["unbind_wechat_api_v1_auth_wechat_binding_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/change-password": {
         parameters: {
             query?: never;
@@ -4271,6 +4307,14 @@ export interface components {
             /** Permissions */
             permissions: string[];
         };
+        /** LogoutRequest */
+        LogoutRequest: {
+            /**
+             * Unbind Wechat
+             * @default false
+             */
+            unbind_wechat: boolean;
+        };
         /** LogoutResponse */
         LogoutResponse: {
             /** Ok */
@@ -4722,6 +4766,15 @@ export interface components {
             status?: ("active" | "disabled") | null;
             /** Remark */
             remark?: string | null;
+        };
+        /** MiniappWechatBindingStatus */
+        MiniappWechatBindingStatus: {
+            /** Bound */
+            bound: boolean;
+            /** Bound At */
+            bound_at?: string | null;
+            /** Available */
+            available: boolean;
         };
         /** MissingStoreRef */
         MissingStoreRef: {
@@ -6811,6 +6864,11 @@ export interface components {
             /** Expires In */
             expires_in: number;
         };
+        /** WechatBindRequest */
+        WechatBindRequest: {
+            /** Code */
+            code: string;
+        };
         /**
          * WechatBindTicketResponse
          * @description 一次性绑定链接（5 分钟有效），微信内置浏览器兜底路径用。
@@ -6838,6 +6896,11 @@ export interface components {
             enabled: boolean;
             /** Template Ready */
             template_ready: boolean;
+        };
+        /** WechatLoginRequest */
+        WechatLoginRequest: {
+            /** Code */
+            code: string;
         };
         /** WechatNotificationItem */
         WechatNotificationItem: {
@@ -7240,6 +7303,112 @@ export interface operations {
             };
         };
     };
+    wechat_login_api_v1_auth_wechat_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WechatLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoginResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    wechat_binding_status_api_v1_auth_wechat_binding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiniappWechatBindingStatus"];
+                };
+            };
+        };
+    };
+    bind_wechat_api_v1_auth_wechat_binding_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WechatBindRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiniappWechatBindingStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unbind_wechat_api_v1_auth_wechat_binding_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiniappWechatBindingStatus"];
+                };
+            };
+        };
+    };
     change_password_api_v1_auth_change_password_post: {
         parameters: {
             query?: never;
@@ -7313,7 +7482,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LogoutRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -7322,6 +7495,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LogoutResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

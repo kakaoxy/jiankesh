@@ -140,3 +140,5 @@ class SlidingWindowRateLimiter:
 
 change_password_limiter = SlidingWindowRateLimiter()
 change_phone_limiter = SlidingWindowRateLimiter()
+wechat_login_limiter = SlidingWindowRateLimiter()
+wechat_bind_limiter = SlidingWindowRateLimiter()

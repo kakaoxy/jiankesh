@@ -47,6 +47,24 @@ class LoginResponse(BaseModel):
     access_token: str | None = None
 
 
+class WechatLoginRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=128)
+
+
+class WechatBindRequest(BaseModel):
+    code: str = Field(min_length=1, max_length=128)
+
+
+class MiniappWechatBindingStatus(BaseModel):
+    bound: bool
+    bound_at: datetime | None = None
+    available: bool
+
+
+class LogoutRequest(BaseModel):
+    unbind_wechat: bool = False
+
+
 class MeResponse(BaseModel):
     user: LoginUser
     must_change_password: bool

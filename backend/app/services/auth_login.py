@@ -36,6 +36,51 @@ from app.services.auth_common import (
 )
 
 
+def issue_session(
+    db: Session,
+    request: Request,
+    user: User,
+    *,
+    remember: bool,
+    audit_action: str,
+    detail_summary: str,
+) -> LoginResult:
+    """为已校验的用户签发会话并提交；密码登录与微信快捷登录共用。"""
+    now = datetime.now(UTC)
+    expires_at, max_age = _session_window(remember)
+    token, token_hash = generate_session_token()
+    db.add(
+        AuthSession(
+            token_hash=token_hash,
+            user_id=user.id,
+            expires_at=expires_at,
+            last_seen_at=now,
+            ip=_client_ip(request),
+            user_agent=(request.headers.get("user-agent") or "")[:255] or None,
+        )
+    )
+    user.last_login_at = now
+    record_audit(
+        db,
+        request,
+        action_code=audit_action,
+        result="success",
+        actor=user,
+        detail_summary=detail_summary,
+    )
+    db.commit()
+    return LoginResult(
+        response=LoginResponse(
+            user=_build_login_user(db, user),
+            expires_at=expires_at,
+            must_change_password=user.must_change_password,
+        ),
+        token=token,
+        max_age=max_age,
+        expires_at=expires_at,
+    )
+
+
 def authenticate(
     db: Session,
     request: Request,
@@ -179,18 +224,6 @@ def authenticate(
         metrics.incr(metrics.LOGIN_FAILED)
         raise AppError(MSG_INVALID_CREDENTIALS, code=40102, status_code=401)
 
-    expires_at, max_age = _session_window(remember)
-    token, token_hash = generate_session_token()
-    db.add(
-        AuthSession(
-            token_hash=token_hash,
-            user_id=user.id,
-            expires_at=expires_at,
-            last_seen_at=now,
-            ip=ip,
-            user_agent=(request.headers.get("user-agent") or "")[:255] or None,
-        )
-    )
     _record_attempt(
         db,
         user_id=user.id,
@@ -200,24 +233,11 @@ def authenticate(
         attempted_at=now,
     )
     user.locked_until = None
-    user.last_login_at = now
-    record_audit(
+    return issue_session(
         db,
         request,
-        action_code="auth.login",
-        result="success",
-        actor=user,
+        user,
+        remember=remember,
+        audit_action="auth.login",
         detail_summary="登录成功",
-    )
-    db.commit()
-
-    return LoginResult(
-        response=LoginResponse(
-            user=_build_login_user(db, user),
-            expires_at=expires_at,
-            must_change_password=user.must_change_password,
-        ),
-        token=token,
-        max_age=max_age,
-        expires_at=expires_at,
     )
