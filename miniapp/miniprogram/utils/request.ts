@@ -92,6 +92,18 @@ function isSessionExpired(statusCode: number, body: ErrorBody | undefined): bool
   return shouldRenewSession(statusCode, body?.code);
 }
 
+/** 下载失败时尽量读取响应体，只有 40101 才续期；读不到时沿用旧行为。 */
+function downloadErrorBody(tempFilePath: string): ErrorBody | undefined {
+  if (!tempFilePath) {
+    return undefined;
+  }
+  try {
+    return parseErrorBody(wx.getFileSystemManager().readFileSync(tempFilePath, "utf8"));
+  } catch {
+    return undefined;
+  }
+}
+
 function renewFailure(failure: SessionFailure): ApiError {
   if (failure.kind !== "transient") {
     handleSessionLost(failure);
@@ -312,6 +324,17 @@ function sendDownload(path: string, allowRenew: boolean): Promise<string> {
           return;
         }
         if (response.statusCode === 401) {
+          const body = downloadErrorBody(response.tempFilePath);
+          if (body?.code !== undefined && body.code !== 40101) {
+            reject(
+              new ApiError(
+                body.message ?? `下载失败（${response.statusCode}）`,
+                body.code,
+                response.statusCode,
+              ),
+            );
+            return;
+          }
           if (getAuthEpoch() !== epochUsed) {
             reject(new ApiError("登录状态已更新，请重试", 401, 401));
             return;
