@@ -268,6 +268,13 @@ export function validateNewOrder(form: NewOrderForm, canAttach: boolean, hasFile
   if (!form.appointment_time) {
     errors.appointment_time = "请选择签单时间";
   }
+  // 064：签单地址报单必填，2–200 字与派单/签单确认同值。
+  const appointmentAddress = form.appointment_address.trim();
+  if (!appointmentAddress) {
+    errors.appointment_address = "请填写签单地址";
+  } else if (appointmentAddress.length < 2) {
+    errors.appointment_address = "签单地址至少 2 个字";
+  }
   const commercialError = amountFormatError(form.commercial_amount);
   const fundError = amountFormatError(form.fund_amount);
   if (form.loan_method === "组合贷") {
@@ -414,7 +421,7 @@ export function buildOrderCreate(form: NewOrderForm): OrderCreatePayload {
   return {
     appointment_date: form.appointment_date,
     appointment_time: form.appointment_time,
-    appointment_address: form.appointment_address.trim() || null,
+    appointment_address: form.appointment_address.trim(),
     sales_id: form.sales_id || null,
     customer_name: form.customer_name.trim() || null,
     customer_phone: form.customer_phone.trim() || null,

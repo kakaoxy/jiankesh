@@ -35,7 +35,7 @@
         <view class="card-head">
           <view class="card-no">1</view>
           <text class="card-title">签单信息</text>
-          <text class="card-aside">门店和时间必填</text>
+          <text class="card-aside">门店、地址和时间必填</text>
         </view>
         <view id="new-store" class="row" bindtap="onOpenStorePicker">
           <text class="row-key">门店<text class="required">*</text></text>
@@ -51,7 +51,7 @@
         <text wx:if="{{errors.agent_id}}" class="inline-error">{{errors.agent_id}}</text>
         <view class="pad">
           <view id="new-address" class="field-block">
-            <text class="field-label">签单地址</text>
+            <text class="field-label">签单地址<text class="required">*</text></text>
             <input
               class="input"
               value="{{form.appointment_address}}"
@@ -62,7 +62,7 @@
               bindinput="onFieldInput"
             />
             <text wx:if="{{errors.appointment_address}}" class="field-error">{{errors.appointment_address}}</text>
-            <text class="hint">选门店自动带出，可修改。</text>
+            <text class="hint">必填；选门店自动带出，可修改。</text>
           </view>
           <view class="two">
             <picker id="new-date" class="tile" mode="date" value="{{form.appointment_date}}" bindchange="onDateChange">
