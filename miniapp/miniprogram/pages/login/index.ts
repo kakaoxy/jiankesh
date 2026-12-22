@@ -43,10 +43,15 @@ Page({
         }
         wx.reLaunch({ url: homePath(resolveDefaultWorkbench(user)) });
       })
-      .catch(() => {
+      .catch((error) => {
         const latestNotice = takeLoginNotice();
         if (latestNotice) {
           this.setData({ loginNotice: latestNotice });
+          return;
+        }
+        if (isApiError(error)) {
+          // 续期/网络暂时失败要留在登录表单并说明原因，不能静默吞掉。
+          this.setData({ loginNotice: error.message });
         }
       });
   },
@@ -134,11 +139,41 @@ Page({
       await request("/auth/change-password", {
         method: "POST",
         data: { current_password: this.data.cpCurrent, new_password: this.data.cpNew },
+        // 改密弹层期间不自动续期：续期会换会话并清 token，导致弹层反复失败。
+        skipAutoRenew: true,
       });
-      this.setData({ mustChangePassword: false });
+      this.setData({
+        mustChangePassword: false,
+        cpCurrent: "",
+        cpNew: "",
+        cpConfirm: "",
+        cpErrors: {},
+      });
       wx.showToast({ title: "密码已修改，请重新登录", icon: "none" });
       clearLoginSession();
     } catch (error) {
+      if (isApiError(error) && error.statusCode === 401) {
+        clearLoginSession();
+        this.setData({
+          mustChangePassword: false,
+          loginNotice: "登录已过期，请重新输入账号密码登录",
+          cpErrors: {},
+        });
+        return;
+      }
+      if (isApiError(error)) {
+        const mapped: Record<string, string> = {};
+        if (error.fieldErrors.current_password) {
+          mapped.cpCurrent = error.fieldErrors.current_password;
+        }
+        if (error.fieldErrors.new_password) {
+          mapped.cpNew = error.fieldErrors.new_password;
+        }
+        if (Object.keys(mapped).length > 0) {
+          this.setData({ cpErrors: mapped });
+          return;
+        }
+      }
       wx.showToast({ title: errorMessage(error), icon: "none" });
     } finally {
       this.setData({ cpSubmitting: false });

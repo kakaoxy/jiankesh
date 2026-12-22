@@ -16,6 +16,13 @@ App<IAppOption>({
       .then((user) => {
         const pages = getCurrentPages();
         const current = pages.length > 0 ? pages[pages.length - 1].route : "";
+        if (wx.getStorageSync("must_change_password")) {
+          // 初始改密未完成：留在登录页弹层；从其他入口启动则回登录页，不能直进工作台。
+          if (current !== "pages/login/index") {
+            wx.reLaunch({ url: "/pages/login/index" });
+          }
+          return;
+        }
         if (current === "pages/login/index" || current === "") {
           wx.reLaunch({ url: homePath(resolveDefaultWorkbench(user)) });
         }
