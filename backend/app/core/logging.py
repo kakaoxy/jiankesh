@@ -57,3 +57,8 @@ def configure_logging(level: int = logging.INFO) -> None:
     # 访问日志由 RequestContextMiddleware 输出（含 request_id/duration/code），
     # uvicorn.access 再打一遍会产生重复行且缺 request_id。
     logging.getLogger("uvicorn.access").disabled = True
+    # httpx 在 INFO 级别打印完整请求 URL；微信 GET 接口把 AppSecret/access_token 放在
+    # query string（/sns/jscode2session、/cgi-bin/*），默认配置会把凭据写进应用日志。
+    # 出站请求的结果由业务日志按 errcode/业务码记录，这里关闭其 URL 级 INFO 日志。
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).setLevel(logging.WARNING)

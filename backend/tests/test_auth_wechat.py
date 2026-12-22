@@ -208,6 +208,10 @@ def test_password_change_revokes_wechat_binding(
     )
     assert response.status_code == 200, response.text
     assert db.scalar(select(MiniappWechatBinding).where(MiniappWechatBinding.user_id == 2)) is None
+    audit = db.scalar(select(AuditLog).where(AuditLog.action_code == "auth.wechat_unbind"))
+    assert audit is not None
+    assert audit.detail_summary == "修改密码解除小程序微信"
+    assert audit.after_json == {"openid_masked": "openid***ewer"}
     assert client.post(WECHAT_LOGIN, json={"code": "login-code"}, headers=ORIGIN).status_code == 401
 
 
@@ -225,6 +229,10 @@ def test_logout_unbinds_wechat(
     )
     assert response.status_code == 200
     assert db.scalar(select(MiniappWechatBinding).where(MiniappWechatBinding.user_id == 2)) is None
+    audit = db.scalar(select(AuditLog).where(AuditLog.action_code == "auth.wechat_unbind"))
+    assert audit is not None
+    assert audit.detail_summary == "退出登录解除小程序微信"
+    assert audit.after_json == {"openid_masked": "openid***ewer"}
     assert client.post(WECHAT_LOGIN, json={"code": "login-code"}, headers=ORIGIN).status_code == 401
 
 
@@ -263,11 +271,33 @@ def test_wechat_login_unavailable_and_invalid_code(
     assert invalid.status_code == 401
     assert invalid.json()["code"] == 40104
 
+    def fail_config(_code: str) -> str:
+        raise WechatApiError(40013, "invalid appid")
+
+    monkeypatch.setattr(auth_wechat, "exchange_miniapp_code", fail_config)
+    misconfigured = client.post(WECHAT_LOGIN, json={"code": "x"}, headers=ORIGIN)
+    assert misconfigured.status_code == 503
+    assert misconfigured.json()["code"] == 50302
+
 
 def test_wechat_login_rate_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "auth_wechat_login_rate_limit", 1)
     wechat_login_limiter.reset()
-    _fake_exchange(monkeypatch, {"login-code": "openid-unbound"})
+    _fake_exchange(
+        monkeypatch,
+        {
+            "bind-code": "openid-viewer",
+            "ok-code-1": "openid-viewer",
+            "ok-code-2": "openid-viewer",
+            "login-code": "openid-unbound",
+        },
+    )
+    token = _login(client, "viewer", VIEWER_PASSWORD)
+    _bind(client, token, "bind-code")
+    # 成功续期不消耗失败额度：同一 IP 连续成功两次后，第一次失败才计数。
+    for code in ("ok-code-1", "ok-code-2"):
+        ok = client.post(WECHAT_LOGIN, json={"code": code}, headers=ORIGIN)
+        assert ok.status_code == 200, ok.text
     first = client.post(WECHAT_LOGIN, json={"code": "login-code"}, headers=ORIGIN)
     second = client.post(WECHAT_LOGIN, json={"code": "login-code"}, headers=ORIGIN)
     assert first.status_code == 401

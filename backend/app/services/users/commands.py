@@ -32,6 +32,7 @@ from app.services.users.common import (
     assert_user_in_scope,
     reset_password_limiter,
 )
+from app.services.wechat.binding import mask_openid
 
 
 def create_user(
@@ -268,10 +269,11 @@ def set_user_enabled(
         _assert_last_admin_survives(db, removed_user_id=user.id)
     assert_user_in_scope(db, current, user)
     previous_status = user.status
+    unbound_openid: str | None = None
     if not enabled:
         user.status = "disabled"
         _revoke_sessions(db, user.id)
-        delete_binding_for_user(db, user.id)
+        unbound_openid = delete_binding_for_user(db, user.id)
     else:
         user.status = "active"
 
@@ -288,6 +290,19 @@ def set_user_enabled(
         before={"status": previous_status},
         after={"status": user.status},
     )
+    if unbound_openid is not None:
+        record_audit(
+            db,
+            request,
+            action_code="auth.wechat_unbind",
+            result="success",
+            actor=_actor(db, current),
+            object_type="user",
+            object_id=str(user.id),
+            object_name=user.name,
+            detail_summary="停用账号解除小程序微信",
+            after={"openid_masked": mask_openid(unbound_openid)},
+        )
     db.commit()
     db.refresh(user)
     return _single_response(db, user)
@@ -311,7 +326,7 @@ def reset_user_password(
     user.must_change_password = True
     user.locked_until = None
     _revoke_sessions(db, user.id)
-    delete_binding_for_user(db, user.id)
+    unbound_openid = delete_binding_for_user(db, user.id)
     record_audit(
         db,
         request,
@@ -324,5 +339,18 @@ def reset_user_password(
         detail_summary=f"重置密码 {user.name}",
         after={"password": "***"},
     )
+    if unbound_openid is not None:
+        record_audit(
+            db,
+            request,
+            action_code="auth.wechat_unbind",
+            result="success",
+            actor=_actor(db, current),
+            object_type="user",
+            object_id=str(user.id),
+            object_name=user.name,
+            detail_summary="重置密码解除小程序微信",
+            after={"openid_masked": mask_openid(unbound_openid)},
+        )
     db.commit()
     return ResetPasswordResponse(temporary_password=temporary_password)

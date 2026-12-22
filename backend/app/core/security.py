@@ -116,22 +116,77 @@ def mask_id_card(value: str) -> str:
 
 
 class SlidingWindowRateLimiter:
-    """进程内滑动窗口限流（改密接口使用）；单实例开发/单机部署足够。"""
+    """进程内滑动窗口限流；单实例开发/单机部署足够。
+
+    每个 key 只保留窗口内的时间戳；key 数达到上限时先清过期桶，再按插入顺序淘汰，
+    避免大量来源把内存无限撑大。`acquire`/`release` 供“仅失败计数”的登录限流使用：
+    成功时释放本次占位，不消耗共享出口 IP 的额度。
+    """
+
+    MAX_KEYS = 4096
 
     def __init__(self) -> None:
-        self._events: dict[str, deque[float]] = {}
+        self._events: dict[str, deque[tuple[float, object]]] = {}
         self._lock = threading.Lock()
 
-    def allow(self, key: str, limit: int, window_seconds: int) -> bool:
+    def _prune_locked(
+        self, key: str, now: float, window_seconds: int
+    ) -> deque[tuple[float, object]] | None:
+        events = self._events.get(key)
+        if events is None:
+            return None
+        while events and now - events[0][0] >= window_seconds:
+            events.popleft()
+        if not events:
+            self._events.pop(key, None)
+            return None
+        return events
+
+    def _make_room_locked(self, now: float, window_seconds: int) -> None:
+        if len(self._events) < self.MAX_KEYS:
+            return
+        stale = [
+            key
+            for key, events in self._events.items()
+            if not events or now - events[-1][0] >= window_seconds
+        ]
+        for key in stale:
+            self._events.pop(key, None)
+        while len(self._events) >= self.MAX_KEYS:
+            self._events.pop(next(iter(self._events)))
+
+    def acquire(self, key: str, limit: int, window_seconds: int) -> object | None:
+        """占用一个额度；达到上限返回 None，否则返回用于 release 的令牌。"""
         now = time.monotonic()
         with self._lock:
-            events = self._events.setdefault(key, deque())
-            while events and now - events[0] >= window_seconds:
-                events.popleft()
-            if len(events) >= limit:
-                return False
-            events.append(now)
-            return True
+            events = self._prune_locked(key, now, window_seconds)
+            if events is not None and len(events) >= limit:
+                return None
+            self._make_room_locked(now, window_seconds)
+            events = self._prune_locked(key, now, window_seconds)
+            if events is None:
+                events = deque()
+                self._events[key] = events
+            token = object()
+            events.append((now, token))
+            return token
+
+    def release(self, key: str, token: object, window_seconds: int) -> None:
+        """释放 acquire 占用的额度（例如登录成功不计入失败限流）。"""
+        now = time.monotonic()
+        with self._lock:
+            events = self._prune_locked(key, now, window_seconds)
+            if events is None:
+                return
+            for index in range(len(events) - 1, -1, -1):
+                if events[index][1] is token:
+                    del events[index]
+                    break
+            if not events:
+                self._events.pop(key, None)
+
+    def allow(self, key: str, limit: int, window_seconds: int) -> bool:
+        return self.acquire(key, limit, window_seconds) is not None
 
     def reset(self) -> None:
         with self._lock:

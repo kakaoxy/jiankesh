@@ -33,6 +33,10 @@ MSG_UNAVAILABLE = "微信快捷登录暂不可用，请使用账号密码登录"
 MSG_UNBOUND = "当前微信尚未绑定账号，请使用账号密码登录"
 MSG_INVALID_CODE = "微信登录验证失败，请重试"
 MSG_CONFLICT = "该微信已绑定其他账号，请先登录原账号解除绑定"
+# 微信侧配置/上游故障：返回 50302，让客户端保留现场重试，而不是误报 code 无效。
+UNAVAILABLE_ERRCODES = frozenset(
+    {-1, 40001, 40013, 40014, 40125, 40164, 41002, 41004, 45009, 45011, 61004, 89503}
+)
 
 
 def _available() -> bool:
@@ -55,24 +59,25 @@ def _exchange_openid(code: str) -> str:
         logger.warning("小程序 code 换 openid 失败：微信接口不可用")
         _unavailable()
     except WechatApiError as exc:
-        if exc.errcode in {-1, 45011}:
-            logger.warning("小程序 code 换 openid 失败 errcode=%s", exc.errcode)
+        logger.warning(
+            "小程序 code 换 openid 失败 errcode=%s errmsg=%s", exc.errcode, exc.errmsg[:200]
+        )
+        if exc.errcode in UNAVAILABLE_ERRCODES:
             _unavailable()
         raise AppError(MSG_INVALID_CODE, code=40104, status_code=401) from None
 
 
-def _allow(limiter_key: str, limit: int, window_minutes: int) -> None:
-    if not wechat_login_limiter.allow(limiter_key, limit, window_minutes * 60):
-        raise AppError("操作过于频繁，请稍后重试", code=42901, status_code=429)
-
-
 def wechat_login(db: Session, request: Request, *, code: str) -> LoginResult:
     """用当前微信的 openid 查绑定并签发普通会话；未绑定/停用不签发。"""
-    _allow(
-        f"wechat_login:{_client_ip(request)}",
-        settings.auth_wechat_login_rate_limit,
-        settings.auth_wechat_login_rate_window_minutes,
+    if not _available():
+        _unavailable()
+    limiter_key = f"wechat_login:{_client_ip(request)}"
+    window_seconds = settings.auth_wechat_login_rate_window_minutes * 60
+    slot = wechat_login_limiter.acquire(
+        limiter_key, settings.auth_wechat_login_rate_limit, window_seconds
     )
+    if slot is None:
+        raise AppError("操作过于频繁，请稍后重试", code=42901, status_code=429)
     openid = _exchange_openid(code)
     binding = get_binding_by_openid(db, openid)
     if binding is None:
@@ -82,7 +87,7 @@ def wechat_login(db: Session, request: Request, *, code: str) -> LoginResult:
         raise AppError(MSG_UNBOUND, code=40103, status_code=401)
     if user.must_change_password:
         raise AppError("请先修改初始密码", code=40303, status_code=403)
-    return issue_session(
+    result = issue_session(
         db,
         request,
         user,
@@ -90,6 +95,9 @@ def wechat_login(db: Session, request: Request, *, code: str) -> LoginResult:
         audit_action="auth.wechat_login",
         detail_summary="微信快捷登录",
     )
+    # 只有失败/异常尝试消耗共享出口 IP 的额度，避免办公网 NAT 下正常续期互相挤占。
+    wechat_login_limiter.release(limiter_key, slot, window_seconds)
+    return result
 
 
 def binding_status(db: Session, user_id: int) -> MiniappWechatBindingStatus:
@@ -104,6 +112,8 @@ def binding_status(db: Session, user_id: int) -> MiniappWechatBindingStatus:
 def bind_wechat(
     db: Session, request: Request, current: CurrentUser, *, code: str
 ) -> MiniappWechatBindingStatus:
+    if not _available():
+        _unavailable()
     if not wechat_bind_limiter.allow(
         f"wechat_bind:{current.id}",
         settings.auth_wechat_login_rate_limit,
@@ -145,8 +155,8 @@ def bind_wechat(
 def unbind_wechat(
     db: Session, request: Request, current: CurrentUser
 ) -> MiniappWechatBindingStatus:
-    deleted = delete_binding_for_user(db, current.id)
-    if deleted:
+    openid = delete_binding_for_user(db, current.id)
+    if openid is not None:
         record_audit(
             db,
             request,
@@ -157,6 +167,7 @@ def unbind_wechat(
             object_id=str(current.id),
             object_name=current.name,
             detail_summary="解除小程序微信快捷登录",
+            after={"openid_masked": mask_openid(openid)},
         )
     db.commit()
     return binding_status(db, current.id)

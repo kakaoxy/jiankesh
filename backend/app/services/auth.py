@@ -44,6 +44,7 @@ from app.services.auth_common import (
 )
 from app.services.auth_login import authenticate
 from app.services.miniapp_bindings import delete_binding_for_user
+from app.services.wechat.binding import mask_openid
 
 __all__ = [
     "MSG_DETAIL_INVALID",
@@ -183,7 +184,7 @@ def change_password(
         )
         .values(revoked_at=now)
     )
-    delete_binding_for_user(db, user.id)
+    unbound_openid = delete_binding_for_user(db, user.id)
     record_audit(
         db,
         request,
@@ -196,6 +197,19 @@ def change_password(
         detail_summary="修改密码",
         sensitive=True,
     )
+    if unbound_openid is not None:
+        record_audit(
+            db,
+            request,
+            action_code="auth.wechat_unbind",
+            result="success",
+            actor=user,
+            object_type="user",
+            object_id=str(user.id),
+            object_name=user.name,
+            detail_summary="修改密码解除小程序微信",
+            after={"openid_masked": mask_openid(unbound_openid)},
+        )
     db.commit()
     return ChangePasswordResponse(ok=True, must_change_password=False)
 
@@ -271,9 +285,25 @@ def logout(db: Session, request: Request, *, unbind_wechat: bool = False) -> Non
         select(AuthSession).where(AuthSession.token_hash == hash_session_token(token))
     ).scalar_one_or_none()
     if session is not None:
+        user_id = session.user_id
         db.delete(session)
         if unbind_wechat:
-            delete_binding_for_user(db, session.user_id)
+            unbound_openid = delete_binding_for_user(db, user_id)
+            if unbound_openid is not None:
+                user = db.get(User, user_id)
+                if user is not None:
+                    record_audit(
+                        db,
+                        request,
+                        action_code="auth.wechat_unbind",
+                        result="success",
+                        actor=user,
+                        object_type="user",
+                        object_id=str(user_id),
+                        object_name=user.name,
+                        detail_summary="退出登录解除小程序微信",
+                        after={"openid_masked": mask_openid(unbound_openid)},
+                    )
         db.commit()
 
 
