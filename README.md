@@ -103,7 +103,8 @@ pnpm gen:config
 pnpm gen:api
 ```
 
-用微信开发者工具导入 `miniapp/` 目录。小程序 AppID 已配置为 `wx3bbcc87eec1c452a`，真机与发布仍需完成微信审核与真机验证。
+用微信开发者工具导入 `miniapp/` 目录。小程序 AppID 不入库：导入前写入本地 `miniapp/project.private.config.json`
+（已被 git 忽略，说明见 [miniapp/README.md](miniapp/README.md)）；真机与发布仍需完成微信审核与真机验证。
 
 `pnpm gen:config` 按微信环境版本生成三档接口地址：开发者工具/真机调试/预览走本机（`http://127.0.0.1:8000/api/v1`），体验版与正式版走生产（`https://jiankesh.net/api/v1`）。发布前需在微信公众平台把该域名配置为 request / uploadFile / downloadFile 合法域名，步骤见 [034](docs/To-do/034-小程序生产环境地址与发布配置.md)。
 
@@ -179,6 +180,8 @@ pnpm typecheck
 SYNC_ENV=1 ./deploy-local.sh # 用本地 .env.production 覆盖服务器 .env（谨慎）
 NO_CACHE=1 ./deploy-local.sh # 不使用构建缓存
 ```
+
+> `SYNC_ENV=1` 会用本地 `.env.production` 覆盖服务器 `.env`；服务器 `.env` 还承载 `WECHAT_OA_*` 等后补配置，覆盖前先备份并合并。
 
 `FRONTEND_PORT`（默认 `3000`）只控制前端容器的宿主机回环端口，不对外暴露；公网入口固定由 nginx 的 `80/443` 承担。
 

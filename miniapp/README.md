@@ -50,7 +50,9 @@
 
 5. 用微信开发者工具导入本目录 `miniapp/`，`miniprogramRoot` 已指向 `miniprogram/`。
 
-> 小程序 AppID 已配置为 `wx3bbcc87eec1c452a`。真机预览、订阅消息等能力仍需完成微信审核与真机验证。
+> 小程序 AppID 不入库：首次导入前在 `project.private.config.json` 写入 `{"appid": "<小程序 AppID>"}`
+> （该文件已被 `.gitignore` 忽略，微信开发者工具会用它覆盖 `project.config.json` 的同名字段）。
+> 真机预览、订阅消息等能力仍需完成微信审核与真机验证。
 
 ## 发布（体验版/正式版）
 
@@ -66,6 +68,7 @@
 ```
 miniapp/
 ├── project.config.json          # 微信开发者工具项目配置（TS 编译插件）
+├── project.private.config.json  # 本地私有配置（AppID 等），不入库
 ├── miniprogram/
 │   ├── app.ts/json/wxss        # 全局入口、路由、设计令牌与通用控件
 │   ├── config/env.ts           # 三档接口地址，自动生成勿手改
