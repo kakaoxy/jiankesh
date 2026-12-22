@@ -147,6 +147,14 @@
   margin-left: auto;
 }
 
+.task-appointment {
+  color: var(--text-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
 .task-body {
   display: flex;
   align-items: center;

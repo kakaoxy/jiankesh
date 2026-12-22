@@ -171,6 +171,7 @@
         <text class="hd-no mono">{{headerNo}}</text>
         <text wx:if="{{phase}}" class="pill pill-{{phase.tone}} hd-pill">{{phase.headerLabel}}</text>
       </view>
+      <text wx:if="{{appointmentNo}}" class="hd-appointment mono">{{appointmentNo}}</text>
       <view class="hd-name">
         <text class="hd-name-text">{{headerName}}</text>
         <text wx:if="{{headerMeta}}" class="hd-meta">{{headerMeta}}</text>

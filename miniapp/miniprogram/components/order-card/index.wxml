@@ -6,6 +6,7 @@
     </view>
     <text class="{{view.pillClass}}">{{view.pillText}}</text>
   </view>
+  <text wx:if="{{view.appointmentText}}" class="oc-appointment">{{view.appointmentText}}</text>
 
   <block wx:if="{{isOps}}">
     <view class="oc-main">

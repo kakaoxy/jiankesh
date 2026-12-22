@@ -40,6 +40,16 @@
   white-space: nowrap;
 }
 
+.oc-appointment {
+  display: block;
+  margin-top: 8rpx;
+  color: var(--text-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
 .oc-main {
   display: flex;
   align-items: flex-end;

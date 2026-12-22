@@ -61,6 +61,7 @@
           </view>
           <text class="{{item.pillClass}}">{{item.pillText}}</text>
         </view>
+        <text wx:if="{{item.appointmentText}}" class="task-appointment">{{item.appointmentText}}</text>
         <view class="task-body">
           <view class="task-info">
             <view class="task-name">{{item.nameLine}}</view>

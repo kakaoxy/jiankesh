@@ -36,6 +36,7 @@ export function createInitialData() {
     phase: null as PhaseInfo | null,
     timeline: [] as { label: string; state: string }[],
     headerNo: "",
+    appointmentNo: "",
     headerName: "",
     headerMeta: "",
     amountCommercial: { value: "—", unit: "" },

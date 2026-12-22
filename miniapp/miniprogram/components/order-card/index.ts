@@ -7,6 +7,7 @@ import {
 } from "../../utils/format";
 import { getCachedUser } from "../../utils/auth";
 import {
+  appointmentNoText,
   loanMethodShort,
   mainCommercialAmount,
   maintainedCount,
@@ -18,6 +19,7 @@ import {
 
 interface CardView {
   orderNo: string;
+  appointmentText: string;
   pillText: string;
   pillClass: string;
   name: string;
@@ -65,6 +67,7 @@ function buildSalesView(order: Order): CardView {
   }
   return {
     orderNo: orderDisplayNo(order),
+    appointmentText: appointmentNoText(order),
     pillText: phase.label,
     pillClass: pillClass(phase.tone),
     name,
@@ -106,6 +109,7 @@ function buildOpsView(order: Order): CardView {
   }
   return {
     orderNo: orderDisplayNo(order),
+    appointmentText: appointmentNoText(order),
     pillText: phase.label,
     pillClass: pillClass(phase.tone),
     name: nameLine,

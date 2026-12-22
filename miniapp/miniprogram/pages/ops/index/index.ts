@@ -17,7 +17,7 @@ import {
   todayISO,
   weekdayLabel,
 } from "../../../utils/format";
-import type { Order } from "../../../utils/order";
+import { appointmentNoText, type Order } from "../../../utils/order";
 import { errorMessage, request } from "../../../utils/request";
 
 type OrderListResponse = components["schemas"]["OrderListResponse"];
@@ -40,6 +40,7 @@ interface StatItem extends StatDefinition {
 
 interface TaskView {
   id: number;
+  appointmentText: string;
   topLeft: string;
   hasClock: boolean;
   pillText: string;
@@ -136,6 +137,7 @@ function buildTaskView(order: Order): TaskView {
 
   return {
     id: order.id,
+    appointmentText: appointmentNoText(order),
     topLeft: signed
       ? order.order_no || ""
       : relativeDateTime(order.appointment_date, clockText(order.appointment_time)),

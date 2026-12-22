@@ -41,6 +41,15 @@
   letter-spacing: 0.02em;
 }
 
+.hd-appointment {
+  display: block;
+  margin-top: 6rpx;
+  color: var(--text-3);
+  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
 .hd-pill {
   margin-left: auto;
 }

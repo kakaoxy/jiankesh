@@ -282,6 +282,11 @@ export function orderDisplayNo(order: Order): string {
   return order.order_no || "还没编号";
 }
 
+/** 与报单微信提醒对账的预约单号文案（061）；签单前后都展示。 */
+export function appointmentNoText(order: Pick<Order, "appointment_no">): string {
+  return order.appointment_no ? `预约单号 ${order.appointment_no}` : "";
+}
+
 /** 阶段动作名（与 pages/order/* 页面一一对应）。 */
 export type StageActionName =
   | "dispatch"

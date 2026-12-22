@@ -1,4 +1,4 @@
-import { resolvePhase } from "../../../utils/order";
+import { appointmentNoText, resolvePhase } from "../../../utils/order";
 import { buildLedgerPatch } from "./ledger";
 import {
   amountPart,
@@ -34,6 +34,7 @@ export function buildOrderView(
     phase,
     timeline: buildTimeline(phase),
     headerNo: order.order_no || "还没编号",
+    appointmentNo: appointmentNoText(order),
     headerName: displayName(order.customer_name),
     headerMeta: headerMetaOf(order, mode, variant),
     amountCommercial: amountPart(totals.commercial),
