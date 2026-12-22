@@ -84,6 +84,7 @@ Page({
     wechatLoginActionText: "",
     wechatLoginAction: "" as WechatLoginView["action"],
     wechatLoginBusy: false,
+    wechatLoginSeq: 0,
   },
 
   onShow() {
@@ -100,8 +101,7 @@ Page({
   },
 
   onPullDownRefresh() {
-    void this.loadWechatLogin();
-    this.loadActiveTab().finally(() => wx.stopPullDownRefresh());
+    void this.loadProfile().finally(() => wx.stopPullDownRefresh());
   },
 
   onReachBottom() {
@@ -128,21 +128,27 @@ Page({
         canSwitchSales: workbench === "ops" && canAccessSalesWorkbench(user),
         ...(workbench === "sales" && pendingTab ? { ledgerTab: pendingTab } : {}),
       });
-      void this.loadWechatLogin();
+      const loginStatus = this.loadWechatLogin();
       if (workbench === "ops") {
         this.setData({ mineLoading: false, merchantLoading: false });
-        void this.loadWechat();
+        await Promise.all([this.loadWechat(), loginStatus]);
         return;
       }
-      await this.loadActiveTab();
+      await Promise.all([this.loadActiveTab(), loginStatus]);
     } catch (error) {
+      const message = errorMessage(error);
       this.setData({
         mineLoading: false,
         merchantLoading: false,
-        mineError: this.data.ledgerTab === "mine" ? errorMessage(error) : this.data.mineError,
-        merchantError:
-          this.data.ledgerTab === "merchant" ? errorMessage(error) : this.data.merchantError,
+        ...(this.data.workbench === "sales" && this.data.ledgerTab === "mine"
+          ? { mineError: message }
+          : {}),
+        ...(this.data.workbench === "sales" && this.data.ledgerTab === "merchant"
+          ? { merchantError: message }
+          : {}),
       });
+      // 会话校验失败时快捷登录卡片也要落到自己的错误态，不能永久停在“加载中”。
+      await this.loadWechatLogin();
     }
   },
 
@@ -236,11 +242,11 @@ Page({
   },
 
   onRetryMine() {
-    void this.loadMine();
+    void this.loadProfile();
   },
 
   onRetryMerchant() {
-    void this.loadMerchant(true);
+    void this.loadProfile();
   },
 
   onMineCardTap(event: WechatMiniprogram.TouchEvent) {
@@ -322,9 +328,18 @@ Page({
 
   /** 微信快捷登录绑定状态；与「微信提醒」是两套独立绑定。 */
   async loadWechatLogin() {
+    const seq = this.data.wechatLoginSeq + 1;
+    this.setData({ wechatLoginSeq: seq });
     try {
-      this.applyWechatLoginView(toWechatLoginView(await fetchWechatLoginStatus()));
+      const status = await fetchWechatLoginStatus();
+      if (this.data.wechatLoginSeq !== seq || this.data.wechatLoginBusy) {
+        return;
+      }
+      this.applyWechatLoginView(toWechatLoginView(status));
     } catch (error) {
+      if (this.data.wechatLoginSeq !== seq || this.data.wechatLoginBusy) {
+        return;
+      }
       this.setData({
         wechatLoginTone: "off",
         wechatLoginStateText: "状态未知",
@@ -374,6 +389,7 @@ Page({
       await ensureSession();
       const code = await getWechatLoginCode();
       const status = await bindWechatLoginApi(code);
+      this.setData({ wechatLoginSeq: this.data.wechatLoginSeq + 1 });
       this.applyWechatLoginView(toWechatLoginView(status));
       wx.showToast({ title: "已绑定当前微信", icon: "success" });
     } catch (error) {
@@ -390,6 +406,7 @@ Page({
     this.setData({ wechatLoginBusy: true });
     try {
       const status = await unbindWechatLoginApi();
+      this.setData({ wechatLoginSeq: this.data.wechatLoginSeq + 1 });
       this.applyWechatLoginView(toWechatLoginView(status));
       wx.showToast({ title: "已解除绑定", icon: "none" });
     } catch (error) {
@@ -452,6 +469,10 @@ Page({
   },
 
   onLogout() {
+    if (this.data.wechatLoginBusy) {
+      wx.showToast({ title: "微信绑定处理中，请稍后再退出", icon: "none" });
+      return;
+    }
     wx.showModal({
       title: "退出登录",
       content: "退出后将解除本微信的快捷登录，下次需输入账号密码。",
