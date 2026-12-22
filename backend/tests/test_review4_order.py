@@ -212,7 +212,7 @@ def test_must_change_password_blocks_detail_and_attachment_summary(
         db,
         role_id=192,
         code="review4_change_pwd",
-        permissions=("order.case.view",),
+        permissions=("order.case.view", "order.dispatch.view"),
         user_id=192,
         account="review4_change_pwd",
         must_change=True,
@@ -227,7 +227,7 @@ def test_must_change_password_blocks_detail_and_attachment_summary(
     for path in (f"{ORDERS}?scope=ops", f"{ORDERS}/stats"):
         response = client.get(path, headers=ORIGIN)
         assert response.status_code == 403, (path, response.text)
-        assert response.json()["code"] in (40301, 40303)
+        assert response.json()["code"] == 40303
         assert "测试客户甲" not in response.text
 
 

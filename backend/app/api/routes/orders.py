@@ -76,6 +76,7 @@ def list_orders(
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 8,
 ) -> OrderListResponse:
+    require_password_changed(current)
     filters = OrderFilter(
         stage=stage,
         phase=phase,
@@ -125,6 +126,7 @@ def order_stats(
     scope: Literal["all", "sales", "ops"] | None = None,
 ) -> OrderStatsResponse:
     """看板统计；必须注册在 `/{key}` 之前，否则会被详情路由吞掉。"""
+    require_password_changed(current)
     filters = OrderFilter(
         stage=stage,
         phase=phase,
