@@ -190,8 +190,9 @@ export function NewOrderFormPanels({
           value={form.address}
           onChange={(value) => update("address", value)}
           error={errors.address}
+          required
           placeholder="填写预约签单的详细地址"
-          description="选择签单门店后，地址为空时自动带出门店地址"
+          description="必填；选择签单门店后，地址为空时自动带出门店地址"
         />
       </OrderSection>
 

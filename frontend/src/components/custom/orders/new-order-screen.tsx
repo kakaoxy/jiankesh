@@ -244,7 +244,8 @@ export function NewOrderScreen({
     const payload: ApiOrderCreate = {
       appointment_date: form.signDate,
       appointment_time: form.signTime,
-      appointment_address: form.address.trim() || null,
+      // 064：签单地址报单必填（本地校验已拦截空值）。
+      appointment_address: form.address.trim(),
       sales_id: form.salesId,
       customer_name: form.clientName.trim() || null,
       customer_phone: form.clientPhone.trim() || null,

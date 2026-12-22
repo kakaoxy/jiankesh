@@ -23,6 +23,10 @@ export function validateNewOrderForm({
   if (!form.loanMethod) next.loanMethod = "请选择贷款方式";
   if (!form.signDate) next.signDate = "请填写签单日期";
   if (!form.signTime) next.signTime = "请填写签单时间";
+  // 064：签单地址报单必填，2–200 字与派单/签单确认同值。
+  const address = form.address.trim();
+  if (!address) next.address = "请填写签单地址";
+  else if (address.length < 2) next.address = "签单地址至少 2 个字";
   if (form.contractAmount.trim() && (!Number.isFinite(contractAmount) || contractAmount <= 0)) {
     next.contractAmount = "合同价必须大于 0";
   }

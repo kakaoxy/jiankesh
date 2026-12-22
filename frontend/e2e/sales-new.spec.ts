@@ -24,6 +24,24 @@ test("报单未选签单门店不能提交", async ({ page }) => {
 });
 
 /**
+ * 064：签单地址报单必填（此前仅派单与签单确认必填）。
+ */
+test("报单未填签单地址不能提交", async ({ page }) => {
+  await login(page, ACCOUNTS.sales.account, ACCOUNTS.sales.password);
+  await page.goto("/sales/new");
+
+  await page.getByRole("button", { name: "提交报单" }).click();
+  await expect(page.getByText("请填写签单地址", { exact: true })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("#new-address")).toHaveAttribute("aria-invalid", "true");
+
+  await page.locator("#new-address").fill("沪");
+  await page.getByRole("button", { name: "提交报单" }).click();
+  await expect(page.getByText("签单地址至少 2 个字", { exact: true })).toBeVisible({
+    timeout: 10_000,
+  });
+});
+
+/**
  * 030：报单默认商贷，进入页面即可看到商贷金额字段；金额未填不能提交。
  */
 test("报单默认商贷并显示商贷金额", async ({ page }) => {
@@ -84,6 +102,8 @@ test("报单纯公积金留空金额可提交且金额传 null", async ({ page }
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" }).format(new Date());
   await page.locator("#new-sign-date").fill(today);
   await page.locator("#new-sign-time").fill("10:00");
+  // 064：签单地址报单必填（快速新建的门店没有地址，需手填）。
+  await page.locator("#new-address").fill("测试签单地址 1 号");
 
   const mortgage = page.locator("section").filter({ has: page.getByRole("heading", { name: "按揭需求" }) });
   await mortgage.getByRole("radio", { name: "公积金" }).click();
