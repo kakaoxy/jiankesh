@@ -344,6 +344,16 @@ scp "${SCP_OPTS[@]}" -C \
     "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/" \
     || fail "文件传输失败"
 
+# 每日邮件备份脚本（显式文件列表：不传本地 .env.backup-mail 等密钥文件）
+remote "mkdir -p '$DEPLOY_PATH/backup'" || fail "无法创建服务器目录 $DEPLOY_PATH/backup"
+scp "${SCP_OPTS[@]}" -C \
+    "$ROOT_DIR/deploy/backup/backup-mail.sh" \
+    "$ROOT_DIR/deploy/backup/send-mail.py" \
+    "$ROOT_DIR/deploy/backup/install-timer.sh" \
+    "$ROOT_DIR/deploy/backup/README.md" \
+    "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/backup/" \
+    || fail "备份脚本传输失败"
+
 # 服务器 .env 只在不存在时上传；已有配置可能是线上手工调整过的，不默认覆盖
 if remote "test -f '$DEPLOY_PATH/.env'"; then
     LOCAL_HASH="$(sha256_file "$PROD_ENV_FILE")"
@@ -360,6 +370,30 @@ if remote "test -f '$DEPLOY_PATH/.env'"; then
     fi
 else
     upload_env
+fi
+
+# 邮件备份配置同样只在服务器缺省时上传，避免覆盖线上已更新的授权码
+BACKUP_ENV_FILE="$ROOT_DIR/deploy/backup/.env.backup-mail"
+if [ -f "$BACKUP_ENV_FILE" ]; then
+    if remote "test -f '$DEPLOY_PATH/backup/.env.backup-mail'"; then
+        LOCAL_BACKUP_HASH="$(sha256_file "$BACKUP_ENV_FILE")"
+        REMOTE_BACKUP_HASH="$(remote "sha256sum '$DEPLOY_PATH/backup/.env.backup-mail' | cut -d' ' -f1")"
+        if [ "$LOCAL_BACKUP_HASH" = "$REMOTE_BACKUP_HASH" ]; then
+            log "服务器 backup/.env.backup-mail 已存在且与本地一致"
+        else
+            warn "服务器 backup/.env.backup-mail 与本地不同，保留服务器版本"
+            warn "如需用本地配置覆盖：ssh 到服务器删除该文件后重跑 ./deploy-local.sh"
+        fi
+    else
+        log "上传邮件备份配置 backup/.env.backup-mail ..."
+        scp "${SCP_OPTS[@]}" "$BACKUP_ENV_FILE" \
+            "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/backup/.env.backup-mail.new" \
+            || fail "备份配置上传失败"
+        remote "chmod 600 '$DEPLOY_PATH/backup/.env.backup-mail.new' && mv -f '$DEPLOY_PATH/backup/.env.backup-mail.new' '$DEPLOY_PATH/backup/.env.backup-mail'" \
+            || fail "服务器备份配置安装失败"
+    fi
+else
+    warn "本地缺少 deploy/backup/.env.backup-mail：服务器的每日邮件备份不会启用（见 deploy/backup/README.md）"
 fi
 
 # ---------- 远程部署 ----------

@@ -131,9 +131,11 @@ docker compose -f "$COMPOSE_FILE" config -q || fail "compose 配置校验失败"
 # 准备目录：
 # - data/audit-exports 挂给容器 uid=1001，需要可写
 # - backups 只存 root 产出的全库明文备份，保持 root:root 700
-mkdir -p "$PROJECT_DIR/data/audit-exports" "$BACKUP_DIR"
+# - backups/daily 是每日邮件备份的本地副本（需求 065），与部署备份分目录
+# - logs 放 backup-mail.log 与本脚本的运行日志，root:root 700
+mkdir -p "$PROJECT_DIR/data/audit-exports" "$BACKUP_DIR" "$BACKUP_DIR/daily" "$PROJECT_DIR/logs"
 chown -R 1001:1001 "$PROJECT_DIR/data/audit-exports"
-chmod 700 "$PROJECT_DIR/data/audit-exports" "$BACKUP_DIR"
+chmod 700 "$PROJECT_DIR/data/audit-exports" "$BACKUP_DIR" "$BACKUP_DIR/daily" "$PROJECT_DIR/logs"
 
 wait_healthy() {
     local service="$1" timeout="$2" elapsed=0 status cid
@@ -264,6 +266,17 @@ curl -fsS --max-time 10 "$BASE_URL/api/v1/health" >/dev/null \
 curl -fsS --max-time 10 "$BASE_URL/login" >/dev/null \
     || fail "前端 /login 不可访问"
 log "✅ 冒烟检查通过"
+
+# ---------- 每日邮件备份定时器（需求 065）----------
+# 缺 backup/.env.backup-mail 时安装器只告警并跳过，不阻断部署；绝不静默装一个必然失败的任务。
+log "安装每日邮件备份定时器（缺配置会跳过）..."
+BACKUP_TIMER_STATUS=0
+bash "$PROJECT_DIR/backup/install-timer.sh" || BACKUP_TIMER_STATUS=$?
+case "$BACKUP_TIMER_STATUS" in
+    0) log "✅ 每日邮件备份已启用（每天 23:30，最近一次结果见 journalctl -u jiankesh-backup-mail.service）" ;;
+    3) warn "⚠️ 每日邮件备份未启用：缺少 $PROJECT_DIR/backup/.env.backup-mail（模板见 deploy/backup/.env.backup-mail.example）" ;;
+    *) warn "⚠️ 每日邮件备份定时器安装失败（退出码 $BACKUP_TIMER_STATUS），部署继续；请查看上面的输出" ;;
+esac
 
 # ---------- 清理 ----------
 log "清理镜像包与悬挂镜像..."
