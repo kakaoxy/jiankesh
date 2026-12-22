@@ -14,10 +14,13 @@
 3. 把 `docs/To-do/contract-tool/files/` 下 48 个附件复制到后端运行时资源目录随版本发布；B6「商用税费计算表」不提供文件。
 4. **不新增权限键、不改角色矩阵 / 默认权限、不建表、不写迁移、不写审计、不改任何既有接口路径 / 入参 / 响应 / 计算逻辑**；不接入对象存储（模板为随版本发布的只读静态资源）。
 
-## 2. 认证与权限（用户 2026-12-21 已确认：全体已登录用户）
+## 2. 认证与权限（2026-12-22 修订：管理员 + 签约员角色）
 
-- 两个接口都要求已登录且已改初始密码：路由内调用 `require_password_changed(current)`（沿用 `app.api.routes.workbench` 的登录-only 写法），不调用 `require_permission`、不检查任何业务权限键。
-- 未登录 / 会话失效 → 既有 `AppError("未登录或登录已过期", code=40101, status_code=401)`；未改初始密码 → 既有 `40303`；错误响应沿用全局 `{"code": ≠0, "message": "..."}` 契约。
+> 原口径为「全体已登录用户」（2026-12-21）。用户 2026-12-22 要求合同工具仅对签约员角色开放，并确认**管理员始终可用**；详见 [063](063-新增签约员角色与合同工具授权.md)。本节取代原 §2。
+
+- 两个接口都要求已登录且已改初始密码，并满足「角色代码为 `admin` 或 `contract_signer`」：路由以 `dependencies=[Depends(require_contract_tool_access)]` 声明（`require_password_changed` 在依赖内先执行），不调用 `require_permission(业务权限键)`。
+- 未登录 / 会话失效 → 既有 `AppError("未登录或登录已过期", code=40101, status_code=401)`；未改初始密码 → 既有 `40303`（先于角色校验）；无角色 → `AppError("合同工具仅对签约员角色开放", code=40301, status_code=403)`；错误响应沿用全局 `{"code": ≠0, "message": "..."}` 契约。
+- 角色授权既是 D1 口径也是唯一实现：**不新增权限键、不改角色矩阵**；签约员为内置角色（`is_builtin=true`、`data_scope=self`、默认无业务权限），由迁移 `20261222_0033` 幂等种入。
 - 不写审计日志；无写操作、无幂等键。
 
 ## 3. 接口契约
@@ -87,6 +90,7 @@ class ContractToolFileCatalogResponse(BaseModel):
   - 不得把服务器磁盘路径、绝对路径或目录列表暴露在响应头/响应体中。
 - 失败：
   - 未登录 → 401（§2）。
+  - 已登录但既非管理员、也无签约员角色 → `403`，`AppError("合同工具仅对签约员角色开放", code=40301, status_code=403)`（§2）。
   - `file_id` 不在目录（含路径穿越尝试如 `../`、大小写不符、带扩展名等）或为禁用项 B6 或资源缺失 → `404`，`AppError("文件不存在或暂未提供", code=40431, status_code=404)`（若 40431 已被占用，选一个未使用的 404xx 并在实现说明中记录；响应必须为 `{"code": ≠0, "message": "文件不存在或暂未提供"}`）。
   - 禁止 500 或返回 JSON 成功体伪装文件。
 
@@ -170,7 +174,7 @@ class ContractToolFileCatalogResponse(BaseModel):
 
 使用现有测试 fixture / 登录 helper（参考 `tests/test_workbench.py` 等现有测试的建用户、登录方式；只用假数据）：
 
-1. 目录接口未登录 → 401；未改初始密码账号 → 403；普通角色（如销售 / 运营，无财务权限）登录 → 200（证明不依赖业务权限键）。
+1. 目录接口未登录 → 401；未改初始密码账号 → 403/40303；销售等非签约员角色（即使有其它业务权限）→ 403/40301；授予内置签约员角色后 → 200；管理员未分配签约员 → 200（063 口径，证明按角色而非权限键判定）。
 2. 目录结构：`total_count == 49`、`downloadable_count == 48`；4 个分组 id / title / description 与顺序正确；各分组条目数 13 / 9 / 21 / 6；首尾项与顺序抽查；所有启用项 `download_url == f"/api/v1/contract-tool/files/{id}/download"`、`size_bytes > 0` 且等于磁盘文件大小；B6 为禁用占位（enabled false、download_url null、size_bytes null、ext XLSX）。
 3. 全部 48 个启用项下载：200；`Content-Disposition` 含 `attachment` 与 `filename*=UTF-8''` + 正确编码的 `download_name`（含扩展名，中文名可解码还原）；`Content-Type` 映射正确；响应字节与 `docs/To-do/contract-tool/files/<stored_name>` 源文件一致（sha256 或 bytes 比较）；`Content-Length` 正确。
 4. 禁用项 B6 下载 → 404 且响应体 `code != 0`、`message == "文件不存在或暂未提供"`；未知 id、带扩展名 id（`A1.docx`）、路径穿越（`..%2F..%2Fetc%2Fpasswd` 等）→ 404 同契约，不泄露路径。
@@ -190,7 +194,7 @@ cd ..
 ./scripts/gen-api.sh
 ```
 
-- 通过标准：新测试全绿、ruff 无问题、全量 pytest 不回归、gen-api 成功且无生成漂移；`backend/app/api/routes/*` 既有文件除 `router.py` include 外无改动；无新增迁移 / 表 / 权限键。
+- 通过标准：新测试全绿、ruff 无问题、全量 pytest 不回归、gen-api 成功且无生成漂移；`backend/app/api/routes/*` 既有文件除 `router.py` include 外无改动；无新增表 / 列 / 权限键；仅新增内置角色种子迁移 `20261222_0033`（063）。
 
 ## 8. 不在本期
 
@@ -201,3 +205,9 @@ cd ..
 
 - 已新增 `backend/app/api/routes/contract_tool.py`、`backend/app/schemas/contract_tool.py`、`backend/app/services/contract_tool/{catalog,queries}.py`；`backend/app/api/router.py` 仅新增 include；`backend/app/resources/contract_tool/files/` 48 个附件逐字节同源；`backend/tests/test_contract_tool.py` 14 passed；全量 `uv run pytest -q` 630 passed / 1 skipped；`ruff check .` 与 `ruff format --check .` 通过；`./scripts/gen-api.sh` 成功。
 - 实现偏差：40431 已被 `backend/app/services/workbench/groups.py` 的 `CODE_GROUP_NOT_FOUND` 占用，404 错误码用未占用的 **40432**（`AppError("文件不存在或暂未提供", code=40432, status_code=404)`）；下载路由用 `{file_id:path}/download` 转换器，使带斜杠的穿越尝试同样进入处理器并返回统一 404 契约，OpenAPI 路径文本与 §3.2 相同。
+
+## 10. 实施记录（2026-12-22）：授权改为管理员 + 签约员角色
+
+- `backend/app/api/routes/contract_tool.py` 新增 `require_contract_tool_access` 依赖并挂到两个 GET；移除路由体内重复的 `require_password_changed`；响应模型、路径、下载头均不变（OpenAPI 无变化，生成类型无漂移）。
+- `backend/app/core/business_permissions.py` 新增 `CONTRACT_SIGNER_ROLE_CODE = "contract_signer"`；新增 `backend/alembic/versions/20261222_0033_contract_signer_role.py`（`ON CONFLICT (code) DO NOTHING`，downgrade 先清 `user_roles` / `role_permissions` 再按 `code + is_builtin` 删除）。
+- 验证：`pytest tests/test_contract_tool.py -q` 14 passed；`alembic downgrade -1 && alembic upgrade head` 后角色仍唯一一行；接口证据见 063 §6。
