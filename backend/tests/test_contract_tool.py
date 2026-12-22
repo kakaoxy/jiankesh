@@ -1,4 +1,8 @@
-"""合同工具文件目录与受控下载接口测试（060 §6）：只读、静态资源、假数据。"""
+"""合同工具文件目录与受控下载接口测试（060 §6、063 §5）：只读、静态资源、假数据。
+
+063 起授权口径为「管理员恒可用 + 其余员工须持内置签约员角色」，故业务用例统一先授予
+viewer 签约员角色；管理员豁免由 `test_auth_requires_contract_signer_role` 单独断言。
+"""
 
 from __future__ import annotations
 
@@ -8,12 +12,13 @@ from urllib.parse import quote, unquote
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.core.business_permissions import CONTRACT_SIGNER_ROLE_CODE
 from app.core.config import settings
 from app.main import app
-from app.models import AuditLog, Base, RolePermission, UserRole
+from app.models import AuditLog, Base, Role, RolePermission, User, UserRole
 from app.services.contract_tool import catalog, queries
 
 ORIGIN = {"origin": settings.app_origin}
@@ -170,6 +175,20 @@ def _login_viewer(client: TestClient) -> None:
     _login(client, "viewer", VIEWER_PASSWORD)
 
 
+def _grant_contract_signer(db: Session, user_id: int = 2) -> None:
+    """种入内置签约员角色并授予指定用户（与 20261222_0033 迁移同口径）。"""
+    role = Role(
+        code=CONTRACT_SIGNER_ROLE_CODE,
+        name="签约员",
+        data_scope="self",
+        is_builtin=True,
+    )
+    db.add(role)
+    db.flush()
+    db.add(UserRole(user_id=user_id, role_id=role.id))
+    db.commit()
+
+
 def _expected_items() -> list[tuple[str, str, str | None, str, str]]:
     return [item for _, _, _, items in _EXPECTED_GROUPS for item in items]
 
@@ -186,9 +205,7 @@ def _table_counts(db: Session) -> dict[str, int]:
     }
 
 
-def test_auth_requires_login_and_password_changed_without_business_permission(
-    client: TestClient, db: Session
-) -> None:
+def test_auth_requires_contract_signer_role(client: TestClient, db: Session) -> None:
     client.cookies.clear()
     for url in (FILES, f"{FILES}/A1/download"):
         response = client.get(url)
@@ -196,16 +213,24 @@ def test_auth_requires_login_and_password_changed_without_business_permission(
         assert response.json()["code"] == 40101
         assert response.json()["message"] == "未登录或登录已过期"
 
-    _login(client)  # 种子管理员初始 must_change_password=True
+    _login(client)  # 种子管理员初始 must_change_password=True，改密拦截优先于角色校验
     for url in (FILES, f"{FILES}/A1/download"):
         response = client.get(url)
         assert response.status_code == 403
         assert response.json()["code"] == 40303
         assert response.json()["message"] == "请先修改初始密码"
 
-    # 普通销售角色且没有任何业务权限键，仍可读取目录与下载（仅登录 + 已改初始密码）。
+    # 普通销售角色且没有任何业务权限键：没有签约员角色 → 403 40301（不再只校验登录）。
+    _login_viewer(client)
+    for url in (FILES, f"{FILES}/A1/download"):
+        response = client.get(url)
+        assert response.status_code == 403
+        assert response.json()["code"] == 40301
+        assert response.json()["message"] == "合同工具仅对签约员角色开放"
+
+    # 授予签约员角色后可用（角色本身不附带业务权限，证明不依赖权限键）。
+    _grant_contract_signer(db)
     role_ids = list(db.scalars(select(UserRole.role_id).where(UserRole.user_id == 2)))
-    assert role_ids == [2]
     permission_count = db.scalar(
         select(func.count()).select_from(RolePermission).where(RolePermission.role_id.in_(role_ids))
     )
@@ -214,8 +239,16 @@ def test_auth_requires_login_and_password_changed_without_business_permission(
     assert client.get(FILES).status_code == 200
     assert client.get(f"{FILES}/A1/download").status_code == 200
 
+    # 管理员恒可用：不需要签约员角色，只要已改初始密码。
+    db.execute(update(User).where(User.id == 1).values(must_change_password=False))
+    db.commit()
+    _login(client)
+    assert client.get(FILES).status_code == 200
+    assert client.get(f"{FILES}/A1/download").status_code == 200
 
-def test_catalog_structure_order_sizes_and_resources(client: TestClient) -> None:
+
+def test_catalog_structure_order_sizes_and_resources(client: TestClient, db: Session) -> None:
+    _grant_contract_signer(db)
     _login_viewer(client)
     response = client.get(FILES)
     assert response.status_code == 200
@@ -309,7 +342,10 @@ def test_catalog_structure_order_sizes_and_resources(client: TestClient) -> None
     assert set(schema["paths"]["/api/v1/contract-tool/files/{file_id}/download"]) == {"get"}
 
 
-def test_all_48_downloads_have_headers_encoded_names_and_exact_bytes(client: TestClient) -> None:
+def test_all_48_downloads_have_headers_encoded_names_and_exact_bytes(
+    client: TestClient, db: Session
+) -> None:
+    _grant_contract_signer(db)
     _login_viewer(client)
     catalog_body = client.get(FILES).json()
     items = [item for group in catalog_body["groups"] for item in group["items"] if item["enabled"]]
@@ -376,8 +412,9 @@ def test_all_48_downloads_have_headers_encoded_names_and_exact_bytes(client: Tes
     ],
 )
 def test_download_rejections_use_404_contract_without_path_leak(
-    client: TestClient, file_id: str
+    client: TestClient, db: Session, file_id: str
 ) -> None:
+    _grant_contract_signer(db)
     _login_viewer(client)
     response = client.get(f"{FILES}/{file_id}/download")
     assert response.status_code == 404, file_id
@@ -392,8 +429,9 @@ def test_download_rejections_use_404_contract_without_path_leak(
 
 
 def test_missing_resource_returns_404_and_catalog_fails_loudly(
-    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    client: TestClient, db: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _grant_contract_signer(db)
     _login_viewer(client)
     monkeypatch.setattr(catalog, "RESOURCE_DIR", tmp_path)
     response = client.get(f"{FILES}/A1/download")
@@ -405,6 +443,7 @@ def test_missing_resource_returns_404_and_catalog_fails_loudly(
 
 
 def test_read_endpoints_do_not_write_database_or_audit(client: TestClient, db: Session) -> None:
+    _grant_contract_signer(db)
     _login_viewer(client)
     before = _table_counts(db)
     before_audit = db.scalar(select(func.count()).select_from(AuditLog))

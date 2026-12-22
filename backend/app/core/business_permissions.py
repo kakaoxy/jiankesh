@@ -100,6 +100,12 @@ def permission_label(key: str) -> str:
 FOLLOW_UP_PERMISSION_KEYS: tuple[str, ...] = ("order.dispatch.view", "order.case.update")
 
 
+# 「合同工具」的唯一定义（063）：按角色而非权限键授权——管理员始终可用，其余员工必须持有
+# 内置「签约员」角色。不写成权限键的原因：管理员在矩阵中恒等于全部可授予项，且任何角色都能
+# 被授予任一可授予键，二者都会绕过「只有签约员角色可用」的口径。
+CONTRACT_SIGNER_ROLE_CODE = "contract_signer"
+
+
 # 内置角色默认权限（§4.2）。admin 为全部可授予项，不写入不可授予的 9 个键。
 # 049 §3/§9：财务订单仅 finance 与管理员可用；operations 不默认含 finance.order.view
 # （既有库的 built-in operations 授权由 20261216_0027 回收）。
