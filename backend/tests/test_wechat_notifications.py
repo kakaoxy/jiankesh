@@ -113,6 +113,7 @@ def wechat_env(client, db: Session, monkeypatch: pytest.MonkeyPatch):
     """开启开关并造：管理员+跟单人+纯销售+停用跟单人、一家门店、一个已绑定微信。"""
     monkeypatch.setattr(settings, "wechat_oa_enabled", True)
     monkeypatch.setattr(settings, "wechat_oa_template_id", TEMPLATE_ID)
+    monkeypatch.setattr(settings, "wechat_oa_miniprogram_appid", "wx-test-miniapp")
     db.execute(update(User).where(User.id.in_([1, 2])).values(must_change_password=False))
     db.commit()
     # 角色 1（管理员）可报单；角色 1/2 都具备跟单权限，故 user 1 与 user 2 同为收件人。
@@ -273,6 +274,30 @@ def test_drain_sends_bound_notifications(client, db: Session, wechat_env, monkey
     # 重复 drain 不会重发已发记录。
     assert wechat_service.drain_pending(db) == 0
     assert len(sent) == 1
+
+
+def test_drain_falls_back_to_miniapp_appid(client, db: Session, wechat_env, monkeypatch):
+    """OA 专用 AppID 未配置时回退小程序登录用 AppID，跳转链接不丢。"""
+    sent: list[dict] = []
+    monkeypatch.setattr(wechat_notify, "send_template_message", sent.append)
+    monkeypatch.setattr(settings, "wechat_oa_miniprogram_appid", "")
+    monkeypatch.setattr(settings, "wechat_miniapp_appid", "wx-fallback-appid")
+
+    _create_order(client, _order_payload(wechat_env["store_id"]))
+    assert wechat_service.drain_pending(db) == 1
+    assert sent[0]["miniprogram"]["appid"] == "wx-fallback-appid"
+
+
+def test_drain_omits_miniprogram_without_any_appid(client, db: Session, wechat_env, monkeypatch):
+    """两个 AppID 都为空时不带 miniprogram 字段，避免向微信提交空 appid。"""
+    sent: list[dict] = []
+    monkeypatch.setattr(wechat_notify, "send_template_message", sent.append)
+    monkeypatch.setattr(settings, "wechat_oa_miniprogram_appid", "")
+    monkeypatch.setattr(settings, "wechat_miniapp_appid", "")
+
+    _create_order(client, _order_payload(wechat_env["store_id"]))
+    assert wechat_service.drain_pending(db) == 1
+    assert "miniprogram" not in sent[0]
 
 
 def test_order_created_pagepath_is_per_order(client, db: Session, wechat_env):

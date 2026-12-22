@@ -138,16 +138,19 @@ def _send_one(db: Session, row: WechatNotification) -> None:
         # 理论不可达（未绑定写 skipped）；防御性兜底，避免对微信发空 openid。
         _record_failure(db, row, "NO_OPENID", "缺少 openid", retryable=False, unsubscribed=False)
         return
-    body = {
+    # 小程序 AppID 不入库：优先 OA 专用配置，留空回退小程序登录用配置（同一小程序）。
+    miniprogram_appid = settings.wechat_oa_miniprogram_appid or settings.wechat_miniapp_appid
+    body: dict[str, Any] = {
         "touser": row.to_openid,
         "template_id": row.template_id,
         "data": row.payload,
         "client_msg_id": row.client_msg_id,
-        "miniprogram": {
-            "appid": settings.wechat_oa_miniprogram_appid,
-            "pagepath": row.page or settings.wechat_oa_miniprogram_page,
-        },
     }
+    if miniprogram_appid:
+        body["miniprogram"] = {
+            "appid": miniprogram_appid,
+            "pagepath": row.page or settings.wechat_oa_miniprogram_page,
+        }
     try:
         try:
             send_template_message(body)

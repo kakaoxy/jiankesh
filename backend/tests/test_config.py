@@ -82,9 +82,37 @@ def test_wechat_oa_enabled_with_credentials_is_accepted():
         wechat_oa_template_id="test-template",
         wechat_oa_push_token="push-token",
         wechat_oa_aes_key="a" * 43,
+        wechat_oa_miniprogram_appid="wx-test-miniapp",
     )
     assert settings.wechat_oa_enabled is True
+    assert settings.wechat_oa_miniprogram_appid == "wx-test-miniapp"
     assert settings.wechat_oa_miniprogram_page == "pages/ops/index/index"
+
+
+def test_wechat_oa_enabled_requires_miniprogram_appid():
+    with pytest.raises(ValidationError, match="WECHAT_OA_MINIPROGRAM_APPID"):
+        _settings(
+            wechat_oa_enabled=True,
+            wechat_oa_appid="wx-test-appid",
+            wechat_oa_appsecret="test-secret",
+            wechat_oa_template_id="test-template",
+            wechat_oa_push_token="push-token",
+            wechat_oa_aes_key="a" * 43,
+        )
+
+
+def test_wechat_oa_enabled_accepts_miniapp_appid_fallback():
+    settings = _settings(
+        wechat_oa_enabled=True,
+        wechat_oa_appid="wx-test-appid",
+        wechat_oa_appsecret="test-secret",
+        wechat_oa_template_id="test-template",
+        wechat_oa_push_token="push-token",
+        wechat_oa_aes_key="a" * 43,
+        wechat_miniapp_appid="wx-test-miniapp",
+    )
+    assert settings.wechat_oa_miniprogram_appid == ""
+    assert settings.wechat_miniapp_appid == "wx-test-miniapp"
 
 
 def test_wechat_oa_enabled_requires_push_token_and_aes_key():

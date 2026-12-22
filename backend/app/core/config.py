@@ -83,7 +83,9 @@ class Settings(BaseSettings):
     # 扫码关注事件靠它验签/解密（WX-OA-10）。Token 自定、EncodingAESKey 为 43 位。
     wechat_oa_push_token: str = ""
     wechat_oa_aes_key: str = ""
-    wechat_oa_miniprogram_appid: str = "wx3bbcc87eec1c452a"
+    # 小程序 AppID 不入库（2026-12-22）：留空时回退 WECHAT_MINIAPP_APPID（同一小程序），
+    # 两者都为空且开关开启时启动失败，避免模板消息悄悄丢失订单跳转。
+    wechat_oa_miniprogram_appid: str = ""
     # 仅旧记录/缺省兜底页；新报单通知按订单生成 pages/order/detail/index?id=…&mode=ops。
     wechat_oa_miniprogram_page: str = "pages/ops/index/index"
     wechat_oa_send_interval_seconds: int = Field(default=10, ge=1, le=300)
@@ -158,6 +160,11 @@ class Settings(BaseSettings):
         ]
         if missing:
             raise ValueError(f"服务号通知已启用但缺少配置：{', '.join(missing)}")
+        if not (self.wechat_oa_miniprogram_appid or self.wechat_miniapp_appid).strip():
+            raise ValueError(
+                "服务号通知已启用但缺少小程序 AppID："
+                "请设置 WECHAT_OA_MINIPROGRAM_APPID 或 WECHAT_MINIAPP_APPID"
+            )
         if not self.wechat_api_base.startswith("https://") and self.environment == "production":
             raise ValueError("WECHAT_API_BASE 必须以 https:// 开头")
         return self
