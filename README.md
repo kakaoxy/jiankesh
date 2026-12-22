@@ -207,6 +207,30 @@ AccessKey 使用 RAM 子账号，权限限制到该 bucket 及 `order-attachment
 
 正式入口为 <https://jiankesh.net>（`www` 301 到裸域）。宿主机 nginx 终止 TLS，证书由 Certbot 通过 webroot 签发，`certbot.timer` 自动续期并重载 nginx。服务器 `.env` 使用 `APP_ORIGIN=https://jiankesh.net`、同源 `CORS_ORIGINS`、`COOKIE_SECURE=true`；具体步骤与验收记录见 [006 域名与 HTTPS](docs/Done/006-域名与HTTPS.md)。
 
+### 每日数据库备份（邮件）
+
+与部署解耦的兜底备份：每天 **23:30（Asia/Shanghai）** 由 systemd timer 执行整库 `pg_dump`，gzip 后通过 QQ 邮箱 SMTP（465/SSL）发到 `52151972@qq.com`，服务器本地同时保留副本 30 天。
+
+```bash
+# 首次启用：本地准备配置（含 QQ 授权码，gitignored），再正常部署
+cp deploy/backup/.env.backup-mail.example deploy/backup/.env.backup-mail
+chmod 600 deploy/backup/.env.backup-mail    # 填 SMTP_PASS
+./deploy-local.sh
+
+# 服务器上查看
+systemctl list-timers jiankesh-backup-mail.timer
+systemctl start jiankesh-backup-mail.service      # 手动跑一次
+journalctl -u jiankesh-backup-mail.service -n 50 --no-pager
+tail -n 50 /root/jiankesh/logs/backup-mail.log
+
+# 恢复演练：导入临时库、比对表数后删除（不动业务库）
+bash /root/jiankesh/backup/backup-mail.sh --restore-check
+```
+
+脚本与配置位于服务器 `backup/`（`backup-mail.sh`、`send-mail.py`、`.env.backup-mail` 600），本地副本在 `backups/daily/`（root 700，保留 30 天），日志 `logs/backup-mail.log`（logrotate 14 天）。`deploy-server.sh` 每次部署都会重装定时器；缺 `backup/.env.backup-mail` 时只告警跳过，不阻断部署。**每天应收到一封带附件的邮件，收不到就是故障信号**。详见 [065 生产数据库每日邮件备份](docs/To-do/065-生产数据库每日邮件备份.md) 与 [deploy/backup/README.md](deploy/backup/README.md)。
+
+> ⚠️ 附件是整库明文备份（含真实客户 PII，需求 065 决策 D1 由业务负责人显式确认）：不要转发，不要存进聊天、网盘或代码库；日志里只出现大小、哈希与状态。
+
 ## 当前状态
 
 PC 端订单、银行、商户、用户与角色、审计等业务页面已接入后端；小程序仍为展示骨架，报单与微信登录待接入（生产部署与附件存储见上文）。

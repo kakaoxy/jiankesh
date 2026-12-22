@@ -33,6 +33,8 @@ blob-report/
 .env.*
 !.env.example
 !.env.production.example
+# 每日邮件备份配置：真实文件含 QQ 授权码，仅模板入库
+!.env.backup-mail.example
 
 # 部署运行时目录（服务器端持久化数据，仅根目录）
 /data/
