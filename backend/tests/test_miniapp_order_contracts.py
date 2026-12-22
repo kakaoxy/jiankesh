@@ -309,6 +309,16 @@ def _disbursed_order(client, env: dict, **overrides) -> dict:
     return _disburse(client, env, order["id"])
 
 
+def test_create_order_requires_appointment_address(client, env):
+    """064：三端共用 OrderCreate，报单签单地址必填（小程序同批拦截 + 后端兜底）。"""
+    payload = _order_payload(store_id=env["store_id"], agent_id=env["agent_id"])
+    payload.pop("appointment_address")
+    response = client.post(ORDERS, json=payload, headers=ORIGIN)
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == 42201
+    assert response.json()["fieldErrors"]["appointment_address"] == "该字段为必填项"
+
+
 # ---------------------------------------------------------------- 商户账本
 
 

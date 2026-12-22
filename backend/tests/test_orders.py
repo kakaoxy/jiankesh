@@ -437,6 +437,38 @@ def test_create_order_requires_store(client, order_env):
     assert "store_id" in null_store.json()["fieldErrors"]
 
 
+def test_create_order_requires_address(client, order_env):
+    """064：报单签单地址必填，缺失或传 null 均由 Pydantic 422 拦截。"""
+    payload = _order_payload()
+    payload.pop("appointment_address")
+    missing = client.post(ORDERS, json=payload, headers=ORIGIN)
+    assert missing.status_code == 422, missing.text
+    body = missing.json()
+    assert body["code"] == 42201
+    assert body["fieldErrors"]["appointment_address"] == "该字段为必填项"
+
+    null_address = client.post(
+        ORDERS, json=_order_payload(appointment_address=None), headers=ORIGIN
+    )
+    assert null_address.status_code == 422, null_address.text
+    assert "appointment_address" in null_address.json()["fieldErrors"]
+
+
+def test_create_rejects_short_or_blank_address(client, order_env):
+    """064：与派单/签单确认同值，签单地址 ≥2 字；纯空白去空格后按必填拦截。"""
+    short = client.post(ORDERS, json=_order_payload(appointment_address="沪"), headers=ORIGIN)
+    assert short.status_code == 422, short.text
+    assert short.json()["code"] == 42201
+    assert short.json()["fieldErrors"]["appointment_address"] == "长度不能少于 2 个字符"
+
+    blank = client.post(ORDERS, json=_order_payload(appointment_address="   "), headers=ORIGIN)
+    assert blank.status_code == 422, blank.text
+    assert blank.json()["fieldErrors"]["appointment_address"] == "长度不能少于 2 个字符"
+
+    trimmed = _create_order(client, appointment_address="  上海市浦东新区测试路 2 号  ")
+    assert trimmed["appointment_address"] == "上海市浦东新区测试路 2 号"
+
+
 def test_create_combo_requires_both_split_amounts(client, order_env):
     response = client.post(
         ORDERS,

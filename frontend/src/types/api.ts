@@ -4873,7 +4873,7 @@ export interface components {
              */
             appointment_time: string;
             /** Appointment Address */
-            appointment_address?: string | null;
+            appointment_address: string;
             /** Sales Id */
             sales_id?: number | null;
             /** Customer Name */

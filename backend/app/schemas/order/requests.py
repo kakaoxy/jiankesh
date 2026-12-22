@@ -30,7 +30,8 @@ class OrderCreate(OrderRequest):
 
     appointment_date: date
     appointment_time: time
-    appointment_address: str | None = Field(None, max_length=200)
+    # 064：报单时签单地址必填，2–200 字与派单/签单确认同值；基类已去首尾空格。
+    appointment_address: str = Field(min_length=2, max_length=200)
     sales_id: int | None = Field(None, ge=1)
     customer_name: str | None = Field(None, min_length=2, max_length=50)
     customer_phone: str | None = Field(None, max_length=20)
