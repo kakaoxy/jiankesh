@@ -3,7 +3,7 @@
 - **体验日期**：2026-12-16 22:15–23:20（Asia/Shanghai）
 - **体验方式**：黑盒体验；**未查看 frontend / backend / miniapp 源码，未用脚本绕过界面或直接调用业务 API 造数**。
   - PC 端：Safari + Computer Use（可访问性树 + 截图 + 键盘/点击），操作 `http://localhost:3000`。
-  - 小程序端：`wechatide` CLI（微信开发者工具，`miniapp/`，AppID `wx3bbcc87eec1c452a`）+ `simulator_screenshot` 等；4 次原生 `wx.showModal` 确认（退出/完结）由 Computer Use 点击，其余选择器/输入/提交均走 CLI 自动化。
+  - 小程序端：`wechatide` CLI（微信开发者工具，`miniapp/`，AppID 见本地未入库配置）+ `simulator_screenshot` 等；4 次原生 `wx.showModal` 确认（退出/完结）由 Computer Use 点击，其余选择器/输入/提交均走 CLI 自动化。
 - **体验角色**：报单人 `shenjh`（沈嘉禾）、跟单人/运营 `linwq`（林晚晴）、财务 `zhouya`（周予安）。`chenzx` 仅用于临时打开用户管理页确认运营账号线索，不纳入三角色体验结论。
 - **业务基线（只读）**：`docs/Base/项目基础信息.md`、`docs/Base/业务规范.md`、`docs/To-do/032/044/045/046/047/048/049`、`docs/evidence/REPORT-20261216-048-finance-order.md` 等；体验前先整理了 220 项检查清单，见 `tmp/experience-20261216/notes/checklist.md`。
 - **数据原则**：全程只新增/推进，不删除已有数据和本次产生的数据；本次产生的银行、机构、信贷员、政策、门店、经纪人、预约单、正式订单、财务订单、收付款记录、销售人分配与导出文件均保留。
@@ -25,7 +25,7 @@
 |---|---|
 | PC 前端 | `http://localhost:3000`（Next.js，已运行） |
 | 后端 | `http://127.0.0.1:8000`（已运行） |
-| 小程序 | 微信开发者工具已运行；项目 `miniapp/`（`wx3bbcc87eec1c452a`）；CLI `wechatide -c CodeBuddy ...`，skill 0.3.16；CLI 读取的运行时链接为本地 API |
+| 小程序 | 微信开发者工具已运行；项目 `miniapp/`（AppID 见本地未入库配置）；CLI `wechatide -c CodeBuddy ...`，skill 0.3.16；CLI 读取的运行时链接为本地 API |
 | 体验设备/视口 | Safari 桌面窗口 1324×833；小程序模拟器 592×1280 截图 |
 | 演示账号 | 报单人 `shenjh`；跟单人 `linwq`；财务 `zhouya`。三者均使用 S6 验收记录中的同一演示密码，不写入本报告 |
 | 初始数据状态 | 与历史报告不同：本地库初始**无合作银行/机构/信贷员/政策**，`shenjh` 名下**无门店/经纪人/订单**；小程序与 PC 均显示空态。属于环境数据基线缺口，不是功能缺陷。为跑通流程，通过 UI 新建了体验专用主数据与测试单，全部保留 |
